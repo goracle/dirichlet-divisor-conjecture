@@ -520,6 +520,90 @@ theorem highBandEtaSpectralExpRealWideIntermediateCoordinateMagnitude_le
   exact highBandEtaSpectralCoordinateMagnitude_le_of_val_norm
     q (GFx.squareN q j (GFx.expReal q T)) 2 hnorm
 
+/-- Every repeated-squaring prefix in the actual dyadic bump
+evaluator has O(2^q) integer coordinates. The argument range and the
+2p squaring steps are exactly those of bumpDyadicFixed. -/
+theorem highBandEtaSpectralBumpDyadicIntermediateCoordinateMagnitude_le
+    (p q : ℕ) (U : ℤ)
+    (hqp : 2 * p ≤ q)
+    (hU : U * U < (2 : ℤ) ^ (2 * p))
+    (hbudget :
+      (4 : ℝ) ^ (2 * p) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ p) :
+    ∀ j, j ≤ 2 * p →
+      highBandEtaSpectralCoordinateMagnitude
+        (GFx.squareN q j
+          (GFx.expReal q (GFx.bumpDyadicExponentNumerator p q U))) ≤
+        2 * (2 : ℝ) ^ q := by
+  have hnum :=
+    GFx.bumpDyadicExponentNumerator_bounds p q U hqp hU
+  exact highBandEtaSpectralExpRealWideIntermediateCoordinateMagnitude_le
+    p q (2 * p) (GFx.bumpDyadicExponentNumerator p q U)
+    hnum.1 hnum.2 hbudget
+
+/-- In particular, the completed generated dyadic bump word has the same
+uniform O(2^q) coordinate bound. -/
+theorem highBandEtaSpectralBumpDyadicFixed_coordinateMagnitude_le
+    (p q : ℕ) (U : ℤ)
+    (hqp : 2 * p ≤ q)
+    (hU : U * U < (2 : ℤ) ^ (2 * p))
+    (hbudget :
+      (4 : ℝ) ^ (2 * p) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ p) :
+    highBandEtaSpectralCoordinateMagnitude (GFx.bumpDyadicFixed p q U) ≤
+      2 * (2 : ℝ) ^ q := by
+  have h := highBandEtaSpectralBumpDyadicIntermediateCoordinateMagnitude_le
+    p q U hqp hU hbudget (2 * p) le_rfl
+  simpa [GFx.bumpDyadicFixed, GFx.expRealWide] using h
+
+/-- If every dyadic sample in the bump-mass grid has the preceding
+coordinate bound, then exact accumulation and the one rounded grid-width
+product give an O(M·2^q) bound for the fixed-point mass itself. -/
+theorem highBandEtaSpectralBumpMassFixed_coordinateMagnitude_le
+    (r pArg q : ℕ) (hrq : r ≤ q)
+    (hsample : ∀ j, j < 2 ^ (r + 1) →
+      highBandEtaSpectralCoordinateMagnitude
+        (GFx.bumpMassGridSample r pArg q j) ≤
+        2 * (2 : ℝ) ^ q) :
+    highBandEtaSpectralCoordinateMagnitude
+        (GFx.bumpMassFixed r pArg q) ≤
+      2 * (2 ^ (r + 1) : ℝ) * (2 : ℝ) ^ q + 1 := by
+  let M : ℕ := 2 ^ (r + 1)
+  have hsum :=
+    highBandEtaSpectralCoordinateMagnitude_rangeSum_le
+      M (fun j => GFx.bumpMassGridSample r pArg q j)
+      (2 * (2 : ℝ) ^ q) (by positivity)
+      (by
+        intro j hj
+        exact hsample j (by simpa [M] using hj))
+  have hsum' :
+      highBandEtaSpectralCoordinateMagnitude
+        (GFx.bumpMassGridSum r pArg q) ≤
+        (M : ℝ) * (2 * (2 : ℝ) ^ q) := by
+    simpa [GFx.bumpMassGridSum, M] using hsum
+  have hwidthNat : 2 ^ (q - r) ≤ 2 ^ q :=
+    Nat.pow_le_pow_right (by omega : 0 < 2) (Nat.sub_le q r)
+  have hwidthReal :
+      (((2 : ℤ) ^ (q - r) : ℤ) : ℝ) ≤ (2 : ℝ) ^ q := by
+    exact_mod_cast hwidthNat
+  have hwidth :
+      highBandEtaSpectralCoordinateMagnitude
+        (GFx.bumpMassGridWidth r q) ≤
+        (1 : ℝ) * (2 : ℝ) ^ q := by
+    change max
+      |(((2 : ℤ) ^ (q - r) : ℤ) : ℝ)|
+      |((0 : ℤ) : ℝ)| ≤ (1 : ℝ) * (2 : ℝ) ^ q
+    rw [abs_of_nonneg (by positivity)]
+    simpa using hwidthReal
+  have hfixed :=
+    highBandEtaSpectralCoordinateMagnitude_mulR_axis_le
+      q (GFx.bumpMassGridWidth r q)
+      (GFx.bumpMassGridSum r pArg q)
+      1 (M : ℝ) * 2
+      (by norm_num) (by positivity)
+      hwidth hsum' (Or.inr rfl)
+  simpa [GFx.bumpMassFixed, M] using hfixed
+
 /-- Exact fixed-point addition adds coordinate magnitudes without
 any rounding loss. -/
 theorem highBandEtaSpectralCoordinateMagnitude_add_le
