@@ -901,8 +901,10 @@ theorem highBandEtaSpectralBumpMassFourierError_le
                   4 / (2 : ℝ) ^ (10 * lgN)) :=
               add_le_add hAlias (add_le_add hround1 hround)
     _ ≤ 2 ^ 3 / (2 : ℝ) ^ (10 * lgN) := by
-      apply div_le_div_of_nonneg_right _ (by positivity)
-      norm_num
+      calc
+        _ = (6 : ℝ) / (2 : ℝ) ^ (10 * lgN) := by ring
+        _ ≤ (2 : ℝ) ^ 3 / (2 : ℝ) ^ (10 * lgN) :=
+          div_le_div_of_nonneg_right (by norm_num) (by positivity)
 
 
 
@@ -1008,7 +1010,7 @@ theorem highBandEtaSpectralDyadicFourierError_le
       (div_le_one (by positivity : 0 < D)).2 hD
     exact hinv.trans hratio'
   have hgrid0 :
-      0 ≤ GFx.bumpMassFourierGridError r pArg q := by
+      0 ≤ GFx.bumpMassFourierGridError r p q := by
     unfold GFx.bumpMassFourierGridError
     have hseries :
         0 ≤ (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) :=
@@ -1256,7 +1258,7 @@ theorem highBandEtaSpectralPrimitiveCoefficientErrorBound_le
             mul_le_mul_of_nonneg_right hetaE
               (by linarith [highBandEtaSpectralPrimitivePhaseErrorBound_nonneg p0 k L])
         _ ≤ E * 2 :=
-          mul_le_mul_of_nonneg_left hfac hcoeff0
+          mul_le_mul_of_nonneg_left hfac hE0
         _ = 2 * E := by ring
     have hphase4 :
         4 * highBandEtaSpectralPrimitivePhaseErrorBound p0 k L ≤ 4 * E :=
@@ -1650,7 +1652,8 @@ theorem highBandEtaSpectralPrimitiveFixedPointErrorBound_le
     unfold highBandEtaSpectralPrimitiveFixedPointErrorBound
     dsimp [q, E]
     have hmode' := hmode
-    have hzero' := hzero
+    have hzero' := by simpa [q, E] using hzero
+    have hmode' := by simpa [q, E] using hmode
     have htwice :
         2 * (L : ℝ) * (2 ^ 20 / (2 : ℝ) ^ (9 * lgN)) ≤
           2 ^ 21 / (2 : ℝ) ^ (3 * lgN) := by
@@ -2143,8 +2146,10 @@ theorem highBandEtaSpectralKernelArithmeticRemainder_le
               (highBandEtaSpectralPiBits N)
               (highBandEtaSpectralRangeBits N)
               (highBandEtaSpectralPhaseModeCutoff N))
-      ≤ 2 * (2 ^ 29 * E) := by
+      ≤ (4 / 3 : ℝ) * (2 ^ 29 * E) := by
         exact mul_le_mul_of_nonneg_left hinside (by norm_num)
+    _ ≤ 2 * (2 ^ 29 * E) := by
+      exact mul_le_mul_of_nonneg_right hfactor (by positivity)
     _ = 2 ^ 30 * E := by ring
     _ ≤ 2 ^ 31 * E := by
       nlinarith [show 0 ≤ E from by positivity]
