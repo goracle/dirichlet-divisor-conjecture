@@ -457,7 +457,9 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
   have hAngleSmall :
       20 * (L : ℝ) * ((p0 : ℝ) + 1) / (2 : ℝ) ^ p0 +
         1 / (2 * (2 : ℝ) ^ p0) ≤ 1 := by
-    simpa [p0] using add_le_add hAngleFirst hAngleSecond
+    have h := (add_le_add hAngleFirst hAngleSecond).trans_eq
+      (by norm_num : (1 / 2 : ℝ) + 1 / 2 = 1)
+    simpa [p0] using h
   have hgrid :
       L + 1 ≤ 2 ^ (r + 1) := by
     have hLlo :
@@ -485,12 +487,12 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
     have hrootarg :
         (8 : ℝ) ^ 2 ≤
           2 * ((2 ^ (r + 1) : ℕ) : ℝ) := by
-      nlinarith
-    have hsqrt := Real.sq_sqrt
-      (show 0 ≤ 2 * ((2 ^ (r + 1) : ℕ) : ℝ) by positivity)
-    have hnonneg := Real.sqrt_nonneg
-      (2 * ((2 ^ (r + 1) : ℕ) : ℝ))
-    nlinarith
+      have h1 : (8 : ℝ) ^ 2 ≤ 2 * (2 : ℝ) ^ 20 := by norm_num
+      linarith
+    calc (8 : ℝ) = Real.sqrt ((8 : ℝ) ^ 2) :=
+          (Real.sqrt_sq (by norm_num)).symm
+      _ ≤ Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) :=
+          Real.sqrt_le_sqrt hrootarg
   exact ⟨hrpos,
     by simpa [r, pArg, lgN] using hpArg,
     by simpa [r, q, lgN] using hrq,
@@ -541,6 +543,7 @@ theorem highBandEtaSpectralGridTarget_eventually_le_sixth_power :
       Real.log ((N : ℝ) ^ 100) =
         100 * Real.log (N : ℝ) := by
     rw [Real.log_pow]
+    norm_num
   have hAupper : A ≤ 90000 * (N : ℝ) ^ 2 := by
     dsimp [A]
     rw [hlogPow]
@@ -593,7 +596,7 @@ theorem highBandEtaSpectralGridTarget_eventually_le_sixth_power :
             (highBandEtaSpectralAliasCutoff +
               highBandEtaSpectralAliasGap N) := by
                 exact Nat.add_le_add
-                  (Nat.add_le_add_right hLbound 2) hMaxBound
+                  (Nat.add_le_add_right hLbound 1) hMaxBound
       _ ≤ (highBandEtaSpectralFixedPointCutoffThreshold +
               highBandEtaSpectralAliasCutoff + 2 ^ 20 + 10) +
             180000 * N ^ 2 := by
