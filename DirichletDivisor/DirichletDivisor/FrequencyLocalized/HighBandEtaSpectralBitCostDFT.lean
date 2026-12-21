@@ -3407,6 +3407,7 @@ abbrev highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths
   let k := highBandEtaSpectralRangeBits N
   let q := highBandEtaSpectralOutputBits N
   let Q := 6 * highBandEtaSpectralLogBits N + 5
+  let S := highBandEtaSpectralLogBits N + 1
   let T := highBandEtaSpectralRationalPhaseNumerator p0 num den m
   highBandEtaSpectralMachinPiRawBitLengths p0 ∧
   highBandEtaSpectralRationalPhaseNumeratorRawBitLengthsOfIndependentScales
@@ -3414,7 +3415,7 @@ abbrev highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths
     (3 * highBandEtaSpectralDimensionConstant)
     (3 * highBandEtaSpectralDimensionConstant) 1 ∧
   (∀ a, a ≤ q + 4 →
-    highBandEtaSpectralExpCoeffRawBitLengths q a) ∧
+    highBandEtaSpectralExpCoeffScaledRawBitLengths q a S) ∧
   (∀ n, n < q + 4 →
     highBandEtaSpectralHornerStepRawBitLengths
       q n (⟨0, T⟩ : GFx) (GFx.expCoeff q) 2) ∧
