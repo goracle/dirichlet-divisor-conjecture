@@ -266,7 +266,7 @@ theorem highBandEtaFourierCoeff_twoSided_tail_sum_bound :
                   (Real.exp_pos (-Real.sqrt (L : ℝ))).le)
         _ = 2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ)) *
               (((m : ℝ) ^ 2)⁻¹) := by ring
-    have hkLE : ((k + 1 : ℕ) : ℝ) ≤ (m : ℝ) := by
+    have hkLE : (k : ℝ) + 1 ≤ (m : ℝ) := by
       have hkLE' : k + 1 ≤ m := by
         dsimp [m]
         omega
@@ -278,7 +278,7 @@ theorem highBandEtaFourierCoeff_twoSided_tail_sum_bound :
       nlinarith
     have hinvLE :
         (((m : ℝ) ^ 2)⁻¹) ≤ (((k + 1 : ℝ) ^ 2)⁻¹) :=
-      one_div_le_one_div_of_le (by positivity) hsqLE
+      inv_anti₀ (by positivity) hsqLE
     have hposShift :
         ‖highBandEtaPeriodicFourierCoeff (m : ℤ)‖ ≤
           2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ)) *
@@ -307,7 +307,7 @@ theorem highBandEtaFourierCoeff_twoSided_tail_sum_bound :
       (fun k => add_nonneg (norm_nonneg _) (norm_nonneg _))
       hpoint hmajor
   have hsum := Summable.tsum_le_tsum hpoint hf hmajor
-  simpa [f, g, A] using hsum
+  exact hsum
 
 end ThreeTen
 end DirichletDivisor
