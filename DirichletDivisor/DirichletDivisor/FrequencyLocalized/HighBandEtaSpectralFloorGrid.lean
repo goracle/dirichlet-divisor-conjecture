@@ -1223,13 +1223,18 @@ theorem highBandEtaSpectralPrimitiveCoefficientErrorBound_le
         GFx.highBandEtaDyadicFourierError pArg pArg q r *
             (1 + highBandEtaSpectralPrimitivePhaseErrorBound p0 k L) ≤
           2 * E := by
-      have hsum :
-          GFx.highBandEtaDyadicFourierError pArg pArg q r ≤ E := hetaE
       have hfac :
           1 + highBandEtaSpectralPrimitivePhaseErrorBound p0 k L ≤ 2 := by
         linarith [hphaseOne]
-      exact mul_le_mul_of_nonneg_right hsum (by positivity) |>.trans
-        (mul_le_mul_of_nonneg_left hfac (by positivity))
+      calc
+        GFx.highBandEtaDyadicFourierError pArg pArg q r *
+            (1 + highBandEtaSpectralPrimitivePhaseErrorBound p0 k L)
+          ≤ E *
+              (1 + highBandEtaSpectralPrimitivePhaseErrorBound p0 k L) :=
+            mul_le_mul_of_nonneg_right hetaE (by positivity)
+        _ ≤ E * 2 :=
+          mul_le_mul_of_nonneg_left hfac (by positivity)
+        _ = 2 * E := by ring
     have hphase4 :
         4 * highBandEtaSpectralPrimitivePhaseErrorBound p0 k L ≤ 4 * E :=
       mul_le_mul_of_nonneg_left hphase (by positivity)
@@ -1257,11 +1262,12 @@ theorem highBandEtaSpectralPrimitiveCoefficientErrorBound_le
         (2 : ℝ) ^ 16 * Real.exp (-Real.sqrt (gap : ℝ)) *
           (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹))
       ≤ E + 2 * (7 * E) + E + E := by
-        have hInside := hsmallInside
-        have hq' : q = p0 + k + 2 := by rfl
-        simpa [q, hq'] using
-          add_le_add (add_le_add (by simpa [q] using hsmallInside) hroundR)
-            halias
+        have hInsideTwice := mul_le_mul_of_nonneg_left hsmallInside
+          (by norm_num : (0 : ℝ) ≤ 2)
+        have hFirst := add_le_add hroundQ hInsideTwice
+        have hTail := add_le_add hroundR halias
+        have htotal := add_le_add hFirst hTail
+        simpa [q, add_assoc, add_left_comm, add_comm] using htotal
       _ = 17 * E := by ring
     exact le_trans this (by dsimp [E]; norm_num)
   simpa [r, pArg, p0, k, L, E, λ,
