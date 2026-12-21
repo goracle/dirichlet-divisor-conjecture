@@ -260,7 +260,7 @@ theorem saddleTotalErr_le_closed_final (i : ℕ) (c β K R L : ℝ) (n nE : ℕ)
     (hD : Real.log (((2 * K) ^ i / (Real.pi * β * K)) / (ε / 6)) ≤
       Real.pi * β * K * (1 / Real.sqrt (8 * Real.pi * β)))
     (hE : 24 * ((2 * K) ^ i / (Real.pi * β * K)) ≤ ε * 2 ^ nE)
-    (hG : Real.log ((((i + 3 * n + 1).factorial : ℕ) : ℝ) *
+    (hG : Real.log ((((i + 3 * nE + 1).factorial : ℕ) : ℝ) *
         ((K + 1) ^ i * Real.exp (2 * Real.pi * |β - 3 * c * K| + 2 * Real.pi * |c|)) /
         (ε / 6)) ≤ endRate c β K * (1 / Real.sqrt (8 * Real.pi * β))) :
     saddleTotalErr i c β K R (Real.sqrt (L / (Real.pi * β)))
@@ -275,7 +275,7 @@ theorem saddleTotalErr_le_closed_final (i : ℕ) (c β K R L : ℝ) (n nE : ℕ)
     mul_nonneg hrate (by positivity)
   exact saddleTotalErr_le_closed i c β K R L n nE ε hε hβ hK hR hL hcK hTK hT1 hT'1 hn hnE hb
     hbT hpbK hA hB hC hD hE
-    (saddle_hF_of_closed i c β K n hK.le ε _ hε h0 hG)
+    (saddle_hF_of_closed i c β K nE hK.le ε _ hε h0 hG)
 
 end ThreeTen
 end DirichletDivisor
