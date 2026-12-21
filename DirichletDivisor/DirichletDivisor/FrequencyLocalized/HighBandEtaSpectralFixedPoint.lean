@@ -973,5 +973,212 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_error_of_fourier_samples_ali
     (highBandEtaSpectralGridSize_even r) m] at hdf
   exact hdf
 
+
+/-- Uniform exponential bound for all noncentral aliases of a low mode.
+If |m|≤L and M>L, then the positive and negative aliases indexed by j
+have absolute frequency at least (M-L)+Mj, hence at least R+j+1 for
+R=M-L-1. The two one-sided alias sums are therefore dominated by the
+same reciprocal-square majorant. -/
+theorem highBandEtaSpectralGridCoefficient_noncentral_alias_bound :
+    ∃ N₀ : ℕ, ∀ L M : ℕ, ∀ m : ℤ,
+      N₀ ≤ M - (L + 1) →
+      L + 1 ≤ M →
+      Even M →
+      |(m : ℝ)| ≤ (L : ℝ) →
+      ‖highBandEtaSpectralGridCoefficient M m -
+          highBandEtaPeriodicFourierCoeff m‖ ≤
+        2 ^ 16 *
+          Real.exp (-Real.sqrt ((M - (L + 1) : ℕ) : ℝ)) *
+          (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) := by
+  obtain ⟨N₀, hCoeffBound⟩ :=
+    highBandEtaFourierCoeff_abs_lower_bound_uniform
+  refine ⟨N₀, ?_⟩
+  intro L M m hN₀ hLM hMeven hm
+  let R : ℕ := M - (L + 1)
+  let A : ℝ := 2 ^ 15 * Real.exp (-Real.sqrt (R : ℝ))
+  let f : ℤ → ℂ := fun a =>
+    highBandEtaPeriodicFourierCoeff (m + (M : ℤ) * a)
+  let plus : ℕ → ℂ := fun j =>
+    highBandEtaPeriodicFourierCoeff
+      (m + (M : ℤ) * ((j + 1 : ℕ) : ℤ))
+  let minus : ℕ → ℂ := fun j =>
+    highBandEtaPeriodicFourierCoeff
+      (m + (M : ℤ) * (-((j + 1 : ℕ) : ℤ)))
+  have hRdecomp : R + (L + 1) = M := by
+    dsimp [R]
+    exact Nat.sub_add_cancel hLM
+  have hMpos : 0 < M := by omega
+  have hMne : (M : ℤ) ≠ 0 := by
+    exact_mod_cast (Nat.ne_of_gt hMpos)
+  have hmrange := abs_le.mp hm
+  have hmlo : -(L : ℝ) ≤ (m : ℝ) := hmrange.1
+  have hmhi : (m : ℝ) ≤ (L : ℝ) := hmrange.2
+  have hMcast : (M : ℝ) = (R : ℝ) + (L : ℝ) + 1 := by
+    exact_mod_cast hRdecomp
+  have hplusInj :
+      Function.Injective (fun j : ℕ =>
+        m + (M : ℤ) * ((j + 1 : ℕ) : ℤ)) := by
+    intro a b hab
+    have hmul :
+        (M : ℤ) * ((a + 1 : ℕ) : ℤ) =
+          (M : ℤ) * ((b + 1 : ℕ) : ℤ) :=
+      add_left_cancel hab
+    have hcancel := mul_left_cancel₀ hMne hmul
+    have hcast : a + 1 = b + 1 := by exact_mod_cast hcancel
+    omega
+  have hminusInj :
+      Function.Injective (fun j : ℕ =>
+        m + (M : ℤ) * (-((j + 1 : ℕ) : ℤ))) := by
+    intro a b hab
+    have hmul :
+        (M : ℤ) * (-((a + 1 : ℕ) : ℤ)) =
+          (M : ℤ) * (-((b + 1 : ℕ) : ℤ)) :=
+      add_left_cancel hab
+    have hcancel := mul_left_cancel₀ hMne hmul
+    have hneg := neg_inj.mp hcancel
+    have hcast : a + 1 = b + 1 := by exact_mod_cast hneg
+    omega
+  have hplusSummable : Summable plus := by
+    dsimp [plus]
+    exact highBandEtaPeriodicFourierCoeff_summable.comp_injective hplusInj
+  have hminusSummable : Summable minus := by
+    dsimp [minus]
+    exact highBandEtaPeriodicFourierCoeff_summable.comp_injective hminusInj
+  have hposPoint : ∀ j : ℕ,
+      ‖plus j‖ ≤ A * (((j + 1 : ℝ) ^ 2)⁻¹) := by
+    intro j
+    have hplusCast :
+        ((m + (M : ℤ) * ((j + 1 : ℕ) : ℤ) : ℤ) : ℝ) =
+          (m : ℝ) + (M : ℝ) * (j + 1 : ℝ) := by
+      push_cast
+      ring
+    have hplusLower :
+        (R + j + 1 : ℝ) ≤
+          ((m + (M : ℤ) * ((j + 1 : ℕ) : ℤ) : ℤ) : ℝ) := by
+      rw [hplusCast]
+      have hj : 0 ≤ (j : ℝ) := by positivity
+      have hprod :
+          0 ≤ ((R : ℝ) + L) * (j : ℝ) := by positivity
+      nlinarith
+    have hplusNonneg :
+        0 ≤
+          ((m + (M : ℤ) * ((j + 1 : ℕ) : ℤ) : ℤ) : ℝ) :=
+      le_trans (by positivity) hplusLower
+    have hplusAbs :
+        (R + j + 1 : ℝ) ≤
+          |((m + (M : ℤ) * ((j + 1 : ℕ) : ℤ) : ℤ) : ℝ)| := by
+      rw [abs_of_nonneg hplusNonneg]
+      exact hplusLower
+    have hbound := hCoeffBound R hN₀ j
+      (m + (M : ℤ) * ((j + 1 : ℕ) : ℤ)) hplusAbs
+    simpa [A, plus] using hbound
+  have hminusPoint : ∀ j : ℕ,
+      ‖minus j‖ ≤ A * (((j + 1 : ℝ) ^ 2)⁻¹) := by
+    intro j
+    have hminusCast :
+        ((m + (M : ℤ) * (-((j + 1 : ℕ) : ℤ)) : ℤ) : ℝ) =
+          (m : ℝ) - (M : ℝ) * (j + 1 : ℝ) := by
+      push_cast
+      ring
+    have hminusUpper :
+        ((m + (M : ℤ) * (-((j + 1 : ℕ) : ℤ)) : ℤ) : ℝ) ≤
+          -(R + j + 1 : ℝ) := by
+      rw [hminusCast]
+      have hj : 0 ≤ (j : ℝ) := by positivity
+      have hprod :
+          0 ≤ ((R : ℝ) + L) * (j : ℝ) := by positivity
+      nlinarith
+    have hminusAbs :
+        (R + j + 1 : ℝ) ≤
+          |((m + (M : ℤ) * (-((j + 1 : ℕ) : ℤ)) : ℤ) : ℝ)| := by
+      rw [abs_of_nonpos (le_trans hminusUpper (by positivity))]
+      linarith
+    have hbound := hCoeffBound R hN₀ j
+      (m + (M : ℤ) * (-((j + 1 : ℕ) : ℤ))) hminusAbs
+    simpa [A, minus] using hbound
+  have hbase0 :
+      Summable (fun j : ℕ => ((j : ℝ) ^ 2)⁻¹) :=
+    Real.summable_nat_pow_inv.mpr (by norm_num : 1 < 2)
+  have hbase : Summable (fun j : ℕ => (((j + 1 : ℝ) ^ 2)⁻¹)) := by
+    simpa [Nat.cast_add, Nat.cast_one] using
+      (_root_.summable_nat_add_iff 1).2 hbase0
+  have hmajor : Summable (fun j : ℕ => A * (((j + 1 : ℝ) ^ 2)⁻¹)) :=
+    hbase.mul_left A
+  have hplusNorm : Summable (fun j : ℕ => ‖plus j‖) :=
+    hplusSummable.norm
+  have hminusNorm : Summable (fun j : ℕ => ‖minus j‖) :=
+    hminusSummable.norm
+  have hplusTsum :
+      (∑' j : ℕ, ‖plus j‖) ≤
+        A * (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) := by
+    calc
+      (∑' j : ℕ, ‖plus j‖)
+          ≤ ∑' j : ℕ, A * (((j + 1 : ℝ) ^ 2)⁻¹) :=
+            Summable.tsum_le_tsum hposPoint hplusNorm hmajor
+      _ = A * (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) := by
+            rw [tsum_mul_left]
+  have hminusTsum :
+      (∑' j : ℕ, ‖minus j‖) ≤
+        A * (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) := by
+    calc
+      (∑' j : ℕ, ‖minus j‖)
+          ≤ ∑' j : ℕ, A * (((j + 1 : ℝ) ^ 2)⁻¹) :=
+            Summable.tsum_le_tsum hminusPoint hminusNorm hmajor
+      _ = A * (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) := by
+            rw [tsum_mul_left]
+  have hplusNormBound :
+      ‖∑' j : ℕ, plus j‖ ≤
+        A * (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) :=
+    (norm_tsum_le_tsum_norm hplusNorm).trans hplusTsum
+  have hminusNormBound :
+      ‖∑' j : ℕ, minus j‖ ≤
+        A * (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) :=
+    (norm_tsum_le_tsum_norm hminusNorm).trans hminusTsum
+  have hsplit :
+      (∑' a : ℤ, f a) =
+        (∑' j : ℕ, plus j) + f 0 + (∑' j : ℕ, minus j) := by
+    have hpos : Summable (fun j : ℕ => f ((j : ℤ) + 1)) := by
+      simpa [f, plus, Int.cast_add, Int.cast_one] using hplusSummable
+    have hneg : Summable (fun j : ℕ => f (-((j : ℤ) + 1))) := by
+      simpa [f, minus, Int.cast_add, Int.cast_one] using hminusSummable
+    have hsplit' := tsum_of_add_one_of_neg_add_one hpos hneg
+    simpa [f, plus, minus, Int.cast_add, Int.cast_one] using hsplit'
+  have hzero : f 0 = highBandEtaPeriodicFourierCoeff m := by
+    simp [f]
+  have halias :
+      highBandEtaSpectralGridCoefficient M m =
+        highBandEtaPeriodicFourierCoeff m +
+          (∑' j : ℕ, plus j) + (∑' j : ℕ, minus j) := by
+    calc
+      highBandEtaSpectralGridCoefficient M m =
+          ∑' a : ℤ, f a := by
+            rw [highBandEtaSpectralGridCoefficient_eq_alias_tsum
+              M (by positivity) hMeven m]
+            simp [f]
+      _ = (∑' j : ℕ, plus j) + f 0 + (∑' j : ℕ, minus j) := hsplit
+      _ = _ := by rw [hzero]; ring
+  have hdiff :
+      highBandEtaSpectralGridCoefficient M m -
+          highBandEtaPeriodicFourierCoeff m =
+        (∑' j : ℕ, plus j) + (∑' j : ℕ, minus j) := by
+    rw [halias]
+    ring
+  have hseriesNonneg :
+      0 ≤ (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) :=
+    tsum_nonneg (fun j => by positivity)
+  calc
+    ‖highBandEtaSpectralGridCoefficient M m -
+        highBandEtaPeriodicFourierCoeff m‖
+      = ‖(∑' j : ℕ, plus j) + (∑' j : ℕ, minus j)‖ := by rw [hdiff]
+    _ ≤ ‖∑' j : ℕ, plus j‖ + ‖∑' j : ℕ, minus j‖ :=
+      norm_add_le _ _
+    _ ≤ 2 * A *
+        (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) := by
+      nlinarith [hplusNormBound, hminusNormBound]
+    _ = 2 ^ 16 * Real.exp (-Real.sqrt (R : ℝ)) *
+          (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) := by
+      dsimp [A]
+      ring
+
 end ThreeTen
 end DirichletDivisor
