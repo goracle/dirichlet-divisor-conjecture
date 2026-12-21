@@ -96,7 +96,7 @@ theorem highBandEtaSpectralPositiveModeScalar_coordinateMagnitude_le_of_schedule
   have htargetNorm :
       ‖(-Complex.I *
         (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ))‖ ≤ 1 := by
-    rw [norm_mul, Complex.norm_I, one_mul]
+    rw [norm_mul, norm_neg, Complex.norm_I, one_mul]
     have hmR : 1 ≤ (m : ℝ) := by
       exact_mod_cast (show 1 ≤ m by omega)
     have hpi : 1 ≤ Real.pi := by linarith [Real.pi_gt_three]
@@ -179,7 +179,7 @@ theorem highBandEtaSpectralNegativeModeScalar_coordinateMagnitude_le_of_schedule
   have htargetNorm :
       ‖(Complex.I *
         (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ))‖ ≤ 1 := by
-    rw [norm_mul, Complex.norm_I]
+    rw [norm_mul, Complex.norm_I, one_mul]
     have hmR : 1 ≤ (m : ℝ) := by
       exact_mod_cast (show 1 ≤ m by omega)
     have hpi : 1 ≤ Real.pi := by linarith [Real.pi_gt_three]
