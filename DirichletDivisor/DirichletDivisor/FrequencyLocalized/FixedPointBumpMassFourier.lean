@@ -646,6 +646,172 @@ theorem bumpMassEtaGridMean_error_le_aliasPairSeries
           (norm_tsum_le_tsum_norm hnegNorm)
     _ = bumpMassEtaAliasPairSeries M := hpair
 
+/-! ## Transfer of the Fourier alias bound to the bump-mass Riemann sum -/
+
+/-- Exact relationship between the real bump samples and normalized eta. -/
+theorem bump_eq_mass_mul_eta (u : ℝ) :
+    bump u = bumpMass * eta u := by
+  unfold eta
+  field_simp [bumpMass_pos.ne']
+
+/-- The complex sum of bump samples is the bump mass times the corresponding
+complex sum of eta samples. -/
+theorem bumpMassGridComplexSum_eq
+    (r pArg : ℕ) (hrArg : r ≤ pArg) :
+    (∑ j ∈ Finset.range (2 ^ (r + 1)),
+        (bump (bumpMassGridPoint r pArg j) : ℂ)) =
+      (bumpMass : ℂ) *
+        ∑ j ∈ Finset.range (2 ^ (r + 1)),
+          (eta (bumpMassGridPoint r pArg j) : ℂ) := by
+  calc
+    _ = ∑ j ∈ Finset.range (2 ^ (r + 1)),
+          (bumpMass : ℂ) *
+            (eta (bumpMassGridPoint r pArg j) : ℂ) := by
+          apply Finset.sum_congr rfl
+          intro j hj
+          rw [← Complex.ofReal_mul]
+          exact congrArg Complex.ofReal
+            (bump_eq_mass_mul_eta (bumpMassGridPoint r pArg j))
+    _ = _ := by
+          rw [← Finset.mul_sum]
+
+/-- Multiplying the normalized eta grid mean by its number of nodes
+recovers the unnormalized eta sample sum. -/
+theorem bumpMassEtaGridMean_mul_card_eq_sum
+    (r pArg : ℕ) (hrArg : r ≤ pArg) :
+    ((2 ^ (r + 1) : ℕ) : ℂ) *
+        bumpMassEtaGridMean (2 ^ (r + 1)) =
+      ∑ j ∈ Finset.range (2 ^ (r + 1)),
+        (eta (bumpMassGridPoint r pArg j) : ℂ) := by
+  rw [bumpMassEtaGridMean_eq_dyadic_eta_mean r pArg hrArg]
+  have hMne : ((2 ^ (r + 1) : ℕ) : ℂ) ≠ 0 := by
+    exact_mod_cast (pow_pos (by norm_num : 0 < (2 : ℕ)) _)
+  calc
+    _ = (((2 ^ (r + 1) : ℕ) : ℂ) *
+          (((2 ^ (r + 1) : ℕ) : ℂ)⁻¹)) *
+          ∑ j ∈ Finset.range (2 ^ (r + 1)),
+            (eta (bumpMassGridPoint r pArg j) : ℂ) := by
+          ring
+    _ = _ := by
+          rw [mul_inv_cancel₀ hMne, one_mul]
+
+/-- The dyadic Riemann sum is exactly twice the bump mass times the
+translated period-two eta grid mean. -/
+theorem bumpMassGridRiemannSum_eq_mean
+    (r pArg : ℕ) (hrArg : r ≤ pArg) :
+    (((1 / (2 : ℝ) ^ r) *
+        ∑ j ∈ Finset.range (2 ^ (r + 1)),
+          bump (bumpMassGridPoint r pArg j)) : ℂ) =
+      (bumpMass : ℂ) * (2 : ℂ) *
+        bumpMassEtaGridMean (2 ^ (r + 1)) := by
+  have hwidthR :
+      (1 / (2 : ℝ) ^ r) *
+        ((2 ^ (r + 1) : ℕ) : ℝ) = 2 := by
+    push_cast
+    rw [pow_succ]
+    field_simp
+    ring
+  have hwidth :
+      ((1 / (2 : ℝ) ^ r : ℝ) : ℂ) *
+        ((2 ^ (r + 1) : ℕ) : ℂ) = 2 := by
+    exact_mod_cast hwidthR
+  have hsum := bumpMassGridComplexSum_eq r pArg hrArg
+  have hmean := bumpMassEtaGridMean_mul_card_eq_sum r pArg hrArg
+  calc
+    _ = ((1 / (2 : ℝ) ^ r : ℝ) : ℂ) *
+          ∑ j ∈ Finset.range (2 ^ (r + 1)),
+            (bump (bumpMassGridPoint r pArg j) : ℂ) := by
+          simp only [Complex.ofReal_mul, map_sum]
+    _ = ((1 / (2 : ℝ) ^ r : ℝ) : ℂ) *
+          ((bumpMass : ℂ) *
+            ∑ j ∈ Finset.range (2 ^ (r + 1)),
+              (eta (bumpMassGridPoint r pArg j) : ℂ)) := by
+          rw [hsum]
+    _ = (bumpMass : ℂ) *
+          (((1 / (2 : ℝ) ^ r : ℝ) : ℂ) *
+            ((2 ^ (r + 1) : ℕ) : ℂ)) *
+            bumpMassEtaGridMean (2 ^ (r + 1)) := by
+          rw [← hmean]
+          ring
+    _ = (bumpMass : ℂ) * (2 : ℂ) *
+          bumpMassEtaGridMean (2 ^ (r + 1)) := by
+          rw [hwidth]
+          ring
+
+/-- The analytic Riemann error of the dyadic bump-mass grid is bounded by
+the Fourier alias tail. No independent Riemann-sum hypothesis is needed. -/
+theorem bumpMassGridRiemann_error_le_aliasPairSeries
+    (r pArg : ℕ) (hrArg : r ≤ pArg) :
+    |(1 / (2 : ℝ) ^ r) *
+        ∑ j ∈ Finset.range (2 ^ (r + 1)),
+          bump (bumpMassGridPoint r pArg j) -
+      bumpMass| ≤
+      2 * bumpMass * bumpMassEtaAliasPairSeries (2 ^ (r + 1)) := by
+  let M : ℕ := 2 ^ (r + 1)
+  have hM : 0 < M := by
+    dsimp [M]
+    positivity
+  have hMeven : Even M := by
+    refine ⟨2 ^ r, ?_⟩
+    dsimp [M]
+    rw [pow_succ]
+    rfl
+  have hmeanIm :
+      (bumpMassEtaGridMean M).im = 0 := by
+    rw [bumpMassEtaGridMean_eq_dyadic_eta_mean r pArg hrArg]
+    simp
+  have hmeanReal :
+      bumpMassEtaGridMean M =
+        ((bumpMassEtaGridMean M).re : ℂ) := by
+    apply Complex.ext <;> simp [hmeanIm]
+  have hcomplex :
+      (((1 / (2 : ℝ) ^ r) *
+          ∑ j ∈ Finset.range (2 ^ (r + 1)),
+            bump (bumpMassGridPoint r pArg j) -
+        bumpMass) : ℂ) =
+        (bumpMass : ℂ) * (2 : ℂ) *
+          bumpMassEtaGridMean M - (bumpMass : ℂ) := by
+    rw [Complex.ofReal_sub, bumpMassGridRiemannSum_eq_mean r pArg hrArg]
+    simp [M]
+    ring
+  have hreal :
+      (1 / (2 : ℝ) ^ r) *
+          ∑ j ∈ Finset.range (2 ^ (r + 1)),
+            bump (bumpMassGridPoint r pArg j) -
+        bumpMass =
+        bumpMass *
+          (2 * (bumpMassEtaGridMean M).re - 1) := by
+    have h := congrArg Complex.re hcomplex
+    rw [hmeanReal] at h
+    simpa using h
+  have hmeanNorm :
+      ‖bumpMassEtaGridMean M - (1 / 2 : ℂ)‖ =
+        |(bumpMassEtaGridMean M).re - 1 / 2| := by
+    rw [hmeanReal]
+    simp [Complex.norm_real]
+  have habs :
+      |2 * (bumpMassEtaGridMean M).re - 1| =
+        2 * |(bumpMassEtaGridMean M).re - 1 / 2| := by
+    rw [show 2 * (bumpMassEtaGridMean M).re - 1 =
+      2 * ((bumpMassEtaGridMean M).re - 1 / 2) by ring]
+    rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+  have hmeanError :=
+    bumpMassEtaGridMean_error_le_aliasPairSeries M hM hMeven
+  calc
+    |(1 / (2 : ℝ) ^ r) *
+        ∑ j ∈ Finset.range (2 ^ (r + 1)),
+          bump (bumpMassGridPoint r pArg j) -
+        bumpMass|
+      = |bumpMass *
+          (2 * (bumpMassEtaGridMean M).re - 1)| := by rw [hreal]
+    _ = 2 * bumpMass *
+          ‖bumpMassEtaGridMean M - (1 / 2 : ℂ)‖ := by
+          rw [abs_mul, abs_of_nonneg bumpMass_pos.le, habs, hmeanNorm]
+          ring
+    _ ≤ 2 * bumpMass * bumpMassEtaAliasPairSeries M :=
+      mul_le_mul_of_nonneg_left hmeanError
+        (by positivity)
+
 /-- The translation phase vanishes on every M-divisible Fourier mode when
 M is even. -/
 theorem bumpMassEtaShiftPhase_eq_one
