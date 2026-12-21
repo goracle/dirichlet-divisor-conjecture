@@ -770,7 +770,7 @@ theorem highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths_le_of_schedul
       hRangeL, hAngleSmallL, hAlias, hLplus, hroot⟩
   have hlog : 1 ≤ ℓ := by
     dsimp [ℓ, highBandEtaSpectralLogBits]
-    exact Nat.clog_pos Nat.one_lt_two hN2
+    exact Nat.clog_pos Nat.one_lt_two (by omega)
   have hp0 : 5 ≤ p0 + k := by
     simpa [p0, k, highBandEtaSpectralPiBits,
       highBandEtaSpectralRangeBits] using hp0k
@@ -809,9 +809,12 @@ theorem highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths_le_of_schedul
           (highBandEtaSpectralPrimitiveCutoff N : ℝ) := hmode
       _ ≤ (2 : ℝ) ^ (6 * ℓ) := hLpow
       _ ≤ (2 : ℝ) ^ Q := by
-        apply pow_le_pow_right₀ (by norm_num)
-        dsimp [Q]
-        omega
+        have hpowNat :
+            2 ^ (6 * ℓ) ≤ 2 ^ Q :=
+          Nat.pow_le_pow_right (by norm_num : 0 < 2) (by
+            dsimp [Q]
+            omega)
+        exact_mod_cast hpowNat
       _ = (1 : ℝ) * (2 : ℝ) ^ Q := by ring
   have hRange :
       16 * |(m : ℝ)| ≤ (2 : ℝ) ^ (k + 1) := by
