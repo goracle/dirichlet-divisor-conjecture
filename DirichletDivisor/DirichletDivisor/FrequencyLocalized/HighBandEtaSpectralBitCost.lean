@@ -183,6 +183,82 @@ theorem highBandEtaSpectralCoordinateMagnitude_mulR_le
   exact max_le (by simpa [scale] using hRe)
     (by simpa [scale] using hIm)
 
+/-- Multiplication by a word on either coordinate axis uses only
+one integer product in each output coordinate. This sharper estimate is
+what keeps Horner evaluation of real and purely imaginary exponentials
+from accumulating an artificial factor of two at every stage. -/
+theorem highBandEtaSpectralCoordinateMagnitude_mulR_axis_le
+    (p : ℕ) (a b : GFx) (A B : ℝ)
+    (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (ha : highBandEtaSpectralCoordinateMagnitude a ≤
+      A * (2 : ℝ) ^ p)
+    (hb : highBandEtaSpectralCoordinateMagnitude b ≤
+      B * (2 : ℝ) ^ p)
+    (haxis : a.re = 0 ∨ a.im = 0) :
+    highBandEtaSpectralCoordinateMagnitude (GFx.mulR p a b) ≤
+      A * B * (2 : ℝ) ^ p + 1 := by
+  let scale : ℝ := (2 : ℝ) ^ p
+  have hscale : 0 < scale := by dsimp [scale]; positivity
+  have hAre : |(a.re : ℝ)| ≤ A * scale :=
+    le_trans (le_max_left _ _) (by simpa [scale, highBandEtaSpectralCoordinateMagnitude] using ha)
+  have hAim : |(a.im : ℝ)| ≤ A * scale :=
+    le_trans (le_max_right _ _) (by simpa [scale, highBandEtaSpectralCoordinateMagnitude] using ha)
+  have hBre : |(b.re : ℝ)| ≤ B * scale :=
+    le_trans (le_max_left _ _) (by simpa [scale, highBandEtaSpectralCoordinateMagnitude] using hb)
+  have hBim : |(b.im : ℝ)| ≤ B * scale :=
+    le_trans (le_max_right _ _) (by simpa [scale, highBandEtaSpectralCoordinateMagnitude] using hb)
+  have hprod : ∀ x y : ℤ,
+      |(x : ℝ)| ≤ A * scale → |(y : ℝ)| ≤ B * scale →
+      |((x * y : ℤ) : ℝ)| ≤ A * B * scale ^ 2 := by
+    intro x y hx hy
+    calc
+      |((x * y : ℤ) : ℝ)| = |(x : ℝ) * (y : ℝ)| := by simp
+      _ = |(x : ℝ)| * |(y : ℝ)| := abs_mul _ _
+      _ ≤ (A * scale) * (B * scale) :=
+        mul_le_mul hx hy (abs_nonneg _) (mul_nonneg hB hscale.le)
+      _ = A * B * scale ^ 2 := by ring
+  have hnumRe :
+      |((a.re * b.re - a.im * b.im : ℤ) : ℝ)| ≤
+        A * B * scale ^ 2 := by
+    rcases haxis with hReZero | hImZero
+    · simpa [hReZero] using hprod a.im b.im hAim hBim
+    · simpa [hImZero] using hprod a.re b.re hAre hBre
+  have hnumIm :
+      |((a.re * b.im + a.im * b.re : ℤ) : ℝ)| ≤
+        A * B * scale ^ 2 := by
+    rcases haxis with hReZero | hImZero
+    · simpa [hReZero] using hprod a.im b.re hAim hBre
+    · simpa [hImZero] using hprod a.re b.im hAre hBim
+  have hRe :
+      |((GFx.mulR p a b).re : ℝ)| ≤ A * B * scale + 1 := by
+    change |((GFx.rdiv (a.re * b.re - a.im * b.im) p : ℤ) : ℝ)| ≤
+      A * B * scale + 1
+    calc
+      _ ≤ |((a.re * b.re - a.im * b.im : ℤ) : ℝ)| / scale + 1 := by
+        simpa [scale] using
+          highBandEtaSpectralRdivAbs_le
+            (a.re * b.re - a.im * b.im) p
+      _ ≤ (A * B * scale ^ 2) / scale + 1 := by
+        exact add_le_add
+          (div_le_div_of_nonneg_right hnumRe hscale.le) le_rfl
+      _ = A * B * scale + 1 := by field_simp
+  have hIm :
+      |((GFx.mulR p a b).im : ℝ)| ≤ A * B * scale + 1 := by
+    change |((GFx.rdiv (a.re * b.im + a.im * b.re) p : ℤ) : ℝ)| ≤
+      A * B * scale + 1
+    calc
+      _ ≤ |((a.re * b.im + a.im * b.re : ℤ) : ℝ)| / scale + 1 := by
+        simpa [scale] using
+          highBandEtaSpectralRdivAbs_le
+            (a.re * b.im + a.im * b.re) p
+      _ ≤ (A * B * scale ^ 2) / scale + 1 := by
+        exact add_le_add
+          (div_le_div_of_nonneg_right hnumIm hscale.le) le_rfl
+      _ = A * B * scale + 1 := by field_simp
+  unfold highBandEtaSpectralCoordinateMagnitude
+  exact max_le (by simpa [scale] using hRe)
+    (by simpa [scale] using hIm)
+
 /-- Exact fixed-point addition adds coordinate magnitudes without
 any rounding loss. -/
 theorem highBandEtaSpectralCoordinateMagnitude_add_le
