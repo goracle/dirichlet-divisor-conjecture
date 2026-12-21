@@ -1201,16 +1201,12 @@ theorem highBandEtaSpectralOuterPhasePrecisionContract
       _ ≤ (N : ℝ) := by linarith
   have hlogSq :
       (Real.log (N : ℝ)) ^ 2 ≤ (2 : ℝ) ^ (2 * lgN) := by
-    have h := mul_le_mul_of_nonneg hlogLe hNpow
-      hlogNonneg (by positivity)
     calc
       (Real.log (N : ℝ)) ^ 2
           ≤ (N : ℝ) ^ 2 := by nlinarith [hlogNonneg, hlogLe]
       _ ≤ ((2 : ℝ) ^ lgN) ^ 2 :=
-        mul_self_le_mul_self hNpow
-      _ = (2 : ℝ) ^ (2 * lgN) := by
-        rw [← pow_mul]
-        norm_num
+        pow_le_pow_left₀ hNpos.le hNpow 2
+      _ = (2 : ℝ) ^ (2 * lgN) := by ring
   have hA :
       A ≤ 9 * (2 : ℝ) ^ (6 * lgN) := by
     dsimp [A]
@@ -1220,11 +1216,7 @@ theorem highBandEtaSpectralOuterPhasePrecisionContract
             mul_le_mul_of_nonneg_right
               (mul_le_mul_of_nonneg_left hlogSq (by norm_num))
               (by positivity)
-      _ = 9 * (2 : ℝ) ^ (6 * lgN) := by
-        rw [← pow_add]
-        congr 1
-        dsimp [s]
-        omega
+      _ = 9 * (2 : ℝ) ^ (6 * lgN) := by ring
   have hceil :
       (Nat.ceil A : ℝ) ≤ 9 * (2 : ℝ) ^ (6 * lgN) + 1 := by
     have hceil' := Nat.ceil_lt_add_one (show 0 ≤ A by
@@ -1242,12 +1234,10 @@ theorem highBandEtaSpectralOuterPhasePrecisionContract
           ≤ 2 * (9 * (2 : ℝ) ^ (6 * lgN) + 2) :=
             mul_le_mul_of_nonneg_left (by linarith) (by norm_num)
       _ ≤ 22 * (2 : ℝ) ^ (6 * lgN) := by
-        nlinarith [hpow1]
+        linarith [hpow1]
       _ ≤ 32 * (2 : ℝ) ^ (6 * lgN) := by
-        nlinarith [hpow1]
-      _ = (2 : ℝ) ^ (6 * lgN + 5) := by
-        rw [show (32 : ℝ) = (2 : ℝ) ^ 5 by norm_num,
-          ← pow_add]
+        linarith [hpow1]
+      _ = (2 : ℝ) ^ (6 * lgN + 5) := by ring
   have hRangeExp : 6 * lgN + 9 ≤ k + 1 := by
     dsimp [k]
     omega
@@ -1263,9 +1253,7 @@ theorem highBandEtaSpectralOuterPhasePrecisionContract
       16 * (Lphase : ℝ)
           ≤ 16 * (2 : ℝ) ^ (6 * lgN + 5) :=
         mul_le_mul_of_nonneg_left hLphase (by norm_num)
-      _ = (2 : ℝ) ^ (6 * lgN + 9) := by
-        rw [show (16 : ℝ) = (2 : ℝ) ^ 4 by norm_num,
-          ← pow_add]
+      _ = (2 : ℝ) ^ (6 * lgN + 9) := by ring
       _ ≤ (2 : ℝ) ^ (k + 1) := hRangePow
   have hlinearNat :
       1280 * (30 * lgN + 1) ≤ 2 ^ (24 * lgN) :=
@@ -1286,9 +1274,9 @@ theorem highBandEtaSpectralOuterPhasePrecisionContract
           32 * (2 : ℝ) ^ (24 * lgN - 5) := by
       have hsum : (24 * lgN - 5) + 5 = 24 * lgN := by omega
       rw [← hsum, pow_add]
-      norm_num
+      ring
     rw [hpowdiv] at hlinear
-    nlinarith
+    linarith
   have hAngleFirst :
       20 * (Lphase : ℝ) * (30 * (lgN : ℝ) + 1) /
           (2 : ℝ) ^ (30 * lgN) ≤ 1 / 2 := by
@@ -1305,7 +1293,9 @@ theorem highBandEtaSpectralOuterPhasePrecisionContract
       rw [hpowDen]
       apply (div_le_iff₀ (by positivity : (0 : ℝ) <
         (2 : ℝ) ^ (6 * lgN + 5) * (2 : ℝ) ^ (24 * lgN - 5))).2
-      nlinarith [hmargin]
+      have hA5 : (0 : ℝ) ≤ (2 : ℝ) ^ (6 * lgN + 5) := by positivity
+      have hm := mul_le_mul_of_nonneg_left hmargin hA5
+      linarith
     exact (div_le_div_of_nonneg_right hmul (by positivity)).trans hsmall
   have hAngleSecond :
       1 / (2 * (2 : ℝ) ^ (30 * lgN)) ≤ 1 / 2 := by
@@ -1313,7 +1303,7 @@ theorem highBandEtaSpectralOuterPhasePrecisionContract
       one_le_pow₀ (by norm_num)
     apply (div_le_iff₀ (by positivity : (0 : ℝ) <
       2 * (2 : ℝ) ^ (30 * lgN))).2
-    nlinarith
+    linarith
   have hAngle :
       20 * (Lphase : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
         1 / (2 * 2 ^ p0) ≤ 1 := by
@@ -1336,8 +1326,8 @@ theorem highBandEtaSpectralOuterPhasePrecisionContract
         |(X : ℝ)| ≤ (Lphase : ℝ) / 2 := by
       dsimp [Lphase]
       push_cast
-      nlinarith [hscaled, hceilLower]
-    nlinarith
+      linarith [hscaled, hceilLower]
+    linarith
   exact ⟨by simpa [Lphase, k, lgN] using hRange,
     by simpa [Lphase, p0, lgN] using hAngle,
     by
