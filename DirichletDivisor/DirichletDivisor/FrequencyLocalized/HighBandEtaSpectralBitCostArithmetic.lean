@@ -2416,7 +2416,6 @@ theorem highBandEtaSpectralRationalOffsetRawBitLengths_le
               ((Csum : ℕ) * (2 : ℝ) ^ R) :=
         mul_le_mul_of_nonneg_left hsumAbs (by positivity)
       _ = (Csum : ℕ) * (2 : ℝ) ^ (q + R) := by
-        rw [← pow_add]
         ring
   have hRle : R ≤ q + R := by omega
   have hpow :
@@ -2439,10 +2438,10 @@ theorem highBandEtaSpectralRationalOffsetRawBitLengths_le
     calc
       _ ≤ |(x : ℝ)| / (den : ℝ) + 1 := hround
       _ ≤ |(x : ℝ)| + 1 := by
-        have hdiv := div_le_self (abs (x : ℝ)) hdenReal
+        have hdiv := div_le_self (abs_nonneg (x : ℝ)) hdenReal
         linarith
       _ ≤ (Csum : ℕ) * (2 : ℝ) ^ (q + R) + 1 := by
-        exact add_le_add_right hxAbs 1
+        linarith [hxAbs]
   exact ⟨
     highBandEtaSpectralIntegerAddBitLength_le
       num den Cnum Cden R hnum hdenBound,
@@ -2501,10 +2500,10 @@ theorem highBandEtaSpectralReciprocalSquareRawBitLengths_le
         push_cast
         ring
       _ = (Cden * Cden : ℕ) * (2 : ℝ) ^ (R + R) := by
-        rw [← pow_add]
+        rw [show 2 * R = R + R by omega]
+        ring
       _ = (Cden * Cden : ℕ) * (2 : ℝ) ^ (2 * R) := by
-        congr 1
-        omega
+        rw [show 2 * R = R + R by omega]
   have hnumSq :
       |((num ^ 2 : ℤ) : ℝ)| ≤
         (Cnum * Cnum : ℕ) * (2 : ℝ) ^ (2 * R) := by
@@ -2517,10 +2516,10 @@ theorem highBandEtaSpectralReciprocalSquareRawBitLengths_le
         push_cast
         ring
       _ = (Cnum * Cnum : ℕ) * (2 : ℝ) ^ (R + R) := by
-        rw [← pow_add]
+        rw [show 2 * R = R + R by omega]
+        ring
       _ = (Cnum * Cnum : ℕ) * (2 : ℝ) ^ (2 * R) := by
-        congr 1
-        omega
+        rw [show 2 * R = R + R by omega]
   have hqCast :
       (((2 : ℤ) ^ q : ℤ) : ℝ) = (2 : ℝ) ^ q := by
     push_cast
@@ -2537,7 +2536,6 @@ theorem highBandEtaSpectralReciprocalSquareRawBitLengths_le
         mul_le_mul_of_nonneg_left hdenSq (by positivity)
       _ = (Cden * Cden : ℕ) *
             (2 : ℝ) ^ (q + 2 * R) := by
-        rw [← pow_add]
         ring
   have hdenWide :
       |((num ^ 2 : ℤ) : ℝ)| ≤
@@ -2572,20 +2570,24 @@ theorem highBandEtaSpectralReciprocalSquareRawBitLengths_le
     calc
       _ ≤
           |(((2 : ℤ) ^ q * den ^ 2 : ℤ) : ℝ)| /
-            (num ^ 2 : ℝ) + 1 := hround
+            ((num ^ 2 : ℤ) : ℝ) + 1 := hround
       _ ≤
           |(((2 : ℤ) ^ q * den ^ 2 : ℤ) : ℝ)| + 1 := by
         have hdiv := div_le_self
-          (abs (((2 : ℤ) ^ q * den ^ 2 : ℤ) : ℝ)) hdenReal
+          (abs_nonneg (((2 : ℤ) ^ q * den ^ 2 : ℤ) : ℝ)) hdenReal
         linarith
       _ ≤ (Cden * Cden : ℕ) *
           (2 : ℝ) ^ (q + 2 * R) + 1 := by
-        exact add_le_add_right hscaled 1
+        linarith [hscaled]
   exact ⟨
-    highBandEtaSpectralIntegerProductBitLength_le
-      den den Cden Cden R hdenBound hdenBound,
-    highBandEtaSpectralIntegerProductBitLength_le
-      num num Cnum Cnum R hnumBound hnumBound,
+    (by
+      rw [sq]
+      exact highBandEtaSpectralIntegerProductBitLength_le
+        den den Cden Cden R hdenBound hdenBound),
+    (by
+      rw [sq]
+      exact highBandEtaSpectralIntegerProductBitLength_le
+        num num Cnum Cnum R hnumBound hnumBound),
     highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
       ((2 : ℤ) ^ q * den ^ 2) (Cden * Cden) (q + 2 * R) hscaled,
     hraw,
