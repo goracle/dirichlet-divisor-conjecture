@@ -2071,6 +2071,93 @@ theorem highBandEtaSpectralPrimitiveFiniteSum_coordinateMagnitude_le_of_schedule
     highBandEtaSpectralPiBits,
     highBandEtaSpectralRangeBits]
 
+/-- For all sufficiently large N, the actual scheduled finite
+primitive has O(L·2^q) integer coordinates at every rational point in its
+support interval. Both the DFT arithmetic budget and the bump-mass
+one-eighth bound are discharged by the existing complete precision
+contract, rather than supplied as auxiliary hypotheses. -/
+theorem highBandEtaSpectralPrimitiveFiniteSum_coordinateMagnitude_eventually :
+    ∃ N₀ : ℕ, 1024 ≤ N₀ ∧
+      ∀ N : ℕ, N₀ ≤ N →
+        ∀ num den : ℤ, 0 < den →
+          |(num : ℝ) / (den : ℝ)| ≤ 1 →
+          highBandEtaSpectralCoordinateMagnitude
+            (highBandEtaSpectralPrimitiveFiniteSumFixedPoint
+              (highBandEtaSpectralGridExponent N)
+              (highBandEtaSpectralArgumentBits N)
+              (highBandEtaSpectralPiBits N)
+              (highBandEtaSpectralRangeBits N)
+              (highBandEtaSpectralPrimitiveCutoff N) num den) ≤
+          (1855 + 19794 *
+            (highBandEtaSpectralPrimitiveCutoff N : ℝ)) *
+            (2 : ℝ) ^ highBandEtaSpectralOutputBits N := by
+  obtain ⟨Nprec, hNprec, hcontract⟩ :=
+    highBandEtaSpectralCompletePrimitivePrecisionContract_eventually
+  let N₀ := max Nprec 1024
+  have hN₀ : 1024 ≤ N₀ := by
+    dsimp [N₀]
+    exact le_max_right _ _
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N hN num den hden hx
+  have hNprec' : Nprec ≤ N :=
+    le_trans (le_max_left _ _) hN
+  have hN1024 : 1024 ≤ N :=
+    le_trans hN₀ hN
+  rcases hcontract N hNprec' with
+    ⟨hTarget, _hL₀, hbudget, hsmall⟩
+  exact highBandEtaSpectralPrimitiveFiniteSum_coordinateMagnitude_le_of_schedule
+    N (highBandEtaSpectralPrimitiveCutoff N) num den
+    hN1024 hTarget le_rfl hden hx hbudget hsmall
+
+/-- The support-clamped rational primitive has the same coordinate bound
+for every rational endpoint. Outside [-1,1] the evaluator returns either
+zero or the saturated right endpoint; on the interior it is the finite
+primitive just bounded above. -/
+theorem highBandEtaSpectralPrimitiveFiniteSumClamped_coordinateMagnitude_eventually :
+    ∃ N₀ : ℕ, 1024 ≤ N₀ ∧
+      ∀ N : ℕ, N₀ ≤ N →
+        ∀ num den : ℤ, 0 < den →
+          highBandEtaSpectralCoordinateMagnitude
+            (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+              (highBandEtaSpectralGridExponent N)
+              (highBandEtaSpectralArgumentBits N)
+              (highBandEtaSpectralPiBits N)
+              (highBandEtaSpectralRangeBits N)
+              (highBandEtaSpectralPrimitiveCutoff N) num den) ≤
+          (1855 + 19794 *
+            (highBandEtaSpectralPrimitiveCutoff N : ℝ)) *
+            (2 : ℝ) ^ highBandEtaSpectralOutputBits N := by
+  obtain ⟨N₀, hN₀, hfinite⟩ :=
+    highBandEtaSpectralPrimitiveFiniteSum_coordinateMagnitude_eventually
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N hN num den hden
+  by_cases hlow : num ≤ -den
+  · simp [highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped,
+      hlow, highBandEtaSpectralCoordinateMagnitude]
+  · by_cases hhigh : den ≤ num
+    · have hdenR : 0 < (den : ℝ) := by exact_mod_cast hden
+      have hx : |(den : ℝ) / (den : ℝ)| ≤ 1 := by
+        rw [div_self (ne_of_gt hdenR)]
+        norm_num
+      have h := hfinite N hN den den hden hx
+      simpa [highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped,
+        hlow, hhigh] using h
+    · have hlo : -den < num := lt_of_not_ge hlow
+      have hhi : num < den := lt_of_not_ge hhigh
+      have hdenR : 0 < (den : ℝ) := by exact_mod_cast hden
+      have hloR : -(den : ℝ) < (num : ℝ) := by exact_mod_cast hlo
+      have hhiR : (num : ℝ) < (den : ℝ) := by exact_mod_cast hhi
+      have hx : |(num : ℝ) / (den : ℝ)| ≤ 1 := by
+        rw [abs_le]
+        constructor
+        · rw [le_div_iff₀ hdenR]
+          linarith
+        · rw [div_le_iff₀ hdenR]
+          linarith
+      have h := hfinite N hN num den hden hx
+      simpa [highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped,
+        hlow, hhigh] using h
+
 /-- Coordinate growth of an exact finite sum of fixed-point words. The
 bound is linear in the number of summands, with no hidden complex-norm
 conversion factor. -/
