@@ -1357,8 +1357,24 @@ theorem highBandEtaSpectralPhaseRepeatedSquaringError_le
         linarith
   have hrec := realExpSquareError_le_four_pow q k
     ((18 * (((q + 4 : ℕ) : ℝ)) + 4) / 2 ^ q) he0 hbudget
-  have hkLe : k ≤ 16 * λ + 12 := by rw [hk]
   have hresult := hrec k le_rfl
+  have hresult' :
+      realExpSquareError q
+          ((18 * (((q + 4 : ℕ) : ℝ)) + 4) / 2 ^ q) k ≤
+        (4 : ℝ) ^ k *
+          ((18 * (((q + 4 : ℕ) : ℝ)) + 5) / 2 ^ q) :=
+    hresult.trans (mul_le_mul_of_nonneg_left heRound (by positivity))
+  have hkpow :
+      (4 : ℝ) ^ k = (2 : ℝ) ^ (32 * λ + 24) := by
+    rw [hk, show (4 : ℝ) = (2 : ℝ) ^ 2 by norm_num, ← pow_mul]
+    congr 1
+    omega
+  have hresult'' :
+      realExpSquareError q
+          ((18 * (((q + 4 : ℕ) : ℝ)) + 4) / 2 ^ q) k ≤
+        1 / (2 : ℝ) ^ (10 * λ) := by
+    rw [hkpow] at hresult'
+    exact hresult'.trans hE
   calc
     realExpSquareError (highBandEtaSpectralOutputBits N)
         ((18 * (((highBandEtaSpectralOutputBits N + 4 : ℕ) : ℝ) + 0) + 4) /
@@ -1367,7 +1383,7 @@ theorem highBandEtaSpectralPhaseRepeatedSquaringError_le
         ≤ 1 / (2 : ℝ) ^ (10 * λ) := by
           simpa [q, hq, p0, k, highBandEtaSpectralOutputBits_eq,
             highBandEtaSpectralRangeBits, highBandEtaSpectralLogBits] using
-            (hresult.trans hE)
+            hresult''
     _ = 1 / (2 : ℝ) ^ (10 * highBandEtaSpectralLogBits N) := by rfl
 
 /-! ## Outer signed-frequency phase precision -/
