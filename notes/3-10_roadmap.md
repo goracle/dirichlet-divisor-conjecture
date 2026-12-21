@@ -20,9 +20,15 @@
 > theorem for each low continuous Fourier coefficient. It also adds
 > `HighBandEtaSpectralPrimitiveSeries.lean`: using coefficient summability
 > as a uniform majorant, this proves that the exact eta primitive is the sum
-> of the interval integrals of its Fourier modes. This entire
-> normalization/alias/termwise-integration batch and its umbrella import
-> postdate the user's latest confirmed green build and remain build-pending.
+> of the interval integrals of its Fourier modes. The newest source additions
+> further give closed-form antiderivatives for each Fourier mode, a uniform
+> two-sided integrated-tail estimate
+> (2^{17}e^{-\sqrt L}\sum_{k\ge0}(k+1)^{-2}), and an exact decomposition
+> of the primitive into its symmetric finite Fourier truncation plus that
+> tail. The resulting uniform finite-truncation error theorem is now present.
+> This entire normalization/alias/termwise-integration/finite-truncation batch
+> and its umbrella import postdate the user's latest confirmed green build
+> and remain build-pending.
 
 > **Closed green analytic chain at the confirmed baseline:** the Fourier
 > coefficient/summability and alias-tail chain; the current source's
