@@ -1,0 +1,182 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCostDimension
+
+@[expose] public section
+
+set_option linter.style.whitespace false
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+/-- Number of fixed-point word operations used by one phase: one integer
+phase-numerator reduction, a Horner evaluation, the two extra squarings in
+exp(i 4t), and the scheduled k further squarings. -/
+def highBandEtaSpectralPhaseWordOperations
+    (p0 k : ℕ) : ℕ :=
+  p0 + 2 * k + 8
+
+/-- Word operations for one dyadic bump evaluation plus its normalization
+by the precomputed bump-mass reciprocal. -/
+def highBandEtaSpectralBumpSampleWordOperations
+    (pArg q : ℕ) : ℕ :=
+  q + 2 * pArg + 6
+
+/-- Cached setup work for the DFT, reciprocal/mode factors and all J
+rational-node Poisson weights. The DFT has 2L+1 signed modes and M samples.
+Each node weight uses two primitive endpoints; each endpoint has four phase
+evaluations per positive/negative retained mode. -/
+def highBandEtaSpectralSetupWordOperations
+    (M L J pArg p0 k q : ℕ) : ℕ :=
+  M * (2 * highBandEtaSpectralBumpSampleWordOperations pArg q + 4) +
+    (2 * L + 1) *
+      (M * (highBandEtaSpectralPhaseWordOperations p0 k + 2) + 3) +
+    J * (8 * L * (highBandEtaSpectralPhaseWordOperations p0 k + 8) +
+      12 * L + 32)
+
+/-- After setup tables are cached, one new real frequency costs J outer
+phase evaluations and J rounded node products/accumulations. -/
+def highBandEtaSpectralQueryWordOperations
+    (J p0 k : ℕ) : ℕ :=
+  J * (highBandEtaSpectralPhaseWordOperations p0 k + 2)
+
+/-- Under the dimension and precision contracts, cached setup takes at most
+(229B+1182B^2) s^5 fixed-point word operations. This is the explicit
+polylogarithmic accounting behind the O(log^5 N) setup claim. -/
+theorem highBandEtaSpectralSetupWordOperations_le
+    (M L J pArg p0 k q S B : ℕ)
+    (hS : 1 ≤ S) (hB : 1 ≤ B)
+    (hM : M ≤ B * S ^ 2) (hL : L ≤ B * S ^ 2)
+    (hJ : J ≤ B * S ^ 2)
+    (hpArg : pArg ≤ 10 * S) (hp0 : p0 ≤ 36 * S)
+    (hk : k ≤ 28 * S) (hq : q ≤ 66 * S) :
+    highBandEtaSpectralSetupWordOperations M L J pArg p0 k q ≤
+      (229 * B + 1182 * B ^ 2) * S ^ 5 := by
+  have hS2 : 1 ≤ S ^ 2 := Nat.one_le_pow 2 hS
+  have hS3 : 1 ≤ S ^ 3 := Nat.one_le_pow 3 hS
+  have hS35 : S ^ 3 ≤ S ^ 5 :=
+    Nat.pow_le_pow_right (by omega : 0 < S) (by omega)
+  have hphase :
+      highBandEtaSpectralPhaseWordOperations p0 k ≤ 100 * S := by
+    dsimp [highBandEtaSpectralPhaseWordOperations]
+    omega
+  have hphase2 :
+      highBandEtaSpectralPhaseWordOperations p0 k + 2 ≤ 102 * S := by
+    dsimp [highBandEtaSpectralPhaseWordOperations] at hphase ⊢
+    omega
+  have hphase8 :
+      highBandEtaSpectralPhaseWordOperations p0 k + 8 ≤ 108 * S := by
+    dsimp [highBandEtaSpectralPhaseWordOperations] at hphase ⊢
+    omega
+  have hsample :
+      highBandEtaSpectralBumpSampleWordOperations pArg q ≤ 92 * S := by
+    dsimp [highBandEtaSpectralBumpSampleWordOperations]
+    omega
+  have hsample2 :
+      2 * highBandEtaSpectralBumpSampleWordOperations pArg q + 4 ≤
+        188 * S := by
+    dsimp [highBandEtaSpectralBumpSampleWordOperations] at hsample ⊢
+    omega
+  have hBS2 : 1 ≤ B * S ^ 2 := by
+    nlinarith [hB, hS2]
+  have h2L : 2 * L + 1 ≤ 3 * B * S ^ 2 := by
+    calc
+      2 * L + 1 ≤ 2 * (B * S ^ 2) + 1 :=
+        Nat.add_le_add_right (Nat.mul_le_mul_left 2 hL) 1
+      _ ≤ 3 * B * S ^ 2 := by omega
+  have hterm1 :
+      M * (2 * highBandEtaSpectralBumpSampleWordOperations pArg q + 4) ≤
+        188 * B * S ^ 5 := by
+    calc
+      _ ≤ (B * S ^ 2) * (188 * S) :=
+        Nat.mul_le_mul hM hsample2
+      _ = (188 * B) * S ^ 3 := by ring
+      _ ≤ (188 * B) * S ^ 5 :=
+        Nat.mul_le_mul_left (188 * B) hS35
+      _ = 188 * B * S ^ 5 := by ring
+  have hinnerDft :
+      M * (highBandEtaSpectralPhaseWordOperations p0 k + 2) + 3 ≤
+        (102 * B + 3) * S ^ 3 := by
+    calc
+      _ ≤ (B * S ^ 2) * (102 * S) + 3 := by
+        exact Nat.add_le_add_right (Nat.mul_le_mul hM hphase2) 3
+      _ = (102 * B) * S ^ 3 + 3 := by ring
+      _ ≤ (102 * B) * S ^ 3 + 3 * S ^ 3 :=
+        Nat.add_le_add_left (Nat.mul_le_mul_left 3 hS3) _
+      _ = (102 * B + 3) * S ^ 3 := by ring
+  have hterm2 :
+      (2 * L + 1) *
+          (M * (highBandEtaSpectralPhaseWordOperations p0 k + 2) + 3) ≤
+        (306 * B ^ 2 + 9 * B) * S ^ 5 := by
+    calc
+      _ ≤ (3 * B * S ^ 2) * ((102 * B + 3) * S ^ 3) :=
+        Nat.mul_le_mul h2L hinnerDft
+      _ = (3 * B * (102 * B + 3)) * S ^ 5 := by ring
+      _ = (306 * B ^ 2 + 9 * B) * S ^ 5 := by ring
+  have hinnerNode :
+      8 * L * (highBandEtaSpectralPhaseWordOperations p0 k + 8) +
+          12 * L + 32 ≤
+        (876 * B + 32) * S ^ 3 := by
+    have hphaseProduct :
+        8 * L * (highBandEtaSpectralPhaseWordOperations p0 k + 8) ≤
+          864 * B * S ^ 3 := by
+      calc
+        _ ≤ (8 * B * S ^ 2) * (108 * S) :=
+          Nat.mul_le_mul
+            (Nat.mul_le_mul_left 8 hL) hphase8
+        _ = 864 * B * S ^ 3 := by ring
+    have hLterm :
+        12 * L ≤ 12 * B * S ^ 3 := by
+      calc
+        12 * L ≤ 12 * B * S ^ 2 :=
+          Nat.mul_le_mul_left 12 hL
+        _ ≤ 12 * B * S ^ 3 := by
+          have hpow : S ^ 2 ≤ S ^ 3 :=
+            Nat.pow_le_pow_right (by omega : 0 < S) (by omega)
+          exact Nat.mul_le_mul_left (12 * B) hpow
+    have hconst : 32 ≤ 32 * S ^ 3 :=
+      Nat.mul_le_mul_left 32 hS3
+    calc
+      _ ≤ 864 * B * S ^ 3 + 12 * B * S ^ 3 + 32 :=
+        Nat.add_le_add (Nat.add_le_add hphaseProduct hLterm) le_rfl
+      _ ≤ 864 * B * S ^ 3 + 12 * B * S ^ 3 + 32 * S ^ 3 :=
+        Nat.add_le_add_left hconst _
+      _ = (876 * B + 32) * S ^ 3 := by ring
+  have hterm3 :
+      J * (8 * L * (highBandEtaSpectralPhaseWordOperations p0 k + 8) +
+          12 * L + 32) ≤
+        (876 * B ^ 2 + 32 * B) * S ^ 5 := by
+    calc
+      _ ≤ (B * S ^ 2) * ((876 * B + 32) * S ^ 3) :=
+        Nat.mul_le_mul hJ hinnerNode
+      _ = (876 * B ^ 2 + 32 * B) * S ^ 5 := by ring
+  unfold highBandEtaSpectralSetupWordOperations
+  calc
+    _ ≤ 188 * B * S ^ 5 +
+        (306 * B ^ 2 + 9 * B) * S ^ 5 +
+        (876 * B ^ 2 + 32 * B) * S ^ 5 :=
+      Nat.add_le_add (Nat.add_le_add hterm1 hterm2) hterm3
+    _ = (229 * B + 1182 * B ^ 2) * S ^ 5 := by ring
+
+/-- Per-query word-operation cost after the reusable spectral tables have
+been constructed. -/
+theorem highBandEtaSpectralQueryWordOperations_le
+    (J p0 k S B : ℕ)
+    (hS : 1 ≤ S) (hB : 1 ≤ B)
+    (hJ : J ≤ B * S ^ 2)
+    (hp0 : p0 ≤ 36 * S) (hk : k ≤ 28 * S) :
+    highBandEtaSpectralQueryWordOperations J p0 k ≤
+      102 * B * S ^ 3 := by
+  have hphase :
+      highBandEtaSpectralPhaseWordOperations p0 k + 2 ≤ 102 * S := by
+    dsimp [highBandEtaSpectralPhaseWordOperations]
+    omega
+  unfold highBandEtaSpectralQueryWordOperations
+  calc
+    _ ≤ (B * S ^ 2) * (102 * S) :=
+      Nat.mul_le_mul hJ hphase
+    _ = 102 * B * S ^ 3 := by ring
+
+
+end ThreeTen
+end DirichletDivisor
