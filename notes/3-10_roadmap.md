@@ -41,21 +41,37 @@
 > `bumpMassFixed_error_of_fourier_alias_explicit`, replaces the Riemann
 > hypothesis by the displayed stretched-exponential alias majorant.
 >
-> The next bridge is now present too:
+> The next bridges are now present too:
 > `bumpMassInvFixed_error_of_fourier_alias_explicit` instantiates the
 > reciprocal-normalization theorem, and
 > `highBandKernelFixedPointEtaDyadic_error_of_fourier_alias_explicit`
 > feeds that certified reciprocal directly into the existing normalized
 > dyadic eta-sample evaluator. Thus a single dyadic eta sample no longer
-> takes an independent mass-inverse certificate. Remaining work is to turn
-> these pointwise samples into a uniform primitive approximation
-> `highBandEtaPrimitive`, instantiate the actual trapezoid weight table,
-> specialize (r,pArg,p,q) to achieve the required global kernel error, and
-> close the bit-cost ledger for all fixed-point mass/sample computations.
-> All declarations in this new source batch, including its import of
-> `HighBandKernelFixedPointSamples`, were added after the user-confirmed
-> green build; do not count them as build-validated until a subsequent full
-> build succeeds.
+> takes an independent mass-inverse certificate.
+>
+> The dyadic samples now construct the primitive itself. The source proves
+> `eta_deriv_abs_le_eight`, hence an 8-Lipschitz bound for `eta`, and
+> `highBandEtaPrimitiveDyadicLeftSum_error` gives analytic left-sum error
+> at most (16\cdot2^{-r}). The endpoint-aware fixed-point sample table
+> adds at most (2E_\eta), with (E_\eta) the explicit Fourier-derived
+> normalized-sample error. Finally,
+> `highBandEtaPrimitiveFourierDyadicApproxAt_error` extends the dyadic
+> table to every real input by clamping outside the bump support and taking
+> the preceding grid point; its uniform error is
+> (20\cdot2^{-r}+2E_\eta).
+>
+> The theorem
+> `highBandKernelFixedPointTrapezoid_total_error_of_fourier_primitive`
+> now composes that concrete primitive with the existing actual-circle-node
+> trapezoid certificate. In this composition, the primitive is no longer an
+> external oracle. The remaining per-node assumptions are still the fixed-
+> point weight arithmetic table and phase table; the next work is to
+> construct those tables from rational node coordinates and the fixed-point
+> exp/reciprocal machinery, then specialize (r,pArg,p,q) and finish the
+> complete bit-cost ledger. All declarations in this new source batch,
+> including its import of `HighBandKernelFixedPointSamples`, were added
+> after the user-confirmed green build; do not count them as build-validated
+> until a subsequent full build succeeds.
 >
 > **Live high-mode frontier:** the current tree additionally has
 > `highBandKernelFixedPointTrapezoid_total_error_of_grid_nodes`, which
