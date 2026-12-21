@@ -909,6 +909,162 @@ theorem highBandEtaSpectralFixedPointDFTSum_coordinateMagnitude_le
       M terms (77 * (2 : ℝ) ^ q) (by positivity) hterms
   simpa [highBandEtaSpectralFixedPointDFTSum, q, M, terms] using hsum
 
+/-- Any retained signed rational-mode phase has bounded integer
+coordinates under the common scheduled error envelope. This is an
+intermediate-width result, not merely a bound on the represented complex
+value: it converts the already-proved circle-character error into a
+coordinate bound at the table's fixed-point scale. -/
+theorem highBandEtaSpectralFixedPointPhase_coordinateMagnitude_le_of_error_envelope
+    (p0 k r pArg j L : ℕ) (m : ℤ)
+    (hrArg : r ≤ pArg)
+    (hj : j < 2 ^ (r + 1))
+    (hmode : |(m : ℝ)| ≤ (L : ℝ))
+    (hRangeL : 16 * (L : ℝ) ≤ 2 ^ (k + 1))
+    (hAngleSmallL :
+      20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1)
+    (hp0 : 5 ≤ p0 + k)
+    (hEnvelope :
+      GFx.realExpSquareError (p0 + k + 2)
+          ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+            2 ^ (p0 + k + 2)) k +
+        2 * (20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0)) ≤ 1) :
+    highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralFixedPointPhase p0 k r pArg j m) ≤
+      2 * (2 : ℝ) ^ (p0 + k + 2) := by
+  have hRangeM :
+      16 * |(m : ℝ)| ≤ 2 ^ (k + 1) :=
+    (mul_le_mul_of_nonneg_left hmode (by norm_num)).trans hRangeL
+  have hangleMul :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) ≤
+        20 * (L : ℝ) * ((p0 : ℝ) + 1) := by
+    exact mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hmode (by norm_num))
+      (by positivity)
+  have hangleM :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0) ≤
+        20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0) := by
+    exact add_le_add
+      (div_le_div_of_nonneg_right hangleMul (by positivity))
+      le_rfl
+  have hAngleSmallM :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1 :=
+    hangleM.trans hAngleSmallL
+  have hcircle :=
+    highBandEtaSpectralFixedPointPhase_circle_error
+      p0 k r pArg j m hrArg hj hRangeM hAngleSmallM hp0
+  have herror :
+      ‖GFx.val (p0 + k + 2)
+          (highBandEtaSpectralFixedPointPhase p0 k r pArg j m) -
+        AddCircle.fourier (-m)
+          (bumpMassGridPoint r pArg j :
+            AddCircle highBandEtaPeriod)‖ ≤
+        GFx.realExpSquareError (p0 + k + 2)
+            ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+              2 ^ (p0 + k + 2)) k +
+          2 * (20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+            1 / (2 * 2 ^ p0)) := by
+    calc
+      _ ≤ GFx.realExpSquareError (p0 + k + 2)
+              ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+                2 ^ (p0 + k + 2)) k +
+            2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+              1 / (2 * 2 ^ p0)) := hcircle
+      _ ≤ _ := add_le_add_left
+        (mul_le_mul_of_nonneg_left hangleM (by norm_num))
+        _
+  have hunit :
+      ‖AddCircle.fourier (-m)
+          (bumpMassGridPoint r pArg j :
+            AddCircle highBandEtaPeriod)‖ = 1 := by
+    first
+      | exact Circle.norm_coe _
+      | (rw [AddCircle.fourier_apply]; exact Circle.norm_coe _)
+  have hphaseOne :
+      GFx.realExpSquareError (p0 + k + 2)
+          ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+            2 ^ (p0 + k + 2)) k +
+        2 * (20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0)) ≤ 1 := hEnvelope
+  exact highBandEtaSpectralPhase_coordinateMagnitude_le
+    (p0 + k + 2)
+    (highBandEtaSpectralFixedPointPhase p0 k r pArg j m)
+    (AddCircle.fourier (-m)
+      (bumpMassGridPoint r pArg j : AddCircle highBandEtaPeriod))
+    (GFx.realExpSquareError (p0 + k + 2)
+        ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+          2 ^ (p0 + k + 2)) k +
+      2 * (20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0)))
+    hunit herror hphaseOne
+
+/-- The common schedule supplies the error envelope for every retained
+primitive mode, so the preceding width estimate applies throughout the
+actual finite DFT coefficient table. -/
+theorem highBandEtaSpectralFixedPointPhase_coordinateMagnitude_le_of_schedule
+    (N j : ℕ) (m : ℤ)
+    (hN : 8 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hmode :
+      |(m : ℝ)| ≤ (highBandEtaSpectralPrimitiveCutoff N : ℝ))
+    (hj : j < 2 ^ (highBandEtaSpectralGridExponent N + 1)) :
+    highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralFixedPointPhase
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N)
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N) j m) ≤
+      2 * (2 : ℝ) ^
+        (highBandEtaSpectralOutputBits N) := by
+  let lgN := highBandEtaSpectralLogBits N
+  let r := highBandEtaSpectralGridExponent N
+  let L := highBandEtaSpectralPrimitiveCutoff N
+  let pArg := highBandEtaSpectralArgumentBits N
+  let p0 := highBandEtaSpectralPiBits N
+  let k := highBandEtaSpectralRangeBits N
+  let q := p0 + k + 2
+  have hcontract :=
+    highBandEtaSpectralRetainedModePrecisionContract N (by omega) hTarget
+  rcases hcontract with
+    ⟨hr, hrArg, hrq, hqp, hrp0k, hp0, hq, hsize,
+      hRangeL, hAngleSmallL, hcut, hgrid, hA⟩
+  have hLdyadic :
+      (L : ℝ) ≤
+        (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5) := by
+    calc
+      (L : ℝ) ≤ (2 : ℝ) ^ (6 * lgN) :=
+        highBandEtaSpectralPrimitiveCutoff_le_dyadic N hTarget
+      _ ≤ (2 : ℝ) ^ (6 * lgN + 5) :=
+        pow_le_pow_right₀ (by norm_num) (by omega)
+  have hphaseBound :=
+    highBandEtaSpectralPrimitivePhaseErrorBound_le N L hN hLdyadic
+  have hphaseBound' :
+      GFx.realExpSquareError q
+          ((18 * ((q : ℝ) + 4) + 4) / 2 ^ q) k +
+        2 * (20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0)) ≤ 1 := by
+    have hone :
+        1 / (2 : ℝ) ^ (9 * lgN) ≤ 1 := by
+      apply (div_le_one (by positivity)).2
+      exact one_le_pow₀ (by norm_num)
+    calc
+      _ = highBandEtaSpectralPrimitivePhaseErrorBound p0 k L := by rfl
+      _ ≤ 1 / (2 : ℝ) ^ (9 * lgN) := by
+        simpa [p0, k, L, lgN] using hphaseBound
+      _ ≤ 1 := hone
+  have hresult :=
+    highBandEtaSpectralFixedPointPhase_coordinateMagnitude_le_of_error_envelope
+      p0 k r pArg j m L hrArg
+      (by simpa [r] using hj) hmode hRangeL hAngleSmallL hp0 hphaseBound'
+  simpa [r, pArg, p0, k, q,
+    highBandEtaSpectralOutputBits,
+    highBandEtaSpectralPiBits,
+    highBandEtaSpectralRangeBits] using hresult
+
 /-- The direct phase-error certificate for each Fourier character
 implies the coordinate-width hypothesis needed by the DFT accumulator. -/
 theorem highBandEtaSpectralFixedPointDFTSum_coordinateMagnitude_le_of_phase_error
