@@ -643,7 +643,7 @@ theorem highBandEtaPrimitive_eq_one_of_one_le
     rw [hreplace]
     simp
   unfold highBandEtaPrimitive
-  rw [hsplit, hzero, eta_integral]
+  rw [← hsplit, hzero, eta_integral]
   norm_num
 
 /-- Spectral primitive evaluator with exact support clamping. Outside
@@ -706,9 +706,12 @@ theorem highBandKernelWeightFromSpectralPrimitive_error :
   let ε : ℝ :=
     2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
       (∑' k : ℕ, (((k + 1 : ℝ) ^ 2)⁻¹))
+  have hseriesNonneg :
+      0 ≤ (∑' k : ℕ, (((k + 1 : ℝ) ^ 2)⁻¹)) :=
+    tsum_nonneg (fun k => by positivity)
   have hε : 0 ≤ ε := by
     dsimp [ε]
-    positivity
+    exact mul_nonneg (by positivity) hseriesNonneg
   have hprimitive' : ∀ x : ℝ,
       |highBandEtaSpectralPrimitiveFiniteSumClampedReal L x -
           highBandEtaPrimitive x| ≤ ε := by
