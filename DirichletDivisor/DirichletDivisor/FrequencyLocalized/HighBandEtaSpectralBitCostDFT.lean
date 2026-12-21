@@ -2592,8 +2592,8 @@ theorem highBandEtaSpectralRationalPhaseNumeratorRawBitLengths_le
       |((-(piFx p0) * m * num : ℤ) : ℝ)| ≤
         (24 * Cm * Cnum : ℕ) * (2 : ℝ) ^ (3 * Q) := by
     calc
-      _ = |(piFx p0 : ℝ)| * |(m : ℝ)| * |(num : ℝ)| := by
-        simp only [Int.cast_mul, Int.cast_neg, abs_mul, abs_neg]
+      _ = |((-(piFx p0) * m : ℤ) : ℝ)| * |(num : ℝ)| := by
+        rw [Int.cast_mul (-(piFx p0) * m) num, abs_mul]
       _ ≤ ((24 * Cm : ℕ) : ℝ) * (2 : ℝ) ^ (2 * Q) *
             ((Cnum : ℝ) * (2 : ℝ) ^ Q) :=
         mul_le_mul hfirst hnum
@@ -2629,10 +2629,10 @@ theorem highBandEtaSpectralRationalPhaseNumeratorRawBitLengths_le
         simpa [highBandEtaSpectralRationalPhaseNumerator] using hround
       _ ≤ |((-(piFx p0) * m * num : ℤ) : ℝ)| + 1 := by
         have hdiv := div_le_self
-          (abs ((-(piFx p0) * m * num : ℤ) : ℝ)) hdenReal
+          (abs_nonneg (((-(piFx p0) * m * num : ℤ) : ℝ))) hdenReal
         linarith
       _ ≤ (24 * Cm * Cnum : ℕ) * (2 : ℝ) ^ (3 * Q) + 1 := by
-        exact add_le_add_right hsecond 1
+        linarith [hsecond]
   exact ⟨
     highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
       (piFx p0) 24 Q hpiQ,
