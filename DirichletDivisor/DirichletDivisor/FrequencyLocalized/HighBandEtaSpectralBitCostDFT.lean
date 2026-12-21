@@ -2842,12 +2842,16 @@ theorem highBandEtaSpectralRationalPhaseNumeratorRawBitLengthsOfScales_le
             ((Cnum : ℝ) * (2 : ℝ) ^ Q) :=
         mul_le_mul hfirst hnum (abs_nonneg _) (by positivity)
       _ = (24 * Cm * Cnum : ℕ) *
-            (2 : ℝ) ^ (p0 + 2 * Q) := by
+            ((2 : ℝ) ^ (p0 + Q) * (2 : ℝ) ^ Q) := by
         push_cast
+        ring
+      _ = (24 * Cm * Cnum : ℕ) *
+            (2 : ℝ) ^ (p0 + Q + Q) := by
         rw [← pow_add]
+      _ = (24 * Cm * Cnum : ℕ) *
+            (2 : ℝ) ^ (p0 + 2 * Q) := by
         congr 1
         omega
-        <;> ring
   have hdenScale :
       (2 : ℝ) ^ Q ≤ (2 : ℝ) ^ (p0 + 2 * Q) := by
     exact_mod_cast
@@ -2974,11 +2978,12 @@ theorem highBandEtaSpectralRationalPhaseNumeratorRawBitLengthsOfIndependentScale
             ((Cnum : ℝ) * (2 : ℝ) ^ Qnum) :=
         mul_le_mul hfirst hnum (abs_nonneg _) (by positivity)
       _ = (24 * Cm * Cnum : ℕ) *
-            (2 : ℝ) ^ (p0 + Qm + Qnum) := by
+            ((2 : ℝ) ^ (p0 + Qm) * (2 : ℝ) ^ Qnum) := by
         push_cast
-        rw [show p0 + Qm + Qnum = (p0 + Qm) + Qnum by omega,
-          ← pow_add]
         ring
+      _ = (24 * Cm * Cnum : ℕ) *
+            (2 : ℝ) ^ (p0 + Qm + Qnum) := by
+        rw [← pow_add]
   let P : ℕ := p0 + Qm + Qnum
   have hdenScalePow :
       (2 : ℝ) ^ Qden ≤ (2 : ℝ) ^ P := by
