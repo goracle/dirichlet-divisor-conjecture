@@ -247,23 +247,31 @@ theorem highBandEtaSpectralMulRRawNumeratorMagnitude_le
   have hmulRR :
       |(a.re : ℝ) * (b.re : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
+    have hAscale : 0 ≤ A * scale := mul_nonneg hA (by positivity)
     have hBscale : 0 ≤ B * scale := mul_nonneg hB (by positivity)
-    exact mul_le_mul hAre hBre (abs_nonneg _) hBscale
+    exact mul_le_mul hAre hBre (abs_nonneg _)
+      (mul_nonneg hAscale hBscale)
   have hmulII :
       |(a.im : ℝ) * (b.im : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
+    have hAscale : 0 ≤ A * scale := mul_nonneg hA (by positivity)
     have hBscale : 0 ≤ B * scale := mul_nonneg hB (by positivity)
-    exact mul_le_mul hAim hBim (abs_nonneg _) hBscale
+    exact mul_le_mul hAim hBim (abs_nonneg _)
+      (mul_nonneg hAscale hBscale)
   have hmulRI :
       |(a.re : ℝ) * (b.im : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
+    have hAscale : 0 ≤ A * scale := mul_nonneg hA (by positivity)
     have hBscale : 0 ≤ B * scale := mul_nonneg hB (by positivity)
-    exact mul_le_mul hAre hBim (abs_nonneg _) hBscale
+    exact mul_le_mul hAre hBim (abs_nonneg _)
+      (mul_nonneg hAscale hBscale)
   have hmulIR :
       |(a.im : ℝ) * (b.re : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
+    have hAscale : 0 ≤ A * scale := mul_nonneg hA (by positivity)
     have hBscale : 0 ≤ B * scale := mul_nonneg hB (by positivity)
-    exact mul_le_mul hAim hBre (abs_nonneg _) hBscale
+    exact mul_le_mul hAim hBre (abs_nonneg _)
+      (mul_nonneg hAscale hBscale)
   constructor
   · calc
       |((a.re * b.re - a.im * b.im : ℤ) : ℝ)|
@@ -271,7 +279,7 @@ theorem highBandEtaSpectralMulRRawNumeratorMagnitude_le
               (a.im : ℝ) * (b.im : ℝ)| := by push_cast; rfl
       _ ≤ |(a.re : ℝ) * (b.re : ℝ)| +
             |(a.im : ℝ) * (b.im : ℝ)| := by
-          highBandEtaSpectralRealAbsSub_le
+          exact highBandEtaSpectralRealAbsSub_le
             ((a.re : ℝ) * (b.re : ℝ))
             ((a.im : ℝ) * (b.im : ℝ))
       _ ≤ (A * scale) * (B * scale) +
@@ -1050,19 +1058,27 @@ theorem highBandEtaSpectralCoordinateMagnitude_mulR_le
   have hmulRR :
       |(a.re : ℝ) * (b.re : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
-    exact mul_le_mul hAre hBre (abs_nonneg _) (mul_nonneg hA hscale.le)
+    exact mul_le_mul hAre hBre (abs_nonneg _)
+      (mul_nonneg (mul_nonneg hA hscale.le)
+        (mul_nonneg hB hscale.le))
   have hmulII :
       |(a.im : ℝ) * (b.im : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
-    exact mul_le_mul hAim hBim (abs_nonneg _) (mul_nonneg hA hscale.le)
+    exact mul_le_mul hAim hBim (abs_nonneg _)
+      (mul_nonneg (mul_nonneg hA hscale.le)
+        (mul_nonneg hB hscale.le))
   have hmulRI :
       |(a.re : ℝ) * (b.im : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
-    exact mul_le_mul hAre hBim (abs_nonneg _) (mul_nonneg hA hscale.le)
+    exact mul_le_mul hAre hBim (abs_nonneg _)
+      (mul_nonneg (mul_nonneg hA hscale.le)
+        (mul_nonneg hB hscale.le))
   have hmulIR :
       |(a.im : ℝ) * (b.re : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
-    exact mul_le_mul hAim hBre (abs_nonneg _) (mul_nonneg hA hscale.le)
+    exact mul_le_mul hAim hBre (abs_nonneg _)
+      (mul_nonneg (mul_nonneg hA hscale.le)
+        (mul_nonneg hB hscale.le))
   have hnumRe :
       |((a.re * b.re - a.im * b.im : ℤ) : ℝ)| ≤
         2 * A * B * scale ^ 2 := by
@@ -1072,9 +1088,9 @@ theorem highBandEtaSpectralCoordinateMagnitude_mulR_le
               (a.im : ℝ) * (b.im : ℝ)| := by push_cast; rfl
       _ ≤ |(a.re : ℝ) * (b.re : ℝ)| +
             |(a.im : ℝ) * (b.im : ℝ)| := by
-          simpa only [sub_zero, zero_sub, abs_neg] using
-            (abs_sub_le ((a.re : ℝ) * (b.re : ℝ)) (0 : ℝ)
-              ((a.im : ℝ) * (b.im : ℝ)))
+          exact highBandEtaSpectralRealAbsSub_le
+            ((a.re : ℝ) * (b.re : ℝ))
+            ((a.im : ℝ) * (b.im : ℝ))
       _ ≤ (A * scale) * (B * scale) +
             (A * scale) * (B * scale) :=
           add_le_add hmulRR hmulII
@@ -1088,7 +1104,7 @@ theorem highBandEtaSpectralCoordinateMagnitude_mulR_le
               (a.im : ℝ) * (b.re : ℝ)| := by push_cast; rfl
       _ ≤ |(a.re : ℝ) * (b.im : ℝ)| +
             |(a.im : ℝ) * (b.re : ℝ)| :=
-          abs_add_le _ _
+          highBandEtaSpectralRealAbsAdd_le _ _
       _ ≤ (A * scale) * (B * scale) +
             (A * scale) * (B * scale) :=
           add_le_add hmulRI hmulIR
