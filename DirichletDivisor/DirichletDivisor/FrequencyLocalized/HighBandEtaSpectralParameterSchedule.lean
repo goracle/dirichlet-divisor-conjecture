@@ -1475,7 +1475,7 @@ theorem highBandEtaSpectralPhaseModeCutoff_le_dyadic
   simpa [Lphase, lgN] using hphase
 
 /-- A stronger linear absorption inequality for the outer angle error. -/
-private theorem highBandEtaSpectral_linear_phase_angle
+theorem highBandEtaSpectral_linear_phase_angle
     (n : ℕ) (hn : 3 ≤ n) :
     30000 * (n + 1) ≤ 2 ^ (10 * n) := by
   induction n, hn using Nat.le_induction with
