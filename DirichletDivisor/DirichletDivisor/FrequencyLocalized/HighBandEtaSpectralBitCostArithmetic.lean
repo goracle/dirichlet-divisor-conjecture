@@ -1009,7 +1009,7 @@ theorem highBandEtaSpectralRdivAbs_le (x : ℤ) (p : ℕ) :
             |(x : ℝ) / (2 : ℝ) ^ p| := htriangle
     _ ≤ (1 / 2 : ℝ) + |(x : ℝ) / (2 : ℝ) ^ p| :=
       add_le_add hround le_rfl
-    _ = |(x : ℝ)| / (2 : ℝ) ^ p + 1 / 2 := by rw [hdiv]
+    _ = |(x : ℝ)| / (2 : ℝ) ^ p + 1 / 2 := by rw [hdiv]; ring
     _ ≤ |(x : ℝ)| / (2 : ℝ) ^ p + 1 := by linarith
 
 theorem highBandEtaSpectralRdivGAbs_le
@@ -1328,7 +1328,7 @@ theorem highBandEtaSpectralExpCoeff_coordinateMagnitude_le
         have hdiv :
             (2 : ℝ) ^ p / ((k.factorial : ℤ) : ℝ) ≤
               (2 : ℝ) ^ p := by
-          apply (div_le_iff₀ hfactReal).2
+          apply (div_le_iff₀ (lt_of_lt_of_le one_pos hfactReal)).2
           nlinarith [hfactReal]
         nlinarith [hdiv]
       _ ≤ 2 * (2 : ℝ) ^ p := by nlinarith [hscale]
@@ -1585,7 +1585,9 @@ theorem highBandEtaSpectralExpICoordinateMagnitude_le
   calc
     highBandEtaSpectralCoordinateMagnitude (GFx.expI p T)
         ≤ ((p + 4 : ℕ) : ℝ) * (2 + 1) * (2 : ℝ) ^ p := hhorner'
-    _ = 3 * ((p + 4 : ℕ) : ℝ) * (2 : ℝ) ^ p := by norm_num
+    _ = 3 * ((p + 4 : ℕ) : ℝ) * (2 : ℝ) ^ p := by
+      push_cast
+      ring
 
 /-- The real-axis exponential Horner table has the same O(p) integer
 coordinate magnitude bound at every prefix. -/
@@ -1619,7 +1621,9 @@ theorem highBandEtaSpectralExpRealCoordinateMagnitude_le
   calc
     highBandEtaSpectralCoordinateMagnitude (GFx.expReal p T)
         ≤ ((p + 4 : ℕ) : ℝ) * (2 + 1) * (2 : ℝ) ^ p := hhorner'
-    _ = 3 * ((p + 4 : ℕ) : ℝ) * (2 : ℝ) ^ p := by norm_num
+    _ = 3 * ((p + 4 : ℕ) : ℝ) * (2 : ℝ) ^ p := by
+      push_cast
+      ring
 
 /-- Every Horner multiplication and exact coefficient-addition
 stage in the imaginary-axis Taylor initializer has the preceding raw
