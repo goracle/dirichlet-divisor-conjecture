@@ -1689,11 +1689,19 @@ theorem highBandEtaPrimitiveFourierDyadicApprox_error
       highBandEtaPrimitiveFourierDyadicApprox r pArg q k| ≤
       16 / (2 : ℝ) ^ r +
         2 * highBandEtaDyadicFourierError pArg pArg q r := by
+  have hseries :
+      0 ≤ (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) :=
+    tsum_nonneg (fun n => by positivity)
+  have hεeta :
+      0 ≤ highBandEtaDyadicFourierError pArg pArg q r := by
+    unfold highBandEtaDyadicFourierError
+      bumpMassInverseFourierError bumpMassFourierGridError
+    positivity
   apply highBandEtaPrimitiveDyadicSampleApprox_error
     r pArg q k hrArg hk
     (highBandKernelFixedPointEtaGridSample r pArg q)
     (highBandEtaDyadicFourierError pArg pArg q r)
-    (by positivity)
+    hεeta
   intro j hj
   exact highBandKernelFixedPointEtaGridSample_error_of_fourier_alias
     r pArg q j hr hrArg hrq hqp hbudget hA hsmall
