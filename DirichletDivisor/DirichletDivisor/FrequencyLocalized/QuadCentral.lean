@@ -176,5 +176,58 @@ theorem lemma55_central_auto (α β θ c K w g0 : ℝ) (j : ℕ) (hβ : 0 < β) 
     linarith [mul_comm y θ]
   exact lemma55_central α β θ c K w g0 t1 t2 j hβ hK hw hg0 h1 h12 h2 hup hlow
 
+theorem min_add_le_min_add (K v W : ℝ) (hW : 0 ≤ W) :
+    min K (v + W) ≤ min K v + W := by
+  rcases le_total K v with h | h
+  · rw [min_eq_left h]
+    exact le_trans (min_le_left _ _) (by linarith)
+  · rw [min_eq_right h]
+    exact min_le_right _ _
+
+/-- **Lemma 5.5, outer `y`-integral, simplified central bound** (`θ > 0`):
+at most `K^j (K F + (2βw + 2g0)/θ · 4/√β)`, `F = 1/(√2 π g0) + 1/(2 π g0)`. -/
+theorem lemma55_central_simple (α β θ c K w g0 : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
+    (hw : 0 ≤ w) (hθ : 0 < θ) (hg0 : 0 < g0) :
+    ‖∫ y in (0 : ℝ)..K,
+        (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((c : ℂ) * (y : ℂ) ^ 3))) *
+          ∫ x in (0 : ℝ)..w, quadPhase (α - θ * y) β (x : ℂ)‖ ≤
+      K ^ j * (K * (1 / (Real.sqrt 2 * Real.pi * g0) + 1 / (2 * Real.pi * g0)) +
+        (2 * β * w + 2 * g0) / θ * (4 / Real.sqrt β)) := by
+  have h := lemma55_central_auto α β θ c K w g0 j hβ hK hw hθ hg0
+  set v : ℝ := (α - 2 * β * w - g0) / θ with hv
+  set W : ℝ := (2 * β * w + 2 * g0) / θ with hW
+  set u : ℝ := (α + g0) / θ with hu
+  set t1 : ℝ := max 0 (min K v) with ht1
+  set t2 : ℝ := max t1 (min K u) with ht2
+  set F : ℝ := 1 / (Real.sqrt 2 * Real.pi * g0) + 1 / (2 * Real.pi * g0) with hF
+  have hs2 : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+  have hpi : 0 < Real.pi := Real.pi_pos
+  have hF0 : 0 ≤ F := by positivity
+  have hS0 : 0 ≤ 4 / Real.sqrt β := by positivity
+  have hW0 : 0 ≤ W := by positivity
+  have huvW : u = v + W := by
+    rw [hu, hv, hW, ← add_div]
+    congr 1
+    ring
+  have h12 : t1 ≤ t2 := le_max_left _ _
+  have hmin : min K v ≤ t1 := le_max_right _ _
+  have hdiff : t2 - t1 ≤ W := by
+    have hm : min K u ≤ t1 + W := by
+      rw [huvW]
+      have := min_add_le_min_add K v W hW0
+      linarith
+    have : t2 ≤ t1 + W := max_le (by linarith) hm
+    linarith
+  have ht1K : t1 ≤ K := max_le hK (min_le_left _ _)
+  have hmain : K ^ j * (t1 * F + (t2 - t1) * (4 / Real.sqrt β) + (K - t2) * F) ≤
+      K ^ j * (K * F + W * (4 / Real.sqrt β)) := by
+    apply mul_le_mul_of_nonneg_left _ (pow_nonneg hK j)
+    have a1 : (t1 + (K - t2)) * F ≤ K * F :=
+      mul_le_mul_of_nonneg_right (by linarith) hF0
+    have a2 : (t2 - t1) * (4 / Real.sqrt β) ≤ W * (4 / Real.sqrt β) :=
+      mul_le_mul_of_nonneg_right hdiff hS0
+    nlinarith [a1, a2]
+  exact le_trans h hmain
+
 end ThreeTen
 end DirichletDivisor
