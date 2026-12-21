@@ -405,14 +405,19 @@ theorem highBandEtaSpectralKernelNodeWeightFixedPoint_error :
   have htarget :
       highBandKernelWeightFromPrimitive highBandEtaPrimitive v =
         θ * v ^ (-2 : ℝ) := by
-    simp [highBandKernelWeightFromPrimitive, θ]
+    dsimp only [θ]
+    unfold highBandKernelWeightFromPrimitive
+    rw [← highThetaBand_eq_etaPrimitive]
   change ‖val q (GFx.mulR q cut recip) -
       (highBandKernelWeightFromPrimitive
         highBandEtaPrimitive v : ℂ)‖ ≤ _
   rw [htarget, hpowEq]
+  have hcθg : (((θ * g : ℝ)) : ℂ) = (θ : ℂ) * (g : ℂ) :=
+    Complex.ofReal_mul _ _
+  rw [hcθg]
   calc
     ‖val q (GFx.mulR q cut recip) -
-        (θ * g : ℝ)‖
+        (θ : ℂ) * (g : ℂ)‖
       ≤ ‖val q (GFx.mulR q cut recip) -
             val q cut * val q recip‖ +
           ‖val q cut * val q recip -
@@ -492,7 +497,7 @@ theorem highBandEtaSpectralKernelNodePhaseFixedPoint_error
     rw [hratio, abs_div, abs_of_pos (by positivity : (0 : ℝ) < (2 : ℝ) ^ s)]
     apply (div_le_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ s)).2
     rw [abs_of_nonneg (le_trans (by norm_num : (0 : ℝ) ≤ 2 / 3) hvlo)]
-    exact le_trans hvhi hpow
+    linarith [le_trans hvhi hpow]
   have hmBound : |(m : ℝ)| ≤ (Lphase : ℝ) := by
     dsimp [m]
     rw [Int.cast_neg, abs_neg]
@@ -727,6 +732,7 @@ theorem highBandEtaSpectralKernelTrapezoid_total_error :
         intro j hj
         simpa [highBandEtaSpectralKernelNodePhases, q, εz] using
           hphase j hj)
-  simpa [q, εw, εz] using hgridNodes
+  simpa [q, εw, εz, highBandEtaSpectralKernelNodeWeights,
+    highBandEtaSpectralKernelNodePhases] using hgridNodes
 end ThreeTen
 end DirichletDivisor
