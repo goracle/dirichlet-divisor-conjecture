@@ -250,5 +250,27 @@ theorem highBandEtaSpectralGridCoefficient_eq_alias_tsum
               exact highBandEtaSpectralFilteredTsum_affine
                 M hM m highBandEtaPeriodicFourierCoeff
 
+
+/-- On the power-of-two grid used by the fixed-point eta evaluator, the DFT
+is literally the finite Fourier transform of the dyadic eta samples from
+`bumpMassGridPoint`. This is the exact-sample input for the subsequent
+fixed-point DFT arithmetic. -/
+theorem highBandEtaSpectralGridCoefficient_eq_dyadic_eta_sum
+    (r pArg : ℕ) (hrArg : r ≤ pArg) (m : ℤ) :
+    highBandEtaSpectralGridCoefficient (2 ^ (r + 1)) m =
+      ((2 ^ (r + 1) : ℕ) : ℂ)⁻¹ *
+        ∑ j ∈ Finset.range (2 ^ (r + 1)),
+          (eta (bumpMassGridPoint r pArg j) : ℂ) *
+            AddCircle.fourier (-m)
+              (bumpMassGridPoint r pArg j :
+                AddCircle highBandEtaPeriod) := by
+  unfold highBandEtaSpectralGridCoefficient
+  congr 1
+  apply Finset.sum_congr rfl
+  intro j hj
+  rw [bumpMassEtaGridSample_eq_eta r pArg j hrArg
+      (Finset.mem_range.mp hj),
+    bumpMassEtaGridPoint_sub_one_eq_gridPoint r pArg j hrArg]
+
 end ThreeTen
 end DirichletDivisor
