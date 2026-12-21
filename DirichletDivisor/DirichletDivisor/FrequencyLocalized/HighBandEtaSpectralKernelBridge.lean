@@ -231,7 +231,7 @@ theorem highBandEtaSpectralKernelNodeWeightFixedPoint_error :
     exact highBandKernelGridNodeDenominator_pos M hM
   have hdenR : 0 < (den : ℝ) := by exact_mod_cast hden
   have hnumR : 0 < (num : ℝ) := by exact_mod_cast hnum
-  have hvMem := highBandKernelGridNodeCoordinate_mem M j hM hj
+  have hvMem := highBandKernelGridNodeCoordinate_mem M j
   have hvLo : 2 / 3 ≤ v := by simpa [v] using hvMem.1
   have hvHi : v ≤ 2 := by simpa [v] using hvMem.2
   have hvPos : 0 < v := lt_of_lt_of_le (by norm_num) hvLo
@@ -414,6 +414,101 @@ theorem highBandEtaSpectralKernelNodeWeightFixedPoint_error :
         r pArg p0 k L := by
       simp [highBandEtaSpectralKernelNodeWeightErrorBound, εP, εR, q]
       ring
+
+
+
+/-- Fixed-point oscillatory phase at the exact rational trapezoid node.
+For dyadic frequency xi = X/2^s, the desired character is the Fourier
+character with signed integer mode m = -2X at rational point v/2^s. -/
+def highBandEtaSpectralKernelNodePhaseFixedPoint
+    (p0 k Lphase s M j X : ℕ) : GFx :=
+  let num : ℤ := highBandKernelGridNodeNumerator M j
+  let den : ℤ := highBandKernelGridNodeDenominator M
+  highBandEtaSpectralRationalPhase p0 k num
+    (den * (2 : ℤ) ^ s) (-((2 * X : ℕ) : ℤ))
+
+/-- The generated rational phase approximates the exact trapezoid-node
+phase, with a uniform bound controlled by the largest retained mode. -/
+theorem highBandEtaSpectralKernelNodePhaseFixedPoint_error
+    (p0 k Lphase s M j X : ℕ)
+    (hM : 0 < M) (hj : j < M) (hs : 1 ≤ s)
+    (hRangeL : 16 * (Lphase : ℝ) ≤ 2 ^ (k + 1))
+    (hAngleSmallL :
+      20 * (Lphase : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1)
+    (hp0 : 5 ≤ p0 + k)
+    (hmode : 2 * X ≤ Lphase) :
+    ‖val (p0 + k + 2)
+        (highBandEtaSpectralKernelNodePhaseFixedPoint
+          p0 k Lphase s M j X) -
+      highBandKernelGridNodePhase M j
+        ((X : ℝ) / 2 ^ s)‖ ≤
+      highBandEtaSpectralPrimitivePhaseErrorBound p0 k Lphase := by
+  let num : ℤ := highBandKernelGridNodeNumerator M j
+  let den : ℤ := highBandKernelGridNodeDenominator M
+  let den' : ℤ := den * (2 : ℤ) ^ s
+  let v : ℝ := highBandKernelGridNodeCoordinate M j
+  let x : ℝ := (num : ℝ) / (den' : ℝ)
+  let m : ℤ := -((2 * X : ℕ) : ℤ)
+  have hden : 0 < den := by
+    dsimp [den]
+    exact highBandKernelGridNodeDenominator_pos M hM
+  have hden' : 0 < den' := by
+    dsimp [den']
+    positivity
+  have hvMem := highBandKernelGridNodeCoordinate_mem M j
+  have hvlo : 2 / 3 ≤ v := by simpa [v] using hvMem.1
+  have hvhi : v ≤ 2 := by simpa [v] using hvMem.2
+  have hvNode : v = (num : ℝ) / (den : ℝ) := by
+    simpa [v, num, den] using
+      highBandKernelGridNodeCoordinate_eq_rational M j hM hj
+  have hratio : x = v / (2 : ℝ) ^ s := by
+    dsimp [x, den']
+    rw [hvNode]
+    push_cast
+    field_simp [ne_of_gt (by exact_mod_cast hden : (0 : ℝ) < (den : ℝ))]
+    <;> ring
+  have hpow : (1 : ℝ) ≤ (2 : ℝ) ^ s :=
+    one_le_pow₀ (by norm_num)
+  have hx : |x| ≤ 1 := by
+    rw [hratio, abs_div, abs_of_pos (by positivity)]
+    apply (div_le_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ s)).2
+    rw [abs_of_nonneg (le_trans (by norm_num : (0 : ℝ) ≤ 2 / 3) hvlo)]
+    nlinarith [hvhi, hpow]
+  have hmBound : |(m : ℝ)| ≤ (Lphase : ℝ) := by
+    dsimp [m]
+    rw [Int.cast_neg, abs_neg]
+    have hcast : ((2 * X : ℕ) : ℝ) ≤ (Lphase : ℝ) := by
+      exact_mod_cast hmode
+    simpa using hcast
+  have hphase :=
+    highBandEtaSpectralRationalPhase_circle_error_of_mode_bound
+      p0 k Lphase num den' m hden' hx hRangeL
+      hAngleSmallL hp0 hmBound
+  have hchar :
+      AddCircle.fourier (-m) (x : AddCircle highBandEtaPeriod) =
+        Complex.exp (Complex.I * (((-Real.pi * (m : ℝ) * x) : ℝ) : ℂ)) := by
+    exact highBandEtaSpectralCircleCharacter_eq m x
+  have hangle :
+      -Real.pi * (m : ℝ) * x =
+        2 * Real.pi * ((X : ℝ) / 2 ^ s) * v := by
+    rw [hratio]
+    dsimp [m]
+    push_cast
+    ring
+  have htarget :
+      Complex.exp (Complex.I * (((-Real.pi * (m : ℝ) * x) : ℝ) : ℂ)) =
+        highBandKernelGridNodePhase M j ((X : ℝ) / 2 ^ s) := by
+    rw [hangle]
+    rfl
+  have hfixed :
+      highBandEtaSpectralKernelNodePhaseFixedPoint
+          p0 k Lphase s M j X =
+        highBandEtaSpectralRationalPhase p0 k num den' m := by
+    simp [highBandEtaSpectralKernelNodePhaseFixedPoint,
+      num, den, den', m]
+  rw [hfixed, ← hchar, htarget] at hphase
+  simpa [x, num, den'] using hphase
 
 end ThreeTen
 end DirichletDivisor
