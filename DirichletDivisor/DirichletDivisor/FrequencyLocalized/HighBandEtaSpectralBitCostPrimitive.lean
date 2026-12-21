@@ -427,12 +427,17 @@ theorem highBandEtaSpectralInversePiMode_coordinateMagnitude_le
   have hmR : 1 ≤ (m : ℝ) := by
     exact_mod_cast (show 1 ≤ m by omega)
   have hpi : 1 ≤ Real.pi := by linarith [Real.pi_gt_three]
-  have hden : 1 ≤ Real.pi * (m : ℝ) := by nlinarith
+  have hden : 1 ≤ Real.pi * (m : ℝ) := by
+    calc
+      1 = 1 * 1 := by ring
+      _ ≤ Real.pi * (m : ℝ) :=
+        mul_le_mul hpi hmR (by norm_num) (by linarith [Real.pi_pos])
   have htargetNorm :
       ‖(((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)‖ ≤ 1 := by
     rw [Complex.norm_real, Real.norm_eq_abs]
     rw [abs_of_pos (inv_pos.mpr (mul_pos Real.pi_pos (by positivity)))]
-    exact (inv_le_one₀ (by positivity)).2 hden
+    change 1 / (Real.pi * (m : ℝ)) ≤ 1
+    exact (div_le_one (by positivity)).2 hden
   have herror' :
       ‖GFx.val q (highBandEtaSpectralInversePiMode q m) -
         (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)‖ ≤
@@ -443,7 +448,9 @@ theorem highBandEtaSpectralInversePiMode_coordinateMagnitude_le
           (m : ℝ) * (20 * ((q : ℝ) + 1) / (2 : ℝ) ^ q) := h
       _ ≤ 2 / (2 : ℝ) ^ q +
           (m : ℝ) * (20 * ((q : ℝ) + 1) / (2 : ℝ) ^ q) := by
-        gcongr
+        apply add_le_add_right
+        exact (div_le_div_of_nonneg_right
+          (by norm_num : (1 : ℝ) ≤ 2) (by positivity))
   have hnorm :
       ‖GFx.val q (highBandEtaSpectralInversePiMode q m)‖ ≤ 2 := by
     calc
