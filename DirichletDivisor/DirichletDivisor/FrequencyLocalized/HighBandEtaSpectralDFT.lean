@@ -51,7 +51,7 @@ theorem highBandEtaSpectralShiftedCharacterAverage_eq
             AddCircle.fourier d ((-1 : ℝ) : AddCircle highBandEtaPeriod) := by
               apply Finset.sum_congr rfl
               intro j hj
-              rw [sub_eq_add_neg, bumpMassEtaFourier_add_argument]
+              rw [sub_eq_add_neg, bumpMassEtaFourier_add_argument, AddCircle.coe_neg]
       _ = _ := by rw [Finset.sum_mul]
   calc
     highBandEtaSpectralShiftedCharacterAverage M d =
@@ -64,14 +64,14 @@ theorem highBandEtaSpectralShiftedCharacterAverage_eq
     _ = if (M : ℤ) ∣ d then 1 else 0 := by
           rw [bumpMassEtaCharacterAverage_eq M hM d]
           by_cases hd : (M : ℤ) ∣ d
-          · obtain ⟨k, hk⟩ := hd
+          · obtain ⟨k, hk⟩ := id hd
             have hphase :
                 AddCircle.fourier d
                   ((-1 : ℝ) : AddCircle highBandEtaPeriod) = 1 := by
               rw [hk]
               exact bumpMassEtaShiftPhase_eq_one M hMeven k
-            simp [hd, hphase]
-          · simp [hd]
+            rw [if_pos hd, hphase, mul_one]
+          · rw [if_neg hd, zero_mul]
 
 /-- Reindex a filtered integer sum on one affine residue class modulo M. -/
 theorem highBandEtaSpectralFilteredTsum_affine
@@ -172,6 +172,28 @@ theorem highBandEtaSpectralGridCoefficient_eq_alias_tsum
               (bumpMassEtaGridPoint M j -
                 ((1 : ℝ) : AddCircle highBandEtaPeriod))) :=
     hasSum_sum hsample
+  have hterm : ∀ n : ℤ,
+      (M : ℂ)⁻¹ *
+          (∑ j ∈ Finset.range M,
+            highBandEtaPeriodicFourierCoeff n *
+              AddCircle.fourier (n - m)
+                (bumpMassEtaGridPoint M j -
+                  ((1 : ℝ) : AddCircle highBandEtaPeriod))) =
+        if (M : ℤ) ∣ n - m then highBandEtaPeriodicFourierCoeff n else 0 := by
+    intro n
+    have h1 : (M : ℂ)⁻¹ *
+          (∑ j ∈ Finset.range M,
+            highBandEtaPeriodicFourierCoeff n *
+              AddCircle.fourier (n - m)
+                (bumpMassEtaGridPoint M j -
+                  ((1 : ℝ) : AddCircle highBandEtaPeriod))) =
+        highBandEtaPeriodicFourierCoeff n *
+          highBandEtaSpectralShiftedCharacterAverage M (n - m) := by
+      unfold highBandEtaSpectralShiftedCharacterAverage
+      rw [← Finset.mul_sum]
+      ring
+    rw [h1, highBandEtaSpectralShiftedCharacterAverage_eq M hM hMeven (n - m)]
+    split_ifs <;> simp
   calc
     highBandEtaSpectralGridCoefficient M m =
         (M : ℂ)⁻¹ *
@@ -192,59 +214,8 @@ theorem highBandEtaSpectralGridCoefficient_eq_alias_tsum
                     ((1 : ℝ) : AddCircle highBandEtaPeriod))) := by
               rw [← tsum_mul_left]
     _ = ∑' n : ℤ,
-          highBandEtaPeriodicFourierCoeff n *
-            highBandEtaSpectralShiftedCharacterAverage M (n - m) := by
-              apply tsum_congr
-              intro n
-              unfold highBandEtaSpectralShiftedCharacterAverage
-              calc
-                (M : ℂ)⁻¹ *
-                    (∑ j ∈ Finset.range M,
-                      highBandEtaPeriodicFourierCoeff n *
-                        AddCircle.fourier (n - m)
-                          (bumpMassEtaGridPoint M j -
-                            ((1 : ℝ) : AddCircle highBandEtaPeriod))) =
-                  highBandEtaPeriodicFourierCoeff n *
-                    ((M : ℂ)⁻¹ *
-                      ∑ j ∈ Finset.range M,
-                        AddCircle.fourier (n - m)
-                          (bumpMassEtaGridPoint M j -
-                            ((1 : ℝ) : AddCircle highBandEtaPeriod))) := by
-                      calc
-                        _ = ∑ j ∈ Finset.range M,
-                            (M : ℂ)⁻¹ *
-                              (highBandEtaPeriodicFourierCoeff n *
-                                AddCircle.fourier (n - m)
-                                  (bumpMassEtaGridPoint M j -
-                                    ((1 : ℝ) : AddCircle highBandEtaPeriod))) := by
-                              rw [Finset.mul_sum]
-                        _ = ∑ j ∈ Finset.range M,
-                            highBandEtaPeriodicFourierCoeff n *
-                              ((M : ℂ)⁻¹ *
-                                AddCircle.fourier (n - m)
-                                  (bumpMassEtaGridPoint M j -
-                                    ((1 : ℝ) : AddCircle highBandEtaPeriod))) := by
-                              apply Finset.sum_congr rfl
-                              intro j hj
-                              ring
-                        _ = highBandEtaPeriodicFourierCoeff n *
-                            ∑ j ∈ Finset.range M,
-                              (M : ℂ)⁻¹ *
-                                AddCircle.fourier (n - m)
-                                  (bumpMassEtaGridPoint M j -
-                                    ((1 : ℝ) : AddCircle highBandEtaPeriod)) := by
-                              rw [← Finset.mul_sum]
-                        _ = _ := by
-                              congr 1
-                              rw [← Finset.mul_sum]
-    _ = ∑' n : ℤ,
           if (M : ℤ) ∣ n - m then
-            highBandEtaPeriodicFourierCoeff n else 0 := by
-              apply tsum_congr
-              intro n
-              rw [highBandEtaSpectralShiftedCharacterAverage_eq
-                M hM hMeven (n - m)]
-              split_ifs <;> simp
+            highBandEtaPeriodicFourierCoeff n else 0 := tsum_congr hterm
     _ = ∑' k : ℤ,
           highBandEtaPeriodicFourierCoeff (m + (M : ℤ) * k) := by
               exact highBandEtaSpectralFilteredTsum_affine
