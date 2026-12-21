@@ -465,8 +465,8 @@ theorem highBandEtaSpectralZeroModeTerm_coordinateMagnitude_le_of_schedule
   have hroundOne :
       1 / (2 * (2 : ℝ) ^ q) ≤ 1 := by
     apply (div_le_one (by positivity)).2
-    have hp := one_le_pow₀ (by norm_num : (1:ℝ) ≤ 2)
-    nlinarith
+    have hp : (1 : ℝ) ≤ (2 : ℝ) ^ q := one_le_pow₀ (by norm_num)
+    linarith
   have hoffNorm :
       ‖GFx.val q (highBandEtaSpectralRationalOffsetFixedPoint q num den)‖ ≤ 3 := by
     calc
