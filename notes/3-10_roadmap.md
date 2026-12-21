@@ -98,11 +98,28 @@
 > scalars, and each positive/negative primitive-mode product. It now gives
 > an eventual coordinate bound for the complete support-clamped finite
 > primitive, linear in the retained mode count L. These additions remain
-> **uncompiled and build-pending**. Still open are exact bounds for every
-> raw integer numerator/denominator temporary (not just stored GFx words),
-> conversion of coordinate bounds into explicit integer bit lengths, the
-> outer rational-node weight/phase tables, and global regime runtime
-> assembly.
+> **uncompiled and build-pending**. The user's next full build log showed
+> genuine errors in the separate Hiary `QuadFresnelTail.lean` module and a
+> terminated compiler process while building `HighBandEtaSpectralBitCost`;
+> it did not produce a Lean diagnostic from the bit-cost source before the
+> process was killed. To reduce per-process elaboration memory and make the
+> source dependency order explicit, commit `55f9328` splits the former
+> 2,768-line bit-cost module into a four-module chain:
+> `HighBandEtaSpectralBitCostArithmetic.lean` (coordinate arithmetic and
+> generic sum bounds), `HighBandEtaSpectralBitCostDFT.lean` (DFT and phase
+> coordinate bounds), `HighBandEtaSpectralBitCostPrimitive.lean` (mode and
+> primitive-term bounds), and the smaller `HighBandEtaSpectralBitCost.lean`
+> (schedule and operation/bit-cost bounds). It also moves the addition,
+> range-sum, and term-sum lemmas before their first uses, removing four
+> forward references in the previous file. This is a structural mitigation,
+> **not yet build-validated**. The next isolated check is a serial build of
+> `DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCost`; the
+> full umbrella build will still be blocked by the independently reported
+> `QuadFresnelTail.lean` proof errors until that Hiary module is repaired.
+> Still open are exact bounds for every raw integer numerator/denominator
+> temporary (not just stored GFx words), conversion of coordinate bounds
+> into explicit integer bit lengths, the outer rational-node weight/phase
+> tables, and global regime runtime assembly.
 
 > **Closed green analytic chain at the confirmed baseline:** the Fourier
 > coefficient/summability and alias-tail chain; the current source's
