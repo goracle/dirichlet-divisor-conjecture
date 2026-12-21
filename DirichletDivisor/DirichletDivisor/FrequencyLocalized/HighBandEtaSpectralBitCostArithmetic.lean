@@ -1145,6 +1145,132 @@ theorem highBandEtaSpectralHornerCoordinateMagnitude_le
           push_cast
           ring
 
+/-- Bit-level accounting for one Horner recurrence step. It charges
+every raw multiplication/division temporary in z·tail and the subsequent
+exact coefficient addition, using the O(n·2^p) tail bound from the
+coordinate recurrence. -/
+theorem highBandEtaSpectralHornerStepRawBitLengths_le
+    (p n : ℕ) (z : GFx) (coeff : ℕ → GFx) (B : ℕ)
+    (hz : highBandEtaSpectralCoordinateMagnitude z ≤
+      (1 : ℝ) * (2 : ℝ) ^ p)
+    (haxis : z.re = 0 ∨ z.im = 0)
+    (hcoeff : ∀ j, highBandEtaSpectralCoordinateMagnitude (coeff j) ≤
+      (B : ℝ) * (2 : ℝ) ^ p) :
+    (highBandEtaSpectralMulRRawBitLengths_le
+        p z (GFx.horner p z (fun j => coeff (j + 1)) n)
+        1 (n * (B + 1)) hz
+        (by
+          have htail :=
+            highBandEtaSpectralHornerCoordinateMagnitude_le
+              p n z (fun j => coeff (j + 1)) 1 (B : ℝ)
+              (by norm_num) (by norm_num) (by positivity)
+              hz haxis (by intro j; exact hcoeff (j + 1))
+          calc
+            highBandEtaSpectralCoordinateMagnitude
+                (GFx.horner p z (fun j => coeff (j + 1)) n)
+                ≤ (n : ℝ) * ((B : ℝ) + 1) * (2 : ℝ) ^ p := htail
+            _ = (n * (B + 1) : ℕ) * (2 : ℝ) ^ p := by
+              push_cast
+              ring) ∧
+      highBandEtaSpectralMulRCoordinateBitLengths_le
+        p z (GFx.horner p z (fun j => coeff (j + 1)) n)
+        1 (n * (B + 1)) hz
+        (by
+          have htail :=
+            highBandEtaSpectralHornerCoordinateMagnitude_le
+              p n z (fun j => coeff (j + 1)) 1 (B : ℝ)
+              (by norm_num) (by norm_num) (by positivity)
+              hz haxis (by intro j; exact hcoeff (j + 1))
+          calc
+            highBandEtaSpectralCoordinateMagnitude
+                (GFx.horner p z (fun j => coeff (j + 1)) n)
+                ≤ (n : ℝ) * ((B : ℝ) + 1) * (2 : ℝ) ^ p := htail
+            _ = (n * (B + 1) : ℕ) * (2 : ℝ) ^ p := by
+              push_cast
+              ring)) ∧
+    highBandEtaSpectralCoordinateMagnitude_addBitLengths_le
+      p (coeff 0)
+      (GFx.mulR p z (GFx.horner p z (fun j => coeff (j + 1)) n))
+      B (n * (B + 1) + 1)
+      (hcoeff 0)
+      (by
+        have htail :=
+          highBandEtaSpectralHornerCoordinateMagnitude_le
+            p n z (fun j => coeff (j + 1)) 1 (B : ℝ)
+            (by norm_num) (by norm_num) (by positivity)
+            hz haxis (by intro j; exact hcoeff (j + 1))
+        have hmul :=
+          highBandEtaSpectralCoordinateMagnitude_mulR_axis_le
+            p z (GFx.horner p z (fun j => coeff (j + 1)) n)
+            1 ((n : ℝ) * ((B : ℝ) + 1))
+            (by norm_num) (by positivity) hz htail haxis
+        have hscale : 1 ≤ (2 : ℝ) ^ p :=
+          one_le_pow₀ (by norm_num)
+        have hmul' :
+            highBandEtaSpectralCoordinateMagnitude
+                (GFx.mulR p z
+                  (GFx.horner p z (fun j => coeff (j + 1)) n)) ≤
+              ((n * (B + 1) + 1 : ℕ) : ℝ) * (2 : ℝ) ^ p := by
+          calc
+            _ ≤ 1 * ((n : ℝ) * ((B : ℝ) + 1)) *
+                  (2 : ℝ) ^ p + 1 := hmul
+            _ ≤ ((n : ℝ) * ((B : ℝ) + 1)) *
+                  (2 : ℝ) ^ p + (2 : ℝ) ^ p := by
+              nlinarith [hscale]
+            _ = ((n * (B + 1) + 1 : ℕ) : ℝ) *
+                  (2 : ℝ) ^ p := by
+              push_cast
+              ring
+        exact hmul') := by
+  have htail :=
+    highBandEtaSpectralHornerCoordinateMagnitude_le
+      p n z (fun j => coeff (j + 1)) 1 (B : ℝ)
+      (by norm_num) (by norm_num) (by positivity)
+      hz haxis (by intro j; exact hcoeff (j + 1))
+  have htail' :
+      highBandEtaSpectralCoordinateMagnitude
+          (GFx.horner p z (fun j => coeff (j + 1)) n) ≤
+        (n * (B + 1) : ℕ) * (2 : ℝ) ^ p := by
+    calc
+      _ ≤ (n : ℝ) * ((B : ℝ) + 1) * (2 : ℝ) ^ p := htail
+      _ = (n * (B + 1) : ℕ) * (2 : ℝ) ^ p := by
+        push_cast
+        ring
+  have hraw :=
+    highBandEtaSpectralMulRRawBitLengths_le
+      p z (GFx.horner p z (fun j => coeff (j + 1)) n)
+      1 (n * (B + 1)) hz htail'
+  have hstored :=
+    highBandEtaSpectralMulRCoordinateBitLengths_le
+      p z (GFx.horner p z (fun j => coeff (j + 1)) n)
+      1 (n * (B + 1)) hz htail'
+  have hmul :=
+    highBandEtaSpectralCoordinateMagnitude_mulR_axis_le
+      p z (GFx.horner p z (fun j => coeff (j + 1)) n)
+      1 ((n : ℝ) * ((B : ℝ) + 1))
+      (by norm_num) (by positivity) hz htail haxis
+  have hscale : 1 ≤ (2 : ℝ) ^ p :=
+    one_le_pow₀ (by norm_num)
+  have hmul' :
+      highBandEtaSpectralCoordinateMagnitude
+          (GFx.mulR p z (GFx.horner p z (fun j => coeff (j + 1)) n)) ≤
+        (n * (B + 1) + 1 : ℕ) * (2 : ℝ) ^ p := by
+    calc
+      _ ≤ 1 * ((n : ℝ) * ((B : ℝ) + 1)) *
+            (2 : ℝ) ^ p + 1 := hmul
+      _ ≤ ((n : ℝ) * ((B : ℝ) + 1)) *
+            (2 : ℝ) ^ p + (2 : ℝ) ^ p := by
+        nlinarith [hscale]
+      _ = (n * (B + 1) + 1 : ℕ) * (2 : ℝ) ^ p := by
+        push_cast
+        ring
+  have hadd :=
+    highBandEtaSpectralCoordinateMagnitude_addBitLengths_le
+      p (coeff 0)
+      (GFx.mulR p z (GFx.horner p z (fun j => coeff (j + 1)) n))
+      B (n * (B + 1) + 1) (hcoeff 0) hmul'
+  exact ⟨⟨hraw, hstored⟩, hadd⟩
+
 /-- The imaginary-axis exponential Horner table has O(p) integer
 coordinate magnitude at every prefix, not merely at its final output. -/
 theorem highBandEtaSpectralExpICoordinateMagnitude_le
