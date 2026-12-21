@@ -928,7 +928,7 @@ theorem highBandEtaSpectralPhaseNumeratorRawBitLengths_le
   have hU :
       |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| ≤
         (2 : ℝ) ^ pArg :=
-    (div_le_iff₀ hargPos).1 hUdiv
+    by have h := (div_le_iff₀ hargPos).1 hUdiv; linarith
   have hUQ :
       |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| ≤
         (1 : ℝ) * (2 : ℝ) ^ Q := by
@@ -949,7 +949,6 @@ theorem highBandEtaSpectralPhaseNumeratorRawBitLengths_le
             ((C : ℝ) * (2 : ℝ) ^ Q) :=
         mul_le_mul hpiQ hm (abs_nonneg _) (by positivity)
       _ = (24 * C : ℕ) * (2 : ℝ) ^ (2 * Q) := by
-        rw [show 2 * Q = Q + Q by omega, ← pow_add]
         push_cast
         ring
   have hsecond :
@@ -964,7 +963,6 @@ theorem highBandEtaSpectralPhaseNumeratorRawBitLengths_le
             ((1 : ℝ) * (2 : ℝ) ^ Q) :=
         mul_le_mul hfirst hUQ (abs_nonneg _) (by positivity)
       _ = (24 * C : ℕ) * (2 : ℝ) ^ (3 * Q) := by
-        rw [show 3 * Q = (2 * Q) + Q by omega, ← pow_add]
         push_cast
         ring
   have hden :
@@ -974,7 +972,7 @@ theorem highBandEtaSpectralPhaseNumeratorRawBitLengths_le
         (((2 : ℤ) ^ pArg : ℤ) : ℝ) = (2 : ℝ) ^ pArg := by
       push_cast
       rfl
-    rw [hcast, abs_of_nonneg (by positivity)]
+    rw [hcast, abs_of_nonneg (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ pArg)]
     have hargExp : pArg ≤ 3 * Q := by omega
     have hargPow :
         (2 : ℝ) ^ pArg ≤ (2 : ℝ) ^ (3 * Q) := by
