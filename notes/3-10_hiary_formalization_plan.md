@@ -410,6 +410,18 @@ Airy-type evaluators and the rotated Gaussian are the main new analysis (no Airy
   and `quad_tail_converges` (`int_a^n e(alpha x - beta x^2) dx` converges along `n : N` and the limit has norm
   at most `4/sqrt(beta)`; Cauchy via `quad_interval_le`). Remaining regime for the `y`-integral: the
   stationary point `(alpha - theta*y)/(2*beta)` crossing `[0,w]` as `y` varies.
+  **Update (2026-12-21 audit):** this regime is now covered by `QuadCentral.lean`
+  (`lemma55_central`, `lemma55_central_auto`, `lemma55_central_simple`, 0 `sorry`): split `[0,K]` at the
+  cut points `t1 <= t2` (far above the window on `[0,t1]`, far below on `[t2,K]`, uniform `4/sqrt(beta)` bound
+  on the crossing slab of length `<= (2 beta w + 2 g0)/theta`), giving
+  `K^j (K F + (2 beta w + 2 g0)/theta * 4/sqrt(beta))`, `F = 1/(sqrt2 pi g0) + 1/(2 pi g0)`.
+  What this does NOT do: it is an absolute-value bound with no cancellation in `y`, so it is the same
+  crude style as `lemma55_uniform`. Still open for the mid band: whether this crude bound meets Hiary's
+  parameter balance (needs the `g0`, `beta`, `theta`, `w`, `K` ranges from `CubicParamChoice`/`CubicBalance`
+  plugged in), the Lemma 5.6 tail, and the certified-arithmetic/bit-cost layer. Also present and
+  not described above: `CubicSaddle*` (saddle total error), `CubicTable*` (six-variable grid, interpolation,
+  query cost, FFT row), `QuadraticPrefixMoment` (weighted prefix moments from the theta evaluator).
+
 - **Not done:** a parameter-sharp treatment of the central/stationary regime and the actual
   outer-`y) contour shift or cancellation; selection of split point `a) against Hiary's exact
   parameter ranges; the optimized `x -> infinity` Fresnel/incomplete-Gamma tail (the current
