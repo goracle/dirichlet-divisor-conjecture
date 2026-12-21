@@ -1296,6 +1296,86 @@ theorem highBandEtaSpectralExpRealWideIntermediateCoordinateMagnitude_le
   exact highBandEtaSpectralCoordinateMagnitude_le_of_val_norm
     q (GFx.squareN q j (GFx.expReal q T)) 2 hnorm
 
+/-- Each real-exponential squaring step has explicit widths for
+all raw Gaussian-product and rdiv temporaries, as well as the stored
+rounded output coordinates. The input to every square is certified by the
+prefix-uniform O(2^q) bound above. -/
+theorem highBandEtaSpectralExpRealWideSquareRawBitLengths_le
+    (p q k : ℕ) (T : ℤ)
+    (hT : |(T : ℝ)| ≤ (2 : ℝ) ^ q)
+    (hTneg : T ≤ 0)
+    (hbudget :
+      (4 : ℝ) ^ k * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ p) :
+    ∀ j, j < k →
+      highBandEtaSpectralMulRRawBitLengths_le
+        q (GFx.squareN q j (GFx.expReal q T))
+          (GFx.squareN q j (GFx.expReal q T)) 2 2
+        (highBandEtaSpectralExpRealWideIntermediateCoordinateMagnitude_le
+          p q k T hT hTneg hbudget j (by omega))
+        (highBandEtaSpectralExpRealWideIntermediateCoordinateMagnitude_le
+          p q k T hT hTneg hbudget j (by omega)) ∧
+      highBandEtaSpectralMulRCoordinateBitLengths_le
+        q (GFx.squareN q j (GFx.expReal q T))
+          (GFx.squareN q j (GFx.expReal q T)) 2 2
+        (highBandEtaSpectralExpRealWideIntermediateCoordinateMagnitude_le
+          p q k T hT hTneg hbudget j (by omega))
+        (highBandEtaSpectralExpRealWideIntermediateCoordinateMagnitude_le
+          p q k T hT hTneg hbudget j (by omega)) := by
+  intro j hj
+  have hstage :=
+    highBandEtaSpectralExpRealWideIntermediateCoordinateMagnitude_le
+      p q k T hT hTneg hbudget j (by omega)
+  have hraw :=
+    highBandEtaSpectralMulRRawBitLengths_le
+      q (GFx.squareN q j (GFx.expReal q T))
+        (GFx.squareN q j (GFx.expReal q T)) 2 2 hstage hstage
+  have hstored :=
+    highBandEtaSpectralMulRCoordinateBitLengths_le
+      q (GFx.squareN q j (GFx.expReal q T))
+        (GFx.squareN q j (GFx.expReal q T)) 2 2 hstage hstage
+  constructor
+  · simpa [GFx.squareN] using hraw
+  · simpa [GFx.squareN] using hstored
+
+/-- The actual dyadic bump's repeated squarings inherit the same raw
+temporary-width ledger, for all of its 2p rounded-square stages. -/
+theorem highBandEtaSpectralBumpDyadicSquareRawBitLengths_le
+    (p q : ℕ) (U : ℤ)
+    (hqp : 2 * p ≤ q)
+    (hU : U * U < (2 : ℤ) ^ (2 * p))
+    (hbudget :
+      (4 : ℝ) ^ (2 * p) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ p) :
+    ∀ j, j < 2 * p →
+      highBandEtaSpectralMulRRawBitLengths_le
+        q (GFx.squareN q j
+            (GFx.expReal q
+              (GFx.bumpDyadicExponentNumerator p q U)))
+          (GFx.squareN q j
+            (GFx.expReal q
+              (GFx.bumpDyadicExponentNumerator p q U))) 2 2
+        (highBandEtaSpectralBumpDyadicIntermediateCoordinateMagnitude_le
+          p q U hqp hU hbudget j (by omega))
+        (highBandEtaSpectralBumpDyadicIntermediateCoordinateMagnitude_le
+          p q U hqp hU hbudget j (by omega)) ∧
+      highBandEtaSpectralMulRCoordinateBitLengths_le
+        q (GFx.squareN q j
+            (GFx.expReal q
+              (GFx.bumpDyadicExponentNumerator p q U)))
+          (GFx.squareN q j
+            (GFx.expReal q
+              (GFx.bumpDyadicExponentNumerator p q U))) 2 2
+        (highBandEtaSpectralBumpDyadicIntermediateCoordinateMagnitude_le
+          p q U hqp hU hbudget j (by omega))
+        (highBandEtaSpectralBumpDyadicIntermediateCoordinateMagnitude_le
+          p q U hqp hU hbudget j (by omega)) := by
+  have hnum :=
+    GFx.bumpDyadicExponentNumerator_bounds p q U hqp hU
+  exact highBandEtaSpectralExpRealWideSquareRawBitLengths_le
+    p q (2 * p) (GFx.bumpDyadicExponentNumerator p q U)
+    hnum.1 hnum.2 hbudget
+
 /-- Every repeated-squaring prefix in the actual dyadic bump
 evaluator has O(2^q) integer coordinates. The argument range and the
 2p squaring steps are exactly those of bumpDyadicFixed. -/
