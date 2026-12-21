@@ -1505,12 +1505,12 @@ theorem highBandEtaSpectralPrimitiveFiniteSumCompleteRawBitLengths_le_of_schedul
 
 /-! ## Support-clamped rational primitive endpoints -/
 
-/-- The rational endpoint actually presented to the interior primitive
-table by the support clamp. The lower saturated branch returns zero; the
-upper saturated branch evaluates at +1; the interior branch keeps num. -/
+/-- The rational endpoint represented by the support clamp. The lower
+saturated branch is represented by -1 (whose primitive value is zero);
+the upper saturated branch evaluates at +1; the interior branch keeps num. -/
 def highBandEtaSpectralClampedPrimitiveNumerator
     (num den : ℤ) : ℤ :=
-  if num ≤ -den then 0 else if den ≤ num then den else num
+  if num ≤ -den then -den else if den ≤ num then den else num
 
 /-- The effective numerator selected by the support clamp always lies in
 the closed interval [-den,den], for positive den. -/
