@@ -163,8 +163,8 @@ stretched-exponential threshold. -/
 theorem highBandEtaFourierCoeff_twoSided_tail_sum_bound :
     ∃ N₀ : ℕ, ∀ L : ℕ, N₀ ≤ L →
       (∑' k : ℕ,
-        ‖highBandEtaPeriodicFourierCoeff ((L + 1 + k : ℕ) : ℤ)‖ +
-        ‖highBandEtaPeriodicFourierCoeff (-((L + 1 + k : ℕ) : ℤ))‖) ≤
+        (‖highBandEtaPeriodicFourierCoeff ((L + 1 + k : ℕ) : ℤ)‖ +
+        ‖highBandEtaPeriodicFourierCoeff (-((L + 1 + k : ℕ) : ℤ))‖)) ≤
       ∑' k : ℕ,
         (2 ^ 16 * Real.exp (-Real.sqrt (L : ℝ))) *
           (((k + 1 : ℝ) ^ 2)⁻¹) := by
