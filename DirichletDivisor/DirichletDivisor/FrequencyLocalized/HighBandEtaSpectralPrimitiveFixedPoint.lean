@@ -912,7 +912,7 @@ theorem highBandEtaSpectralPositiveModeTermFixedPoint_product_error
       have hpi := Real.pi_gt_three
       nlinarith
     rw [abs_of_pos (inv_pos.mpr (mul_pos Real.pi_pos hmR))]
-    exact inv_le_one_of_one_le₀ hden
+    exact one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 1) hden
   have hC : ‖C‖ ≤ 2 := by
     dsimp [C, χX, χStart]
     calc
@@ -1087,7 +1087,7 @@ theorem highBandEtaSpectralNegativeModeTermFixedPoint_product_error
       have hpi := Real.pi_gt_three
       nlinarith
     rw [abs_of_pos (inv_pos.mpr (mul_pos Real.pi_pos hmR))]
-    exact inv_le_one_of_one_le₀ hden
+    exact one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 1) hden
   have hC : ‖C‖ ≤ 2 := by
     dsimp [C, χX, χStart]
     calc
