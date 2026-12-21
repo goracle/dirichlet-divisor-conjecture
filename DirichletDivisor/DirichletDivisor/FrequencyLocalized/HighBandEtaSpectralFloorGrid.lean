@@ -565,8 +565,10 @@ theorem highBandEtaSpectralKernelAnalyticFloorGridError_le_inv_fourth :
   let N₀ : ℝ := highBandKernelTrapezoidN0
   have hN₀ : 2 ≤ N₀ := by
     dsimp [N₀, highBandKernelTrapezoidN0]
-    exact le_trans (by norm_num : (2 : ℝ) ≤ Real.exp 2)
-      (le_max_left _ _)
+    have h2 : (2 : ℝ) ≤ Real.exp 2 := by
+      have h := Real.add_one_le_exp (2 : ℝ)
+      linarith
+    exact le_trans h2 (le_max_left _ _)
   refine ⟨N₀, hN₀, ?_⟩
   intro N hN
   let lgN := highBandEtaSpectralLogBits N
@@ -589,9 +591,9 @@ theorem highBandEtaSpectralKernelAnalyticFloorGridError_le_inv_fourth :
   have hs : s = 4 * lgN := by
     dsimp [s, lgN, highBandEtaSpectralFrequencyBits,
       highBandEtaSpectralLogBits]
-    rfl
   have hsPowNat : N ^ 4 ≤ 2 ^ (4 * lgN) :=
-    Nat.pow_le_pow_left hNpowNat 4
+    calc N ^ 4 ≤ (2 ^ lgN) ^ 4 := Nat.pow_le_pow_left hNpowNat 4
+      _ = 2 ^ (4 * lgN) := by ring
   have hsPow : (N : ℝ) ^ 4 ≤ (2 : ℝ) ^ s := by
     have hcast : (N ^ 4 : ℝ) ≤ (2 ^ (4 * lgN) : ℕ) := by
       exact_mod_cast hsPowNat
@@ -629,9 +631,12 @@ theorem highBandEtaSpectralKernelAnalyticFloorGridError_le_inv_fourth :
   have hExp :
       Real.exp (-Real.sqrt (M : ℝ) / 4) ≤
         1 / (N : ℝ) ^ 4 := by
-    apply highBandEtaSpectral_exp_neg_le_inv_pow N 4
-      (by exact_mod_cast (by omega : 1 ≤ N)) _
-    nlinarith [hroot]
+    have hN1 : 1 ≤ N := by exact_mod_cast hNge1
+    have h := highBandEtaSpectral_exp_neg_le_inv_pow N 4 hN1
+      (Real.sqrt (M : ℝ) / 4) (by push_cast; linarith [hroot])
+    have e : -Real.sqrt (M : ℝ) / 4 = -(Real.sqrt (M : ℝ) / 4) := by ring
+    rw [e]
+    exact h
   have hseries :
       0 ≤ (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) ∧
       (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) ≤ 2 :=
@@ -663,12 +668,16 @@ theorem highBandEtaSpectralKernelAnalyticFloorGridError_le_inv_fourth :
               (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))) := by ring
       _ ≤ (2 * highBandAliasFourierConstant) *
             ((1 / (N : ℝ) ^ 4) * 2) :=
-          mul_le_mul_of_nonneg_left hseriesProduct (by positivity)
+          mul_le_mul_of_nonneg_left hseriesProduct
+            (mul_nonneg (by norm_num) highBandAliasFourierConstant_pos.le)
       _ = 4 * highBandAliasFourierConstant / (N : ℝ) ^ 4 := by ring
   have hmeshTerm :
       12 * Real.pi / (2 : ℝ) ^ s ≤
         12 * Real.pi / (N : ℝ) ^ 4 := by
-    exact mul_le_mul_of_nonneg_left hmesh (by positivity)
+    calc 12 * Real.pi / (2 : ℝ) ^ s = 12 * Real.pi * (1 / (2 : ℝ) ^ s) := by ring
+      _ ≤ 12 * Real.pi * (1 / (N : ℝ) ^ 4) :=
+        mul_le_mul_of_nonneg_left hmesh (by positivity)
+      _ = 12 * Real.pi / (N : ℝ) ^ 4 := by ring
   calc
     12 * Real.pi / (2 : ℝ) ^ s +
         2 * highBandAliasFourierConstant *
