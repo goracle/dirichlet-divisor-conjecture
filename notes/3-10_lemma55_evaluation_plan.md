@@ -39,3 +39,7 @@ New file (source-complete, pending user build): `QuadFresnelTail`. With `phi(u)=
 ## Progress log (2026-12-21, QuadHalfLineAsymp)
 
 New file (source-complete, pending user build): `QuadHalfLineAsymp`. For `a < 0`, `e(a^2/4beta) * e(-beta s^2) = 1` at `s = -a/(2 beta)` (`quadHalfLine_phase_cancel`), so the first-order Fresnel tail gives `||V(a,beta) - 1/(2 pi i (-a))|| <= 2 (4 pi beta)^-2 / s^3` (`quadHalfLineValue_neg_first_order`). This is the explicit `(alpha1 - theta y)^-1` leading term of the `beta <= L`, `y in I1` case; iterating the same antiderivative trick gives the higher `(alpha1-theta y)^-r` terms.
+
+## Progress log (2026-12-21, QuadOuterLeading)
+
+New file (source-complete, pending user build): `QuadOuterLeading`. `quadOuter_leading_replace`: on an outer `y`-piece `[a,b]` inside `[0,K]` where `alpha - theta y <= -g < 0`, replacing `V(alpha - theta y, beta)` by the leading term `quadLeadingTerm = 1/(2 pi i (theta y - alpha))` costs at most `K^j (b-a) 2 (4 pi beta)^-2 / (g/(2 beta))^3`. Remaining for this branch: the window-end regime `|2 beta w - (alpha - theta y)| < g0`, the positive-`a` side, and integrating `y^j e(c y^3) / (alpha - theta y)` against the Airy phase.
