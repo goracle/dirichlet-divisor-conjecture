@@ -1614,17 +1614,12 @@ theorem highBandEtaSpectralPrimitivePhaseErrorBound_le
       apply Real.rpow_le_rpow_of_exponent_le
       · norm_num
       · exact_mod_cast hexp
-    apply (div_le_iff₀ (by positivity : (0 : ℝ) <
-      2 * (2 : ℝ) ^ (36 * λ))).2
-    have hden : (2 : ℝ) ^ (20 * λ - 5) ≤
-        2 * (2 : ℝ) ^ (36 * λ) := by nlinarith [hpow]
-    have hpos : 0 < (2 : ℝ) ^ (20 * λ - 5) := by positivity
-    have hdiv :
-        (1 / (2 : ℝ) ^ (20 * λ - 5)) *
-            (2 * (2 : ℝ) ^ (36 * λ)) ≥ 1 := by
-      apply (one_le_div₀ hpos).2
-      nlinarith [hden]
-    nlinarith
+    have hden :
+        (2 : ℝ) ^ (20 * λ - 5) ≤
+          2 * (2 : ℝ) ^ (36 * λ) := by nlinarith [hpow]
+    exact one_div_le_one_div_of_le
+      (by positivity : (0 : ℝ) < (2 : ℝ) ^ (20 * λ - 5))
+      hden
   have hAngle :
       2 * (20 * (Lmode : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
         1 / (2 * 2 ^ p0)) ≤
@@ -1633,21 +1628,23 @@ theorem highBandEtaSpectralPrimitivePhaseErrorBound_le
     have hfour :
         4 * (1 / (2 : ℝ) ^ (20 * λ - 5)) ≤
           1 / (2 : ℝ) ^ (10 * λ) := by
-      have hpow :
-          (2 : ℝ) ^ (10 * λ) ≤ (2 : ℝ) ^ (20 * λ - 7) := by
-        apply Real.rpow_le_rpow_of_exponent_le
-        · norm_num
-        · exact_mod_cast (by omega : 10 * λ ≤ 20 * λ - 7)
-      have hpow' :
-          (2 : ℝ) ^ (20 * λ - 5) =
-            4 * (2 : ℝ) ^ (20 * λ - 7) := by
-        rw [show 20 * λ - 5 = (20 * λ - 7) + 2 by omega,
-          pow_add]
-        norm_num
-      rw [hpow']
-      apply (div_le_iff₀ (by positivity : (0 : ℝ) <
-        4 * (2 : ℝ) ^ (20 * λ - 7))).2
-      nlinarith
+      have hexp : 10 * λ + 2 ≤ 20 * λ - 5 := by omega
+      have hpowNat :
+          2 ^ (10 * λ + 2) ≤ 2 ^ (20 * λ - 5) :=
+        Nat.pow_le_pow_right (by omega : 0 < 2) hexp
+      have hpow : (2 : ℝ) ^ (10 * λ + 2) ≤
+          (2 : ℝ) ^ (20 * λ - 5) := by exact_mod_cast hpowNat
+      have hmul :
+          4 * (2 : ℝ) ^ (10 * λ) ≤
+            (2 : ℝ) ^ (20 * λ - 5) := by
+        calc
+          4 * (2 : ℝ) ^ (10 * λ)
+              = (2 : ℝ) ^ (10 * λ + 2) := by
+                  rw [show (4 : ℝ) = (2 : ℝ) ^ 2 by norm_num,
+                    ← pow_add]
+          _ ≤ (2 : ℝ) ^ (20 * λ - 5) := hpow
+      apply (div_le_div_iff₀ (by positivity) (by positivity)).2
+      simpa [div_eq_mul_inv] using hmul
     calc
       2 * (20 * (Lmode : ℝ) * ((p0 : ℝ) + 1) /
           2 ^ p0 + 1 / (2 * 2 ^ p0))
