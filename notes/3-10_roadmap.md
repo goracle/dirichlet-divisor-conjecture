@@ -202,14 +202,21 @@
 >
 > No GitHub CI checks are reported, and these post-green additions have not
 > yet been locally compiled. Keep Claude's independent `QuadFresnelTail.lean`
-> errors separate from this high-mode lane. The main raw temporary chains now
+> errors separate from this high-mode lane. The raw temporary chains now
 > covered include Horner coefficient division, Horner multiply/add steps,
-> repeated squaring, DFT character numerators, DFT normalization, and the
-> Machin pi construction. Remaining work is to close the reciprocal and
-> integration-scalar generation internals, the outer rational-node
-> weight/phase tables (especially their raw rational-coordinate temporaries),
-> and then assemble the explicit scheduled maximum word width into the
-> existing schoolbook setup/query cost theorems and global regime runtime.
+> repeated squaring, DFT character numerators and normalization, Machin pi,
+> and the integration scalar. The real-axis reciprocal ledger follows the
+> exact `GFx.recip` implementation: it bounds both powers of the fixed-point
+> scale, their product, the `m·piFx` numerator, its square-norm denominator,
+> and both `rdivG` biased numerators and doubled denominators. The
+> `highBandEtaSpectralModeScalarRawBitLengths_le_of_schedule` theorem then
+> composes that ledger with the reciprocal approximation bound and charges
+> the final positive/negative unit-imaginary `mulR` products.
+> These newest scalar additions are also **awaiting local Lake validation**.
+> Remaining work is the outer rational-node weight/phase table internals
+> (especially their raw rational-coordinate temporaries), followed by
+> assembly of the explicit scheduled maximum word width into the existing
+> schoolbook setup/query cost theorems and global regime runtime.
 
 > **Closed green analytic chain at the confirmed baseline:** the Fourier
 > coefficient/summability and alias-tail chain; the current source's
