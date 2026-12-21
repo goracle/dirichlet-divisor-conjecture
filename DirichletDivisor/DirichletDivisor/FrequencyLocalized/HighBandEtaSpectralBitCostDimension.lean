@@ -988,5 +988,123 @@ theorem highBandEtaSpectralClampedPrimitiveNumerator_abs_le
   exact abs_le.mpr ⟨by linarith, hhi⟩
 
 
+
+
+/-- Schedule-sized magnitude certificate for the exact integer data of
+one trapezoid node. The node numerator is at most 6M and the denominator
+is exactly 3M; the analytic schedule gives M=O((log N)^2), hence both
+fit in 6 log N plus a fixed number of bits. -/
+theorem highBandEtaSpectralKernelNodeIntegerMagnitudeBounds_le_of_schedule
+    (N j : ℕ)
+    (hN : 8 ≤ N)
+    (hj : j < highBandKernelDyadicNodeCount (N : ℝ)) :
+    0 < highBandKernelDyadicNodeCount (N : ℝ) ∧
+    0 < highBandKernelGridNodeNumerator
+      (highBandKernelDyadicNodeCount (N : ℝ)) j ∧
+    0 < highBandKernelGridNodeDenominator
+      (highBandKernelDyadicNodeCount (N : ℝ)) ∧
+    |(highBandKernelGridNodeNumerator
+        (highBandKernelDyadicNodeCount (N : ℝ)) j : ℝ)| ≤
+      (6 * highBandEtaSpectralDimensionConstant : ℕ) *
+        (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5) ∧
+    |(highBandKernelGridNodeDenominator
+        (highBandKernelDyadicNodeCount (N : ℝ)) : ℝ)| ≤
+      (3 * highBandEtaSpectralDimensionConstant : ℕ) *
+        (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5) := by
+  let ℓ := highBandEtaSpectralLogBits N
+  let S := highBandEtaSpectralScaleParameter N
+  let Q := 6 * ℓ + 5
+  let M := highBandKernelDyadicNodeCount (N : ℝ)
+  let C := highBandEtaSpectralDimensionConstant
+  have hN2 : 2 ≤ N := by omega
+  have hS : S = ℓ + 1 := by rfl
+  have hSle : S ≤ 2 ^ S :=
+    highBandEtaSpectral_scale_le_two_pow S
+  have hSsq : S ^ 2 ≤ 2 ^ (2 * S) := by
+    calc
+      S ^ 2 = S * S := by ring
+      _ ≤ 2 ^ S * 2 ^ S :=
+        Nat.mul_le_mul hSle hSle
+      _ = 2 ^ (2 * S) := by
+        rw [← pow_add]
+        congr 1
+        omega
+  have h2S : 2 * S ≤ Q := by
+    dsimp [S, Q, ℓ, highBandEtaSpectralScaleParameter,
+      highBandEtaSpectralLogBits]
+    omega
+  have hpow : 2 ^ (2 * S) ≤ 2 ^ Q :=
+    Nat.pow_le_pow_right (by norm_num : 0 < 2) h2S
+  have hdim := highBandEtaSpectralScheduleDimensionBounds N hN2
+  have hMbound : M ≤ C * 2 ^ Q := by
+    calc
+      M ≤ C * S ^ 2 := by simpa [M, C, S] using hdim.2.2
+      _ ≤ C * 2 ^ (2 * S) :=
+        Nat.mul_le_mul_left C hSsq
+      _ ≤ C * 2 ^ Q :=
+        Nat.mul_le_mul_left C hpow
+  have hlogPos : 0 < Real.log (N : ℝ) := by
+    apply Real.log_pos
+    exact_mod_cast (show 1 < N by omega)
+  have hlower := highBandKernelDyadicNodeCount_lower (N : ℝ)
+  have hMrealPos :
+      (0 : ℝ) < 256 * (Real.log (N : ℝ)) ^ 2 := by
+    positivity
+  have hMreal : (0 : ℝ) < (M : ℝ) :=
+    lt_of_lt_of_le hMrealPos hlower
+  have hMpos : 0 < M := by exact_mod_cast hMreal
+  have hnodePos :=
+    highBandKernelGridNodeNumerator_pos M j hMpos hj
+  have hnodeUpper :
+      highBandKernelGridNodeNumerator M j ≤ 6 * (M : ℤ) := by
+    by_cases hcut : 2 * j ≤ M
+    · simp [highBandKernelGridNodeNumerator, hcut]
+      omega
+    · simp [highBandKernelGridNodeNumerator, hcut]
+      omega
+  have hMrealBound : (M : ℝ) ≤ (C : ℝ) * (2 : ℝ) ^ Q := by
+    exact_mod_cast hMbound
+  have hnodeRealNonneg :
+      0 ≤ (highBandKernelGridNodeNumerator M j : ℝ) := by
+    exact_mod_cast (le_of_lt hnodePos)
+  have hnodeBound :
+      |(highBandKernelGridNodeNumerator M j : ℝ)| ≤
+        (6 * C : ℕ) * (2 : ℝ) ^ Q := by
+    calc
+      _ = (highBandKernelGridNodeNumerator M j : ℝ) :=
+        abs_of_nonneg hnodeRealNonneg
+      _ ≤ 6 * (M : ℝ) := by exact_mod_cast hnodeUpper
+      _ ≤ 6 * (C : ℝ) * (2 : ℝ) ^ Q :=
+        mul_le_mul_of_nonneg_left hMrealBound (by norm_num)
+      _ = (6 * C : ℕ) * (2 : ℝ) ^ Q := by
+        push_cast
+        ring
+  have hdenPos :=
+    highBandKernelGridNodeDenominator_pos M hMpos
+  have hdenEq :
+      (highBandKernelGridNodeDenominator M : ℝ) =
+        3 * (M : ℝ) := by
+    simp [highBandKernelGridNodeDenominator]
+  have hdenBound :
+      |(highBandKernelGridNodeDenominator M : ℝ)| ≤
+        (3 * C : ℕ) * (2 : ℝ) ^ Q := by
+    rw [hdenEq, abs_of_nonneg (by positivity)]
+    calc
+      3 * (M : ℝ) ≤ 3 * (C : ℝ) * (2 : ℝ) ^ Q :=
+        mul_le_mul_of_nonneg_left hMrealBound (by norm_num)
+      _ = (3 * C : ℕ) * (2 : ℝ) ^ Q := by
+        push_cast
+        ring
+  simpa [ℓ, Q, M, C] using
+    (show 0 < M ∧
+      0 < highBandKernelGridNodeNumerator M j ∧
+      0 < highBandKernelGridNodeDenominator M ∧
+      |(highBandKernelGridNodeNumerator M j : ℝ)| ≤
+        (6 * C : ℕ) * (2 : ℝ) ^ Q ∧
+      |(highBandKernelGridNodeDenominator M : ℝ)| ≤
+        (3 * C : ℕ) * (2 : ℝ) ^ Q from
+      ⟨hMpos, hnodePos, hdenPos, hnodeBound, hdenBound⟩)
+
+
 end ThreeTen
 end DirichletDivisor
