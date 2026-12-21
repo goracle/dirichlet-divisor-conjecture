@@ -29,6 +29,7 @@ import DirichletDivisor.FrequencyLocalized.CubicParameters
 import DirichletDivisor.FrequencyLocalized.CubicQ3
 import DirichletDivisor.FrequencyLocalized.CubicTableBudget
 import DirichletDivisor.FrequencyLocalized.CubicTableInterp
+import DirichletDivisor.FrequencyLocalized.CubicTableGrid
 import DirichletDivisor.FrequencyLocalized.CubicParitySplit
 import DirichletDivisor.FrequencyLocalized.CubicEulerMaclaurin
 import DirichletDivisor.FrequencyLocalized.CubicDerivativeBound
