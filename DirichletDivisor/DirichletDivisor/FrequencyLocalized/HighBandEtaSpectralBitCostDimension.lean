@@ -893,6 +893,16 @@ theorem highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths_le_of_schedul
   have houter :=
     highBandEtaSpectralRationalPhaseOuterSquareRawBitLengths_le
       p0 k num den m hden hx hRange hAngleSmall hp0 hRepeated
+  have hphaseCoord :=
+    highBandEtaSpectralRationalPhasePrefixCoordinateMagnitude_le
+      p0 k num den m hden hx hRange hAngleSmall hp0 hRepeated
+      k (by omega)
+  have hphaseCoord' :
+      highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralRationalPhase p0 k num den m) ≤
+          2 * (2 : ℝ) ^ q := by
+    simpa [highBandEtaSpectralRationalPhase,
+      highBandEtaSpectralRationalPhaseSquarePrefix, q, T] using hphaseCoord
   have hfull :
       highBandEtaSpectralMachinPiRawBitLengths p0 ∧
       highBandEtaSpectralRationalPhaseNumeratorRawBitLengthsOfIndependentScales
@@ -919,8 +929,11 @@ theorem highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths_le_of_schedul
         highBandEtaSpectralMulRCoordinateBitLengths q
           (highBandEtaSpectralRationalPhaseSquarePrefix p0 k num den m s)
           (highBandEtaSpectralRationalPhaseSquarePrefix p0 k num den m s)
-          2 2) := by
-    exact ⟨hpi, hnumerator, hcoeff, hhorner, hinner, houter⟩
+          2 2) ∧
+      highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralRationalPhase p0 k num den m) ≤
+          2 * (2 : ℝ) ^ q := by
+    exact ⟨hpi, hnumerator, hcoeff, hhorner, hinner, houter, hphaseCoord'⟩
   simpa [highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths,
     p0, k, q, Q, T, ℓ] using hfull
 
