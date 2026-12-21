@@ -653,9 +653,9 @@ theorem highBandEtaSpectralKernelNodePhaseFullRawBitLengths_le_of_schedule
       _ ≤ 20 * (highBandEtaSpectralPhaseModeCutoff N : ℝ) *
             ((p0 : ℝ) + 1) / 2 ^ p0 +
           1 / (2 * 2 ^ p0) := by
-            exact add_le_add_right
+            exact _root_.add_le_add
               (div_le_div_of_nonneg_right hangleMul
-                (by positivity : (0 : ℝ) ≤ 2 ^ p0)) _
+                (by positivity : (0 : ℝ) ≤ 2 ^ p0)) le_rfl
       _ ≤ 1 := hAngleSmall'
   have hTsmall :=
     highBandEtaSpectralRationalPhaseNumerator_abs_le_of_angle_contract
@@ -860,9 +860,9 @@ theorem highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths_le_of_schedul
       _ ≤ 20 * (highBandEtaSpectralPrimitiveCutoff N : ℝ) *
             ((p0 : ℝ) + 1) / 2 ^ p0 +
           1 / (2 * 2 ^ p0) := by
-            exact add_le_add_right
+            exact _root_.add_le_add
               (div_le_div_of_nonneg_right hangleMul
-                (by positivity : (0 : ℝ) ≤ 2 ^ p0)) _
+                (by positivity : (0 : ℝ) ≤ 2 ^ p0)) le_rfl
       _ ≤ 1 := hAngleSmall'
   have hTsmall :=
     highBandEtaSpectralRationalPhaseNumerator_abs_le_of_angle_contract
