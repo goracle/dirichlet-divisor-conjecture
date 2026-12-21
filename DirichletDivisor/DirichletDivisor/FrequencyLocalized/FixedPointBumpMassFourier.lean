@@ -1708,6 +1708,325 @@ theorem highBandEtaPrimitiveFourierDyadicApprox_error
     (lt_of_lt_of_le (Finset.mem_range.mp hj) hk)
 
 
+/-! ## Extension of the dyadic primitive table to arbitrary real inputs -/
+
+/-- Clamp a real primitive argument to the support interval of eta. -/
+def highBandEtaPrimitiveClamp (x : ℝ) : ℝ :=
+  min 1 (max (-1) x)
+
+theorem highBandEtaPrimitiveClamp_mem (x : ℝ) :
+    -1 ≤ highBandEtaPrimitiveClamp x ∧
+      highBandEtaPrimitiveClamp x ≤ 1 := by
+  constructor
+  · exact le_min (by norm_num) (le_max_left _ _)
+  · exact min_le_left _ _
+
+theorem highBandEtaPrimitiveClamp_eq_self
+    (x : ℝ) (hlo : -1 ≤ x) (hhi : x ≤ 1) :
+    highBandEtaPrimitiveClamp x = x := by
+  simp [highBandEtaPrimitiveClamp, max_eq_right hlo, min_eq_right hhi]
+
+theorem highBandEtaPrimitiveClamp_eq_left
+    (x : ℝ) (h : x ≤ -1) :
+    highBandEtaPrimitiveClamp x = -1 := by
+  simp [highBandEtaPrimitiveClamp, max_eq_left h]
+
+theorem highBandEtaPrimitiveClamp_eq_right
+    (x : ℝ) (h : 1 ≤ x) :
+    highBandEtaPrimitiveClamp x = 1 := by
+  simp [highBandEtaPrimitiveClamp, max_eq_right (by linarith : -1 ≤ x),
+    min_eq_left h]
+
+/-- The primitive vanishes to the left of the eta support. -/
+theorem highBandEtaPrimitive_eq_zero_of_le
+    (x : ℝ) (h : x ≤ -1) :
+    highBandEtaPrimitive x = 0 := by
+  have hzero : (∫ u in x..(-1 : ℝ), eta u) = 0 := by
+    have hpoint : ∀ u ∈ Set.uIcc x (-1 : ℝ), eta u = 0 := by
+      intro u hu
+      rw [Set.uIcc_of_le h] at hu
+      apply eta_eq_zero
+      rw [abs_of_nonpos (le_trans hu.2 (by norm_num))]
+      linarith
+    calc
+      (∫ u in x..(-1 : ℝ), eta u)
+          = ∫ u in x..(-1 : ℝ), (0 : ℝ) :=
+            intervalIntegral.integral_congr hpoint
+      _ = 0 := by simp
+  unfold highBandEtaPrimitive
+  rw [intervalIntegral.integral_symm, hzero]
+  simp
+
+/-- The primitive has reached total mass one to the right of the eta
+support. -/
+theorem highBandEtaPrimitive_eq_one_of_ge
+    (x : ℝ) (h : 1 ≤ x) :
+    highBandEtaPrimitive x = 1 := by
+  have hzero : (∫ u in (1 : ℝ)..x, eta u) = 0 := by
+    have hpoint : ∀ u ∈ Set.uIcc (1 : ℝ) x, eta u = 0 := by
+      intro u hu
+      rw [Set.uIcc_of_le h] at hu
+      apply eta_eq_zero
+      rw [abs_of_nonneg hu.1]
+      linarith
+    calc
+      (∫ u in (1 : ℝ)..x, eta u)
+          = ∫ u in (1 : ℝ)..x, (0 : ℝ) :=
+            intervalIntegral.integral_congr hpoint
+      _ = 0 := by simp
+  have hjoin := intervalIntegral.integral_add_adjacent_intervals
+    (eta_intervalIntegrable (-1) 1)
+    (eta_intervalIntegrable 1 x)
+  unfold highBandEtaPrimitive
+  rw [hjoin, eta_integral, hzero]
+  ring
+
+/-- Clamping the argument does not change the normalized eta primitive,
+because eta vanishes outside [-1,1]. -/
+theorem highBandEtaPrimitive_eq_clamp (x : ℝ) :
+    highBandEtaPrimitive x =
+      highBandEtaPrimitive (highBandEtaPrimitiveClamp x) := by
+  by_cases hleft : x ≤ -1
+  · rw [highBandEtaPrimitiveClamp_eq_left x hleft,
+      highBandEtaPrimitive_eq_zero_of_le x hleft,
+      highBandEtaPrimitive_eq_zero_of_le (-1) (by norm_num)]
+  · by_cases hright : 1 ≤ x
+    · rw [highBandEtaPrimitiveClamp_eq_right x hright,
+        highBandEtaPrimitive_eq_one_of_ge x hright,
+        highBandEtaPrimitive_eq_one_of_ge 1 (by norm_num)]
+    · have hlo : -1 ≤ x := le_of_not_ge hleft
+      have hhi : x ≤ 1 := le_of_not_ge hright
+      rw [highBandEtaPrimitiveClamp_eq_self x hlo hhi]
+
+/-- The normalized eta weight is bounded by four, using the elementary
+mass lower bound. -/
+theorem highBandEta_le_four (u : ℝ) :
+    0 ≤ eta u ∧ eta u ≤ 4 := by
+  have hbump := highBandFixedPoint_bump_nonneg_le_one u
+  have hinv := highBandFixedPoint_bumpMass_inv_bounds
+  constructor
+  · exact eta_nonneg u
+  · rw [show eta u = bump u * bumpMass⁻¹ by
+      simp [eta, div_eq_mul_inv]]
+    calc
+      bump u * bumpMass⁻¹ ≤ 1 * 4 :=
+        mul_le_mul hbump.2 hinv.2 hbump.1 (by norm_num)
+      _ = 4 := by ring
+
+/-- The normalized eta primitive is four-Lipschitz on [-1,1]. -/
+theorem highBandEtaPrimitive_abs_sub_le_four
+    (a b : ℝ) (ha : -1 ≤ a) (ha' : a ≤ 1)
+    (hb : -1 ≤ b) (hb' : b ≤ 1) :
+    |highBandEtaPrimitive b - highBandEtaPrimitive a| ≤
+      4 * |b - a| := by
+  rcases le_total a b with hab | hba
+  · have hnonneg : 0 ≤ ∫ u in a..b, eta u :=
+      intervalIntegral.integral_nonneg hab
+        (fun u hu => (highBandEta_le_four u).1)
+    have hupper :
+        ∫ u in a..b, eta u ≤
+          ∫ u in a..b, (4 : ℝ) := by
+      apply intervalIntegral.integral_mono_on hab
+        (eta_continuous.intervalIntegrable _ _)
+        (continuous_const.intervalIntegrable _ _)
+      intro u hu
+      exact (highBandEta_le_four u).2
+    have hconst :
+        (∫ u in a..b, (4 : ℝ)) = 4 * (b - a) := by
+      rw [intervalIntegral.integral_const, smul_eq_mul]
+    rw [highBandEtaPrimitive_sub] at *
+    rw [abs_of_nonneg (by linarith : 0 ≤
+      highBandEtaPrimitive b - highBandEtaPrimitive a)]
+    have hprimitive :
+        highBandEtaPrimitive b - highBandEtaPrimitive a =
+          ∫ u in a..b, eta u :=
+      highBandEtaPrimitive_sub a b
+    rw [hprimitive]
+    rw [abs_of_nonneg hnonneg]
+    calc
+      ∫ u in a..b, eta u ≤ 4 * (b - a) := by
+        rw [← hconst]
+        exact hupper
+      _ = 4 * |b - a| := by
+        rw [abs_of_nonneg (sub_nonneg.mpr hab)]
+  · have h := highBandEtaPrimitive_abs_sub_le_four
+      b a hb hb' ha ha'
+    simpa [abs_sub_comm] using h
+
+/-- Left-grid coordinate selected by the natural floor of a clamped
+normalized primitive argument. -/
+noncomputable def highBandEtaPrimitiveFourierGridIndex
+    (r : ℕ) (x : ℝ) : ℕ :=
+  Nat.floor
+    ((highBandEtaPrimitiveClamp x + 1) * (2 : ℝ) ^ r)
+
+/-- Concrete real primitive approximation for every real argument. Values
+outside [-1,1] are clamped to the exact primitive endpoints; interior values
+use the preceding dyadic endpoint from the Fourier-certified table. -/
+noncomputable def highBandEtaPrimitiveFourierDyadicApproxAt
+    (r pArg q : ℕ) (x : ℝ) : ℝ :=
+  highBandEtaPrimitiveFourierDyadicApprox r pArg q
+    (highBandEtaPrimitiveFourierGridIndex r x)
+
+/-- The selected floor index never exceeds the final dyadic grid index. -/
+theorem highBandEtaPrimitiveFourierGridIndex_le
+    (r : ℕ) (x : ℝ) :
+    highBandEtaPrimitiveFourierGridIndex r x ≤ 2 ^ (r + 1) := by
+  apply Nat.floor_le_of_le
+  have hc := highBandEtaPrimitiveClamp_mem x
+  dsimp [highBandEtaPrimitiveFourierGridIndex]
+  have hpow : (2 : ℝ) ^ (r + 1) = 2 * (2 : ℝ) ^ r := by
+    rw [pow_succ]
+    ring
+  calc
+    (highBandEtaPrimitiveClamp x + 1) * (2 : ℝ) ^ r
+        ≤ 2 * (2 : ℝ) ^ r := by
+          apply mul_le_mul_of_nonneg_right
+          · linarith [hc.2]
+          · positivity
+    _ = (2 : ℝ) ^ (r + 1) := by rw [hpow]
+
+/-- The chosen grid point lies no more than one grid width to the left of
+the clamped argument. -/
+theorem highBandEtaPrimitiveFourierGridIndex_gap
+    (r pArg : ℕ) (x : ℝ) (hrArg : r ≤ pArg) :
+    0 ≤ highBandEtaPrimitiveClamp x -
+        bumpMassGridPoint r pArg
+          (highBandEtaPrimitiveFourierGridIndex r x) ∧
+      highBandEtaPrimitiveClamp x -
+        bumpMassGridPoint r pArg
+          (highBandEtaPrimitiveFourierGridIndex r x) ≤
+        1 / (2 : ℝ) ^ r := by
+  let c : ℝ := highBandEtaPrimitiveClamp x
+  let t : ℝ := (c + 1) * (2 : ℝ) ^ r
+  let k : ℕ := highBandEtaPrimitiveFourierGridIndex r x
+  have hc := highBandEtaPrimitiveClamp_mem x
+  have ht0 : 0 ≤ t := by
+    dsimp [t, c]
+    positivity
+  have hfloorlo : (k : ℝ) ≤ t := by
+    simpa [k, t, c, highBandEtaPrimitiveFourierGridIndex] using
+      (Nat.floor_le ht0)
+  have hfloorhi : t < (k : ℝ) + 1 := by
+    simpa [k, t, c, highBandEtaPrimitiveFourierGridIndex] using
+      (Nat.lt_floor_add_one t)
+  have hcoord :=
+    bumpMassGridPoint_eq_uniform r pArg k hrArg
+  have hden : 0 < (2 : ℝ) ^ r := by positivity
+  have hgap :
+      c - bumpMassGridPoint r pArg k =
+        (t - (k : ℝ)) / (2 : ℝ) ^ r := by
+    rw [hcoord]
+    dsimp [c, t]
+    field_simp
+    ring
+  rw [hgap]
+  constructor
+  · exact div_nonneg (by linarith) hden.le
+  · apply (div_le_iff₀ hden).2
+    linarith
+
+/-- Explicit uniform primitive approximation error on all real arguments.
+The analytic left-grid discretization costs at most twenty grid widths:
+sixteen from the cell quadrature estimate and four from moving from an
+arbitrary argument to its preceding grid point. -/
+theorem highBandEtaPrimitiveFourierDyadicApproxAt_error
+    (r pArg q : ℕ) (x : ℝ)
+    (hr : 1 ≤ r) (hrArg : r ≤ pArg)
+    (hrq : r ≤ q) (hqp : 2 * pArg ≤ q)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ pArg)
+    (hA : 8 ≤
+      Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)))
+    (hsmall : bumpMassFourierGridError r pArg q ≤ 1 / 8) :
+    |highBandEtaPrimitive x -
+      highBandEtaPrimitiveFourierDyadicApproxAt r pArg q x| ≤
+      20 / (2 : ℝ) ^ r +
+        2 * highBandEtaDyadicFourierError pArg pArg q r := by
+  let c : ℝ := highBandEtaPrimitiveClamp x
+  let k : ℕ := highBandEtaPrimitiveFourierGridIndex r x
+  have hc := highBandEtaPrimitiveClamp_mem x
+  have hk := highBandEtaPrimitiveFourierGridIndex_le r x
+  have hgap := highBandEtaPrimitiveFourierGridIndex_gap r pArg x hrArg
+  have hgridlo :
+      -1 ≤ bumpMassGridPoint r pArg k := by
+    rw [bumpMassGridPoint_eq_uniform r pArg k hrArg]
+    have hk0 : 0 ≤ (k : ℝ) := by positivity
+    dsimp [k]
+    linarith
+  have hgridhi :
+      bumpMassGridPoint r pArg k ≤ 1 := by
+    rw [bumpMassGridPoint_eq_uniform r pArg k hrArg]
+    have hkR : (k : ℝ) ≤ (2 : ℝ) ^ (r + 1) := by exact_mod_cast hk
+    have hpow : (2 : ℝ) ^ (r + 1) = 2 * (2 : ℝ) ^ r := by
+      rw [pow_succ]
+      ring
+    have hden : 0 < (2 : ℝ) ^ r := by positivity
+    apply (div_le_iff₀ hden).2
+    rw [hpow] at hkR
+    linarith
+  have hgridle : bumpMassGridPoint r pArg k ≤ c := hgap.1
+  have hprimApprox :=
+    highBandEtaPrimitiveFourierDyadicApprox_error
+      r pArg q k hr hrArg hrq hqp hbudget hA hsmall hk
+  have hclamp := highBandEtaPrimitive_eq_clamp x
+  have hprimMove :
+      |highBandEtaPrimitive c -
+        highBandEtaPrimitive (bumpMassGridPoint r pArg k)| ≤
+        4 / (2 : ℝ) ^ r := by
+    have hlip := highBandEtaPrimitive_abs_sub_le_four
+      (bumpMassGridPoint r pArg k) c
+      hgridlo hgridhi hc.1 hc.2
+    have habs :
+        |c - bumpMassGridPoint r pArg k| ≤ 1 / (2 : ℝ) ^ r :=
+      hgap.2
+    calc
+      |highBandEtaPrimitive c -
+          highBandEtaPrimitive (bumpMassGridPoint r pArg k)|
+        ≤ 4 * |c - bumpMassGridPoint r pArg k| := by
+          simpa [abs_sub_comm] using hlip
+      _ ≤ 4 / (2 : ℝ) ^ r := by
+          calc
+            4 * |c - bumpMassGridPoint r pArg k|
+                ≤ 4 * (1 / (2 : ℝ) ^ r) :=
+              mul_le_mul_of_nonneg_left habs (by norm_num)
+            _ = 4 / (2 : ℝ) ^ r := by ring
+  calc
+    |highBandEtaPrimitive x -
+        highBandEtaPrimitiveFourierDyadicApproxAt r pArg q x|
+      ≤ |highBandEtaPrimitive x - highBandEtaPrimitive c| +
+          |highBandEtaPrimitive c -
+            highBandEtaPrimitive (bumpMassGridPoint r pArg k)| +
+          |highBandEtaPrimitive (bumpMassGridPoint r pArg k) -
+            highBandEtaPrimitiveFourierDyadicApprox r pArg q k| := by
+          have h1 := abs_sub_le
+            (highBandEtaPrimitive x) (highBandEtaPrimitive c)
+            (highBandEtaPrimitiveFourierDyadicApproxAt r pArg q x)
+          have h2 := abs_sub_le
+            (highBandEtaPrimitive c)
+            (highBandEtaPrimitive (bumpMassGridPoint r pArg k))
+            (highBandEtaPrimitiveFourierDyadicApprox r pArg q k)
+          have h3 := abs_sub_le
+            (highBandEtaPrimitive x)
+            (highBandEtaPrimitive (bumpMassGridPoint r pArg k))
+            (highBandEtaPrimitiveFourierDyadicApprox r pArg q k)
+          dsimp [highBandEtaPrimitiveFourierDyadicApproxAt, k]
+          simpa [highBandEtaPrimitiveFourierDyadicApproxAt, k] using h3
+      _ ≤ 0 + (4 / (2 : ℝ) ^ r) +
+          (16 / (2 : ℝ) ^ r +
+            2 * highBandEtaDyadicFourierError pArg pArg q r) := by
+          have hmove0 :
+              |highBandEtaPrimitive x - highBandEtaPrimitive c| = 0 := by
+            rw [hclamp]
+            simp
+          rw [hmove0, hprimMove]
+          exact add_le_add_right hprimApprox (4 / (2 : ℝ) ^ r)
+      _ = 20 / (2 : ℝ) ^ r +
+          2 * highBandEtaDyadicFourierError pArg pArg q r := by ring
+
+
+
 end GFx
 end ThreeTen
 end DirichletDivisor
