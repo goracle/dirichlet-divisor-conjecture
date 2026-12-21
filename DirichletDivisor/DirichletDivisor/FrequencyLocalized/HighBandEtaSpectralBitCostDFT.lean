@@ -3433,7 +3433,10 @@ abbrev highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths
     highBandEtaSpectralMulRCoordinateBitLengths q
       (highBandEtaSpectralRationalPhaseSquarePrefix p0 k num den m s)
       (highBandEtaSpectralRationalPhaseSquarePrefix p0 k num den m s)
-      2 2)
+      2 2) ∧
+  highBandEtaSpectralCoordinateMagnitude
+    (highBandEtaSpectralRationalPhase p0 k num den m) ≤
+      2 * (2 : ℝ) ^ q
 
 
 end ThreeTen
