@@ -1407,6 +1407,156 @@ theorem highBandEtaSpectralExpRealCoordinateMagnitude_le
           simpa [GFx.expReal, z] using hhorner
     _ = 3 * ((p + 4 : ℕ) : ℝ) * (2 : ℝ) ^ p := by ring
 
+/-- Every Horner multiplication and exact coefficient-addition
+stage in the imaginary-axis Taylor initializer has the preceding raw
+temporary bit-width certificate. -/
+theorem highBandEtaSpectralExpIHornerStepRawBitLengths_le
+    (p : ℕ) (T : ℤ)
+    (hT : |(T : ℝ)| ≤ (2 : ℝ) ^ p) :
+    ∀ n, n < p + 4 →
+      highBandEtaSpectralHornerStepRawBitLengths_le
+        p n (⟨0, T⟩ : GFx) (GFx.expCoeff p) 2
+        (by
+          dsimp [highBandEtaSpectralCoordinateMagnitude]
+          exact max_le (by norm_num)
+            (by calc
+              |(T : ℝ)| ≤ (2 : ℝ) ^ p := hT
+              _ = 1 * (2 : ℝ) ^ p := by ring))
+        (Or.inl rfl)
+        (by
+          intro j
+          exact highBandEtaSpectralExpCoeff_coordinateMagnitude_le p j) := by
+  intro n hn
+  exact highBandEtaSpectralHornerStepRawBitLengths_le
+    p n (⟨0, T⟩ : GFx) (GFx.expCoeff p) 2
+    (by
+      dsimp [highBandEtaSpectralCoordinateMagnitude]
+      exact max_le (by norm_num)
+        (by calc
+          |(T : ℝ)| ≤ (2 : ℝ) ^ p := hT
+          _ = 1 * (2 : ℝ) ^ p := by ring))
+    (Or.inl rfl)
+    (by
+      intro j
+      exact highBandEtaSpectralExpCoeff_coordinateMagnitude_le p j)
+
+/-- Every Horner multiplication and exact coefficient-addition stage in
+the real-axis Taylor initializer has the same raw temporary bit ledger. -/
+theorem highBandEtaSpectralExpRealHornerStepRawBitLengths_le
+    (p : ℕ) (T : ℤ)
+    (hT : |(T : ℝ)| ≤ (2 : ℝ) ^ p) :
+    ∀ n, n < p + 4 →
+      highBandEtaSpectralHornerStepRawBitLengths_le
+        p n (⟨T, 0⟩ : GFx) (GFx.expCoeff p) 2
+        (by
+          dsimp [highBandEtaSpectralCoordinateMagnitude]
+          exact max_le
+            (by calc
+              |(T : ℝ)| ≤ (2 : ℝ) ^ p := hT
+              _ = 1 * (2 : ℝ) ^ p := by ring)
+            (by norm_num))
+        (Or.inr rfl)
+        (by
+          intro j
+          exact highBandEtaSpectralExpCoeff_coordinateMagnitude_le p j) := by
+  intro n hn
+  exact highBandEtaSpectralHornerStepRawBitLengths_le
+    p n (⟨T, 0⟩ : GFx) (GFx.expCoeff p) 2
+    (by
+      dsimp [highBandEtaSpectralCoordinateMagnitude]
+      exact max_le
+        (by calc
+          |(T : ℝ)| ≤ (2 : ℝ) ^ p := hT
+          _ = 1 * (2 : ℝ) ^ p := by ring)
+        (by norm_num))
+    (Or.inr rfl)
+    (by
+      intro j
+      exact highBandEtaSpectralExpCoeff_coordinateMagnitude_le p j)
+
+/-- The stored imaginary-axis exponential word itself has an explicit
+integer-coordinate bit width. Its O(p) coordinate envelope is converted
+to a Nat.log bound, rather than left as a real magnitude contract. -/
+theorem highBandEtaSpectralExpIOutputBitLengths_le
+    (p : ℕ) (T : ℤ)
+    (hT : |(T : ℝ)| ≤ (2 : ℝ) ^ p) :
+    highBandEtaSpectralSignedIntegerBitLength (GFx.expI p T).re ≤
+        p + Nat.clog 2 (3 * (p + 4)) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength (GFx.expI p T).im ≤
+        p + Nat.clog 2 (3 * (p + 4)) + 1 := by
+  have hcoord := highBandEtaSpectralExpICoordinateMagnitude_le p T hT
+  have hRe :=
+    highBandEtaSpectralCoordinateMagnitude_re_le
+      (GFx.expI p T)
+      (3 * ((p + 4 : ℕ) : ℝ) * (2 : ℝ) ^ p) hcoord
+  have hIm :=
+    highBandEtaSpectralCoordinateMagnitude_im_le
+      (GFx.expI p T)
+      (3 * ((p + 4 : ℕ) : ℝ) * (2 : ℝ) ^ p) hcoord
+  have hRe' :
+      |((GFx.expI p T).re : ℝ)| ≤
+        (3 * (p + 4) : ℕ) * (2 : ℝ) ^ p := by
+    calc
+      _ ≤ 3 * ((p + 4 : ℕ) : ℝ) * (2 : ℝ) ^ p := hRe
+      _ = (3 * (p + 4) : ℕ) * (2 : ℝ) ^ p := by
+        push_cast
+        ring
+  have hIm' :
+      |((GFx.expI p T).im : ℝ)| ≤
+        (3 * (p + 4) : ℕ) * (2 : ℝ) ^ p := by
+    calc
+      _ ≤ 3 * ((p + 4 : ℕ) : ℝ) * (2 : ℝ) ^ p := hIm
+      _ = (3 * (p + 4) : ℕ) * (2 : ℝ) ^ p := by
+        push_cast
+        ring
+  exact ⟨
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (GFx.expI p T).re (3 * (p + 4)) p hRe',
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (GFx.expI p T).im (3 * (p + 4)) p hIm'
+  ⟩
+
+/-- The stored real-axis exponential word has the same explicit
+integer-coordinate bit width. -/
+theorem highBandEtaSpectralExpRealOutputBitLengths_le
+    (p : ℕ) (T : ℤ)
+    (hT : |(T : ℝ)| ≤ (2 : ℝ) ^ p) :
+    highBandEtaSpectralSignedIntegerBitLength (GFx.expReal p T).re ≤
+        p + Nat.clog 2 (3 * (p + 4)) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength (GFx.expReal p T).im ≤
+        p + Nat.clog 2 (3 * (p + 4)) + 1 := by
+  have hcoord := highBandEtaSpectralExpRealCoordinateMagnitude_le p T hT
+  have hRe :=
+    highBandEtaSpectralCoordinateMagnitude_re_le
+      (GFx.expReal p T)
+      (3 * ((p + 4 : ℕ) : ℝ) * (2 : ℝ) ^ p) hcoord
+  have hIm :=
+    highBandEtaSpectralCoordinateMagnitude_im_le
+      (GFx.expReal p T)
+      (3 * ((p + 4 : ℕ) : ℝ) * (2 : ℝ) ^ p) hcoord
+  have hRe' :
+      |((GFx.expReal p T).re : ℝ)| ≤
+        (3 * (p + 4) : ℕ) * (2 : ℝ) ^ p := by
+    calc
+      _ ≤ 3 * ((p + 4 : ℕ) : ℝ) * (2 : ℝ) ^ p := hRe
+      _ = (3 * (p + 4) : ℕ) * (2 : ℝ) ^ p := by
+        push_cast
+        ring
+  have hIm' :
+      |((GFx.expReal p T).im : ℝ)| ≤
+        (3 * (p + 4) : ℕ) * (2 : ℝ) ^ p := by
+    calc
+      _ ≤ 3 * ((p + 4 : ℕ) : ℝ) * (2 : ℝ) ^ p := hIm
+      _ = (3 * (p + 4) : ℕ) * (2 : ℝ) ^ p := by
+        push_cast
+        ring
+  exact ⟨
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (GFx.expReal p T).re (3 * (p + 4)) p hRe',
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (GFx.expReal p T).im (3 * (p + 4)) p hIm'
+  ⟩
+
 /-- Every intermediate rounded square in a range-reduced real
 exponential has O(2^q) integer coordinates. The proof uses the existing
 4^j error recurrence for each prefix j≤k; no final-output-only argument is
