@@ -90,8 +90,9 @@ theorem fresnelPrim_neg (β s : ℝ) : fresnelPrim β (-s) = -fresnelPrim β s :
       ∫ x in (0 : ℝ)..s, quadPhase 0 β (x : ℂ) := by rw [← h]; exact h2
   have hcont : Continuous fun x : ℝ => quadPhase 0 β (x : ℂ) :=
     (quadPhase_differentiable 0 β).continuous.comp Complex.continuous_ofReal
-  have h4 := intervalIntegral.integral_add_adjacent_intervals
-    (hcont.intervalIntegrable (-s) 0) (hcont.intervalIntegrable 0 (-s))
+  have hI : ∀ a b : ℝ, IntervalIntegrable (fun x : ℝ => quadPhase 0 β (x : ℂ))
+      MeasureTheory.volume a b := fun a b => hcont.intervalIntegrable a b
+  have h4 := intervalIntegral.integral_add_adjacent_intervals (hI (-s) 0) (hI 0 (-s))
   rw [intervalIntegral.integral_same] at h4
   have h5 : (∫ x in (0 : ℝ)..(-s), quadPhase 0 β (x : ℂ)) =
       -∫ x in (-s)..0, quadPhase 0 β (x : ℂ) := by
@@ -120,8 +121,8 @@ theorem fresnelInf_add_prim_neg_le (β τ : ℝ) (hβ : 0 < β) (hτ : τ < 0) :
       1 / (Real.sqrt 2 * Real.pi * (2 * β * (-τ))) +
         1 / (2 * Real.pi * (2 * β * (-τ))) := by
   have h := fresnelInf_sub_prim_le β (-τ) hβ (by linarith)
-  rw [fresnelPrim_neg, neg_neg] at h
-  simpa [sub_neg_eq_add] using h
+  rw [fresnelPrim_neg, sub_neg_eq_add] at h
+  exact h
 
 theorem fresnelPrim_continuous (β : ℝ) : Continuous fun s : ℝ => fresnelPrim β s := by
   have hcont : Continuous fun x : ℝ => quadPhase 0 β (x : ℂ) :=
