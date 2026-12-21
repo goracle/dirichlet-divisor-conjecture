@@ -1181,6 +1181,67 @@ theorem highBandEtaSpectralPrimitiveScheduledError :
 
 
 
+
+
+/-- The outer phase cutoff also covers the lower dyadic floor grid: its
+integer numerator can be one mesh cell beyond the active real-frequency
+window, and the extra +1 in the ceiling definition absorbs that cell. -/
+theorem highBandEtaSpectralOuterPhasePrecisionContract_floorGrid
+    (N : ℕ) (hN : 2 ≤ N) :
+    16 * (highBandEtaSpectralPhaseModeCutoff N : ℝ) ≤
+      2 ^ (highBandEtaSpectralRangeBits N + 1) ∧
+    20 * (highBandEtaSpectralPhaseModeCutoff N : ℝ) *
+        ((highBandEtaSpectralPiBits N : ℝ) + 1) /
+        2 ^ highBandEtaSpectralPiBits N +
+      1 / (2 * 2 ^ highBandEtaSpectralPiBits N) ≤ 1 ∧
+    ∀ X : ℤ,
+      |(X : ℝ) / 2 ^ highBandEtaSpectralFrequencyBits N| ≤
+        highBandEtaSpectralFrequencyEnvelope N +
+          1 / 2 ^ highBandEtaSpectralFrequencyBits N →
+      2 * |(X : ℝ)| ≤ highBandEtaSpectralPhaseModeCutoff N := by
+  rcases highBandEtaSpectralOuterPhasePrecisionContract N hN with
+    ⟨hRange, hAngle, _hMode⟩
+  refine ⟨?_, ?_, ?_⟩
+  · simpa [highBandEtaSpectralRangeBits,
+      highBandEtaSpectralPhaseModeCutoff,
+      highBandEtaSpectralPiBits,
+      highBandEtaSpectralFrequencyBits,
+      highBandEtaSpectralLogBits,
+      highBandEtaSpectralFrequencyEnvelope] using hRange
+  · simpa [highBandEtaSpectralRangeBits,
+      highBandEtaSpectralPhaseModeCutoff,
+      highBandEtaSpectralPiBits,
+      highBandEtaSpectralFrequencyBits,
+      highBandEtaSpectralLogBits,
+      highBandEtaSpectralFrequencyEnvelope] using hAngle
+  · intro X hX
+    let s := highBandEtaSpectralFrequencyBits N
+    let U := highBandEtaSpectralFrequencyEnvelope N
+    let A : ℝ := U * (2 : ℝ) ^ s
+    have hspos : 0 < (2 : ℝ) ^ s := by positivity
+    have hdiv :
+        |(X : ℝ)| / (2 : ℝ) ^ s ≤ U + 1 / (2 : ℝ) ^ s := by
+      simpa [s, abs_div, abs_of_pos hspos] using hX
+    have hscaled :
+        |(X : ℝ)| ≤ A + 1 := by
+      dsimp [A]
+      exact (div_le_iff₀ hspos).mp hdiv
+    have hceil : A ≤ (Nat.ceil A : ℝ) :=
+      Nat.le_ceil A
+    have hindex :
+        |(X : ℝ)| ≤ (Nat.ceil A : ℝ) + 1 := by
+      dsimp [A, U, s, highBandEtaSpectralFrequencyBits,
+        highBandEtaSpectralFrequencyEnvelope] at hscaled hceil ⊢
+      linarith
+    have hcut :
+        (highBandEtaSpectralPhaseModeCutoff N : ℝ) =
+          2 * ((Nat.ceil A : ℝ) + 1) := by
+      simp [A, U, s, highBandEtaSpectralPhaseModeCutoff,
+        highBandEtaSpectralFrequencyEnvelope,
+        highBandEtaSpectralFrequencyBits]
+    rw [hcut]
+    nlinarith
+
 /-! ## Outer signed-frequency phase precision -/
 
 /-- The outer phase budget has enough exponential room for the extra
