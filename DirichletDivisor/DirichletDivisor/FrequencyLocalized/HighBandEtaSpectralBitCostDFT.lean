@@ -1664,6 +1664,126 @@ theorem highBandEtaSpectralPhaseOuterSquareRawBitLengths_le_of_schedule
       2 2 hmag hmag
   ⟩
 
+/-- Every prefix of the two squarings used by expIpow4 has
+O(2^q) coordinates. The base expI word is within its explicit Taylor error
+of a unit-circle value, and the coarse recurrence budget is discharged for
+q≥10. -/
+theorem highBandEtaSpectralExpIPrefixCoordinateMagnitude_le
+    (q : ℕ) (T : ℤ)
+    (hq : 10 ≤ q)
+    (hT : |(T : ℝ)| ≤ (2 : ℝ) ^ q) :
+    ∀ s, s ≤ 2 →
+      highBandEtaSpectralCoordinateMagnitude
+        (GFx.squareN q s (GFx.expI q T)) ≤
+        2 * (2 : ℝ) ^ q := by
+  let e : ℝ := 2 * ((q : ℝ) + 4) / (2 : ℝ) ^ q
+  let w : ℂ := Complex.exp
+    (Complex.I * (((T : ℝ) / (2 : ℝ) ^ q : ℝ) : ℂ))
+  have hsmall := GFx.two_pow_ge_aux (q - 3) (by omega)
+  have hsmall' : 8 * (q + 1) ≤ 2 ^ (q - 3) := by
+    have heq : q - 3 + 4 = q + 1 := by omega
+    simpa [heq] using hsmall
+  have hpowNat : 64 * (q + 1) ≤ 2 ^ q := by
+    calc
+      64 * (q + 1) = 8 * (8 * (q + 1)) := by omega
+      _ ≤ 8 * 2 ^ (q - 3) :=
+        Nat.mul_le_mul_left 8 hsmall'
+      _ = 2 ^ 3 * 2 ^ (q - 3) := by norm_num
+      _ = 2 ^ q := by
+        rw [← pow_add]
+        congr 1
+        omega
+  have hpowReal :
+      (64 : ℝ) * ((q : ℝ) + 1) ≤ (2 : ℝ) ^ q := by
+    exact_mod_cast hpowNat
+  have he : 0 ≤ e := by dsimp [e]; positivity
+  have heq :
+      e + 1 / (2 : ℝ) ^ q =
+        (2 * ((q : ℝ) + 4) + 1) / (2 : ℝ) ^ q := by
+    dsimp [e]
+    ring
+  have hbudget :
+      (4 : ℝ) ^ 2 * (e + 1 / (2 : ℝ) ^ q) ≤ 1 := by
+    rw [heq]
+    apply (div_le_one (by positivity)).2
+    have hqReal : 3 ≤ (q : ℝ) := by exact_mod_cast (by omega : 3 ≤ q)
+    nlinarith [hpowReal, hqReal]
+  have hrec :=
+    GFx.realExpSquareError_le_four_pow q 2 e he hbudget
+  have hw : ‖w‖ = 1 := by
+    dsimp [w]
+    exact GFx.norm_exp_I_mul _
+  have h0 :
+      ‖GFx.val q (GFx.expI q T) - w‖ ≤ e := by
+    simpa [w, e] using GFx.expI_error q T hT
+  intro s hs
+  have herror := hrec s hs
+  have hA : 0 ≤ e + 1 / (2 : ℝ) ^ q := by positivity
+  have hpow :
+      (4 : ℝ) ^ s ≤ (4 : ℝ) ^ 2 :=
+    pow_le_pow_right₀ (by norm_num) hs
+  have hErr :
+      GFx.realExpSquareError q e s ≤ 1 := by
+    calc
+      _ ≤ (4 : ℝ) ^ s * (e + 1 / (2 : ℝ) ^ q) := herror
+      _ ≤ (4 : ℝ) ^ 2 * (e + 1 / (2 : ℝ) ^ q) :=
+        mul_le_mul_of_nonneg_right hpow hA
+      _ ≤ 1 := hbudget
+  have hsquare :=
+    GFx.squareN_error q s (GFx.expI q T) w e hw.le he h0
+  have hwpow : ‖w ^ (2 ^ s)‖ ≤ 1 := by
+    rw [norm_pow]
+    exact pow_le_one₀ (norm_nonneg _) hw.le
+  have hnorm :
+      ‖GFx.val q (GFx.squareN q s (GFx.expI q T))‖ ≤ 2 := by
+    calc
+      _ = ‖w ^ (2 ^ s) +
+          (GFx.val q (GFx.squareN q s (GFx.expI q T)) -
+            w ^ (2 ^ s))‖ := by congr 1; ring
+      _ ≤ ‖w ^ (2 ^ s)‖ +
+          ‖GFx.val q (GFx.squareN q s (GFx.expI q T)) -
+            w ^ (2 ^ s)‖ := norm_add_le _ _
+      _ ≤ 1 + GFx.realExpSquareError q e s :=
+        add_le_add hwpow hsquare
+      _ ≤ 2 := by linarith
+  exact highBandEtaSpectralCoordinateMagnitude_le_of_val_norm
+    q (GFx.squareN q s (GFx.expI q T)) 2 hnorm
+
+/-- Both raw rounded-product stages inside expIpow4 have explicit
+integer-width ledgers. The prefix bound supplies the 2·2^q operand
+envelope for the first and second square. -/
+theorem highBandEtaSpectralExpIPow4RawBitLengths_le
+    (q : ℕ) (T : ℤ)
+    (hq : 10 ≤ q)
+    (hT : |(T : ℝ)| ≤ (2 : ℝ) ^ q) :
+    ∀ s, s < 2 →
+      highBandEtaSpectralMulRRawBitLengths_le
+        q (GFx.squareN q s (GFx.expI q T))
+          (GFx.squareN q s (GFx.expI q T)) 2 2
+          (highBandEtaSpectralExpIPrefixCoordinateMagnitude_le
+            q T hq hT s (by omega))
+          (highBandEtaSpectralExpIPrefixCoordinateMagnitude_le
+            q T hq hT s (by omega)) ∧
+      highBandEtaSpectralMulRCoordinateBitLengths_le
+        q (GFx.squareN q s (GFx.expI q T))
+          (GFx.squareN q s (GFx.expI q T)) 2 2
+          (highBandEtaSpectralExpIPrefixCoordinateMagnitude_le
+            q T hq hT s (by omega))
+          (highBandEtaSpectralExpIPrefixCoordinateMagnitude_le
+            q T hq hT s (by omega)) := by
+  intro s hs
+  have hmag :=
+    highBandEtaSpectralExpIPrefixCoordinateMagnitude_le
+      q T hq hT s (by omega)
+  exact ⟨
+    highBandEtaSpectralMulRRawBitLengths_le
+      q (GFx.squareN q s (GFx.expI q T))
+        (GFx.squareN q s (GFx.expI q T)) 2 2 hmag hmag,
+    highBandEtaSpectralMulRCoordinateBitLengths_le
+      q (GFx.squareN q s (GFx.expI q T))
+        (GFx.squareN q s (GFx.expI q T)) 2 2 hmag hmag
+  ⟩
+
 /-- A finite DFT summand is now charged at integer-bit level, both for
 all raw GFx.mulR temporaries and for the two stored rounded coordinates. -/
 theorem highBandEtaSpectralDFTSummand_rawBitLengths_le
