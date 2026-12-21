@@ -475,6 +475,98 @@ theorem highBandEtaSpectralRdivGRawBitLength_bounds
       (2 * d) (2 * Cd) q hden
   ⟩
 
+/-- Every integer temporary in one GFx.mulR operation has an explicit
+binary width. The statement includes the four coordinate products, the
+real and imaginary product numerators, the two rounding-bias numerators,
+and their shared dyadic denominator. -/
+theorem highBandEtaSpectralMulRRawBitLengths_le
+    (p : ℕ) (a b : GFx) (A B : ℕ)
+    (ha : highBandEtaSpectralCoordinateMagnitude a ≤
+      (A : ℝ) * (2 : ℝ) ^ p)
+    (hb : highBandEtaSpectralCoordinateMagnitude b ≤
+      (B : ℝ) * (2 : ℝ) ^ p) :
+    highBandEtaSpectralSignedIntegerBitLength (a.re * b.re) ≤
+        2 * p + Nat.clog 2 (A * B) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength (a.im * b.im) ≤
+        2 * p + Nat.clog 2 (A * B) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength (a.re * b.im) ≤
+        2 * p + Nat.clog 2 (A * B) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength (a.im * b.re) ≤
+        2 * p + Nat.clog 2 (A * B) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (a.re * b.re - a.im * b.im) ≤
+        2 * p + Nat.clog 2 (2 * A * B) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (a.re * b.im + a.im * b.re) ≤
+        2 * p + Nat.clog 2 (2 * A * B) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (2 * (a.re * b.re - a.im * b.im) + (2 : ℤ) ^ p) ≤
+        2 * p + Nat.clog 2 (2 * (2 * A * B) + 1) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (2 * (a.re * b.im + a.im * b.re) + (2 : ℤ) ^ p) ≤
+        2 * p + Nat.clog 2 (2 * (2 * A * B) + 1) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        ((2 : ℤ) ^ (p + 1)) ≤ p + 2 := by
+  have hAre :=
+    highBandEtaSpectralCoordinateMagnitude_re_le a
+      ((A : ℝ) * (2 : ℝ) ^ p) ha
+  have hAim :=
+    highBandEtaSpectralCoordinateMagnitude_im_le a
+      ((A : ℝ) * (2 : ℝ) ^ p) ha
+  have hBre :=
+    highBandEtaSpectralCoordinateMagnitude_re_le b
+      ((B : ℝ) * (2 : ℝ) ^ p) hb
+  have hBim :=
+    highBandEtaSpectralCoordinateMagnitude_im_le b
+      ((B : ℝ) * (2 : ℝ) ^ p) hb
+  have hprodRR :=
+    highBandEtaSpectralIntegerProductBitLength_le
+      a.re b.re A B p hAre hBre
+  have hprodII :=
+    highBandEtaSpectralIntegerProductBitLength_le
+      a.im b.im A B p hAim hBim
+  have hprodRI :=
+    highBandEtaSpectralIntegerProductBitLength_le
+      a.re b.im A B p hAre hBim
+  have hprodIR :=
+    highBandEtaSpectralIntegerProductBitLength_le
+      a.im b.re A B p hAim hBre
+  have hraw :=
+    highBandEtaSpectralMulRRawNumeratorMagnitude_le
+      p a b (A : ℝ) (B : ℝ) (by positivity) (by positivity) ha hb
+  have hrawRe :
+      |((a.re * b.re - a.im * b.im : ℤ) : ℝ)| ≤
+        (2 * A * B : ℕ) * (2 : ℝ) ^ (2 * p) := by
+    calc
+      _ ≤ 2 * (A : ℝ) * (B : ℝ) * (2 : ℝ) ^ (2 * p) := hraw.1
+      _ = (2 * A * B : ℕ) * (2 : ℝ) ^ (2 * p) := by
+        push_cast
+        ring
+  have hrawIm :
+      |((a.re * b.im + a.im * b.re : ℤ) : ℝ)| ≤
+        (2 * A * B : ℕ) * (2 : ℝ) ^ (2 * p) := by
+    calc
+      _ ≤ 2 * (A : ℝ) * (B : ℝ) * (2 : ℝ) ^ (2 * p) := hraw.2
+      _ = (2 * A * B : ℕ) * (2 : ℝ) ^ (2 * p) := by
+        push_cast
+        ring
+  have hrawReBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (a.re * b.re - a.im * b.im) (2 * A * B) (2 * p) hrawRe
+  have hrawImBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (a.re * b.im + a.im * b.re) (2 * A * B) (2 * p) hrawIm
+  have hdivRe :=
+    highBandEtaSpectralRdivRawBitLength_bounds_of_input
+      (a.re * b.re - a.im * b.im) (2 * A * B) p (2 * p)
+      (by omega) hrawRe
+  have hdivIm :=
+    highBandEtaSpectralRdivRawBitLength_bounds_of_input
+      (a.re * b.im + a.im * b.re) (2 * A * B) p (2 * p)
+      (by omega) hrawIm
+  exact ⟨hprodRR, hprodII, hprodRI, hprodIR, hrawReBits, hrawImBits,
+    hdivRe.1, hdivIm.1, hdivRe.2⟩
+
 /-- The rounded integer division used by GFx has an explicit magnitude
 bound: its output is at most |x|/2^p plus one. -/
 theorem highBandEtaSpectralRdivAbs_le (x : ℤ) (p : ℕ) :
