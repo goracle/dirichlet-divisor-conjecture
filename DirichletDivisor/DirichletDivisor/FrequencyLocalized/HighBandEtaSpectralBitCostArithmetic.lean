@@ -304,9 +304,8 @@ theorem highBandEtaSpectralRdivRawMagnitude_bounds
       _ = 2 * |(x : ℝ)| + (2 : ℝ) ^ p := by
         rw [abs_mul, abs_of_pos (by norm_num : (0:ℝ)<2),
           abs_of_nonneg (by positivity : (0:ℝ)≤(2:ℝ)^p)]
-  · rw [abs_of_nonneg (by positivity : (0:ℝ)≤(2:ℝ)^(p+1))]
-    push_cast
-    rfl
+  · norm_cast
+    exact abs_of_nonneg (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ (p + 1))
 
 /-- Raw numerator and denominator magnitudes for the nearest-integer
 rational division used by GFx.rdivG. -/
@@ -673,9 +672,10 @@ theorem highBandEtaSpectralHornerCoordinateMagnitude_le
           have hAterm :
               A * ((n : ℝ) * (B + 1)) * (2 : ℝ) ^ p ≤
                 ((n : ℝ) * (B + 1)) * (2 : ℝ) ^ p := by
-            exact mul_le_mul_of_nonneg_right
-              (mul_le_mul_of_nonneg_right hAone hC0)
-              (by positivity)
+            simpa only [one_mul] using
+              (mul_le_mul_of_nonneg_right
+                (mul_le_mul_of_nonneg_right hAone hC0)
+                (by positivity))
           nlinarith [hAterm, hscale]
         _ = ((n + 1 : ℕ) : ℝ) * (B + 1) * (2 : ℝ) ^ p := by
           push_cast
@@ -998,7 +998,7 @@ theorem highBandEtaSpectralBumpMassInvFixed_coordinateMagnitude_le
   have htargetNorm : ‖(bumpMass⁻¹ : ℂ)‖ ≤ 4 := by
     rw [norm_inv, Complex.norm_real, Real.norm_eq_abs,
       abs_of_pos hmassPos]
-    change (1 : ℝ) / bumpMass ≤ 4
+    rw [← one_div]
     apply (div_le_iff₀ hmassPos).2
     nlinarith [hmassLower]
   have hpow : 1 ≤ (2 : ℝ) ^ q :=
