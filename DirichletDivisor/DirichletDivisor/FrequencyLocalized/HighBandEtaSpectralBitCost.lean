@@ -417,8 +417,7 @@ theorem highBandEtaSpectralSetupBitCost_le_of_width
     (hM : M ≤ B * S ^ 2) (hL : L ≤ B * S ^ 2)
     (hJ : J ≤ B * S ^ 2)
     (hpArg : pArg ≤ 10 * S) (hp0 : p0 ≤ 36 * S)
-    (hk : k ≤ 28 * S) (hq : q ≤ 66 * S)
-    (hwidth : 1 ≤ W) :
+    (hk : k ≤ 28 * S) (hq : q ≤ 66 * S) :
     highBandEtaSpectralSetupWordOperations M L J pArg p0 k q *
         highBandEtaSpectralWordBitCost Cword W S ≤
       Cword * W ^ 2 * (229 * B + 1182 * B ^ 2) * S ^ 7 := by
@@ -437,8 +436,7 @@ theorem highBandEtaSpectralQueryBitCost_le_of_width
     (J p0 k S B Cword W : ℕ)
     (hS : 1 ≤ S) (hB : 1 ≤ B)
     (hJ : J ≤ B * S ^ 2)
-    (hp0 : p0 ≤ 36 * S) (hk : k ≤ 28 * S)
-    (hwidth : 1 ≤ W) :
+    (hp0 : p0 ≤ 36 * S) (hk : k ≤ 28 * S) :
     highBandEtaSpectralQueryWordOperations J p0 k *
         highBandEtaSpectralWordBitCost Cword W S ≤
       102 * Cword * B * W ^ 2 * S ^ 5 := by
