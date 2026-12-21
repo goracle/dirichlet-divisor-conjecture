@@ -2109,6 +2109,181 @@ theorem highBandKernelFixedPointTrapezoid_total_error_of_fourier_primitive
 
 
 
+/-! ## Exact rational coordinates for the actual trapezoid nodes -/
+
+/-- Numerator of the real representative of a trapezoidal circle node.
+For the first half of the grid the representative is shifted by one period. -/
+def highBandKernelGridNodeNumerator (M j : ℕ) : ℕ :=
+  if 2 * j ≤ M then 4 * j + 4 * M else 4 * j
+
+/-- Common denominator of the real representatives of trapezoid nodes. -/
+def highBandKernelGridNodeDenominator (M : ℕ) : ℕ :=
+  3 * M
+
+/-- The real representative selected by `toIocMod` is exactly the stated
+rational number. This makes the node's reciprocal square an integer-ratio
+fixed-point computation. -/
+theorem highBandKernelGridNodeCoordinate_eq_rational
+    (M j : ℕ) (hM : 0 < M) (hj : j < M) :
+    highBandKernelGridNodeCoordinate M j =
+      (highBandKernelGridNodeNumerator M j : ℝ) /
+        (highBandKernelGridNodeDenominator M : ℝ) := by
+  let raw : ℝ := (j : ℝ) * highBandKernelPeriod / (M : ℝ)
+  let c : ℝ :=
+    (highBandKernelGridNodeNumerator M j : ℝ) /
+      (highBandKernelGridNodeDenominator M : ℝ)
+  have hMpos : (0 : ℝ) < (M : ℝ) := by exact_mod_cast hM
+  have hjR : (j : ℝ) < (M : ℝ) := by exact_mod_cast hj
+  have hperiod : highBandKernelPeriod = 4 / 3 := by
+    rfl
+  change toIocMod highBandKernelPeriod_pos' (2 / 3 : ℝ) raw = c
+  by_cases hhalf : 2 * j ≤ M
+  · have hhalfR : 2 * (j : ℝ) ≤ (M : ℝ) := by exact_mod_cast hhalf
+    have hmem : c ∈ Set.Ioc (2 / 3 : ℝ)
+        ((2 / 3 : ℝ) + highBandKernelPeriod) := by
+      change (2 / 3 : ℝ) < c ∧ c ≤
+        (2 / 3 : ℝ) + highBandKernelPeriod
+      rw [hperiod]
+      constructor
+      · dsimp [c, highBandKernelGridNodeNumerator,
+          highBandKernelGridNodeDenominator, hhalf]
+        field_simp
+        nlinarith [hMpos, show 0 ≤ (j : ℝ) by positivity]
+      · dsimp [c, highBandKernelGridNodeNumerator,
+          highBandKernelGridNodeDenominator, hhalf]
+        field_simp
+        nlinarith [hMpos, hhalfR]
+    have hshift :
+        raw = c + (-1 : ℤ) • highBandKernelPeriod := by
+      dsimp [raw, c, highBandKernelGridNodeNumerator,
+        highBandKernelGridNodeDenominator, hhalf]
+      rw [hperiod]
+      push_cast
+      field_simp
+      ring
+    exact (toIocMod_eq_iff highBandKernelPeriod_pos').2
+      ⟨hmem, -1, hshift⟩
+  · have hhalfR : (M : ℝ) < 2 * (j : ℝ) := by
+      exact_mod_cast (Nat.lt_of_not_ge hhalf)
+    have hmem : c ∈ Set.Ioc (2 / 3 : ℝ)
+        ((2 / 3 : ℝ) + highBandKernelPeriod) := by
+      change (2 / 3 : ℝ) < c ∧ c ≤
+        (2 / 3 : ℝ) + highBandKernelPeriod
+      rw [hperiod]
+      constructor
+      · dsimp [c, highBandKernelGridNodeNumerator,
+          highBandKernelGridNodeDenominator, hhalf]
+        field_simp
+        nlinarith [hMpos, hhalfR]
+      · dsimp [c, highBandKernelGridNodeNumerator,
+          highBandKernelGridNodeDenominator, hhalf]
+        field_simp
+        nlinarith [hMpos, hjR]
+    have hshift : raw = c + (0 : ℤ) • highBandKernelPeriod := by
+      dsimp [raw, c, highBandKernelGridNodeNumerator,
+        highBandKernelGridNodeDenominator, hhalf]
+      rw [hperiod]
+      push_cast
+      field_simp
+      ring
+    exact (toIocMod_eq_iff highBandKernelPeriod_pos').2
+      ⟨hmem, 0, hshift⟩
+
+/-- The numerator of every active trapezoid node is positive. -/
+theorem highBandKernelGridNodeNumerator_pos
+    (M j : ℕ) (hM : 0 < M) (hj : j < M) :
+    0 < highBandKernelGridNodeNumerator M j := by
+  unfold highBandKernelGridNodeNumerator
+  split_ifs with h
+  · omega
+  · omega
+
+/-- The rational node's denominator is positive. -/
+theorem highBandKernelGridNodeDenominator_pos
+    (M : ℕ) (hM : 0 < M) :
+    0 < highBandKernelGridNodeDenominator M := by
+  unfold highBandKernelGridNodeDenominator
+  omega
+
+/-- Rounded fixed-point reciprocal square of an actual high-band node. -/
+def highBandKernelGridInvSquare (q M j : ℕ) : GFx :=
+  ⟨rdivG
+      ((2 : ℤ) ^ q *
+        (highBandKernelGridNodeDenominator M : ℤ) ^ 2)
+      ((highBandKernelGridNodeNumerator M j : ℤ) ^ 2), 0⟩
+
+/-- The reciprocal-square node factor is certified to half an output ulp.
+All input data are exact integers from the trapezoid grid index. -/
+theorem highBandKernelGridInvSquare_error
+    (q M j : ℕ) (hM : 0 < M) (hj : j < M) :
+    ‖GFx.val q (highBandKernelGridInvSquare q M j) -
+      ((highBandKernelGridNodeCoordinate M j) ^ (-2 : ℝ) : ℂ)‖ ≤
+        1 / (2 * (2 : ℝ) ^ q) := by
+  let D : ℝ := (highBandKernelGridNodeDenominator M : ℝ)
+  let A : ℝ := (highBandKernelGridNodeNumerator M j : ℝ)
+  let R : ℤ :=
+    rdivG
+      ((2 : ℤ) ^ q *
+        (highBandKernelGridNodeDenominator M : ℤ) ^ 2)
+      ((highBandKernelGridNodeNumerator M j : ℤ) ^ 2)
+  have hDpos : 0 < D := by
+    dsimp [D]
+    exact_mod_cast highBandKernelGridNodeDenominator_pos M hM
+  have hApos : 0 < A := by
+    dsimp [A]
+    exact_mod_cast highBandKernelGridNodeNumerator_pos M j hM hj
+  have hround :=
+    rdivG_error
+      ((2 : ℤ) ^ q *
+        (highBandKernelGridNodeDenominator M : ℤ) ^ 2)
+      ((highBandKernelGridNodeNumerator M j : ℤ) ^ 2)
+      (by positivity)
+  have hroundCast :
+      |(R : ℝ) - (2 : ℝ) ^ q * D ^ 2 / A ^ 2| ≤ 1 / 2 := by
+    simpa [R, D, A, div_eq_mul_inv, mul_assoc] using hround
+  have hqpos : 0 < (2 : ℝ) ^ q := by positivity
+  have hscaled :
+      |(R : ℝ) / (2 : ℝ) ^ q - (D / A) ^ 2| ≤
+        1 / (2 * (2 : ℝ) ^ q) := by
+    have htarget :
+        ((2 : ℝ) ^ q * D ^ 2 / A ^ 2) / (2 : ℝ) ^ q =
+          (D / A) ^ 2 := by
+      field_simp
+      ring
+    rw [← sub_div, abs_div, abs_of_pos hqpos]
+    have hsub :
+        |(R : ℝ) - (2 : ℝ) ^ q * D ^ 2 / A ^ 2| ≤ 1 / 2 :=
+      hroundCast
+    calc
+      |(R : ℝ) - (2 : ℝ) ^ q * D ^ 2 / A ^ 2| /
+          (2 : ℝ) ^ q ≤ (1 / 2) / (2 : ℝ) ^ q := by
+            exact div_le_div_of_nonneg_right hsub hqpos.le
+      _ = 1 / (2 * (2 : ℝ) ^ q) := by ring
+  have hcoord :=
+    highBandKernelGridNodeCoordinate_eq_rational M j hM hj
+  have hnode :
+      (highBandKernelGridNodeCoordinate M j) ^ (-2 : ℝ) =
+        (D / A) ^ 2 := by
+    rw [hcoord]
+    dsimp [D, A, highBandKernelGridNodeDenominator,
+      highBandKernelGridNodeNumerator]
+    have hpos : 0 <
+        ((highBandKernelGridNodeNumerator M j : ℝ) /
+          (highBandKernelGridNodeDenominator M : ℝ)) := by
+      positivity
+    rw [Real.rpow_neg hpos.le,
+      show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num,
+      Real.rpow_natCast]
+    field_simp
+  have hval :
+      GFx.val q (highBandKernelGridInvSquare q M j) =
+        ((R : ℝ) / (2 : ℝ) ^ q : ℂ) := by
+    apply Complex.ext <;> simp [GFx.val, highBandKernelGridInvSquare, R]
+  rw [hval, hnode, Complex.norm_real]
+  simpa [Real.norm_eq_abs] using hscaled
+
+
+
 end GFx
 end ThreeTen
 end DirichletDivisor
