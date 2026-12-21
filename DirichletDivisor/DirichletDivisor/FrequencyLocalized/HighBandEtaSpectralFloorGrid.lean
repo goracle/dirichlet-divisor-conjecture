@@ -230,7 +230,8 @@ theorem highBandEtaSpectralKernelFloorGridUniformError :
             (highBandKernelFloorGrid
               (2 ^ highBandEtaSpectralFrequencyBits N) ξ) +
           highBandEtaSpectralKernelArithmeticRemainder N := by
-        simp [s, ξgrid, X, q, highBandKernelFloorGridValue]
+        simp [s, ξgrid, X, q, highBandKernelFloorGridIndex,
+          highBandKernelFloorGrid]
         ring
 
 end ThreeTen
