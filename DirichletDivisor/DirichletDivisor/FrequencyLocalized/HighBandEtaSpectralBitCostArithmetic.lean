@@ -734,6 +734,13 @@ theorem highBandEtaSpectralBumpMassGridNumeratorRawBitLengths_le
         simpa [a, b, GFx.bumpMassGridNumerator] using hprodReal)
   exact ⟨hpowBits, by omega, hnegBits, haBits, hbBits, hUBits⟩
 
+abbrev highBandEtaSpectralRdivGRawBitLengths
+    (x d : ℤ) (Cx Cd q : ℕ) : Prop :=
+    highBandEtaSpectralSignedIntegerBitLength (2 * x + d) ≤
+      q + Nat.clog 2 (2 * Cx + Cd) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength (2 * d) ≤
+      q + Nat.clog 2 (2 * Cd) + 1
+
 /-- Raw-width ledger for the rounded exponent division in one dyadic
 bump sample. It includes the grid numerator, its square, the exact positive
 denominator 2^(2p)-U^2, the negated 2^q dividend, the doubled dividend,
@@ -753,32 +760,8 @@ theorem highBandEtaSpectralBumpDyadicExponentRawBitLengths_le
     highBandEtaSpectralSignedIntegerBitLength ((2 : ℤ) ^ q) ≤ q + 1 ∧
     highBandEtaSpectralSignedIntegerBitLength
         (2 * (-((2 : ℤ) ^ q))) ≤ q + 2 ∧
-    highBandEtaSpectralRdivGRawBitLength_bounds
-      (-((2 : ℤ) ^ q)) (GFx.bumpDyadicDenominator p U) 1 1 q
-      (by
-        have hcast :
-            (((2 : ℤ) ^ q : ℤ) : ℝ) = (2 : ℝ) ^ q := by
-          push_cast
-          rfl
-        rw [Int.cast_neg, hcast, abs_neg,
-          abs_of_nonneg (by positivity)]
-        ring)
-      (by
-        let D : ℤ := GFx.bumpDyadicDenominator p U
-        have hDpos : 0 < D := by
-          exact GFx.bumpDyadicDenominator_pos p U hU
-        have hpowNat : 2 ^ (2 * p) ≤ 2 ^ q :=
-          Nat.pow_le_pow_right (by norm_num : 0 < 2) hqp
-        have hpowInt : (2 : ℤ) ^ (2 * p) ≤ (2 : ℤ) ^ q := by
-          exact_mod_cast hpowNat
-        have hUsqNonneg : 0 ≤ U * U := mul_self_nonneg U
-        have hDle : D ≤ (2 : ℤ) ^ q := by
-          dsimp [D, GFx.bumpDyadicDenominator]
-          omega
-        have hDreal : |(D : ℝ)| ≤ (1 : ℝ) * (2 : ℝ) ^ q := by
-          rw [abs_of_nonneg (by exact_mod_cast hDpos.le), one_mul]
-          exact_mod_cast hDle
-        simpa [D] using hDreal) ∧
+    highBandEtaSpectralRdivGRawBitLengths
+      (-((2 : ℤ) ^ q)) (GFx.bumpDyadicDenominator p U) 1 1 q ∧
     highBandEtaSpectralSignedIntegerBitLength
         (GFx.bumpDyadicExponentNumerator p q U) ≤ q + 1 := by
   have hpowCast (n : ℕ) :
@@ -808,10 +791,11 @@ theorem highBandEtaSpectralBumpDyadicExponentRawBitLengths_le
       ((2 : ℤ) ^ (2 * p)) (2 * p) (by simpa using hAabs)
   have hUsqBits :=
     highBandEtaSpectralIntegerProductBitLength_le
-      U U 1 1 p hUabs hUabs
+      U U 1 1 p (by simpa using hUabs) (by simpa using hUabs)
   have hDbits :=
     highBandEtaSpectralIntegerSubBitLength_le
-      ((2 : ℤ) ^ (2 * p)) (U * U) 1 1 (2 * p) hAabs hUsqAbs
+      ((2 : ℤ) ^ (2 * p)) (U * U) 1 1 (2 * p)
+      (by simpa using hAabs) (by simpa using hUsqAbs)
   have hqabs :
       |(((2 : ℤ) ^ q : ℤ) : ℝ)| ≤ (1 : ℝ) * (2 : ℝ) ^ q := by
     rw [hpowCast, abs_of_nonneg (by positivity), one_mul]
