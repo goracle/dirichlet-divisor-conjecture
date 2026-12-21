@@ -2054,5 +2054,106 @@ theorem highBandEtaSpectralKernelArithmeticRemainder_le
     _ = 2 ^ 31 / (2 : ℝ) ^
           (3 * highBandEtaSpectralLogBits N) := by rfl
 
+
+
+/-- The complete arbitrary-real kernel floor-grid error is O(N^-3).
+The analytic sampling/alias part is O(N^-4), and the fixed-point arithmetic
+remainder is O(2^(-3 log₂N)) ≤ O(N^-3). -/
+theorem highBandEtaSpectralKernelGlobalFloorGridError_le_inv_cube :
+    ∃ C N₀ : ℝ, 0 ≤ C ∧ 1024 ≤ N₀ ∧
+      ∀ N : ℕ, N₀ ≤ (N : ℝ) →
+        highBandEtaSpectralKernelGlobalFloorGridError N ≤
+          C / (N : ℝ) ^ 3 := by
+  obtain ⟨Ntarget, hNtarget, htarget⟩ :=
+    highBandEtaSpectralGridTarget_eventually_le_sixth_power
+  obtain ⟨Nanalytic, hNanalytic, hanalytic⟩ :=
+    highBandEtaSpectralKernelAnalyticFloorGridError_le_inv_fourth
+  let Canalytic : ℝ :=
+    12 * Real.pi + 4 * highBandAliasFourierConstant
+  let C : ℝ := 2 ^ 31 + Canalytic
+  let N₀ : ℝ := max Nanalytic (max (Ntarget : ℝ) 1024)
+  have hC : 0 ≤ C := by
+    dsimp [C, Canalytic]
+    positivity
+  have hN₀ : 1024 ≤ N₀ := by
+    dsimp [N₀]
+    exact le_trans (le_max_right _ _) (le_max_right _ _)
+  refine ⟨C, N₀, hC, hN₀, ?_⟩
+  intro N hN
+  have hNanalytic' : Nanalytic ≤ (N : ℝ) :=
+    le_trans (le_max_left _ _) hN
+  have hNtarget' : (Ntarget : ℝ) ≤ (N : ℝ) :=
+    le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hN
+  have hNtargetNat : Ntarget ≤ N := by exact_mod_cast hNtarget'
+  have hN1024 : 1024 ≤ N := by
+    have h : (1024 : ℝ) ≤ (N : ℝ) :=
+      le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hN
+    exact_mod_cast h
+  have hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6 :=
+    htarget N hNtargetNat
+  have hArithmetic :=
+    highBandEtaSpectralKernelArithmeticRemainder_le N hN1024 hTarget
+  have hNpowNat :
+      N ^ 3 ≤ 2 ^ (3 * highBandEtaSpectralLogBits N) := by
+    have hNpow :
+        N ≤ 2 ^ highBandEtaSpectralLogBits N := by
+      dsimp [highBandEtaSpectralLogBits]
+      exact Nat.le_pow_clog Nat.one_lt_two N
+    calc
+      N ^ 3 ≤ (2 ^ highBandEtaSpectralLogBits N) ^ 3 :=
+        Nat.pow_le_pow_left hNpow 3
+      _ = 2 ^ (3 * highBandEtaSpectralLogBits N) := by
+        rw [pow_mul']
+  have hNpow :
+      (N : ℝ) ^ 3 ≤
+        (2 : ℝ) ^ (3 * highBandEtaSpectralLogBits N) := by
+    exact_mod_cast hNpowNat
+  have hArithmetic' :
+      highBandEtaSpectralKernelArithmeticRemainder N ≤
+        (2 ^ 31 : ℝ) / (N : ℝ) ^ 3 := by
+    have h :=
+      one_div_le_one_div_of_le (by positivity : (0 : ℝ) < (N : ℝ) ^ 3)
+        hNpow
+    have hpow :
+        (2 : ℝ) ^ 31 /
+            (2 : ℝ) ^ (3 * highBandEtaSpectralLogBits N) ≤
+          (2 : ℝ) ^ 31 / (N : ℝ) ^ 3 :=
+      mul_le_mul_of_nonneg_left h (by positivity)
+    exact hArithmetic.trans (by simpa using hpow)
+  have hAn :=
+    hanalytic N hNanalytic'
+  have hCanalytic : 0 ≤ Canalytic := by
+    dsimp [Canalytic]
+    positivity
+  have hNge1 : (1 : ℝ) ≤ (N : ℝ) := by
+    exact_mod_cast (show 1 ≤ N by omega)
+  have hNpow4 :
+      (N : ℝ) ^ 3 ≤ (N : ℝ) ^ 4 := by
+    nlinarith [hNge1]
+  have hAn' :
+      Canalytic / (N : ℝ) ^ 4 ≤
+        Canalytic / (N : ℝ) ^ 3 :=
+    div_le_div_of_nonneg_left hCanalytic
+      (by positivity) hNpow4
+  change
+    (12 * Real.pi / (2 : ℝ) ^ highBandEtaSpectralFrequencyBits N +
+      2 * highBandAliasFourierConstant *
+        Real.exp
+          (-Real.sqrt
+            (highBandKernelDyadicNodeCount (N : ℝ) : ℝ) / 4) *
+        (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) +
+      highBandEtaSpectralKernelArithmeticRemainder N) ≤
+      C / (N : ℝ) ^ 3
+  calc
+    _ ≤ Canalytic / (N : ℝ) ^ 4 +
+        (2 ^ 31 : ℝ) / (N : ℝ) ^ 3 :=
+      add_le_add hAn hArithmetic'
+    _ ≤ Canalytic / (N : ℝ) ^ 3 +
+        (2 ^ 31 : ℝ) / (N : ℝ) ^ 3 :=
+      add_le_add hAn' le_rfl
+    _ = C / (N : ℝ) ^ 3 := by
+      dsimp [C]
+      ring
+
 end ThreeTen
 end DirichletDivisor
