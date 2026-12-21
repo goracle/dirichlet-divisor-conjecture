@@ -57,14 +57,14 @@ theorem quadOuterTerm_norm_le (α β θ c w K : ℝ) (j : ℕ) (y : ℝ) (hy0 : 
 /-- Constant bound for the inner integral on a sub-interval gives a bound for the piece. -/
 theorem quadOuter_piece_le (α β θ c w K : ℝ) (j : ℕ) (hK : 0 ≤ K) (a b B : ℝ)
     (ha : 0 ≤ a) (hab : a ≤ b) (hbK : b ≤ K)
-    (hin : ∀ y ∈ Set.Icc a b, ‖∫ x in (0 : ℝ)..w, quadPhase (α - θ * y) β (x : ℂ)‖ ≤ B) :
+    (hin : ∀ y ∈ Set.Ioc a b, ‖∫ x in (0 : ℝ)..w, quadPhase (α - θ * y) β (x : ℂ)‖ ≤ B) :
     ‖∫ y in a..b, quadOuterTerm α β θ c w j y‖ ≤ K ^ j * B * (b - a) := by
   have hB : ∀ y ∈ Set.uIoc a b, ‖quadOuterTerm α β θ c w j y‖ ≤ K ^ j * B := by
     intro y hy
     rw [Set.uIoc_of_le hab] at hy
     obtain ⟨h1, h2⟩ := hy
     exact le_trans (quadOuterTerm_norm_le α β θ c w K j y (by linarith) (by linarith))
-      (mul_le_mul_of_nonneg_left (hin y ⟨h1.le, h2⟩) (pow_nonneg hK j))
+      (mul_le_mul_of_nonneg_left (hin y ⟨h1, h2⟩) (pow_nonneg hK j))
   have := intervalIntegral.norm_integral_le_of_norm_le_const hB
   rw [abs_of_nonneg (sub_nonneg.mpr hab)] at this
   exact this
@@ -86,8 +86,8 @@ the double integral is at most `K^j (t1 F + (t2-t1) 4/√β + (K-t2) F)`,
 `F = 1/(√2 π g0) + 1/(2 π g0)`. -/
 theorem lemma55_central (α β θ c K w g0 t1 t2 : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
     (hw : 0 ≤ w) (hg0 : 0 < g0) (h1 : 0 ≤ t1) (h12 : t1 ≤ t2) (h2 : t2 ≤ K)
-    (hup : ∀ y ∈ Set.Icc (0 : ℝ) t1, 2 * β * w + g0 ≤ α - θ * y)
-    (hlow : ∀ y ∈ Set.Icc t2 K, α - θ * y ≤ -g0) :
+    (hup : ∀ y ∈ Set.Ioc (0 : ℝ) t1, 2 * β * w + g0 ≤ α - θ * y)
+    (hlow : ∀ y ∈ Set.Ioc t2 K, α - θ * y ≤ -g0) :
     ‖∫ y in (0 : ℝ)..K,
         (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((c : ℂ) * (y : ℂ) ^ 3))) *
           ∫ x in (0 : ℝ)..w, quadPhase (α - θ * y) β (x : ℂ)‖ ≤
@@ -132,6 +132,49 @@ theorem lemma55_central (α β θ c K w g0 t1 t2 : ℝ) (j : ℕ) (hβ : 0 < β)
     linarith
   refine le_trans hmain (le_of_eq ?_)
   ring
+
+/-- **Lemma 5.5, outer `y`-integral, automatic cut points** (`θ > 0`).  The cuts are the
+clamped stationary-point crossings `(α - 2βw - g0)/θ` and `(α + g0)/θ`. -/
+theorem lemma55_central_auto (α β θ c K w g0 : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
+    (hw : 0 ≤ w) (hθ : 0 < θ) (hg0 : 0 < g0) :
+    ‖∫ y in (0 : ℝ)..K,
+        (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((c : ℂ) * (y : ℂ) ^ 3))) *
+          ∫ x in (0 : ℝ)..w, quadPhase (α - θ * y) β (x : ℂ)‖ ≤
+      K ^ j *
+        (max 0 (min K ((α - 2 * β * w - g0) / θ)) *
+            (1 / (Real.sqrt 2 * Real.pi * g0) + 1 / (2 * Real.pi * g0)) +
+          (max (max 0 (min K ((α - 2 * β * w - g0) / θ))) (min K ((α + g0) / θ)) -
+              max 0 (min K ((α - 2 * β * w - g0) / θ))) * (4 / Real.sqrt β) +
+          (K - max (max 0 (min K ((α - 2 * β * w - g0) / θ))) (min K ((α + g0) / θ))) *
+            (1 / (Real.sqrt 2 * Real.pi * g0) + 1 / (2 * Real.pi * g0))) := by
+  set v : ℝ := (α - 2 * β * w - g0) / θ with hv
+  set u : ℝ := (α + g0) / θ with hu
+  set t1 : ℝ := max 0 (min K v) with ht1
+  set t2 : ℝ := max t1 (min K u) with ht2
+  have h1 : 0 ≤ t1 := le_max_left _ _
+  have h12 : t1 ≤ t2 := le_max_left _ _
+  have ht1K : t1 ≤ K := max_le hK (min_le_left _ _)
+  have h2 : t2 ≤ K := max_le ht1K (min_le_left _ _)
+  have hup : ∀ y ∈ Set.Ioc (0 : ℝ) t1, 2 * β * w + g0 ≤ α - θ * y := by
+    intro y hy
+    obtain ⟨hy0, hy1⟩ := hy
+    have hyv : y ≤ v := by
+      rcases le_max_iff.mp hy1 with h | h
+      · linarith
+      · exact le_trans h (min_le_right _ _)
+    have := (le_div_iff₀ hθ).mp hyv
+    linarith [mul_comm y θ]
+  have hlow : ∀ y ∈ Set.Ioc t2 K, α - θ * y ≤ -g0 := by
+    intro y hy
+    obtain ⟨hy0, hy1⟩ := hy
+    have hmin : min K u < y := lt_of_le_of_lt (le_max_right _ _) hy0
+    have huy : u < y := by
+      rcases min_lt_iff.mp hmin with h | h
+      · linarith
+      · exact h
+    have := (div_lt_iff₀ hθ).mp huy
+    linarith [mul_comm y θ]
+  exact lemma55_central α β θ c K w g0 t1 t2 j hβ hK hw hg0 h1 h12 h2 hup hlow
 
 end ThreeTen
 end DirichletDivisor
