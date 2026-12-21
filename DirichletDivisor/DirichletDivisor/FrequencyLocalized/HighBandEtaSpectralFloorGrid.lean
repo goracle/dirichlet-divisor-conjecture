@@ -713,6 +713,159 @@ theorem highBandEtaSpectral_exp_coeff_le_inv_dyadic
     _ = 1 / (2 : ℝ) ^ (e * (λ - 1) - a) := hpowFactor
     _ ≤ 1 / (2 : ℝ) ^ b := hInv
 
+
+
+/-- The Fourier-certified bump-mass grid error is exponentially small
+at the chosen pArg=10 log₂N, q=54 log₂N+14 precision. -/
+theorem highBandEtaSpectralBumpMassFourierError_le
+    (N : ℕ) (hN : 8 ≤ N) :
+    GFx.bumpMassFourierGridError
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralOutputBits N) ≤
+      2 ^ 3 / (2 : ℝ) ^
+        (10 * highBandEtaSpectralLogBits N) := by
+  let λ := highBandEtaSpectralLogBits N
+  let r := highBandEtaSpectralGridExponent N
+  let p := highBandEtaSpectralArgumentBits N
+  let q := highBandEtaSpectralOutputBits N
+  let G := highBandEtaSpectralGridSize N
+  have hλ : 3 ≤ λ := highBandEtaSpectralLogBits_ge_three N hN
+  have htail := highBandEtaSpectralLogTailBounds N
+  rcases htail with ⟨_hL, hG, _hgap⟩
+  have hroot :
+      200 * Real.log (N : ℝ) ≤
+        Real.sqrt (2 * (G : ℝ)) / 2 := by
+    have hlog : 0 ≤ Real.log (N : ℝ) := by
+      apply Real.log_nonneg
+      exact_mod_cast (show 1 ≤ N by omega)
+    have hsq :
+        (400 * Real.log (N : ℝ)) ^ 2 ≤ 2 * (G : ℝ) := by
+      have hG' :
+          180000 * (Real.log (N : ℝ)) ^ 2 ≤ 2 * (G : ℝ) := by
+        nlinarith [hG]
+      nlinarith
+    have hsqrt := Real.sq_sqrt
+      (show 0 ≤ 2 * (G : ℝ) by positivity)
+    have hnonneg := Real.sqrt_nonneg (2 * (G : ℝ))
+    nlinarith
+  have hmassTail :
+      (2 : ℝ) ^ 19 *
+        Real.exp (-Real.sqrt (2 * (G : ℝ)) / 2) ≤
+          1 / (2 : ℝ) ^ (10 * λ) := by
+    apply highBandEtaSpectral_exp_coeff_le_inv_dyadic
+      N 200 19 (10 * λ) hN _
+    · linarith
+    · omega
+  have hseries :
+      0 ≤ (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) ∧
+      (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) ≤ 2 :=
+    ⟨tsum_nonneg (fun n => by positivity),
+      highBandEtaSpectralReciprocalSquareSeries_le_two⟩
+  have hmass :
+      0 ≤ DirichletDivisor.bumpMass ∧
+      DirichletDivisor.bumpMass ≤ 2 :=
+    ⟨DirichletDivisor.bumpMass_pos.le,
+      highBandEtaSpectralBumpMass_le_two⟩
+  have hAlias :
+      2 * DirichletDivisor.bumpMass *
+          ((2 : ℝ) ^ 16 *
+            Real.exp (-Real.sqrt (2 * (G : ℝ)) / 2) *
+            (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))) ≤
+        1 / (2 : ℝ) ^ (10 * λ) := by
+    have hfactor : 2 * DirichletDivisor.bumpMass ≤ 4 := by
+      nlinarith [hmass.1, hmass.2]
+    have hprod :
+        Real.exp (-Real.sqrt (2 * (G : ℝ)) / 2) *
+            (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) ≤
+          2 * Real.exp (-Real.sqrt (2 * (G : ℝ)) / 2) :=
+      mul_le_mul_of_nonneg_left hseries.2 (Real.exp_pos _).le
+    calc
+      2 * DirichletDivisor.bumpMass *
+          ((2 : ℝ) ^ 16 *
+            Real.exp (-Real.sqrt (2 * (G : ℝ)) / 2) *
+            (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)))
+        ≤ 4 * ((2 : ℝ) ^ 16 *
+            (2 * Real.exp (-Real.sqrt (2 * (G : ℝ)) / 2))) := by
+              apply mul_le_mul
+              · exact hfactor
+              · exact mul_le_mul_of_nonneg_left hprod (by positivity)
+              · positivity
+              · positivity
+      _ = (2 : ℝ) ^ 19 *
+          Real.exp (-Real.sqrt (2 * (G : ℝ)) / 2) := by ring
+      _ ≤ 1 / (2 : ℝ) ^ (10 * λ) := hmassTail
+  have hp : p = 10 * λ := by rfl
+  have hq : q = 54 * λ + 14 := by
+    rw [highBandEtaSpectralOutputBits_eq]
+    rfl
+  have hround1 :
+      1 / (2 : ℝ) ^ q ≤
+        1 / (2 : ℝ) ^ (10 * λ) := by
+    apply one_div_le_one_div_of_le (by positivity)
+    exact_mod_cast
+      (Nat.pow_le_pow_right (by omega : 0 < 2)
+        (by omega : 10 * λ ≤ q))
+  have hround2 :
+      1 / (2 : ℝ) ^ p ≤
+        1 / (2 : ℝ) ^ (10 * λ) := by
+    simp [hp]
+  have hround3 :
+      (2 : ℝ) ^ (2 * p) /
+          (2 * (2 : ℝ) ^ q) ≤
+        1 / (2 : ℝ) ^ (10 * λ) := by
+    rw [hp, hq]
+    have hnat : 30 * λ + 1 ≤ 54 * λ + 14 := by omega
+    have hpowNat :
+        2 ^ (30 * λ + 1) ≤ 2 ^ (54 * λ + 14) :=
+      Nat.pow_le_pow_right (by omega : 0 < 2) hnat
+    have hpow :
+        (2 : ℝ) ^ (30 * λ + 1) ≤
+          (2 : ℝ) ^ (54 * λ + 14) := by exact_mod_cast hpowNat
+    apply (div_le_iff₀ (by positivity : (0 : ℝ) <
+      2 * (2 : ℝ) ^ (54 * λ + 14))).2
+    have hident :
+        (2 : ℝ) ^ (30 * λ + 1) =
+          (2 : ℝ) ^ (20 * λ) *
+            (2 : ℝ) ^ (10 * λ + 1) := by
+      rw [← pow_add]
+      congr 1
+      omega
+    rw [hident] at hpow
+    nlinarith
+  have hround :
+      1 / (2 : ℝ) ^ q +
+        2 * (1 / (2 : ℝ) ^ p +
+          (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q)) ≤
+      5 / (2 : ℝ) ^ (10 * λ) := by
+    calc
+      1 / (2 : ℝ) ^ q +
+          2 * (1 / (2 : ℝ) ^ p +
+            (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q))
+        ≤ 1 / (2 : ℝ) ^ (10 * λ) +
+            2 * (1 / (2 : ℝ) ^ (10 * λ) +
+              1 / (2 : ℝ) ^ (10 * λ)) :=
+          add_le_add hround1
+            (mul_le_mul_of_nonneg_left
+              (add_le_add hround2 hround3) (by norm_num))
+      _ = 5 / (2 : ℝ) ^ (10 * λ) := by ring
+  unfold GFx.bumpMassFourierGridError
+  dsimp [r, p, q, G]
+  calc
+    2 * DirichletDivisor.bumpMass *
+        ((2 : ℝ) ^ 16 *
+          Real.exp
+            (-Real.sqrt (2 * ((2 ^ (highBandEtaSpectralGridExponent N + 1) : ℕ) : ℝ)) / 2) *
+          (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))) +
+      1 / (2 : ℝ) ^ q +
+        2 * (1 / (2 : ℝ) ^ p +
+          (2 : ℝ) ^ (2 * p) /
+            (2 * (2 : ℝ) ^ q))
+      ≤ 1 / (2 : ℝ) ^ (10 * λ) +
+          5 / (2 : ℝ) ^ (10 * λ) :=
+        add_le_add hAlias hround
+    _ = 2 ^ 3 / (2 : ℝ) ^ (10 * λ) := by ring
+
 /-- The analytic part of the floor-grid error—the frequency discretization
 and the outer trapezoid alias tail—is O(N^-4) for the selected schedule. -/
 theorem highBandEtaSpectralKernelAnalyticFloorGridError_le_inv_fourth :
