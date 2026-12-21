@@ -235,13 +235,31 @@ theorem highBandEtaSpectral_scale_le_two_pow (S : ℕ) :
   induction S with
   | zero => simp
   | succ S ih =>
-      have hpow : 1 ≤ 2 ^ S := by positivity
+      have hpow : 1 ≤ 2 ^ S := Nat.one_le_two_pow
       calc
         S + 1 ≤ 2 ^ S + 1 := Nat.add_le_add_right ih 1
         _ ≤ 2 ^ S + 2 ^ S := Nat.add_le_add_left hpow _
         _ = 2 ^ (S + 1) := by
           rw [pow_succ]
           omega
+
+/-- The actual precision schedule is linear in the logarithmic scale:
+argument bits 10s, pi bits 36s, range bits at most 28s, output bits at
+most 66s. -/
+theorem highBandEtaSpectralSchedulePrecisionBounds
+    (N : ℕ) :
+    highBandEtaSpectralArgumentBits N ≤
+        10 * highBandEtaSpectralScaleParameter N ∧
+    highBandEtaSpectralPiBits N ≤
+        36 * highBandEtaSpectralScaleParameter N ∧
+    highBandEtaSpectralRangeBits N ≤
+        28 * highBandEtaSpectralScaleParameter N ∧
+    highBandEtaSpectralOutputBits N ≤
+        66 * highBandEtaSpectralScaleParameter N := by
+  dsimp [highBandEtaSpectralArgumentBits, highBandEtaSpectralPiBits,
+    highBandEtaSpectralRangeBits, highBandEtaSpectralOutputBits,
+    highBandEtaSpectralScaleParameter, highBandEtaSpectralLogBits]
+  omega
 
 /-- The support-clamped primitive's stored real and imaginary integer
 coordinates both fit in W·S signed bits for one absolute W and
@@ -344,24 +362,6 @@ theorem highBandEtaSpectralPrimitiveWordWidth_eventually :
   constructor
   · exact hwidth.1.trans htotal
   · exact hwidth.2.trans htotal
-
-/-- The actual precision schedule is linear in the logarithmic scale:
-argument bits 10s, pi bits 36s, range bits at most 28s, output bits at
-most 66s. -/
-theorem highBandEtaSpectralSchedulePrecisionBounds
-    (N : ℕ) :
-    highBandEtaSpectralArgumentBits N ≤
-        10 * highBandEtaSpectralScaleParameter N ∧
-    highBandEtaSpectralPiBits N ≤
-        36 * highBandEtaSpectralScaleParameter N ∧
-    highBandEtaSpectralRangeBits N ≤
-        28 * highBandEtaSpectralScaleParameter N ∧
-    highBandEtaSpectralOutputBits N ≤
-        66 * highBandEtaSpectralScaleParameter N := by
-  dsimp [highBandEtaSpectralArgumentBits, highBandEtaSpectralPiBits,
-    highBandEtaSpectralRangeBits, highBandEtaSpectralOutputBits,
-    highBandEtaSpectralScaleParameter, highBandEtaSpectralLogBits]
-  omega
 
 
 end ThreeTen
