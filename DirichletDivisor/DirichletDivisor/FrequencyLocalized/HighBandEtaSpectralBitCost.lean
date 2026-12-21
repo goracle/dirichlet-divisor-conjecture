@@ -69,6 +69,111 @@ theorem highBandEtaSpectralCoordinateMagnitude_le_of_val_norm
   unfold highBandEtaSpectralCoordinateMagnitude
   exact max_le hRe' hIm'
 
+/-- The two raw integer numerators passed by GFx.mulR into
+rounded division have an explicit quadratic coordinate bound. This records
+the temporary integers before the output is rescaled by 2^p. -/
+theorem highBandEtaSpectralMulRRawNumeratorMagnitude_le
+    (p : ℕ) (a b : GFx) (A B : ℝ)
+    (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (ha : highBandEtaSpectralCoordinateMagnitude a ≤
+      A * (2 : ℝ) ^ p)
+    (hb : highBandEtaSpectralCoordinateMagnitude b ≤
+      B * (2 : ℝ) ^ p) :
+    |((a.re * b.re - a.im * b.im : ℤ) : ℝ)| ≤
+        2 * A * B * (2 : ℝ) ^ (2 * p) ∧
+    |((a.re * b.im + a.im * b.re : ℤ) : ℝ)| ≤
+        2 * A * B * (2 : ℝ) ^ (2 * p) := by
+  let scale : ℝ := (2 : ℝ) ^ p
+  have hAre : |(a.re : ℝ)| ≤ A * scale :=
+    le_trans (le_max_left _ _) (by simpa [scale] using ha)
+  have hAim : |(a.im : ℝ)| ≤ A * scale :=
+    le_trans (le_max_right _ _) (by simpa [scale] using ha)
+  have hBre : |(b.re : ℝ)| ≤ B * scale :=
+    le_trans (le_max_left _ _) (by simpa [scale] using hb)
+  have hBim : |(b.im : ℝ)| ≤ B * scale :=
+    le_trans (le_max_right _ _) (by simpa [scale] using hb)
+  have hmulRR :
+      |(a.re : ℝ) * (b.re : ℝ)| ≤ (A * scale) * (B * scale) := by
+    rw [abs_mul]
+    exact mul_le_mul hAre hBre (abs_nonneg _) (mul_nonneg hB (by positivity))
+  have hmulII :
+      |(a.im : ℝ) * (b.im : ℝ)| ≤ (A * scale) * (B * scale) := by
+    rw [abs_mul]
+    exact mul_le_mul hAim hBim (abs_nonneg _) (mul_nonneg hB (by positivity))
+  have hmulRI :
+      |(a.re : ℝ) * (b.im : ℝ)| ≤ (A * scale) * (B * scale) := by
+    rw [abs_mul]
+    exact mul_le_mul hAre hBim (abs_nonneg _) (mul_nonneg hB (by positivity))
+  have hmulIR :
+      |(a.im : ℝ) * (b.re : ℝ)| ≤ (A * scale) * (B * scale) := by
+    rw [abs_mul]
+    exact mul_le_mul hAim hBre (abs_nonneg _) (mul_nonneg hB (by positivity))
+  constructor
+  · calc
+      |((a.re * b.re - a.im * b.im : ℤ) : ℝ)|
+          = |(a.re : ℝ) * (b.re : ℝ) -
+              (a.im : ℝ) * (b.im : ℝ)| := by push_cast; rfl
+      _ ≤ |(a.re : ℝ) * (b.re : ℝ)| +
+            |(a.im : ℝ) * (b.im : ℝ)| :=
+          abs_sub_le _ _
+      _ ≤ (A * scale) * (B * scale) +
+            (A * scale) * (B * scale) :=
+          add_le_add hmulRR hmulII
+      _ = 2 * A * B * (2 : ℝ) ^ (2 * p) := by
+        dsimp [scale]
+        rw [← pow_mul]
+        ring
+  · calc
+      |((a.re * b.im + a.im * b.re : ℤ) : ℝ)|
+          = |(a.re : ℝ) * (b.im : ℝ) +
+              (a.im : ℝ) * (b.re : ℝ)| := by push_cast; rfl
+      _ ≤ |(a.re : ℝ) * (b.im : ℝ)| +
+            |(a.im : ℝ) * (b.re : ℝ)| :=
+          abs_add _ _
+      _ ≤ (A * scale) * (B * scale) +
+            (A * scale) * (B * scale) :=
+          add_le_add hmulRI hmulIR
+      _ = 2 * A * B * (2 : ℝ) ^ (2 * p) := by
+        dsimp [scale]
+        rw [← pow_mul]
+        ring
+
+/-- Raw numerator and denominator magnitudes for the nearest-integer
+dyadic division used by GFx.rdiv. -/
+theorem highBandEtaSpectralRdivRawMagnitude_bounds
+    (x : ℤ) (p : ℕ) :
+    |((2 * x + (2 : ℤ) ^ p : ℤ) : ℝ)| ≤
+        2 * |(x : ℝ)| + (2 : ℝ) ^ p ∧
+    |((2 : ℤ) ^ (p + 1) : ℤ) : ℝ| =
+        (2 : ℝ) ^ (p + 1) := by
+  constructor
+  · calc
+      |((2 * x + (2 : ℤ) ^ p : ℤ) : ℝ)|
+          = |2 * (x : ℝ) + (2 : ℝ) ^ p| := by push_cast; rfl
+      _ ≤ |2 * (x : ℝ)| + |(2 : ℝ) ^ p| := abs_add _ _
+      _ = 2 * |(x : ℝ)| + (2 : ℝ) ^ p := by
+        rw [abs_mul, abs_of_pos (by norm_num : (0:ℝ)<2),
+          abs_of_nonneg (by positivity : (0:ℝ)≤(2:ℝ)^p)]
+  · rw [abs_of_nonneg (by positivity : (0:ℝ)≤(2:ℝ)^(p+1))]
+    push_cast
+    rfl
+
+/-- Raw numerator and denominator magnitudes for the nearest-integer
+rational division used by GFx.rdivG. -/
+theorem highBandEtaSpectralRdivGRawMagnitude_bounds
+    (x d : ℤ) :
+    |((2 * x + d : ℤ) : ℝ)| ≤
+        2 * |(x : ℝ)| + |(d : ℝ)| ∧
+    |((2 * d : ℤ) : ℝ)| = 2 * |(d : ℝ)| := by
+  constructor
+  · calc
+      |((2 * x + d : ℤ) : ℝ)|
+          = |2 * (x : ℝ) + (d : ℝ)| := by push_cast; rfl
+      _ ≤ |2 * (x : ℝ)| + |(d : ℝ)| := abs_add _ _
+      _ = 2 * |(x : ℝ)| + |(d : ℝ)| := by
+        rw [abs_mul, abs_of_pos (by norm_num : (0:ℝ)<2)]
+  · rw [Int.cast_mul, abs_mul, abs_of_pos (by norm_num : (0:ℝ)<2)]
+
 /-- The rounded integer division used by GFx has an explicit magnitude
 bound: its output is at most |x|/2^p plus one. -/
 theorem highBandEtaSpectralRdivAbs_le (x : ℤ) (p : ℕ) :
