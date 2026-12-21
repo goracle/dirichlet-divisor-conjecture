@@ -271,7 +271,7 @@ theorem highBandEtaSpectralSetupWordOperations_le
     dsimp [highBandEtaSpectralPhaseWordOperations]
     omega
   have hphase2 :
-      highBandEtaSpectralPhaseOperations p0 k + 2 ≤ 102 * S := by
+      highBandEtaSpectralPhaseWordOperations p0 k + 2 ≤ 102 * S := by
     dsimp [highBandEtaSpectralPhaseWordOperations] at hphase ⊢
     omega
   have hphase8 :
