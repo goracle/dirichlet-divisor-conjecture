@@ -468,13 +468,20 @@ theorem highBandEtaSpectralKernelNodePhaseFixedPoint_error
     push_cast
     field_simp [ne_of_gt (by exact_mod_cast hden : (0 : ℝ) < (den : ℝ))]
     <;> ring
-  have hpow : (1 : ℝ) ≤ (2 : ℝ) ^ s :=
-    one_le_pow₀ (by norm_num)
+  have hpowNat : 2 ≤ 2 ^ s := by
+    cases s with
+    | zero => omega
+    | succ t =>
+        rw [pow_succ]
+        have htpos : 0 < 2 ^ t := by positivity
+        omega
+  have hpow : (2 : ℝ) ≤ (2 : ℝ) ^ s := by
+    exact_mod_cast hpowNat
   have hx : |x| ≤ 1 := by
     rw [hratio, abs_div, abs_of_pos (by positivity)]
     apply (div_le_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ s)).2
     rw [abs_of_nonneg (le_trans (by norm_num : (0 : ℝ) ≤ 2 / 3) hvlo)]
-    nlinarith [hvhi, hpow]
+    exact le_trans hvhi hpow
   have hmBound : |(m : ℝ)| ≤ (Lphase : ℝ) := by
     dsimp [m]
     rw [Int.cast_neg, abs_neg]
@@ -507,7 +514,7 @@ theorem highBandEtaSpectralKernelNodePhaseFixedPoint_error
         highBandEtaSpectralRationalPhase p0 k num den' m := by
     simp [highBandEtaSpectralKernelNodePhaseFixedPoint,
       num, den, den', m]
-  rw [hfixed, ← hchar, htarget] at hphase
+  rw [hfixed, hchar, htarget] at hphase
   simpa [x, num, den'] using hphase
 
 
