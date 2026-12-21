@@ -322,6 +322,159 @@ theorem highBandEtaSpectralRdivGRawMagnitude_bounds
         rw [abs_mul, abs_of_pos (by norm_num : (0:ℝ)<2)]
   · norm_num [Int.cast_mul, abs_mul]
 
+/-- Signed-integer storage width, counting zero as one bit.
+For a signed integer x this is the binary width of its absolute value. -/
+def highBandEtaSpectralSignedIntegerBitLength (x : ℤ) : ℕ :=
+  Nat.log 2 x.natAbs + 1
+
+/-- The width above is a genuine magnitude certificate. -/
+theorem highBandEtaSpectralSignedIntegerBitLength_natAbs_lt_pow
+    (x : ℤ) :
+    x.natAbs < 2 ^ highBandEtaSpectralSignedIntegerBitLength x := by
+  simpa [highBandEtaSpectralSignedIntegerBitLength] using
+    (Nat.lt_pow_succ_log_self (by norm_num : 1 < 2) x.natAbs)
+
+/-- A power-of-two magnitude bound gives an explicit signed-integer width. -/
+theorem highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+    (x : ℤ) (w : ℕ)
+    (h : |(x : ℝ)| ≤ (2 : ℝ) ^ w) :
+    highBandEtaSpectralSignedIntegerBitLength x ≤ w + 1 := by
+  have hnat : x.natAbs ≤ 2 ^ w := by
+    exact_mod_cast h
+  have hlog : Nat.log 2 x.natAbs ≤ w := by
+    calc
+      Nat.log 2 x.natAbs ≤ Nat.log 2 (2 ^ w) :=
+        Nat.log_mono_right hnat
+      _ = w := Nat.log_pow (by norm_num : 1 < 2) w
+  change Nat.log 2 x.natAbs + 1 ≤ w + 1
+  omega
+
+/-- Absorb a fixed natural coefficient into a logarithmic number of
+additional binary bits. -/
+theorem highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+    (x : ℤ) (C w : ℕ)
+    (h : |(x : ℝ)| ≤ (C : ℝ) * (2 : ℝ) ^ w) :
+    highBandEtaSpectralSignedIntegerBitLength x ≤
+      w + Nat.clog 2 C + 1 := by
+  have hC : (C : ℝ) ≤ (2 : ℝ) ^ Nat.clog 2 C := by
+    exact_mod_cast (Nat.le_pow_clog Nat.one_lt_two C)
+  have hscale :
+      (C : ℝ) * (2 : ℝ) ^ w ≤
+        (2 : ℝ) ^ (w + Nat.clog 2 C) := by
+    calc
+      (C : ℝ) * (2 : ℝ) ^ w ≤
+          (2 : ℝ) ^ Nat.clog 2 C * (2 : ℝ) ^ w :=
+        mul_le_mul_of_nonneg_right hC (by positivity)
+      _ = (2 : ℝ) ^ (Nat.clog 2 C + w) := by
+        rw [← pow_add]
+      _ = (2 : ℝ) ^ (w + Nat.clog 2 C) := by
+        congr 1
+        omega
+  exact highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+    x (w + Nat.clog 2 C) (h.trans hscale)
+
+/-- The exact integer product temporary has width at most the sum of
+the operand precisions plus the logarithmic coefficient overhead. -/
+theorem highBandEtaSpectralIntegerProductBitLength_le
+    (x y : ℤ) (C D p : ℕ)
+    (hx : |(x : ℝ)| ≤ (C : ℝ) * (2 : ℝ) ^ p)
+    (hy : |(y : ℝ)| ≤ (D : ℝ) * (2 : ℝ) ^ p) :
+    highBandEtaSpectralSignedIntegerBitLength (x * y) ≤
+      2 * p + Nat.clog 2 (C * D) + 1 := by
+  have hprod :
+      |((x * y : ℤ) : ℝ)| ≤
+        (C * D : ℝ) * (2 : ℝ) ^ (2 * p) := by
+    calc
+      |((x * y : ℤ) : ℝ)| =
+          |(x : ℝ)| * |(y : ℝ)| := by
+            rw [Int.cast_mul, abs_mul]
+      _ ≤ ((C : ℝ) * (2 : ℝ) ^ p) *
+            ((D : ℝ) * (2 : ℝ) ^ p) :=
+        mul_le_mul hx hy (abs_nonneg _) (by positivity)
+      _ = (C * D : ℝ) * (2 : ℝ) ^ (2 * p) := by
+        rw [show 2 * p = p + p by omega, ← pow_add]
+        push_cast
+        ring
+  exact highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+    (x * y) (C * D) (2 * p) hprod
+
+/-- The numerator passed to GFx.rdiv includes the rounding bias 2^p.
+If its input is bounded at the (possibly larger) scale 2^q, with p≤q,
+both this numerator and the exact power-of-two denominator have explicit
+integer widths. -/
+theorem highBandEtaSpectralRdivRawBitLength_bounds_of_input
+    (x : ℤ) (C p q : ℕ) (hpq : p ≤ q)
+    (hx : |(x : ℝ)| ≤ (C : ℝ) * (2 : ℝ) ^ q) :
+    highBandEtaSpectralSignedIntegerBitLength
+        (2 * x + (2 : ℤ) ^ p) ≤
+      q + Nat.clog 2 (2 * C + 1) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        ((2 : ℤ) ^ (p + 1)) ≤ p + 2 := by
+  have hraw := highBandEtaSpectralRdivRawMagnitude_bounds x p
+  have hpqPow : (2 : ℝ) ^ p ≤ (2 : ℝ) ^ q := by
+    exact_mod_cast
+      (Nat.pow_le_pow_right (by norm_num : 0 < 2) hpq)
+  have hnum :
+      |((2 * x + (2 : ℤ) ^ p : ℤ) : ℝ)| ≤
+        (2 * C + 1 : ℕ) * (2 : ℝ) ^ q := by
+    calc
+      _ ≤ 2 * |(x : ℝ)| + (2 : ℝ) ^ p := hraw.1
+      _ ≤ 2 * ((C : ℝ) * (2 : ℝ) ^ q) +
+            (2 : ℝ) ^ q := by
+        nlinarith [hx, hpqPow]
+      _ = (2 * C + 1 : ℕ) * (2 : ℝ) ^ q := by
+        push_cast
+        ring
+  have hden :
+      |(((2 : ℤ) ^ (p + 1) : ℤ) : ℝ)| ≤
+        (2 : ℝ) ^ (p + 1) := by
+    rw [hraw.2]
+  exact ⟨
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (2 * x + (2 : ℤ) ^ p) (2 * C + 1) q hnum,
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+      ((2 : ℤ) ^ (p + 1)) (p + 1) hden
+  ⟩
+
+/-- The generic rational rounded division has explicit widths for its raw
+biased numerator and doubled-denominator temporaries. -/
+theorem highBandEtaSpectralRdivGRawBitLength_bounds
+    (x d : ℤ) (Cx Cd q : ℕ)
+    (hx : |(x : ℝ)| ≤ (Cx : ℝ) * (2 : ℝ) ^ q)
+    (hd : |(d : ℝ)| ≤ (Cd : ℝ) * (2 : ℝ) ^ q) :
+    highBandEtaSpectralSignedIntegerBitLength (2 * x + d) ≤
+      q + Nat.clog 2 (2 * Cx + Cd) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength (2 * d) ≤
+      q + Nat.clog 2 (2 * Cd) + 1 := by
+  have hraw := highBandEtaSpectralRdivGRawMagnitude_bounds x d
+  have hnum :
+      |((2 * x + d : ℤ) : ℝ)| ≤
+        (2 * Cx + Cd : ℕ) * (2 : ℝ) ^ q := by
+    calc
+      _ ≤ 2 * |(x : ℝ)| + |(d : ℝ)| := hraw.1
+      _ ≤ 2 * ((Cx : ℝ) * (2 : ℝ) ^ q) +
+            (Cd : ℝ) * (2 : ℝ) ^ q := by
+        nlinarith [hx, hd]
+      _ = (2 * Cx + Cd : ℕ) * (2 : ℝ) ^ q := by
+        push_cast
+        ring
+  have hden :
+      |((2 * d : ℤ) : ℝ)| ≤
+        (2 * Cd : ℕ) * (2 : ℝ) ^ q := by
+    calc
+      _ = 2 * |(d : ℝ)| := hraw.2
+      _ ≤ 2 * ((Cd : ℝ) * (2 : ℝ) ^ q) := by
+        nlinarith [hd]
+      _ = (2 * Cd : ℕ) * (2 : ℝ) ^ q := by
+        push_cast
+        ring
+  exact ⟨
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (2 * x + d) (2 * Cx + Cd) q hnum,
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (2 * d) (2 * Cd) q hden
+  ⟩
+
 /-- The rounded integer division used by GFx has an explicit magnitude
 bound: its output is at most |x|/2^p plus one. -/
 theorem highBandEtaSpectralRdivAbs_le (x : ℤ) (p : ℕ) :
