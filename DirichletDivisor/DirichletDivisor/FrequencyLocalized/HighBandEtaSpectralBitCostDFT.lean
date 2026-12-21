@@ -1398,6 +1398,272 @@ theorem highBandEtaSpectralScheduledPhaseAndMachinRawBitLengths_le
       N j m hN hTarget hmode hj
   ⟩
 
+/-- The repeated-squaring error is monotone in its prefix length.
+This lets a bound for the final scheduled error control every actual
+intermediate word, rather than only the final result. -/
+theorem highBandEtaSpectralRealExpSquareError_le_of_prefix
+    (q : ℕ) (e : ℝ) (he : 0 ≤ e) (j k : ℕ) (hjk : j ≤ k) :
+    GFx.realExpSquareError q e j ≤
+      GFx.realExpSquareError q e k := by
+  have hstep (n : ℕ) :
+      GFx.realExpSquareError q e n ≤
+        GFx.realExpSquareError q e (n + 1) := by
+    have hn := GFx.realExpSquareError_nonneg q e he n
+    simp only [GFx.realExpSquareError]
+    nlinarith [sq_nonneg (GFx.realExpSquareError q e n)]
+  induction k with
+  | zero =>
+      have hj : j = 0 := by omega
+      subst j
+      exact le_rfl
+  | succ k ih =>
+      by_cases h : j ≤ k
+      · exact (ih h).trans (hstep k)
+      · have hj : j = k + 1 := by omega
+        rw [hj]
+        exact le_rfl
+
+/-- A signed phase numerator is no larger than the range-reduced
+exponential's certified input range. This extracts the intermediate
+range hypothesis already used in the phase-accuracy proof. -/
+theorem highBandEtaSpectralPhaseNumerator_abs_le_of_schedule
+    (N j : ℕ) (m : ℤ)
+    (hN : 8 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hmode :
+      |(m : ℝ)| ≤
+        (highBandEtaSpectralPrimitiveCutoff N : ℝ))
+    (hj : j < 2 ^ (highBandEtaSpectralGridExponent N + 1)) :
+    |((highBandEtaSpectralPhaseNumerator
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N) j m : ℤ) : ℝ)| ≤
+      4 * (2 : ℝ) ^
+        (highBandEtaSpectralPiBits N +
+          highBandEtaSpectralRangeBits N) := by
+  let r := highBandEtaSpectralGridExponent N
+  let L := highBandEtaSpectralPrimitiveCutoff N
+  let pArg := highBandEtaSpectralArgumentBits N
+  let p0 := highBandEtaSpectralPiBits N
+  let k := highBandEtaSpectralRangeBits N
+  let T := highBandEtaSpectralPhaseNumerator p0 r pArg j m
+  let θ := -Real.pi * (m : ℝ) * GFx.bumpMassGridPoint r pArg j
+  have hcontract :=
+    highBandEtaSpectralRetainedModePrecisionContract N (by omega) hTarget
+  rcases hcontract with
+    ⟨hr, hrArg, hrq, hqp, hrp0k, hp0k, hq8, hsize,
+      hRangeL, hAngleSmallL, hcut, hgrid, hA⟩
+  have hRange : 16 * |(m : ℝ)| ≤ (2 : ℝ) ^ (k + 1) :=
+    (mul_le_mul_of_nonneg_left hmode (by norm_num)).trans hRangeL
+  have htheta : |θ| ≤ (2 : ℝ) ^ (k + 1) := by
+    dsimp [θ]
+    rw [abs_mul, abs_mul, abs_neg, abs_of_pos Real.pi_pos]
+    have hxmem :=
+      bumpMassGridPoint_mem_unit_interval r pArg j hrArg (by simpa [r] using hj)
+    have hxabs : |GFx.bumpMassGridPoint r pArg j| ≤ 1 :=
+      abs_le.mpr hxmem
+    have hpi4 : Real.pi ≤ 4 := Real.pi_lt_four.le
+    have hpim : Real.pi * |(m : ℝ)| ≤ 4 * |(m : ℝ)| :=
+      mul_le_mul_of_nonneg_right hpi4 (abs_nonneg _)
+    calc
+      Real.pi * |(m : ℝ)| *
+          |GFx.bumpMassGridPoint r pArg j|
+        ≤ 4 * |(m : ℝ)| * 1 :=
+          mul_le_mul hpim hxabs (by positivity) (by positivity)
+      _ ≤ 16 * |(m : ℝ)| := by
+        have := abs_nonneg (m : ℝ)
+        nlinarith
+      _ ≤ (2 : ℝ) ^ (k + 1) := hRange
+  have hAngle :=
+    highBandEtaSpectralPhaseNumerator_angle_error
+      p0 r pArg j m hrArg (by simpa [r] using hj)
+  have hangleMul :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) ≤
+        20 * (L : ℝ) * ((p0 : ℝ) + 1) :=
+    mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hmode (by norm_num))
+      (by positivity)
+  have hangleM :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0) ≤
+        20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0) :=
+    add_le_add (div_le_div_of_nonneg_right hangleMul (by positivity)) le_rfl
+  have hAngleSmallM :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0) ≤ 1 :=
+    hangleM.trans hAngleSmallL
+  have htriangle :
+      |(T : ℝ) / 2 ^ p0| ≤
+        |(T : ℝ) / 2 ^ p0 - θ| + |θ| := by
+    have h := abs_sub_abs_le_abs_sub ((T : ℝ) / 2 ^ p0) θ
+    linarith
+  have hTscaled :
+      |(T : ℝ) / 2 ^ p0| ≤ (2 : ℝ) ^ (k + 1) + 1 :=
+    htriangle.trans (add_le_add (hAngle.trans hAngleSmallM) htheta)
+  have hpow : (2 : ℝ) ^ (k + 1) + 1 ≤ 4 * (2 : ℝ) ^ k := by
+    have hk : 1 ≤ (2 : ℝ) ^ k := one_le_pow₀ (by norm_num)
+    rw [pow_succ]
+    linarith
+  have hTfinal : |(T : ℝ) / 2 ^ p0| ≤ 4 * (2 : ℝ) ^ k :=
+    hTscaled.trans hpow
+  have hp0pos : 0 < (2 : ℝ) ^ p0 := by positivity
+  have hTscaled' :
+      |(T : ℝ)| ≤ (4 * (2 : ℝ) ^ k) * (2 : ℝ) ^ p0 := by
+    rw [abs_div, abs_of_pos hp0pos] at hTfinal
+    exact (div_le_iff₀ hp0pos).mp hTfinal
+  calc
+    |(T : ℝ)| ≤
+        (4 * (2 : ℝ) ^ k) * (2 : ℝ) ^ p0 := hTscaled'
+    _ = 4 * (2 : ℝ) ^ (p0 + k) := by rw [pow_add]; ring
+    _ = 4 * (2 : ℝ) ^
+        (highBandEtaSpectralPiBits N +
+          highBandEtaSpectralRangeBits N) := by simp [p0, k]
+
+/-- The s-th intermediate phase word in the actual range-squaring chain. -/
+def highBandEtaSpectralPhaseSquarePrefix
+    (N j : ℕ) (m : ℤ) (s : ℕ) : GFx :=
+  GFx.squareN (highBandEtaSpectralOutputBits N) s
+    (GFx.expIwide
+      (highBandEtaSpectralPiBits N +
+        highBandEtaSpectralRangeBits N)
+      (highBandEtaSpectralPhaseNumerator
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N) j m))
+
+/-- Every prefix of the scheduled outer phase squaring chain has
+O(2^q) coordinates. The schedule's final-error theorem and monotonicity
+of the error recurrence certify all intermediate rounded words. -/
+theorem highBandEtaSpectralPhasePrefixCoordinateMagnitude_le_of_schedule
+    (N j : ℕ) (m : ℤ)
+    (hN : 8 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hmode :
+      |(m : ℝ)| ≤
+        (highBandEtaSpectralPrimitiveCutoff N : ℝ))
+    (hj : j < 2 ^ (highBandEtaSpectralGridExponent N + 1))
+    (s : ℕ) (hs : s ≤ highBandEtaSpectralRangeBits N) :
+    highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralPhaseSquarePrefix N j m s) ≤
+      2 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N := by
+  let p := highBandEtaSpectralPiBits N +
+    highBandEtaSpectralRangeBits N
+  let q := highBandEtaSpectralOutputBits N
+  let k := highBandEtaSpectralRangeBits N
+  let T := highBandEtaSpectralPhaseNumerator
+    (highBandEtaSpectralPiBits N)
+    (highBandEtaSpectralGridExponent N)
+    (highBandEtaSpectralArgumentBits N) j m
+  let e : ℝ := (18 * ((q : ℝ) + 4) + 4) / (2 : ℝ) ^ q
+  have hcontract :=
+    highBandEtaSpectralRetainedModePrecisionContract N (by omega) hTarget
+  rcases hcontract with
+    ⟨hr, hrArg, hrq, hqp, hrp0k, hp0k, hq8, hsize,
+      hRangeL, hAngleSmallL, hcut, hgrid, hA⟩
+  have hTbound :
+      |(T : ℝ)| ≤ 4 * (2 : ℝ) ^ p := by
+    simpa [T, p, k] using
+      highBandEtaSpectralPhaseNumerator_abs_le_of_schedule
+        N j m hN hTarget hmode hj
+  have hEbound :=
+    highBandEtaSpectralPhaseRepeatedSquaringError_le N hN
+  have hone : (1 / (2 : ℝ) ^
+      (10 * highBandEtaSpectralLogBits N)) ≤ 1 := by
+    apply (div_le_one (by positivity)).2
+    exact one_le_pow₀ (by norm_num)
+  have hEk :
+      GFx.realExpSquareError q e k ≤ 1 := by
+    have h := le_trans hEbound hone
+    simpa [q, e, k, highBandEtaSpectralOutputBits,
+      highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits] using h
+  have hE0 : 0 ≤ e := by dsimp [e]; positivity
+  have hmono :=
+    highBandEtaSpectralRealExpSquareError_le_of_prefix
+      q e hE0 s k hs
+  have hEs : GFx.realExpSquareError q e s ≤ 1 :=
+    hmono.trans hEk
+  let w : ℂ := Complex.exp
+    (Complex.I * (((T : ℝ) / (2 : ℝ) ^ p : ℝ) : ℂ))
+  have hw : ‖w‖ = 1 := by
+    dsimp [w]
+    exact GFx.norm_exp_I_mul _
+  have hbase :=
+    GFx.expIwide_error p hp0k T hTbound
+  have hbase' :
+      ‖GFx.val q (GFx.expIwide p T) - w‖ ≤ e := by
+    simpa [q, p, e, w, highBandEtaSpectralOutputBits,
+      highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits] using hbase
+  have hsquare :=
+    GFx.squareN_error q s (GFx.expIwide p T) w e hw.le hE0 hbase'
+  have hwpow : ‖w ^ (2 ^ s)‖ ≤ 1 := by
+    rw [norm_pow]
+    exact pow_le_one₀ (norm_nonneg _) hw.le
+  have hnorm :
+      ‖GFx.val q (GFx.squareN q s (GFx.expIwide p T))‖ ≤ 2 := by
+    calc
+      _ = ‖w ^ (2 ^ s) +
+          (GFx.val q (GFx.squareN q s (GFx.expIwide p T)) -
+            w ^ (2 ^ s))‖ := by congr 1; ring
+      _ ≤ ‖w ^ (2 ^ s)‖ +
+          ‖GFx.val q (GFx.squareN q s (GFx.expIwide p T)) -
+            w ^ (2 ^ s)‖ := norm_add_le _ _
+      _ ≤ 1 + GFx.realExpSquareError q e s :=
+        add_le_add hwpow hsquare
+      _ ≤ 2 := by linarith
+  simpa [highBandEtaSpectralPhaseSquarePrefix,
+    q, p, k, T, highBandEtaSpectralOutputBits,
+    highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits] using
+    highBandEtaSpectralCoordinateMagnitude_le_of_val_norm
+      q (GFx.squareN q s (GFx.expIwide p T)) 2 hnorm
+
+/-- All raw integer intermediates of every scheduled outer phase squaring
+are bounded: both the four Gaussian products and the rounded division
+temporaries of each rounded multiplication stage. -/
+theorem highBandEtaSpectralPhaseOuterSquareRawBitLengths_le_of_schedule
+    (N j : ℕ) (m : ℤ)
+    (hN : 8 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hmode :
+      |(m : ℝ)| ≤
+        (highBandEtaSpectralPrimitiveCutoff N : ℝ))
+    (hj : j < 2 ^ (highBandEtaSpectralGridExponent N + 1)) :
+    ∀ s, s < highBandEtaSpectralRangeBits N →
+      highBandEtaSpectralMulRRawBitLengths_le
+        (highBandEtaSpectralOutputBits N)
+        (highBandEtaSpectralPhaseSquarePrefix N j m s)
+        (highBandEtaSpectralPhaseSquarePrefix N j m s)
+        2 2
+        (highBandEtaSpectralPhasePrefixCoordinateMagnitude_le_of_schedule
+          N j m hN hTarget hmode hj s (by omega))
+        (highBandEtaSpectralPhasePrefixCoordinateMagnitude_le_of_schedule
+          N j m hN hTarget hmode hj s (by omega)) ∧
+      highBandEtaSpectralMulRCoordinateBitLengths_le
+        (highBandEtaSpectralOutputBits N)
+        (highBandEtaSpectralPhaseSquarePrefix N j m s)
+        (highBandEtaSpectralPhaseSquarePrefix N j m s)
+        2 2
+        (highBandEtaSpectralPhasePrefixCoordinateMagnitude_le_of_schedule
+          N j m hN hTarget hmode hj s (by omega))
+        (highBandEtaSpectralPhasePrefixCoordinateMagnitude_le_of_schedule
+          N j m hN hTarget hmode hj s (by omega)) := by
+  intro s hs
+  have hmag :=
+    highBandEtaSpectralPhasePrefixCoordinateMagnitude_le_of_schedule
+      N j m hN hTarget hmode hj s (by omega)
+  exact ⟨
+    highBandEtaSpectralMulRRawBitLengths_le
+      (highBandEtaSpectralOutputBits N)
+      (highBandEtaSpectralPhaseSquarePrefix N j m s)
+      (highBandEtaSpectralPhaseSquarePrefix N j m s)
+      2 2 hmag hmag,
+    highBandEtaSpectralMulRCoordinateBitLengths_le
+      (highBandEtaSpectralOutputBits N)
+      (highBandEtaSpectralPhaseSquarePrefix N j m s)
+      (highBandEtaSpectralPhaseSquarePrefix N j m s)
+      2 2 hmag hmag
+  ⟩
+
 /-- A finite DFT summand is now charged at integer-bit level, both for
 all raw GFx.mulR temporaries and for the two stored rounded coordinates. -/
 theorem highBandEtaSpectralDFTSummand_rawBitLengths_le
