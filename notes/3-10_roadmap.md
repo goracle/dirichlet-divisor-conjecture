@@ -26,6 +26,16 @@
 > (2^{17}e^{-\sqrt L}\sum_{k\ge0}(k+1)^{-2}), and an exact decomposition
 > of the primitive into its symmetric finite Fourier truncation plus that
 > tail. The resulting uniform finite-truncation error theorem is now present.
+> The newest source delta additionally takes the real part, proves the exact
+> saturated values of the anchored primitive outside [-1,1], and defines a
+> support-clamped finite spectral primitive. It transfers that approximation
+> to the complete high-band Poisson weight with the existing 9/2 factor.
+> It also defines L=max(L₀,ceil(9(log N)^2)) and proves, at theorem level,
+> uniform primitive error ≤N^(-2) and Poisson-weight error ≤(9/2)N^(-2)
+> for sufficiently large N. These latest declarations are source-committed
+> but remain pending a user-confirmed local build. The fixed-point
+> finite-mode primitive sum and its bit-cost are still open; the logarithmic
+> truncation estimate does not itself evaluate the modes.
 > This entire normalization/alias/termwise-integration/finite-truncation batch
 > and its umbrella import postdate the user's latest confirmed green build
 > and remain build-pending.
