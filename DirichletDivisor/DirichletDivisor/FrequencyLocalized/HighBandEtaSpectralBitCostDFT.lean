@@ -927,7 +927,11 @@ theorem highBandEtaSpectralAtanInvTermRawBitLengths_le
           18 * P + 10 ∧
     highBandEtaSpectralSignedIntegerBitLength ((2 : ℤ) ^ P) ≤ P + 1 ∧
     highBandEtaSpectralSignedIntegerBitLength
-        ((2 ^ P / ((2 * k + 1) * m ^ (2 * k + 1)) : ℕ) : ℤ) ≤ P + 1 := by
+        ((2 ^ P / ((2 * k + 1) * m ^ (2 * k + 1)) : ℕ) : ℤ) ≤ P + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (((-1 : ℤ) ^ k *
+          ((2 ^ P / ((2 * k + 1) * m ^ (2 * k + 1)) : ℕ) : ℤ)) : ℤ) ≤
+      P + 1 := by
   let e : ℕ := 2 * k + 1
   have he : e ≤ 2 * P + 1 := by
     dsimp [e]
@@ -1010,7 +1014,30 @@ theorem highBandEtaSpectralAtanInvTermRawBitLengths_le
           ((2 ^ P / (e * m ^ e) : ℕ) : ℤ) ≤ P + 1 :=
     highBandEtaSpectralNatIntegerBitLength_le
       (2 ^ P / (e * m ^ e)) P hquotNat
-  exact ⟨hmBits, heBits, hmPowBits, hdenBits, hnumBits, hquotBits⟩
+  have hquotReal :
+      |((((2 ^ P / (e * m ^ e) : ℕ) : ℤ) : ℝ)| ≤
+        (2 : ℝ) ^ P := by
+    rw [Int.cast_natCast, abs_of_nonneg (by positivity)]
+    exact_mod_cast hquotNat
+  have hsign : |(((-1 : ℤ) ^ k : ℤ) : ℝ)| = 1 := by simp
+  have htermMag :
+      |(((-1 : ℤ) ^ k *
+          ((2 ^ P / (e * m ^ e) : ℕ) : ℤ) : ℤ) : ℝ)| ≤
+        (2 : ℝ) ^ P := by
+    calc
+      _ = |(((-1 : ℤ) ^ k : ℤ) : ℝ)| *
+            |((((2 ^ P / (e * m ^ e) : ℕ) : ℤ) : ℝ)| := by
+        rw [Int.cast_mul, abs_mul]
+      _ = |((((2 ^ P / (e * m ^ e) : ℕ) : ℤ) : ℝ)| := by
+        rw [hsign]
+        ring
+      _ ≤ (2 : ℝ) ^ P := hquotReal
+  have htermBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+      ((-1 : ℤ) ^ k *
+        ((2 ^ P / (e * m ^ e) : ℕ) : ℤ)) P htermMag
+  exact ⟨hmBits, heBits, hmPowBits, hdenBits, hnumBits,
+    hquotBits, htermBits⟩
 
 /-- The floored arctangent accumulator is bounded by P·2^P because it has
 P summands and each quotient is at most 2^P. Its signed width is at most
