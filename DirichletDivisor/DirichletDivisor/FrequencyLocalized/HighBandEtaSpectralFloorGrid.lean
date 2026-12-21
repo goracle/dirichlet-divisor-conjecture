@@ -1488,28 +1488,36 @@ theorem highBandEtaSpectralPrimitiveFixedPointErrorBound_le
   have hzero :
       (1 / 2 ^ q +
         highBandEtaSpectralPrimitiveCoefficientErrorBound r pArg p0 k L *
-          (2 + 1 / (2 * 2 * 2 ^ q)) +
+          (2 + 1 / (2 * 2 ^ q)) +
         (2 ^ 15 : ℝ) * (1 / (2 * 2 ^ q))) ≤
       2 ^ 7 * E := by
-    have hfac : 2 + 1 / (2 * 2 * (2 : ℝ) ^ q) ≤ 3 := by
-      have hsmall : 0 ≤ 1 / (2 * 2 * (2 : ℝ) ^ q) := by positivity
-      have hle : 1 / (2 * 2 * (2 : ℝ) ^ q) ≤ 1 := by
-        have hden : 1 ≤ 2 * 2 * (2 : ℝ) ^ q := by positivity
-        exact (div_le_one (by positivity)).2 hden
+    have hfac : 2 + 1 / (2 * (2 : ℝ) ^ q) ≤ 3 := by
+      have hsmall : 0 ≤ 1 / (2 * (2 : ℝ) ^ q) := by positivity
+      have hle : 1 / (2 * (2 : ℝ) ^ q) ≤ 1 := by
+        apply (div_le_one (by positivity : (0 : ℝ) <
+          2 * (2 : ℝ) ^ q)).2
+        positivity
       linarith
-    have hround15' :
-        (2 ^ 15 : ℝ) * (1 / (2 * 2 * (2 : ℝ) ^ q)) ≤ E := by
+    have hcoeffTerm :
+        highBandEtaSpectralPrimitiveCoefficientErrorBound r pArg p0 k L *
+          (2 + 1 / (2 * (2 : ℝ) ^ q)) ≤
+        (32 * E) * 3 := by
       calc
-        (2 ^ 15 : ℝ) * (1 / (2 * 2 * (2 : ℝ) ^ q))
+        _ ≤ highBandEtaSpectralPrimitiveCoefficientErrorBound
+              r pArg p0 k L * 3 :=
+          mul_le_mul_of_nonneg_left hfac (by positivity)
+        _ ≤ (32 * E) * 3 :=
+          mul_le_mul_of_nonneg_right hcoeff' (by norm_num)
+    have hround15' :
+        (2 ^ 15 : ℝ) * (1 / (2 * (2 : ℝ) ^ q)) ≤ E := by
+      calc
+        (2 ^ 15 : ℝ) * (1 / (2 * (2 : ℝ) ^ q))
             = (2 ^ 14 : ℝ) / (2 : ℝ) ^ q := by ring
         _ ≤ E := hround15
     calc
-      _ ≤ E + 3 * (32 * E) + E := by
-        apply add_le_add
-        · exact add_le_add hround
-            (mul_le_mul_of_nonneg_right hcoeff' (by exact hfac))
-        · exact hround15'
-      _ ≤ 2 ^ 7 * E := by norm_num
+      _ ≤ E + (32 * E) * 3 + E :=
+        add_le_add (add_le_add hround hcoeffTerm) hround15'
+      _ ≤ 2 ^ 7 * E := by nlinarith
   have hmode :
       (1 / (2 : ℝ) ^ q +
         (1 / (2 : ℝ) ^ q +
@@ -1527,6 +1535,24 @@ theorem highBandEtaSpectralPrimitiveFixedPointErrorBound_le
     have hfac2 :
         2 + 2 * highBandEtaSpectralPrimitivePhaseErrorBound p0 k L ≤ 4 := by
       linarith [hphaseOne]
+    have hcoeffTerm :
+        highBandEtaSpectralPrimitiveCoefficientErrorBound r pArg p0 k L *
+          (1 + highBandEtaSpectralModeScalarError q L) ≤
+          (32 * E) * 2 := by
+      calc
+        _ ≤ (32 * E) *
+            (1 + highBandEtaSpectralModeScalarError q L) :=
+          mul_le_mul_of_nonneg_right hcoeff' (by positivity)
+        _ ≤ (32 * E) * 2 :=
+          mul_le_mul_of_nonneg_left hfac1 (by positivity)
+    have hscalarTerm :
+        (2 ^ 15 : ℝ) * highBandEtaSpectralModeScalarError q L ≤
+          (2 ^ 16 : ℝ) * E := by
+      calc
+        (2 ^ 15 : ℝ) * highBandEtaSpectralModeScalarError q L
+            ≤ (2 ^ 15 : ℝ) * (2 * E) :=
+          mul_le_mul_of_nonneg_left hscalar (by norm_num)
+        _ = (2 ^ 16 : ℝ) * E := by ring
     have hinner :
         1 / (2 : ℝ) ^ q +
           highBandEtaSpectralPrimitiveCoefficientErrorBound r pArg p0 k L *
@@ -1534,32 +1560,40 @@ theorem highBandEtaSpectralPrimitiveFixedPointErrorBound_le
           (2 ^ 15 : ℝ) * highBandEtaSpectralModeScalarError q L ≤
           2 ^ 17 * E := by
       calc
-        _ ≤ E + (32 * E) * 2 +
-            (2 ^ 15 : ℝ) * (2 * E) := by
-              apply add_le_add
-              · apply add_le_add hround
-                exact mul_le_mul_of_nonneg_right hcoeff' (by exact hfac1)
-              · exact mul_le_mul_of_nonneg_left hscalar (by norm_num)
-        _ = E + 2 ^ 6 * E + 2 ^ 16 * E := by ring
+        _ ≤ E + (32 * E) * 2 + (2 ^ 16 : ℝ) * E :=
+          add_le_add (add_le_add hround hcoeffTerm) hscalarTerm
         _ ≤ 2 ^ 17 * E := by nlinarith
+    have hphaseTwice :
+        2 * highBandEtaSpectralPrimitivePhaseErrorBound p0 k L ≤
+          2 * E :=
+      mul_le_mul_of_nonneg_left hphase (by norm_num)
     have hlast :
         (2 ^ 15 : ℝ) *
             (1 + highBandEtaSpectralModeScalarError q L) *
             (2 * highBandEtaSpectralPrimitivePhaseErrorBound p0 k L) ≤
-          2 ^ 17 * E := by
+          (2 ^ 17 : ℝ) * E := by
       calc
+        _ ≤ (2 ^ 15 : ℝ) * 2 *
+            (2 * highBandEtaSpectralPrimitivePhaseErrorBound p0 k L) :=
+          mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left hfac1 (by norm_num))
+            (by positivity)
         _ ≤ (2 ^ 15 : ℝ) * 2 * (2 * E) :=
-          mul_le_mul_of_nonneg_left
-            (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
-              hphase (by norm_num)) hfac1) (by norm_num)
-        _ = 2 ^ 17 * E := by ring
+          mul_le_mul_of_nonneg_left hphaseTwice (by positivity)
+        _ = (2 ^ 17 : ℝ) * E := by ring
+    have hinnerOuter :
+        (1 / (2 : ℝ) ^ q +
+          highBandEtaSpectralPrimitiveCoefficientErrorBound r pArg p0 k L *
+            (1 + highBandEtaSpectralModeScalarError q L) +
+          (2 ^ 15 : ℝ) * highBandEtaSpectralModeScalarError q L) *
+            (2 + 2 * highBandEtaSpectralPrimitivePhaseErrorBound p0 k L) ≤
+          (2 ^ 19 : ℝ) * E :=
+      mul_le_mul_of_nonneg_right hinner (by linarith [hfac2])
     calc
-      _ ≤ E + (2 ^ 17 * E) * 4 + 2 ^ 17 * E := by
-        apply add_le_add
-        · apply add_le_add le_rfl
-          exact mul_le_mul_of_nonneg_right hinner (by exact hfac2)
-        · exact hlast
-      _ ≤ 2 ^ 20 * E := by nlinarith
+      _ ≤ E + (2 ^ 19 : ℝ) * E + (2 ^ 17 : ℝ) * E :=
+        add_le_add (add_le_add hround hinnerOuter) hlast
+      _ ≤ (2 ^ 20 : ℝ) * E := by nlinarith
+
   have hbound :
       highBandEtaSpectralPrimitiveFixedPointErrorBound r pArg p0 k L ≤
         2 ^ 22 / (2 : ℝ) ^ (3 * λ) := by
