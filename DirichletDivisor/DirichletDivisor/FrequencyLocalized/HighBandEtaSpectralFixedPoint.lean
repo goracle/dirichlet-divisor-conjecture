@@ -639,6 +639,7 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_error
     (r pArg p0 k : ℕ) (m : ℤ)
     (εη εχ : ℝ)
     (hεη : 0 ≤ εη) (hεχ : 0 ≤ εχ)
+    (hrArg : r ≤ pArg)
     (hsize : 2 ^ (r + 1) ≤ 2 ^ (p0 + k + 2))
     (hsample : ∀ j ∈ Finset.range (2 ^ (r + 1)),
       ‖val (p0 + k + 2)
@@ -750,7 +751,7 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_error
   have htarget :
       c * S = highBandEtaSpectralGridCoefficient M m := by
     rw [highBandEtaSpectralGridCoefficient_eq_dyadic_eta_sum
-      r pArg (by omega) m]
+      r pArg hrArg m]
     simp [c, S, M, SR, Complex.ofReal_inv]
   change ‖val q
       (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k m) -
@@ -784,6 +785,7 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_error_of_eta_samples
     (r pArg p0 k : ℕ) (m : ℤ)
     (εη εχ : ℝ)
     (hεη : 0 ≤ εη) (hεχ : 0 ≤ εχ)
+    (hrArg : r ≤ pArg)
     (hsize : 2 ^ (r + 1) ≤ 2 ^ (p0 + k + 2))
     (hsample : ∀ j ∈ Finset.range (2 ^ (r + 1)),
       ‖val (p0 + k + 2)
@@ -806,7 +808,7 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_error_of_eta_samples
         4 * (2 ^ (r + 1) : ℝ) /
           (2 * (2 : ℝ) ^ (p0 + k + 2)) := by
   exact highBandEtaSpectralFixedPointDFTCoefficient_error
-    r pArg p0 k m εη εχ hεη hεχ hsize hsample hphase
+    r pArg p0 k m εη εχ hεη hεχ hrArg hsize hsample hphase
 
 
 end ThreeTen
