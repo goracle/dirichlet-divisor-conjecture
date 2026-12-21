@@ -2071,6 +2071,15 @@ theorem highBandEtaSpectralBumpMassGridSumPrefixBitLengths_le
       (2 * n) q hIm''
   ⟩
 
+abbrev highBandEtaSpectralBumpMassFixedRawBitLengths
+    (r pArg q : ℕ) : Prop :=
+    (∀ n, n ≤ 2 ^ (r + 1) →
+      highBandEtaSpectralBumpMassGridSumPrefixBitLengths r pArg q n) ∧
+    highBandEtaSpectralMulRRawBitLengths
+      q (GFx.bumpMassGridWidth r q)
+        (GFx.bumpMassGridSum r pArg q)
+      1 (2 * 2 ^ (r + 1))
+
 /-- Raw integer-width ledger for the final rounded multiplication that
 forms the fixed-point bump mass. It composes the width of every partial
 grid-sum accumulator with the exact dyadic grid-width word. -/
@@ -2080,12 +2089,7 @@ theorem highBandEtaSpectralBumpMassFixedRawBitLengths_le
       highBandEtaSpectralCoordinateMagnitude
         (GFx.bumpMassGridSample r pArg q j) ≤
         2 * (2 : ℝ) ^ q) :
-    (∀ n, n ≤ 2 ^ (r + 1) →
-      highBandEtaSpectralBumpMassGridSumPrefixBitLengths r pArg q n) ∧
-    highBandEtaSpectralMulRRawBitLengths
-      q (GFx.bumpMassGridWidth r q)
-        (GFx.bumpMassGridSum r pArg q)
-      1 (2 * 2 ^ (r + 1)) := by
+    highBandEtaSpectralBumpMassFixedRawBitLengths r pArg q := by
   have hpowNat : 2 ^ (q - r) ≤ 2 ^ q :=
     Nat.pow_le_pow_right (by omega : 0 < 2) (Nat.sub_le q r)
   have hpowReal :
@@ -2179,6 +2183,20 @@ theorem highBandEtaSpectralBumpMassInvFixed_coordinateMagnitude_le
   exact highBandEtaSpectralCoordinateMagnitude_le_of_val_norm
     q (GFx.bumpMassInvFixed q massFixed) 9 hvalNorm
 
+abbrev highBandEtaSpectralBumpMassInvFixedRawBitLengths
+    (q : ℕ) (massFixed : GFx) (A : ℕ) : Prop :=
+    highBandEtaSpectralSignedIntegerBitLength ((2 : ℤ) ^ (2 * q)) ≤
+      2 * q + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength massFixed.re ≤
+      q + Nat.clog 2 A + 1 ∧
+    highBandEtaSpectralRdivGRawBitLengths
+      ((2 : ℤ) ^ (2 * q)) massFixed.re 1 A (2 * q) ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (GFx.bumpMassInvFixed q massFixed).re ≤
+      q + Nat.clog 2 9 + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (GFx.bumpMassInvFixed q massFixed).im ≤ 1
+
 /-- Raw integer-width ledger for the fixed-point reciprocal of the
 bump mass. The numerator 2^(2q), the mass accumulator coordinate, the
 biased numerator, doubled denominator, and stored reciprocal output are
@@ -2191,44 +2209,7 @@ theorem highBandEtaSpectralBumpMassInvFixedRawBitLengths_le
     (εM : ℝ) (hεM : 0 ≤ εM) (hsmall : εM ≤ 1 / 8)
     (hmass :
       ‖GFx.val q massFixed - (bumpMass : ℂ)‖ ≤ εM) :
-    highBandEtaSpectralSignedIntegerBitLength ((2 : ℤ) ^ (2 * q)) ≤
-      2 * q + 1 ∧
-    highBandEtaSpectralSignedIntegerBitLength massFixed.re ≤
-      q + Nat.clog 2 A + 1 ∧
-    highBandEtaSpectralRdivGRawBitLength_bounds
-      ((2 : ℤ) ^ (2 * q)) massFixed.re 1 A (2 * q)
-      (by
-        have hcast :
-            (((2 : ℤ) ^ (2 * q) : ℤ) : ℝ) =
-              (2 : ℝ) ^ (2 * q) := by
-          push_cast
-          rfl
-        rw [hcast, abs_of_nonneg (by positivity)]
-        norm_num)
-      (by
-        have hRe :=
-          highBandEtaSpectralCoordinateMagnitude_re_le
-            massFixed ((A : ℝ) * (2 : ℝ) ^ q) hcoord
-        have hqle : q ≤ 2 * q := by omega
-        have hpow :
-            (2 : ℝ) ^ q ≤ (2 : ℝ) ^ (2 * q) := by
-          exact_mod_cast
-            (Nat.pow_le_pow_right (by norm_num : 0 < 2) hqle)
-        calc
-          |(massFixed.re : ℝ)| ≤ (A : ℝ) * (2 : ℝ) ^ q := hRe
-          _ ≤ (A : ℝ) * (2 : ℝ) ^ (2 * q) :=
-            mul_le_mul_of_nonneg_left hpow (by positivity)) ∧
-    highBandEtaSpectralSignedIntegerBitLength
-        (2 * ((2 : ℤ) ^ (2 * q)) + massFixed.re) ≤
-      2 * q + Nat.clog 2 3 + 1 ∧
-    highBandEtaSpectralSignedIntegerBitLength
-        (2 * massFixed.re) ≤
-      2 * q + Nat.clog 2 (2 * A) + 1 ∧
-    highBandEtaSpectralSignedIntegerBitLength
-        (GFx.bumpMassInvFixed q massFixed).re ≤
-      q + Nat.clog 2 9 + 1 ∧
-    highBandEtaSpectralSignedIntegerBitLength
-        (GFx.bumpMassInvFixed q massFixed).im ≤ 1 := by
+    highBandEtaSpectralBumpMassInvFixedRawBitLengths q massFixed A := by
   have hpowCast (n : ℕ) :
       (((2 : ℤ) ^ n : ℤ) : ℝ) = (2 : ℝ) ^ n := by
     push_cast
@@ -2276,8 +2257,7 @@ theorem highBandEtaSpectralBumpMassInvFixedRawBitLengths_le
       highBandEtaSpectralSignedIntegerBitLength
           (GFx.bumpMassInvFixed q massFixed).im ≤ 1 := by
     simp [hinvIm, highBandEtaSpectralSignedIntegerBitLength]
-  exact ⟨hnumBits, hmassBits, hraw, hraw.1, hraw.2,
-    hinvReBits, hinvImBits⟩
+  exact ⟨hnumBits, hmassBits, hraw, hinvReBits, hinvImBits⟩
 
 /-- The actual normalized eta grid word has O(2^q) integer
 coordinates. The proof follows the generated computation: bound every
