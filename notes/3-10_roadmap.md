@@ -112,10 +112,18 @@
 > (schedule and operation/bit-cost bounds). It also moves the addition,
 > range-sum, and term-sum lemmas before their first uses, removing four
 > forward references in the previous file. This is a structural mitigation,
-> **not yet build-validated**. The next isolated check is a serial build of
-> `DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCost`; the
-> full umbrella build will still be blocked by the independently reported
-> `QuadFresnelTail.lean` proof errors until that Hiary module is repaired.
+> **not yet build-validated**. The subsequent compiler log did report
+> concrete errors in `HighBandEtaSpectralBitCostArithmetic.lean`, as well as
+> independent proof failures in the Hiary-owned `QuadFresnelTail.lean`.
+> Commit `4e97f1e` repairs the arithmetic module's absolute-value triangle
+> lemma applications, coordinate projections, multiplication monotonicity
+> hypotheses, dyadic-division magnitude estimates, Horner induction
+> generalization, reciprocal norm bound, and missing direct import of the
+> Fourier-certified eta constructor. These are source-level repairs only:
+> there is no local Lake run or GitHub CI status confirming them yet. Keep the
+> Fresnel errors separate from the high-mode cost chain. The next isolated
+> check remains a serial build of
+> `DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCost`.
 > Still open are exact bounds for every raw integer numerator/denominator
 > temporary (not just stored GFx words), conversion of coordinate bounds
 > into explicit integer bit lengths, the outer rational-node weight/phase
