@@ -3394,5 +3394,47 @@ theorem highBandEtaSpectralRationalPhaseNumerator_abs_le_of_angle_contract
       ring
 
 
+
+
+/-- Complete raw-arithmetic ledger for a scheduled rational endpoint
+phase in the primitive evaluator. The endpoint numerator and denominator
+have the natural node scale, while the signed Fourier mode has the
+primitive-cutoff scale. The proposition includes every integer stage from
+Machin pi and rdivG through Taylor/Horner evaluation and all squarings. -/
+abbrev highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths
+    (N : ℕ) (num den m : ℤ) : Prop :=
+  let p0 := highBandEtaSpectralPiBits N
+  let k := highBandEtaSpectralRangeBits N
+  let q := highBandEtaSpectralOutputBits N
+  let Q := 6 * highBandEtaSpectralLogBits N + 5
+  let T := highBandEtaSpectralRationalPhaseNumerator p0 num den m
+  highBandEtaSpectralMachinPiRawBitLengths p0 ∧
+  highBandEtaSpectralRationalPhaseNumeratorRawBitLengthsOfIndependentScales
+    p0 Q Q Q num den m
+    (3 * highBandEtaSpectralDimensionConstant)
+    (3 * highBandEtaSpectralDimensionConstant) 1 ∧
+  (∀ a, a ≤ q + 4 →
+    highBandEtaSpectralExpCoeffRawBitLengths q a) ∧
+  (∀ n, n < q + 4 →
+    highBandEtaSpectralHornerStepRawBitLengths
+      q n (⟨0, T⟩ : GFx) (GFx.expCoeff q) 2) ∧
+  (∀ s, s < 2 →
+    highBandEtaSpectralMulRRawBitLengths q
+      (GFx.squareN q s (GFx.expI q T))
+      (GFx.squareN q s (GFx.expI q T)) 2 2 ∧
+    highBandEtaSpectralMulRCoordinateBitLengths q
+      (GFx.squareN q s (GFx.expI q T))
+      (GFx.squareN q s (GFx.expI q T)) 2 2) ∧
+  (∀ s, s < k →
+    highBandEtaSpectralMulRRawBitLengths q
+      (highBandEtaSpectralRationalPhaseSquarePrefix p0 k num den m s)
+      (highBandEtaSpectralRationalPhaseSquarePrefix p0 k num den m s)
+      2 2 ∧
+    highBandEtaSpectralMulRCoordinateBitLengths q
+      (highBandEtaSpectralRationalPhaseSquarePrefix p0 k num den m s)
+      (highBandEtaSpectralRationalPhaseSquarePrefix p0 k num den m s)
+      2 2)
+
+
 end ThreeTen
 end DirichletDivisor
