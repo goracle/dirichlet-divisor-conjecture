@@ -2080,9 +2080,9 @@ theorem highBandEtaSpectralBumpMassNormalizationRawBitLengths_le_of_schedule
         (highBandEtaSpectralArgumentBits N)
         (highBandEtaSpectralOutputBits N) ≤ 1 / 8) :
     (∀ j, j < 2 ^ (highBandEtaSpectralGridExponent N + 1) →
-      j = 0 ∨ (0 < j ∧
+      j = 0 ∨ ∃ hj0 : 0 < j,
         highBandEtaSpectralBumpMassGridSampleFullRawBitLengths_le_of_schedule
-          N j hN hTarget hrArg hqp (by assumption) (by assumption))) ∧
+          N j hN hTarget hrArg hqp hj0 (by assumption)) ∧
     ∃ hsample : ∀ j, j < 2 ^ (highBandEtaSpectralGridExponent N + 1) →
       highBandEtaSpectralCoordinateMagnitude
         (GFx.bumpMassGridSample
@@ -2136,18 +2136,17 @@ theorem highBandEtaSpectralBumpMassNormalizationRawBitLengths_le_of_schedule
             positivity)
           hsmall
           (by
-            exact GFx.bumpMassFixed_error_of_fourier_alias_explicit
-              (highBandEtaSpectralGridExponent N)
-              (highBandEtaSpectralArgumentBits N)
-              (highBandEtaSpectralOutputBits N)
-              (by
-                have hret :=
-                  highBandEtaSpectralRetainedModePrecisionContract
-                    N (by omega) hTarget
-                exact hret.1)
-              hrArg hrq hqp hbudget hA
-            |>.trans (by
-              simp [GFx.bumpMassFourierGridError])) ∧
+            simpa [GFx.bumpMassFourierGridError] using
+              (GFx.bumpMassFixed_error_of_fourier_alias_explicit
+                (highBandEtaSpectralGridExponent N)
+                (highBandEtaSpectralArgumentBits N)
+                (highBandEtaSpectralOutputBits N)
+                (by
+                  have hret :=
+                    highBandEtaSpectralRetainedModePrecisionContract
+                      N (by omega) hTarget
+                  exact hret.1)
+                hrArg hrq hqp hbudget hA)) ∧
         highBandEtaSpectralCoordinateMagnitude
           (GFx.bumpMassInvFixed
             (highBandEtaSpectralOutputBits N)
