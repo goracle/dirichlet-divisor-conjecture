@@ -1209,6 +1209,80 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le
         le_rfl
     _ ≤ 309 * (2 : ℝ) ^ q := by nlinarith [hscale]
 
+/-- Under the complete numerical precision contract, every
+retained signed DFT coefficient has bounded integer coordinates. This
+composes the explicit mass-grid and reciprocal width bounds, the scheduled
+unit-circle phase width, the O(M) numerator accumulator, and the rounded
+1/M normalization. -/
+theorem highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le_of_schedule
+    (N : ℕ) (m : ℤ)
+    (hN : 8 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hmode :
+      |(m : ℝ)| ≤
+        (highBandEtaSpectralPrimitiveCutoff N : ℝ))
+    (hbudget :
+      (4 : ℝ) ^
+          (2 * highBandEtaSpectralArgumentBits N) *
+          (2 * ((highBandEtaSpectralOutputBits N : ℕ : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ highBandEtaSpectralOutputBits N /
+          (2 : ℝ) ^ highBandEtaSpectralArgumentBits N)
+    (hsmall :
+      GFx.bumpMassFourierGridError
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralOutputBits N) ≤ 1 / 8) :
+    highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralFixedPointDFTCoefficient
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N)
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N) m) ≤
+      309 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N := by
+  let lgN := highBandEtaSpectralLogBits N
+  let r := highBandEtaSpectralGridExponent N
+  let pArg := highBandEtaSpectralArgumentBits N
+  let p0 := highBandEtaSpectralPiBits N
+  let k := highBandEtaSpectralRangeBits N
+  let q := highBandEtaSpectralOutputBits N
+  have hcontract :=
+    highBandEtaSpectralRetainedModePrecisionContract N (by omega) hTarget
+  rcases hcontract with
+    ⟨hr, hrArg, hrq, hqp, hrp0k, hp0, hq8, hsize,
+      hRangeL, hAngleSmallL, hcut, hgrid, hA⟩
+  have hEta : ∀ j, j < 2 ^ (r + 1) →
+      highBandEtaSpectralCoordinateMagnitude
+        (GFx.highBandKernelFixedPointEtaGridSample r pArg q j) ≤
+        19 * (2 : ℝ) ^ q := by
+    intro j hj
+    exact highBandEtaSpectralEtaGridSample_coordinateMagnitude_le
+      r pArg q j hr hrArg hrq hqp
+      (by simpa [r, pArg, q] using hbudget)
+      hA (by simpa [r, pArg, q] using hsmall) hj
+  have hPhase : ∀ j, j < 2 ^ (r + 1) →
+      highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralFixedPointPhase p0 k r pArg j m) ≤
+        2 * (2 : ℝ) ^ q := by
+    intro j hj
+    have h := highBandEtaSpectralFixedPointPhase_coordinateMagnitude_le_of_schedule
+      N j m hN hTarget hmode (by simpa [r] using hj)
+    simpa [p0, k, r, pArg, q,
+      highBandEtaSpectralOutputBits,
+      highBandEtaSpectralPiBits,
+      highBandEtaSpectralRangeBits] using h
+  have hresult :=
+    highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le
+      r pArg p0 k m (by simpa [q, r, p0, k,
+        highBandEtaSpectralOutputBits,
+        highBandEtaSpectralPiBits,
+        highBandEtaSpectralRangeBits] using hsize)
+      (by simpa [q] using hEta)
+      (by simpa [q] using hPhase)
+  simpa [r, pArg, p0, k, q,
+    highBandEtaSpectralOutputBits,
+    highBandEtaSpectralPiBits,
+    highBandEtaSpectralRangeBits] using hresult
+
 /-- Exact fixed-point addition adds coordinate magnitudes without
 any rounding loss. -/
 theorem highBandEtaSpectralCoordinateMagnitude_add_le
