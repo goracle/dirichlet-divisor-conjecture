@@ -217,6 +217,135 @@ theorem highBandEtaFourierTerm_integral_eq_primitiveMode
       ((highBandEtaFourierTerm_continuous n).intervalIntegrable _ _)]
     simp [highBandEtaSpectralPrimitiveMode, hn]
 
+/-- A single integrated Fourier mode costs at most the interval length
+times its coefficient norm. On the eta support interval the length is at
+most two. -/
+theorem highBandEtaFourierTerm_intervalIntegral_norm_bound
+    (n : ℤ) (x : ℝ) (hxlo : -1 ≤ x) (hxhi : x ≤ 1) :
+    ‖∫ u in (-1 : ℝ)..x, highBandEtaFourierTerm n u‖ ≤
+      2 * ‖highBandEtaPeriodicFourierCoeff n‖ := by
+  have hnorm :=
+    intervalIntegral.norm_integral_le_integral_norm
+      (f := fun u : ℝ => highBandEtaFourierTerm n u) hxlo
+  calc
+    ‖∫ u in (-1 : ℝ)..x, highBandEtaFourierTerm n u‖
+      ≤ ∫ u in (-1 : ℝ)..x, ‖highBandEtaFourierTerm n u‖ := hnorm
+    _ = ∫ u in (-1 : ℝ)..x,
+          ‖highBandEtaPeriodicFourierCoeff n‖ := by
+          apply intervalIntegral.integral_congr
+          intro u hu
+          exact highBandEtaFourierTerm_norm n u
+    _ = (x + 1) * ‖highBandEtaPeriodicFourierCoeff n‖ := by
+          rw [intervalIntegral.integral_const]
+          simp [smul_eq_mul]
+          ring
+    _ ≤ 2 * ‖highBandEtaPeriodicFourierCoeff n‖ := by
+          have hlen0 : 0 ≤ x + 1 := by linarith
+          have hlen2 : x + 1 ≤ 2 := by linarith
+          exact mul_le_mul_of_nonneg_right hlen2 (norm_nonneg _)
+
+/-- The integrated positive and negative Fourier tails above cutoff L.
+The sequence is arranged in matched positive/negative pairs. -/
+noncomputable def highBandEtaSpectralIntegratedTail
+    (L : ℕ) (x : ℝ) : ℕ → ℂ :=
+  fun k =>
+    (∫ u in (-1 : ℝ)..x,
+      highBandEtaFourierTerm ((L + 1 + k : ℕ) : ℤ) u) +
+    (∫ u in (-1 : ℝ)..x,
+      highBandEtaFourierTerm (-((L + 1 + k : ℕ) : ℤ)) u)
+
+/-- Uniform two-sided tail bound for the integrated Fourier expansion of
+the eta primitive. It is exactly twice the coefficient-tail majorant,
+because each interval has length at most two. -/
+theorem highBandEtaSpectralIntegratedTail_norm_tsum_bound
+    (L : ℕ) (x : ℝ) (hxlo : -1 ≤ x) (hxhi : x ≤ 1)
+    (hL : highBandEtaSpectralAliasCutoff ≤ L) :
+    ‖∑' k : ℕ, highBandEtaSpectralIntegratedTail L x k‖ ≤
+      2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
+        (∑' k : ℕ, (((k + 1 : ℝ) ^ 2)⁻¹)) := by
+  obtain ⟨N₀, hCoeffTail⟩ :=
+    highBandEtaFourierCoeff_twoSided_tail_sum_bound
+  have hL' : N₀ ≤ L := by
+    have hspec :=
+      Classical.choose_spec highBandEtaSpectralGridCoefficient_noncentral_alias_bound
+    exact le_trans hspec.1 hL
+  have hcoeffBound := hCoeffTail L hL'
+  let cplus : ℕ → ℝ := fun k =>
+    ‖highBandEtaPeriodicFourierCoeff ((L + 1 + k : ℕ) : ℤ)‖
+  let cminus : ℕ → ℝ := fun k =>
+    ‖highBandEtaPeriodicFourierCoeff (-((L + 1 + k : ℕ) : ℤ))‖
+  let coeffPair : ℕ → ℝ := fun k => cplus k + cminus k
+  let tail : ℕ → ℂ := highBandEtaSpectralIntegratedTail L x
+  have hplusInj :
+      Function.Injective (fun k : ℕ => ((L + 1 + k : ℕ) : ℤ)) := by
+    intro a b hab
+    have hcast : L + 1 + a = L + 1 + b := by
+      exact_mod_cast hab
+    omega
+  have hminusInj :
+      Function.Injective (fun k : ℕ => -((L + 1 + k : ℕ) : ℤ)) := by
+    intro a b hab
+    have hcast : L + 1 + a = L + 1 + b := by
+      exact_mod_cast (neg_inj.mp hab)
+    omega
+  have hcplus : Summable cplus := by
+    exact highBandEtaPeriodicFourierCoeff_summable.norm.comp_injective hplusInj
+  have hcminus : Summable cminus := by
+    exact highBandEtaPeriodicFourierCoeff_summable.norm.comp_injective hminusInj
+  have hcoeffPair : Summable coeffPair := by
+    exact hcplus.add hcminus
+  have hmajor : Summable (fun k : ℕ => 2 * coeffPair k) :=
+    hcoeffPair.mul_left 2
+  have hpoint : ∀ k : ℕ, ‖tail k‖ ≤ 2 * coeffPair k := by
+    intro k
+    dsimp [tail, highBandEtaSpectralIntegratedTail, coeffPair, cplus, cminus]
+    calc
+      ‖(∫ u in (-1 : ℝ)..x,
+            highBandEtaFourierTerm ((L + 1 + k : ℕ) : ℤ) u) +
+          ∫ u in (-1 : ℝ)..x,
+            highBandEtaFourierTerm (-((L + 1 + k : ℕ) : ℤ)) u‖
+        ≤ ‖∫ u in (-1 : ℝ)..x,
+              highBandEtaFourierTerm ((L + 1 + k : ℕ) : ℤ) u‖ +
+            ‖∫ u in (-1 : ℝ)..x,
+              highBandEtaFourierTerm (-((L + 1 + k : ℕ) : ℤ)) u‖ :=
+          norm_add_le _ _
+      _ ≤ 2 * ‖highBandEtaPeriodicFourierCoeff
+              ((L + 1 + k : ℕ) : ℤ)‖ +
+            2 * ‖highBandEtaPeriodicFourierCoeff
+              (-((L + 1 + k : ℕ) : ℤ))‖ :=
+          add_le_add
+            (highBandEtaFourierTerm_intervalIntegral_norm_bound
+              ((L + 1 + k : ℕ) : ℤ) x hxlo hxhi)
+            (highBandEtaFourierTerm_intervalIntegral_norm_bound
+              (-((L + 1 + k : ℕ) : ℤ)) x hxlo hxhi)
+      _ = 2 * (cplus k + cminus k) := by ring
+  have htailSummable : Summable tail :=
+    hmajor.of_norm_bounded hpoint
+  have htailNorm : Summable (fun k : ℕ => ‖tail k‖) :=
+    htailSummable.norm
+  have hsumBound :
+      (∑' k : ℕ, ‖tail k‖) ≤
+        2 * (∑' k : ℕ, coeffPair k) := by
+    calc
+      (∑' k : ℕ, ‖tail k‖)
+        ≤ ∑' k : ℕ, 2 * coeffPair k :=
+          Summable.tsum_le_tsum hpoint htailNorm hmajor
+      _ = 2 * (∑' k : ℕ, coeffPair k) := by rw [tsum_mul_left]
+  have hnormTsum : ‖∑' k : ℕ, tail k‖ ≤ ∑' k : ℕ, ‖tail k‖ :=
+    norm_tsum_le_tsum_norm htailSummable
+  calc
+    ‖∑' k : ℕ, highBandEtaSpectralIntegratedTail L x k‖
+      ≤ 2 * (∑' k : ℕ, coeffPair k) :=
+        hnormTsum.trans hsumBound
+    _ ≤ 2 * (∑' k : ℕ,
+          (2 ^ 16 * Real.exp (-Real.sqrt (L : ℝ))) *
+            (((k + 1 : ℝ) ^ 2)⁻¹)) :=
+      mul_le_mul_of_nonneg_left hcoeffBound (by norm_num)
+    _ = 2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
+          (∑' k : ℕ, (((k + 1 : ℝ) ^ 2)⁻¹)) := by
+      rw [← tsum_mul_left]
+      ring
+
 namespace GFx
 
 /-- Exact spectral primitive identity: the normalized eta primitive is the
