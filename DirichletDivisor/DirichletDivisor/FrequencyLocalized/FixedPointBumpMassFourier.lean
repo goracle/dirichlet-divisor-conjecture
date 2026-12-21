@@ -3084,7 +3084,8 @@ theorem highBandKernelGridPhaseNumerator_angle_error
             2 * Real.pi * ((X : ℝ) / 2 ^ s) * (A / D) =
           (2 * ((X : ℝ) / 2 ^ s) * (A / D)) *
             ((piFx p0 : ℝ) / 2 ^ p0 - Real.pi) by ring]
-      rw [abs_mul, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+      rw [abs_mul, abs_mul, abs_mul,
+        abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
       ring
     have hXiAbs : |(X : ℝ) / 2 ^ s| ≤ U := by
       simpa [hXi] using hXiBound
