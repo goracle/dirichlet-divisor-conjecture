@@ -222,7 +222,7 @@ theorem eta_dyadic_left_cell_error
       dsimp [a]
       rw [hpow]
       have hden : 0 < (2 : ℝ) ^ r := by positivity
-      constructor <;> nlinarith
+      nlinarith
   have hb : -1 ≤ b ∧ b ≤ 1 := by
     rw [hbCoord]
     constructor
@@ -233,7 +233,7 @@ theorem eta_dyadic_left_cell_error
       dsimp [b]
       rw [hpow]
       have hden : 0 < (2 : ℝ) ^ r := by positivity
-      constructor <;> nlinarith
+      nlinarith
   have hdiff : b - a = h := by
     rw [haCoord, hbCoord]
     dsimp [a, b, h]
