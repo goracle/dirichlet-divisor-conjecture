@@ -970,7 +970,7 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_error_of_fourier_samples_ali
       hRange hAngleSmall hp0
   rw [highBandEtaSpectralGridCoefficient_eq_alias_tsum
     (2 ^ (r + 1)) (by positivity)
-    (highBandEtaSpectralGridSize_even r) m]
+    (highBandEtaSpectralGridSize_even r) m] at hdf
   exact hdf
 
 end ThreeTen
