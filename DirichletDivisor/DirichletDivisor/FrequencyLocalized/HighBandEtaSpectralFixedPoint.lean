@@ -563,10 +563,14 @@ theorem highBandEtaSpectralInverseGridScale_error
         ((((rdivG ((2 : ℤ) ^ q) ((2 : ℤ) ^ (r + 1)) : ℤ) : ℝ) /
           (2 : ℝ) ^ q : ℝ) : ℂ) := by
     apply Complex.ext
-    · simp [val, highBandEtaSpectralInverseGridScale]
-    · simp [val, highBandEtaSpectralInverseGridScale]
-  rw [hval, ← Complex.ofReal_inv, ← Complex.ofReal_sub,
-    Complex.norm_real, Real.norm_eq_abs]
+    · first
+        | (simp only [val, highBandEtaSpectralInverseGridScale, Complex.ofReal_re]; done)
+        | simp [val, highBandEtaSpectralInverseGridScale, Complex.ofReal_re]
+    · first
+        | (simp only [val, highBandEtaSpectralInverseGridScale, Complex.ofReal_im,
+            Int.cast_zero, zero_div]; done)
+        | simp [val, highBandEtaSpectralInverseGridScale, Complex.ofReal_im]
+  rw [hval, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
   simpa [M] using hquot
 
 /-- The normalized fixed-point DFT coefficient: one rounded multiplication
@@ -611,7 +615,8 @@ theorem highBandEtaSpectralExactDFTSum_norm_le
       first
         | exact Circle.norm_coe _
         | (rw [AddCircle.fourier_apply]; exact Circle.norm_coe _)
-    simpa [hchar] using heta
+    rw [hchar, mul_one]
+    exact heta
   calc
     ‖∑ j ∈ Finset.range (2 ^ (r + 1)),
         (eta (bumpMassGridPoint r pArg j) : ℂ) *
@@ -702,18 +707,24 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_error
       ‖A‖ = ‖c + (A - c)‖ := by congr 1; ring
       _ ≤ ‖c‖ + ‖A - c‖ := norm_add_le _ _
       _ ≤ (M : ℝ)⁻¹ + 1 / (2 * (2 : ℝ) ^ q) := by
-        apply add_le_add hInvError
-        rw [c, Complex.norm_real, Real.norm_eq_abs,
-          abs_of_pos (inv_pos.mpr hMpos)]
+        have hc : ‖c‖ = (M : ℝ)⁻¹ := by
+          show ‖((SR⁻¹ : ℝ) : ℂ)‖ = (M : ℝ)⁻¹
+          rw [Complex.norm_real, Real.norm_eq_abs]
+          exact abs_of_pos (inv_pos.mpr hMpos)
+        rw [hc]
+        linarith [hInvError]
       _ ≤ 2 / (M : ℝ) := by
         have hrecip :
             1 / (2 * (2 : ℝ) ^ q) ≤ 1 / (2 * (M : ℝ)) := by
           apply one_div_le_one_div_of_le
           · positivity
           · linarith
-        have hrewrite : (M : ℝ)⁻¹ = 1 / (M : ℝ) := by rw [one_div]
-        rw [hrewrite] at *
-        nlinarith [hrecip]
+        have h3 : 1 / (2 * (M : ℝ)) ≤ 1 / (M : ℝ) :=
+          one_div_le_one_div_of_le hMpos (by linarith)
+        have e : (M : ℝ)⁻¹ = 1 / (M : ℝ) := by rw [one_div]
+        have e2 : 2 / (M : ℝ) = 1 / (M : ℝ) + 1 / (M : ℝ) := by ring
+        rw [e, e2]
+        linarith [hrecip, h3]
   have hproduct :
       ‖A * T - c * S‖ ≤
         2 * (1 / 2 ^ q + εη * (1 + εχ) + 4 * εχ) +
@@ -737,8 +748,9 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_error
                   (norm_nonneg _) (by positivity)
       _ = 2 * (1 / 2 ^ q + εη * (1 + εχ) + 4 * εχ) +
             4 * (M : ℝ) / (2 * (2 : ℝ) ^ q) := by
-              field_simp
-              ring
+              first
+                | (field_simp; done)
+                | (field_simp; ring)
   have hrounded :
       ‖val q (GFx.mulR q
           (highBandEtaSpectralInverseGridScale q r)
@@ -756,7 +768,7 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_error
   change ‖val q
       (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k m) -
         highBandEtaSpectralGridCoefficient M m‖ ≤ _
-  rw [highBandEtaSpectralFixedPointDFTCoefficient, htarget]
+  rw [highBandEtaSpectralFixedPointDFTCoefficient, ← htarget]
   calc
     ‖val q (GFx.mulR q
           (highBandEtaSpectralInverseGridScale q r)
@@ -854,7 +866,7 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_error_of_fourier_samples
                 ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
                   2 ^ (p0 + k + 2)) k +
               2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
-                1 / (2 * 2 ^ p0))) +
+                1 / (2 * 2 ^ p0)))) +
         4 * (2 ^ (r + 1) : ℝ) /
           (2 * (2 : ℝ) ^ (p0 + k + 2)) := by
   let q : ℕ := p0 + k + 2
