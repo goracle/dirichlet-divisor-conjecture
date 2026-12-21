@@ -298,6 +298,133 @@ theorem highBandEtaSpectralFixedPointPhase_error
             linarith
           exact le_trans hexpAngle h2
 
+/-- Finite sum of the fixed-point eta samples multiplied by their
+fixed-point DFT characters. Addition of the real and imaginary components
+is exact; only the individual Gaussian products are rounded. -/
+noncomputable def highBandEtaSpectralFixedPointDFTSum
+    (r pArg p0 k : ℕ) (m : ℤ) : GFx :=
+  let q := p0 + k + 2
+  let M := 2 ^ (r + 1)
+  ⟨(Finset.range M).sum fun j =>
+      (GFx.mulR q
+        (highBandKernelFixedPointEtaGridSample r pArg q j)
+        (highBandEtaSpectralFixedPointPhase p0 k r pArg j m)).re,
+   (Finset.range M).sum fun j =>
+      (GFx.mulR q
+        (highBandKernelFixedPointEtaGridSample r pArg q j)
+        (highBandEtaSpectralFixedPointPhase p0 k r pArg j m)).im⟩
+
+/-- The value of the fixed-point spectral DFT sum is exactly the sum of
+the represented complex summands. -/
+theorem val_highBandEtaSpectralFixedPointDFTSum
+    (r pArg p0 k : ℕ) (m : ℤ) :
+    val (p0 + k + 2)
+        (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m) =
+      ∑ j ∈ Finset.range (2 ^ (r + 1)),
+        val (p0 + k + 2)
+          (GFx.mulR (p0 + k + 2)
+            (highBandKernelFixedPointEtaGridSample
+              r pArg (p0 + k + 2) j)
+            (highBandEtaSpectralFixedPointPhase p0 k r pArg j m)) := by
+  apply Complex.ext
+  · simp [val, highBandEtaSpectralFixedPointDFTSum, Finset.sum_div]
+  · simp [val, highBandEtaSpectralFixedPointDFTSum, Finset.sum_div]
+
+/-- End-to-end finite DFT numerator error. This theorem combines the eta
+sample certificate, the direct fixed-point character certificate, and the
+rounded Gaussian product error, then charges exactly one summand error per
+dyadic sample. The exact DFT normalization by M is intentionally left for
+the next lemma. -/
+theorem highBandEtaSpectralFixedPointDFTSum_error
+    (r pArg p0 k : ℕ) (m : ℤ)
+    (εη εχ H : ℝ)
+    (hεη : 0 ≤ εη) (hεχ : 0 ≤ εχ) (hH : 0 ≤ H)
+    (hsample : ∀ j ∈ Finset.range (2 ^ (r + 1)),
+      ‖val (p0 + k + 2)
+          (highBandKernelFixedPointEtaGridSample
+            r pArg (p0 + k + 2) j) -
+        (eta (bumpMassGridPoint r pArg j) : ℂ)‖ ≤ εη)
+    (hphase : ∀ j ∈ Finset.range (2 ^ (r + 1)),
+      ‖val (p0 + k + 2)
+          (highBandEtaSpectralFixedPointPhase p0 k r pArg j m) -
+        AddCircle.fourier (-m)
+          (bumpMassGridPoint r pArg j :
+            AddCircle highBandEtaPeriod)‖ ≤ εχ)
+    (hetaBound : ∀ j ∈ Finset.range (2 ^ (r + 1)),
+      ‖(eta (bumpMassGridPoint r pArg j) : ℂ)‖ ≤ H) :
+    ‖val (p0 + k + 2)
+        (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m) -
+      ∑ j ∈ Finset.range (2 ^ (r + 1)),
+        (eta (bumpMassGridPoint r pArg j) : ℂ) *
+          AddCircle.fourier (-m)
+            (bumpMassGridPoint r pArg j :
+              AddCircle highBandEtaPeriod)‖ ≤
+      ((2 ^ (r + 1) : ℕ) : ℝ) *
+        (1 / 2 ^ (p0 + k + 2) +
+          εη * (1 + εχ) + H * εχ) := by
+  let q : ℕ := p0 + k + 2
+  let M : ℕ := 2 ^ (r + 1)
+  let target : ℕ → ℂ := fun j =>
+    (eta (bumpMassGridPoint r pArg j) : ℂ) *
+      AddCircle.fourier (-m)
+        (bumpMassGridPoint r pArg j :
+          AddCircle highBandEtaPeriod)
+  let summand : ℕ → GFx := fun j =>
+    GFx.mulR q
+      (highBandKernelFixedPointEtaGridSample r pArg q j)
+      (highBandEtaSpectralFixedPointPhase p0 k r pArg j m)
+  have hterm : ∀ j ∈ Finset.range M,
+      ‖val q (summand j) - target j‖ ≤
+        1 / 2 ^ q + εη * (1 + εχ) + H * εχ := by
+    intro j hj
+    exact highBandEtaSpectralFixedPointProduct_error
+      q
+      (highBandKernelFixedPointEtaGridSample r pArg q j)
+      (highBandEtaSpectralFixedPointPhase p0 k r pArg j m)
+      (eta (bumpMassGridPoint r pArg j) : ℂ)
+      (AddCircle.fourier (-m)
+        (bumpMassGridPoint r pArg j :
+          AddCircle highBandEtaPeriod))
+      εη εχ H hεη hεχ hH
+      (hetaBound j hj)
+      (by simpa using
+        (AddCircle.fourier_norm
+          (n := -m)
+          (x := (bumpMassGridPoint r pArg j :
+            AddCircle highBandEtaPeriod))))
+      (by simpa [q] using hsample j hj)
+      (by simpa [q] using hphase j hj)
+  have hdiff :
+      val q (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m) -
+          ∑ j ∈ Finset.range M, target j =
+        ∑ j ∈ Finset.range M, (val q (summand j) - target j) := by
+    rw [show val q
+        (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m) =
+          ∑ j ∈ Finset.range M, val q (summand j) by
+            simpa [q, M, summand] using
+              val_highBandEtaSpectralFixedPointDFTSum r pArg p0 k m]
+    rw [← Finset.sum_sub_distrib]
+  have hnorm :
+      ‖∑ j ∈ Finset.range M, (val q (summand j) - target j)‖ ≤
+        ∑ j ∈ Finset.range M, ‖val q (summand j) - target j‖ :=
+    norm_sum_le _ _
+  calc
+    ‖val q (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m) -
+        ∑ j ∈ Finset.range M, target j‖
+      = ‖∑ j ∈ Finset.range M, (val q (summand j) - target j)‖ := by
+          rw [hdiff]
+    _ ≤ ∑ j ∈ Finset.range M, ‖val q (summand j) - target j‖ := hnorm
+    _ ≤ ∑ _j ∈ Finset.range M,
+          (1 / 2 ^ q + εη * (1 + εχ) + H * εχ) := by
+          apply Finset.sum_le_sum
+          intro j hj
+          exact hterm j hj
+    _ = (M : ℝ) *
+          (1 / 2 ^ q + εη * (1 + εχ) + H * εχ) := by simp [M]
+    _ = ((2 ^ (r + 1) : ℕ) : ℝ) *
+          (1 / 2 ^ (p0 + k + 2) +
+            εη * (1 + εχ) + H * εχ) := by simp [M, q]
+
 /-- Product-error ledger for one fixed-point DFT summand. It combines
 the already-certified eta sample and circle-character approximations with
 one rounded Gaussian multiplication. The constant H is any uniform bound
