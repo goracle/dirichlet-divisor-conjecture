@@ -152,6 +152,30 @@
 >   scheduled Fourier-character/rational-endpoint phase words. The accumulator
 >   width explicitly records the `77·2^(r+1)` sample-growth factor; the
 >   normalized coefficient uses the 309-coordinate envelope.
+> - Commit `a50d0c1` adds the generic two-rounded-product ledger and applies
+>   it to both signs of the primitive-mode terms. Commits `55786aa`,
+>   `9bdaead`, and `8d15dcc` add raw zero-mode multiplication bounds,
+>   finite-primitive accumulator widths, and an eventual width bound for the
+>   actual support-clamped primitive.
+> - Commit `8cce45c` proves that the *stored clamped primitive output*
+>   fits in `W₀·S` bits for an absolute `W₀`, where
+>   `S=highBandEtaSpectralScaleParameter N`. This does not yet bound every
+>   internal arithmetic temporary.
+> - Commit `c7d62ba` adds exact integer addition/subtraction width
+>   propagation. Commit `a260d69` bounds every raw multiplication/division
+>   temporary in the `2p` repeated squarings of the actual dyadic bump.
+>   Commit `0739ff6` gives the corresponding generic Horner-step ledger.
+> - Commit `c27f9e4` exposes an important implementation detail:
+>   `GFx.expCoeff p k` divides by `k!`. For the actual Taylor range
+>   `k≤p+4`, the raw factorial, biased numerator, and doubled denominator
+>   have explicit `O((p+4)^2))-bit bounds. Thus the *global* arithmetic
+>   temporary width is not honestly `O(S)`; the schoolbook cost should use
+>   a width envelope `O(S^2)` (equivalently, set the current cost parameter
+>   `W=O(S)`), still yielding a polylogarithmic multiplier.
+> - Commit `c5c53a9` connects those raw Horner-stage bounds to both real and
+>   imaginary-axis exponential initializers and adds explicit output-word
+>   widths. These additions, like all source changes after the user-confirmed
+>   green baseline, are **awaiting local Lake validation**.
 >
 > No GitHub CI checks are reported, and these post-green additions have not
 > yet been locally compiled. Keep Claude's independent `QuadFresnelTail.lean`
