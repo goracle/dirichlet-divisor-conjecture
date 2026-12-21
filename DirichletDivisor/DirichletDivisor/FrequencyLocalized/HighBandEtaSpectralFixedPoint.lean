@@ -314,6 +314,51 @@ noncomputable def highBandEtaSpectralFixedPointDFTSum
         (highBandKernelFixedPointEtaGridSample r pArg q j)
         (highBandEtaSpectralFixedPointPhase p0 k r pArg j m)).im⟩
 
+/-- Product-error ledger for one fixed-point DFT summand. It combines
+the already-certified eta sample and circle-character approximations with
+one rounded Gaussian multiplication. The constant H is any uniform bound
+for the exact eta sample magnitude. -/
+theorem highBandEtaSpectralFixedPointProduct_error
+    (q : ℕ) (sample phase : GFx) (η χ : ℂ)
+    (εη εχ H : ℝ)
+    (hεη : 0 ≤ εη) (hεχ : 0 ≤ εχ) (hH : 0 ≤ H)
+    (hη : ‖η‖ ≤ H) (hχ : ‖χ‖ = 1)
+    (hsample : ‖val q sample - η‖ ≤ εη)
+    (hphase : ‖val q phase - χ‖ ≤ εχ) :
+    ‖val q (GFx.mulR q sample phase) - η * χ‖ ≤
+      1 / 2 ^ q + εη * (1 + εχ) + H * εχ := by
+  let a : ℂ := val q sample
+  let b : ℂ := val q phase
+  have hb : ‖b‖ ≤ 1 + εχ := by
+    calc
+      ‖b‖ = ‖χ + (b - χ)‖ := by congr 1; ring
+      _ ≤ ‖χ‖ + ‖b - χ‖ := norm_add_le _ _
+      _ ≤ 1 + εχ := by dsimp [b]; rw [hχ]; linarith
+  have hprod : ‖a * b - η * χ‖ ≤
+      εη * (1 + εχ) + H * εχ := by
+    have hdecomp : a * b - η * χ =
+        (a - η) * b + η * (b - χ) := by ring
+    rw [hdecomp]
+    calc
+      ‖(a - η) * b + η * (b - χ)‖
+        ≤ ‖(a - η) * b‖ + ‖η * (b - χ)‖ :=
+          norm_add_le _ _
+      _ = ‖a - η‖ * ‖b‖ + ‖η‖ * ‖b - χ‖ := by
+          rw [norm_mul, norm_mul]
+      _ ≤ εη * (1 + εχ) + H * εχ := by
+          apply add_le_add
+          · exact mul_le_mul hsample hb (norm_nonneg _) (by linarith)
+          · exact mul_le_mul hη hphase (norm_nonneg _) hH
+  calc
+    ‖val q (GFx.mulR q sample phase) - η * χ‖
+      ≤ ‖val q (GFx.mulR q sample phase) -
+            val q sample * val q phase‖ +
+          ‖val q sample * val q phase - η * χ‖ :=
+        norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ 1 / 2 ^ q + (εη * (1 + εχ) + H * εχ) :=
+      add_le_add (GFx.mulR_error q sample phase) hprod
+    _ = 1 / 2 ^ q + εη * (1 + εχ) + H * εχ := by ring
+
 /-- The value of the fixed-point spectral DFT sum is exactly the sum of
 the represented complex summands. -/
 theorem val_highBandEtaSpectralFixedPointDFTSum
@@ -420,55 +465,13 @@ theorem highBandEtaSpectralFixedPointDFTSum_error
           intro j hj
           exact hterm j hj
     _ = (M : ℝ) *
-          (1 / 2 ^ q + εη * (1 + εχ) + H * εχ) := by simp [M]
+          (1 / 2 ^ q + εη * (1 + εχ) + H * εχ) := by
+          first
+            | (simp [M]; done)
+            | (simp [M]; ring)
     _ = ((2 ^ (r + 1) : ℕ) : ℝ) *
           (1 / 2 ^ (p0 + k + 2) +
             εη * (1 + εχ) + H * εχ) := by simp [M, q]
-
-/-- Product-error ledger for one fixed-point DFT summand. It combines
-the already-certified eta sample and circle-character approximations with
-one rounded Gaussian multiplication. The constant H is any uniform bound
-for the exact eta sample magnitude. -/
-theorem highBandEtaSpectralFixedPointProduct_error
-    (q : ℕ) (sample phase : GFx) (η χ : ℂ)
-    (εη εχ H : ℝ)
-    (hεη : 0 ≤ εη) (hεχ : 0 ≤ εχ) (hH : 0 ≤ H)
-    (hη : ‖η‖ ≤ H) (hχ : ‖χ‖ = 1)
-    (hsample : ‖val q sample - η‖ ≤ εη)
-    (hphase : ‖val q phase - χ‖ ≤ εχ) :
-    ‖val q (GFx.mulR q sample phase) - η * χ‖ ≤
-      1 / 2 ^ q + εη * (1 + εχ) + H * εχ := by
-  let a : ℂ := val q sample
-  let b : ℂ := val q phase
-  have hb : ‖b‖ ≤ 1 + εχ := by
-    calc
-      ‖b‖ = ‖χ + (b - χ)‖ := by congr 1; ring
-      _ ≤ ‖χ‖ + ‖b - χ‖ := norm_add_le _ _
-      _ ≤ 1 + εχ := by dsimp [b]; rw [hχ]; linarith
-  have hprod : ‖a * b - η * χ‖ ≤
-      εη * (1 + εχ) + H * εχ := by
-    have hdecomp : a * b - η * χ =
-        (a - η) * b + η * (b - χ) := by ring
-    rw [hdecomp]
-    calc
-      ‖(a - η) * b + η * (b - χ)‖
-        ≤ ‖(a - η) * b‖ + ‖η * (b - χ)‖ :=
-          norm_add_le _ _
-      _ = ‖a - η‖ * ‖b‖ + ‖η‖ * ‖b - χ‖ := by
-          rw [norm_mul, norm_mul]
-      _ ≤ εη * (1 + εχ) + H * εχ := by
-          apply add_le_add
-          · exact mul_le_mul hsample hb (norm_nonneg _) (by linarith)
-          · exact mul_le_mul hη hphase (norm_nonneg _) hH
-  calc
-    ‖val q (GFx.mulR q sample phase) - η * χ‖
-      ≤ ‖val q (GFx.mulR q sample phase) -
-            val q sample * val q phase‖ +
-          ‖val q sample * val q phase - η * χ‖ :=
-        norm_sub_le_norm_sub_add_norm_sub _ _ _
-    _ ≤ 1 / 2 ^ q + (εη * (1 + εχ) + H * εχ) :=
-      add_le_add (GFx.mulR_error q sample phase) hprod
-    _ = 1 / 2 ^ q + εη * (1 + εχ) + H * εχ := by ring
 
 /-- The circle character is the exact oscillatory phase at its real
 representative. -/
