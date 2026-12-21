@@ -87,11 +87,14 @@ theorem eta_deriv_abs_le_eight
   have hnum :
       |(x ^ 2 * Real.exp (-x)) * (-2 * u)| =
         (x ^ 2 * Real.exp (-x)) * (2 * |u|) := by
-    rw [abs_mul, abs_mul,
-      abs_of_nonneg (by positivity : 0 ≤ x ^ 2 * Real.exp (-x)),
-      abs_neg,
-      abs_of_nonneg (by norm_num : (0 : ℝ) ≤ (2 : ℝ))]
-    ring
+    have ha : 0 ≤ x ^ 2 * Real.exp (-x) := by positivity
+    calc
+      |(x ^ 2 * Real.exp (-x)) * (-2 * u)|
+        = |x ^ 2 * Real.exp (-x)| * |-2 * u| := abs_mul _ _
+      _ = (x ^ 2 * Real.exp (-x)) * (2 * |u|) := by
+        rw [abs_of_nonneg ha, abs_mul, abs_neg,
+          abs_of_nonneg (by norm_num : (0 : ℝ) ≤ (2 : ℝ))]
+        ring
   have hnumerator :
       |(x ^ 2 * Real.exp (-x)) * (-2 * u)| ≤ 2 := by
     rw [hnum]
