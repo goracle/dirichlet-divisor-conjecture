@@ -1321,5 +1321,91 @@ theorem highBandEtaSpectralKernelNodeWeightArithmeticRawBitLengths_le_of_schedul
     hlPlusDBits, hdSubLBits, hoffUpper, hoffLower, hrecip⟩
 
 
+
+
+/-- The actual node reciprocal-square word has uniformly bounded
+coordinates. The exact node v lies in [2/3,2], so (1/v)^2≤9/4; the
+fixed-point division contributes at most one half ulp. -/
+theorem highBandEtaSpectralKernelNodeReciprocalSquareCoordinateMagnitude_le_of_schedule
+    (N j : ℕ)
+    (hN : 8 ≤ N)
+    (hj : j < highBandKernelDyadicNodeCount (N : ℝ)) :
+    highBandEtaSpectralCoordinateMagnitude
+      (highBandEtaSpectralReciprocalSquareFixedPoint
+        (highBandEtaSpectralOutputBits N)
+        (highBandKernelGridNodeNumerator
+          (highBandKernelDyadicNodeCount (N : ℝ)) j)
+        (highBandKernelGridNodeDenominator
+          (highBandKernelDyadicNodeCount (N : ℝ))) )
+      ≤ 3 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N := by
+  let M := highBandKernelDyadicNodeCount (N : ℝ)
+  let n := highBandKernelGridNodeNumerator M j
+  let d := highBandKernelGridNodeDenominator M
+  let q := highBandEtaSpectralOutputBits N
+  let v := highBandKernelGridNodeCoordinate M j
+  have hnode :=
+    highBandEtaSpectralKernelNodeIntegerMagnitudeBounds_le_of_schedule
+      N j hN hj
+  rcases hnode with ⟨hM, hnpos, hdpos, _hnBound, _hdBound⟩
+  have hvMem := highBandKernelGridNodeCoordinate_mem M j
+  have hvlo : (2 / 3 : ℝ) ≤ v := by simpa [v] using hvMem.1
+  have hvhi : v ≤ 2 := by simpa [v] using hvMem.2
+  have hvNode :
+      v = (n : ℝ) / (d : ℝ) := by
+    simpa [v, n, d] using
+      highBandKernelGridNodeCoordinate_eq_rational M j hM hj
+  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hnpos
+  have hdR : (0 : ℝ) < (d : ℝ) := by exact_mod_cast hdpos
+  have hvPos : 0 < v :=
+    lt_of_lt_of_le (by norm_num : (0 : ℝ) < 2 / 3) hvlo
+  have hinvEq : (d : ℝ) / (n : ℝ) = 1 / v := by
+    rw [hvNode]
+    field_simp [ne_of_gt hdR, ne_of_gt hnR]
+  have hinvPos : 0 < (d : ℝ) / (n : ℝ) := by positivity
+  have hinvLe : (d : ℝ) / (n : ℝ) ≤ 3 / 2 := by
+    rw [hinvEq]
+    apply (div_le_iff₀ hvPos).2
+    nlinarith [hvlo]
+  have htargetNorm :
+      ‖((((d : ℝ) / (n : ℝ)) ^ 2 : ℝ) : ℂ)‖ ≤ 9 / 4 := by
+    rw [Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (sq_nonneg ((d : ℝ) / (n : ℝ)))]
+    nlinarith [hinvLe]
+  have herror :=
+    highBandEtaSpectralReciprocalSquareFixedPoint_error
+      q n d (by
+        have hnOne : (1 : ℤ) ≤ n := by omega
+        exact hnOne)
+  have hqPow : (1 : ℝ) ≤ (2 : ℝ) ^ q :=
+    one_le_pow₀ (by norm_num)
+  have hsmall :
+      1 / (2 * (2 : ℝ) ^ q) ≤ 1 / 2 := by
+    apply (div_le_iff₀ (by positivity : (0 : ℝ) < 2)).2
+    nlinarith [hqPow]
+  have hvalNorm :
+      ‖GFx.val q
+          (highBandEtaSpectralReciprocalSquareFixedPoint q n d)‖ ≤ 3 := by
+    calc
+      _ = ‖((((d : ℝ) / (n : ℝ)) ^ 2 : ℝ) : ℂ) +
+          (GFx.val q
+              (highBandEtaSpectralReciprocalSquareFixedPoint q n d) -
+            ((((d : ℝ) / (n : ℝ)) ^ 2 : ℝ) : ℂ))‖ := by
+              congr 1
+              ring
+      _ ≤ ‖((((d : ℝ) / (n : ℝ)) ^ 2 : ℝ) : ℂ)‖ +
+          ‖GFx.val q
+              (highBandEtaSpectralReciprocalSquareFixedPoint q n d) -
+            ((((d : ℝ) / (n : ℝ)) ^ 2 : ℝ) : ℂ)‖ :=
+        norm_add_le _ _
+      _ ≤ 9 / 4 + 1 / (2 * (2 : ℝ) ^ q) :=
+        add_le_add htargetNorm herror
+      _ ≤ 9 / 4 + 1 / 2 :=
+        add_le_add_left hsmall _
+      _ ≤ 3 := by norm_num
+  simpa [M, n, d, q] using
+    highBandEtaSpectralCoordinateMagnitude_le_of_val_norm
+      q (highBandEtaSpectralReciprocalSquareFixedPoint q n d) 3 hvalNorm
+
+
 end ThreeTen
 end DirichletDivisor
