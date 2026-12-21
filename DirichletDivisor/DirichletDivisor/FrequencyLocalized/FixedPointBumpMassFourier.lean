@@ -110,7 +110,7 @@ theorem bumpMassEtaGridSample_eq_eta
           Set.Ioc (-1 : ℝ) ((-1 : ℝ) + highBandEtaPeriod) := by
       rw [bumpMassGridPoint_eq_uniform r pArg j hrArg]
       simp only [highBandEtaPeriod]
-      constructor <;> norm_num at *
+      constructor
       · linarith
       · linarith
     rw [AddCircle.liftIoc_coe_apply hmem]
