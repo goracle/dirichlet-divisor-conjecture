@@ -71,14 +71,19 @@
 > supplies the arbitrary-real-to-signed-dyadic floor-grid evaluator, its
 > one-mesh-width Lipschitz transfer, an explicit alias/arithmetic remainder,
 > an eventual O(N^(-3)) kernel-error bound, and an O(N^(-2)) dyadic-interior
-> pair-sum replacement using the common once-per-product budget. The current
-> remote `main` contains the source-level proof repairs through commit
-> `e332b845`; the user's attached build log was from the preceding
-> pre-repair snapshot. This entire floor-grid/remainder batch remains
-> build-pending until a fresh local build is confirmed. The current commit
-> has no reported CI checks or workflow runs. Remaining high-mode work is
-> the bit-cost charge for DFT, reciprocal/phase tables, and O(log^2 N)
-> mode/node assembly, followed by the final global regime assembly.
+> pair-sum replacement using the common once-per-product budget. The user's next local build exposed five remaining proof obligations in
+> the floor-grid module. Commits `6a280f3` and `67010d9` patch the
+> common-denominator comparison, a local parameter-name slip, the missing
+> nonnegativity witness in the primitive coefficient estimate, the
+> specialization of the zero/mode bounds to the expanded output precision,
+> and the final (4/3\le2) remainder-factor step. A duplicate local
+> declaration introduced during the first repair was removed in the second
+> commit. These are source-level repairs only: the full floor-grid/remainder
+> batch remains build-pending until a fresh local Lake build is confirmed.
+> GitHub reports no CI status checks or push-triggered workflow runs for the
+> repair commit. Remaining high-mode work is the bit-cost charge for DFT,
+> reciprocal/phase tables, and O(log^2 N) mode/node assembly, followed by
+> the final global regime assembly.
 
 > **Closed green analytic chain at the confirmed baseline:** the Fourier
 > coefficient/summability and alias-tail chain; the current source's
