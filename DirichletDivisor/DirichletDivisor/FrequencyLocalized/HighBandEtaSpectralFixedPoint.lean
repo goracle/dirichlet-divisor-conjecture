@@ -78,8 +78,8 @@ theorem highBandEtaSpectralPhaseNumerator_angle_error
       ((2 : ℤ) ^ pArg) hdenInt
   have hroundCast :
       |T - (-(piFx p0 : ℝ) * (m : ℝ) * A / D)| ≤ 1 / 2 := by
-    simpa [T, highBandEtaSpectralPhaseNumerator, div_eq_mul_inv,
-      mul_assoc, mul_left_comm, mul_comm] using hround
+    simpa [T, A, D, highBandEtaSpectralPhaseNumerator,
+      div_eq_mul_inv, mul_assoc, mul_left_comm, mul_comm] using hround
   have hx : x = A / D := by
     dsimp [x, A, D]
     exact bumpMassGridPoint_eq_numerator_div r pArg j
