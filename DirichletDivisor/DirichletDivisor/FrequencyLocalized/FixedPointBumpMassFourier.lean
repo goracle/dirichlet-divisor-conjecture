@@ -3305,7 +3305,7 @@ theorem highBandKernelFixedPointPhaseFromDyadicFrequency_error
         _ ≤ (80 * U * ((p0 : ℝ) + 1) / 2 ^ p0 +
               1 / (2 * 2 ^ p0)) + (2 : ℝ) ^ (k + 1) :=
             add_le_add hAngle htheta
-        _ ≤ 1 + (2 : ℝ) ^ (k + 1) := add_le_add hsmall le_rfl
+        _ ≤ (2 : ℝ) ^ (k + 1) + 1 := by linarith
     have hpow : (2 : ℝ) ^ (k + 1) + 1 ≤ 4 * (2 : ℝ) ^ k := by
       have hk : 1 ≤ (2 : ℝ) ^ k := one_le_pow₀ (by norm_num)
       rw [pow_succ]
@@ -3573,7 +3573,7 @@ theorem highBandKernelFixedPointDyadicFloorGridValue_error
                     2 ^ (p0 + k + 2)) k +
                 2 * (80 * (U + 1 / (2 : ℝ) ^ s) *
                       ((p0 : ℝ) + 1) / 2 ^ p0 +
-                  1 / (2 * 2 ^ p0))) := by
+                  1 / (2 * 2 ^ p0)))) := by
   let qfreq : ℕ := 2 ^ s
   let X : ℤ := highBandKernelFloorGridIndex qfreq ξ
   let ξgrid : ℝ := highBandKernelFloorGrid qfreq ξ
