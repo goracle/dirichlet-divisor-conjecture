@@ -305,7 +305,6 @@ theorem highBandEtaSpectralRdivRawMagnitude_bounds
         rw [abs_mul, abs_of_pos (by norm_num : (0:ℝ)<2),
           abs_of_nonneg (by positivity : (0:ℝ)≤(2:ℝ)^p)]
   · norm_cast
-    exact abs_of_nonneg (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ (p + 1))
 
 /-- Raw numerator and denominator magnitudes for the nearest-integer
 rational division used by GFx.rdivG. -/
