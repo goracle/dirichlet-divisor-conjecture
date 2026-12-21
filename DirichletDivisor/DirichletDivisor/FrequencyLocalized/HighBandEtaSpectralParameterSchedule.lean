@@ -388,7 +388,7 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
     norm_num at hM20
   have hpArg : r ≤ pArg := by
     dsimp [pArg]
-    exact hrle
+    omega
   have hqval : q = 54 * lgN + 14 := by
     dsimp [q, p0, k]
     omega
