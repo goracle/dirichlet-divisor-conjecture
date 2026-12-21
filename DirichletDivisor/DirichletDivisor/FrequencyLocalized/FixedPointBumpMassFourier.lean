@@ -2776,25 +2776,17 @@ theorem highBandKernelFixedPointWeightFromFourier_error
                 ((v ^ (-2 : ℝ) : ℝ) : ℂ))‖ := norm_add_le _ _
       _ = ‖val q (sub upper lower) - (highThetaBand v : ℂ)‖ *
             ‖val q invSquare‖ +
-          highBandEtaPrimitiveFourierDyadicApproxAtGFx r pArg q 0 * 0 +
-            highBandEtaPrimitiveFourierDyadicApproxAtGFx r pArg q 0 * 0 := by
-              rw [norm_mul, norm_mul, hcutNorm]
-              ring
-      _ ≤ 2 * εP * (9 / 4 + εV) + εV := by
-            calc
-              _ ≤ (2 * εP) * (9 / 4 + εV) +
-                    highBandThetaValueBound v *
-                      εV := by
-                      have h1 :=
-                        mul_le_mul hdiff hinvSquareNorm
-                          (norm_nonneg _) (by positivity)
-                      rw [highBandThetaValueBound]
-                      nlinarith
-              _ ≤ 2 * εP * (9 / 4 + εV) + εV := by
-                    have htheta :
-                        highBandThetaValueBound v ≤ 1 := by
-                      exact hcut.2
-                    nlinarith
+          ‖(highThetaBand v : ℂ)‖ *
+            ‖val q invSquare -
+              ((v ^ (-2 : ℝ) : ℝ) : ℂ)‖ := by
+              rw [norm_mul, norm_mul]
+      _ ≤ (2 * εP) * (9 / 4 + εV) + 1 * εV := by
+            apply add_le_add
+            · exact mul_le_mul hdiff hinvSquareNorm
+                (norm_nonneg _) (by positivity)
+            · exact mul_le_mul hcut.2 hinvSquare
+                (norm_nonneg _) (by positivity)
+      _ = 2 * εP * (9 / 4 + εV) + εV := by ring
   have hround := mulR_error q (sub upper lower) invSquare
   calc
     ‖val q (highBandKernelFixedPointWeightFromFourier
