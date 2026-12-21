@@ -186,11 +186,6 @@ theorem highBandEtaSpectralInversePiMode_error
 
 /-! ## Fixed-point characters at arbitrary rational endpoints -/
 
-namespace DirichletDivisor
-namespace ThreeTen
-
-open GFx
-
 /-- Rounded numerator for the character exp(-π i m x), where x is
 represented exactly as num/den. -/
 def highBandEtaSpectralRationalPhaseNumerator
@@ -220,7 +215,9 @@ theorem highBandEtaSpectralRationalPhaseNumerator_angle_error
   let T : ℝ := highBandEtaSpectralRationalPhaseNumerator p0 num den m
   let x : ℝ := (num : ℝ) / (den : ℝ)
   let D : ℝ := (den : ℝ)
-  have hDpos : 0 < D := by exact_mod_cast hden
+  have hDpos : 0 < D := by
+    show (0 : ℝ) < (den : ℝ)
+    exact_mod_cast hden
   have hround :=
     rdivG_error
       (-(piFx p0) * m * num) den hden
@@ -236,7 +233,7 @@ theorem highBandEtaSpectralRationalPhaseNumerator_angle_error
         -((piFx p0 : ℝ) / 2 ^ p0) * (m : ℝ) * x := by
     dsimp [x, D]
     field_simp
-    ring
+    try ring
   have hroundScaled :
       |T / 2 ^ p0 -
         (-((piFx p0 : ℝ) / 2 ^ p0) * (m : ℝ) * x)| ≤
@@ -460,13 +457,9 @@ theorem highBandEtaSpectralRationalPhase_circle_error
           2 ^ (p0 + k + 2)) k +
         2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
           1 / (2 * 2 ^ p0)) := by
-  rw [← highBandEtaSpectralCircleCharacter_eq]
+  rw [highBandEtaSpectralCircleCharacter_eq]
   exact highBandEtaSpectralRationalPhase_error
     p0 k num den m hden hx hRange hAngleSmall hp0
-
-end ThreeTen
-end DirichletDivisor
-
 
 /-! ## Fixed-point integration factors for positive and negative modes -/
 
