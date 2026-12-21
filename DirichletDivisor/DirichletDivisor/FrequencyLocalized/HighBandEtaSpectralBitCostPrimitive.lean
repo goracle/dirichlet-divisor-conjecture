@@ -9,6 +9,82 @@ set_option linter.style.whitespace false
 namespace DirichletDivisor
 namespace ThreeTen
 
+/-- Complete bit-level accounting for two sequential rounded
+Gaussian products. The intermediate coordinate envelope is propagated using
+the exact 2AB+1 bound, so the second multiplication is not charged against
+an unproved temporary-width parameter. -/
+theorem highBandEtaSpectralTwoMulRawBitLengths_le
+    (q : ℕ) (a b c : GFx) (A B C : ℕ)
+    (ha : highBandEtaSpectralCoordinateMagnitude a ≤
+      (A : ℝ) * (2 : ℝ) ^ q)
+    (hb : highBandEtaSpectralCoordinateMagnitude b ≤
+      (B : ℝ) * (2 : ℝ) ^ q)
+    (hc : highBandEtaSpectralCoordinateMagnitude c ≤
+      (C : ℝ) * (2 : ℝ) ^ q) :
+    (highBandEtaSpectralMulRRawBitLengths_le q a b A B ha hb ∧
+      highBandEtaSpectralMulRCoordinateBitLengths_le q a b A B ha hb) ∧
+    (highBandEtaSpectralMulRRawBitLengths_le q (GFx.mulR q a b) c
+        (2 * A * B + 1) C
+        (by
+          have hmul :=
+            highBandEtaSpectralCoordinateMagnitude_mulR_le
+              q a b (A : ℝ) (B : ℝ) (by positivity) (by positivity) ha hb
+          have hscale : 1 ≤ (2 : ℝ) ^ q :=
+            one_le_pow₀ (by norm_num)
+          calc
+            highBandEtaSpectralCoordinateMagnitude (GFx.mulR q a b)
+                ≤ 2 * (A : ℝ) * (B : ℝ) * (2 : ℝ) ^ q + 1 := hmul
+            _ ≤ 2 * (A : ℝ) * (B : ℝ) * (2 : ℝ) ^ q +
+                  (2 : ℝ) ^ q := by nlinarith [hscale]
+            _ = (2 * A * B + 1 : ℕ) * (2 : ℝ) ^ q := by
+              push_cast
+              ring)
+        hc ∧
+      highBandEtaSpectralMulRCoordinateBitLengths_le q (GFx.mulR q a b) c
+        (2 * A * B + 1) C
+        (by
+          have hmul :=
+            highBandEtaSpectralCoordinateMagnitude_mulR_le
+              q a b (A : ℝ) (B : ℝ) (by positivity) (by positivity) ha hb
+          have hscale : 1 ≤ (2 : ℝ) ^ q :=
+            one_le_pow₀ (by norm_num)
+          calc
+            highBandEtaSpectralCoordinateMagnitude (GFx.mulR q a b)
+                ≤ 2 * (A : ℝ) * (B : ℝ) * (2 : ℝ) ^ q + 1 := hmul
+            _ ≤ 2 * (A : ℝ) * (B : ℝ) * (2 : ℝ) ^ q +
+                  (2 : ℝ) ^ q := by nlinarith [hscale]
+            _ = (2 * A * B + 1 : ℕ) * (2 : ℝ) ^ q := by
+              push_cast
+              ring)
+        hc) := by
+  have hfirst :=
+    highBandEtaSpectralCoordinateMagnitude_mulR_le
+      q a b (A : ℝ) (B : ℝ) (by positivity) (by positivity) ha hb
+  have hscale : 1 ≤ (2 : ℝ) ^ q :=
+    one_le_pow₀ (by norm_num)
+  have hfirstMag :
+      highBandEtaSpectralCoordinateMagnitude (GFx.mulR q a b) ≤
+        (2 * A * B + 1 : ℕ) * (2 : ℝ) ^ q := by
+    calc
+      _ ≤ 2 * (A : ℝ) * (B : ℝ) * (2 : ℝ) ^ q + 1 := hfirst
+      _ ≤ 2 * (A : ℝ) * (B : ℝ) * (2 : ℝ) ^ q +
+            (2 : ℝ) ^ q := by nlinarith [hscale]
+      _ = (2 * A * B + 1 : ℕ) * (2 : ℝ) ^ q := by
+        push_cast
+        ring
+  exact ⟨
+    ⟨
+      highBandEtaSpectralMulRRawBitLengths_le q a b A B ha hb,
+      highBandEtaSpectralMulRCoordinateBitLengths_le q a b A B ha hb
+    ⟩,
+    ⟨
+      highBandEtaSpectralMulRRawBitLengths_le
+        q (GFx.mulR q a b) c (2 * A * B + 1) C hfirstMag hc,
+      highBandEtaSpectralMulRCoordinateBitLengths_le
+        q (GFx.mulR q a b) c (2 * A * B + 1) C hfirstMag hc
+    ⟩
+  ⟩
+
 /-- An endpoint-to-anchor phase difference is bounded by the sum of the
 two rational-phase coordinate bounds. -/
 theorem highBandEtaSpectralRationalPhaseDifference_coordinateMagnitude_le_of_schedule
@@ -219,6 +295,95 @@ theorem highBandEtaSpectralNegativeModeScalar_coordinateMagnitude_le_of_schedule
       q (highBandEtaSpectralNegativeModeScalar q m) 2 hnorm
   simpa [q] using hwidth
 
+/-- Every raw integer temporary in both rounded products
+forming a scheduled positive-frequency primitive term has an explicit
+signed bit width. -/
+theorem highBandEtaSpectralPositiveModeTermRawBitLengths_le_of_schedule
+    (N m : ℕ) (num den : ℤ)
+    (hN : 1024 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hm : 0 < m)
+    (hmode : (m : ℝ) ≤
+      (highBandEtaSpectralPrimitiveCutoff N : ℝ))
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
+    (hbudget :
+      (4 : ℝ) ^
+          (2 * highBandEtaSpectralArgumentBits N) *
+          (2 * ((highBandEtaSpectralOutputBits N : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ highBandEtaSpectralOutputBits N /
+          (2 : ℝ) ^ highBandEtaSpectralArgumentBits N)
+    (hsmall :
+      GFx.bumpMassFourierGridError
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralOutputBits N) ≤ 1 / 8) :
+    highBandEtaSpectralTwoMulRawBitLengths_le
+      (highBandEtaSpectralOutputBits N)
+      (highBandEtaSpectralFixedPointDFTCoefficient
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N) (m : ℤ))
+      (highBandEtaSpectralPositiveModeScalar
+        (highBandEtaSpectralOutputBits N) m)
+      (GFx.sub
+        (highBandEtaSpectralRationalPhase
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N) num den (-(m : ℤ)))
+        (highBandEtaSpectralRationalPhase
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N) (-den) den (-(m : ℤ))))
+      309 2 4
+      (by
+        have hmInt :
+            |((m : ℤ) : ℝ)| ≤
+              (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
+          rw [Int.cast_natCast, abs_of_nonneg (by positivity)]
+          exact hmode
+        exact highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le_of_schedule
+          N (m : ℤ) (by omega) hTarget hmInt hbudget hsmall)
+      (by
+        exact highBandEtaSpectralPositiveModeScalar_coordinateMagnitude_le_of_schedule
+          N m hN hTarget hm hmode)
+      (by
+        have hmInt :
+            |((m : ℤ) : ℝ)| ≤
+              (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
+          rw [Int.cast_natCast, abs_of_nonneg (by positivity)]
+          exact hmode
+        exact highBandEtaSpectralRationalPhaseDifference_coordinateMagnitude_le_of_schedule
+          N num den (-(m : ℤ)) (by omega) hTarget hden hx
+          (by rw [Int.cast_neg, abs_neg]; exact hmInt)) := by
+  let hmInt : |((m : ℤ) : ℝ)| ≤
+      (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
+    rw [Int.cast_natCast, abs_of_nonneg (by positivity)]
+    exact hmode
+  exact highBandEtaSpectralTwoMulRawBitLengths_le
+    (highBandEtaSpectralOutputBits N)
+    (highBandEtaSpectralFixedPointDFTCoefficient
+      (highBandEtaSpectralGridExponent N)
+      (highBandEtaSpectralArgumentBits N)
+      (highBandEtaSpectralPiBits N)
+      (highBandEtaSpectralRangeBits N) (m : ℤ))
+    (highBandEtaSpectralPositiveModeScalar
+      (highBandEtaSpectralOutputBits N) m)
+    (GFx.sub
+      (highBandEtaSpectralRationalPhase
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N) num den (-(m : ℤ)))
+      (highBandEtaSpectralRationalPhase
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N) (-den) den (-(m : ℤ))))
+    309 2 4
+    (highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le_of_schedule
+      N (m : ℤ) (by omega) hTarget hmInt hbudget hsmall)
+    (highBandEtaSpectralPositiveModeScalar_coordinateMagnitude_le_of_schedule
+      N m hN hTarget hm hmode)
+    (highBandEtaSpectralRationalPhaseDifference_coordinateMagnitude_le_of_schedule
+      N num den (-(m : ℤ)) (by omega) hTarget hden hx
+      (by rw [Int.cast_neg, abs_neg]; exact hmInt))
+
 /-- Every stored positive-frequency primitive-mode term has
 O(2^q) integer coordinates. This explicitly bounds the DFT coefficient,
 the -i/(pi m) integration scalar, and the endpoint phase difference. -/
@@ -316,6 +481,104 @@ theorem highBandEtaSpectralPositiveModeTerm_coordinateMagnitude_le_of_schedule
     highBandEtaSpectralOutputBits,
     highBandEtaSpectralPiBits,
     highBandEtaSpectralRangeBits] using hsecond'
+
+/-- Every raw integer temporary in both rounded products
+forming a scheduled negative-frequency primitive term has an explicit
+signed bit width. -/
+theorem highBandEtaSpectralNegativeModeTermRawBitLengths_le_of_schedule
+    (N m : ℕ) (num den : ℤ)
+    (hN : 1024 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hm : 0 < m)
+    (hmode : (m : ℝ) ≤
+      (highBandEtaSpectralPrimitiveCutoff N : ℝ))
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
+    (hbudget :
+      (4 : ℝ) ^
+          (2 * highBandEtaSpectralArgumentBits N) *
+          (2 * ((highBandEtaSpectralOutputBits N : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ highBandEtaSpectralOutputBits N /
+          (2 : ℝ) ^ highBandEtaSpectralArgumentBits N)
+    (hsmall :
+      GFx.bumpMassFourierGridError
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralOutputBits N) ≤ 1 / 8) :
+    highBandEtaSpectralTwoMulRawBitLengths_le
+      (highBandEtaSpectralOutputBits N)
+      (highBandEtaSpectralFixedPointDFTCoefficient
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N) (-(m : ℤ)))
+      (highBandEtaSpectralNegativeModeScalar
+        (highBandEtaSpectralOutputBits N) m)
+      (GFx.sub
+        (highBandEtaSpectralRationalPhase
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N) num den (m : ℤ))
+        (highBandEtaSpectralRationalPhase
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N) (-den) den (m : ℤ)))
+      309 2 4
+      (by
+        have hmInt :
+            |(((-(m : ℤ)) : ℤ) : ℝ)| ≤
+              (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
+          have hmPos :
+              |((m : ℤ) : ℝ)| ≤
+                (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
+            rw [Int.cast_natCast, abs_of_nonneg (by positivity)]
+            exact hmode
+          rw [Int.cast_neg, abs_neg]
+          exact hmPos
+        exact highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le_of_schedule
+          N (-(m : ℤ)) (by omega) hTarget hmInt hbudget hsmall)
+      (by
+        exact highBandEtaSpectralNegativeModeScalar_coordinateMagnitude_le_of_schedule
+          N m hN hTarget hm hmode)
+      (by
+        have hmPos :
+            |((m : ℤ) : ℝ)| ≤
+              (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
+          rw [Int.cast_natCast, abs_of_nonneg (by positivity)]
+          exact hmode
+        exact highBandEtaSpectralRationalPhaseDifference_coordinateMagnitude_le_of_schedule
+          N num den (m : ℤ) (by omega) hTarget hden hx hmPos) := by
+  have hmPos :
+      |((m : ℤ) : ℝ)| ≤
+        (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
+    rw [Int.cast_natCast, abs_of_nonneg (by positivity)]
+    exact hmode
+  have hmInt :
+      |(((-(m : ℤ)) : ℤ) : ℝ)| ≤
+        (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
+    rw [Int.cast_neg, abs_neg]
+    exact hmPos
+  exact highBandEtaSpectralTwoMulRawBitLengths_le
+    (highBandEtaSpectralOutputBits N)
+    (highBandEtaSpectralFixedPointDFTCoefficient
+      (highBandEtaSpectralGridExponent N)
+      (highBandEtaSpectralArgumentBits N)
+      (highBandEtaSpectralPiBits N)
+      (highBandEtaSpectralRangeBits N) (-(m : ℤ)))
+    (highBandEtaSpectralNegativeModeScalar
+      (highBandEtaSpectralOutputBits N) m)
+    (GFx.sub
+      (highBandEtaSpectralRationalPhase
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N) num den (m : ℤ))
+      (highBandEtaSpectralRationalPhase
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N) (-den) den (m : ℤ)))
+    309 2 4
+    (highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le_of_schedule
+      N (-(m : ℤ)) (by omega) hTarget hmInt hbudget hsmall)
+    (highBandEtaSpectralNegativeModeScalar_coordinateMagnitude_le_of_schedule
+      N m hN hTarget hm hmode)
+    (highBandEtaSpectralRationalPhaseDifference_coordinateMagnitude_le_of_schedule
+      N num den (m : ℤ) (by omega) hTarget hden hx hmPos)
 
 /-- Every stored negative-frequency primitive-mode term has the same
 integer-coordinate bound, with the conjugate DFT index and phase. -/
