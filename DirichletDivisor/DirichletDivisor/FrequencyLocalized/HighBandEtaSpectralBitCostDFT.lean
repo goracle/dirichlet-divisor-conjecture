@@ -2699,7 +2699,8 @@ theorem highBandEtaSpectralKernelNodePhaseNumeratorRawBitLengths_le
         abs_of_nonneg hnodeRealNonneg
       _ ≤ 6 * (M : ℝ) := by exact_mod_cast hnodeUpper
       _ ≤ 6 * (C : ℝ) * (2 : ℝ) ^ Q :=
-        mul_le_mul_of_nonneg_left hMreal (by norm_num : (0 : ℝ) ≤ 6)
+        (mul_le_mul_of_nonneg_left hMreal
+          (by norm_num : (0 : ℝ) ≤ 6)).trans_eq (by ring)
       _ ≤ 6 * (C : ℝ) * (2 : ℝ) ^ (2 * Q) :=
         mul_le_mul_of_nonneg_left hQtwo (by positivity : (0 : ℝ) ≤ 6 * (C : ℝ))
       _ = (6 * C : ℕ) * (2 : ℝ) ^ (2 * Q) := by
@@ -2715,7 +2716,8 @@ theorem highBandEtaSpectralKernelNodePhaseNumeratorRawBitLengths_le
     rw [hdenEq, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 3 * (M : ℝ))]
     calc
       3 * (M : ℝ) ≤ 3 * (C : ℝ) * (2 : ℝ) ^ Q :=
-        mul_le_mul_of_nonneg_left hMreal (by norm_num : (0 : ℝ) ≤ 3)
+        (mul_le_mul_of_nonneg_left hMreal
+          (by norm_num : (0 : ℝ) ≤ 3)).trans_eq (by ring)
       _ = (3 * C : ℕ) * (2 : ℝ) ^ Q := by
         push_cast
         ring
@@ -3073,7 +3075,8 @@ theorem highBandEtaSpectralKernelNodePhaseNumeratorRawBitLengthsOfIndependentSca
         abs_of_nonneg hnodeRealNonneg
       _ ≤ 6 * (M : ℝ) := by exact_mod_cast hnodeUpper
       _ ≤ 6 * (C : ℝ) * (2 : ℝ) ^ Qnum :=
-        mul_le_mul_of_nonneg_left hMreal (by norm_num : (0 : ℝ) ≤ 6)
+        (mul_le_mul_of_nonneg_left hMreal
+          (by norm_num : (0 : ℝ) ≤ 6)).trans_eq (by ring)
       _ = (6 * C : ℕ) * (2 : ℝ) ^ Qnum := by
         push_cast
         ring
@@ -3087,7 +3090,8 @@ theorem highBandEtaSpectralKernelNodePhaseNumeratorRawBitLengthsOfIndependentSca
     rw [hdenEq, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 3 * (M : ℝ))]
     calc
       3 * (M : ℝ) ≤ 3 * (C : ℝ) * (2 : ℝ) ^ Qnum :=
-        mul_le_mul_of_nonneg_left hMreal (by norm_num : (0 : ℝ) ≤ 3)
+        (mul_le_mul_of_nonneg_left hMreal
+          (by norm_num : (0 : ℝ) ≤ 3)).trans_eq (by ring)
       _ = (3 * C : ℕ) * (2 : ℝ) ^ Qnum := by
         push_cast
         ring
