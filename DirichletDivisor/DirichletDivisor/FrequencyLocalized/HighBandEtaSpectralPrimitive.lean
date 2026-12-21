@@ -312,5 +312,121 @@ theorem highBandEtaFourierCoeff_twoSided_tail_sum_bound :
     | (simp only [f, g, A] at hsum; exact hsum)
     | simpa only [f, g, A] using hsum
 
+
+/-- Uniform positive-frequency cutoff bound. The threshold N₀ depends only
+on the underlying stretched-exponential-to-reciprocal-square estimate, not
+on the selected cutoff L. -/
+theorem highBandEtaFourierCoeff_pos_cutoff_bound_uniform :
+    ∃ N₀ : ℕ, ∀ L : ℕ, N₀ ≤ L →
+      ∀ n : ℕ, L ≤ n →
+        ‖highBandEtaPeriodicFourierCoeff (n : ℤ)‖ ≤
+          2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ)) *
+            (((n : ℝ) ^ 2)⁻¹) := by
+  have hdecay :=
+    highBand_exp_neg_sqrt_nat_le_inv_sq_eventually
+      (1 / 3 : ℝ) (by norm_num)
+  obtain ⟨N₀, hN₀⟩ := Filter.eventually_atTop.1 hdecay
+  refine ⟨N₀, ?_⟩
+  intro L hL n hn
+  have hdecayn := hN₀ n (le_trans hL hn)
+  have hcoeff := highBandEtaPeriodicFourierCoeff_norm_le (n : ℤ)
+  have habs : |((n : ℤ) : ℝ)| = (n : ℝ) :=
+    abs_of_nonneg (by positivity)
+  rw [habs] at hcoeff
+  have hsplit := highBandEtaFourier_sqrt_split L n hn
+  have hexp :
+      Real.exp (-Real.sqrt (2 * (n : ℝ))) ≤
+        Real.exp (-Real.sqrt (L : ℝ)) *
+          Real.exp (-(1 / 3 : ℝ) * Real.sqrt (n : ℝ)) := by
+    calc
+      Real.exp (-Real.sqrt (2 * (n : ℝ)))
+          ≤ Real.exp (-Real.sqrt (L : ℝ) -
+              (1 / 3 : ℝ) * Real.sqrt (n : ℝ)) :=
+            Real.exp_le_exp.mpr (by nlinarith [hsplit])
+      _ = Real.exp (-Real.sqrt (L : ℝ)) *
+            Real.exp (-(1 / 3 : ℝ) * Real.sqrt (n : ℝ)) := by
+            rw [← Real.exp_add]
+            congr 1
+            ring
+  calc
+    ‖highBandEtaPeriodicFourierCoeff (n : ℤ)‖
+        ≤ 2 ^ 15 * Real.exp (-Real.sqrt (2 * (n : ℝ))) := hcoeff
+    _ ≤ 2 ^ 15 *
+          (Real.exp (-Real.sqrt (L : ℝ)) *
+            Real.exp (-(1 / 3 : ℝ) * Real.sqrt (n : ℝ))) :=
+          mul_le_mul_of_nonneg_left hexp (by positivity)
+    _ ≤ 2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ)) *
+          (((n : ℝ) ^ 2)⁻¹) := by
+          calc
+            2 ^ 15 *
+                (Real.exp (-Real.sqrt (L : ℝ)) *
+                  Real.exp (-(1 / 3 : ℝ) * Real.sqrt (n : ℝ)))
+                = (2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ))) *
+                    Real.exp (-(1 / 3 : ℝ) * Real.sqrt (n : ℝ)) := by ring
+            _ ≤ (2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ))) *
+                  (((n : ℝ) ^ 2)⁻¹) :=
+              mul_le_mul_of_nonneg_left hdecayn
+                (mul_nonneg (by positivity)
+                  (Real.exp_pos (-Real.sqrt (L : ℝ))).le)
+            _ = 2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ)) *
+                  (((n : ℝ) ^ 2)⁻¹) := by ring
+
+/-- Uniform negative-frequency cutoff bound with the same threshold N₀. -/
+theorem highBandEtaFourierCoeff_neg_cutoff_bound_uniform :
+    ∃ N₀ : ℕ, ∀ L : ℕ, N₀ ≤ L →
+      ∀ n : ℕ, L ≤ n →
+        ‖highBandEtaPeriodicFourierCoeff (-(n : ℤ))‖ ≤
+          2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ)) *
+            (((n : ℝ) ^ 2)⁻¹) := by
+  have hdecay :=
+    highBand_exp_neg_sqrt_nat_le_inv_sq_eventually
+      (1 / 3 : ℝ) (by norm_num)
+  obtain ⟨N₀, hN₀⟩ := Filter.eventually_atTop.1 hdecay
+  refine ⟨N₀, ?_⟩
+  intro L hL n hn
+  have hdecayn := hN₀ n (le_trans hL hn)
+  have hcoeff := highBandEtaPeriodicFourierCoeff_norm_le (-(n : ℤ))
+  have habs : |((-(n : ℤ) : ℤ) : ℝ)| = (n : ℝ) := by
+    rw [Int.cast_neg, abs_neg]
+    exact abs_of_nonneg (by positivity)
+  rw [habs] at hcoeff
+  have hsplit := highBandEtaFourier_sqrt_split L n hn
+  have hexp :
+      Real.exp (-Real.sqrt (2 * (n : ℝ))) ≤
+        Real.exp (-Real.sqrt (L : ℝ)) *
+          Real.exp (-(1 / 3 : ℝ) * Real.sqrt (n : ℝ)) := by
+    calc
+      Real.exp (-Real.sqrt (2 * (n : ℝ)))
+          ≤ Real.exp (-Real.sqrt (L : ℝ) -
+              (1 / 3 : ℝ) * Real.sqrt (n : ℝ)) :=
+            Real.exp_le_exp.mpr (by nlinarith [hsplit])
+      _ = Real.exp (-Real.sqrt (L : ℝ)) *
+            Real.exp (-(1 / 3 : ℝ) * Real.sqrt (n : ℝ)) := by
+            rw [← Real.exp_add]
+            congr 1
+            ring
+  calc
+    ‖highBandEtaPeriodicFourierCoeff (-(n : ℤ))‖
+        ≤ 2 ^ 15 * Real.exp (-Real.sqrt (2 * (n : ℝ))) := hcoeff
+    _ ≤ 2 ^ 15 *
+          (Real.exp (-Real.sqrt (L : ℝ)) *
+            Real.exp (-(1 / 3 : ℝ) * Real.sqrt (n : ℝ))) :=
+          mul_le_mul_of_nonneg_left hexp (by positivity)
+    _ ≤ 2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ)) *
+          (((n : ℝ) ^ 2)⁻¹) := by
+          calc
+            2 ^ 15 *
+                (Real.exp (-Real.sqrt (L : ℝ)) *
+                  Real.exp (-(1 / 3 : ℝ) * Real.sqrt (n : ℝ)))
+                = (2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ))) *
+                    Real.exp (-(1 / 3 : ℝ) * Real.sqrt (n : ℝ)) := by ring
+            _ ≤ (2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ))) *
+                  (((n : ℝ) ^ 2)⁻¹) :=
+              mul_le_mul_of_nonneg_left hdecayn
+                (mul_nonneg (by positivity)
+                  (Real.exp_pos (-Real.sqrt (L : ℝ))).le)
+            _ = 2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ)) *
+                  (((n : ℝ) ^ 2)⁻¹) := by ring
+
 end ThreeTen
 end DirichletDivisor
