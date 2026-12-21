@@ -110,7 +110,7 @@ theorem quad_half_line_tendsto (α β : ℝ) (hβ : 0 < β) :
     simp only [neg_zero] at h
     rw [← h]
     refine intervalIntegral.integral_congr fun x _ => ?_
-    exact (quadPhase_zero_even β x).symm
+    exact quadPhase_zero_even β x
   have hshift : ∀ t : ℝ, (∫ x in (0 : ℝ)..t, quadPhase α β (x : ℂ)) =
       c * ((∫ x in (0 : ℝ)..τ, quadPhase 0 β (x : ℂ)) +
         ∫ x in (0 : ℝ)..(t - τ), quadPhase 0 β (x : ℂ)) := by
@@ -127,10 +127,12 @@ theorem quad_half_line_tendsto (α β : ℝ) (hβ : 0 < β) :
   have hlim : Tendsto (fun t : ℝ => t - τ) atTop atTop := by
     simpa [sub_eq_add_neg] using tendsto_atTop_add_const_right atTop (-τ) tendsto_id
   have hF := (fresnel_half_line_tendsto_real β hβ).comp hlim
-  have hmain := (tendsto_const_nhds.add hF).const_mul c
+  have hmain := (hF.add (tendsto_const_nhds
+    (x := ∫ x in (0 : ℝ)..τ, quadPhase 0 β (x : ℂ)))).const_mul c
   refine hmain.congr fun t => ?_
-  rw [hshift t]
-  rfl
+  change c * ((∫ x in (0 : ℝ)..(t - τ), quadPhase 0 β (x : ℂ)) +
+    ∫ x in (0 : ℝ)..τ, quadPhase 0 β (x : ℂ)) = _
+  rw [hshift t, add_comm]
 
 end ThreeTen
 end DirichletDivisor
