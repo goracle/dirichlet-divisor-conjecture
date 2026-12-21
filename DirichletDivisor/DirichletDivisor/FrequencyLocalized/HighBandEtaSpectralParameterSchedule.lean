@@ -1643,8 +1643,11 @@ theorem highBandEtaSpectralPrimitivePhaseErrorBound_le
                   rw [show (4 : ℝ) = (2 : ℝ) ^ 2 by norm_num,
                     ← pow_add]
           _ ≤ (2 : ℝ) ^ (20 * λ - 5) := hpow
-      apply (div_le_div_iff₀ (by positivity) (by positivity)).2
-      simpa [div_eq_mul_inv] using hmul
+      calc
+        4 * (1 / (2 : ℝ) ^ (20 * λ - 5))
+            = 4 / (2 : ℝ) ^ (20 * λ - 5) := by ring
+        _ ≤ 1 / (2 : ℝ) ^ (10 * λ) :=
+          (div_le_div_iff₀ (by positivity) (by positivity)).2 hmul
     calc
       2 * (20 * (Lmode : ℝ) * ((p0 : ℝ) + 1) /
           2 ^ p0 + 1 / (2 * 2 ^ p0))
