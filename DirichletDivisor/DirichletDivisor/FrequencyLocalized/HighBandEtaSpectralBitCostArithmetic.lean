@@ -428,6 +428,152 @@ theorem highBandEtaSpectralIntegerProductBitLength_le
   exact highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
     (x * y) (C * D) (2 * p) (by push_cast at hprod ⊢; exact hprod)
 
+/-- Exact integer addition has no precision loss: two coordinates
+bounded by C·2^p and D·2^p produce a sum coordinate bounded by
+(C+D)·2^p, hence an explicit signed bit width. -/
+theorem highBandEtaSpectralIntegerAddBitLength_le
+    (x y : ℤ) (C D p : ℕ)
+    (hx : |(x : ℝ)| ≤ (C : ℝ) * (2 : ℝ) ^ p)
+    (hy : |(y : ℝ)| ≤ (D : ℝ) * (2 : ℝ) ^ p) :
+    highBandEtaSpectralSignedIntegerBitLength (x + y) ≤
+      p + Nat.clog 2 (C + D) + 1 := by
+  have hsum :
+      |((x + y : ℤ) : ℝ)| ≤
+        (C + D : ℕ) * (2 : ℝ) ^ p := by
+    calc
+      |((x + y : ℤ) : ℝ)| =
+          |(x : ℝ) + (y : ℝ)| := by push_cast; rfl
+      _ ≤ |(x : ℝ)| + |(y : ℝ)| := abs_add_le _ _
+      _ ≤ (C : ℝ) * (2 : ℝ) ^ p +
+            (D : ℝ) * (2 : ℝ) ^ p := add_le_add hx hy
+      _ = (C + D : ℕ) * (2 : ℝ) ^ p := by
+        push_cast
+        ring
+  exact highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+    (x + y) (C + D) p hsum
+
+/-- Exact integer subtraction has the same additive coordinate envelope. -/
+theorem highBandEtaSpectralIntegerSubBitLength_le
+    (x y : ℤ) (C D p : ℕ)
+    (hx : |(x : ℝ)| ≤ (C : ℝ) * (2 : ℝ) ^ p)
+    (hy : |(y : ℝ)| ≤ (D : ℝ) * (2 : ℝ) ^ p) :
+    highBandEtaSpectralSignedIntegerBitLength (x - y) ≤
+      p + Nat.clog 2 (C + D) + 1 := by
+  have hsub :
+      |((x - y : ℤ) : ℝ)| ≤
+        (C + D : ℕ) * (2 : ℝ) ^ p := by
+    calc
+      |((x - y : ℤ) : ℝ)| =
+          |(x : ℝ) - (y : ℝ)| := by push_cast; rfl
+      _ ≤ |(x : ℝ)| + |(y : ℝ)| := by
+        simpa only [sub_zero, zero_sub, abs_neg] using
+          (abs_sub_le (x : ℝ) (0 : ℝ) (y : ℝ))
+      _ ≤ (C : ℝ) * (2 : ℝ) ^ p +
+            (D : ℝ) * (2 : ℝ) ^ p := add_le_add hx hy
+      _ = (C + D : ℕ) * (2 : ℝ) ^ p := by
+        push_cast
+        ring
+  exact highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+    (x - y) (C + D) p hsub
+
+/-- Bit-width propagation for an exact Gaussian fixed-point addition. -/
+theorem highBandEtaSpectralCoordinateMagnitude_addBitLengths_le
+    (p : ℕ) (a b : GFx) (A B : ℕ)
+    (ha : highBandEtaSpectralCoordinateMagnitude a ≤
+      (A : ℝ) * (2 : ℝ) ^ p)
+    (hb : highBandEtaSpectralCoordinateMagnitude b ≤
+      (B : ℝ) * (2 : ℝ) ^ p) :
+    highBandEtaSpectralSignedIntegerBitLength (GFx.add a b).re ≤
+        p + Nat.clog 2 (A + B) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength (GFx.add a b).im ≤
+        p + Nat.clog 2 (A + B) + 1 := by
+  have hadd :=
+    highBandEtaSpectralCoordinateMagnitude_add_le
+      a b ((A : ℝ) * (2 : ℝ) ^ p) ((B : ℝ) * (2 : ℝ) ^ p) ha hb
+  have hRe :=
+    highBandEtaSpectralCoordinateMagnitude_re_le
+      (GFx.add a b)
+      (((A : ℝ) * (2 : ℝ) ^ p) +
+        (B : ℝ) * (2 : ℝ) ^ p) hadd
+  have hIm :=
+    highBandEtaSpectralCoordinateMagnitude_im_le
+      (GFx.add a b)
+      (((A : ℝ) * (2 : ℝ) ^ p) +
+        (B : ℝ) * (2 : ℝ) ^ p) hadd
+  have hRe' :
+      |((GFx.add a b).re : ℝ)| ≤
+        (A + B : ℕ) * (2 : ℝ) ^ p := by
+    calc
+      _ ≤ (A : ℝ) * (2 : ℝ) ^ p +
+            (B : ℝ) * (2 : ℝ) ^ p := hRe
+      _ = (A + B : ℕ) * (2 : ℝ) ^ p := by
+        push_cast
+        ring
+  have hIm' :
+      |((GFx.add a b).im : ℝ)| ≤
+        (A + B : ℕ) * (2 : ℝ) ^ p := by
+    calc
+      _ ≤ (A : ℝ) * (2 : ℝ) ^ p +
+            (B : ℝ) * (2 : ℝ) ^ p := hIm
+      _ = (A + B : ℕ) * (2 : ℝ) ^ p := by
+        push_cast
+        ring
+  exact ⟨
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (GFx.add a b).re (A + B) p hRe',
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (GFx.add a b).im (A + B) p hIm'
+  ⟩
+
+/-- Bit-width propagation for exact Gaussian fixed-point subtraction. -/
+theorem highBandEtaSpectralCoordinateMagnitude_subBitLengths_le
+    (p : ℕ) (a b : GFx) (A B : ℕ)
+    (ha : highBandEtaSpectralCoordinateMagnitude a ≤
+      (A : ℝ) * (2 : ℝ) ^ p)
+    (hb : highBandEtaSpectralCoordinateMagnitude b ≤
+      (B : ℝ) * (2 : ℝ) ^ p) :
+    highBandEtaSpectralSignedIntegerBitLength (GFx.sub a b).re ≤
+        p + Nat.clog 2 (A + B) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength (GFx.sub a b).im ≤
+        p + Nat.clog 2 (A + B) + 1 := by
+  have hsub :=
+    highBandEtaSpectralCoordinateMagnitude_sub_le
+      a b ((A : ℝ) * (2 : ℝ) ^ p) ((B : ℝ) * (2 : ℝ) ^ p) ha hb
+  have hRe :=
+    highBandEtaSpectralCoordinateMagnitude_re_le
+      (GFx.sub a b)
+      (((A : ℝ) * (2 : ℝ) ^ p) +
+        (B : ℝ) * (2 : ℝ) ^ p) hsub
+  have hIm :=
+    highBandEtaSpectralCoordinateMagnitude_im_le
+      (GFx.sub a b)
+      (((A : ℝ) * (2 : ℝ) ^ p) +
+        (B : ℝ) * (2 : ℝ) ^ p) hsub
+  have hRe' :
+      |((GFx.sub a b).re : ℝ)| ≤
+        (A + B : ℕ) * (2 : ℝ) ^ p := by
+    calc
+      _ ≤ (A : ℝ) * (2 : ℝ) ^ p +
+            (B : ℝ) * (2 : ℝ) ^ p := hRe
+      _ = (A + B : ℕ) * (2 : ℝ) ^ p := by
+        push_cast
+        ring
+  have hIm' :
+      |((GFx.sub a b).im : ℝ)| ≤
+        (A + B : ℕ) * (2 : ℝ) ^ p := by
+    calc
+      _ ≤ (A : ℝ) * (2 : ℝ) ^ p +
+            (B : ℝ) * (2 : ℝ) ^ p := hIm
+      _ = (A + B : ℕ) * (2 : ℝ) ^ p := by
+        push_cast
+        ring
+  exact ⟨
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (GFx.sub a b).re (A + B) p hRe',
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (GFx.sub a b).im (A + B) p hIm'
+  ⟩
+
 /-- The numerator passed to GFx.rdiv includes the rounding bias 2^p.
 If its input is bounded at the (possibly larger) scale 2^q, with p≤q,
 both this numerator and the exact power-of-two denominator have explicit
