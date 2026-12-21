@@ -85,5 +85,32 @@ theorem saddle_hC_of_closed (i : ℕ) (c : ℝ) (n : ℕ) (hn : 1 ≤ n) (ε L :
   refine le_trans (Real.log_le_log (div_pos hS hε6)
     (div_le_div_of_nonneg_right hle hε6.le)) h
 
+/-- `saddleTotalErr_le_choice` with the moment-sum condition replaced by its
+closed form `n · max(1, 2 pi |c|)^n · (i+3n+1)!`. -/
+theorem saddleTotalErr_le_closed (i : ℕ) (c β K R L : ℝ) (n nE : ℕ) (ε : ℝ)
+    (hε : 0 < ε) (hβ : 0 < β) (hK : 0 < K) (hR : 0 < R) (hL : 0 < L)
+    (hcK : |c| * K ≤ β / 3)
+    (hTK : 1 / Real.sqrt (8 * Real.pi * β) ≤ K)
+    (hT1 : Real.sqrt (L / (Real.pi * β)) ≤ 1)
+    (hT'1 : 1 / Real.sqrt (8 * Real.pi * β) ≤ 1)
+    (hn : 1 ≤ n) (hnE : 1 ≤ nE)
+    (hb : 1 ≤ 2 * (2 * Real.pi * β))
+    (hbT : 1 ≤ 2 * (2 * Real.pi * β) * Real.sqrt (L / (Real.pi * β)))
+    (hpbK : 1 ≤ Real.pi * β * K)
+    (hA : Real.log (R ^ (i + 1) / (ε / 6)) ≤ L)
+    (hB : 24 ≤ ε * 2 ^ n)
+    (hC : Real.log (((n : ℝ) * (max 1 (2 * Real.pi * |c|)) ^ n *
+        (((i + 3 * n + 1).factorial : ℕ) : ℝ)) / (ε / 6)) ≤ 2 * L)
+    (hD : Real.log (((2 * K) ^ i / (Real.pi * β * K)) / (ε / 6)) ≤
+      Real.pi * β * K * (1 / Real.sqrt (8 * Real.pi * β)))
+    (hE : 24 * ((2 * K) ^ i / (Real.pi * β * K)) ≤ ε * 2 ^ nE)
+    (hF : Real.log ((∑ p ∈ Finset.range ((endPolyP i c β K nE).natDegree + 1),
+        ‖(endPolyP i c β K nE).coeff p‖ * (((p + 1).factorial : ℕ) : ℝ)) / (ε / 6)) ≤
+      endRate c β K * (1 / Real.sqrt (8 * Real.pi * β))) :
+    saddleTotalErr i c β K R (Real.sqrt (L / (Real.pi * β)))
+      (1 / Real.sqrt (8 * Real.pi * β)) n nE ≤ ε :=
+  saddleTotalErr_le_choice i c β K R L n nE ε hε hβ hK hR hL hcK hTK hT1 hT'1 hn hnE hb hbT
+    hpbK hA hB (saddle_hC_of_closed i c n hn ε L hε hC) hD hE hF
+
 end ThreeTen
 end DirichletDivisor
