@@ -609,7 +609,14 @@ theorem highBandEtaSpectralBumpMassFixed_coordinateMagnitude_le
       1 (2 * (M : ℝ))
       (by norm_num) (by positivity)
       hwidth hsum'' (Or.inr rfl)
-  simpa [GFx.bumpMassFixed, M] using hfixed
+  calc
+    highBandEtaSpectralCoordinateMagnitude
+        (GFx.bumpMassFixed r pArg q) ≤
+        1 * (2 * (M : ℝ)) * (2 : ℝ) ^ q + 1 := by
+      simpa [GFx.bumpMassFixed] using hfixed
+    _ = 2 * (2 ^ (r + 1) : ℝ) * (2 : ℝ) ^ q + 1 := by
+      simp [M]
+      ring
 
 /-- The actual mass-grid sample has O(2^q) coordinates, provided
 its dyadic numerator is strictly inside the bump support. The special
