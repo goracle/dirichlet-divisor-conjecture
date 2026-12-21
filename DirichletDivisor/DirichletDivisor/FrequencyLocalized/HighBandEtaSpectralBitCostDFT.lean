@@ -2702,7 +2702,7 @@ theorem highBandEtaSpectralKernelNodePhaseNumeratorRawBitLengths_le
       _ ≤ 6 * (C : ℝ) * (2 : ℝ) ^ Q :=
         mul_le_mul_of_nonneg_left hMreal (by norm_num)
       _ ≤ 6 * (C : ℝ) * (2 : ℝ) ^ (2 * Q) :=
-        mul_le_mul_of_nonneg_left hQtwo (by positivity)
+        mul_le_mul_of_nonneg_left hQtwo (by positivity : (0 : ℝ) ≤ 6 * (C : ℝ))
       _ = (6 * C : ℕ) * (2 : ℝ) ^ (2 * Q) := by
         push_cast
         ring
@@ -2713,7 +2713,7 @@ theorem highBandEtaSpectralKernelNodePhaseNumeratorRawBitLengths_le
         (highBandKernelGridNodeDenominator M : ℝ) =
           3 * (M : ℝ) := by
       simp [highBandKernelGridNodeDenominator]
-    rw [hdenEq, abs_of_nonneg (by positivity)]
+    rw [hdenEq, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 3 * (M : ℝ))]
     calc
       3 * (M : ℝ) ≤ 3 * (C : ℝ) * (2 : ℝ) ^ Q :=
         mul_le_mul_of_nonneg_left hMreal (by norm_num)
@@ -2739,13 +2739,12 @@ theorem highBandEtaSpectralKernelNodePhaseNumeratorRawBitLengths_le
       |(highBandKernelGridNodeDenominator M : ℝ)| *
           (2 : ℝ) ^ s ≤
         ((3 * C : ℕ) * (2 : ℝ) ^ Q) * (2 : ℝ) ^ Q :=
-          mul_le_mul hdenBaseBound hpow (abs_nonneg _)
+          mul_le_mul hdenBaseBound hpow (by positivity)
             (by positivity)
       _ = (3 * C : ℕ) * (2 : ℝ) ^ (2 * Q) := by
         push_cast
-        rw [← pow_add]
-        congr 1
-        omega
+        rw [show 2 * Q = Q + Q by omega]
+        ring
   have hmodeBound :
       |((-(2 * X) : ℤ) : ℝ)| ≤
         (1 : ℕ) * (2 : ℝ) ^ (2 * Q) := by
@@ -2830,7 +2829,6 @@ theorem highBandEtaSpectralRationalPhaseNumeratorRawBitLengthsOfScales_le
         mul_le_mul hpi hm (abs_nonneg _) (by positivity)
       _ = (24 * Cm : ℕ) * (2 : ℝ) ^ (p0 + Q) := by
         push_cast
-        rw [← pow_add]
         ring
   have hsecond :
       |((-(piFx p0) * m * num : ℤ) : ℝ)| ≤
@@ -2847,7 +2845,7 @@ theorem highBandEtaSpectralRationalPhaseNumeratorRawBitLengthsOfScales_le
         ring
       _ = (24 * Cm * Cnum : ℕ) *
             (2 : ℝ) ^ (p0 + Q + Q) := by
-        rw [← pow_add]
+        ring
       _ = (24 * Cm * Cnum : ℕ) *
             (2 : ℝ) ^ (p0 + 2 * Q) := by
         congr 1
@@ -2880,11 +2878,11 @@ theorem highBandEtaSpectralRationalPhaseNumeratorRawBitLengthsOfScales_le
         simpa [highBandEtaSpectralRationalPhaseNumerator] using hround
       _ ≤ |((-(piFx p0) * m * num : ℤ) : ℝ)| + 1 := by
         have hdiv := div_le_self
-          (abs ((-(piFx p0) * m * num : ℤ) : ℝ)) hdenReal
+          (abs_nonneg (((-(piFx p0) * m * num : ℤ) : ℝ))) hdenReal
         linarith
       _ ≤ (24 * Cm * Cnum : ℕ) *
           (2 : ℝ) ^ (p0 + 2 * Q) + 1 := by
-        exact add_le_add_right hsecond 1
+        exact (add_le_add_iff_right 1).2 hsecond
   exact ⟨
     highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
       (piFx p0) 24 p0 hpi,
@@ -2965,7 +2963,6 @@ theorem highBandEtaSpectralRationalPhaseNumeratorRawBitLengthsOfIndependentScale
         mul_le_mul hpi hm (abs_nonneg _) (by positivity)
       _ = (24 * Cm : ℕ) * (2 : ℝ) ^ (p0 + Qm) := by
         push_cast
-        rw [← pow_add]
         ring
   have hsecond :
       |((-(piFx p0) * m * num : ℤ) : ℝ)| ≤
@@ -2983,7 +2980,7 @@ theorem highBandEtaSpectralRationalPhaseNumeratorRawBitLengthsOfIndependentScale
         ring
       _ = (24 * Cm * Cnum : ℕ) *
             (2 : ℝ) ^ (p0 + Qm + Qnum) := by
-        rw [← pow_add]
+        ring
   let P : ℕ := p0 + Qm + Qnum
   have hdenScalePow :
       (2 : ℝ) ^ Qden ≤ (2 : ℝ) ^ P := by
@@ -3011,10 +3008,10 @@ theorem highBandEtaSpectralRationalPhaseNumeratorRawBitLengthsOfIndependentScale
         simpa [highBandEtaSpectralRationalPhaseNumerator] using hround
       _ ≤ |((-(piFx p0) * m * num : ℤ) : ℝ)| + 1 := by
         have hdiv := div_le_self
-          (abs ((-(piFx p0) * m * num : ℤ) : ℝ)) hdenReal
+          (abs_nonneg (((-(piFx p0) * m * num : ℤ) : ℝ))) hdenReal
         linarith
       _ ≤ (24 * Cm * Cnum : ℕ) * (2 : ℝ) ^ P + 1 := by
-        exact add_le_add_right hsecond 1
+        exact (add_le_add_iff_right 1).2 hsecond
   exact ⟨
     highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
       (piFx p0) 24 p0 hpi,
