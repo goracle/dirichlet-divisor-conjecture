@@ -89,9 +89,20 @@
 > O((log N)^2) bound for the primitive cutoff, DFT grid and outer node count,
 > an explicit cached-table word-operation model, and conditional schoolbook
 > bit-cost bounds. This module is imported by the umbrella but is
-> **awaiting local build validation**. Its remaining hypothesis is the
-> binary-width contract for all signed-integer intermediates; after that
-> must come the global regime runtime assembly.
+> **awaiting local build validation**. Since the first cost-model
+> checkpoint, the module has gained source-level coordinate-growth bounds
+> for rounded fixed-point division and multiplication, the real/imaginary
+> exponential Horner tables, every repeated-squaring stage in the dyadic
+> bump, the bump-mass sum and reciprocal, normalized eta samples, the
+> unnormalized and normalized DFT, scheduled rational phases, integration
+> scalars, and each positive/negative primitive-mode product. It now gives
+> an eventual coordinate bound for the complete support-clamped finite
+> primitive, linear in the retained mode count L. These additions remain
+> **uncompiled and build-pending**. Still open are exact bounds for every
+> raw integer numerator/denominator temporary (not just stored GFx words),
+> conversion of coordinate bounds into explicit integer bit lengths, the
+> outer rational-node weight/phase tables, and global regime runtime
+> assembly.
 
 > **Closed green analytic chain at the confirmed baseline:** the Fourier
 > coefficient/summability and alias-tail chain; the current source's
@@ -1043,30 +1054,40 @@ This removes the former kernel-decay bottleneck. `BandTail` proves the actual `p
 
 ---
 
-## Spectral-table operation and bit-cost ledger (2026-12-21; source-added, awaiting build)
+## Spectral-table operation and integer-width ledger (2026-12-21; source-added, awaiting build)
 
-`HighBandEtaSpectralBitCost.lean` introduces an explicit cached-evaluator
-operation model. It separates (i) the one-time bump/normalization samples and
-the ((2L+1)\times M) signed DFT, (ii) the (J) rational-node primitive
-weight table, and (iii) each new outer frequency query. The schedule theorem
-is intended to establish
+`HighBandEtaSpectralBitCost.lean` now separates (i) one-time bump and
+normalization samples plus the ((2L+1)\times M) signed DFT, (ii) the
+(J) rational-node primitive weight table, and (iii) each new outer
+frequency query. The schedule bounds (L,M,J=O((\log N)^2)) and all
+precision parameters by (O(\log N)). The explicit operation model gives
+cached setup (O((\log N)^5)) word operations and one new frequency
+(O((\log N)^3)) word operations. Conditional on all raw integer
+intermediates having (O(\log N)) bits, schoolbook bit costs are
+(O((\log N)^7)) setup and (O((\log N)^5)) per query.
+
+The module now adds actual stored-word coordinate bounds: rounded GFx
+multiplication and division; exponential Horner prefixes; every real
+exponential squaring prefix used by the bump; dyadic bump samples; the
+bump-mass sum and reciprocal; normalized eta samples; DFT summands,
+accumulators and normalized coefficients; retained Fourier and rational
+endpoint phases; integration scalars; positive/negative mode products; and
+the full finite support-clamped primitive accumulator. In particular, the
+complete finite primitive output has coordinate magnitude at most
 [
-L,M,J=O((\log N)^2),\qquad p_{arg},p_0,k,q=O(\log N).
+(1855+19794L)2^q,
 ]
-The word-operation model consequently gives setup
-(O((\log N)^5)) and per-query (O((\log N)^3)). With schoolbook
-arithmetic and the explicit contract that every signed-integer intermediate
-has (O(\log N)) bits, these become setup (O((\log N)^7)) and
-per-query (O((\log N)^5)).
+under the common schedule hypotheses, and those precision hypotheses are
+now discharged eventually using
+`highBandEtaSpectralCompletePrimitivePrecisionContract_eventually`.
 
-This is deliberately conditional, not yet a completed bit-complexity
-theorem: the numerical approximation bounds do not imply a bound on the
-integer sizes occurring inside `rdivG`, `GFx.mulR`, Horner evaluation,
-DFT accumulators, reciprocal construction, or primitive sums. The next proof
-must establish that intermediate-width invariant from the actual scheduled
-values, then connect the cached setup and per-query charges to the
-once-per-product execution count. The new module is imported by
-`FrequencyLocalized.lean` and awaits the user's next full local build.
+This is substantial source-level progress, but **not yet an unconditional
+bit-complexity theorem**. The new module remains build-pending. The remaining
+width work must bound raw numerator and denominator temporaries inside
+`rdivG`, fixed-point pi/reciprocal construction, range-reduction integer
+division, and outer kernel node weights/phases; turn the coordinate bounds
+into explicit integer bit-length bounds; and connect cached setup and
+per-query costs to the once-per-product execution count.
 
 ## Progress estimate (2026-12-21; effort-weighted refresh)
 
@@ -1081,7 +1102,7 @@ and final all-regime error/runtime assembly.
 | Milestone | Current estimate | What remains |
 |---|---:|---|
 | Analytic reduction, frequency split, small columns, low-side forest, high-band kernel/Poisson identities and arithmetic regrouping | 85–90% | Final global error/runtime assembly, evaluator interfaces, and any remaining small-column details. |
-| High-band analytic/kernel and once-per-product arithmetic chain | 95–98% | User-build-green: machine-to-window bridge, clean N^(3/10+eta) work bound, kernel regularity/complex decay, Fourier bump-mass aliasing, generated trapezoid weights/phases, spectral primitive and common precision schedule, signed kernel-node phases, scheduled trapezoid certificate, arbitrary-real floor-grid bridge, explicit O(N^(-3)) kernel remainder, and O(N^(-2)) pair-sum replacement. Source-added, awaiting build: `HighBandEtaSpectralBitCost.lean` bounds table dimensions by O(log^2 N), cached setup by O(log^5 N) word operations, and one new kernel query by O(log^3 N) word operations. Under a maximum O(log N)-bit intermediate-width contract, schoolbook bit costs are O(log^7 N) setup and O(log^5 N) per query. Still open: prove that width contract for the actual integer intermediates, then connect amortized evaluator cost to the global runtime. |
+| High-band analytic/kernel and once-per-product arithmetic chain | 95–98% | User-build-green: machine-to-window bridge, clean N^(3/10+eta) work bound, kernel regularity/complex decay, Fourier bump-mass aliasing, generated trapezoid weights/phases, spectral primitive and common precision schedule, signed kernel-node phases, scheduled trapezoid certificate, arbitrary-real floor-grid bridge, explicit O(N^(-3)) kernel remainder, and O(N^(-2)) pair-sum replacement. Source-added, awaiting build: `HighBandEtaSpectralBitCost.lean` gives O(log^2 N) table dimensions, O(log^5 N) cached setup words, O(log^3 N) per-query words, and O(L·2^q) coordinate bounds through the full finite primitive accumulator. Conditional schoolbook bit costs remain O(log^7 N) setup and O(log^5 N) per query. Still open: raw temporary numerator/denominator widths, explicit bit-length conversion, outer-node table widths, and the final amortized global runtime connection. |
 | Repeated-factorization TM2, conditional on the external single-call minFac machine | 95% | Public-input execution, halting, factor/product correctness, canonical output and C*n^(2*epsilon) timed-output theorem are build-green. The remaining factoring dependency is the explicit external minFac premise, not a local wrapper gap. |
 | Low-band evaluator | Accuracy/contract layer complete; bit-cost implementation incomplete | Finish certified fixed-point operations and prove the bit-cost envelope; settle the small-tau cost branch in the application. |
 | Middle-band Hiary evaluator | ~35–45% (re-audited 2026-12-21; rough effort estimate, not a line count) | **Done (0 `sorry`, user-build-green unless noted):** Lemmas 5.1-5.4 end to end (Euler-Maclaurin, `CubicContourShift`); Lemma 5.3 accuracy; Lemma 5.5 as bounds in every regime (`QuadAssemble`, `QuadSmallBeta`, `QuadFresnel`, `QuadCentral`: small/large beta, far, negative alpha, central/stationary-crossing); cubic saddle total error (`CubicSaddle*`); table size, off-grid Taylor interpolation, query cost, radix-two FFT row (`CubicTableSixGrid`/`Interp`/`Query`/`FFTRow`); per-block and aggregate error ledgers; the q3 half-split; weighted quadratic prefix moments from the theta evaluator (`QuadraticPrefixMoment`). **Added 2026-12-21 (source-complete, pending user build):** `QuadFresnelExact`, `QuadFresnelLinear`, `QuadOuterEval` give the exact half-line value `quadHalfLineValue alpha beta` of `int_0^inf e(alpha x - beta x^2) dx`, a finite-interval error `C/(2 beta K - alpha)`, and the replacement of the inner `x`-integral by that exact value on outer `y`-pieces (`quadOuter_replace_inner'`); details in `3-10_lemma55_evaluation_plan.md`. **Open:** (1) **Lemma 5.5 is an evaluation lemma, not a bound** (read from the paper PDF 2026-12-21: arXiv 0711.5005v4 p.42-46): it says the double integral (5.21) can be *computed* to `+-A nu^k K^-2 eps`. The absolute-value files (`QuadFresnel`, `QuadCentral`, `QuadAssemble` bounds) only discard negligible regions; they do not prove Lemma 5.5. The paper's proof reduces every regime to the Airy-type integrals (5.27) `int_0^D y^u e(c y^3 + eta4 y^2 + eta3 y) dy` (then evaluated as in section 4.3, which is what `CubicSaddle*` / `saddle_total_error` appear to cover): case `beta <= L` by Taylor in `x^2` and the sets `I1`/`I2` of (5.23); case `beta >= L` by splitting `y` into `I4` (stationary point in `[0,w]`) and `I5 = I6 u I7`, rotating the `x`-contour by `pi/4`. None of that reduction is formalized yet; (2) Lemma 5.6 tail assembly (`quad_tail_le` exists, the `x -> infinity` incomplete-Gamma/Fresnel step and its reduction to `O(nu)` quadratic sums do not); (3) the end-to-end Theorem 2.2 statement tying the lemmas into one evaluator with error `2^-p`; (4) correctness of the table entries at grid points and certified fixed-point arithmetic; (5) bit-cost proof (the cubic cost model is still a hypothesis in `CubicBalance`). The earlier 10-15% figure undercounted work done since 2026-12-17. |
