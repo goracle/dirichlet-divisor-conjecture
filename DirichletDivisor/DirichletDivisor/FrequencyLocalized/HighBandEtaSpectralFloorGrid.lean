@@ -333,6 +333,9 @@ theorem highBandEtaSpectralKernelFloorGridUniformError_explicit :
       _ ≤ (M : ℝ) := hMlower
   have hM256 : 256 ≤ M := by exact_mod_cast hM256Real
   have hMpos : 0 < (M : ℝ) := by positivity
+  have haliasMpos : 0 < aliasM := by
+    dsimp [aliasM]
+    positivity
   have hU : 0 ≤ U := by
     dsimp [U, highBandEtaSpectralFrequencyEnvelope]
     positivity
@@ -387,7 +390,7 @@ theorem highBandEtaSpectralKernelFloorGridUniformError_explicit :
   have hgridError := hfloor N hNfloor' ξ hξ
   have halias :=
     highBandKernelAliasPairSeries_le_explicit
-      aliasM Ugrid ξgrid hMpos hU.le hAliasWindow
+      aliasM Ugrid ξgrid haliasMpos hU.le hAliasWindow
       hgridFreq hAliasScale
   have hscaleEq :
       highBandAliasScale aliasM =
