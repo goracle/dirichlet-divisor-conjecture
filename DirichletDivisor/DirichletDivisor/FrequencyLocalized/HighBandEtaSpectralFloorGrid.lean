@@ -284,7 +284,17 @@ theorem highBandEtaSpectralKernelGlobalFloorGridError_nonneg
     unfold highBandEtaSpectralKernelArithmeticRemainder
     positivity
   unfold highBandEtaSpectralKernelGlobalFloorGridError
-  positivity
+  have h1 : 0 ≤ 12 * Real.pi / (2 : ℝ) ^ highBandEtaSpectralFrequencyBits N := by
+    positivity
+  have h2 : 0 ≤ 2 * highBandAliasFourierConstant *
+      Real.exp
+        (-Real.sqrt
+          (highBandKernelDyadicNodeCount (N : ℝ) : ℝ) / 4) *
+      (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) :=
+    mul_nonneg
+      (mul_nonneg (mul_nonneg (by norm_num) highBandAliasFourierConstant_pos.le)
+        (Real.exp_pos _).le) hseries
+  exact add_nonneg (add_nonneg h1 h2) hArithmetic
 
 /-- The arbitrary-real floor-grid evaluator has a fully explicit,
 frequency-independent error bound. The continuous Fourier alias series
@@ -362,8 +372,10 @@ theorem highBandEtaSpectralKernelFloorGridUniformError_explicit :
         ring
       _ ≤ 72 * (Real.log (N : ℝ)) ^ 2 + 8 := by
         rw [hUeq]
-        have h8 : 8 / (2 : ℝ) ^ s ≤ 8 :=
-          mul_le_mul_of_nonneg_left hdelta (by norm_num)
+        have h8 : 8 / (2 : ℝ) ^ s ≤ 8 := by
+          have h := mul_le_mul_of_nonneg_left hdelta (by norm_num : (0 : ℝ) ≤ 8)
+          have e : 8 / (2 : ℝ) ^ s = 8 * (1 / (2 : ℝ) ^ s) := by ring
+          linarith
         linarith
       _ ≤ 768 * (Real.log (N : ℝ)) ^ 2 := hbase
       _ = 3 * (256 * (Real.log (N : ℝ)) ^ 2) := by ring
@@ -386,11 +398,16 @@ theorem highBandEtaSpectralKernelFloorGridUniformError_explicit :
   let ξgrid := highBandKernelFloorGrid
     (2 ^ highBandEtaSpectralFrequencyBits N) ξ
   have hgridFreq : |ξgrid| ≤ Ugrid := by
-    simpa [ξgrid, Ugrid, s] using hgridBracket.2
+    show |highBandKernelFloorGrid (2 ^ highBandEtaSpectralFrequencyBits N) ξ| ≤
+      U + 1 / (2 : ℝ) ^ highBandEtaSpectralFrequencyBits N
+    unfold highBandKernelFloorGrid
+    push_cast
+    exact hgridBracket.2
   have hgridError := hfloor N hNfloor' ξ hξ
+  have hUgrid : 0 ≤ Ugrid := add_nonneg hU (by positivity)
   have halias :=
     highBandKernelAliasPairSeries_le_explicit
-      aliasM Ugrid ξgrid haliasMpos hU.le hAliasWindow
+      aliasM Ugrid ξgrid haliasMpos hUgrid hAliasWindow
       hgridFreq hAliasScale
   have hscaleEq :
       highBandAliasScale aliasM =
@@ -449,8 +466,8 @@ theorem highBandEtaSpectralDyadicInteriorPairSumError :
     le_trans (le_max_left _ _) hN
   have hNpair' : Npair ≤ (N : ℝ) :=
     le_trans (le_max_right _ _) hN
-  have hNreal : 0 < (N : ℝ) := by
-    exact_mod_cast (show 0 < N by omega)
+  have hNreal : 0 < (N : ℝ) :=
+    lt_of_lt_of_le (by linarith [hN₀]) hN
   have hHpos : 0 < H :=
     lt_of_lt_of_le (Real.rpow_pos_of_pos hNreal _) hH
   let U : ℝ := 9 * (Real.log (N : ℝ)) ^ 2
