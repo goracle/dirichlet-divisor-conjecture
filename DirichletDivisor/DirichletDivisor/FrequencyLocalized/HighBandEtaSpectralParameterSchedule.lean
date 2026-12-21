@@ -667,23 +667,24 @@ theorem highBandEtaSpectralGridTarget_eventually_le_sixth_power :
 dominated by the spare eight logarithmic bits in q-pArg. -/
 private theorem highBandEtaSpectral_budget_linear
     (n : ℕ) (hn : 1 ≤ n) :
-    76 * n + 37 ≤ 2 ^ (8 * n + 14) := by
+    108 * n + 37 ≤ 2 ^ (4 * n + 14) := by
   induction n, hn using Nat.le_induction with
   | base =>
       norm_num
   | succ n hn ih =>
       have hstep :
-          76 * (n + 1) + 37 ≤
-            2 ^ 8 * (76 * n + 37) := by
+          108 * (n + 1) + 37 ≤
+            2 ^ 4 * (108 * n + 37) := by
         omega
       calc
-        76 * (n + 1) + 37
-            ≤ 2 ^ 8 * (76 * n + 37) := hstep
-        _ ≤ 2 ^ 8 * 2 ^ (8 * n + 14) :=
-          Nat.mul_le_mul_left (2 ^ 8) ih
-        _ = 2 ^ (8 * (n + 1) + 14) := by
-          rw [Nat.mul_succ, pow_add]
-          ring
+        108 * (n + 1) + 37
+            ≤ 2 ^ 4 * (108 * n + 37) := hstep
+        _ ≤ 2 ^ 4 * 2 ^ (4 * n + 14) :=
+          Nat.mul_le_mul_left (2 ^ 4) ih
+        _ = 2 ^ (4 * (n + 1) + 14) := by
+          rw [show 4 * (n + 1) + 14 = (4 * n + 14) + 4 by omega,
+            pow_add]
+          norm_num
 
 /-- The selected pArg and q satisfy the exact arithmetic-budget
 hypothesis required by the fixed-point bump and DFT sample evaluators. -/
@@ -698,44 +699,45 @@ theorem highBandEtaSpectralArgumentArithmeticBudget
     dsimp [lgN, highBandEtaSpectralLogBits]
     exact Nat.clog_pos Nat.one_lt_two (by omega)
   have hlinearNat :
-      76 * lgN + 37 ≤ 2 ^ (8 * lgN + 14) :=
+      108 * lgN + 37 ≤ 2 ^ (4 * lgN + 14) :=
     highBandEtaSpectral_budget_linear lgN hlgN
   have hlinear :
-      76 * (lgN : ℝ) + 37 ≤ (2 : ℝ) ^ (8 * lgN + 14) := by
+      108 * (lgN : ℝ) + 37 ≤
+        (2 : ℝ) ^ (4 * lgN + 14) := by
     exact_mod_cast hlinearNat
-  have hq : highBandEtaSpectralOutputBits N = 38 * lgN + 14 := by
+  have hq : highBandEtaSpectralOutputBits N = 54 * lgN + 14 := by
     rw [highBandEtaSpectralOutputBits_eq]
-  have hp : highBandEtaSpectralArgumentBits N = 6 * lgN := by
+  have hp : highBandEtaSpectralArgumentBits N = 10 * lgN := by
     rfl
   have hfour :
-      (4 : ℝ) ^ (2 * (6 * lgN)) = (2 : ℝ) ^ (24 * lgN) := by
+      (4 : ℝ) ^ (2 * (10 * lgN)) = (2 : ℝ) ^ (40 * lgN) := by
     rw [show (4 : ℝ) = (2 : ℝ) ^ 2 by norm_num, ← pow_mul]
     congr 1
     omega
   have hfactor :
-      2 * (((38 * lgN + 14 : ℕ) : ℝ) + 4) + 1 =
-        76 * (lgN : ℝ) + 37 := by
+      2 * (((54 * lgN + 14 : ℕ) : ℝ) + 4) + 1 =
+        108 * (lgN : ℝ) + 37 := by
     push_cast
     ring
   have hquot :
-      (2 : ℝ) ^ (38 * lgN + 14) /
-          (2 : ℝ) ^ (6 * lgN) =
-        (2 : ℝ) ^ (32 * lgN + 14) := by
+      (2 : ℝ) ^ (54 * lgN + 14) /
+          (2 : ℝ) ^ (10 * lgN) =
+        (2 : ℝ) ^ (44 * lgN + 14) := by
     have hpow :
-        (2 : ℝ) ^ (38 * lgN + 14) =
-          (2 : ℝ) ^ (6 * lgN) * (2 : ℝ) ^ (32 * lgN + 14) := by
+        (2 : ℝ) ^ (54 * lgN + 14) =
+          (2 : ℝ) ^ (10 * lgN) * (2 : ℝ) ^ (44 * lgN + 14) := by
       rw [← pow_add]
       congr 1
       omega
     rw [hpow, mul_div_cancel_left₀ _ (by positivity)]
   rw [hp, hq, hfour, hfactor, hquot]
   calc
-    (2 : ℝ) ^ (24 * lgN) *
-        (76 * (lgN : ℝ) + 37)
-      ≤ (2 : ℝ) ^ (24 * lgN) *
-          (2 : ℝ) ^ (8 * lgN + 14) :=
+    (2 : ℝ) ^ (40 * lgN) *
+        (108 * (lgN : ℝ) + 37)
+      ≤ (2 : ℝ) ^ (40 * lgN) *
+          (2 : ℝ) ^ (4 * lgN + 14) :=
         mul_le_mul_of_nonneg_left hlinear (by positivity)
-    _ = (2 : ℝ) ^ (32 * lgN + 14) := by
+    _ = (2 : ℝ) ^ (44 * lgN + 14) := by
       rw [← pow_add]
       congr 1
       omega
