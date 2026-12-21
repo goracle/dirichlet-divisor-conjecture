@@ -1558,6 +1558,148 @@ theorem highBandKernelFixedPointEtaDyadic_error_of_fourier_alias_bound
       hbudgetSample hA (by simpa [bumpMassFourierGridError] using hsmall) hU)
 
 
+/-- Every non-left-endpoint mass-grid coordinate lies strictly inside the
+support interval, so its integer dyadic numerator satisfies the strict
+denominator condition required by the bump evaluator. -/
+theorem bumpMassGridNumerator_sq_lt
+    (r pArg j : ℕ) (hrArg : r ≤ pArg)
+    (hj0 : 0 < j) (hj : j < 2 ^ (r + 1)) :
+    bumpMassGridNumerator r pArg j *
+        bumpMassGridNumerator r pArg j <
+      (2 : ℤ) ^ (2 * pArg) := by
+  let U : ℤ := bumpMassGridNumerator r pArg j
+  let B : ℝ := (2 : ℝ) ^ (pArg - r)
+  have hB : 0 < B := by dsimp [B]; positivity
+  have hscale : (2 : ℝ) ^ r * B = (2 : ℝ) ^ pArg := by
+    dsimp [B]
+    rw [← pow_add, Nat.add_sub_of_le hrArg]
+  have hUeq :
+      (U : ℝ) = (-(2 : ℝ) ^ r + (j : ℝ)) * B := by
+    dsimp [U, B, bumpMassGridNumerator]
+    push_cast
+    ring
+  have hjRpos : 0 < (j : ℝ) := by exact_mod_cast hj0
+  have hjR : (j : ℝ) < (2 : ℝ) ^ (r + 1) := by
+    exact_mod_cast hj
+  have hpow : (2 : ℝ) ^ (r + 1) = 2 * (2 : ℝ) ^ r := by
+    rw [pow_succ]
+    ring
+  have hcoeflo :
+      -(2 : ℝ) ^ r < -(2 : ℝ) ^ r + (j : ℝ) := by
+    linarith
+  have hcoefhi :
+      -(2 : ℝ) ^ r + (j : ℝ) < (2 : ℝ) ^ r := by
+    rw [hpow] at hjR
+    linarith
+  have hUlo : -(2 : ℝ) ^ pArg < (U : ℝ) := by
+    calc
+      -(2 : ℝ) ^ pArg = -((2 : ℝ) ^ r * B) := by rw [hscale]
+      _ < (-(2 : ℝ) ^ r + (j : ℝ)) * B :=
+        mul_lt_mul_of_pos_right hcoeflo hB
+      _ = (U : ℝ) := hUeq.symm
+  have hUhi : (U : ℝ) < (2 : ℝ) ^ pArg := by
+    calc
+      (U : ℝ) = (-(2 : ℝ) ^ r + (j : ℝ)) * B := hUeq
+      _ < (2 : ℝ) ^ r * B :=
+        mul_lt_mul_of_pos_right hcoefhi hB
+      _ = (2 : ℝ) ^ pArg := hscale
+  have hUabs : |(U : ℝ)| < (2 : ℝ) ^ pArg :=
+    abs_lt.mpr ⟨hUlo, hUhi⟩
+  have hsq :
+      (U : ℝ) ^ 2 < ((2 : ℝ) ^ pArg) ^ 2 :=
+    sq_lt_sq₀ (abs_nonneg _) (by positivity) hUabs
+  have hpow2 : ((2 : ℝ) ^ pArg) ^ 2 =
+      (2 : ℝ) ^ (2 * pArg) := by
+    rw [show 2 * pArg = pArg * 2 by omega, pow_mul]
+  have hreal : (U : ℝ) ^ 2 < (2 : ℝ) ^ (2 * pArg) := by
+    rw [hpow2] at hsq
+    exact hsq
+  have hint : U * U < (2 : ℤ) ^ (2 * pArg) := by
+    exact_mod_cast hreal
+  simpa [U] using hint
+
+/-- Endpoint-aware fixed-point eta sample on the bump-mass dyadic grid.
+The left endpoint is inserted as exact zero because the exponential
+argument has a zero denominator there. -/
+def highBandKernelFixedPointEtaGridSample
+    (r pArg q j : ℕ) : GFx :=
+  if j = 0 then gzero else
+    highBandKernelFixedPointEtaDyadic pArg q
+      (bumpMassGridNumerator r pArg j)
+      (bumpMassInvFixed q (bumpMassFixed r pArg q))
+
+/-- Every dyadic eta-grid sample is certified, with the same explicit
+Fourier-derived precision error. -/
+theorem highBandKernelFixedPointEtaGridSample_error_of_fourier_alias
+    (r pArg q j : ℕ) (hr : 1 ≤ r) (hrArg : r ≤ pArg)
+    (hrq : r ≤ q) (hqp : 2 * pArg ≤ q)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ pArg)
+    (hA : 8 ≤
+      Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)))
+    (hsmall : bumpMassFourierGridError r pArg q ≤ 1 / 8)
+    (hj : j < 2 ^ (r + 1)) :
+    ‖GFx.val q (highBandKernelFixedPointEtaGridSample r pArg q j) -
+      (eta (bumpMassGridPoint r pArg j) : ℂ)‖ ≤
+      highBandEtaDyadicFourierError pArg pArg q r := by
+  by_cases hj0 : j = 0
+  · subst j
+    have hpoint :
+        bumpMassGridPoint r pArg 0 = -1 := by
+      rw [bumpMassGridPoint_eq_uniform r pArg 0 hrArg]
+      norm_num
+    have heta : eta (bumpMassGridPoint r pArg 0) = 0 := by
+      rw [hpoint]
+      exact eta_eq_zero (-1) (by norm_num)
+    simp [highBandKernelFixedPointEtaGridSample, hpoint, heta]
+  · have hjpos : 0 < j := Nat.pos_of_ne_zero hj0
+    have hU := bumpMassGridNumerator_sq_lt r pArg j hrArg hjpos hj
+    have hpoint :
+        bumpMassGridPoint r pArg j =
+          (bumpMassGridNumerator r pArg j : ℝ) / (2 : ℝ) ^ pArg := by
+      simp [bumpMassGridPoint]
+    have hsample :=
+      highBandKernelFixedPointEtaDyadic_error_of_fourier_alias_bound
+        pArg pArg q r (bumpMassGridNumerator r pArg j)
+        hr hrArg hrq hqp hqp hbudget hbudget hA hsmall hU
+    simpa [highBandKernelFixedPointEtaGridSample, hj0, hpoint] using hsample
+
+/-- A concrete Fourier-certified dyadic primitive table, formed from the
+endpoint-aware eta samples above. -/
+noncomputable def highBandEtaPrimitiveFourierDyadicApprox
+    (r pArg q k : ℕ) : ℝ :=
+  highBandEtaPrimitiveDyadicSampleApprox r q k
+    (highBandKernelFixedPointEtaGridSample r pArg q)
+
+/-- Uniform primitive error at every dyadic endpoint. This composes the
+analytic left-grid error with the fully certified eta sample error,
+including the normalizing reciprocal computed by the Fourier alias method. -/
+theorem highBandEtaPrimitiveFourierDyadicApprox_error
+    (r pArg q k : ℕ) (hr : 1 ≤ r) (hrArg : r ≤ pArg)
+    (hrq : r ≤ q) (hqp : 2 * pArg ≤ q)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ pArg)
+    (hA : 8 ≤
+      Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)))
+    (hsmall : bumpMassFourierGridError r pArg q ≤ 1 / 8)
+    (hk : k ≤ 2 ^ (r + 1)) :
+    |highBandEtaPrimitive (bumpMassGridPoint r pArg k) -
+      highBandEtaPrimitiveFourierDyadicApprox r pArg q k| ≤
+      16 / (2 : ℝ) ^ r +
+        2 * highBandEtaDyadicFourierError pArg pArg q r := by
+  apply highBandEtaPrimitiveDyadicSampleApprox_error
+    r pArg q k hrArg hk
+    (highBandKernelFixedPointEtaGridSample r pArg q)
+    (highBandEtaDyadicFourierError pArg pArg q r)
+    (by positivity)
+  intro j hj
+  exact highBandKernelFixedPointEtaGridSample_error_of_fourier_alias
+    r pArg q j hr hrArg hrq hqp hbudget hA hsmall
+    (lt_of_lt_of_le (Finset.mem_range.mp hj) hk)
+
+
 end GFx
 end ThreeTen
 end DirichletDivisor
