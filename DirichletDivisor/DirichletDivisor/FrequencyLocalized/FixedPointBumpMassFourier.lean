@@ -428,16 +428,16 @@ theorem highBandEtaPrimitiveDyadicSampleApprox_error
         intro j hj
         simpa [abs_sub_comm] using hrealSample j hj
       _ = (k : ℝ) * ε := by simp
-  have hMwidth : (2 ^ (r + 1) : ℕ) * h = 2 := by
+  have hMwidth : ((2 ^ (r + 1) : ℕ) : ℝ) * h = 2 := by
     dsimp [h]
     rw [pow_succ]
     push_cast
     field_simp
     ring
   have hkWidth : h * (k : ℝ) ≤ 2 := by
-    have hkR : (k : ℝ) ≤ (2 ^ (r + 1) : ℕ) := by exact_mod_cast hk
+    have hkR : (k : ℝ) ≤ ((2 ^ (r + 1) : ℕ) : ℝ) := by exact_mod_cast hk
     calc
-      h * (k : ℝ) ≤ h * (2 ^ (r + 1) : ℕ) :=
+      h * (k : ℝ) ≤ h * ((2 ^ (r + 1) : ℕ) : ℝ) :=
         mul_le_mul_of_nonneg_left hkR (by positivity)
       _ = 2 := by rw [mul_comm, hMwidth]
   have hsampleError :
