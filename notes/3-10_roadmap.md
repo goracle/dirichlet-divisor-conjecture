@@ -32,10 +32,23 @@
 > to the complete high-band Poisson weight with the existing 9/2 factor.
 > It also defines L=max(L₀,ceil(9(log N)^2)) and proves, at theorem level,
 > uniform primitive error ≤N^(-2) and Poisson-weight error ≤(9/2)N^(-2)
-> for sufficiently large N. These latest declarations are source-committed
-> but remain pending a user-confirmed local build. The fixed-point
-> finite-mode primitive sum and its bit-cost are still open; the logarithmic
-> truncation estimate does not itself evaluate the modes.
+> for sufficiently large N. The new
+> `HighBandEtaSpectralPrimitiveFixedPoint.lean` now defines the actual
+> finite fixed-point primitive table: a zero mode, positive/negative
+> coefficient-times-integration-factor-times-endpoint-phase terms, rational
+> endpoint offsets, a coordinate-wise finite accumulator, and support
+> clamping. It constructs 1/(πm) from the fixed-point Machin π table and
+> `GFx.recip`, and constructs arbitrary rational endpoint phases from
+> integer division plus range-reduced exponentiation. The new per-mode
+> arithmetic ledger charges both rounded multiplications, the coefficient
+> error, reciprocal/π error, and the two endpoint phase errors; separate
+> identities match those products to the exact analytic Fourier
+> antiderivatives. Direct positive- and negative-mode correctness theorems
+> are now source-committed. This source delta remains build-pending. Still
+> open: prove the zero-mode table error, combine all (2L+1) modes into a
+> uniform finite-primitive error, specialize the coefficient/phase error
+> inputs to one explicit N-dependent parameter choice, and prove the bit
+> cost of all table construction and mode evaluation.
 > This entire normalization/alias/termwise-integration/finite-truncation batch
 > and its umbrella import postdate the user's latest confirmed green build
 > and remain build-pending.
