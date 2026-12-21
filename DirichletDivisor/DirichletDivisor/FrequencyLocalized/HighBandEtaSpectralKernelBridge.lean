@@ -586,61 +586,66 @@ noncomputable def highBandEtaSpectralKernelNodePhases
 /-- End-to-end trapezoid certificate using generated spectral primitive
 weights and generated rational-node phases. This feeds the two generated
 tables directly into the existing kernel trapezoid/pair machinery. -/
-theorem highBandEtaSpectralKernelTrapezoid_total_error
-    (r pArg p0 k L Lphase s M X : ℕ) (U : ℝ)
-    (hM : 0 < M)
-    (hU : 0 ≤ U)
-    (hξ : |(X : ℝ) / 2 ^ s| ≤ U)
-    (hMU : 2 * U ≤ (3 / 4 : ℝ) * (M : ℝ))
-    (hA : 8 ≤ highBandAliasScale ((3 / 4 : ℝ) * (M : ℝ)))
-    (hs : 1 ≤ s)
-    (hr : 1 ≤ r) (hrArg : r ≤ pArg)
-    (hrq : r ≤ p0 + k + 2) (hqp : 2 * pArg ≤ p0 + k + 2)
-    (hbudget :
+/-- End-to-end trapezoid certificate using generated spectral primitive
+weights and generated rational-node phases. The eventual Fourier-tail
+threshold is explicit in the existential cutoff. -/
+theorem highBandEtaSpectralKernelTrapezoid_total_error :
+    ∃ L₀ : ℕ, ∀ r pArg p0 k L Lphase s M X : ℕ, ∀ U : ℝ,
+      L₀ ≤ L →
+      0 < M →
+      0 ≤ U →
+      |(X : ℝ) / 2 ^ s| ≤ U →
+      2 * U ≤ (3 / 4 : ℝ) * (M : ℝ) →
+      8 ≤ highBandAliasScale ((3 / 4 : ℝ) * (M : ℝ)) →
+      1 ≤ s →
+      1 ≤ r → r ≤ pArg →
+      r ≤ p0 + k + 2 →
+      2 * pArg ≤ p0 + k + 2 →
       (4 : ℝ) ^ (2 * pArg) *
           (2 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 1) ≤
-        (2 : ℝ) ^ (p0 + k + 2) / (2 : ℝ) ^ pArg)
-    (hAη : 8 ≤
-      Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)))
-    (hsmall :
-      bumpMassFourierGridError r pArg (p0 + k + 2) ≤ 1 / 8)
-    (hsize : 2 ^ (r + 1) ≤ 2 ^ (p0 + k + 2))
-    (hRangeL : 16 * (L : ℝ) ≤ 2 ^ (k + 1))
-    (hAngleSmallL :
+        (2 : ℝ) ^ (p0 + k + 2) / (2 : ℝ) ^ pArg →
+      8 ≤ Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) →
+      bumpMassFourierGridError r pArg (p0 + k + 2) ≤ 1 / 8 →
+      2 ^ (r + 1) ≤ 2 ^ (p0 + k + 2) →
+      16 * (L : ℝ) ≤ 2 ^ (k + 1) →
       20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
-        1 / (2 * 2 ^ p0) ≤ 1)
-    (hp0 : 5 ≤ p0 + k)
-    (hcut : highBandEtaSpectralAliasCutoff ≤
-      2 ^ (r + 1) - (L + 1))
-    (hgrid : L + 1 ≤ 2 ^ (r + 1))
-    (hRangePhase : 16 * (Lphase : ℝ) ≤ 2 ^ (k + 1))
-    (hAngleSmallPhase :
+        1 / (2 * 2 ^ p0) ≤ 1 →
+      5 ≤ p0 + k →
+      highBandEtaSpectralAliasCutoff ≤
+        2 ^ (r + 1) - (L + 1) →
+      L + 1 ≤ 2 ^ (r + 1) →
+      16 * (Lphase : ℝ) ≤ 2 ^ (k + 1) →
       20 * (Lphase : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
-        1 / (2 * 2 ^ p0) ≤ 1)
-    (hMode : 2 * X ≤ Lphase) :
-    |highBandKernel ((X : ℝ) / 2 ^ s) -
-        highBandKernelFixedPointTrapezoidValue
-          (p0 + k + 2) M
-          (fun j =>
-            highBandKernelFixedPointSample
-              (p0 + k + 2)
-              (highBandEtaSpectralKernelNodeWeightFixedPoint
-                r pArg p0 k L M j)
-              (highBandEtaSpectralKernelNodePhaseFixedPoint
-                p0 k Lphase s M j X))| ≤
-      highBandKernelAliasPairSeries
-          ((3 / 4 : ℝ) * (M : ℝ)) ((X : ℝ) / 2 ^ s) +
-        (4 / 3 : ℝ) *
-          (1 / 2 ^ (p0 + k + 2) +
-            (highBandEtaSpectralKernelNodeWeightErrorBound
-                r pArg p0 k L +
-              (9 / 2 : ℝ) * 0) *
-              (1 +
+        1 / (2 * 2 ^ p0) ≤ 1 →
+      2 * X ≤ Lphase →
+      |highBandKernel ((X : ℝ) / 2 ^ s) -
+          highBandKernelFixedPointTrapezoidValue
+            (p0 + k + 2) M
+            (fun j =>
+              highBandKernelFixedPointSample
+                (p0 + k + 2)
+                (highBandEtaSpectralKernelNodeWeightFixedPoint
+                  r pArg p0 k L M j)
+                (highBandEtaSpectralKernelNodePhaseFixedPoint
+                  p0 k Lphase s M j X))| ≤
+        highBandKernelAliasPairSeries
+            ((3 / 4 : ℝ) * (M : ℝ)) ((X : ℝ) / 2 ^ s) +
+          (4 / 3 : ℝ) *
+            (1 / 2 ^ (p0 + k + 2) +
+              highBandEtaSpectralKernelNodeWeightErrorBound
+                r pArg p0 k L *
+                  (1 +
+                    highBandEtaSpectralPrimitivePhaseErrorBound
+                      p0 k Lphase) +
+              (9 / 4) *
                 highBandEtaSpectralPrimitivePhaseErrorBound
-                  p0 k Lphase) +
-            (9 / 4) *
-              highBandEtaSpectralPrimitivePhaseErrorBound
-                p0 k Lphase) := by
+                  p0 k Lphase) := by
+  obtain ⟨L₀, hweightBound⟩ :=
+    highBandEtaSpectralKernelNodeWeightFixedPoint_error
+  refine ⟨L₀, ?_⟩
+  intro r pArg p0 k L Lphase s M X U hL hM hU hξ hMU hA hs
+    hr hrArg hrq hqp hbudget hAη hsmall hsize hRangeL
+    hAngleSmallL hp0 hcut hgrid hRangePhase hAngleSmallPhase hMode
   let q : ℕ := p0 + k + 2
   let εw : ℝ := highBandEtaSpectralKernelNodeWeightErrorBound
     r pArg p0 k L
@@ -669,14 +674,11 @@ theorem highBandEtaSpectralKernelTrapezoid_total_error
             GFx.highBandEtaPrimitive
             (highBandKernelGridNodeCoordinate M j) : ℂ)‖ ≤ εw := by
     intro j hj
-    exact (Classical.choose_spec
-      (highBandEtaSpectralKernelNodeWeightFixedPoint_error
-        r pArg p0 k L M j)).2
-        hLdummy
-        hM (Finset.mem_range.mp hj)
-        (by simpa [q] using hq)
-        hr hrArg hrq hqp hbudget hAη hsmall hsize hRangeL
-        hAngleSmallL hp0 hcut hgrid
+    exact hweightBound r pArg p0 k L M j hL hM
+      (Finset.mem_range.mp hj)
+      (by simpa [q] using (show 8 ≤ p0 + k + 2 from by omega))
+      hr hrArg hrq hqp hbudget hAη hsmall hsize hRangeL
+      hAngleSmallL hp0 hcut hgrid
   have hphase :
       ∀ j ∈ Finset.range M,
         ‖val q
@@ -705,6 +707,5 @@ theorem highBandEtaSpectralKernelTrapezoid_total_error
         simpa [highBandEtaSpectralKernelNodePhases, q, εz] using
           hphase j hj)
   simpa [q, εw, εz] using hgridNodes
-
 end ThreeTen
 end DirichletDivisor
