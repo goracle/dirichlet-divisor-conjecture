@@ -1022,6 +1022,43 @@ theorem highBandEtaSpectralCompletePrimitivePrecisionContract
   · exact highBandEtaSpectralArgumentArithmeticBudget N hN
   · exact highBandEtaSpectralMassGridError_le_one_eighth N hN
 
+/-- Explicit bundle of the primitive precision hypotheses, with the schedule
+quantities passed as variables equal to their definitions. -/
+theorem highBandEtaSpectralPrimitiveContractBundle
+    (N : ℕ) (hN : 2 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (r pArg p0 k L : ℕ)
+    (hr : r = highBandEtaSpectralGridExponent N)
+    (hpArg : pArg = highBandEtaSpectralArgumentBits N)
+    (hp0 : p0 = highBandEtaSpectralPiBits N)
+    (hk : k = highBandEtaSpectralRangeBits N)
+    (hL : L = highBandEtaSpectralPrimitiveCutoff N) :
+    highBandEtaSpectralFixedPointCutoffThreshold ≤ L ∧
+    (1 ≤ r ∧
+      r ≤ pArg ∧
+      r ≤ p0 + k + 2 ∧
+      2 * pArg ≤ p0 + k + 2 ∧
+      r ≤ p0 + k ∧
+      5 ≤ p0 + k ∧
+      8 ≤ p0 + k + 2 ∧
+      2 ^ (r + 1) ≤ 2 ^ (p0 + k + 2) ∧
+      16 * (L : ℝ) ≤ 2 ^ (k + 1) ∧
+      20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1 ∧
+      highBandEtaSpectralAliasCutoff ≤ 2 ^ (r + 1) - (L + 1) ∧
+      L + 1 ≤ 2 ^ (r + 1) ∧
+      8 ≤ Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ))) ∧
+    (4 : ℝ) ^ (2 * pArg) *
+        (2 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 1) ≤
+      (2 : ℝ) ^ (p0 + k + 2) / (2 : ℝ) ^ pArg ∧
+    GFx.bumpMassFourierGridError r pArg (p0 + k + 2) ≤ 1 / 8 := by
+  subst hr hpArg hp0 hk hL
+  have hcontract :=
+    highBandEtaSpectralCompletePrimitivePrecisionContract N hN
+  have hret :=
+    highBandEtaSpectralRetainedModePrecisionContract N hN hTarget
+  exact ⟨hcontract.1, hret, hcontract.2.1, hcontract.2.2⟩
+
 /-- All hypotheses for the retained spectral primitive evaluator hold for
 every sufficiently large N under the single explicit schedule above. -/
 theorem highBandEtaSpectralCompletePrimitivePrecisionContract_eventually :
@@ -1273,7 +1310,9 @@ theorem highBandEtaSpectralOuterPhasePrecisionContract
         (2 : ℝ) ^ (24 * lgN) =
           32 * (2 : ℝ) ^ (24 * lgN - 5) := by
       have hsum : (24 * lgN - 5) + 5 = 24 * lgN := by omega
-      rw [← hsum, pow_add]
+      have h5 : (2 : ℝ) ^ (24 * lgN) = (2 : ℝ) ^ ((24 * lgN - 5) + 5) := by
+        rw [hsum]
+      rw [h5, pow_add]
       ring
     rw [hpowdiv] at hlinear
     linarith
@@ -1307,7 +1346,10 @@ theorem highBandEtaSpectralOuterPhasePrecisionContract
   have hAngle :
       20 * (Lphase : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
         1 / (2 * 2 ^ p0) ≤ 1 := by
-    simpa [p0] using add_le_add hAngleFirst hAngleSecond
+    have h2 := add_le_add hAngleFirst hAngleSecond
+    have h12 : (1 / 2 : ℝ) + 1 / 2 = 1 := by norm_num
+    rw [h12] at h2
+    simpa [p0] using h2
   have hMode :
       ∀ X : ℤ,
         |(X : ℝ) / 2 ^ s| ≤ 9 * (Real.log (N : ℝ)) ^ 2 →
@@ -1404,7 +1446,7 @@ theorem highBandEtaSpectralKernelTrapezoidScheduledError :
     exact le_trans hprec2 (le_trans (le_max_left _ _) (le_max_left _ _))
   refine ⟨N₀, hN₀, ?_⟩
   intro N hN X hX
-  let λ : ℕ := highBandEtaSpectralLogBits N
+  let lgN : ℕ := highBandEtaSpectralLogBits N
   let r : ℕ := highBandEtaSpectralGridExponent N
   let L : ℕ := highBandEtaSpectralPrimitiveCutoff N
   let pArg : ℕ := highBandEtaSpectralArgumentBits N
@@ -1432,8 +1474,9 @@ theorem highBandEtaSpectralKernelTrapezoidScheduledError :
       linarith
     exact_mod_cast (le_trans hlog2.le hNexp)
   have hcontract :=
-    highBandEtaSpectralCompletePrimitivePrecisionContract
+    highBandEtaSpectralPrimitiveContractBundle
       N hN2 (hGridTargetEventually N hNtargetNat)
+      r pArg p0 k L rfl rfl rfl rfl rfl
   rcases hcontract with ⟨hL₀, hret, hbudget, hsmall⟩
   rcases hret with
     ⟨hr, hrArg, hrq, hqp, hrp0k, hp0k, hq8,
@@ -1443,7 +1486,7 @@ theorem highBandEtaSpectralKernelTrapezoidScheduledError :
   rcases hphaseContract with
     ⟨hRangePhase, hAngleSmallPhase, hMode⟩
   have hs : 1 ≤ s := by
-    dsimp [s, highBandEtaSpectralFrequencyBits, λ]
+    dsimp [s, highBandEtaSpectralFrequencyBits, lgN]
     omega
   have hMlower :
       256 * (Real.log (N : ℝ)) ^ 2 ≤ (M : ℝ) := by
@@ -1490,7 +1533,7 @@ theorem highBandEtaSpectralKernelTrapezoidScheduledError :
       2 * |(X : ℝ)| ≤ Lphase := by
     exact hMode X (by
       simpa [U, s, highBandEtaSpectralFrequencyEnvelope,
-        highBandEtaSpectralFrequencyBits, λ] using hX)
+        highBandEtaSpectralFrequencyBits, lgN] using hX)
   have hresult :=
     Classical.choose_spec highBandEtaSpectralKernelTrapezoidSigned_total_error
       r pArg p0 k L Lphase s M X U
