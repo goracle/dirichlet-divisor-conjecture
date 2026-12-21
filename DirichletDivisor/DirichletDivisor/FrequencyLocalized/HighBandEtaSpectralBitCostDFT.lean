@@ -585,5 +585,236 @@ theorem highBandEtaSpectralRationalPhase_coordinateMagnitude_le_of_schedule
     highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits] using hresult
 
 
+/-- A finite DFT summand is now charged at integer-bit level, both for
+all raw GFx.mulR temporaries and for the two stored rounded coordinates. -/
+theorem highBandEtaSpectralDFTSummand_rawBitLengths_le
+    (q : ℕ) (sample phase : GFx)
+    (hsample :
+      highBandEtaSpectralCoordinateMagnitude sample ≤
+        19 * (2 : ℝ) ^ q)
+    (hphase :
+      highBandEtaSpectralCoordinateMagnitude phase ≤
+        2 * (2 : ℝ) ^ q) :
+    highBandEtaSpectralMulRRawBitLengths_le
+      q sample phase 19 2 hsample hphase ∧
+    highBandEtaSpectralMulRCoordinateBitLengths_le
+      q sample phase 19 2 hsample hphase := by
+  exact ⟨
+    highBandEtaSpectralMulRRawBitLengths_le
+      q sample phase 19 2 hsample hphase,
+    highBandEtaSpectralMulRCoordinateBitLengths_le
+      q sample phase 19 2 hsample hphase
+  ⟩
+
+/-- The unnormalized DFT accumulator has explicit bit widths for both
+integer coordinates. Its logarithmic overhead is exactly the sample-count
+factor 77·2^(r+1), not an unproved generic word-width parameter. -/
+theorem highBandEtaSpectralFixedPointDFTSumBitLengths_le
+    (r pArg p0 k : ℕ) (m : ℤ)
+    (hEta : ∀ j, j < 2 ^ (r + 1) →
+      highBandEtaSpectralCoordinateMagnitude
+        (GFx.highBandKernelFixedPointEtaGridSample
+          r pArg (p0 + k + 2) j) ≤
+        19 * (2 : ℝ) ^ (p0 + k + 2))
+    (hPhase : ∀ j, j < 2 ^ (r + 1) →
+      highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralFixedPointPhase p0 k r pArg j m) ≤
+        2 * (2 : ℝ) ^ (p0 + k + 2)) :
+    highBandEtaSpectralSignedIntegerBitLength
+        (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m).re ≤
+      (p0 + k + 2) + Nat.clog 2 (77 * 2 ^ (r + 1)) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m).im ≤
+      (p0 + k + 2) + Nat.clog 2 (77 * 2 ^ (r + 1)) + 1 := by
+  let q : ℕ := p0 + k + 2
+  have hsum :=
+    highBandEtaSpectralFixedPointDFTSum_coordinateMagnitude_le
+      r pArg p0 k m hEta hPhase
+  have hRe :=
+    highBandEtaSpectralCoordinateMagnitude_re_le
+      (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m)
+      ((2 ^ (r + 1) : ℝ) * 77 * (2 : ℝ) ^ q) (by simpa [q] using hsum)
+  have hIm :=
+    highBandEtaSpectralCoordinateMagnitude_im_le
+      (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m)
+      ((2 ^ (r + 1) : ℝ) * 77 * (2 : ℝ) ^ q) (by simpa [q] using hsum)
+  have hRe' :
+      |((highBandEtaSpectralFixedPointDFTSum r pArg p0 k m).re : ℝ)| ≤
+        (77 * 2 ^ (r + 1) : ℕ) * (2 : ℝ) ^ q := by
+    calc
+      _ ≤ (2 ^ (r + 1) : ℝ) * 77 * (2 : ℝ) ^ q := hRe
+      _ = (77 * 2 ^ (r + 1) : ℕ) * (2 : ℝ) ^ q := by
+        push_cast
+        ring
+  have hIm' :
+      |((highBandEtaSpectralFixedPointDFTSum r pArg p0 k m).im : ℝ)| ≤
+        (77 * 2 ^ (r + 1) : ℕ) * (2 : ℝ) ^ q := by
+    calc
+      _ ≤ (2 ^ (r + 1) : ℝ) * 77 * (2 : ℝ) ^ q := hIm
+      _ = (77 * 2 ^ (r + 1) : ℕ) * (2 : ℝ) ^ q := by
+        push_cast
+        ring
+  exact ⟨
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m).re
+      (77 * 2 ^ (r + 1)) q hRe',
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m).im
+      (77 * 2 ^ (r + 1)) q hIm'
+  ⟩
+
+/-- Every scheduled normalized DFT coefficient has explicit coordinate
+bit widths. The coefficient's 309-unit coordinate envelope is converted
+directly to a signed-integer width at the output precision. -/
+theorem highBandEtaSpectralFixedPointDFTCoefficientBitLengths_le
+    (r pArg p0 k : ℕ) (m : ℤ)
+    (hsize : 2 ^ (r + 1) ≤ 2 ^ (p0 + k + 2))
+    (hEta : ∀ j, j < 2 ^ (r + 1) →
+      highBandEtaSpectralCoordinateMagnitude
+        (GFx.highBandKernelFixedPointEtaGridSample
+          r pArg (p0 + k + 2) j) ≤
+        19 * (2 : ℝ) ^ (p0 + k + 2))
+    (hPhase : ∀ j, j < 2 ^ (r + 1) →
+      highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralFixedPointPhase p0 k r pArg j m) ≤
+        2 * (2 : ℝ) ^ (p0 + k + 2)) :
+    highBandEtaSpectralSignedIntegerBitLength
+        (highBandEtaSpectralFixedPointDFTCoefficient
+          r pArg p0 k m).re ≤
+      (p0 + k + 2) + Nat.clog 2 309 + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (highBandEtaSpectralFixedPointDFTCoefficient
+          r pArg p0 k m).im ≤
+      (p0 + k + 2) + Nat.clog 2 309 + 1 := by
+  let q : ℕ := p0 + k + 2
+  have hcoeff :=
+    highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le
+      r pArg p0 k m hsize hEta hPhase
+  have hRe :=
+    highBandEtaSpectralCoordinateMagnitude_re_le
+      (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k m)
+      (309 * (2 : ℝ) ^ q) (by simpa [q] using hcoeff)
+  have hIm :=
+    highBandEtaSpectralCoordinateMagnitude_im_le
+      (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k m)
+      (309 * (2 : ℝ) ^ q) (by simpa [q] using hcoeff)
+  exact ⟨
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k m).re
+      309 q (by simpa [q] using hRe),
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k m).im
+      309 q (by simpa [q] using hIm)
+  ⟩
+
+/-- Scheduled finite-DFT phases have output-width certificates in
+integer bits, in addition to their real-coordinate envelopes. -/
+theorem highBandEtaSpectralFixedPointPhaseBitLengths_le_of_schedule
+    (N j : ℕ) (m : ℤ)
+    (hN : 8 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hmode :
+      |(m : ℝ)| ≤ (highBandEtaSpectralPrimitiveCutoff N : ℝ))
+    (hj : j < 2 ^ (highBandEtaSpectralGridExponent N + 1)) :
+    highBandEtaSpectralSignedIntegerBitLength
+        (highBandEtaSpectralFixedPointPhase
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N)
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N) j m).re ≤
+      highBandEtaSpectralOutputBits N + Nat.clog 2 2 + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (highBandEtaSpectralFixedPointPhase
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N)
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N) j m).im ≤
+      highBandEtaSpectralOutputBits N + Nat.clog 2 2 + 1 := by
+  have hphase :=
+    highBandEtaSpectralFixedPointPhase_coordinateMagnitude_le_of_schedule
+      N j m hN hTarget hmode hj
+  have hRe :=
+    highBandEtaSpectralCoordinateMagnitude_re_le
+      (highBandEtaSpectralFixedPointPhase
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N)
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N) j m)
+      (2 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N) hphase
+  have hIm :=
+    highBandEtaSpectralCoordinateMagnitude_im_le
+      (highBandEtaSpectralFixedPointPhase
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N)
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N) j m)
+      (2 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N) hphase
+  exact ⟨
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (highBandEtaSpectralFixedPointPhase
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N)
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N) j m).re
+      2 (highBandEtaSpectralOutputBits N) hRe,
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (highBandEtaSpectralFixedPointPhase
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N)
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N) j m).im
+      2 (highBandEtaSpectralOutputBits N) hIm
+  ⟩
+
+/-- Rational endpoint phases have the same scheduled integer-width
+certificate as the DFT character phases. -/
+theorem highBandEtaSpectralRationalPhaseBitLengths_le_of_schedule
+    (N : ℕ) (num den : ℤ) (m : ℤ)
+    (hN : 8 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
+    (hmode :
+      |(m : ℝ)| ≤ (highBandEtaSpectralPrimitiveCutoff N : ℝ)) :
+    highBandEtaSpectralSignedIntegerBitLength
+        (highBandEtaSpectralRationalPhase
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N) num den m).re ≤
+      highBandEtaSpectralOutputBits N + Nat.clog 2 2 + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (highBandEtaSpectralRationalPhase
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N) num den m).im ≤
+      highBandEtaSpectralOutputBits N + Nat.clog 2 2 + 1 := by
+  have hphase :=
+    highBandEtaSpectralRationalPhase_coordinateMagnitude_le_of_schedule
+      N num den m hN hTarget hden hx hmode
+  have hRe :=
+    highBandEtaSpectralCoordinateMagnitude_re_le
+      (highBandEtaSpectralRationalPhase
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N) num den m)
+      (2 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N) hphase
+  have hIm :=
+    highBandEtaSpectralCoordinateMagnitude_im_le
+      (highBandEtaSpectralRationalPhase
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N) num den m)
+      (2 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N) hphase
+  exact ⟨
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (highBandEtaSpectralRationalPhase
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N) num den m).re
+      2 (highBandEtaSpectralOutputBits N) hRe,
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (highBandEtaSpectralRationalPhase
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N) num den m).im
+      2 (highBandEtaSpectralOutputBits N) hIm
+  ⟩
+
+
+
 end ThreeTen
 end DirichletDivisor
