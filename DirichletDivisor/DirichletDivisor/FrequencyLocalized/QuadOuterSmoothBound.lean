@@ -24,12 +24,12 @@ theorem quadOuter_smooth_term_norm_le (α θ g y : ℝ) (hg : 0 < g)
     ‖1 / (2 * (Real.pi : ℂ) * Complex.I * (((α - θ * y : ℝ)) : ℂ))‖ ≤
       1 / (2 * Real.pi * g) := by
   have hπ : 0 < Real.pi := Real.pi_pos
-  rw [norm_div, norm_one, norm_mul, norm_mul, norm_mul, Complex.norm_I, Complex.norm_real,
-    Real.norm_eq_abs]
   have h2 : ‖(2 : ℂ)‖ = 2 := by simp
   have hπn : ‖(Real.pi : ℂ)‖ = Real.pi := by
     rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hπ]
-  rw [h2, hπn, mul_one]
+  have ha : ‖(((α - θ * y : ℝ)) : ℂ)‖ = |α - θ * y| := by
+    rw [Complex.norm_real, Real.norm_eq_abs]
+  rw [norm_div, norm_one, norm_mul, norm_mul, norm_mul, Complex.norm_I, h2, hπn, ha, mul_one]
   have hpos : 0 < 2 * Real.pi * g := by positivity
   rw [div_le_div_iff₀ (by positivity) hpos]
   nlinarith [mul_le_mul_of_nonneg_left hgap (by positivity : (0:ℝ) ≤ 2 * Real.pi)]
