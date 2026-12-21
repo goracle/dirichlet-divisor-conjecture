@@ -22,6 +22,20 @@
 > representation `highThetaBand(v)=P(6v-5)-P(3v-5)` and its
 > `9/2`-factor weight transfer are also present.
 
+> **New high-mode Fourier grid layer (source committed 2026-12-20; build
+> validation pending):** `FixedPointBumpMassFourier.lean` is now imported by
+> `FrequencyLocalized.lean`. It proves the exact finite-character filter for
+> the translated period-two eta grid, the Fourier-series formula for the
+> finite grid mean, reindexing to integer aliases, and cancellation of the
+> translation phase on every alias when the grid size is even. This closes
+> the abstract DFT identity for the normalization grid, but is not yet the
+> Riemann-error theorem: the remaining steps are to identify the translated
+> circle samples with `bumpMassGridPoint`, bound the noncentral eta aliases
+> explicitly using the stretched-exponential coefficient estimate, and feed
+> that bound into `bumpMassFixed_error_of_riemann`. The new module and its
+> umbrella import were added after the user-confirmed green build; do not
+> count them as build-validated until the next full build succeeds.
+>
 > **Live high-mode frontier:** the current tree additionally has
 > `highBandKernelFixedPointTrapezoid_total_error_of_grid_nodes`, which
 > pins the abstract primitive/weight/phase composition to the actual
