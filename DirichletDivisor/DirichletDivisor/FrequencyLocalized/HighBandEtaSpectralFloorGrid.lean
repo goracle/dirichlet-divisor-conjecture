@@ -1697,8 +1697,11 @@ theorem highBandEtaSpectralPrimitiveFixedPointErrorBound_le
       _ ≤ 2 ^ 7 / (2 : ℝ) ^ (9 * lgN) +
           2 * (L : ℝ) *
             (2 ^ 20 / (2 : ℝ) ^ (9 * lgN)) := by
-              exact add_le_add hzero'
-                (mul_le_mul_of_nonneg_left hmode' (by positivity))
+              exact add_le_add
+                (by simpa only [div_eq_mul_inv, one_mul] using hzero')
+                (mul_le_mul_of_nonneg_left
+                  (by simpa only [div_eq_mul_inv, one_mul] using hmode')
+                  (by positivity))
       _ ≤ 2 ^ 21 / (2 : ℝ) ^ (3 * lgN) +
           2 ^ 21 / (2 : ℝ) ^ (3 * lgN) :=
         add_le_add hzero'' htwice
