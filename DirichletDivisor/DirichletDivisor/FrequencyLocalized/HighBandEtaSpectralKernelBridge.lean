@@ -170,6 +170,7 @@ clamped, so no extra support hypotheses are needed for 3v-5 or 6v-5. -/
 theorem highBandEtaSpectralKernelNodeWeightFixedPoint_error :
     ∃ L₀ : ℕ, ∀ r pArg p0 k L M j : ℕ,
       L₀ ≤ L →
+      8 ≤ p0 + k + 2 →
       0 < M → j < M →
       8 ≤ p0 + k + 2 →
       1 ≤ r → r ≤ pArg →
@@ -643,7 +644,7 @@ theorem highBandEtaSpectralKernelTrapezoid_total_error :
   obtain ⟨L₀, hweightBound⟩ :=
     highBandEtaSpectralKernelNodeWeightFixedPoint_error
   refine ⟨L₀, ?_⟩
-  intro r pArg p0 k L Lphase s M X U hL hM hU hξ hMU hA hs
+  intro r pArg p0 k L Lphase s M X U hL hq hM hU hξ hMU hA hs
     hr hrArg hrq hqp hbudget hAη hsmall hsize hRangeL
     hAngleSmallL hp0 hcut hgrid hRangePhase hAngleSmallPhase hMode
   let q : ℕ := p0 + k + 2
@@ -675,8 +676,7 @@ theorem highBandEtaSpectralKernelTrapezoid_total_error :
             (highBandKernelGridNodeCoordinate M j) : ℂ)‖ ≤ εw := by
     intro j hj
     exact hweightBound r pArg p0 k L M j hL hM
-      (Finset.mem_range.mp hj)
-      (by simpa [q] using (show 8 ≤ p0 + k + 2 from by omega))
+      (Finset.mem_range.mp hj) hq
       hr hrArg hrq hqp hbudget hAη hsmall hsize hRangeL
       hAngleSmallL hp0 hcut hgrid
   have hphase :
