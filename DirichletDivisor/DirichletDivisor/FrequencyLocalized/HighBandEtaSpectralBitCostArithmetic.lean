@@ -2213,6 +2213,106 @@ theorem highBandEtaSpectralBumpMassInvFixed_coordinateMagnitude_le
   exact highBandEtaSpectralCoordinateMagnitude_le_of_val_norm
     q (GFx.bumpMassInvFixed q massFixed) 9 hvalNorm
 
+/-- Raw integer-width ledger for the fixed-point reciprocal of the
+bump mass. The numerator 2^(2q), the mass accumulator coordinate, the
+biased numerator, doubled denominator, and stored reciprocal output are
+all bounded. -/
+theorem highBandEtaSpectralBumpMassInvFixedRawBitLengths_le
+    (q : ℕ) (massFixed : GFx) (A : ℕ)
+    (hcoord :
+      highBandEtaSpectralCoordinateMagnitude massFixed ≤
+        (A : ℝ) * (2 : ℝ) ^ q)
+    (εM : ℝ) (hεM : 0 ≤ εM) (hsmall : εM ≤ 1 / 8)
+    (hmass :
+      ‖GFx.val q massFixed - (bumpMass : ℂ)‖ ≤ εM) :
+    highBandEtaSpectralSignedIntegerBitLength ((2 : ℤ) ^ (2 * q)) ≤
+      2 * q + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength massFixed.re ≤
+      q + Nat.clog 2 A + 1 ∧
+    highBandEtaSpectralRdivGRawBitLength_bounds
+      ((2 : ℤ) ^ (2 * q)) massFixed.re 1 A (2 * q)
+      (by
+        have hcast :
+            (((2 : ℤ) ^ (2 * q) : ℤ) : ℝ) =
+              (2 : ℝ) ^ (2 * q) := by
+          push_cast
+          rfl
+        rw [hcast, abs_of_nonneg (by positivity)]
+        norm_num)
+      (by
+        have hRe :=
+          highBandEtaSpectralCoordinateMagnitude_re_le
+            massFixed ((A : ℝ) * (2 : ℝ) ^ q) hcoord
+        have hqle : q ≤ 2 * q := by omega
+        have hpow :
+            (2 : ℝ) ^ q ≤ (2 : ℝ) ^ (2 * q) := by
+          exact_mod_cast
+            (Nat.pow_le_pow_right (by norm_num : 0 < 2) hqle)
+        calc
+          |(massFixed.re : ℝ)| ≤ (A : ℝ) * (2 : ℝ) ^ q := hRe
+          _ ≤ (A : ℝ) * (2 : ℝ) ^ (2 * q) :=
+            mul_le_mul_of_nonneg_left hpow (by positivity)) ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (2 * ((2 : ℤ) ^ (2 * q)) + massFixed.re) ≤
+      2 * q + Nat.clog 2 3 + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (2 * massFixed.re) ≤
+      2 * q + Nat.clog 2 (2 * A) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (GFx.bumpMassInvFixed q massFixed).re ≤
+      q + Nat.clog 2 9 + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (GFx.bumpMassInvFixed q massFixed).im ≤ 1 := by
+  have hpowCast (n : ℕ) :
+      (((2 : ℤ) ^ n : ℤ) : ℝ) = (2 : ℝ) ^ n := by
+    push_cast
+    rfl
+  have hnumAbs :
+      |(((2 : ℤ) ^ (2 * q) : ℤ) : ℝ)| ≤
+        (1 : ℝ) * (2 : ℝ) ^ (2 * q) := by
+    rw [hpowCast, abs_of_nonneg (by positivity), one_mul]
+  have hnumBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+      ((2 : ℤ) ^ (2 * q)) (2 * q) (by simpa using hnumAbs)
+  have hmassRe :=
+    highBandEtaSpectralCoordinateMagnitude_re_le
+      massFixed ((A : ℝ) * (2 : ℝ) ^ q) hcoord
+  have hmassBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      massFixed.re A q hmassRe
+  have hqle : q ≤ 2 * q := by omega
+  have hpow :
+      (2 : ℝ) ^ q ≤ (2 : ℝ) ^ (2 * q) := by
+    exact_mod_cast
+      (Nat.pow_le_pow_right (by norm_num : 0 < 2) hqle)
+  have hmassWide :
+      |(massFixed.re : ℝ)| ≤
+        (A : ℝ) * (2 : ℝ) ^ (2 * q) :=
+    hmassRe.trans
+      (mul_le_mul_of_nonneg_left hpow (by positivity))
+  have hraw :=
+    highBandEtaSpectralRdivGRawBitLength_bounds
+      ((2 : ℤ) ^ (2 * q)) massFixed.re 1 A (2 * q)
+      (by simpa using hnumAbs) hmassWide
+  have hinv :=
+    highBandEtaSpectralBumpMassInvFixed_coordinateMagnitude_le
+      q massFixed εM hεM hsmall hmass
+  have hinvRe :=
+    highBandEtaSpectralCoordinateMagnitude_re_le
+      (GFx.bumpMassInvFixed q massFixed)
+      (9 * (2 : ℝ) ^ q) hinv
+  have hinvReBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (GFx.bumpMassInvFixed q massFixed).re 9 q hinvRe
+  have hinvIm :
+      (GFx.bumpMassInvFixed q massFixed).im = 0 := rfl
+  have hinvImBits :
+      highBandEtaSpectralSignedIntegerBitLength
+          (GFx.bumpMassInvFixed q massFixed).im ≤ 1 := by
+    simp [hinvIm, highBandEtaSpectralSignedIntegerBitLength]
+  exact ⟨hnumBits, hmassBits, hraw, hraw.1, hraw.2,
+    hinvReBits, hinvImBits⟩
+
 /-- The actual normalized eta grid word has O(2^q) integer
 coordinates. The proof follows the generated computation: bound every
 unnormalized bump word, construct the Fourier-certified mass and its
