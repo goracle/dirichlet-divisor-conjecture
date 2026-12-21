@@ -688,6 +688,9 @@ private theorem highBandEtaSpectral_budget_linear
 
 /-- The selected pArg and q satisfy the exact arithmetic-budget
 hypothesis required by the fixed-point bump and DFT sample evaluators. -/
+/-- The widened argument precision and shared output precision
+satisfy the exact fixed-point arithmetic budget used by the bump and DFT
+evaluators. -/
 theorem highBandEtaSpectralArgumentArithmeticBudget
     (N : ℕ) (hN : 2 ≤ N) :
     (4 : ℝ) ^ (2 * highBandEtaSpectralArgumentBits N) *
@@ -706,6 +709,7 @@ theorem highBandEtaSpectralArgumentArithmeticBudget
         (2 : ℝ) ^ (4 * lgN + 14) := by
     exact_mod_cast hlinearNat
   have hq : highBandEtaSpectralOutputBits N = 54 * lgN + 14 := by
+    show highBandEtaSpectralOutputBits N = 54 * lgN + 14
     rw [highBandEtaSpectralOutputBits_eq]
   have hp : highBandEtaSpectralArgumentBits N = 10 * lgN := by
     rfl
@@ -744,7 +748,7 @@ theorem highBandEtaSpectralArgumentArithmeticBudget
 
 
 
-/-- The spare eight logarithmic bits dominate the linear coefficient in
+/-- The spare four logarithmic bits dominate the linear coefficient in
 the fixed-point Taylor/DFT arithmetic budget. -/
 theorem highBandEtaSpectralBumpMass_le_two :
     DirichletDivisor.bumpMass ≤ 2 := by
@@ -948,9 +952,9 @@ theorem highBandEtaSpectralMassGridRoundingError_le_one_sixteenth
   have hlgN : 1 ≤ lgN := by
     dsimp [lgN, highBandEtaSpectralLogBits]
     exact Nat.clog_pos Nat.one_lt_two (by omega)
-  have hp : p = 6 * lgN := by rfl
-  have hq : q = 38 * lgN + 14 := by
-    show highBandEtaSpectralOutputBits N = 38 * lgN + 14
+  have hp : p = 10 * lgN := by rfl
+  have hq : q = 54 * lgN + 14 := by
+    show highBandEtaSpectralOutputBits N = 54 * lgN + 14
     rw [highBandEtaSpectralOutputBits_eq]
   have hp6 : 6 ≤ p := by omega
   have hq6 : 6 ≤ q := by omega
