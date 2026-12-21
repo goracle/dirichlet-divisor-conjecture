@@ -3322,5 +3322,77 @@ theorem highBandEtaSpectralRationalPhaseOuterSquareRawBitLengths_le
   ⟩
 
 
+
+
+/-- The rational phase numerator is small enough for the scheduled
+range-reduced exponential whenever the exact endpoint lies in [-1,1] and
+the rational division angle error is at most one. -/
+theorem highBandEtaSpectralRationalPhaseNumerator_abs_le_of_angle_contract
+    (p0 k : ℕ) (num den m : ℤ)
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
+    (hRange : 16 * |(m : ℝ)| ≤ (2 : ℝ) ^ (k + 1))
+    (hAngleSmall :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1) :
+    |((highBandEtaSpectralRationalPhaseNumerator
+        p0 num den m : ℤ) : ℝ)| ≤
+      4 * (2 : ℝ) ^ (p0 + k) := by
+  let T : ℤ := highBandEtaSpectralRationalPhaseNumerator p0 num den m
+  let θ : ℝ := -Real.pi * (m : ℝ) * ((num : ℝ) / (den : ℝ))
+  have hAngle :=
+    highBandEtaSpectralRationalPhaseNumerator_angle_error
+      p0 num den m hden hx
+  have htheta : |θ| ≤ (2 : ℝ) ^ (k + 1) := by
+    dsimp [θ]
+    rw [abs_mul, abs_mul, abs_neg,
+      abs_of_pos Real.pi_pos]
+    have hpi4 : Real.pi ≤ 4 := Real.pi_lt_four.le
+    have hpim : Real.pi * |(m : ℝ)| ≤ 4 * |(m : ℝ)| :=
+      mul_le_mul_of_nonneg_right hpi4 (abs_nonneg _)
+    calc
+      Real.pi * |(m : ℝ)| *
+          |(num : ℝ) / (den : ℝ)|
+        ≤ 4 * |(m : ℝ)| * 1 :=
+          mul_le_mul hpim hx (by positivity) (by positivity)
+      _ ≤ 16 * |(m : ℝ)| := by nlinarith
+      _ ≤ (2 : ℝ) ^ (k + 1) := hRange
+  have htriangle :
+      |(T : ℝ) / 2 ^ p0| ≤
+        |(T : ℝ) / 2 ^ p0 - θ| + |θ| := by
+    have h := abs_sub_abs_le_abs_sub
+      ((T : ℝ) / 2 ^ p0) θ
+    linarith
+  have hTscaled :
+      |(T : ℝ) / 2 ^ p0| ≤
+        (2 : ℝ) ^ (k + 1) + 1 := by
+    have hAngleBound : |(T : ℝ) / 2 ^ p0 - θ| ≤ 1 :=
+      hAngle.trans hAngleSmall
+    linarith
+  have hpow : (2 : ℝ) ^ (k + 1) + 1 ≤
+      4 * (2 : ℝ) ^ k := by
+    have hk : 1 ≤ (2 : ℝ) ^ k :=
+      one_le_pow₀ (by norm_num)
+    rw [pow_succ]
+    linarith
+  have hTfinal :
+      |(T : ℝ) / 2 ^ p0| ≤ 4 * (2 : ℝ) ^ k :=
+    hTscaled.trans hpow
+  have hp0pos : 0 < (2 : ℝ) ^ p0 := by positivity
+  have hTbound :
+      |(T : ℝ)| ≤
+        (4 * (2 : ℝ) ^ k) * (2 : ℝ) ^ p0 := by
+    rw [abs_div, abs_of_pos hp0pos] at hTfinal
+    exact (div_le_iff₀ hp0pos).mp hTfinal
+  calc
+    |((highBandEtaSpectralRationalPhaseNumerator
+        p0 num den m : ℤ) : ℝ)|
+      = |(T : ℝ)| := by simp [T]
+    _ ≤ (4 * (2 : ℝ) ^ k) * (2 : ℝ) ^ p0 := hTbound
+    _ = 4 * (2 : ℝ) ^ (p0 + k) := by
+      rw [pow_add]
+      ring
+
+
 end ThreeTen
 end DirichletDivisor
