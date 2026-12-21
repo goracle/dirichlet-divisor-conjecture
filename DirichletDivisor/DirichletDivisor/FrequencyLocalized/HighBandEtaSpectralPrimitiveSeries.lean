@@ -726,3 +726,166 @@ theorem highBandKernelWeightFromSpectralPrimitive_error :
 end GFx
 end ThreeTen
 end DirichletDivisor
+
+
+/-! ## An explicit logarithmic-squared cutoff -/
+
+namespace DirichletDivisor
+namespace ThreeTen
+namespace GFx
+
+/-- Fixed threshold after which the uniform integrated Fourier tail bound
+holds. -/
+noncomputable def highBandEtaSpectralPrimitiveCutoffThreshold : ℕ :=
+  Classical.choose highBandEtaSpectralPrimitiveFiniteSumClampedReal_error
+
+/-- The finite spectral cutoff is the larger of the analytic tail threshold
+and ceil(9(log N)^2). -/
+noncomputable def highBandEtaSpectralPrimitiveLogCutoff
+    (N : ℕ) : ℕ :=
+  max highBandEtaSpectralPrimitiveCutoffThreshold
+    (Nat.ceil (9 * (Real.log (N : ℝ)) ^ 2))
+
+/-- With the logarithmic-squared cutoff, the uniform primitive error is at
+most N^(-2) for all sufficiently large N. -/
+theorem highBandEtaSpectralPrimitiveLogCutoff_error :
+    ∃ N₀ : ℝ, 2 ≤ N₀ ∧
+      ∀ N : ℕ, ∀ x : ℝ,
+        N₀ ≤ (N : ℝ) →
+        |highBandEtaSpectralPrimitiveFiniteSumClampedReal
+            (highBandEtaSpectralPrimitiveLogCutoff N) x -
+          highBandEtaPrimitive x| ≤
+          (N : ℝ) ^ (-2 : ℝ) := by
+  let S : ℝ := ∑' k : ℕ, (((k + 1 : ℝ) ^ 2)⁻¹)
+  let C : ℝ := 2 ^ 17 * S
+  have hS : 0 ≤ S :=
+    tsum_nonneg (fun k => by positivity)
+  have hC : 0 ≤ C := by
+    dsimp [C]
+    positivity
+  obtain ⟨N₀, hprimitive⟩ :=
+    highBandEtaSpectralPrimitiveFiniteSumClampedReal_error
+  refine ⟨max 2 C, le_max_left _ _, ?_⟩
+  intro N x hN
+  let L : ℕ := highBandEtaSpectralPrimitiveLogCutoff N
+  let X : ℝ := 9 * (Real.log (N : ℝ)) ^ 2
+  have hNlarge : 2 ≤ (N : ℝ) :=
+    le_trans (le_max_left 2 C) hN
+  have hNpos : 0 < (N : ℝ) := by linarith
+  have hNge1 : 1 ≤ (N : ℝ) := by linarith
+  have hlog : 0 ≤ Real.log (N : ℝ) :=
+    Real.log_nonneg hNge1
+  have hLthreshold :
+      highBandEtaSpectralPrimitiveCutoffThreshold ≤ L := by
+    dsimp [L, highBandEtaSpectralPrimitiveLogCutoff]
+    exact Nat.le_max_left _ _
+  have hLceil :
+      Nat.ceil X ≤ L := by
+    dsimp [L, X, highBandEtaSpectralPrimitiveLogCutoff]
+    exact Nat.le_max_right _ _
+  have hXnonneg : 0 ≤ X := by
+    dsimp [X]
+    positivity
+  have hceil :
+      X ≤ (Nat.ceil X : ℝ) := by
+    exact Nat.le_ceil X
+  have hceilL : (Nat.ceil X : ℝ) ≤ (L : ℝ) := by
+    exact_mod_cast hLceil
+  have hXL : X ≤ (L : ℝ) :=
+    le_trans hceil hceilL
+  have hrootX : 3 * Real.log (N : ℝ) ≤ Real.sqrt X := by
+    have hsq : (3 * Real.log (N : ℝ)) ^ 2 = X := by
+      dsimp [X]
+      ring
+    rw [← hsq]
+    have hroot := Real.sq_sqrt hXnonneg
+    have hrootNonneg := Real.sqrt_nonneg X
+    have hleftNonneg : 0 ≤ 3 * Real.log (N : ℝ) := by positivity
+    nlinarith
+  have hrootL :
+      3 * Real.log (N : ℝ) ≤ Real.sqrt (L : ℝ) :=
+    le_trans hrootX (Real.sqrt_le_sqrt hXL)
+  have hExp :
+      Real.exp (-3 * Real.log (N : ℝ)) =
+        (N : ℝ) ^ (-3 : ℝ) := by
+    rw [Real.rpow_def_of_pos hNpos]
+    congr 1
+    ring
+  have hExpBound :
+      Real.exp (-Real.sqrt (L : ℝ)) ≤
+        (N : ℝ) ^ (-3 : ℝ) := by
+    calc
+      Real.exp (-Real.sqrt (L : ℝ))
+          ≤ Real.exp (-3 * Real.log (N : ℝ)) :=
+            Real.exp_le_exp.mpr (by linarith)
+      _ = (N : ℝ) ^ (-3 : ℝ) := hExp
+  have hprimitive' :=
+    hprimitive L x hLthreshold
+  have hprimitiveC :
+      |highBandEtaSpectralPrimitiveFiniteSumClampedReal L x -
+          highBandEtaPrimitive x| ≤
+        C * Real.exp (-Real.sqrt (L : ℝ)) := by
+    simpa [C, S, mul_comm, mul_left_comm, mul_assoc] using hprimitive'
+  have hCN : C ≤ (N : ℝ) :=
+    le_trans (le_max_right 2 C) hN
+  have hpowNonneg : 0 ≤ (N : ℝ) ^ (-3 : ℝ) :=
+    Real.rpow_nonneg hNpos.le _
+  have hpow :
+      (N : ℝ) ^ (-3 : ℝ) * (N : ℝ) =
+        (N : ℝ) ^ (-2 : ℝ) := by
+    calc
+      (N : ℝ) ^ (-3 : ℝ) * (N : ℝ)
+          = (N : ℝ) ^ (-3 : ℝ) * (N : ℝ) ^ (1 : ℝ) := by
+              rw [Real.rpow_one]
+      _ = (N : ℝ) ^ ((-3 : ℝ) + 1) := by
+            rw [← Real.rpow_add hNpos]
+      _ = (N : ℝ) ^ (-2 : ℝ) := by congr 1 <;> norm_num
+  calc
+    |highBandEtaSpectralPrimitiveFiniteSumClampedReal L x -
+        highBandEtaPrimitive x|
+      ≤ C * Real.exp (-Real.sqrt (L : ℝ)) := hprimitiveC
+    _ ≤ C * (N : ℝ) ^ (-3 : ℝ) :=
+      mul_le_mul_of_nonneg_left hExpBound hC
+    _ ≤ (N : ℝ) ^ (-2 : ℝ) := by
+      calc
+        C * (N : ℝ) ^ (-3 : ℝ)
+            ≤ (N : ℝ) * (N : ℝ) ^ (-3 : ℝ) :=
+              mul_le_mul_of_nonneg_right hCN hpowNonneg
+        _ = (N : ℝ) ^ (-3 : ℝ) * (N : ℝ) := by ring
+        _ = (N : ℝ) ^ (-2 : ℝ) := hpow
+
+/-- The same logarithmic-squared spectral cutoff gives an N^(-2) error
+for the complete high-band Poisson weight. -/
+theorem highBandKernelWeightFromSpectralPrimitiveLogCutoff_error :
+    ∃ N₀ : ℝ, 2 ≤ N₀ ∧
+      ∀ N : ℕ, ∀ v : ℝ,
+        N₀ ≤ (N : ℝ) →
+        2 / 3 ≤ v → v ≤ 2 →
+        |highBandKernelWeightFromSpectralPrimitive
+            (highBandEtaSpectralPrimitiveLogCutoff N) v -
+          highThetaBand v * v ^ (-2 : ℝ)| ≤
+          (9 / 2 : ℝ) * (N : ℝ) ^ (-2 : ℝ) := by
+  obtain ⟨N₀, hprimitive⟩ :=
+    highBandEtaSpectralPrimitiveLogCutoff_error
+  refine ⟨N₀, hprimitive.1, ?_⟩
+  intro N v hN hvlo hvhi
+  let ε : ℝ := (N : ℝ) ^ (-2 : ℝ)
+  have hε : 0 ≤ ε := by
+    dsimp [ε]
+    exact Real.rpow_nonneg (by positivity) _
+  have hprimitive' : ∀ x : ℝ,
+      |highBandEtaSpectralPrimitiveFiniteSumClampedReal
+          (highBandEtaSpectralPrimitiveLogCutoff N) x -
+        highBandEtaPrimitive x| ≤ ε := by
+    intro x
+    simpa [ε] using hprimitive.2 N x hN
+  have hweight :=
+    highBandKernelWeightFromPrimitive_error
+      (highBandEtaSpectralPrimitiveFiniteSumClampedReal
+        (highBandEtaSpectralPrimitiveLogCutoff N))
+      ε v hε hvlo hvhi hprimitive'
+  simpa [highBandKernelWeightFromSpectralPrimitive, ε] using hweight
+
+end GFx
+end ThreeTen
+end DirichletDivisor
