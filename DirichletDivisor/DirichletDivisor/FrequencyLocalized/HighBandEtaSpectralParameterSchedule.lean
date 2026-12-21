@@ -171,9 +171,8 @@ theorem highBandEtaSpectralGridSize_lt_four_target
     dsimp [r, T, highBandEtaSpectralGridExponent]
     exact Nat.pow_pred_clog_lt_self 2 hTarget
   have htwo : 2 ^ r = 2 * 2 ^ (r - 1) := by
-    have hpredPos : 1 ≤ r := by
-      have := Nat.clog_pos Nat.one_lt_two hTarget
-      omega
+    have hpredPos : 1 ≤ r :=
+      Nat.clog_pos Nat.one_lt_two hTarget
     have hrr : r = (r - 1) + 1 := by omega
     calc 2 ^ r = 2 ^ ((r - 1) + 1) := by rw [← hrr]
       _ = 2 * 2 ^ (r - 1) := by rw [pow_succ]; ring
