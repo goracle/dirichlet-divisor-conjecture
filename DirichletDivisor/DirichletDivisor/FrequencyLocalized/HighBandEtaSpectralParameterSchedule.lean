@@ -337,9 +337,9 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
   let lgN : ℕ := Nat.clog 2 N
   let r : ℕ := Nat.clog 2 (highBandEtaSpectralGridTarget N)
   let L : ℕ := highBandEtaSpectralPrimitiveCutoff N
-  let pArg : ℕ := 6 * lgN
-  let p0 : ℕ := 30 * lgN
-  let k : ℕ := 8 * lgN + 12
+  let pArg : ℕ := 10 * lgN
+  let p0 : ℕ := 36 * lgN
+  let k : ℕ := 16 * lgN + 12
   let q : ℕ := p0 + k + 2
   have hlgN : 1 ≤ lgN := by
     dsimp [lgN]
@@ -389,7 +389,7 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
   have hpArg : r ≤ pArg := by
     dsimp [pArg]
     exact hrle
-  have hqval : q = 38 * lgN + 14 := by
+  have hqval : q = 54 * lgN + 14 := by
     dsimp [q, p0, k]
     omega
   have hrq : r ≤ q := by
@@ -400,7 +400,7 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
     dsimp [pArg]
     omega
   have hrp0k : r ≤ p0 + k := by
-    rw [show p0 + k = 38 * lgN + 12 by
+    rw [show p0 + k = 52 * lgN + 12 by
       dsimp [p0, k]
       omega]
     omega
@@ -432,42 +432,44 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
       _ ≤ (2 : ℝ) ^ (k + 1) := by
             exact_mod_cast hpowNat
   have hangleBaseNat :
-      40 * (30 * lgN + 1) ≤ 2 ^ (24 * lgN) :=
+      1280 * (36 * lgN + 1) ≤ 2 ^ (30 * lgN) :=
     highBandEtaSpectral_linear_roundoff_bound lgN hlgN
   have hangleBase :
-      40 * (30 * (lgN : ℝ) + 1) ≤
-        (2 : ℝ) ^ (24 * lgN) := by
+      1280 * (36 * (lgN : ℝ) + 1) ≤
+        (2 : ℝ) ^ (30 * lgN) := by
     exact_mod_cast hangleBaseNat
   have hAngleFirst :
-      20 * (L : ℝ) * (30 * (lgN : ℝ) + 1) /
-          (2 : ℝ) ^ (30 * lgN) ≤ 1 / 2 := by
+      20 * (L : ℝ) * (36 * (lgN : ℝ) + 1) /
+          (2 : ℝ) ^ (36 * lgN) ≤ 1 / 2 := by
     have hmul :
-        20 * (L : ℝ) * (30 * (lgN : ℝ) + 1) ≤
-          20 * (2 : ℝ) ^ (6 * lgN) * (30 * (lgN : ℝ) + 1) :=
+        20 * (L : ℝ) * (36 * (lgN : ℝ) + 1) ≤
+          20 * (2 : ℝ) ^ (6 * lgN) * (36 * (lgN : ℝ) + 1) :=
       mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_left hLpow (by norm_num))
         (by positivity)
     have hexp :
-        (2 : ℝ) ^ (30 * lgN) =
-          (2 : ℝ) ^ (6 * lgN) * (2 : ℝ) ^ (24 * lgN) := by
+        (2 : ℝ) ^ (36 * lgN) =
+          (2 : ℝ) ^ (6 * lgN) * (2 : ℝ) ^ (30 * lgN) := by
       rw [← pow_add]
       congr 1
       omega
     have hdiv :
-        20 * (2 : ℝ) ^ (6 * lgN) * (30 * (lgN : ℝ) + 1) /
-            (2 : ℝ) ^ (30 * lgN) ≤ 1 / 2 := by
+        20 * (2 : ℝ) ^ (6 * lgN) *
+            (36 * (lgN : ℝ) + 1) /
+          (2 : ℝ) ^ (36 * lgN) ≤ 1 / 2 := by
       rw [hexp]
       apply (div_le_iff₀ (by positivity : (0 : ℝ) <
-        (2 : ℝ) ^ (6 * lgN) * (2 : ℝ) ^ (24 * lgN))).2
+        (2 : ℝ) ^ (6 * lgN) * (2 : ℝ) ^ (30 * lgN))).2
       have hA6 : (0 : ℝ) < (2 : ℝ) ^ (6 * lgN) := by positivity
-      linarith [mul_le_mul_of_nonneg_left hangleBase hA6.le]
+      have hm := mul_le_mul_of_nonneg_left hangleBase hA6.le
+      nlinarith
     exact (div_le_div_of_nonneg_right hmul (by positivity)).trans hdiv
   have hAngleSecond :
-      1 / (2 * (2 : ℝ) ^ (30 * lgN)) ≤ 1 / 2 := by
-    have hpow : 1 ≤ (2 : ℝ) ^ (30 * lgN) :=
+      1 / (2 * (2 : ℝ) ^ (36 * lgN)) ≤ 1 / 2 := by
+    have hpow : 1 ≤ (2 : ℝ) ^ (36 * lgN) :=
       one_le_pow₀ (by norm_num)
     apply (div_le_iff₀ (by positivity : (0 : ℝ) <
-      2 * (2 : ℝ) ^ (30 * lgN))).2
+      2 * (2 : ℝ) ^ (36 * lgN))).2
     linarith
   have hAngleSmall :
       20 * (L : ℝ) * ((p0 : ℝ) + 1) / (2 : ℝ) ^ p0 +
