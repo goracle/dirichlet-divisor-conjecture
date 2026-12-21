@@ -53,7 +53,6 @@ theorem piFx_scaled_gt_two
   have hpiErr := piFx_error q
   have hpiLower := (abs_le.mp hpiErr).1
   have hpi3 : 3 < Real.pi := Real.pi_gt_three
-  dsimp at hpiLower
   linarith
 
 /-- In particular, the integer denominator used by the fixed-point
@@ -90,6 +89,8 @@ theorem highBandEtaSpectralInversePiMode_error
   have hpiApprox := piFx_scaled_gt_two q hq
   have hpiReal : 0 < (piFx q : ℝ) :=
     (lt_div_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ q)).1 (by linarith)
+  have hmInt : 0 < (m : ℤ) := by exact_mod_cast hm
+  have hpiInt : 0 < piFx q := piFx_pos_of_eight_le q hq
   have hdenInt : 0 < d.re * d.re + d.im * d.im := by
     dsimp [d, highBandEtaSpectralPiModeDenominator]
     simp
