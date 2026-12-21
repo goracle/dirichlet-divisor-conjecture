@@ -2005,6 +2005,17 @@ theorem highBandEtaSpectralBumpMassFixed_coordinateMagnitude_le_of_grid_bound
       r pArg q j hqp
       (hgrid j (Nat.pos_of_ne_zero hj0) hj) hbudget
 
+abbrev highBandEtaSpectralBumpMassGridSumPrefixBitLengths
+    (r pArg q n : ℕ) : Prop :=
+    highBandEtaSpectralSignedIntegerBitLength
+        ((Finset.range n).sum
+          (fun j => (GFx.bumpMassGridSample r pArg q j).re)) ≤
+        q + Nat.clog 2 (2 * n) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        ((Finset.range n).sum
+          (fun j => (GFx.bumpMassGridSample r pArg q j).im)) ≤
+        q + Nat.clog 2 (2 * n) + 1
+
 /-- Every prefix of the exact bump-mass grid accumulator has
 explicit signed-integer widths. This accounts for all intermediate
 integer additions, not only the final Finset sum. -/
@@ -2015,14 +2026,7 @@ theorem highBandEtaSpectralBumpMassGridSumPrefixBitLengths_le
       highBandEtaSpectralCoordinateMagnitude
         (GFx.bumpMassGridSample r pArg q j) ≤
         2 * (2 : ℝ) ^ q) :
-    highBandEtaSpectralSignedIntegerBitLength
-        ((Finset.range n).sum
-          (fun j => (GFx.bumpMassGridSample r pArg q j).re)) ≤
-        q + Nat.clog 2 (2 * n) + 1 ∧
-    highBandEtaSpectralSignedIntegerBitLength
-        ((Finset.range n).sum
-          (fun j => (GFx.bumpMassGridSample r pArg q j).im)) ≤
-        q + Nat.clog 2 (2 * n) + 1 := by
+    highBandEtaSpectralBumpMassGridSumPrefixBitLengths r pArg q n := by
   let terms : ℕ → GFx := fun j => GFx.bumpMassGridSample r pArg q j
   have hsum :=
     highBandEtaSpectralCoordinateMagnitude_rangeSum_le
@@ -2047,12 +2051,12 @@ theorem highBandEtaSpectralBumpMassGridSumPrefixBitLengths_le
           _ ≤ (n : ℝ) * (2 * (2 : ℝ) ^ q) := hsum
           _ = 2 * (n : ℝ) * (2 : ℝ) ^ q := by ring)
   have hRe'' :
-      |((((Finset.range n).sum
+      |(((Finset.range n).sum
           (fun j => (GFx.bumpMassGridSample r pArg q j).re) : ℤ) : ℝ)| ≤
         (2 * n : ℕ) * (2 : ℝ) ^ q := by
     simpa [terms] using hRe
   have hIm'' :
-      |((((Finset.range n).sum
+      |(((Finset.range n).sum
           (fun j => (GFx.bumpMassGridSample r pArg q j).im) : ℤ) : ℝ)| ≤
         (2 * n : ℕ) * (2 : ℝ) ^ q := by
     simpa [terms] using hIm
@@ -2077,90 +2081,52 @@ theorem highBandEtaSpectralBumpMassFixedRawBitLengths_le
         (GFx.bumpMassGridSample r pArg q j) ≤
         2 * (2 : ℝ) ^ q) :
     (∀ n, n ≤ 2 ^ (r + 1) →
-      highBandEtaSpectralBumpMassGridSumPrefixBitLengths_le
-        r pArg q n hsample) ∧
-    highBandEtaSpectralMulRRawBitLengths_le
+      highBandEtaSpectralBumpMassGridSumPrefixBitLengths r pArg q n) ∧
+    highBandEtaSpectralMulRRawBitLengths
       q (GFx.bumpMassGridWidth r q)
         (GFx.bumpMassGridSum r pArg q)
-      1 (2 * 2 ^ (r + 1)) (by
-        have hpowNat : 2 ^ (q - r) ≤ 2 ^ q :=
-          Nat.pow_le_pow_right (by omega : 0 < 2) (Nat.sub_le q r)
-        have hpowReal :
-            (((2 : ℤ) ^ (q - r) : ℤ) : ℝ) ≤ (2 : ℝ) ^ q := by
-          exact_mod_cast hpowNat
-        change max
-          |(((2 : ℤ) ^ (q - r) : ℤ) : ℝ)|
-          |((0 : ℤ) : ℝ)| ≤ (1 : ℝ) * (2 : ℝ) ^ q
-        rw [abs_of_nonneg (by positivity)]
-        simpa using hpowReal)
-      (by
-        have hsum :=
-          highBandEtaSpectralCoordinateMagnitude_rangeSum_le
-            (2 ^ (r + 1))
-            (fun j => GFx.bumpMassGridSample r pArg q j)
-            (2 * (2 : ℝ) ^ q) (by positivity)
-            (by intro j hj; exact hsample j hj)
-        have hsum' :
-            highBandEtaSpectralCoordinateMagnitude
-              (GFx.bumpMassGridSum r pArg q) ≤
-              (2 * 2 ^ (r + 1) : ℕ) * (2 : ℝ) ^ q := by
-          simpa [GFx.bumpMassGridSum] using
-            (calc
-              highBandEtaSpectralCoordinateMagnitude
-                  (⟨(Finset.range (2 ^ (r + 1))).sum
-                      (fun j => (GFx.bumpMassGridSample r pArg q j).re),
-                    (Finset.range (2 ^ (r + 1))).sum
-                      (fun j => (GFx.bumpMassGridSample r pArg q j).im)⟩ : GFx)
-                  ≤ (2 ^ (r + 1) : ℝ) *
-                      (2 * (2 : ℝ) ^ q) := hsum
-              _ = (2 * 2 ^ (r + 1) : ℕ) * (2 : ℝ) ^ q := by
-                push_cast
-                ring)
-        exact hsum') := by
-  constructor
-  · intro n hn
-    exact highBandEtaSpectralBumpMassGridSumPrefixBitLengths_le
-      r pArg q n hn hsample
-  · exact highBandEtaSpectralMulRRawBitLengths_le
-      q (GFx.bumpMassGridWidth r q)
-      (GFx.bumpMassGridSum r pArg q)
-      1 (2 * 2 ^ (r + 1))
-      (by
-        have hpowNat : 2 ^ (q - r) ≤ 2 ^ q :=
-          Nat.pow_le_pow_right (by omega : 0 < 2) (Nat.sub_le q r)
-        have hpowReal :
-            (((2 : ℤ) ^ (q - r) : ℤ) : ℝ) ≤ (2 : ℝ) ^ q := by
-          exact_mod_cast hpowNat
-        change max
-          |(((2 : ℤ) ^ (q - r) : ℤ) : ℝ)|
-          |((0 : ℤ) : ℝ)| ≤ (1 : ℝ) * (2 : ℝ) ^ q
-        rw [abs_of_nonneg (by positivity)]
-        simpa using hpowReal)
-      (by
-        have hsum :=
-          highBandEtaSpectralCoordinateMagnitude_rangeSum_le
-            (2 ^ (r + 1))
-            (fun j => GFx.bumpMassGridSample r pArg q j)
-            (2 * (2 : ℝ) ^ q) (by positivity)
-            (by intro j hj; exact hsample j hj)
-        have hsum' :
-            highBandEtaSpectralCoordinateMagnitude
-              (GFx.bumpMassGridSum r pArg q) ≤
-              (2 * 2 ^ (r + 1) : ℕ) * (2 : ℝ) ^ q := by
-          simpa [GFx.bumpMassGridSum] using
-            (calc
-              highBandEtaSpectralCoordinateMagnitude
-                  (⟨(Finset.range (2 ^ (r + 1))).sum
-                      (fun j => (GFx.bumpMassGridSample r pArg q j).re),
-                    (Finset.range (2 ^ (r + 1))).sum
-                      (fun j => (GFx.bumpMassGridSample r pArg q j).im)⟩ : GFx)
-                  ≤ (2 ^ (r + 1) : ℝ) *
-                      (2 * (2 : ℝ) ^ q) := hsum
-              _ = (2 * 2 ^ (r + 1) : ℕ) * (2 : ℝ) ^ q := by
-                push_cast
-                ring)
-        exact hsum')
-  ⟩
+      1 (2 * 2 ^ (r + 1)) := by
+  have hpowNat : 2 ^ (q - r) ≤ 2 ^ q :=
+    Nat.pow_le_pow_right (by omega : 0 < 2) (Nat.sub_le q r)
+  have hpowReal :
+      (((2 : ℤ) ^ (q - r) : ℤ) : ℝ) ≤ (2 : ℝ) ^ q := by
+    exact_mod_cast hpowNat
+  have hW :
+      highBandEtaSpectralCoordinateMagnitude
+          (GFx.bumpMassGridWidth r q) ≤
+        ((1 : ℕ) : ℝ) * (2 : ℝ) ^ q := by
+    rw [Nat.cast_one, one_mul]
+    unfold highBandEtaSpectralCoordinateMagnitude GFx.bumpMassGridWidth
+    refine max_le ?_ ?_
+    · show |(((2 : ℤ) ^ (q - r) : ℤ) : ℝ)| ≤ (2 : ℝ) ^ q
+      rw [abs_of_nonneg (by positivity)]
+      exact hpowReal
+    · show |((0 : ℤ) : ℝ)| ≤ (2 : ℝ) ^ q
+      rw [Int.cast_zero, abs_zero]
+      positivity
+  have hS :
+      highBandEtaSpectralCoordinateMagnitude
+          (GFx.bumpMassGridSum r pArg q) ≤
+        ((2 * 2 ^ (r + 1) : ℕ) : ℝ) * (2 : ℝ) ^ q := by
+    have hsum :=
+      highBandEtaSpectralCoordinateMagnitude_rangeSum_le
+        (2 ^ (r + 1))
+        (fun j => GFx.bumpMassGridSample r pArg q j)
+        (2 * (2 : ℝ) ^ q) (by positivity)
+        (fun j hj => hsample j hj)
+    have hconv :
+        ((2 ^ (r + 1) : ℕ) : ℝ) * (2 * (2 : ℝ) ^ q) =
+          ((2 * 2 ^ (r + 1) : ℕ) : ℝ) * (2 : ℝ) ^ q := by
+      push_cast
+      ring
+    rw [hconv] at hsum
+    exact hsum
+  exact ⟨fun n hn =>
+      highBandEtaSpectralBumpMassGridSumPrefixBitLengths_le
+        r pArg q n hn hsample,
+    highBandEtaSpectralMulRRawBitLengths_le
+      q (GFx.bumpMassGridWidth r q) (GFx.bumpMassGridSum r pArg q)
+      1 (2 * 2 ^ (r + 1)) hW hS⟩
 
 /-- The reciprocal-normalization word has bounded coordinates whenever
 the certified mass error is at most 1/8. The lower bound bumpMass≥1/4
