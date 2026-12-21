@@ -2155,5 +2155,76 @@ theorem highBandEtaSpectralKernelGlobalFloorGridError_le_inv_cube :
       dsimp [C]
       ring
 
+
+
+/-- The complete dyadic-interior replacement by the generated spectral
+floor-grid evaluator is O(N^-2). This uses the shared once-per-product
+factorization pair budget; the spectral approximation itself contributes
+only the O(N^-3) kernel error. -/
+theorem highBandEtaSpectralDyadicInteriorPairSumError_le_inv_sq :
+    ∃ C N₀ : ℝ, 0 ≤ C ∧ 2 ≤ N₀ ∧
+      ∀ N Y : ℕ, ∀ H : ℝ,
+        N₀ ≤ (N : ℝ) →
+        Y ^ 30 ≤ N ^ 11 →
+        (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+        |(∑ j ∈ Finset.range (highBandFiniteBandCount N),
+            ∑ p ∈ highBandBandInteriorPairSet N Y
+                (9 * (Real.log (N : ℝ)) ^ 2) H
+                (H * (2 : ℝ) ^ (j + 1)),
+              highBandPairKernelContribution (N : ℝ)
+                (H * (2 : ℝ) ^ (j + 1)) p) -
+          (∑ j ∈ Finset.range (highBandFiniteBandCount N),
+            ∑ p ∈ highBandBandInteriorPairSet N Y
+                (9 * (Real.log (N : ℝ)) ^ 2) H
+                (H * (2 : ℝ) ^ (j + 1)),
+              highBandPairKernelApproxContribution (N : ℝ)
+                (H * (2 : ℝ) ^ (j + 1)) p
+                (highBandEtaSpectralKernelFloorGridValue N))| ≤
+          C / (N : ℝ) ^ 2 := by
+  obtain ⟨Ckernel, Nkernel, hCkernel, hNkernel, hkernel⟩ :=
+    highBandEtaSpectralKernelGlobalFloorGridError_le_inv_cube
+  obtain ⟨Npair, hNpair, hpair⟩ :=
+    highBandEtaSpectralDyadicInteriorPairSumError
+  let C : ℝ := Ckernel
+  let N₀ : ℝ := max Nkernel Npair
+  have hC : 0 ≤ C := by dsimp [C]; exact hCkernel
+  have hN₀ : 2 ≤ N₀ :=
+    le_trans hNkernel (le_max_left _ _)
+  refine ⟨C, N₀, hC, hN₀, ?_⟩
+  intro N Y H hN hY hH
+  have hNkernel' : Nkernel ≤ (N : ℝ) :=
+    le_trans (le_max_left _ _) hN
+  have hNpair' : Npair ≤ (N : ℝ) :=
+    le_trans (le_max_right _ _) hN
+  have hNpos : 0 < (N : ℝ) :=
+    lt_of_lt_of_le (by norm_num) (le_trans hN₀ hN)
+  have hsum :=
+    hpair N Y H hNpair' hY hH
+  have hkernel' :
+      highBandEtaSpectralKernelGlobalFloorGridError N ≤
+        C / (N : ℝ) ^ 3 := by
+    simpa [C] using hkernel N hNkernel'
+  calc
+    |(∑ j ∈ Finset.range (highBandFiniteBandCount N),
+        ∑ p ∈ highBandBandInteriorPairSet N Y
+            (9 * (Real.log (N : ℝ)) ^ 2) H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p) -
+      (∑ j ∈ Finset.range (highBandFiniteBandCount N),
+        ∑ p ∈ highBandBandInteriorPairSet N Y
+            (9 * (Real.log (N : ℝ)) ^ 2) H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelApproxContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p
+            (highBandEtaSpectralKernelFloorGridValue N))|
+      ≤ (N : ℝ) *
+          highBandEtaSpectralKernelGlobalFloorGridError N := hsum
+    _ ≤ (N : ℝ) * (C / (N : ℝ) ^ 3) :=
+      mul_le_mul_of_nonneg_left hkernel' hNpos.le
+    _ = C / (N : ℝ) ^ 2 := by
+      field_simp
+      ring
+
 end ThreeTen
 end DirichletDivisor
