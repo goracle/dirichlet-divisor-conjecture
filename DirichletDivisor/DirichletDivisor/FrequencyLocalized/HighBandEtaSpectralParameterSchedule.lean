@@ -1436,8 +1436,12 @@ theorem highBandEtaSpectralOuterPhasePrecisionContract_floorGrid
       simpa [s, abs_div, abs_of_pos hspos] using hX
     have hscaled :
         |(X : ℝ)| ≤ A + 1 := by
-      dsimp [A]
-      exact (div_le_iff₀ hspos).mp hdiv
+      have h := (div_le_iff₀ hspos).mp hdiv
+      have e : (U + 1 / (2 : ℝ) ^ s) * (2 : ℝ) ^ s = A + 1 := by
+        dsimp [A]
+        rw [add_mul, one_div, inv_mul_cancel₀ hspos.ne']
+      rw [e] at h
+      exact h
     have hceil : A ≤ (Nat.ceil A : ℝ) :=
       Nat.le_ceil A
     have hindex :
@@ -1452,7 +1456,7 @@ theorem highBandEtaSpectralOuterPhasePrecisionContract_floorGrid
         highBandEtaSpectralFrequencyEnvelope,
         highBandEtaSpectralFrequencyBits]
     rw [hcut]
-    nlinarith
+    linarith
 
 /-- The generated spectral tables now give an unconditional eventual
 fixed-point trapezoid approximation to the high-band kernel for every
@@ -1596,10 +1600,12 @@ theorem highBandEtaSpectralKernelTrapezoidScheduledError :
       dsimp [U, highBandEtaSpectralFrequencyEnvelope]
       ring
     have hlogSq : 4 ≤ (Real.log (N : ℝ)) ^ 2 := by
-      nlinarith [hlog]
+      have h2 : (2 : ℝ) ^ 2 ≤ (Real.log (N : ℝ)) ^ 2 :=
+        pow_le_pow_left₀ (by norm_num) hlog 2
+      linarith
     have hbase : 72 * (Real.log (N : ℝ)) ^ 2 + 8 ≤
         768 * (Real.log (N : ℝ)) ^ 2 := by
-      nlinarith [hlogSq]
+      linarith [hlogSq]
     calc
       8 * Ugrid = 8 * U + 8 / (2 : ℝ) ^ s := by
         dsimp [Ugrid]
