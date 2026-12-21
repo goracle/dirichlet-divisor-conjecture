@@ -1369,6 +1369,29 @@ theorem highBandEtaSpectralPhaseNumeratorRawBitLengths_le_of_schedule
             highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits]
           omega))
 
+/-- The complete scheduled character phase carries both its own raw
+numerator/division ledger and the raw Machin-series construction of piFx.
+Thus the pi word is no longer only an externally bounded input to phase
+generation. -/
+theorem highBandEtaSpectralScheduledPhaseAndMachinRawBitLengths_le
+    (N j : ℕ) (m : ℤ)
+    (hN : 8 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hmode :
+      |(m : ℝ)| ≤
+        (highBandEtaSpectralPrimitiveCutoff N : ℝ))
+    (hj : j < 2 ^ (highBandEtaSpectralGridExponent N + 1)) :
+    highBandEtaSpectralMachinPiRawBitLengths_le
+        (highBandEtaSpectralPiBits N) ∧
+    highBandEtaSpectralPhaseNumeratorRawBitLengths_le_of_schedule
+        N j m hN hTarget hmode hj := by
+  exact ⟨
+    highBandEtaSpectralMachinPiRawBitLengths_le
+      (highBandEtaSpectralPiBits N),
+    highBandEtaSpectralPhaseNumeratorRawBitLengths_le_of_schedule
+      N j m hN hTarget hmode hj
+  ⟩
+
 /-- A finite DFT summand is now charged at integer-bit level, both for
 all raw GFx.mulR temporaries and for the two stored rounded coordinates. -/
 theorem highBandEtaSpectralDFTSummand_rawBitLengths_le
