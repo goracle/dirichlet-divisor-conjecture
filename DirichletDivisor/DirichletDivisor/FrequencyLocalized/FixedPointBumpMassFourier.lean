@@ -3178,7 +3178,7 @@ theorem highBandKernelFixedPointPhaseFromDyadicFrequency_error
         exact hv.2
       have hpi4 : Real.pi ≤ 4 := Real.pi_lt_four.le
       have hpiXi : Real.pi * |ξ| ≤ 4 * U :=
-        mul_le_mul hpi4 hXiBound (abs_nonneg ξ) (by norm_num)
+        mul_le_mul hpi4 hXiBound (abs_nonneg ξ) hU
       have hpiXiV :
           Real.pi * |ξ| *
               |highBandKernelGridNodeCoordinate M j| ≤
