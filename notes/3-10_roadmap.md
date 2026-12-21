@@ -185,11 +185,17 @@
 > summability as a constant integrable majorant and proves
 > `GFx.highBandEtaPrimitive_eq_tsum_integrated_fourier`: on [-1,1], the
 > normalized eta primitive is exactly the sum of interval integrals of its
-> continuous Fourier modes. This closes the termwise-integration identity,
-> but not yet the finite-mode primitive evaluator. Still open: evaluate each
-> integrated mode explicitly, charge finite-mode arithmetic, and choose
-> (L,M,r,pArg,p0,k) as functions of N so the total primitive error and bit
-> cost are polylogarithmic.
+> continuous Fourier modes. The newest source delta adds
+> `highBandEtaSpectralPrimitiveMode` and
+> `highBandEtaFourierTerm_integral_eq_primitiveMode`, giving a closed form
+> for every integrated mode (the zero mode separately, and nonzero modes via
+> the Fourier derivative theorem). This closes the analytic termwise
+> integration and per-mode antiderivative identities at the source level;
+> the new source has not yet been build-validated. Still open: combine the
+> finite low-mode coefficient and phase approximations into a fixed-point
+> primitive sum, bound the two-sided integrated high-mode tail, charge
+> finite-mode arithmetic, and choose (L,M,r,pArg,p0,k) as functions of N so
+> the total primitive error and bit cost are polylogarithmic.
 >
 > The repeated-factorization TM2 is user-confirmed green through the complete
 > timed public-input-to-halt chain, decoded-factor/product correctness, and
