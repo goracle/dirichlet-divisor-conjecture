@@ -36,7 +36,8 @@ theorem highBandEtaFourierTerm_norm (n : ℤ) (x : ℝ) :
 theorem highBandEtaFourierTerm_continuous (n : ℤ) :
     Continuous (highBandEtaFourierTerm n) := by
   unfold highBandEtaFourierTerm
-  exact continuous_const.smul
+  simp only [smul_eq_mul]
+  exact continuous_const.mul
     ((AddCircle.fourier n).continuous.comp
       (AddCircle.continuous_mk' _))
 
