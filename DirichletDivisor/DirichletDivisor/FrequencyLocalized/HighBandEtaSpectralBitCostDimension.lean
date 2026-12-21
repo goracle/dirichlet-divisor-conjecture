@@ -2097,13 +2097,13 @@ theorem highBandEtaSpectralKernelNodeWeightFinalRawBitLengths_eventually :
         (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
           r pArg p0 k L u d) ≤
         (A : ℝ) * (2 : ℝ) ^ q := by
-    simpa [A, q, L, r, pArg, p0, k] using hupperPrimitive
+    simpa [A, q, L] using hupperPrimitive
   have hlowerPrimitive' :
       highBandEtaSpectralCoordinateMagnitude
         (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
           r pArg p0 k L l d) ≤
         (A : ℝ) * (2 : ℝ) ^ q := by
-    simpa [A, q, L, r, pArg, p0, k] using hlowerPrimitive
+    simpa [A, q, L] using hlowerPrimitive
   have hupperRe :=
     highBandEtaSpectralCoordinateMagnitude_re_le
       (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
@@ -2372,38 +2372,59 @@ theorem highBandEtaSpectralKernelNodeWeightPrimitiveSumsCompleteRawBitLengths_ev
     highBandEtaSpectralKernelNodeIntegerMagnitudeBounds_le_of_schedule
       N j (by omega) hj
   rcases hnode with ⟨_hM, _hnpos, hdpos, _hnBound, hdBound⟩
+  have hdRealPos : 0 < (d : ℝ) := by exact_mod_cast hdpos
+  have hdBoundD :
+      |(d : ℝ)| ≤
+        (3 * highBandEtaSpectralDimensionConstant : ℕ) *
+          (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5) := by
+    change
+      |(highBandKernelGridNodeDenominator
+        (highBandKernelDyadicNodeCount (N : ℝ)) : ℝ)| ≤
+        (3 * highBandEtaSpectralDimensionConstant : ℕ) *
+          (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5)
+    exact hdBound
+  have hdBoundReal :
+      (d : ℝ) ≤
+        (3 * highBandEtaSpectralDimensionConstant : ℕ) *
+          (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5) := by
+    rw [← abs_of_pos hdRealPos]
+    exact hdBoundD
   have heuBound :
       |(eu : ℝ)| ≤
         (3 * highBandEtaSpectralDimensionConstant : ℕ) *
           (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5) := by
     have hclamp :=
       highBandEtaSpectralClampedPrimitiveNumerator_abs_le u d hdpos
-    exact hclamp.trans (by simpa [d, M] using hdBound)
+    exact hclamp.trans hdBoundReal
   have helBound :
       |(el : ℝ)| ≤
         (3 * highBandEtaSpectralDimensionConstant : ℕ) *
           (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5) := by
     have hclamp :=
       highBandEtaSpectralClampedPrimitiveNumerator_abs_le l d hdpos
-    exact hclamp.trans (by simpa [d, M] using hdBound)
+    exact hclamp.trans hdBoundReal
   have heuRatio :
       |(eu : ℝ) / (d : ℝ)| ≤ 1 := by
-    simpa [eu, d, u, n, M] using
-      highBandEtaSpectralClampedPrimitiveNumerator_abs_div_le_one u
-        (highBandKernelGridNodeDenominator M) hdpos
+    change
+      |(highBandEtaSpectralClampedPrimitiveNumerator u d : ℝ) /
+        (d : ℝ)| ≤ 1
+    exact highBandEtaSpectralClampedPrimitiveNumerator_abs_div_le_one
+      u d hdpos
   have helRatio :
       |(el : ℝ) / (d : ℝ)| ≤ 1 := by
-    simpa [el, d, l, n, M] using
-      highBandEtaSpectralClampedPrimitiveNumerator_abs_div_le_one l
-        (highBandKernelGridNodeDenominator M) hdpos
+    change
+      |(highBandEtaSpectralClampedPrimitiveNumerator l d : ℝ) /
+        (d : ℝ)| ≤ 1
+    exact highBandEtaSpectralClampedPrimitiveNumerator_abs_div_le_one
+      l d hdpos
   have hupper :=
     highBandEtaSpectralPrimitiveFiniteSumCompleteRawBitLengths_le_of_schedule
       N eu d hNbase hTarget hdpos heuRatio heuBound
-      (by simpa [d, M] using hdBound) hbudget hsmall
+      hdBoundD hbudget hsmall
   have hlower :=
     highBandEtaSpectralPrimitiveFiniteSumCompleteRawBitLengths_le_of_schedule
       N el d hNbase hTarget hdpos helRatio helBound
-      (by simpa [d, M] using hdBound) hbudget hsmall
+      hdBoundD hbudget hsmall
   simpa [highBandEtaSpectralKernelNodeWeightPrimitiveSumsCompleteRawBitLengths,
     M, n, d, u, l, eu, el] using And.intro hupper hlower
 
