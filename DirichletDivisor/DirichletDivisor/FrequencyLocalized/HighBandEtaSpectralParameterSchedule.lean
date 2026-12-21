@@ -72,11 +72,11 @@ def highBandEtaSpectralFrequencyBits (N : ℕ) : ℕ :=
 /-- Machin-pi precision used by both the primitive characters and the
 outer kernel phases. -/
 def highBandEtaSpectralPiBits (N : ℕ) : ℕ :=
-  30 * highBandEtaSpectralLogBits N
+  36 * highBandEtaSpectralLogBits N
 
 /-- Range-reduction depth for the largest outer dyadic phase. -/
 def highBandEtaSpectralRangeBits (N : ℕ) : ℕ :=
-  8 * highBandEtaSpectralLogBits N + 12
+  16 * highBandEtaSpectralLogBits N + 12
 
 /-- Fixed-point output precision shared by the sample, DFT, reciprocal,
 primitive, and kernel-node tables. -/
@@ -87,7 +87,7 @@ def highBandEtaSpectralOutputBits (N : ℕ) : ℕ :=
 /-- Dyadic bump argument precision for the one-time mass grid and the DFT
 sample grid. -/
 def highBandEtaSpectralArgumentBits (N : ℕ) : ℕ :=
-  6 * highBandEtaSpectralLogBits N
+  10 * highBandEtaSpectralLogBits N
 
 /-- The active high-band frequency envelope already used by the pair
 budget is 9(log N)^2. -/
@@ -201,7 +201,7 @@ theorem highBandEtaSpectralGridSize_lt_four_target
 theorem highBandEtaSpectralOutputBits_eq
     (N : ℕ) :
     highBandEtaSpectralOutputBits N =
-      38 * highBandEtaSpectralLogBits N + 14 := by
+      54 * highBandEtaSpectralLogBits N + 14 := by
   simp [highBandEtaSpectralOutputBits, highBandEtaSpectralPiBits,
     highBandEtaSpectralRangeBits]
   omega
@@ -261,8 +261,9 @@ theorem highBandEtaSpectralGridExponent_le_argumentBits
     (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6) :
     highBandEtaSpectralGridExponent N ≤
       highBandEtaSpectralArgumentBits N := by
-  rw [highBandEtaSpectralArgumentBits]
-  exact highBandEtaSpectralGridExponent_le_sixLogBits N hTarget
+  have h := highBandEtaSpectralGridExponent_le_sixLogBits N hTarget
+  dsimp [highBandEtaSpectralArgumentBits]
+  omega
 
 /-- The phase table range cut-off is exactly the natural number required
 by the rational-node phase theorem. -/
