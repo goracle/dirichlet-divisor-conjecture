@@ -34,8 +34,9 @@ theorem highBandEtaSpectralRationalPhaseDifference_coordinateMagnitude_le_of_sch
   have hStart :=
     highBandEtaSpectralRationalPhase_coordinateMagnitude_le_of_schedule
       N (-den) den m hN hTarget hden (by
-        rw [neg_div, abs_neg, abs_of_pos (by exact_mod_cast hden)]
-        norm_num) hmode
+        have hd : (0 : ℝ) < (den : ℝ) := by exact_mod_cast hden
+        push_cast
+        simp [abs_div, abs_of_pos hd, hd.ne']) hmode
   have hsum :=
     highBandEtaSpectralCoordinateMagnitude_sub_le
       (highBandEtaSpectralRationalPhase
@@ -47,7 +48,7 @@ theorem highBandEtaSpectralRationalPhaseDifference_coordinateMagnitude_le_of_sch
       (2 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N)
       (2 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N)
       hX hStart
-  simpa [two_mul] using hsum
+  linarith [hsum]
 
 /-- The positive integration scalar has O(2^q) integer coordinates.
 Its exact complex value has norm at most one, and its scheduled arithmetic
@@ -87,17 +88,20 @@ theorem highBandEtaSpectralPositiveModeScalar_coordinateMagnitude_le_of_schedule
         2 / (2 : ℝ) ^
           (9 * highBandEtaSpectralLogBits N) ≤ 1 := by
       apply (div_le_one (by positivity)).2
-      nlinarith [hpow]
+      have hl := highBandEtaSpectralLogBits_ge_ten N hN
+      have h2 : (2 : ℝ) ^ 1 ≤ (2 : ℝ) ^ (9 * highBandEtaSpectralLogBits N) :=
+        pow_le_pow_right₀ (by norm_num) (by omega)
+      linarith [pow_one (2 : ℝ)]
     exact hscalar.trans hone
   have htargetNorm :
       ‖(-Complex.I *
         (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ))‖ ≤ 1 := by
-    rw [norm_mul, Complex.norm_I]
+    rw [norm_mul, Complex.norm_I, one_mul]
     have hmR : 1 ≤ (m : ℝ) := by
       exact_mod_cast (show 1 ≤ m by omega)
     have hpi : 1 ≤ Real.pi := by linarith [Real.pi_gt_three]
     have hden : 1 ≤ Real.pi * (m : ℝ) :=
-      mul_le_mul hpi hmR (by norm_num) (by norm_num)
+      by nlinarith [hpi, hmR]
     have hinv :
         |(Real.pi * (m : ℝ))⁻¹| ≤ 1 := by
       rw [abs_of_pos (inv_pos.mpr (mul_pos Real.pi_pos (by positivity)))]
@@ -167,7 +171,10 @@ theorem highBandEtaSpectralNegativeModeScalar_coordinateMagnitude_le_of_schedule
         2 / (2 : ℝ) ^
           (9 * highBandEtaSpectralLogBits N) ≤ 1 := by
       apply (div_le_one (by positivity)).2
-      nlinarith [hpow]
+      have hl := highBandEtaSpectralLogBits_ge_ten N hN
+      have h2 : (2 : ℝ) ^ 1 ≤ (2 : ℝ) ^ (9 * highBandEtaSpectralLogBits N) :=
+        pow_le_pow_right₀ (by norm_num) (by omega)
+      linarith [pow_one (2 : ℝ)]
     exact hscalar.trans hone
   have htargetNorm :
       ‖(Complex.I *
@@ -177,7 +184,7 @@ theorem highBandEtaSpectralNegativeModeScalar_coordinateMagnitude_le_of_schedule
       exact_mod_cast (show 1 ≤ m by omega)
     have hpi : 1 ≤ Real.pi := by linarith [Real.pi_gt_three]
     have hden : 1 ≤ Real.pi * (m : ℝ) :=
-      mul_le_mul hpi hmR (by norm_num) (by norm_num)
+      by nlinarith [hpi, hmR]
     have hinv :
         |(Real.pi * (m : ℝ))⁻¹| ≤ 1 := by
       rw [abs_of_pos (inv_pos.mpr (mul_pos Real.pi_pos (by positivity)))]
@@ -261,8 +268,7 @@ theorem highBandEtaSpectralPositiveModeTerm_coordinateMagnitude_le_of_schedule
   have hphase :=
     highBandEtaSpectralRationalPhaseDifference_coordinateMagnitude_le_of_schedule
       N num den (-(m : ℤ)) (by omega) hTarget hden hx
-      (by simpa [Int.cast_natCast, abs_neg, abs_of_nonneg
-        (show 0 ≤ (m : ℝ) by positivity)] using hmInt)
+      (by rw [Int.cast_neg, abs_neg]; exact hmInt)
   have hscale : (1 : ℝ) ≤ (2 : ℝ) ^ q :=
     one_le_pow₀ (by norm_num)
   have hfirst :=
@@ -345,12 +351,16 @@ theorem highBandEtaSpectralNegativeModeTerm_coordinateMagnitude_le_of_schedule
   let p0 := highBandEtaSpectralPiBits N
   let k := highBandEtaSpectralRangeBits N
   let q := highBandEtaSpectralOutputBits N
-  have hmInt :
-      |(-(m : ℤ) : ℝ)| ≤
+  have hmPos :
+      |((m : ℤ) : ℝ)| ≤
         (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
-    rw [Int.cast_neg, Int.cast_natCast, abs_neg,
-      abs_of_nonneg (show 0 ≤ (m : ℝ) by positivity)]
+    rw [Int.cast_natCast, abs_of_nonneg (by positivity)]
     exact hmode
+  have hmInt :
+      |(((-(m : ℤ)) : ℤ) : ℝ)| ≤
+        (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
+    rw [Int.cast_neg, abs_neg]
+    exact hmPos
   have hcoeff :=
     highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le_of_schedule
       N (-(m : ℤ)) (by omega) hTarget hmInt hbudget hsmall
@@ -359,7 +369,7 @@ theorem highBandEtaSpectralNegativeModeTerm_coordinateMagnitude_le_of_schedule
       N m hN hTarget hm hmode
   have hphase :=
     highBandEtaSpectralRationalPhaseDifference_coordinateMagnitude_le_of_schedule
-      N num den (m : ℤ) (by omega) hTarget hden hx hmInt
+      N num den (m : ℤ) (by omega) hTarget hden hx hmPos
   have hscale : (1 : ℝ) ≤ (2 : ℝ) ^ q :=
     one_le_pow₀ (by norm_num)
   have hfirst :=
@@ -442,7 +452,7 @@ theorem highBandEtaSpectralZeroModeTerm_coordinateMagnitude_le_of_schedule
   let q := highBandEtaSpectralOutputBits N
   have hcoeff :=
     highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le_of_schedule
-      N 0 (by omega) hTarget (by positivity) hbudget hsmall
+      N 0 (by omega) hTarget (by simp) hbudget hsmall
   have hoffError :=
     highBandEtaSpectralRationalOffsetFixedPoint_error q num den hden
   have hxlo : -1 ≤ (num : ℝ) / (den : ℝ) := (abs_le.mp hx).1
@@ -472,12 +482,12 @@ theorem highBandEtaSpectralZeroModeTerm_coordinateMagnitude_le_of_schedule
       _ = 3 := by norm_num
   have hoff :=
     highBandEtaSpectralCoordinateMagnitude_le_of_val_norm
-      q (GFx.highBandEtaSpectralRationalOffsetFixedPoint q num den) 3 hoffNorm
+      q (highBandEtaSpectralRationalOffsetFixedPoint q num den) 3 hoffNorm
   have hprod :=
     highBandEtaSpectralCoordinateMagnitude_mulR_le
       q
       (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k 0)
-      (GFx.highBandEtaSpectralRationalOffsetFixedPoint q num den)
+      (highBandEtaSpectralRationalOffsetFixedPoint q num den)
       309 3 (by norm_num) (by norm_num) hcoeff hoff
   have hscale : (1 : ℝ) ≤ (2 : ℝ) ^ q :=
     one_le_pow₀ (by norm_num)
@@ -485,7 +495,7 @@ theorem highBandEtaSpectralZeroModeTerm_coordinateMagnitude_le_of_schedule
       highBandEtaSpectralCoordinateMagnitude
           (GFx.mulR q
             (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k 0)
-            (GFx.highBandEtaSpectralRationalOffsetFixedPoint q num den)) ≤
+            (highBandEtaSpectralRationalOffsetFixedPoint q num den)) ≤
         1855 * (2 : ℝ) ^ q := by
     calc
       _ ≤ 2 * 309 * 3 * (2 : ℝ) ^ q + 1 := by
@@ -590,7 +600,7 @@ theorem highBandEtaSpectralPrimitiveFiniteSum_coordinateMagnitude_le_of_schedule
         (highBandEtaSpectralFixedPointTermSum q L posTerms)
         (highBandEtaSpectralFixedPointTermSum q L negTerms))
       (1855 * (2 : ℝ) ^ q) (2 * (L : ℝ) * A)
-      hzero hinner
+      hzero (hinner.trans (le_of_eq (by ring)))
   have hdef :
       highBandEtaSpectralPrimitiveFiniteSumFixedPoint r pArg p0 k L num den =
         GFx.add
@@ -599,17 +609,13 @@ theorem highBandEtaSpectralPrimitiveFiniteSum_coordinateMagnitude_le_of_schedule
             (highBandEtaSpectralFixedPointTermSum q L posTerms)
             (highBandEtaSpectralFixedPointTermSum q L negTerms)) := by
     simp [highBandEtaSpectralPrimitiveFiniteSumFixedPoint,
-      posTerms, negTerms, r, pArg, p0, k, q]
+      posTerms, negTerms, r, pArg, p0, k, q] <;> rfl
   rw [hdef]
   calc
     _ ≤ 1855 * (2 : ℝ) ^ q +
         2 * (L : ℝ) * (9897 * (2 : ℝ) ^ q) := by
       simpa [A, highBandEtaSpectralCoordinateMagnitude] using hwhole
     _ = (1855 + 19794 * (L : ℝ)) * (2 : ℝ) ^ q := by ring
-  simpa [q, r, pArg, p0, k,
-    highBandEtaSpectralOutputBits,
-    highBandEtaSpectralPiBits,
-    highBandEtaSpectralRangeBits]
 
 /-- For all sufficiently large N, the actual scheduled finite
 primitive has O(L·2^q) integer coordinates at every rational point in its
@@ -672,8 +678,11 @@ theorem highBandEtaSpectralPrimitiveFiniteSumClamped_coordinateMagnitude_eventua
   refine ⟨N₀, hN₀, ?_⟩
   intro N hN num den hden
   by_cases hlow : num ≤ -den
-  · simp [highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped,
-      hlow, highBandEtaSpectralCoordinateMagnitude]
+  · have h0 : (0 : ℝ) ≤ (1855 + 19794 *
+        (highBandEtaSpectralPrimitiveCutoff N : ℝ)) *
+        (2 : ℝ) ^ highBandEtaSpectralOutputBits N := by positivity
+    simp [highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped,
+      hlow, GFx.gzero, highBandEtaSpectralCoordinateMagnitude, h0]
   · by_cases hhigh : den ≤ num
     · have hdenR : 0 < (den : ℝ) := by exact_mod_cast hden
       have hx : |(den : ℝ) / (den : ℝ)| ≤ 1 := by
