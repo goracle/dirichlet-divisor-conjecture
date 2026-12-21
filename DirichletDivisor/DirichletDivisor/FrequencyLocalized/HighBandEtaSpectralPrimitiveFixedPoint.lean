@@ -463,11 +463,6 @@ theorem highBandEtaSpectralRationalPhase_circle_error
 
 /-! ## Fixed-point integration factors for positive and negative modes -/
 
-namespace DirichletDivisor
-namespace ThreeTen
-
-open GFx
-
 /-- The fixed-point scalar -i/(πm), used to integrate a positive Fourier
 mode. The exact unit imaginary factor is represented by an integer 2^q. -/
 noncomputable def highBandEtaSpectralPositiveModeScalar
@@ -520,7 +515,7 @@ theorem highBandEtaSpectralPositiveModeScalar_error
             ‖val q inv -
               (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)‖ := by
           apply add_le_add hround
-          rw [hunit, ← mul_sub, norm_mul, hunitNorm, one_mul]
+          rw [hunit, ← mul_sub, norm_mul]
     _ ≤ 1 / 2 ^ q +
           (1 / 2 ^ q +
             (m : ℝ) * (20 * ((q : ℝ) + 1) / 2 ^ q)) := by
@@ -557,7 +552,7 @@ theorem highBandEtaSpectralNegativeModeScalar_error
             ‖val q inv -
               (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)‖ := by
           apply add_le_add hround
-          rw [hunit, ← mul_sub, norm_mul, hunitNorm, one_mul]
+          rw [hunit, ← mul_sub, norm_mul]
     _ ≤ 1 / 2 ^ q +
           (1 / 2 ^ q +
             (m : ℝ) * (20 * ((q : ℝ) + 1) / 2 ^ q)) := by
