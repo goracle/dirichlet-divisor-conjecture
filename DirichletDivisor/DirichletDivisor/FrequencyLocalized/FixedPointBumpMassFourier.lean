@@ -2924,6 +2924,127 @@ theorem highBandKernelFixedPointTrapezoid_total_error_of_fourier_weights
 
 
 
+/-- The generated Fourier high-band weight table, including its exact
+periodized-integrand factorization, now discharges the weight side of the
+trapezoidal certificate. The phase table remains an explicit input. -/
+theorem highBandKernelFixedPointTrapezoid_total_error_of_fourier_weights
+    (q M r pArg : ℕ) (hM : 0 < M) (U ξ : ℝ)
+    (hU : 0 ≤ U) (hξ : |ξ| ≤ U)
+    (hMU : 2 * U ≤ (3 / 4 : ℝ) * (M : ℝ))
+    (hAlias : 8 ≤ highBandAliasScale ((3 / 4 : ℝ) * (M : ℝ)))
+    (hr : 1 ≤ r) (hrArg : r ≤ pArg) (hrq : r ≤ q)
+    (hqp : 2 * pArg ≤ q)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ pArg)
+    (hA : 8 ≤
+      Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)))
+    (hsmall : bumpMassFourierGridError r pArg q ≤ 1 / 8)
+    (phases : ℕ → GFx) (εz : ℝ) (hεz : 0 ≤ εz)
+    (hphase : ∀ j ∈ Finset.range M,
+      ‖val q (phases j) -
+        highBandKernelGridNodePhase M j ξ‖ ≤ εz) :
+    |highBandKernel ξ -
+        highBandKernelFixedPointTrapezoidValue q M
+          (fun j => highBandKernelFixedPointSample q
+            (highBandKernelFixedPointWeightFromFourier r pArg q M j)
+            (phases j))| ≤
+      highBandKernelAliasPairSeries ((3 / 4 : ℝ) * (M : ℝ)) ξ +
+        (4 / 3 : ℝ) *
+          (1 / 2 ^ q +
+            (1 / 2 ^ q +
+              2 * (20 / (2 : ℝ) ^ r +
+                1 / 2 ^ q +
+                2 * highBandEtaDyadicFourierError pArg pArg q r) *
+                  (9 / 4 + 1 / (2 * (2 : ℝ) ^ q)) +
+              1 / (2 * (2 : ℝ) ^ q)) *
+              (1 + εz) +
+            (9 / 4) * εz) := by
+  let weights : ℕ → GFx :=
+    fun j => highBandKernelFixedPointWeightFromFourier r pArg q M j
+  let nodeWeight : ℕ → ℝ :=
+    fun j =>
+      highThetaBand (highBandKernelGridNodeCoordinate M j) *
+        (highBandKernelGridNodeCoordinate M j) ^ (-2 : ℝ)
+  let phase : ℕ → ℂ :=
+    fun j => highBandKernelGridNodePhase M j ξ
+  let εw : ℝ :=
+    1 / (2 : ℝ) ^ q +
+      2 * (20 / (2 : ℝ) ^ r +
+        1 / (2 : ℝ) ^ q +
+        2 * highBandEtaDyadicFourierError pArg pArg q r) *
+          (9 / 4 + 1 / (2 * (2 : ℝ) ^ q)) +
+      1 / (2 * (2 : ℝ) ^ q)
+  have hEtaError :
+      0 ≤ highBandEtaDyadicFourierError pArg pArg q r :=
+    highBandEtaDyadicFourierError_nonneg pArg pArg q r
+  have hεw : 0 ≤ εw := by
+    dsimp [εw]
+    positivity
+  have hweight :
+      ∀ j ∈ Finset.range M,
+        ‖val q (weights j) - (nodeWeight j : ℂ)‖ ≤ εw := by
+    intro j hj
+    simpa [weights, nodeWeight, εw] using
+      highBandKernelFixedPointWeightFromFourier_error
+        r pArg q M j hM (Finset.mem_range.mp hj)
+        hr hrArg hrq hqp hbudget hA hsmall
+  have hw0 :
+      ∀ j ∈ Finset.range M, 0 ≤ nodeWeight j := by
+    intro j hj
+    dsimp [nodeWeight]
+    have hv := highBandKernelGridNodeCoordinate_mem M j
+    have hvpos : 0 < highBandKernelGridNodeCoordinate M j := by
+      linarith [hv.1]
+    exact mul_nonneg
+      (highThetaBand_mem_unit_interval
+        (highBandKernelGridNodeCoordinate M j) (le_of_lt hvpos)).1
+      (Real.rpow_nonneg hvpos.le _)
+  have hwBound :
+      ∀ j ∈ Finset.range M, nodeWeight j ≤ 9 / 4 := by
+    intro j hj
+    dsimp [nodeWeight]
+    have hv := highBandKernelGridNodeCoordinate_mem M j
+    have hvpos : 0 < highBandKernelGridNodeCoordinate M j := by
+      linarith [hv.1]
+    have hcut :=
+      highThetaBand_mem_unit_interval
+        (highBandKernelGridNodeCoordinate M j) (le_of_lt hvpos)
+    have hpow :
+        (highBandKernelGridNodeCoordinate M j) ^ (-2 : ℝ) ≤ 9 / 4 := by
+      calc
+        (highBandKernelGridNodeCoordinate M j) ^ (-2 : ℝ)
+            ≤ (2 / 3 : ℝ) ^ (-2 : ℝ) :=
+              Real.rpow_le_rpow_of_nonpos (by norm_num) hv.1 (by norm_num)
+        _ = 9 / 4 := by norm_num
+    have hpow0 :
+        0 ≤ (highBandKernelGridNodeCoordinate M j) ^ (-2 : ℝ) :=
+      Real.rpow_nonneg hvpos.le _
+    calc
+      highThetaBand (highBandKernelGridNodeCoordinate M j) *
+          (highBandKernelGridNodeCoordinate M j) ^ (-2 : ℝ)
+        ≤ 1 * (highBandKernelGridNodeCoordinate M j) ^ (-2 : ℝ) :=
+          mul_le_mul_of_nonneg_right hcut.2 hpow0
+      _ ≤ 9 / 4 := by nlinarith
+  have hz :
+      ∀ j ∈ Finset.range M, ‖phase j‖ ≤ 1 := by
+    intro j hj
+    dsimp [phase]
+    rw [highBandKernelGridNodePhase_norm]
+  have hfactor :
+      ∀ j ∈ Finset.range M,
+        highBandKernelPeriodicFunction ξ (highBandKernelGridPoint M j) =
+          (nodeWeight j : ℂ) * phase j := by
+    intro j hj
+    simpa [nodeWeight, phase] using
+      highBandKernelPeriodicFunction_gridPoint_factor' M j ξ
+  exact highBandKernelFixedPointTrapezoid_total_error_of_factors
+    q M hM U ξ hU hξ hMU hAlias
+    weights phases nodeWeight phase εw εz
+    hεw hεz hw0 hwBound hz hweight hphase hfactor
+
+
+
 end GFx
 end ThreeTen
 end DirichletDivisor
