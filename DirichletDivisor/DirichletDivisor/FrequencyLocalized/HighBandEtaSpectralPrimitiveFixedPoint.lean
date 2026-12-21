@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralFixedPoint
+public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralPrimitiveSeries
 public import DirichletDivisor.FrequencyLocalized.FixedPointRecipSqrt
 public import DirichletDivisor.FrequencyLocalized.FixedPointPi
 
@@ -690,8 +691,13 @@ theorem highBandEtaSpectralRationalOffsetFixedPoint_error
     have hround' :
         |(R : ℝ) -
           (2 : ℝ) ^ q * ((num : ℝ) / (den : ℝ) + 1)| ≤ 1 / 2 := by
-      simpa [R, hsum, div_eq_mul_inv, mul_add, mul_assoc,
-        mul_left_comm, mul_comm] using hround
+      have h1 :
+          (2 : ℝ) ^ q * ((num : ℝ) / (den : ℝ) + 1) =
+            (((2 : ℤ) ^ q * (num + den) : ℤ) : ℝ) / (den : ℝ) := by
+        push_cast
+        field_simp
+      rw [h1]
+      exact hround
     have heq :
         (R : ℝ) / (2 : ℝ) ^ q -
             ((num : ℝ) / (den : ℝ) + 1) =
@@ -712,8 +718,10 @@ theorem highBandEtaSpectralRationalOffsetFixedPoint_error
       val q (highBandEtaSpectralRationalOffsetFixedPoint q num den) =
         (((R : ℝ) / (2 : ℝ) ^ q : ℝ) : ℂ) := by
     apply Complex.ext
-    · simp [val, highBandEtaSpectralRationalOffsetFixedPoint, R]
-    · simp [val, highBandEtaSpectralRationalOffsetFixedPoint, R]
+    · simp only [val, highBandEtaSpectralRationalOffsetFixedPoint, R,
+        Complex.ofReal_re]
+    · simp only [val, highBandEtaSpectralRationalOffsetFixedPoint, R,
+        Complex.ofReal_im, Int.cast_zero, zero_div]
   rw [hval, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
   exact hscale
 
@@ -818,7 +826,7 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped_interior
 
 
 /-- The scalar integration-factor error at output precision q. -/
-def highBandEtaSpectralModeScalarError (q m : ℕ) : ℝ :=
+noncomputable def highBandEtaSpectralModeScalarError (q m : ℕ) : ℝ :=
   2 / 2 ^ q + (m : ℝ) * (20 * ((q : ℝ) + 1) / 2 ^ q)
 
 /-- The positive-frequency mode's rounded coefficient/scalar/phase
@@ -901,7 +909,8 @@ theorem highBandEtaSpectralPositiveModeTermFixedPoint_product_error
       nlinarith [Real.sqrt_nonneg (2 * |(m : ℝ)|)]
     calc
       ‖highBandEtaPeriodicFourierCoeff (m : ℤ)‖
-          ≤ 2 ^ 15 * Real.exp (-Real.sqrt (2 * |(m : ℝ)|)) := h
+          ≤ 2 ^ 15 * Real.exp (-Real.sqrt (2 * |(m : ℝ)|)) := by
+        simpa using h
       _ ≤ 2 ^ 15 := by nlinarith
   have hB : ‖B‖ ≤ 1 := by
     dsimp [B]
@@ -909,10 +918,12 @@ theorem highBandEtaSpectralPositiveModeTermFixedPoint_product_error
       Complex.norm_real, Real.norm_eq_abs]
     have hmR : 0 < (m : ℝ) := by exact_mod_cast hm
     have hden : 1 ≤ Real.pi * (m : ℝ) := by
-      have hpi := Real.pi_gt_three
-      nlinarith
+      have hm1 : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
+      have hmul := mul_le_mul_of_nonneg_left hm1 Real.pi_pos.le
+      nlinarith [Real.pi_gt_three]
     rw [abs_of_pos (inv_pos.mpr (mul_pos Real.pi_pos hmR))]
-    exact one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 1) hden
+    rw [inv_eq_one_div, div_le_one (mul_pos Real.pi_pos hmR)]
+    exact hden
   have hC : ‖C‖ ≤ 2 := by
     dsimp [C, χX, χStart]
     calc
@@ -938,7 +949,7 @@ theorem highBandEtaSpectralPositiveModeTermFixedPoint_product_error
       (p0 + k + 2) m hq hm
   have hphase :
       ‖val q c - C‖ ≤ εc := by
-    dsimp [c, C, χX, χStart]
+    dsimp only [c, C, χX, χStart]
     rw [val_sub]
     have heq :
         (val q phaseX - val q phaseStart) -
@@ -992,8 +1003,12 @@ theorem highBandEtaSpectralPositiveModeTermFixedPoint_product_error
       (highBandEtaSpectralPositiveModeTermFixedPoint
         r pArg p0 k m num den) - A * B * C‖ ≤ _
   rw [hdef]
-  simpa [A, B, C, εs, εc, q, highBandEtaSpectralModeScalarError] using
-    hgeneric
+  have hx : 0 ≤ 2 ^ 15 * highBandEtaSpectralModeScalarError (p0 + k + 2) m *
+      (2 * εphase) :=
+    mul_nonneg (mul_nonneg (by norm_num) hεs) (by linarith)
+  refine le_trans hgeneric ?_
+  dsimp only [εs, εc, q]
+  nlinarith [hx]
 
 /-- The rounded negative-frequency mode obeys the same product error
 ledger, with the conjugate sign in the integration factor and phase. -/
@@ -1076,7 +1091,8 @@ theorem highBandEtaSpectralNegativeModeTermFixedPoint_product_error
       nlinarith [Real.sqrt_nonneg (2 * |(-(m : ℤ) : ℝ)|)]
     calc
       ‖highBandEtaPeriodicFourierCoeff (-(m : ℤ))‖
-          ≤ 2 ^ 15 * Real.exp (-Real.sqrt (2 * |(-(m : ℤ) : ℝ)|)) := h
+          ≤ 2 ^ 15 * Real.exp (-Real.sqrt (2 * |(-(m : ℤ) : ℝ)|)) := by
+        simpa using h
       _ ≤ 2 ^ 15 := by nlinarith
   have hB : ‖B‖ ≤ 1 := by
     dsimp [B]
@@ -1084,10 +1100,12 @@ theorem highBandEtaSpectralNegativeModeTermFixedPoint_product_error
       Complex.norm_real, Real.norm_eq_abs]
     have hmR : 0 < (m : ℝ) := by exact_mod_cast hm
     have hden : 1 ≤ Real.pi * (m : ℝ) := by
-      have hpi := Real.pi_gt_three
-      nlinarith
+      have hm1 : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
+      have hmul := mul_le_mul_of_nonneg_left hm1 Real.pi_pos.le
+      nlinarith [Real.pi_gt_three]
     rw [abs_of_pos (inv_pos.mpr (mul_pos Real.pi_pos hmR))]
-    exact one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 1) hden
+    rw [inv_eq_one_div, div_le_one (mul_pos Real.pi_pos hmR)]
+    exact hden
   have hC : ‖C‖ ≤ 2 := by
     dsimp [C, χX, χStart]
     calc
@@ -1113,7 +1131,7 @@ theorem highBandEtaSpectralNegativeModeTermFixedPoint_product_error
       (p0 + k + 2) m hq hm
   have hphase :
       ‖val q c - C‖ ≤ εc := by
-    dsimp [c, C, χX, χStart]
+    dsimp only [c, C, χX, χStart]
     rw [val_sub]
     have heq :
         (val q phaseX - val q phaseStart) -
@@ -1167,8 +1185,12 @@ theorem highBandEtaSpectralNegativeModeTermFixedPoint_product_error
       (highBandEtaSpectralNegativeModeTermFixedPoint
         r pArg p0 k m num den) - A * B * C‖ ≤ _
   rw [hdef]
-  simpa [A, B, C, εs, εc, q, highBandEtaSpectralModeScalarError] using
-    hgeneric
+  have hx : 0 ≤ 2 ^ 15 * highBandEtaSpectralModeScalarError (p0 + k + 2) m *
+      (2 * εphase) :=
+    mul_nonneg (mul_nonneg (by norm_num) hεs) (by linarith)
+  refine le_trans hgeneric ?_
+  dsimp only [εs, εc, q]
+  nlinarith [hx]
 
 
 
@@ -1188,7 +1210,9 @@ theorem highBandEtaSpectralPrimitiveMode_pos_factor
   simp only [highBandEtaPeriod]
   push_cast
   field_simp [hmC, hpiC, Complex.I_ne_zero]
-  ring
+  first
+    | ring
+    | (ring_nf; simp only [Complex.I_sq] <;> ring)
 
 /-- For a negative frequency -m, the Fourier antiderivative factor is
 exactly +i/(πm). -/
@@ -1204,7 +1228,9 @@ theorem highBandEtaSpectralPrimitiveMode_neg_factor
   simp only [highBandEtaPeriod]
   push_cast
   field_simp [hmC, hpiC, Complex.I_ne_zero]
-  ring
+  first
+    | ring
+    | (ring_nf; simp only [Complex.I_sq] <;> ring)
 
 /-- The exact analytic positive-mode primitive agrees with the continuous
 product targeted by the generated fixed-point term. -/
@@ -1374,7 +1400,8 @@ theorem highBandEtaSpectralZeroModeTermFixedPoint_product_error
       nlinarith [Real.sqrt_nonneg (2 * |(0 : ℝ)|)]
     calc
       ‖highBandEtaPeriodicFourierCoeff 0‖
-          ≤ 2 ^ 15 * Real.exp (-Real.sqrt (2 * |(0 : ℝ)|)) := h
+          ≤ 2 ^ 15 * Real.exp (-Real.sqrt (2 * |(0 : ℝ)|)) := by
+        simpa using h
       _ ≤ 2 ^ 15 := by nlinarith
   have hB : ‖B‖ ≤ 2 := by
     dsimp [B, x]
@@ -1566,7 +1593,7 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPoint_error_of_modes
             have hinner := norm_add_le (P - P0) (Q - Q0)
             linarith
       _ ≤ εzero + ((L : ℝ) * εmode + (L : ℝ) * εmode) :=
-            add_le_add_left (add_le_add hP hQ) εzero
+            add_le_add_right (add_le_add hP hQ) εzero
   have hconst :
       εzero + (L : ℝ) * εmode + (L : ℝ) * εmode =
         εzero + 2 * (L : ℝ) * εmode := by ring
@@ -1578,7 +1605,7 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPoint_error_of_modes
 /-! ## Uniform error bounds from one precision contract -/
 
 /-- Uniform rational-phase error for all modes up to cutoff L. -/
-def highBandEtaSpectralPrimitivePhaseErrorBound
+noncomputable def highBandEtaSpectralPrimitivePhaseErrorBound
     (p0 k L : ℕ) : ℝ :=
   realExpSquareError (p0 + k + 2)
     ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
@@ -1635,7 +1662,7 @@ theorem highBandEtaSpectralRationalPhase_circle_error_of_mode_bound
           1 / (2 * 2 ^ p0) ≤
         20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
           1 / (2 * 2 ^ p0) := by
-    apply add_le_add_right
+    apply add_le_add_left
     calc
       20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0
           = |(m : ℝ)| *
@@ -1658,13 +1685,13 @@ theorem highBandEtaSpectralRationalPhase_circle_error_of_mode_bound
           1 / (2 * 2 ^ p0)) ≤
         highBandEtaSpectralPrimitivePhaseErrorBound p0 k L := by
     dsimp [highBandEtaSpectralPrimitivePhaseErrorBound]
-    exact add_le_add_left hterm' _
+    exact add_le_add_right hterm' _
   exact h.trans hbound
 
 /-- Uniform coefficient error for every Fourier mode |m|≤L, expressed
 using the same parameter contract as the phase table and the noncentral
 alias separation. -/
-def highBandEtaSpectralPrimitiveCoefficientErrorBound
+noncomputable def highBandEtaSpectralPrimitiveCoefficientErrorBound
     (r pArg p0 k L : ℕ) : ℝ :=
   let q : ℕ := p0 + k + 2
   let εχ : ℝ := highBandEtaSpectralPrimitivePhaseErrorBound p0 k L
@@ -1762,17 +1789,17 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_uniform_error
         _ ≤ (L : ℝ) *
                 (20 * ((p0 : ℝ) + 1) / 2 ^ p0) +
                 1 / (2 * 2 ^ p0) := by
-          apply add_le_add_right
+          apply add_le_add_left
           exact mul_le_mul_of_nonneg_right hm (by positivity)
         _ = 20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
                 1 / (2 * 2 ^ p0) := by ring
     dsimp [χm, χL]
-    exact add_le_add_left (mul_le_mul_of_nonneg_left hδ (by norm_num)) e0
+    exact add_le_add_right (mul_le_mul_of_nonneg_left hδ (by norm_num)) e0
   have hE : Em ≤ EL := by
     dsimp [Em, EL]
     have hfirst :
         η * (1 + χm) ≤ η * (1 + χL) :=
-      mul_le_mul_of_nonneg_left (add_le_add_left hχ 1) hη
+      mul_le_mul_of_nonneg_left (add_le_add_right hχ 1) hη
     have hsecond : 4 * χm ≤ 4 * χL :=
       mul_le_mul_of_nonneg_left hχ (by norm_num)
     exact add_le_add hfirst hsecond
@@ -1792,7 +1819,9 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_uniform_error
           Real.exp (-Real.sqrt
             ((2 ^ (r + 1) - (L + 1) : ℕ) : ℝ)) *
           (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) := by
-    simpa [q, η, δm, e0, χm, Em] using hfixed
+    first
+      | simpa [q, η, δm, e0, χm, Em] using hfixed
+      | (simp [q, η, δm, e0, χm, Em] at hfixed ⊢; nlinarith [hfixed])
   have htarget :
       1 / 2 ^ q +
         2 * (1 / 2 ^ q + Em) +
@@ -1810,8 +1839,12 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_uniform_error
           (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) := by
     linarith
   have hresult := hfixed'.trans htarget
-  simpa [highBandEtaSpectralPrimitiveCoefficientErrorBound,
-    highBandEtaSpectralPrimitivePhaseErrorBound, q, χL, EL, η] using hresult
+  first
+    | simpa [highBandEtaSpectralPrimitiveCoefficientErrorBound,
+        highBandEtaSpectralPrimitivePhaseErrorBound, q, χL, EL, η] using hresult
+    | (simp [highBandEtaSpectralPrimitiveCoefficientErrorBound,
+        highBandEtaSpectralPrimitivePhaseErrorBound, q, χL, EL, η, e0] at hresult ⊢
+       nlinarith [hresult])
 
 
 /-- One shared precision contract supplies every coefficient and endpoint
@@ -1886,7 +1919,18 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPoint_uniform_error
       (2 ^ 15 : ℝ) *
         (1 + highBandEtaSpectralModeScalarError q 1) *
           (2 * εphase)
+  have hphaseNonneg : 0 ≤ εphase := by
+    dsimp [εphase, highBandEtaSpectralPrimitivePhaseErrorBound]
+    have he :
+        0 ≤
+          (18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+            2 ^ (p0 + k + 2) := by positivity
+    exact add_nonneg
+      (realExpSquareError_nonneg (p0 + k + 2) _ he k)
+      (by positivity)
   have hcoeffNonneg : 0 ≤ εcoeff := by
+    have hφ : 0 ≤ highBandEtaSpectralPrimitivePhaseErrorBound p0 k L :=
+      hphaseNonneg
     dsimp [εcoeff, highBandEtaSpectralPrimitiveCoefficientErrorBound]
     have hη :
         0 ≤ highBandEtaDyadicFourierError pArg pArg
@@ -1896,15 +1940,6 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPoint_uniform_error
         0 ≤ (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) :=
       tsum_nonneg (fun j => by positivity)
     positivity
-  have hphaseNonneg : 0 ≤ εphase := by
-    dsimp [εphase, highBandEtaSpectralPrimitivePhaseErrorBound]
-    have he :
-        0 ≤
-          (18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
-            2 ^ (p0 + k + 2) := by positivity
-    exact add_nonneg
-      (realExpSquareError_nonneg (p0 + k + 2) _ he)
-      (by positivity)
   have hcoeff :
       ∀ m : ℤ, |(m : ℝ)| ≤ (L : ℝ) →
         ‖val q (highBandEtaSpectralFixedPointDFTCoefficient
@@ -1935,12 +1970,18 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPoint_uniform_error
     rw [abs_of_nonneg (by positivity)]
     exact hcast
   have hmodeBoundNeg (j : ℕ) (hj : j ∈ Finset.range L) :
-      |(-((j + 1 : ℕ) : ℤ) : ℝ)| ≤ (L : ℝ) := by
+      |((-((j + 1 : ℕ) : ℤ) : ℤ) : ℝ)| ≤ (L : ℝ) := by
     rw [Int.cast_neg, abs_neg]
     exact hmodeBound j hj
-  have hxStart : |(- (den : ℝ)) / (den : ℝ)| ≤ 1 := by
+  have hdenne : (den : ℝ) ≠ 0 := by
+    have : (0 : ℝ) < (den : ℝ) := by exact_mod_cast hden
+    exact this.ne'
+  have hratio : (-(den : ℝ)) / (den : ℝ) = -1 := by
+    field_simp
+  have hxStart : |((-den : ℤ) : ℝ) / (den : ℝ)| ≤ 1 := by
     have hdenR : 0 < (den : ℝ) := by exact_mod_cast hden
-    have hratio : (- (den : ℝ)) / (den : ℝ) = -1 := by
+    have hratio : ((-den : ℤ) : ℝ) / (den : ℝ) = -1 := by
+      push_cast
       field_simp
     rw [hratio]
     norm_num
@@ -1983,7 +2024,7 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPoint_uniform_error
         εcoeff εphase hcoeffNonneg hphaseNonneg
         (by simpa [q, εcoeff] using hcoeff')
         (by simpa [q, εphase] using hphaseX)
-        (by simpa [q, εphase] using hphaseStart)
+        (by simpa [q, εphase, hdenne, hratio] using hphaseStart)
     simpa [q, εmode, εcoeff, εphase] using hmode'
   have hnegative :
       ∀ j ∈ Finset.range L,
@@ -2006,14 +2047,44 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPoint_uniform_error
         εcoeff εphase hcoeffNonneg hphaseNonneg
         (by simpa [q, εcoeff] using hcoeff')
         (by simpa [q, εphase] using hphaseX)
-        (by simpa [q, εphase] using hphaseStart)
+        (by simpa [q, εphase, hdenne, hratio] using hphaseStart)
     simpa [q, εmode, εcoeff, εphase] using hmode'
+  have hεzeroNonneg : 0 ≤ εzero := by
+    have h1 : 0 ≤ εcoeff * (2 + 1 / (2 * 2 ^ q)) :=
+      mul_nonneg hcoeffNonneg (by positivity)
+    have h2 : (0 : ℝ) ≤ 1 / 2 ^ q := by positivity
+    have h3 : (0 : ℝ) ≤ 2 ^ 15 * (1 / (2 * 2 ^ q)) := by positivity
+    show 0 ≤ 1 / 2 ^ q + εcoeff * (2 + 1 / (2 * 2 ^ q)) +
+      2 ^ 15 * (1 / (2 * 2 ^ q))
+    linarith
+  have hεmodeNonneg : 0 ≤ εmode := by
+    have hs : 0 ≤ highBandEtaSpectralModeScalarError q 1 := by
+      unfold highBandEtaSpectralModeScalarError
+      positivity
+    have h2 : (0 : ℝ) ≤ 1 / 2 ^ q := by positivity
+    have a1 : 0 ≤ εcoeff * (1 + highBandEtaSpectralModeScalarError q 1) :=
+      mul_nonneg hcoeffNonneg (by linarith)
+    have a0 : (0 : ℝ) ≤ 2 ^ 15 * highBandEtaSpectralModeScalarError q 1 :=
+      mul_nonneg (by norm_num) hs
+    have a2 : 0 ≤ (1 / 2 ^ q +
+        εcoeff * (1 + highBandEtaSpectralModeScalarError q 1) +
+        2 ^ 15 * highBandEtaSpectralModeScalarError q 1) *
+        (2 + 2 * εphase) :=
+      mul_nonneg (by linarith) (by linarith)
+    have a3 : 0 ≤ 2 ^ 15 * (1 + highBandEtaSpectralModeScalarError q 1) *
+        (2 * εphase) :=
+      mul_nonneg (mul_nonneg (by norm_num) (by linarith)) (by linarith)
+    show 0 ≤ 1 / 2 ^ q +
+      (1 / 2 ^ q + εcoeff * (1 + highBandEtaSpectralModeScalarError q 1) +
+        2 ^ 15 * highBandEtaSpectralModeScalarError q 1) *
+        (2 + 2 * εphase) +
+      2 ^ 15 * (1 + highBandEtaSpectralModeScalarError q 1) * (2 * εphase)
+    linarith
   have hfinite :=
     highBandEtaSpectralPrimitiveFiniteSumFixedPoint_error_of_modes
       r pArg p0 k L num den ((num : ℝ) / (den : ℝ))
       εzero εmode
-      (by dsimp [εzero]; positivity)
-      (by dsimp [εmode]; positivity)
+      hεzeroNonneg hεmodeNonneg
       hzero hpositive hnegative
   simpa [q, εzero, εmode, εcoeff, εphase] using hfinite
 
@@ -2021,7 +2092,7 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPoint_uniform_error
 
 /-- Explicit error budget for the complete fixed-point finite spectral
 primitive, including the zero mode and both signs of all L nonzero modes. -/
-def highBandEtaSpectralPrimitiveFixedPointErrorBound
+noncomputable def highBandEtaSpectralPrimitiveFixedPointErrorBound
     (r pArg p0 k L : ℕ) : ℝ :=
   let q : ℕ := p0 + k + 2
   let εc : ℝ :=
@@ -2144,7 +2215,7 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped_total_error :
       ‖val (p0 + k + 2)
           (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
             r pArg p0 k L num den) -
-        (GFx.highBandEtaPrimitive
+        (highBandEtaPrimitive
           ((num : ℝ) / (den : ℝ)) : ℂ)‖ ≤
         highBandEtaSpectralPrimitiveFixedPointErrorBound
           r pArg p0 k L +
@@ -2186,8 +2257,10 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped_total_error :
               r pArg p0 k L +
               2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
                 (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) := by
-        simpa [hxone, GFx.highBandEtaPrimitive_eq_one_of_one_le] using
-          hendpoint
+        have hp1 := GFx.highBandEtaPrimitive_eq_one_of_one_le
+          ((den : ℝ) / (den : ℝ)) (le_of_eq hxone.symm)
+        rw [hp1] at hendpoint
+        simpa using hendpoint
       have hnotleft : ¬ den ≤ -den := by omega
       have hclamp :
           highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
@@ -2195,11 +2268,12 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped_total_error :
             highBandEtaSpectralPrimitiveFiniteSumFixedPoint
               r pArg p0 k L den den := by
         simp [highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped,
-          hnotleft, hright]
+          hleft, hright]
       have hxone' : x ≥ 1 := by
         dsimp [x]
         apply (le_div_iff₀ hdenR).2
-        exact_mod_cast hright
+        have hc : (den : ℝ) ≤ (num : ℝ) := by exact_mod_cast hright
+        linarith
       have hprimitiveOne' :=
         GFx.highBandEtaPrimitive_eq_one_of_one_le x hxone'
       rw [hclamp, hprimitiveOne']
@@ -2218,7 +2292,7 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped_total_error :
         apply (div_lt_iff₀ hdenR).2
         have hcast : (num : ℝ) < (den : ℝ) := by
           exact_mod_cast hright'
-        exact hcast
+        linarith
       have hxmem : |x| ≤ 1 := by
         rw [abs_le]
         constructor <;> linarith
@@ -2271,7 +2345,7 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal_total_error :
       L + 1 ≤ 2 ^ (r + 1) →
       |highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal
           r pArg p0 k L num den -
-        GFx.highBandEtaPrimitive ((num : ℝ) / (den : ℝ))| ≤
+        highBandEtaPrimitive ((num : ℝ) / (den : ℝ))| ≤
         highBandEtaSpectralPrimitiveFixedPointErrorBound
           r pArg p0 k L +
           2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
@@ -2287,24 +2361,24 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal_total_error :
       (val (p0 + k + 2)
           (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
             r pArg p0 k L num den) -
-        (GFx.highBandEtaPrimitive ((num : ℝ) / (den : ℝ)) : ℂ)).re =
+        (highBandEtaPrimitive ((num : ℝ) / (den : ℝ)) : ℂ)).re =
       highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal
           r pArg p0 k L num den -
-        GFx.highBandEtaPrimitive ((num : ℝ) / (den : ℝ)) := by
+        highBandEtaPrimitive ((num : ℝ) / (den : ℝ)) := by
     simp [highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal]
   calc
     |highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal
         r pArg p0 k L num den -
-      GFx.highBandEtaPrimitive ((num : ℝ) / (den : ℝ))|
+      highBandEtaPrimitive ((num : ℝ) / (den : ℝ))|
       = |(val (p0 + k + 2)
             (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
               r pArg p0 k L num den) -
-          (GFx.highBandEtaPrimitive
+          (highBandEtaPrimitive
             ((num : ℝ) / (den : ℝ)) : ℂ)).re| := by rw [hre]
     _ ≤ ‖val (p0 + k + 2)
           (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
             r pArg p0 k L num den) -
-          (GFx.highBandEtaPrimitive
+          (highBandEtaPrimitive
             ((num : ℝ) / (den : ℝ)) : ℂ)‖ :=
       Complex.abs_re_le_norm _
     _ ≤ highBandEtaSpectralPrimitiveFixedPointErrorBound
@@ -2314,7 +2388,5 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal_total_error :
 
 
 
-/-- Real output interface for the support-clamped fixed-point primitive.
-The real part is the quantity used in the high-band Poisson weight. -/
 end ThreeTen
 end DirichletDivisor
