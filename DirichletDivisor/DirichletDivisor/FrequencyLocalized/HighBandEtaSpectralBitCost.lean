@@ -1224,7 +1224,7 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le_of_sc
     (hbudget :
       (4 : ℝ) ^
           (2 * highBandEtaSpectralArgumentBits N) *
-          (2 * ((highBandEtaSpectralOutputBits N : ℕ : ℝ) + 4) + 1) ≤
+          (2 * ((highBandEtaSpectralOutputBits N : ℝ) + 4) + 1) ≤
         (2 : ℝ) ^ highBandEtaSpectralOutputBits N /
           (2 : ℝ) ^ highBandEtaSpectralArgumentBits N)
     (hsmall :
