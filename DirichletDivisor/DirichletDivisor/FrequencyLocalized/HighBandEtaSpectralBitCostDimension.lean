@@ -1106,5 +1106,202 @@ theorem highBandEtaSpectralKernelNodeIntegerMagnitudeBounds_le_of_schedule
       ⟨hMpos, hnodePos, hdenPos, hnodeBound, hdenBound⟩)
 
 
+
+
+/-- Every raw integer stage that constructs a scheduled node weight's
+rational endpoints, clamp arguments, zero-mode offsets, and reciprocal
+square. The two affine primitive endpoints use coefficients 51 and 33;
+after clamping, both offset divisions have numerator and denominator
+bounded by the common 3D node envelope. -/
+abbrev highBandEtaSpectralKernelNodeWeightArithmeticRawBitLengths
+    (N j : ℕ) : Prop :=
+  let Q := 6 * highBandEtaSpectralLogBits N + 5
+  let M := highBandKernelDyadicNodeCount (N : ℝ)
+  let n := highBandKernelGridNodeNumerator M j
+  let d := highBandKernelGridNodeDenominator M
+  let u := 6 * n - 5 * d
+  let l := 3 * n - 5 * d
+  let eu := highBandEtaSpectralClampedPrimitiveNumerator u d
+  let el := highBandEtaSpectralClampedPrimitiveNumerator l d
+  highBandEtaSpectralSignedIntegerBitLength u ≤
+    Q + Nat.clog 2 (51 * highBandEtaSpectralDimensionConstant) + 1 ∧
+  highBandEtaSpectralSignedIntegerBitLength l ≤
+    Q + Nat.clog 2 (33 * highBandEtaSpectralDimensionConstant) + 1 ∧
+  highBandEtaSpectralSignedIntegerBitLength (u + d) ≤
+    Q + Nat.clog 2 (54 * highBandEtaSpectralDimensionConstant) + 1 ∧
+  highBandEtaSpectralSignedIntegerBitLength (d - u) ≤
+    Q + Nat.clog 2 (54 * highBandEtaSpectralDimensionConstant) + 1 ∧
+  highBandEtaSpectralSignedIntegerBitLength (l + d) ≤
+    Q + Nat.clog 2 (36 * highBandEtaSpectralDimensionConstant) + 1 ∧
+  highBandEtaSpectralSignedIntegerBitLength (d - l) ≤
+    Q + Nat.clog 2 (36 * highBandEtaSpectralDimensionConstant) + 1 ∧
+  highBandEtaSpectralRationalOffsetRawBitLengths
+    (highBandEtaSpectralOutputBits N) Q eu d
+    (3 * highBandEtaSpectralDimensionConstant)
+    (3 * highBandEtaSpectralDimensionConstant) ∧
+  highBandEtaSpectralRationalOffsetRawBitLengths
+    (highBandEtaSpectralOutputBits N) Q el d
+    (3 * highBandEtaSpectralDimensionConstant)
+    (3 * highBandEtaSpectralDimensionConstant) ∧
+  highBandEtaSpectralReciprocalSquareRawBitLengths
+    (highBandEtaSpectralOutputBits N) Q n d
+    (6 * highBandEtaSpectralDimensionConstant)
+    (3 * highBandEtaSpectralDimensionConstant)
+
+/-- Raw-width certificate for the two affine endpoint calculations and
+the three rational divisions performed by a node-weight computation. -/
+theorem highBandEtaSpectralKernelNodeWeightArithmeticRawBitLengths_le_of_schedule
+    (N j : ℕ)
+    (hN : 8 ≤ N)
+    (hj : j < highBandKernelDyadicNodeCount (N : ℝ)) :
+    highBandEtaSpectralKernelNodeWeightArithmeticRawBitLengths N j := by
+  let ℓ := highBandEtaSpectralLogBits N
+  let Q := 6 * ℓ + 5
+  let M := highBandKernelDyadicNodeCount (N : ℝ)
+  let n := highBandKernelGridNodeNumerator M j
+  let d := highBandKernelGridNodeDenominator M
+  let u := 6 * n - 5 * d
+  let l := 3 * n - 5 * d
+  let eu := highBandEtaSpectralClampedPrimitiveNumerator u d
+  let el := highBandEtaSpectralClampedPrimitiveNumerator l d
+  let C := highBandEtaSpectralDimensionConstant
+  have hnode :=
+    highBandEtaSpectralKernelNodeIntegerMagnitudeBounds_le_of_schedule
+      N j hN hj
+  rcases hnode with ⟨hM, hnpos, hdpos, hnBound, hdBound⟩
+  have hnAbs := hnBound
+  have hdAbs := hdBound
+  have huAbs :
+      |(u : ℝ)| ≤ (51 * C : ℕ) * (2 : ℝ) ^ Q := by
+    dsimp [u, n, d]
+    calc
+      |(6 * highBandKernelGridNodeNumerator M j -
+          5 * highBandKernelGridNodeDenominator M : ℤ) : ℝ|
+        ≤ 6 * |(highBandKernelGridNodeNumerator M j : ℝ)| +
+            5 * |(highBandKernelGridNodeDenominator M : ℝ)| :=
+          abs_sub_le _ _ _
+      _ ≤ 6 * ((6 * C : ℕ) * (2 : ℝ) ^ Q) +
+            5 * ((3 * C : ℕ) * (2 : ℝ) ^ Q) :=
+        add_le_add
+          (mul_le_mul_of_nonneg_left hnAbs (by norm_num))
+          (mul_le_mul_of_nonneg_left hdAbs (by norm_num))
+      _ = (51 * C : ℕ) * (2 : ℝ) ^ Q := by
+        push_cast
+        ring
+  have hlAbs :
+      |(l : ℝ)| ≤ (33 * C : ℕ) * (2 : ℝ) ^ Q := by
+    dsimp [l, n, d]
+    calc
+      |(3 * highBandKernelGridNodeNumerator M j -
+          5 * highBandKernelGridNodeDenominator M : ℤ) : ℝ|
+        ≤ 3 * |(highBandKernelGridNodeNumerator M j : ℝ)| +
+            5 * |(highBandKernelGridNodeDenominator M : ℝ)| :=
+          abs_sub_le _ _ _
+      _ ≤ 3 * ((6 * C : ℕ) * (2 : ℝ) ^ Q) +
+            5 * ((3 * C : ℕ) * (2 : ℝ) ^ Q) :=
+        add_le_add
+          (mul_le_mul_of_nonneg_left hnAbs (by norm_num))
+          (mul_le_mul_of_nonneg_left hdAbs (by norm_num))
+      _ = (33 * C : ℕ) * (2 : ℝ) ^ Q := by
+        push_cast
+        ring
+  have huBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      u (51 * C) Q huAbs
+  have hlBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      l (33 * C) Q hlAbs
+  have huPlusDAbs :
+      |((u + d : ℤ) : ℝ)| ≤
+        (54 * C : ℕ) * (2 : ℝ) ^ Q := by
+    calc
+      _ ≤ |(u : ℝ)| + |(d : ℝ)| := by
+        rw [Int.cast_add]
+        exact abs_add_le _ _
+      _ ≤ (51 * C : ℕ) * (2 : ℝ) ^ Q +
+            (3 * C : ℕ) * (2 : ℝ) ^ Q :=
+        add_le_add huAbs hdAbs
+      _ = (54 * C : ℕ) * (2 : ℝ) ^ Q := by
+        push_cast
+        ring
+  have hdSubUAbs :
+      |((d - u : ℤ) : ℝ)| ≤
+        (54 * C : ℕ) * (2 : ℝ) ^ Q := by
+    calc
+      _ ≤ |(d : ℝ)| + |(u : ℝ)| := by
+        rw [Int.cast_sub]
+        exact abs_sub_le _ _ _
+      _ ≤ (3 * C : ℕ) * (2 : ℝ) ^ Q +
+            (51 * C : ℕ) * (2 : ℝ) ^ Q :=
+        add_le_add hdAbs huAbs
+      _ = (54 * C : ℕ) * (2 : ℝ) ^ Q := by
+        push_cast
+        ring
+  have hlPlusDAbs :
+      |((l + d : ℤ) : ℝ)| ≤
+        (36 * C : ℕ) * (2 : ℝ) ^ Q := by
+    calc
+      _ ≤ |(l : ℝ)| + |(d : ℝ)| := by
+        rw [Int.cast_add]
+        exact abs_add_le _ _
+      _ ≤ (33 * C : ℕ) * (2 : ℝ) ^ Q +
+            (3 * C : ℕ) * (2 : ℝ) ^ Q :=
+        add_le_add hlAbs hdAbs
+      _ = (36 * C : ℕ) * (2 : ℝ) ^ Q := by
+        push_cast
+        ring
+  have hdSubLAbs :
+      |((d - l : ℤ) : ℝ)| ≤
+        (36 * C : ℕ) * (2 : ℝ) ^ Q := by
+    calc
+      _ ≤ |(d : ℝ)| + |(l : ℝ)| := by
+        rw [Int.cast_sub]
+        exact abs_sub_le _ _ _
+      _ ≤ (3 * C : ℕ) * (2 : ℝ) ^ Q +
+            (33 * C : ℕ) * (2 : ℝ) ^ Q :=
+        add_le_add hdAbs hlAbs
+      _ = (36 * C : ℕ) * (2 : ℝ) ^ Q := by
+        push_cast
+        ring
+  have huPlusDBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (u + d) (54 * C) Q huPlusDAbs
+  have hdSubUBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (d - u) (54 * C) Q hdSubUAbs
+  have hlPlusDBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (l + d) (36 * C) Q hlPlusDAbs
+  have hdSubLBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (d - l) (36 * C) Q hdSubLAbs
+  have heuAbs :=
+    highBandEtaSpectralClampedPrimitiveNumerator_abs_le u d hdpos
+  have helAbs :=
+    highBandEtaSpectralClampedPrimitiveNumerator_abs_le l d hdpos
+  have heuBound :
+      |(eu : ℝ)| ≤ (3 * C : ℕ) * (2 : ℝ) ^ Q :=
+    heuAbs.trans hdAbs
+  have helBound :
+      |(el : ℝ)| ≤ (3 * C : ℕ) * (2 : ℝ) ^ Q :=
+    helAbs.trans hdAbs
+  have hoffUpper :=
+    highBandEtaSpectralRationalOffsetRawBitLengths_le
+      (highBandEtaSpectralOutputBits N) Q eu d
+      (3 * C) (3 * C) heuBound hdAbs hdpos
+  have hoffLower :=
+    highBandEtaSpectralRationalOffsetRawBitLengths_le
+      (highBandEtaSpectralOutputBits N) Q el d
+      (3 * C) (3 * C) helBound hdAbs hdpos
+  have hrecip :=
+    highBandEtaSpectralReciprocalSquareRawBitLengths_le
+      (highBandEtaSpectralOutputBits N) Q n d
+      (6 * C) (3 * C)
+      (by exact_mod_cast hnpos)
+      hdAbs hnAbs
+  exact ⟨huBits, hlBits, huPlusDBits, hdSubUBits,
+    hlPlusDBits, hdSubLBits, hoffUpper, hoffLower, hrecip⟩
+
+
 end ThreeTen
 end DirichletDivisor
