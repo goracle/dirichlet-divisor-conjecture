@@ -863,5 +863,202 @@ theorem highBandEtaSpectralReciprocalSquareSeries_le_two :
       (∑' n : ℕ, f n) ≤ f 0 + ∫ x in Set.Ioi (0 : ℝ), f x := hsum
   simpa [f, hI] using hsum'
 
+
+
+/-- The reserved 2^20 grid floor makes the Fourier alias tail smaller
+than 1/16, using only the elementary mass bounds I₀≤2 and
+sum (n+1)^(-2)≤2. -/
+theorem highBandEtaSpectralAliasError_le_one_sixteenth
+    (N : ℕ) :
+    2 * DirichletDivisor.bumpMass *
+        ((2 : ℝ) ^ 16 *
+          Real.exp
+            (-Real.sqrt
+              (2 * ((highBandEtaSpectralGridSize N : ℕ) : ℝ)) / 2) *
+          (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))) ≤
+      1 / 16 := by
+  let r := highBandEtaSpectralGridExponent N
+  have hgap0 : 2 ^ 20 ≤ highBandEtaSpectralAliasGap N := by
+    dsimp [highBandEtaSpectralAliasGap]
+    omega
+  have hgap := highBandEtaSpectralAliasGap_le_gridSize N
+  have hMnat : 2 ^ 20 ≤ 2 ^ (r + 1) := by
+    simpa [r, highBandEtaSpectralGridSize,
+      highBandEtaSpectralGridExponent] using hgap0.trans hgap
+  have hMreal :
+      (2 : ℝ) ^ 20 ≤
+        ((2 ^ (r + 1) : ℕ) : ℝ) := by
+    exact_mod_cast hMnat
+  have hrootArg :
+      (2 : ℝ) ^ 20 ≤
+        2 * ((2 ^ (r + 1) : ℕ) : ℝ) := by
+    nlinarith
+  have hroot0 :
+      (2 : ℝ) ^ 10 ≤
+        Real.sqrt
+          (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) := by
+    have hroot := Real.sqrt_le_sqrt hrootArg
+    have hsquare :
+        Real.sqrt ((2 : ℝ) ^ 20) = (2 : ℝ) ^ 10 := by
+      have heq : (2 : ℝ) ^ 20 = ((2 : ℝ) ^ 10) ^ 2 := by norm_num
+      rw [heq, Real.sqrt_sq (by positivity)]
+    simpa [hsquare] using hroot
+  have harg :
+      (512 : ℝ) ≤
+        Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) / 2 := by
+    have : (512 : ℝ) = (2 : ℝ) ^ 10 / 2 := by norm_num
+    rw [this]
+    exact div_le_div_of_nonneg_right hroot0 (by norm_num)
+  have hExpOne : (2 : ℝ) ≤ Real.exp 1 := by
+    have h := Real.add_one_le_exp (1 : ℝ)
+    norm_num at h
+    exact h
+  have hExpPower :
+      (2 : ℝ) ^ 512 ≤ Real.exp (512 : ℝ) := by
+    have hpow :
+        (2 : ℝ) ^ 512 ≤ Real.exp 1 ^ 512 := by
+      exact pow_le_pow_left₀ (by norm_num) hExpOne 512
+    have hexp : Real.exp (512 : ℝ) = Real.exp 1 ^ 512 := by
+      rw [show (512 : ℝ) = (512 : ℝ) * 1 by norm_num]
+      simp
+    simpa [hexp] using hpow
+  have hExpSmall :
+      Real.exp (-512 : ℝ) ≤ 1 / (2 : ℝ) ^ 512 := by
+    rw [Real.exp_neg]
+    exact inv_anti₀ (by positivity) hExpPower
+  have hExpAlias :
+      (2 : ℝ) ^ 19 *
+          Real.exp
+            (-Real.sqrt
+              (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) / 2) ≤
+        1 / 16 := by
+    calc
+      (2 : ℝ) ^ 19 *
+          Real.exp
+            (-Real.sqrt
+              (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) / 2)
+        ≤ (2 : ℝ) ^ 19 * Real.exp (-512 : ℝ) := by
+          apply mul_le_mul_of_nonneg_left _ (by positivity)
+          exact Real.exp_le_exp.mpr (by linarith)
+      _ ≤ (2 : ℝ) ^ 19 / (2 : ℝ) ^ 512 := by
+          exact mul_le_mul_of_nonneg_left hExpSmall (by positivity)
+      _ ≤ 1 / 16 := by norm_num
+  have hmass :
+      0 ≤ DirichletDivisor.bumpMass ∧
+      DirichletDivisor.bumpMass ≤ 2 :=
+    ⟨DirichletDivisor.bumpMass_pos.le,
+      highBandEtaSpectralBumpMass_le_two⟩
+  have hseries :
+      0 ≤ (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) ∧
+      (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) ≤ 2 :=
+    ⟨GFx.bumpMass_reciprocal_sq_series_nonneg,
+      highBandEtaSpectralReciprocalSquareSeries_le_two⟩
+  have hfactor :
+      2 * DirichletDivisor.bumpMass ≤ 4 := by
+    nlinarith [hmass.1, hmass.2]
+  calc
+    2 * DirichletDivisor.bumpMass *
+        ((2 : ℝ) ^ 16 *
+          Real.exp
+            (-Real.sqrt
+              (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) / 2) *
+          (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)))
+      ≤ 4 *
+          ((2 : ℝ) ^ 16 *
+            Real.exp
+              (-Real.sqrt
+                (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) / 2) * 2) := by
+        apply mul_le_mul
+        · exact hfactor
+        · exact mul_le_mul_of_nonneg_left hseries.2 (by positivity)
+        · positivity
+        · positivity
+    _ = (2 : ℝ) ^ 19 *
+          Real.exp
+            (-Real.sqrt
+              (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) / 2) := by ring
+    _ ≤ 1 / 16 := hExpAlias
+
+/-- The common logarithmic precision schedule makes every arithmetic
+term in the Fourier-certified bump-mass grid at most 1/16. -/
+theorem highBandEtaSpectralMassGridRoundingError_le_one_sixteenth
+    (N : ℕ) (hN : 2 ≤ N) :
+    1 / (2 : ℝ) ^ highBandEtaSpectralOutputBits N +
+      2 * (1 / (2 : ℝ) ^ highBandEtaSpectralArgumentBits N +
+        (2 : ℝ) ^
+          (2 * highBandEtaSpectralArgumentBits N) /
+          (2 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N)) ≤
+      1 / 16 := by
+  let λ := highBandEtaSpectralLogBits N
+  let p := highBandEtaSpectralArgumentBits N
+  let q := highBandEtaSpectralOutputBits N
+  have hλ : 1 ≤ λ := by
+    dsimp [λ, highBandEtaSpectralLogBits]
+    exact Nat.clog_pos Nat.one_lt_two (by omega)
+  have hp : p = 6 * λ := by rfl
+  have hq : q = 38 * λ + 14 := by
+    rw [highBandEtaSpectralOutputBits_eq]
+    rfl
+  have hp6 : 6 ≤ p := by omega
+  have hq6 : 6 ≤ q := by omega
+  have hgap : 6 ≤ q - 2 * p := by omega
+  have hpowpNat : 2 ^ 6 ≤ 2 ^ p :=
+    Nat.pow_le_pow_right (by omega) hp6
+  have hpowqNat : 2 ^ 6 ≤ 2 ^ q :=
+    Nat.pow_le_pow_right (by omega) hq6
+  have hpowp : (64 : ℝ) ≤ (2 : ℝ) ^ p := by
+    exact_mod_cast hpowpNat
+  have hpowq : (64 : ℝ) ≤ (2 : ℝ) ^ q := by
+    exact_mod_cast hpowqNat
+  have hpowgapNat : 2 * p + 6 ≤ q := by omega
+  have hpowgap :
+      (2 : ℝ) ^ (2 * p + 6) ≤ (2 : ℝ) ^ q := by
+    exact_mod_cast
+      (Nat.pow_le_pow_right (by omega) hpowgapNat)
+  have hroundQuot :
+      (2 : ℝ) ^ (2 * p) /
+          (2 * (2 : ℝ) ^ q) ≤ 1 / 128 := by
+    apply (div_le_iff₀ (by positivity : (0 : ℝ) <
+      2 * (2 : ℝ) ^ q)).2
+    have hpowid :
+        (2 : ℝ) ^ (2 * p + 6) =
+          64 * (2 : ℝ) ^ (2 * p) := by
+      rw [pow_add]
+      norm_num
+    rw [hpowid] at hpowgap
+    exact hpowgap
+  have hqInv :
+      1 / (2 : ℝ) ^ q ≤ 1 / 64 := by
+    apply (div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 1)
+      (by positivity) hpowq)
+  have hpInv :
+      1 / (2 : ℝ) ^ p ≤ 1 / 64 := by
+    apply (div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 1)
+      (by positivity) hpowp)
+  calc
+    1 / (2 : ℝ) ^ q +
+        2 * (1 / (2 : ℝ) ^ p +
+          (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q))
+      ≤ 1 / 64 + 2 * (1 / 64 + 1 / 128) := by
+          gcongr
+    _ = 1 / 16 := by norm_num
+
+/-- The scheduled DFT sample grid has a certified Fourier mass error at
+most 1/8, discharging the last mass-grid hypothesis of the uniform
+spectral primitive and coefficient evaluator. -/
+theorem highBandEtaSpectralMassGridError_le_one_eighth
+    (N : ℕ) (hN : 2 ≤ N) :
+    GFx.bumpMassFourierGridError
+      (highBandEtaSpectralGridExponent N)
+      (highBandEtaSpectralArgumentBits N)
+      (highBandEtaSpectralOutputBits N) ≤ 1 / 8 := by
+  have halias :=
+    highBandEtaSpectralAliasError_le_one_sixteenth N
+  have hround :=
+    highBandEtaSpectralMassGridRoundingError_le_one_sixteenth N hN
+  unfold GFx.bumpMassFourierGridError
+  dsimp only [highBandEtaSpectralGridSize] at halias
+  exact add_le_add halias hround
+
 end ThreeTen
 end DirichletDivisor
