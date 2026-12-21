@@ -39,14 +39,23 @@
 > analytic estimate with the existing fixed-point sample, summation, and
 > reciprocal arithmetic ledger. Its fully explicit variant,
 > `bumpMassFixed_error_of_fourier_alias_explicit`, replaces the Riemann
-> hypothesis by the displayed stretched-exponential alias majorant. Thus
-> the normalization evaluator no longer needs a free analytic
-> Riemann-error input along this route. The remaining work is to specialize
-> the dyadic exponents/precision parameters to make the total error meet the
-> requested (N^{-c}) threshold, and to attach a bit-cost ledger for the
-> fixed-point mass computation. All declarations in this new source batch,
-> including the umbrella import, were added after the user-confirmed green
-> build; do not count them as build-validated until a subsequent full build.
+> hypothesis by the displayed stretched-exponential alias majorant.
+>
+> The next bridge is now present too:
+> `bumpMassInvFixed_error_of_fourier_alias_explicit` instantiates the
+> reciprocal-normalization theorem, and
+> `highBandKernelFixedPointEtaDyadic_error_of_fourier_alias_explicit`
+> feeds that certified reciprocal directly into the existing normalized
+> dyadic eta-sample evaluator. Thus a single dyadic eta sample no longer
+> takes an independent mass-inverse certificate. Remaining work is to turn
+> these pointwise samples into a uniform primitive approximation
+> `highBandEtaPrimitive`, instantiate the actual trapezoid weight table,
+> specialize (r,pArg,p,q) to achieve the required global kernel error, and
+> close the bit-cost ledger for all fixed-point mass/sample computations.
+> All declarations in this new source batch, including its import of
+> `HighBandKernelFixedPointSamples`, were added after the user-confirmed
+> green build; do not count them as build-validated until a subsequent full
+> build succeeds.
 >
 > **Live high-mode frontier:** the current tree additionally has
 > `highBandKernelFixedPointTrapezoid_total_error_of_grid_nodes`, which
