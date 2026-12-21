@@ -909,7 +909,9 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_error_of_fourier_samples
   have hresult :=
     highBandEtaSpectralFixedPointDFTCoefficient_error_of_eta_samples
       r pArg p0 k m εη εχ hεη hεχ hrArg hsize hsample hphase
-  simpa [q, εη, εχ] using hresult
+  refine le_trans hresult (le_of_eq ?_)
+  simp only [εη, εχ, q]
+  ring
 
 
 /-- The power-of-two spectral grid size is even, so its finite DFT
@@ -959,7 +961,7 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_error_of_fourier_samples_ali
                 ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
                   2 ^ (p0 + k + 2)) k +
               2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
-                1 / (2 * 2 ^ p0))) +
+                1 / (2 * 2 ^ p0)))) +
         4 * (2 ^ (r + 1) : ℝ) /
           (2 * (2 : ℝ) ^ (p0 + k + 2)) := by
   have hdf :=
