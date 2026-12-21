@@ -911,5 +911,65 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_error_of_fourier_samples
       r pArg p0 k m εη εχ hεη hεχ hrArg hsize hsample hphase
   simpa [q, εη, εχ] using hresult
 
+
+/-- The power-of-two spectral grid size is even, so its finite DFT
+coefficient is exactly the integer-frequency alias sum. -/
+theorem highBandEtaSpectralGridSize_even (r : ℕ) :
+    Even (2 ^ (r + 1) : ℕ) := by
+  refine ⟨2 ^ r, ?_⟩
+  rw [pow_succ, Nat.mul_two]
+
+/-- The parameter-specialized fixed-point coefficient approximates the
+actual infinite alias sum, not merely the finite DFT notation. -/
+theorem highBandEtaSpectralFixedPointDFTCoefficient_error_of_fourier_samples_alias
+    (r pArg p0 k : ℕ) (m : ℤ)
+    (hr : 1 ≤ r) (hrArg : r ≤ pArg)
+    (hrq : r ≤ p0 + k + 2) (hqp : 2 * pArg ≤ p0 + k + 2)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) *
+          (2 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ (p0 + k + 2) / (2 : ℝ) ^ pArg)
+    (hA : 8 ≤
+      Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)))
+    (hsmall :
+      bumpMassFourierGridError r pArg (p0 + k + 2) ≤ 1 / 8)
+    (hsize : 2 ^ (r + 1) ≤ 2 ^ (p0 + k + 2))
+    (hRange : 16 * |(m : ℝ)| ≤ 2 ^ (k + 1))
+    (hAngleSmall :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1)
+    (hp0 : 5 ≤ p0 + k) :
+    ‖val (p0 + k + 2)
+        (highBandEtaSpectralFixedPointDFTCoefficient
+          r pArg p0 k m) -
+      ∑' a : ℤ,
+        highBandEtaPeriodicFourierCoeff
+          (m + ((2 ^ (r + 1) : ℕ) : ℤ) * a)‖ ≤
+      1 / 2 ^ (p0 + k + 2) +
+        2 * (1 / 2 ^ (p0 + k + 2) +
+          highBandEtaDyadicFourierError pArg pArg
+            (p0 + k + 2) r *
+            (1 +
+              realExpSquareError (p0 + k + 2)
+                ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+                  2 ^ (p0 + k + 2)) k +
+              2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+                1 / (2 * 2 ^ p0))) +
+          4 * (realExpSquareError (p0 + k + 2)
+                ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+                  2 ^ (p0 + k + 2)) k +
+              2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+                1 / (2 * 2 ^ p0))) +
+        4 * (2 ^ (r + 1) : ℝ) /
+          (2 * (2 : ℝ) ^ (p0 + k + 2)) := by
+  have hdf :=
+    highBandEtaSpectralFixedPointDFTCoefficient_error_of_fourier_samples
+      r pArg p0 k m hr hrArg hrq hqp hbudget hA hsmall hsize
+      hRange hAngleSmall hp0
+  rw [highBandEtaSpectralGridCoefficient_eq_alias_tsum
+    (2 ^ (r + 1)) (by positivity)
+    (highBandEtaSpectralGridSize_even r) m]
+  exact hdf
+
 end ThreeTen
 end DirichletDivisor
