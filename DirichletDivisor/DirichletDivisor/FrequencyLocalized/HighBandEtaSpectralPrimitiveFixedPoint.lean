@@ -2355,5 +2355,81 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped_total_error :
       rw [hclamp]
       simpa [x] using hinterior
 
+
+
+/-- Real output interface for the support-clamped fixed-point primitive.
+The real part is the quantity used in the high-band Poisson weight. -/
+noncomputable def highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal
+    (r pArg p0 k L : ℕ) (num den : ℤ) : ℝ :=
+  (val (p0 + k + 2)
+    (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+      r pArg p0 k L num den)).re
+
+/-- Taking the real part preserves the uniform support-clamped primitive
+error bound. -/
+theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal_total_error :
+    ∃ L₀ : ℕ, ∀ r pArg p0 k L : ℕ, ∀ num den : ℤ,
+      L₀ ≤ L →
+      0 < den →
+      8 ≤ p0 + k + 2 →
+      1 ≤ r → r ≤ pArg →
+      r ≤ p0 + k + 2 →
+      2 * pArg ≤ p0 + k + 2 →
+      (4 : ℝ) ^ (2 * pArg) *
+          (2 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ (p0 + k + 2) / (2 : ℝ) ^ pArg →
+      8 ≤ Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) →
+      bumpMassFourierGridError r pArg (p0 + k + 2) ≤ 1 / 8 →
+      2 ^ (r + 1) ≤ 2 ^ (p0 + k + 2) →
+      16 * (L : ℝ) ≤ 2 ^ (k + 1) →
+      20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0) ≤ 1 →
+      5 ≤ p0 + k →
+      highBandEtaSpectralAliasCutoff ≤
+        2 ^ (r + 1) - (L + 1) →
+      L + 1 ≤ 2 ^ (r + 1) →
+      |highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal
+          r pArg p0 k L num den -
+        GFx.highBandEtaPrimitive ((num : ℝ) / (den : ℝ))| ≤
+        highBandEtaSpectralPrimitiveFixedPointErrorBound
+          r pArg p0 k L +
+          2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
+            (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) := by
+  obtain ⟨L₀, hcomplex⟩ :=
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped_total_error
+  refine ⟨L₀, ?_⟩
+  intro r pArg p0 k L num den hL hden hq hr hrArg hrq hqp
+    hbudget hA hsmall hsize hRangeL hAngleSmallL hp0 hcut hgrid
+  have h := hcomplex r pArg p0 k L num den hL hden hq hr hrArg hrq hqp
+    hbudget hA hsmall hsize hRangeL hAngleSmallL hp0 hcut hgrid
+  have hre :
+      (val (p0 + k + 2)
+          (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+            r pArg p0 k L num den) -
+        (GFx.highBandEtaPrimitive ((num : ℝ) / (den : ℝ)) : ℂ)).re =
+      highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal
+          r pArg p0 k L num den -
+        GFx.highBandEtaPrimitive ((num : ℝ) / (den : ℝ)) := by
+    simp [highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal]
+  calc
+    |highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal
+        r pArg p0 k L num den -
+      GFx.highBandEtaPrimitive ((num : ℝ) / (den : ℝ))|
+      = |(val (p0 + k + 2)
+            (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+              r pArg p0 k L num den) -
+          (GFx.highBandEtaPrimitive
+            ((num : ℝ) / (den : ℝ)) : ℂ)).re| := by rw [hre]
+    _ ≤ ‖val (p0 + k + 2)
+          (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+            r pArg p0 k L num den) -
+          (GFx.highBandEtaPrimitive
+            ((num : ℝ) / (den : ℝ)) : ℂ)‖ :=
+      Complex.abs_re_le_norm _
+    _ ≤ highBandEtaSpectralPrimitiveFixedPointErrorBound
+          r pArg p0 k L +
+        2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
+          (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) := h
+
 end ThreeTen
 end DirichletDivisor
