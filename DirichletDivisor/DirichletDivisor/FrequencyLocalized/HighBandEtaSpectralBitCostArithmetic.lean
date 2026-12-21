@@ -2595,5 +2595,47 @@ theorem highBandEtaSpectralReciprocalSquareRawBitLengths_le
   ⟩
 
 
+
+
+/-- Raw-width ledger for the exact coordinate subtraction used when
+forming a complex node weight from its two primitive endpoint values. -/
+abbrev highBandEtaSpectralSubRawBitLengths
+    (q : ℕ) (a b : GFx) (A B : ℕ) : Prop :=
+  highBandEtaSpectralSignedIntegerBitLength (a.re - b.re) ≤
+    q + Nat.clog 2 (A + B) + 1 ∧
+  highBandEtaSpectralSignedIntegerBitLength (a.im - b.im) ≤
+    q + Nat.clog 2 (A + B) + 1
+
+/-- Both coordinate differences in the exact GFx subtraction have an
+explicit signed width whenever the two inputs have coordinate envelopes. -/
+theorem highBandEtaSpectralSubRawBitLengths_le
+    (q : ℕ) (a b : GFx) (A B : ℕ)
+    (ha :
+      highBandEtaSpectralCoordinateMagnitude a ≤
+        (A : ℝ) * (2 : ℝ) ^ q)
+    (hb :
+      highBandEtaSpectralCoordinateMagnitude b ≤
+        (B : ℝ) * (2 : ℝ) ^ q) :
+    highBandEtaSpectralSubRawBitLengths q a b A B := by
+  have hAre :=
+    highBandEtaSpectralCoordinateMagnitude_re_le
+      a ((A : ℝ) * (2 : ℝ) ^ q) ha
+  have hAim :=
+    highBandEtaSpectralCoordinateMagnitude_im_le
+      a ((A : ℝ) * (2 : ℝ) ^ q) ha
+  have hBre :=
+    highBandEtaSpectralCoordinateMagnitude_re_le
+      b ((B : ℝ) * (2 : ℝ) ^ q) hb
+  have hBim :=
+    highBandEtaSpectralCoordinateMagnitude_im_le
+      b ((B : ℝ) * (2 : ℝ) ^ q) hb
+  exact ⟨
+    highBandEtaSpectralIntegerSubBitLength_le
+      a.re b.re A B q hAre hBre,
+    highBandEtaSpectralIntegerSubBitLength_le
+      a.im b.im A B q hAim hBim
+  ⟩
+
+
 end ThreeTen
 end DirichletDivisor
