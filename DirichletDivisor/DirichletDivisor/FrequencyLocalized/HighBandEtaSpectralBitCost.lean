@@ -1868,6 +1868,209 @@ theorem highBandEtaSpectralNegativeModeTerm_coordinateMagnitude_le_of_schedule
     highBandEtaSpectralPiBits,
     highBandEtaSpectralRangeBits] using hsecond'
 
+/-- The zero-frequency primitive term also has O(2^q) integer
+coordinates. Its rational offset is within one ulp of x+1, whose magnitude
+is at most two on the support interval. -/
+theorem highBandEtaSpectralZeroModeTerm_coordinateMagnitude_le_of_schedule
+    (N : ℕ) (num den : ℤ)
+    (hN : 1024 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
+    (hbudget :
+      (4 : ℝ) ^
+          (2 * highBandEtaSpectralArgumentBits N) *
+          (2 * ((highBandEtaSpectralOutputBits N : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ highBandEtaSpectralOutputBits N /
+          (2 : ℝ) ^ highBandEtaSpectralArgumentBits N)
+    (hsmall :
+      GFx.bumpMassFourierGridError
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralOutputBits N) ≤ 1 / 8) :
+    highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralZeroModeTermFixedPoint
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N)
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N) num den) ≤
+      1855 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N := by
+  let r := highBandEtaSpectralGridExponent N
+  let pArg := highBandEtaSpectralArgumentBits N
+  let p0 := highBandEtaSpectralPiBits N
+  let k := highBandEtaSpectralRangeBits N
+  let q := highBandEtaSpectralOutputBits N
+  have hcoeff :=
+    highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le_of_schedule
+      N 0 (by omega) hTarget (by positivity) hbudget hsmall
+  have hoffError :=
+    highBandEtaSpectralRationalOffsetFixedPoint_error q num den hden
+  have hxlo : -1 ≤ (num : ℝ) / (den : ℝ) := (abs_le.mp hx).1
+  have hxhi : (num : ℝ) / (den : ℝ) ≤ 1 := (abs_le.mp hx).2
+  have hoffTarget :
+      ‖((((num : ℝ) / (den : ℝ) + 1 : ℝ)) : ℂ)‖ ≤ 2 := by
+    rw [Complex.norm_real, Real.norm_eq_abs]
+    rw [abs_of_nonneg (by linarith : 0 ≤ (num : ℝ) / (den : ℝ) + 1)]
+    linarith
+  have hroundOne :
+      1 / (2 * (2 : ℝ) ^ q) ≤ 1 := by
+    apply (div_le_one (by positivity)).2
+    have hp := one_le_pow₀ (by norm_num : (1:ℝ) ≤ 2)
+    nlinarith
+  have hoffNorm :
+      ‖GFx.val q (highBandEtaSpectralRationalOffsetFixedPoint q num den)‖ ≤ 3 := by
+    calc
+      _ = ‖((((num : ℝ) / (den : ℝ) + 1 : ℝ)) : ℂ) +
+          (GFx.val q (highBandEtaSpectralRationalOffsetFixedPoint q num den) -
+            ((((num : ℝ) / (den : ℝ) + 1 : ℝ)) : ℂ))‖ := by
+              congr 1
+              ring
+      _ ≤ ‖((((num : ℝ) / (den : ℝ) + 1 : ℝ)) : ℂ)‖ +
+          ‖GFx.val q (highBandEtaSpectralRationalOffsetFixedPoint q num den) -
+            ((((num : ℝ) / (den : ℝ) + 1 : ℝ)) : ℂ)‖ := norm_add_le _ _
+      _ ≤ 2 + 1 := add_le_add hoffTarget (hoffError.trans hroundOne)
+      _ = 3 := by norm_num
+  have hoff :=
+    highBandEtaSpectralCoordinateMagnitude_le_of_val_norm
+      q (GFx.highBandEtaSpectralRationalOffsetFixedPoint q num den) 3 hoffNorm
+  have hprod :=
+    highBandEtaSpectralCoordinateMagnitude_mulR_le
+      q
+      (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k 0)
+      (GFx.highBandEtaSpectralRationalOffsetFixedPoint q num den)
+      309 3 (by norm_num) (by norm_num) hcoeff hoff
+  have hscale : (1 : ℝ) ≤ (2 : ℝ) ^ q :=
+    one_le_pow₀ (by norm_num)
+  have hprod' :
+      highBandEtaSpectralCoordinateMagnitude
+          (GFx.mulR q
+            (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k 0)
+            (GFx.highBandEtaSpectralRationalOffsetFixedPoint q num den)) ≤
+        1855 * (2 : ℝ) ^ q := by
+    calc
+      _ ≤ 2 * 309 * 3 * (2 : ℝ) ^ q + 1 := by
+        simpa only [mul_assoc, mul_left_comm, mul_comm] using hprod
+      _ ≤ 1855 * (2 : ℝ) ^ q := by nlinarith [hscale]
+  simpa [highBandEtaSpectralZeroModeTermFixedPoint,
+    r, pArg, p0, k, q,
+    highBandEtaSpectralOutputBits,
+    highBandEtaSpectralPiBits,
+    highBandEtaSpectralRangeBits] using hprod'
+
+/-- The entire finite symmetric primitive table has a coordinate bound
+linear in the retained mode count L. Both signs use the common per-mode
+bound, and the zero mode is handled separately. -/
+theorem highBandEtaSpectralPrimitiveFiniteSum_coordinateMagnitude_le_of_schedule
+    (N L : ℕ) (num den : ℤ)
+    (hN : 1024 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hL : L ≤ highBandEtaSpectralPrimitiveCutoff N)
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
+    (hbudget :
+      (4 : ℝ) ^
+          (2 * highBandEtaSpectralArgumentBits N) *
+          (2 * ((highBandEtaSpectralOutputBits N : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ highBandEtaSpectralOutputBits N /
+          (2 : ℝ) ^ highBandEtaSpectralArgumentBits N)
+    (hsmall :
+      GFx.bumpMassFourierGridError
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralOutputBits N) ≤ 1 / 8) :
+    highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralPrimitiveFiniteSumFixedPoint
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N)
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N) L num den) ≤
+      (1855 + 19794 * (L : ℝ)) *
+        (2 : ℝ) ^ highBandEtaSpectralOutputBits N := by
+  let r := highBandEtaSpectralGridExponent N
+  let pArg := highBandEtaSpectralArgumentBits N
+  let p0 := highBandEtaSpectralPiBits N
+  let k := highBandEtaSpectralRangeBits N
+  let q := highBandEtaSpectralOutputBits N
+  let A : ℝ := 9897 * (2 : ℝ) ^ q
+  let posTerms : ℕ → GFx := fun j =>
+    highBandEtaSpectralPositiveModeTermFixedPoint
+      r pArg p0 k (j + 1) num den
+  let negTerms : ℕ → GFx := fun j =>
+    highBandEtaSpectralNegativeModeTermFixedPoint
+      r pArg p0 k (j + 1) num den
+  have hA : 0 ≤ A := by dsimp [A]; positivity
+  have hpos : ∀ j, j < L →
+      highBandEtaSpectralCoordinateMagnitude (posTerms j) ≤ A := by
+    intro j hj
+    have hm : 0 < j + 1 := by omega
+    have hmodeNat : j + 1 ≤
+        highBandEtaSpectralPrimitiveCutoff N := by omega
+    have hmode : ((j + 1 : ℕ) : ℝ) ≤
+        (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
+      exact_mod_cast hmodeNat
+    simpa [posTerms, A, r, pArg, p0, k, q,
+      highBandEtaSpectralOutputBits,
+      highBandEtaSpectralPiBits,
+      highBandEtaSpectralRangeBits] using
+      highBandEtaSpectralPositiveModeTerm_coordinateMagnitude_le_of_schedule
+        N (j + 1) num den hN hTarget hm hmode hden hx hbudget hsmall
+  have hneg : ∀ j, j < L →
+      highBandEtaSpectralCoordinateMagnitude (negTerms j) ≤ A := by
+    intro j hj
+    have hm : 0 < j + 1 := by omega
+    have hmodeNat : j + 1 ≤
+        highBandEtaSpectralPrimitiveCutoff N := by omega
+    have hmode : ((j + 1 : ℕ) : ℝ) ≤
+        (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
+      exact_mod_cast hmodeNat
+    simpa [negTerms, A, r, pArg, p0, k, q,
+      highBandEtaSpectralOutputBits,
+      highBandEtaSpectralPiBits,
+      highBandEtaSpectralRangeBits] using
+      highBandEtaSpectralNegativeModeTerm_coordinateMagnitude_le_of_schedule
+        N (j + 1) num den hN hTarget hm hmode hden hx hbudget hsmall
+  have hposSum :=
+    highBandEtaSpectralFixedPointTermSum_coordinateMagnitude_le
+      q L posTerms A hA hpos
+  have hnegSum :=
+    highBandEtaSpectralFixedPointTermSum_coordinateMagnitude_le
+      q L negTerms A hA hneg
+  have hinner :=
+    highBandEtaSpectralCoordinateMagnitude_add_le
+      (highBandEtaSpectralFixedPointTermSum q L posTerms)
+      (highBandEtaSpectralFixedPointTermSum q L negTerms)
+      ((L : ℝ) * A) ((L : ℝ) * A) hposSum hnegSum
+  have hzero :=
+    highBandEtaSpectralZeroModeTerm_coordinateMagnitude_le_of_schedule
+      N num den hN hTarget hden hx hbudget hsmall
+  have hwhole :=
+    highBandEtaSpectralCoordinateMagnitude_add_le
+      (highBandEtaSpectralZeroModeTermFixedPoint r pArg p0 k num den)
+      (GFx.add
+        (highBandEtaSpectralFixedPointTermSum q L posTerms)
+        (highBandEtaSpectralFixedPointTermSum q L negTerms))
+      (1855 * (2 : ℝ) ^ q) (2 * (L : ℝ) * A)
+      hzero hinner
+  have hdef :
+      highBandEtaSpectralPrimitiveFiniteSumFixedPoint r pArg p0 k L num den =
+        GFx.add
+          (highBandEtaSpectralZeroModeTermFixedPoint r pArg p0 k num den)
+          (GFx.add
+            (highBandEtaSpectralFixedPointTermSum q L posTerms)
+            (highBandEtaSpectralFixedPointTermSum q L negTerms)) := by
+    simp [highBandEtaSpectralPrimitiveFiniteSumFixedPoint,
+      posTerms, negTerms, r, pArg, p0, k, q]
+  rw [hdef]
+  calc
+    _ ≤ 1855 * (2 : ℝ) ^ q +
+        2 * (L : ℝ) * (9897 * (2 : ℝ) ^ q) := by
+      simpa [A, highBandEtaSpectralCoordinateMagnitude] using hwhole
+    _ = (1855 + 19794 * (L : ℝ)) * (2 : ℝ) ^ q := by ring
+  simpa [q, r, pArg, p0, k,
+    highBandEtaSpectralOutputBits,
+    highBandEtaSpectralPiBits,
+    highBandEtaSpectralRangeBits]
+
 /-- Coordinate growth of an exact finite sum of fixed-point words. The
 bound is linear in the number of summands, with no hidden complex-norm
 conversion factor. -/
