@@ -10,14 +10,15 @@
 > is bypassed by the concrete Fourier-alias theorem. The post-baseline spectral source delta adds
 > `HighBandEtaSpectralPrimitive.lean`, `HighBandEtaSpectralDFT.lean`,
 > and `HighBandEtaSpectralFixedPoint.lean`, all imported by the umbrella.
-> It contains the two-sided coefficient-tail sum bound, exact finite-DFT
-> alias identity and dyadic eta-sample identification, plus a fixed-point
-> phase evaluator with an explicit pi/rounding/repeated-squaring error bound
-> against the `AddCircle.fourier` character. It now also defines the
-> unnormalized fixed-point DFT numerator and proves a finite-sum error ledger
-> charging sample, phase, and rounded-product errors once per node, under an
-> explicit uniform bound H for the eta sample magnitude. This spectral delta
-> has not yet been included in the user's confirmed green build.
+> The user subsequently confirmed a full build green through the
+> two-sided coefficient-tail sum bound, exact finite-DFT alias identity,
+> dyadic eta-sample identification, fixed-point phase evaluator and
+> unnormalized finite-DFT error ledger. The current post-green source delta
+> adds a rounded reciprocal-M scale, a normalized fixed-point DFT coefficient,
+> a proof using the already-green global bound `0 ≤ eta ≤ 4`, and an
+> explicit-parameter specialization to the existing eta/phase evaluators.
+> This newest normalization/specialization delta has not yet been included
+> in the user's confirmed green build.
 
 > **Closed green analytic chain at the confirmed baseline:** the Fourier
 > coefficient/summability and alias-tail chain; the current source's
@@ -160,11 +161,16 @@
 > directly against the `AddCircle.fourier` character. The new
 > `highBandEtaSpectralFixedPointDFTSum` and its error theorem assemble the
 > unnormalized DFT numerator; the theorem charges
-> (2^{r+1})(2^{-q}+ε_η(1+ε_χ)+Hε_χ), with an explicit eta-magnitude input H.
-> Still open: include the reciprocal-M fixed-point normalization error,
-> discharge H with a global eta bound, bound noncentral aliases uniformly for
-> |m|≤L, and prove the termwise integrated-Fourier primitive identity and its
-> uniform truncation error.
+> (2^{r+1})(2^{-q}+ε_η(1+ε_χ)+Hε_χ). The already-green theorem
+> `highBandEta_le_four` supplies the concrete choice H=4. The newest
+> `highBandEtaSpectralInverseGridScale` and
+> `highBandEtaSpectralFixedPointDFTCoefficient` add the rounded reciprocal-M
+> scale. Their normalized coefficient error is now proved, and the
+> parameter-specialized version invokes the actual Fourier-certified eta
+> sample and fixed-point phase theorems. It remains to validate this latest
+> source delta, bound noncentral aliases uniformly for |m|≤L, and prove the
+> termwise integrated-Fourier primitive identity and its uniform truncation
+> error.
 >
 > The repeated-factorization TM2 is user-confirmed green through the complete
 > timed public-input-to-halt chain, decoded-factor/product correctness, and
