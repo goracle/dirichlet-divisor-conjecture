@@ -23,6 +23,114 @@ namespace DirichletDivisor
 namespace ThreeTen
 namespace GFx
 
+/-! ## Identification with the fixed-point dyadic grid -/
+
+/-- The exact dyadic coordinate represented by `bumpMassGridPoint`. -/
+theorem bumpMassGridPoint_eq_uniform
+    (r pArg j : ℕ) (hrArg : r ≤ pArg) :
+    bumpMassGridPoint r pArg j =
+      -1 + (j : ℝ) / (2 : ℝ) ^ r := by
+  unfold bumpMassGridPoint bumpMassGridNumerator
+  have hpow :
+      (2 : ℝ) ^ r * (2 : ℝ) ^ (pArg - r) =
+        (2 : ℝ) ^ pArg := by
+    rw [← pow_add, Nat.add_sub_of_le hrArg]
+  push_cast
+  rw [← hpow]
+  field_simp
+  ring
+
+/-- The shifted circle grid point is exactly the dyadic sample point used by
+the fixed-point bump-mass sum. -/
+theorem bumpMassEtaGridPoint_sub_one_eq_gridPoint
+    (r pArg j : ℕ) (hrArg : r ≤ pArg) :
+    bumpMassEtaGridPoint (2 ^ (r + 1)) j -
+        (1 : AddCircle highBandEtaPeriod) =
+      (bumpMassGridPoint r pArg j : AddCircle highBandEtaPeriod) := by
+  rw [bumpMassEtaGridPoint, ← AddCircle.coe_sub]
+  have hpow : (2 : ℝ) ^ (r + 1) = 2 * (2 : ℝ) ^ r := by
+    rw [pow_succ]
+    ring
+  have hreal :
+      (j : ℝ) * highBandEtaPeriod / (2 ^ (r + 1) : ℝ) - 1 =
+        bumpMassGridPoint r pArg j := by
+    rw [highBandEtaPeriod, hpow,
+      bumpMassGridPoint_eq_uniform r pArg j hrArg]
+    field_simp
+    ring
+  rw [hreal]
+
+/-- The translated eta grid samples agree pointwise with eta at the exact
+rational points used by the fixed-point bump-mass sum. The left endpoint is
+handled using the identified endpoints of the period-two circle. -/
+theorem bumpMassEtaGridSample_eq_eta
+    (r pArg j : ℕ) (hrArg : r ≤ pArg)
+    (hj : j < 2 ^ (r + 1)) :
+    bumpMassEtaGridSample (2 ^ (r + 1)) j =
+      (eta (bumpMassGridPoint r pArg j) : ℂ) := by
+  rw [bumpMassEtaGridSample,
+    bumpMassEtaGridPoint_sub_one_eq_gridPoint r pArg j hrArg]
+  change AddCircle.liftIoc highBandEtaPeriod (-1 : ℝ)
+      highBandEtaPeriodicIntegrand
+      (bumpMassGridPoint r pArg j : AddCircle highBandEtaPeriod) =
+    (eta (bumpMassGridPoint r pArg j) : ℂ)
+  by_cases hj0 : j = 0
+  · subst j
+    have hpoint :
+        bumpMassGridPoint r pArg 0 = -1 := by
+      rw [bumpMassGridPoint_eq_uniform r pArg 0 hrArg]
+      norm_num
+    rw [hpoint]
+    have hperiod :
+        ((1 : ℝ) : AddCircle highBandEtaPeriod) =
+          ((-1 : ℝ) : AddCircle highBandEtaPeriod) := by
+      simpa [highBandEtaPeriod] using
+        (AddCircle.coe_add_period (p := highBandEtaPeriod) (-1 : ℝ))
+    rw [← hperiod]
+    have hmem :
+        (1 : ℝ) ∈ Set.Ioc (-1 : ℝ)
+          ((-1 : ℝ) + highBandEtaPeriod) := by
+      simp [highBandEtaPeriod]
+    rw [AddCircle.liftIoc_coe_apply hmem]
+    simp [highBandEtaPeriodicIntegrand, eta_eq_zero]
+  · have hjpos : 0 < (j : ℝ) := by
+      exact_mod_cast (Nat.pos_of_ne_zero hj0)
+    have hjR : (j : ℝ) < (2 : ℝ) ^ (r + 1) := by
+      exact_mod_cast hj
+    have hpow : (2 : ℝ) ^ (r + 1) = 2 * (2 : ℝ) ^ r := by
+      rw [pow_succ]
+      ring
+    have hden : 0 < (2 : ℝ) ^ r := by positivity
+    have hfrac : (j : ℝ) / (2 : ℝ) ^ r < 2 := by
+      apply (div_lt_iff₀ hden).2
+      rw [hpow] at hjR
+      exact hjR
+    have hmem :
+        bumpMassGridPoint r pArg j ∈
+          Set.Ioc (-1 : ℝ) ((-1 : ℝ) + highBandEtaPeriod) := by
+      rw [bumpMassGridPoint_eq_uniform r pArg j hrArg]
+      simp only [highBandEtaPeriod]
+      constructor <;> norm_num at *
+      · linarith
+      · linarith
+    rw [AddCircle.liftIoc_coe_apply hmem]
+    rfl
+
+/-- The finite mean used by the Fourier alias formula is precisely the mean
+of eta on the fixed-point bump-mass grid. -/
+theorem bumpMassEtaGridMean_eq_dyadic_eta_mean
+    (r pArg : ℕ) (hrArg : r ≤ pArg) :
+    bumpMassEtaGridMean (2 ^ (r + 1)) =
+      ((2 ^ (r + 1) : ℕ) : ℂ)⁻¹ *
+        ∑ j ∈ Finset.range (2 ^ (r + 1)),
+          (eta (bumpMassGridPoint r pArg j) : ℂ) := by
+  unfold bumpMassEtaGridMean
+  congr 1
+  apply Finset.sum_congr rfl
+  intro j hj
+  exact bumpMassEtaGridSample_eq_eta r pArg j hrArg
+    (Finset.mem_range.mp hj)
+
 /-- The j-th point of the uniform M-point grid on the period-two circle. -/
 noncomputable def bumpMassEtaGridPoint (M j : ℕ) :
     AddCircle highBandEtaPeriod :=
