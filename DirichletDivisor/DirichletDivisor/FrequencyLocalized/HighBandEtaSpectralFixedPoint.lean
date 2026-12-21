@@ -1072,7 +1072,7 @@ theorem highBandEtaSpectralGridCoefficient_noncentral_alias_bound :
       exact hplusLower
     have hbound := hCoeffBound R hN₀ j
       (m + (M : ℤ) * ((j + 1 : ℕ) : ℤ))
-      (by push_cast; exact hplusAbs)
+      (by push_cast at hplusAbs ⊢; exact hplusAbs)
     simpa [A, plus] using hbound
   have hminusPoint : ∀ j : ℕ,
       ‖minus j‖ ≤ A * (((j + 1 : ℝ) ^ 2)⁻¹) := by
@@ -1098,7 +1098,7 @@ theorem highBandEtaSpectralGridCoefficient_noncentral_alias_bound :
       linarith
     have hbound := hCoeffBound R hN₀ j
       (m + (M : ℤ) * (-((j + 1 : ℕ) : ℤ)))
-      (by push_cast; exact hminusAbs)
+      (by push_cast at hminusAbs ⊢; exact hminusAbs)
     simpa [A, minus] using hbound
   have hbase0 :
       Summable (fun j : ℕ => ((j : ℝ) ^ 2)⁻¹) :=
