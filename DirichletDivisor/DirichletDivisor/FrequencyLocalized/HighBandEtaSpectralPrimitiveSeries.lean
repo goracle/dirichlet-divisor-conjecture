@@ -155,7 +155,7 @@ theorem highBandEtaSpectralPrimitiveMode_hasDerivAt
     HasDerivAt (highBandEtaSpectralPrimitiveMode n)
       (highBandEtaFourierTerm n x) x := by
   have h :=
-    (highBandEtaFourierModeAntiderivative_hasDerivAt n hn x).const_smul
+    (highBandEtaFourierModeAntiderivative_hasDerivAt n hn x).const_mul
       (highBandEtaPeriodicFourierCoeff n)
   simpa [highBandEtaSpectralPrimitiveMode, hn,
     highBandEtaFourierTerm, smul_eq_mul, mul_comm] using h
