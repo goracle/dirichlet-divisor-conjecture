@@ -854,6 +854,72 @@ theorem bumpMassGridRiemann_error_le_aliasPairSeries
         (by positivity)
 
 
+/-- The fixed-point bump-mass evaluator now has a complete error theorem:
+its analytic Riemann-sum contribution is supplied by the eta Fourier alias
+tail, while the remaining terms are the existing dyadic argument and
+fixed-point arithmetic errors. -/
+theorem bumpMassFixed_error_of_fourier_alias
+    (r pArg q : ℕ) (hr : 1 ≤ r) (hrArg : r ≤ pArg)
+    (hrq : r ≤ q) (hqp : 2 * pArg ≤ q)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ pArg) :
+    ‖val q (bumpMassFixed r pArg q) - (bumpMass : ℂ)‖ ≤
+      2 * bumpMass * bumpMassEtaAliasPairSeries (2 ^ (r + 1)) +
+        1 / 2 ^ q +
+          2 * (1 / 2 ^ pArg +
+            (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q)) := by
+  exact bumpMassFixed_error_of_riemann
+    r pArg q hr hrArg hrq hqp hbudget
+    (2 * bumpMass * bumpMassEtaAliasPairSeries (2 ^ (r + 1)))
+    (by positivity)
+    (bumpMassGridRiemann_error_le_aliasPairSeries r pArg hrArg)
+
+/-- Fully explicit Fourier-tail version of the fixed-point normalization
+error. The only analytic tail factor is stretched-exponentially small in
+the square root of the grid size; the remaining terms are fixed-point
+rounding and argument discretization. -/
+theorem bumpMassFixed_error_of_fourier_alias_explicit
+    (r pArg q : ℕ) (hr : 1 ≤ r) (hrArg : r ≤ pArg)
+    (hrq : r ≤ q) (hqp : 2 * pArg ≤ q)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ pArg)
+    (hA : 8 ≤
+      Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ))) :
+    ‖val q (bumpMassFixed r pArg q) - (bumpMass : ℂ)‖ ≤
+      2 * bumpMass *
+          ((2 : ℝ) ^ 16 *
+            Real.exp
+              (-Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) / 2) *
+            (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))) +
+        1 / 2 ^ q +
+          2 * (1 / 2 ^ pArg +
+            (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q)) := by
+  have hfinite := bumpMassFixed_error_of_fourier_alias
+    r pArg q hr hrArg hrq hqp hbudget
+  have halias := bumpMassEtaAliasPairSeries_le
+    (2 ^ (r + 1)) (by positivity) hA
+  calc
+    ‖val q (bumpMassFixed r pArg q) - (bumpMass : ℂ)‖
+        ≤ 2 * bumpMass *
+              bumpMassEtaAliasPairSeries (2 ^ (r + 1)) +
+            1 / 2 ^ q +
+              2 * (1 / 2 ^ pArg +
+                (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q)) := hfinite
+    _ ≤ 2 * bumpMass *
+          ((2 : ℝ) ^ 16 *
+            Real.exp
+              (-Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) / 2) *
+            (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))) +
+        1 / 2 ^ q +
+          2 * (1 / 2 ^ pArg +
+            (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q)) := by
+          apply add_le_add_right
+          apply mul_le_mul_of_nonneg_left halias
+          positivity
+
+
 end GFx
 end ThreeTen
 end DirichletDivisor
