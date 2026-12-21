@@ -57,7 +57,7 @@ theorem cubic_iteratedDeriv_three (c β x : ℝ) :
       | ring
   have d3 : ∀ z : ℝ, HasDerivAt (fun y : ℝ => 6 * c * y + 2 * β) (6 * c) z := by
     intro z
-    have h := HasDerivAt.add_const (HasDerivAt.const_mul (6 * c) (hasDerivAt_id' z)) (2 * β)
+    have h := HasDerivAt.add_const (2 * β) (HasDerivAt.const_mul (6 * c) (hasDerivAt_id' z))
     refine h.congr_deriv ?_
     first
       | (norm_num; done)
