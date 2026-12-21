@@ -1088,6 +1088,81 @@ theorem highBandEtaSpectralExpCoeff_coordinateMagnitude_le
     |((0 : ℤ) : ℝ)| ≤ 2 * (2 : ℝ) ^ p
   exact max_le hcoef (by norm_num)
 
+/-- The Taylor coefficient's rational division has explicit raw
+widths. Its factorial denominator can require O((p+4)^2) bits, so this
+bound deliberately records that larger temporary instead of silently
+treating it as a p-bit fixed-point word. -/
+theorem highBandEtaSpectralExpCoeffRawBitLengths_le
+    (p k : ℕ) (hk : k ≤ p + 4) :
+    highBandEtaSpectralSignedIntegerBitLength ((2 : ℤ) ^ p) ≤
+        (p + 4) ^ 2 + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength (k.factorial : ℤ) ≤
+        (p + 4) ^ 2 + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (2 * ((2 : ℤ) ^ p) + (k.factorial : ℤ)) ≤
+        (p + 4) ^ 2 + Nat.clog 2 3 + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (2 * (k.factorial : ℤ)) ≤
+        (p + 4) ^ 2 + Nat.clog 2 2 + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength (GFx.expCoeff p k).re ≤
+        p + Nat.clog 2 2 + 1 := by
+  let q : ℕ := (p + 4) ^ 2
+  have hbase : p + 4 ≤ 2 ^ (p + 4) :=
+    (Nat.lt_pow_self (a := 2) (n := p + 4) (by decide)).le
+  have hfac0 : k.factorial ≤ (p + 4) ^ (p + 4) := by
+    exact (Nat.factorial_le hk).trans (Nat.factorial_le_pow (p + 4))
+  have hfacPow :
+      (p + 4) ^ (p + 4) ≤ 2 ^ q := by
+    calc
+      _ ≤ (2 ^ (p + 4)) ^ (p + 4) :=
+        Nat.pow_le_pow_left hbase _
+      _ = 2 ^ q := by
+        rw [← pow_mul]
+        rfl
+  have hfac : k.factorial ≤ 2 ^ q := hfac0.trans hfacPow
+  have hpq : p ≤ q := by
+    dsimp [q]
+    nlinarith
+  have hpowNat : 2 ^ p ≤ 2 ^ q :=
+    Nat.pow_le_pow_right (by norm_num : 0 < 2) hpq
+  have hx :
+      |(((2 : ℤ) ^ p : ℤ) : ℝ)| ≤
+        (1 : ℝ) * (2 : ℝ) ^ q := by
+    have hcast : (((2 : ℤ) ^ p : ℤ) : ℝ) = (2 : ℝ) ^ p := by
+      push_cast
+      rfl
+    rw [hcast, abs_of_nonneg (by positivity)]
+    exact_mod_cast hpowNat
+  have hd :
+      |((k.factorial : ℤ) : ℝ)| ≤
+        (1 : ℝ) * (2 : ℝ) ^ q := by
+    rw [Int.cast_natCast, abs_of_nonneg (by positivity)]
+    exact_mod_cast hfac
+  have hraw :=
+    highBandEtaSpectralRdivGRawBitLength_bounds
+      ((2 : ℤ) ^ p) (k.factorial : ℤ) 1 1 q hx hd
+  have hxwidth :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+      ((2 : ℤ) ^ p) q (by
+        simpa [q] using hx)
+  have hdwidth :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+      (k.factorial : ℤ) q (by
+        simpa [q] using hd)
+  have hcoeff :=
+    highBandEtaSpectralExpCoeff_coordinateMagnitude_le p k
+  have hcoeffRe :=
+    highBandEtaSpectralCoordinateMagnitude_re_le
+      (GFx.expCoeff p k) (2 * (2 : ℝ) ^ p) hcoeff
+  exact ⟨
+    by simpa [q] using hxwidth,
+    by simpa [q] using hdwidth,
+    by simpa [q] using hraw.1,
+    by simpa [q] using hraw.2,
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (GFx.expCoeff p k).re 2 p hcoeffRe
+  ⟩
+
 /-- Coordinate growth for every prefix of a fixed-point Horner evaluation
 whose multiplier lies on a coordinate axis. The coefficient bound B and
 the unit-disk multiplier bound A≤1 give a linear O(n) growth envelope. -/
