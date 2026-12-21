@@ -289,7 +289,6 @@ theorem highBandEtaSpectralInverseGridScale_coordinateMagnitude_le
       (2 : ℝ) ^ q / M + 1 =
         (1 / M + 1 / (2 : ℝ) ^ q) * (2 : ℝ) ^ q := by
     field_simp
-    ring
   change max
     |((GFx.rdivG ((2 : ℤ) ^ q) ((2 : ℤ) ^ (r + 1)) : ℤ) : ℝ)|
     |((0 : ℤ) : ℝ)| ≤
@@ -354,7 +353,6 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le
         exact this.ne'
       have hqne : (2 : ℝ) ^ q ≠ 0 := by positivity
       field_simp
-      ring
     rw [hsplit]
     have hfrac : M / (2 : ℝ) ^ q ≤ 1 :=
       (div_le_one (by positivity)).2 hMscale
