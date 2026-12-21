@@ -1834,14 +1834,7 @@ theorem highBandEtaPrimitive_abs_sub_le_four
     have hconst :
         (∫ u in a..b, (4 : ℝ)) = 4 * (b - a) := by
       rw [intervalIntegral.integral_const, smul_eq_mul]
-    rw [highBandEtaPrimitive_sub] at *
-    rw [abs_of_nonneg (by linarith : 0 ≤
-      highBandEtaPrimitive b - highBandEtaPrimitive a)]
-    have hprimitive :
-        highBandEtaPrimitive b - highBandEtaPrimitive a =
-          ∫ u in a..b, eta u :=
-      highBandEtaPrimitive_sub a b
-    rw [hprimitive]
+    rw [highBandEtaPrimitive_sub a b]
     rw [abs_of_nonneg hnonneg]
     calc
       ∫ u in a..b, eta u ≤ 4 * (b - a) := by
@@ -1992,39 +1985,49 @@ theorem highBandEtaPrimitiveFourierDyadicApproxAt_error
                 ≤ 4 * (1 / (2 : ℝ) ^ r) :=
               mul_le_mul_of_nonneg_left habs (by norm_num)
             _ = 4 / (2 : ℝ) ^ r := by ring
+  have htri1 :
+      |highBandEtaPrimitive x -
+          highBandEtaPrimitiveFourierDyadicApproxAt r pArg q x| ≤
+        |highBandEtaPrimitive x - highBandEtaPrimitive c| +
+          |highBandEtaPrimitive c -
+            highBandEtaPrimitiveFourierDyadicApprox r pArg q k| := by
+    simpa [highBandEtaPrimitiveFourierDyadicApproxAt, k] using
+      (abs_sub_le (highBandEtaPrimitive x)
+        (highBandEtaPrimitive c)
+        (highBandEtaPrimitiveFourierDyadicApprox r pArg q k))
+  have htri2 :
+      |highBandEtaPrimitive c -
+          highBandEtaPrimitiveFourierDyadicApprox r pArg q k| ≤
+        |highBandEtaPrimitive c -
+            highBandEtaPrimitive (bumpMassGridPoint r pArg k)| +
+          |highBandEtaPrimitive (bumpMassGridPoint r pArg k) -
+            highBandEtaPrimitiveFourierDyadicApprox r pArg q k| :=
+    abs_sub_le _ _ _
   calc
     |highBandEtaPrimitive x -
         highBandEtaPrimitiveFourierDyadicApproxAt r pArg q x|
       ≤ |highBandEtaPrimitive x - highBandEtaPrimitive c| +
           |highBandEtaPrimitive c -
-            highBandEtaPrimitive (bumpMassGridPoint r pArg k)| +
-          |highBandEtaPrimitive (bumpMassGridPoint r pArg k) -
-            highBandEtaPrimitiveFourierDyadicApprox r pArg q k| := by
-          have h1 := abs_sub_le
-            (highBandEtaPrimitive x) (highBandEtaPrimitive c)
-            (highBandEtaPrimitiveFourierDyadicApproxAt r pArg q x)
-          have h2 := abs_sub_le
-            (highBandEtaPrimitive c)
-            (highBandEtaPrimitive (bumpMassGridPoint r pArg k))
-            (highBandEtaPrimitiveFourierDyadicApprox r pArg q k)
-          have h3 := abs_sub_le
-            (highBandEtaPrimitive x)
-            (highBandEtaPrimitive (bumpMassGridPoint r pArg k))
-            (highBandEtaPrimitiveFourierDyadicApprox r pArg q k)
-          dsimp [highBandEtaPrimitiveFourierDyadicApproxAt, k]
-          simpa [highBandEtaPrimitiveFourierDyadicApproxAt, k] using h3
-      _ ≤ 0 + (4 / (2 : ℝ) ^ r) +
+            highBandEtaPrimitiveFourierDyadicApprox r pArg q k| := htri1
+    _ ≤ 0 + (4 / (2 : ℝ) ^ r +
           (16 / (2 : ℝ) ^ r +
-            2 * highBandEtaDyadicFourierError pArg pArg q r) := by
-          have hmove0 :
-              |highBandEtaPrimitive x - highBandEtaPrimitive c| = 0 := by
-            rw [hclamp]
-            simp
-          rw [hmove0, hprimMove]
-          exact add_le_add_right hprimApprox (4 / (2 : ℝ) ^ r)
-      _ = 20 / (2 : ℝ) ^ r +
-          2 * highBandEtaDyadicFourierError pArg pArg q r := by ring
-
+            2 * highBandEtaDyadicFourierError pArg pArg q r)) := by
+          rw [hclamp] at hmove0
+          rw [hmove0]
+          calc
+            |highBandEtaPrimitive c -
+                highBandEtaPrimitiveFourierDyadicApprox r pArg q k|
+              ≤ |highBandEtaPrimitive c -
+                    highBandEtaPrimitive (bumpMassGridPoint r pArg k)| +
+                  |highBandEtaPrimitive (bumpMassGridPoint r pArg k) -
+                    highBandEtaPrimitiveFourierDyadicApprox r pArg q k| :=
+                htri2
+            _ ≤ 4 / (2 : ℝ) ^ r +
+                  (16 / (2 : ℝ) ^ r +
+                    2 * highBandEtaDyadicFourierError pArg pArg q r) :=
+              add_le_add hprimMove hprimApprox
+    _ = 20 / (2 : ℝ) ^ r +
+        2 * highBandEtaDyadicFourierError pArg pArg q r := by ring
 
 
 end GFx
