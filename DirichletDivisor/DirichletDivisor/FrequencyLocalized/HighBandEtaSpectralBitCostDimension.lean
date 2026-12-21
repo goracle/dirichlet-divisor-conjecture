@@ -1661,9 +1661,14 @@ theorem highBandEtaSpectralKernelNodeIntegerMagnitudeBounds_le_of_schedule
   have hnodeUpper :
       highBandKernelGridNodeNumerator M j ≤ 6 * (M : ℤ) := by
     by_cases hcut : 2 * j ≤ M
-    · simp [highBandKernelGridNodeNumerator, hcut]
+    · have hcutZ : 2 * (j : ℤ) ≤ (M : ℤ) := by exact_mod_cast hcut
+      have hjZ : (j : ℤ) ≤ (M : ℤ) := by
+        exact_mod_cast (Nat.le_of_lt hj)
+      simp only [highBandKernelGridNodeNumerator, if_pos hcut]
       omega
-    · simp [highBandKernelGridNodeNumerator, hcut]
+    · have hjZ : (j : ℤ) ≤ (M : ℤ) := by
+        exact_mod_cast (Nat.le_of_lt hj)
+      simp only [highBandKernelGridNodeNumerator, if_neg hcut]
       omega
   have hMrealBound : (M : ℝ) ≤ (C : ℝ) * (2 : ℝ) ^ Q := by
     exact_mod_cast hMbound
@@ -1687,26 +1692,29 @@ theorem highBandEtaSpectralKernelNodeIntegerMagnitudeBounds_le_of_schedule
   have hdenEq :
       (highBandKernelGridNodeDenominator M : ℝ) =
         3 * (M : ℝ) := by
-    simp [highBandKernelGridNodeDenominator]
+    change ((3 * (M : ℤ) : ℤ) : ℝ) = 3 * (M : ℝ)
+    push_cast
+    ring
+  have hMrealNonneg : 0 ≤ (M : ℝ) := by positivity
+  have hdenNonneg : 0 ≤ 3 * (M : ℝ) :=
+    mul_nonneg (by norm_num) hMrealNonneg
   have hdenBound :
       |(highBandKernelGridNodeDenominator M : ℝ)| ≤
         (3 * C : ℕ) * (2 : ℝ) ^ Q := by
-    rw [hdenEq, abs_of_nonneg (by positivity)]
+    rw [hdenEq, abs_of_nonneg hdenNonneg]
     calc
       3 * (M : ℝ) ≤ 3 * (C : ℝ) * (2 : ℝ) ^ Q :=
         mul_le_mul_of_nonneg_left hMrealBound (by norm_num)
       _ = (3 * C : ℕ) * (2 : ℝ) ^ Q := by
         push_cast
         ring
-  simpa [ℓ, Q, M, C] using
-    (show 0 < M ∧
-      0 < highBandKernelGridNodeNumerator M j ∧
-      0 < highBandKernelGridNodeDenominator M ∧
-      |(highBandKernelGridNodeNumerator M j : ℝ)| ≤
-        (6 * C : ℕ) * (2 : ℝ) ^ Q ∧
-      |(highBandKernelGridNodeDenominator M : ℝ)| ≤
-        (3 * C : ℕ) * (2 : ℝ) ^ Q from
-      ⟨hMpos, hnodePos, hdenPos, hnodeBound, hdenBound⟩)
+  refine ⟨hMpos, hnodePos, hdenPos, ?_, ?_⟩
+  · change |(highBandKernelGridNodeNumerator M j : ℝ)| ≤
+      (6 * C : ℕ) * (2 : ℝ) ^ Q
+    exact hnodeBound
+  · change |(highBandKernelGridNodeDenominator M : ℝ)| ≤
+      (3 * C : ℕ) * (2 : ℝ) ^ Q
+    exact hdenBound
 
 
 
@@ -1980,7 +1988,8 @@ theorem highBandEtaSpectralKernelNodeReciprocalSquareCoordinateMagnitude_le_of_s
     one_le_pow₀ (by norm_num)
   have hsmall :
       1 / (2 * (2 : ℝ) ^ q) ≤ 1 / 2 := by
-    apply (div_le_iff₀ (by positivity : (0 : ℝ) < 2)).2
+    apply (div_le_iff₀
+      (by positivity : (0 : ℝ) < 2 * (2 : ℝ) ^ q)).2
     nlinarith [hqPow]
   have hvalNorm :
       ‖GFx.val q
@@ -1999,8 +2008,8 @@ theorem highBandEtaSpectralKernelNodeReciprocalSquareCoordinateMagnitude_le_of_s
         norm_add_le _ _
       _ ≤ 9 / 4 + 1 / (2 * (2 : ℝ) ^ q) :=
         add_le_add htargetNorm herror
-      _ ≤ 9 / 4 + 1 / 2 :=
-        add_le_add_left hsmall _
+      _ ≤ 9 / 4 + 1 / 2 := by
+        nlinarith [hsmall]
       _ ≤ 3 := by norm_num
   simpa [M, n, d, q] using
     highBandEtaSpectralCoordinateMagnitude_le_of_val_norm
