@@ -585,6 +585,306 @@ theorem highBandEtaSpectralRationalPhase_coordinateMagnitude_le_of_schedule
     highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits] using hresult
 
 
+/-- Integer-bit accounting for the reciprocal DFT grid scale.
+Besides its stored coordinate, this exposes the biased numerator and doubled
+denominator used by the actual rational rounded division. -/
+theorem highBandEtaSpectralInverseGridScaleRawBitLengths_le
+    (q r : ℕ) (hsize : 2 ^ (r + 1) ≤ 2 ^ q) :
+    highBandEtaSpectralRdivGRawBitLength_bounds
+        ((2 : ℤ) ^ q) ((2 : ℤ) ^ (r + 1)) 1 1 q
+        (by
+          have hpow :
+              (((2 : ℤ) ^ q : ℤ) : ℝ) = (2 : ℝ) ^ q := by
+            push_cast
+            rfl
+          rw [hpow, abs_of_nonneg (by positivity)]
+          norm_num)
+        (by
+          have hpow :
+              (((2 : ℤ) ^ (r + 1) : ℤ) : ℝ) =
+                (2 : ℝ) ^ (r + 1) := by
+            push_cast
+            rfl
+          rw [hpow, abs_of_nonneg (by positivity)]
+          have hsizeReal : (2 : ℝ) ^ (r + 1) ≤ (2 : ℝ) ^ q := by
+            exact_mod_cast hsize
+          calc
+            (2 : ℝ) ^ (r + 1) ≤ (2 : ℝ) ^ q := hsizeReal
+            _ = (1 : ℝ) * (2 : ℝ) ^ q := by ring) ∧
+      highBandEtaSpectralSignedIntegerBitLength
+        (GFx.rdivG ((2 : ℤ) ^ q) ((2 : ℤ) ^ (r + 1))) ≤
+        q + Nat.clog 2 2 + 1 ∧
+      highBandEtaSpectralSignedIntegerBitLength
+        (highBandEtaSpectralInverseGridScale q r).re ≤
+        q + Nat.clog 2 2 + 1 ∧
+      highBandEtaSpectralSignedIntegerBitLength
+        (highBandEtaSpectralInverseGridScale q r).im ≤
+        q + Nat.clog 2 2 + 1 := by
+  have hdenZ : (0 : ℤ) < (2 : ℤ) ^ (r + 1) := by positivity
+  have hdenReal : 1 ≤ (((2 : ℤ) ^ (r + 1) : ℤ) : ℝ) := by
+    have hnat : 1 ≤ 2 ^ (r + 1) := by positivity
+    exact_mod_cast hnat
+  have hnumCast :
+      (((2 : ℤ) ^ q : ℤ) : ℝ) = (2 : ℝ) ^ q := by
+    push_cast
+    rfl
+  have hnumAbs :
+      |(((2 : ℤ) ^ q : ℤ) : ℝ)| = (2 : ℝ) ^ q := by
+    rw [hnumCast, abs_of_nonneg (by positivity)]
+  have hround :=
+    highBandEtaSpectralRdivGAbs_le
+      ((2 : ℤ) ^ q) ((2 : ℤ) ^ (r + 1)) hdenZ
+  have hquot :
+      |((GFx.rdivG ((2 : ℤ) ^ q) ((2 : ℤ) ^ (r + 1)) : ℤ) : ℝ)| ≤
+        (2 : ℝ) ^ q + 1 := by
+    calc
+      _ ≤ |(((2 : ℤ) ^ q : ℤ) : ℝ)| /
+            (((2 : ℤ) ^ (r + 1) : ℤ) : ℝ) + 1 := hround
+      _ ≤ (2 : ℝ) ^ q + 1 := by
+        rw [hnumAbs]
+        exact add_le_add
+          (div_le_self (by positivity) hdenReal) le_rfl
+  have hquotBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow_add_one
+      (GFx.rdivG ((2 : ℤ) ^ q) ((2 : ℤ) ^ (r + 1))) 1 q
+      (by simpa only [one_mul] using hquot)
+  have hgridCoord :=
+    highBandEtaSpectralInverseGridScale_coordinateMagnitude_le q r
+  let M : ℝ := (2 ^ (r + 1) : ℕ)
+  have hMpos : 0 < M := by dsimp [M]; positivity
+  have hMge : 1 ≤ M := by
+    dsimp [M]
+    exact_mod_cast (show 1 ≤ 2 ^ (r + 1) by positivity)
+  have hqpos : 0 < (2 : ℝ) ^ q := by positivity
+  have hqge : 1 ≤ (2 : ℝ) ^ q := one_le_pow₀ (by norm_num)
+  have hfracM : 1 / M ≤ 1 :=
+    (div_le_one hMpos).2 hMge
+  have hfracQ : 1 / (2 : ℝ) ^ q ≤ 1 :=
+    (div_le_one hqpos).2 hqge
+  have hsum : 1 / M + 1 / (2 : ℝ) ^ q ≤ 2 := by
+    linarith
+  have hinvCoord :
+      highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralInverseGridScale q r) ≤
+        2 * (2 : ℝ) ^ q := by
+    calc
+      _ ≤ (1 / M + 1 / (2 : ℝ) ^ q) * (2 : ℝ) ^ q := by
+        simpa [M] using hgridCoord
+      _ ≤ 2 * (2 : ℝ) ^ q :=
+        mul_le_mul_of_nonneg_right hsum (by positivity)
+  have hinvRe :=
+    highBandEtaSpectralCoordinateMagnitude_re_le
+      (highBandEtaSpectralInverseGridScale q r)
+      (2 * (2 : ℝ) ^ q) hinvCoord
+  have hinvIm :=
+    highBandEtaSpectralCoordinateMagnitude_im_le
+      (highBandEtaSpectralInverseGridScale q r)
+      (2 * (2 : ℝ) ^ q) hinvCoord
+  have hinvReBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (highBandEtaSpectralInverseGridScale q r).re 2 q hinvRe
+  have hinvImBits :
+      highBandEtaSpectralSignedIntegerBitLength
+          (highBandEtaSpectralInverseGridScale q r).im ≤
+        q + Nat.clog 2 2 + 1 := by
+    simp [highBandEtaSpectralInverseGridScale,
+      highBandEtaSpectralSignedIntegerBitLength]
+  exact ⟨
+    highBandEtaSpectralRdivGRawBitLength_bounds
+      ((2 : ℤ) ^ q) ((2 : ℤ) ^ (r + 1)) 1 1 q
+      (by
+        rw [hnumCast, abs_of_nonneg (by positivity)]
+        norm_num)
+      (by
+        have hpow :
+            (((2 : ℤ) ^ (r + 1) : ℤ) : ℝ) =
+              (2 : ℝ) ^ (r + 1) := by
+          push_cast
+          rfl
+        rw [hpow, abs_of_nonneg (by positivity)]
+        have hsizeReal : (2 : ℝ) ^ (r + 1) ≤ (2 : ℝ) ^ q := by
+          exact_mod_cast hsize
+        calc
+          (2 : ℝ) ^ (r + 1) ≤ (2 : ℝ) ^ q := hsizeReal
+          _ = (1 : ℝ) * (2 : ℝ) ^ q := by ring),
+    hquotBits, hinvReBits, hinvImBits
+  ⟩
+
+/-- Full raw-width ledger for the normalization step of the finite DFT.
+It composes the reciprocal's integer division with every integer temporary
+in the rounded multiplication by the unnormalized DFT accumulator. -/
+theorem highBandEtaSpectralDFTNormalizationRawBitLengths_le
+    (r pArg p0 k : ℕ) (m : ℤ)
+    (hsize : 2 ^ (r + 1) ≤ 2 ^ (p0 + k + 2))
+    (hEta : ∀ j, j < 2 ^ (r + 1) →
+      highBandEtaSpectralCoordinateMagnitude
+        (GFx.highBandKernelFixedPointEtaGridSample
+          r pArg (p0 + k + 2) j) ≤
+        19 * (2 : ℝ) ^ (p0 + k + 2))
+    (hPhase : ∀ j, j < 2 ^ (r + 1) →
+      highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralFixedPointPhase p0 k r pArg j m) ≤
+        2 * (2 : ℝ) ^ (p0 + k + 2)) :
+    highBandEtaSpectralInverseGridScaleRawBitLengths_le
+      (p0 + k + 2) r hsize ∧
+    highBandEtaSpectralMulRRawBitLengths_le
+      (p0 + k + 2)
+      (highBandEtaSpectralInverseGridScale (p0 + k + 2) r)
+      (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m)
+      2 (77 * 2 ^ (r + 1))
+      (by
+        have hcoord :=
+          highBandEtaSpectralInverseGridScale_coordinateMagnitude_le
+            (p0 + k + 2) r
+        let M : ℝ := (2 ^ (r + 1) : ℕ)
+        have hMpos : 0 < M := by dsimp [M]; positivity
+        have hMge : 1 ≤ M := by
+          dsimp [M]
+          exact_mod_cast (show 1 ≤ 2 ^ (r + 1) by positivity)
+        have hqpos : 0 < (2 : ℝ) ^ (p0 + k + 2) := by positivity
+        have hqge : 1 ≤ (2 : ℝ) ^ (p0 + k + 2) :=
+          one_le_pow₀ (by norm_num)
+        have hfracM : 1 / M ≤ 1 := (div_le_one hMpos).2 hMge
+        have hfracQ : 1 / (2 : ℝ) ^ (p0 + k + 2) ≤ 1 :=
+          (div_le_one hqpos).2 hqge
+        have hsum : 1 / M + 1 / (2 : ℝ) ^ (p0 + k + 2) ≤ 2 := by
+          linarith
+        calc
+          highBandEtaSpectralCoordinateMagnitude
+              (highBandEtaSpectralInverseGridScale (p0 + k + 2) r)
+              ≤ (1 / M + 1 / (2 : ℝ) ^ (p0 + k + 2)) *
+                  (2 : ℝ) ^ (p0 + k + 2) := by
+                simpa [M] using hcoord
+          _ ≤ 2 * (2 : ℝ) ^ (p0 + k + 2) :=
+            mul_le_mul_of_nonneg_right hsum (by positivity))
+      (by
+        have hsum :=
+          highBandEtaSpectralFixedPointDFTSum_coordinateMagnitude_le
+            r pArg p0 k m hEta hPhase
+        have hsum' :
+            highBandEtaSpectralCoordinateMagnitude
+                (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m) ≤
+              (77 * 2 ^ (r + 1) : ℕ) *
+                (2 : ℝ) ^ (p0 + k + 2) := by
+          calc
+            _ ≤ (2 ^ (r + 1) : ℝ) * 77 *
+                  (2 : ℝ) ^ (p0 + k + 2) := by
+                simpa [Nat.cast_mul, Nat.cast_ofNat] using hsum
+            _ = (77 * 2 ^ (r + 1) : ℕ) *
+                  (2 : ℝ) ^ (p0 + k + 2) := by
+                push_cast
+                ring
+        exact hsum') ∧
+    highBandEtaSpectralMulRCoordinateBitLengths_le
+      (p0 + k + 2)
+      (highBandEtaSpectralInverseGridScale (p0 + k + 2) r)
+      (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m)
+      2 (77 * 2 ^ (r + 1))
+      (by
+        have hcoord :=
+          highBandEtaSpectralInverseGridScale_coordinateMagnitude_le
+            (p0 + k + 2) r
+        let M : ℝ := (2 ^ (r + 1) : ℕ)
+        have hMpos : 0 < M := by dsimp [M]; positivity
+        have hMge : 1 ≤ M := by
+          dsimp [M]
+          exact_mod_cast (show 1 ≤ 2 ^ (r + 1) by positivity)
+        have hqpos : 0 < (2 : ℝ) ^ (p0 + k + 2) := by positivity
+        have hqge : 1 ≤ (2 : ℝ) ^ (p0 + k + 2) :=
+          one_le_pow₀ (by norm_num)
+        have hfracM : 1 / M ≤ 1 := (div_le_one hMpos).2 hMge
+        have hfracQ : 1 / (2 : ℝ) ^ (p0 + k + 2) ≤ 1 :=
+          (div_le_one hqpos).2 hqge
+        have hsum : 1 / M + 1 / (2 : ℝ) ^ (p0 + k + 2) ≤ 2 := by
+          linarith
+        calc
+          highBandEtaSpectralCoordinateMagnitude
+              (highBandEtaSpectralInverseGridScale (p0 + k + 2) r)
+              ≤ (1 / M + 1 / (2 : ℝ) ^ (p0 + k + 2)) *
+                  (2 : ℝ) ^ (p0 + k + 2) := by
+                simpa [M] using hcoord
+          _ ≤ 2 * (2 : ℝ) ^ (p0 + k + 2) :=
+            mul_le_mul_of_nonneg_right hsum (by positivity))
+      (by
+        have hsum :=
+          highBandEtaSpectralFixedPointDFTSum_coordinateMagnitude_le
+            r pArg p0 k m hEta hPhase
+        have hsum' :
+            highBandEtaSpectralCoordinateMagnitude
+                (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m) ≤
+              (77 * 2 ^ (r + 1) : ℕ) *
+                (2 : ℝ) ^ (p0 + k + 2) := by
+          calc
+            _ ≤ (2 ^ (r + 1) : ℝ) * 77 *
+                  (2 : ℝ) ^ (p0 + k + 2) := by
+                simpa [Nat.cast_mul, Nat.cast_ofNat] using hsum
+            _ = (77 * 2 ^ (r + 1) : ℕ) *
+                  (2 : ℝ) ^ (p0 + k + 2) := by
+                push_cast
+                ring
+        exact hsum') ∧
+    highBandEtaSpectralFixedPointDFTCoefficientBitLengths_le
+      r pArg p0 k m hsize hEta hPhase := by
+  have hinv :=
+    highBandEtaSpectralInverseGridScaleRawBitLengths_le
+      (p0 + k + 2) r hsize
+  have hsum :=
+    highBandEtaSpectralFixedPointDFTSum_coordinateMagnitude_le
+      r pArg p0 k m hEta hPhase
+  let M : ℝ := (2 ^ (r + 1) : ℕ)
+  have hMpos : 0 < M := by dsimp [M]; positivity
+  have hMge : 1 ≤ M := by
+    dsimp [M]
+    exact_mod_cast (show 1 ≤ 2 ^ (r + 1) by positivity)
+  have hqpos : 0 < (2 : ℝ) ^ (p0 + k + 2) := by positivity
+  have hqge : 1 ≤ (2 : ℝ) ^ (p0 + k + 2) :=
+    one_le_pow₀ (by norm_num)
+  have hfracM : 1 / M ≤ 1 := (div_le_one hMpos).2 hMge
+  have hfracQ : 1 / (2 : ℝ) ^ (p0 + k + 2) ≤ 1 :=
+    (div_le_one hqpos).2 hqge
+  have hinvCoord :
+      highBandEtaSpectralCoordinateMagnitude
+          (highBandEtaSpectralInverseGridScale (p0 + k + 2) r) ≤
+        2 * (2 : ℝ) ^ (p0 + k + 2) := by
+    calc
+      _ ≤ (1 / M + 1 / (2 : ℝ) ^ (p0 + k + 2)) *
+            (2 : ℝ) ^ (p0 + k + 2) := by
+          simpa [M] using
+            highBandEtaSpectralInverseGridScale_coordinateMagnitude_le
+              (p0 + k + 2) r
+      _ ≤ 2 * (2 : ℝ) ^ (p0 + k + 2) := by
+        have hsum : 1 / M + 1 / (2 : ℝ) ^ (p0 + k + 2) ≤ 2 := by
+          linarith
+        exact mul_le_mul_of_nonneg_right hsum (by positivity)
+  have hsum' :
+      highBandEtaSpectralCoordinateMagnitude
+          (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m) ≤
+        (77 * 2 ^ (r + 1) : ℕ) *
+          (2 : ℝ) ^ (p0 + k + 2) := by
+    calc
+      _ ≤ (2 ^ (r + 1) : ℝ) * 77 *
+            (2 : ℝ) ^ (p0 + k + 2) := by
+          simpa using hsum
+      _ = (77 * 2 ^ (r + 1) : ℕ) *
+            (2 : ℝ) ^ (p0 + k + 2) := by
+        push_cast
+        ring
+  have hraw :=
+    highBandEtaSpectralMulRRawBitLengths_le
+      (p0 + k + 2)
+      (highBandEtaSpectralInverseGridScale (p0 + k + 2) r)
+      (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m)
+      2 (77 * 2 ^ (r + 1)) hinvCoord hsum'
+  have hstored :=
+    highBandEtaSpectralMulRCoordinateBitLengths_le
+      (p0 + k + 2)
+      (highBandEtaSpectralInverseGridScale (p0 + k + 2) r)
+      (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m)
+      2 (77 * 2 ^ (r + 1)) hinvCoord hsum'
+  exact ⟨hinv, hraw, hstored,
+    highBandEtaSpectralFixedPointDFTCoefficientBitLengths_le
+      r pArg p0 k m hsize hEta hPhase⟩
+
 /-- A finite DFT summand is now charged at integer-bit level, both for
 all raw GFx.mulR temporaries and for the two stored rounded coordinates. -/
 theorem highBandEtaSpectralDFTSummand_rawBitLengths_le
