@@ -33,33 +33,48 @@
 > It also defines L=max(L₀,ceil(9(log N)^2)) and proves, at theorem level,
 > uniform primitive error ≤N^(-2) and Poisson-weight error ≤(9/2)N^(-2)
 > for sufficiently large N. The new
-> `HighBandEtaSpectralPrimitiveFixedPoint.lean` now defines the actual
-> finite fixed-point primitive table: a zero mode, positive/negative
+> The new
+> `HighBandEtaSpectralPrimitiveFixedPoint.lean` defines the actual finite
+> fixed-point primitive table: a zero mode, positive/negative
 > coefficient-times-integration-factor-times-endpoint-phase terms, rational
 > endpoint offsets, a coordinate-wise finite accumulator, and support
 > clamping. It constructs 1/(πm) from the fixed-point Machin π table and
 > `GFx.recip`, and constructs arbitrary rational endpoint phases from
 > integer division plus range-reduced exponentiation. The new per-mode
-> arithmetic ledger charges both rounded multiplications, the coefficient
-> error, reciprocal/π error, and the two endpoint phase errors; separate
-> identities match those products to the exact analytic Fourier
-> antiderivatives. Direct positive- and negative-mode correctness theorems
-> are now source-committed. The zero-mode product has its own fixed-point
-> error theorem, and
-> `highBandEtaSpectralPrimitiveFiniteSumFixedPoint_error_of_modes`
-> composes a zero-mode error with uniform positive/negative-mode errors into
-> the full finite primitive with total error
-> `εzero + 2*L*εmode`. Thus the spectral table now has both a concrete
-> finite accumulator and a proved conditional end-to-end truncation
-> evaluator. This source delta remains build-pending. Still open: derive
-> uniform coefficient and phase errors from one common set of explicit
-> (r,pArg,p0,k,L) hypotheses, choose those parameters as functions of N so
-> the complete fixed-point primitive error meets the required bound, and
-> prove the bit cost of grid generation, reciprocal/phase tables, and the
-> O(L) mode assembly.
-> This entire normalization/alias/termwise-integration/finite-truncation batch
-> and its umbrella import postdate the user's latest confirmed green build
-> and remain build-pending.
+> arithmetic ledger charges both rounded multiplications, coefficient
+> error, reciprocal/π error, and both endpoint phase errors; exact identities
+> match those products to the analytic Fourier antiderivative modes.
+>
+> The common retained-band contract now derives uniform coefficient and
+> rational-phase errors from one parameter bundle. The explicit schedule
+> uses `λ=Nat.clog 2 N`, `pArg=6λ`, `p0=30λ`, `k=8λ+12`, and
+> `q=38λ+14`. The primitive cutoff is the maximum of the fixed analytic
+> threshold and `ceil(9(log(N^100))^2)`; its DFT exponent is the ceiling-log
+> of the retained cutoff plus the alias gap
+> `2^20+ceil(9(log(N^100))^2)`. The source proves the combined grid target
+> is eventually at most `N^6`, the retained-mode range/angle/alias
+> conditions, the fixed-point Taylor arithmetic budget, and Fourier
+> bump-mass grid error ≤1/8. Consequently
+> `highBandEtaSpectralPrimitiveScheduledError` gives the concrete
+> support-clamped integer evaluator an eventual N-dependent error theorem.
+>
+> The kernel bridge now also provides signed-frequency rational-node phases
+> and a matching signed-frequency trapezoid theorem. The outer schedule uses
+> `s=4λ` and phase cutoff
+> `2*(ceil(9(log N)^2*2^s)+1)`, and proves range-reduction and small-angle
+> hypotheses for every signed dyadic frequency in the active window. The
+> theorem `highBandEtaSpectralKernelTrapezoidScheduledError` combines this
+> with the common primitive precision contract and the existing canonical
+> `ceil(256 log^2 N)` kernel node count.
+>
+> These parameter and signed-kernel declarations are source-committed and
+> umbrella-imported, but were added after the user's latest green build;
+> they remain build-pending until a fresh local build is confirmed. No
+> matching CI run was found for this source batch. Remaining high-mode work:
+> prove the arbitrary-real-to-signed-dyadic floor-grid bridge with its
+> rounding error, simplify the kernel alias/arithmetic remainder to an
+> explicit N-power bound, and charge the bit complexity of DFT,
+> reciprocal/phase tables, and O(log^2 N) mode/node assembly.
 
 > **Closed green analytic chain at the confirmed baseline:** the Fourier
 > coefficient/summability and alias-tail chain; the current source's
@@ -1023,7 +1038,7 @@ all-regime error/runtime assembly.
 | Milestone | Current estimate | What remains |
 |---|---:|---|
 | Analytic reduction, frequency split, small columns, low-side forest, high-band kernel/Poisson identities and arithmetic regrouping | 85–90% | Final global error/runtime assembly, evaluator interfaces, and any remaining small-column details. |
-| High-band Poisson/lattice decomposition, once-per-product factorization, divisor generation and band bookkeeping | 95–98% | Machine-to-window bridge, clean N^(3/10+eta) work bound, kernel regularity/complex decay, Fourier bump-mass aliasing, generated trapezoid weights/phases, arbitrary-frequency evaluator and pair-ledger bridge are user-build-green. Still need an explicit polylogarithmic spectral primitive, parameter specialization and bit-cost charge. |
+| High-band Poisson/lattice decomposition, once-per-product factorization, divisor generation and band bookkeeping | 95–98% | Machine-to-window bridge, clean N^(3/10+eta) work bound, kernel regularity/complex decay, Fourier bump-mass aliasing, generated trapezoid weights/phases, and pair-ledger bridge are user-build-green. The spectral primitive, common precision schedule, signed kernel-node phases, and scheduled trapezoid certificate are now source-complete but post-green/build-pending. Still need the arbitrary-frequency floor-grid bridge, explicit N-power error simplification, and bit-cost charge. |
 | Repeated-factorization TM2, conditional on the external single-call minFac machine | 95% | Public-input execution, halting, factor/product correctness, canonical output and C*n^(2*epsilon) timed-output theorem are build-green. The remaining factoring dependency is the explicit external minFac premise, not a local wrapper gap. |
 | Low-band evaluator | Accuracy/contract layer complete; bit-cost implementation incomplete | Finish certified fixed-point operations and prove the bit-cost envelope; settle the small-tau cost branch in the application. |
 | Middle-band Hiary evaluator | ~35–45% (re-audited 2026-12-21; rough effort estimate, not a line count) | **Done (0 `sorry`, user-build-green unless noted):** Lemmas 5.1-5.4 end to end (Euler-Maclaurin, `CubicContourShift`); Lemma 5.3 accuracy; Lemma 5.5 as bounds in every regime (`QuadAssemble`, `QuadSmallBeta`, `QuadFresnel`, `QuadCentral`: small/large beta, far, negative alpha, central/stationary-crossing); cubic saddle total error (`CubicSaddle*`); table size, off-grid Taylor interpolation, query cost, radix-two FFT row (`CubicTableSixGrid`/`Interp`/`Query`/`FFTRow`); per-block and aggregate error ledgers; the q3 half-split; weighted quadratic prefix moments from the theta evaluator (`QuadraticPrefixMoment`). **Open:** (1) **Lemma 5.5 is an evaluation lemma, not a bound** (read from the paper PDF 2026-12-21: arXiv 0711.5005v4 p.42-46): it says the double integral (5.21) can be *computed* to `+-A nu^k K^-2 eps`. The absolute-value files (`QuadFresnel`, `QuadCentral`, `QuadAssemble` bounds) only discard negligible regions; they do not prove Lemma 5.5. The paper's proof reduces every regime to the Airy-type integrals (5.27) `int_0^D y^u e(c y^3 + eta4 y^2 + eta3 y) dy` (then evaluated as in section 4.3, which is what `CubicSaddle*` / `saddle_total_error` appear to cover): case `beta <= L` by Taylor in `x^2` and the sets `I1`/`I2` of (5.23); case `beta >= L` by splitting `y` into `I4` (stationary point in `[0,w]`) and `I5 = I6 u I7`, rotating the `x`-contour by `pi/4`. None of that reduction is formalized yet; (2) Lemma 5.6 tail assembly (`quad_tail_le` exists, the `x -> infinity` incomplete-Gamma/Fresnel step and its reduction to `O(nu)` quadratic sums do not); (3) the end-to-end Theorem 2.2 statement tying the lemmas into one evaluator with error `2^-p`; (4) correctness of the table entries at grid points and certified fixed-point arithmetic; (5) bit-cost proof (the cubic cost model is still a hypothesis in `CubicBalance`). The earlier 10-15% figure undercounted work done since 2026-12-17. |
@@ -1032,11 +1047,12 @@ all-regime error/runtime assembly.
 The repeated-factorization machine is essentially complete under its
 explicit external single-call minFac premise. Its public input, termination,
 decoded output, product correctness, timed-output theorem, and direct
-machine-to-window bridge are green. The Fourier/trapezoid/pair-budget chain
-is also user-build-green. The principal high-mode implementation gap is now
-the polylogarithmic spectral primitive and its fixed-point/DFT bit-cost
-charge, followed by explicit error-parameter specialization and global
-regime assembly.
+machine-to-window bridge are green. The analytic Fourier/trapezoid/pair-budget chain is user-build-green.
+The spectral fixed-point primitive and signed kernel-trapezoid schedule now
+have eventual N-dependent source theorems, but this latest batch still needs
+a fresh local build. The principal high-mode gaps are the arbitrary-frequency
+floor-grid bridge, the bit-cost charge for the polylogarithmic spectral/phase
+tables and their O(log^2 N) accumulation, and the global regime assembly.
 
 Thus the mathematical reduction and high-band arithmetic accounting are
 much further along than the entire executable proof. The dominant remaining
