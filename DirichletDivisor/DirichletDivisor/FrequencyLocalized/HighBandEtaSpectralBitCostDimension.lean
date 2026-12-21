@@ -940,6 +940,73 @@ theorem highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths_le_of_schedul
 
 
 
+
+
+/-- Raw certificate for the exact subtraction of an endpoint phase and
+the common -1 anchor used by a primitive Fourier mode. Both rational
+phase constructions are included, not just the stored subtraction. -/
+theorem highBandEtaSpectralPrimitiveEndpointPhaseDifferenceRawBitLengths_le_of_schedule
+    (N : ℕ) (num den m : ℤ)
+    (hN : 8 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
+    (hnumBound :
+      |(num : ℝ)| ≤
+        (3 * highBandEtaSpectralDimensionConstant : ℕ) *
+          (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5))
+    (hdenBound :
+      |(den : ℝ)| ≤
+        (3 * highBandEtaSpectralDimensionConstant : ℕ) *
+          (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5))
+    (hmode :
+      |(m : ℝ)| ≤ (highBandEtaSpectralPrimitiveCutoff N : ℝ)) :
+    highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths
+        N num den m ∧
+    highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths
+        N (-den) den m ∧
+    highBandEtaSpectralSubRawBitLengths
+      (highBandEtaSpectralOutputBits N)
+      (highBandEtaSpectralRationalPhase
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N) num den m)
+      (highBandEtaSpectralRationalPhase
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N) (-den) den m)
+      2 2 := by
+  have hnumPhase :=
+    highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths_le_of_schedule
+      N num den m hN hTarget hden hx hnumBound hdenBound hmode
+  have hanchorBound :
+      |((-den : ℤ) : ℝ)| ≤
+        (3 * highBandEtaSpectralDimensionConstant : ℕ) *
+          (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5) := by
+    rw [Int.cast_neg, abs_neg]
+    exact hdenBound
+  have hanchorRatio :
+      |((-den : ℤ) : ℝ) / (den : ℝ)| ≤ 1 := by
+    rw [Int.cast_neg, abs_neg, abs_div,
+      abs_of_pos (by exact_mod_cast hden : (0 : ℝ) < (den : ℝ))]
+    simp
+  have hanchorPhase :=
+    highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths_le_of_schedule
+      N (-den) den m hN hTarget hden hanchorRatio
+      hanchorBound hdenBound hmode
+  rcases hnumPhase with ⟨_, _, _, _, _, _, hnumCoord⟩
+  rcases hanchorPhase with ⟨_, _, _, _, _, _, hanchorCoord⟩
+  have hsub :=
+    highBandEtaSpectralSubRawBitLengths_le
+      (highBandEtaSpectralOutputBits N)
+      (highBandEtaSpectralRationalPhase
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N) num den m)
+      (highBandEtaSpectralRationalPhase
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N) (-den) den m)
+      2 2 hnumCoord hanchorCoord
+  exact ⟨hnumPhase, hanchorPhase, hsub⟩
+
+
 /-! ## Support-clamped rational primitive endpoints -/
 
 /-- The rational endpoint actually presented to the interior primitive
