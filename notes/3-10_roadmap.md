@@ -44,11 +44,19 @@
 > error, reciprocal/π error, and the two endpoint phase errors; separate
 > identities match those products to the exact analytic Fourier
 > antiderivatives. Direct positive- and negative-mode correctness theorems
-> are now source-committed. This source delta remains build-pending. Still
-> open: prove the zero-mode table error, combine all (2L+1) modes into a
-> uniform finite-primitive error, specialize the coefficient/phase error
-> inputs to one explicit N-dependent parameter choice, and prove the bit
-> cost of all table construction and mode evaluation.
+> are now source-committed. The zero-mode product has its own fixed-point
+> error theorem, and
+> `highBandEtaSpectralPrimitiveFiniteSumFixedPoint_error_of_modes`
+> composes a zero-mode error with uniform positive/negative-mode errors into
+> the full finite primitive with total error
+> `εzero + 2*L*εmode`. Thus the spectral table now has both a concrete
+> finite accumulator and a proved conditional end-to-end truncation
+> evaluator. This source delta remains build-pending. Still open: derive
+> uniform coefficient and phase errors from one common set of explicit
+> (r,pArg,p0,k,L) hypotheses, choose those parameters as functions of N so
+> the complete fixed-point primitive error meets the required bound, and
+> prove the bit cost of grid generation, reciprocal/phase tables, and the
+> O(L) mode assembly.
 > This entire normalization/alias/termwise-integration/finite-truncation batch
 > and its umbrella import postdate the user's latest confirmed green build
 > and remain build-pending.
