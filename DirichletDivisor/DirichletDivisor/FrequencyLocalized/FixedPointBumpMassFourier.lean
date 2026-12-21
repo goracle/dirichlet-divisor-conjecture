@@ -1798,6 +1798,59 @@ theorem highBandEtaPrimitive_eq_clamp (x : ℝ) :
       have hhi : x ≤ 1 := le_of_not_ge hright
       rw [highBandEtaPrimitiveClamp_eq_self x hlo hhi]
 
+/-! ## Range control for the eta primitive and active cutoff -/
+
+/-- The normalized eta primitive increases from zero to one and remains in
+[0,1] on the whole real line. -/
+theorem highBandEtaPrimitive_mem_unit_interval (x : ℝ) :
+    0 ≤ highBandEtaPrimitive x ∧ highBandEtaPrimitive x ≤ 1 := by
+  by_cases hleft : x ≤ -1
+  · rw [highBandEtaPrimitive_eq_zero_of_le x hleft]
+    norm_num
+  · by_cases hright : 1 ≤ x
+    · rw [highBandEtaPrimitive_eq_one_of_ge x hright]
+      norm_num
+    · have hlo : -1 ≤ x := le_of_not_ge hleft
+      have hhi : x ≤ 1 := le_of_not_ge hright
+      have hleftNonneg :
+          0 ≤ ∫ u in (-1 : ℝ)..x, eta u :=
+        intervalIntegral.integral_nonneg hlo
+          (fun u hu => eta_nonneg u)
+      have htailNonneg :
+          0 ≤ ∫ u in x..(1 : ℝ), eta u :=
+        intervalIntegral.integral_nonneg hhi
+          (fun u hu => eta_nonneg u)
+      have hjoin := intervalIntegral.integral_add_adjacent_intervals
+        (eta_intervalIntegrable (-1) x)
+        (eta_intervalIntegrable x 1)
+      have hsum :
+          1 = highBandEtaPrimitive x +
+            ∫ u in x..(1 : ℝ), eta u := by
+        rw [← hjoin, eta_integral]
+        rfl
+      constructor
+      · simpa [highBandEtaPrimitive] using hleftNonneg
+      · linarith
+
+/-- The active cutoff is a difference of two primitive values in [0,1],
+hence itself lies in [0,1] for nonnegative v. -/
+theorem highThetaBand_mem_unit_interval
+    (v : ℝ) (hv : 0 ≤ v) :
+    0 ≤ highThetaBand v ∧ highThetaBand v ≤ 1 := by
+  rw [highThetaBand_eq_etaPrimitive]
+  have hupper := highBandEtaPrimitive_mem_unit_interval (6 * v - 5)
+  have hlower := highBandEtaPrimitive_mem_unit_interval (3 * v - 5)
+  have horder : 3 * v - 5 ≤ 6 * v - 5 := by nlinarith
+  have hdiff0 :
+      0 ≤ highBandEtaPrimitive (6 * v - 5) -
+        highBandEtaPrimitive (3 * v - 5) := by
+    rw [highBandEtaPrimitive_sub]
+    exact intervalIntegral.integral_nonneg horder
+      (fun u hu => eta_nonneg u)
+  constructor
+  · exact hdiff0
+  · linarith [hupper.2, hlower.1]
+
 /-- The normalized eta weight is bounded by four, using the elementary
 mass lower bound. -/
 theorem highBandEta_le_four (u : ℝ) :
