@@ -566,5 +566,105 @@ theorem highBandEtaSpectralNegativeModeScalar_error
     _ = 2 / 2 ^ q +
           (m : ℝ) * (20 * ((q : ℝ) + 1) / 2 ^ q) := by ring
 
+
+
+namespace GFx
+
+/-- Error ledger for a fixed-point product of three factors, evaluated with
+two rounded multiplications. The intermediate coefficient-times-scalar
+product is then multiplied by a phase difference. -/
+theorem mulR_mulR_error
+    (q : ℕ) (a b c : GFx) (A B C : ℂ)
+    (εa εb εc Ma Mb Mc : ℝ)
+    (hεa : 0 ≤ εa) (hεb : 0 ≤ εb) (hεc : 0 ≤ εc)
+    (hMa : 0 ≤ Ma) (hMb : 0 ≤ Mb) (hMc : 0 ≤ Mc)
+    (hA : ‖A‖ ≤ Ma) (hB : ‖B‖ ≤ Mb) (hC : ‖C‖ ≤ Mc)
+    (ha : ‖val q a - A‖ ≤ εa)
+    (hb : ‖val q b - B‖ ≤ εb)
+    (hc : ‖val q c - C‖ ≤ εc) :
+    ‖val q (mulR q (mulR q a b) c) - A * B * C‖ ≤
+      1 / 2 ^ q +
+        (1 / 2 ^ q + εa * (Mb + εb) + Ma * εb) *
+          (Mc + εc) +
+        Ma * Mb * εc := by
+  let ab : GFx := mulR q a b
+  let εab : ℝ := 1 / 2 ^ q + εa * (Mb + εb) + Ma * εb
+  have hvalB : ‖val q b‖ ≤ Mb + εb := by
+    calc
+      ‖val q b‖ = ‖B + (val q b - B)‖ := by congr 1; ring
+      _ ≤ ‖B‖ + ‖val q b - B‖ := norm_add_le _ _
+      _ ≤ Mb + εb := add_le_add hB hb
+  have hprod :
+      ‖val q a * val q b - A * B‖ ≤
+        εa * (Mb + εb) + Ma * εb := by
+    have hdecomp :
+        val q a * val q b - A * B =
+          (val q a - A) * val q b + A * (val q b - B) := by ring
+    rw [hdecomp]
+    calc
+      ‖(val q a - A) * val q b + A * (val q b - B)‖
+        ≤ ‖(val q a - A) * val q b‖ +
+            ‖A * (val q b - B)‖ := norm_add_le _ _
+      _ = ‖val q a - A‖ * ‖val q b‖ +
+            ‖A‖ * ‖val q b - B‖ := by rw [norm_mul, norm_mul]
+      _ ≤ εa * (Mb + εb) + Ma * εb := by
+        apply add_le_add
+        · exact mul_le_mul ha hvalB (norm_nonneg _) hεa
+        · exact mul_le_mul hA hb (norm_nonneg _) hMa
+  have hab :
+      ‖val q ab - A * B‖ ≤ εab := by
+    dsimp [εab, ab]
+    calc
+      ‖val q (mulR q a b) - A * B‖
+        ≤ ‖val q (mulR q a b) - val q a * val q b‖ +
+            ‖val q a * val q b - A * B‖ :=
+          norm_sub_le_norm_sub_add_norm_sub _ _ _
+      _ ≤ 1 / 2 ^ q +
+            (εa * (Mb + εb) + Ma * εb) :=
+          add_le_add (mulR_error q a b) hprod
+      _ = 1 / 2 ^ q + εa * (Mb + εb) + Ma * εb := by ring
+  have hvalC : ‖val q c‖ ≤ Mc + εc := by
+    calc
+      ‖val q c‖ = ‖C + (val q c - C)‖ := by congr 1; ring
+      _ ≤ ‖C‖ + ‖val q c - C‖ := norm_add_le _ _
+      _ ≤ Mc + εc := add_le_add hC hc
+  have hAB : ‖A * B‖ ≤ Ma * Mb := by
+    rw [norm_mul]
+    exact mul_le_mul hA hB (norm_nonneg _) hMa
+  have hdecomp :
+      val q ab * val q c - A * B * C =
+        (val q ab - A * B) * val q c +
+          (A * B) * (val q c - C) := by ring
+  have hlast :
+      ‖val q ab * val q c - A * B * C‖ ≤
+        εab * (Mc + εc) + Ma * Mb * εc := by
+    rw [hdecomp]
+    calc
+      ‖(val q ab - A * B) * val q c +
+          (A * B) * (val q c - C)‖
+        ≤ ‖(val q ab - A * B) * val q c‖ +
+            ‖(A * B) * (val q c - C)‖ := norm_add_le _ _
+      _ = ‖val q ab - A * B‖ * ‖val q c‖ +
+            ‖A * B‖ * ‖val q c - C‖ := by rw [norm_mul, norm_mul]
+      _ ≤ εab * (Mc + εc) + Ma * Mb * εc := by
+        apply add_le_add
+        · exact mul_le_mul hab hvalC (norm_nonneg _) (by positivity)
+        · exact mul_le_mul hAB hc (norm_nonneg _) (mul_nonneg hMa hMb)
+  calc
+    ‖val q (mulR q ab c) - A * B * C‖
+      ≤ ‖val q (mulR q ab c) - val q ab * val q c‖ +
+          ‖val q ab * val q c - A * B * C‖ :=
+        norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ 1 / 2 ^ q + εab * (Mc + εc) + Ma * Mb * εc :=
+      add_le_add (mulR_error q ab c) hlast
+    _ = 1 / 2 ^ q +
+        (1 / 2 ^ q + εa * (Mb + εb) + Ma * εb) *
+          (Mc + εc) +
+        Ma * Mb * εc := by
+      simp [εab]
+      ring
+
+end GFx
+
 end ThreeTen
 end DirichletDivisor
