@@ -27,7 +27,7 @@ theorem mul_exp_neg_le (C ε x : ℝ) (hC : 0 ≤ C) (hε : 0 < ε)
   · have hpos : 0 < C / ε := div_pos h hε
     have h1 : Real.exp (-x) ≤ Real.exp (-Real.log (C / ε)) :=
       Real.exp_le_exp.2 (by linarith)
-    rw [Real.exp_neg, Real.exp_log hpos] at h1
+    rw [Real.exp_neg (Real.log (C / ε)), Real.exp_log hpos] at h1
     calc C * Real.exp (-x) ≤ C * (C / ε)⁻¹ := mul_le_mul_of_nonneg_left h1 hC
       _ = ε := by field_simp
 
