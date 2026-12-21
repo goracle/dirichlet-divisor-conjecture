@@ -1860,8 +1860,7 @@ theorem highBandEtaSpectralPhaseFullRawBitLengths_le_of_schedule
     highBandEtaSpectralPhaseNumerator_abs_le_of_schedule
       N j m hN hTarget hmode hj
   have hpq : p + 2 = q := by
-    dsimp [p, q, highBandEtaSpectralOutputBits]
-    omega
+    dsimp [p, q, highBandEtaSpectralOutputBits] <;> omega
   have hTq : |(T : ℝ)| ≤ (2 : ℝ) ^ q := by
     calc
       |(T : ℝ)| ≤ 4 * (2 : ℝ) ^ p := by
@@ -1974,7 +1973,7 @@ theorem highBandEtaSpectralBumpMassGridSampleFullRawBitLengths_le_of_schedule
                 (highBandEtaSpectralOutputBits N)
                 (GFx.bumpMassGridNumerator
                   (highBandEtaSpectralGridExponent N)
-                  (highBandEtaSpectralArgumentBits N) j)))
+                  (highBandEtaSpectralArgumentBits N) j))))
           (GFx.squareN (highBandEtaSpectralOutputBits N) s
             (GFx.expReal (highBandEtaSpectralOutputBits N)
               (GFx.bumpDyadicExponentNumerator
@@ -1982,7 +1981,7 @@ theorem highBandEtaSpectralBumpMassGridSampleFullRawBitLengths_le_of_schedule
                 (highBandEtaSpectralOutputBits N)
                 (GFx.bumpMassGridNumerator
                   (highBandEtaSpectralGridExponent N)
-                  (highBandEtaSpectralArgumentBits N) j)))
+                  (highBandEtaSpectralArgumentBits N) j))))
           2 2 ∧
         highBandEtaSpectralMulRCoordinateBitLengths
           (highBandEtaSpectralOutputBits N)
@@ -1993,7 +1992,7 @@ theorem highBandEtaSpectralBumpMassGridSampleFullRawBitLengths_le_of_schedule
                 (highBandEtaSpectralOutputBits N)
                 (GFx.bumpMassGridNumerator
                   (highBandEtaSpectralGridExponent N)
-                  (highBandEtaSpectralArgumentBits N) j)))
+                  (highBandEtaSpectralArgumentBits N) j))))
           (GFx.squareN (highBandEtaSpectralOutputBits N) s
             (GFx.expReal (highBandEtaSpectralOutputBits N)
               (GFx.bumpDyadicExponentNumerator
@@ -2001,7 +2000,7 @@ theorem highBandEtaSpectralBumpMassGridSampleFullRawBitLengths_le_of_schedule
                 (highBandEtaSpectralOutputBits N)
                 (GFx.bumpMassGridNumerator
                   (highBandEtaSpectralGridExponent N)
-                  (highBandEtaSpectralArgumentBits N) j)))
+                  (highBandEtaSpectralArgumentBits N) j))))
           2 2) := by
   let r := highBandEtaSpectralGridExponent N
   let p := highBandEtaSpectralArgumentBits N
