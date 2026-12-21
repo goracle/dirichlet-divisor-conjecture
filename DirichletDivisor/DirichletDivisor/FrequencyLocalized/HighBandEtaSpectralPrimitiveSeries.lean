@@ -592,3 +592,134 @@ theorem highBandEtaSpectralPrimitiveFiniteSumReal_error :
 end GFx
 end ThreeTen
 end DirichletDivisor
+
+
+/-! ## Support clamping and the high-band Poisson weight -/
+
+namespace DirichletDivisor
+namespace ThreeTen
+namespace GFx
+
+/-- The anchored eta primitive vanishes to the left of the support. -/
+theorem highBandEtaPrimitive_eq_zero_of_le_neg_one
+    (x : ℝ) (hx : x ≤ -1) :
+    highBandEtaPrimitive x = 0 := by
+  have hzero :
+      (∫ u in x..(-1 : ℝ), eta u) = 0 := by
+    have hreplace :
+        (∫ u in x..(-1 : ℝ), eta u) =
+          ∫ u in x..(-1 : ℝ), (0 : ℝ) := by
+      apply intervalIntegral.integral_congr
+      intro u hu
+      rw [Set.uIcc_of_le hx] at hu
+      exact eta_eq_zero u (by
+        rw [abs_of_nonpos (by linarith [hu.2])]
+        linarith [hu.2])
+    rw [hreplace]
+    simp
+  unfold highBandEtaPrimitive
+  rw [intervalIntegral.integral_symm, hzero]
+  simp
+
+/-- The anchored eta primitive has reached its full mass to the right of
+the support. -/
+theorem highBandEtaPrimitive_eq_one_of_one_le
+    (x : ℝ) (hx : 1 ≤ x) :
+    highBandEtaPrimitive x = 1 := by
+  have hsplit := intervalIntegral.integral_add_adjacent_intervals
+    (eta_intervalIntegrable (-1 : ℝ) 1)
+    (eta_intervalIntegrable 1 x)
+  have hzero :
+      (∫ u in (1 : ℝ)..x, eta u) = 0 := by
+    have hreplace :
+        (∫ u in (1 : ℝ)..x, eta u) =
+          ∫ u in (1 : ℝ)..x, (0 : ℝ) := by
+      apply intervalIntegral.integral_congr
+      intro u hu
+      rw [Set.uIcc_of_le hx] at hu
+      exact eta_eq_zero u (by
+        rw [abs_of_nonneg (by linarith [hu.1])]
+        linarith [hu.1])
+    rw [hreplace]
+    simp
+  unfold highBandEtaPrimitive
+  rw [hsplit, hzero, eta_integral]
+  norm_num
+
+/-- Spectral primitive evaluator with exact support clamping. Outside
+[-1,1] it uses the exact saturated primitive values 0 and 1; inside the
+support it uses the finite Fourier antiderivative sum. -/
+noncomputable def highBandEtaSpectralPrimitiveFiniteSumClampedReal
+    (L : ℕ) (x : ℝ) : ℝ :=
+  if x ≤ -1 then 0
+  else if 1 ≤ x then highBandEtaSpectralPrimitiveFiniteSumReal L 1
+  else highBandEtaSpectralPrimitiveFiniteSumReal L x
+
+/-- The clamped finite spectral primitive has the same uniform
+stretched-exponential error on the entire real line as on the fundamental
+interval. -/
+theorem highBandEtaSpectralPrimitiveFiniteSumClampedReal_error :
+    ∃ N₀ : ℕ, ∀ L : ℕ, ∀ x : ℝ,
+      N₀ ≤ L →
+      |highBandEtaSpectralPrimitiveFiniteSumClampedReal L x -
+          highBandEtaPrimitive x| ≤
+        2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
+          (∑' k : ℕ, (((k + 1 : ℝ) ^ 2)⁻¹)) := by
+  obtain ⟨N₀, hinside⟩ :=
+    highBandEtaSpectralPrimitiveFiniteSumReal_error
+  refine ⟨N₀, ?_⟩
+  intro L x hL
+  by_cases hxlo : x ≤ -1
+  · simp [highBandEtaSpectralPrimitiveFiniteSumClampedReal,
+      hxlo, highBandEtaPrimitive_eq_zero_of_le_neg_one x hxlo]
+  · by_cases hxhi : 1 ≤ x
+    · have hendpoint := hinside L 1 hL (by norm_num) le_rfl
+      simpa [highBandEtaSpectralPrimitiveFiniteSumClampedReal,
+        hxlo, hxhi, highBandEtaPrimitive_eq_one_of_one_le x hxhi] using
+          hendpoint
+    · have hxlo' : -1 ≤ x := le_of_not_ge hxlo
+      have hxhi' : x ≤ 1 := le_of_not_ge hxhi
+      simpa [highBandEtaSpectralPrimitiveFiniteSumClampedReal,
+        hxlo, hxhi] using hinside L x hL hxlo' hxhi'
+
+/-- The complete high-band Poisson weight built from the support-clamped
+finite spectral primitive. -/
+noncomputable def highBandKernelWeightFromSpectralPrimitive
+    (L : ℕ) (v : ℝ) : ℝ :=
+  highBandKernelWeightFromPrimitive
+    (highBandEtaSpectralPrimitiveFiniteSumClampedReal L) v
+
+/-- The finite spectral primitive now gives an explicit approximation to
+the full high-band Poisson weight, including the endpoint regions where
+the primitive has saturated outside [-1,1]. -/
+theorem highBandKernelWeightFromSpectralPrimitive_error :
+    ∃ N₀ : ℕ, ∀ L : ℕ, ∀ v : ℝ,
+      N₀ ≤ L → 2 / 3 ≤ v → v ≤ 2 →
+      |highBandKernelWeightFromSpectralPrimitive L v -
+          highThetaBand v * v ^ (-2 : ℝ)| ≤
+        (9 / 2 : ℝ) * (2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
+          (∑' k : ℕ, (((k + 1 : ℝ) ^ 2)⁻¹))) := by
+  obtain ⟨N₀, hprimitive⟩ :=
+    highBandEtaSpectralPrimitiveFiniteSumClampedReal_error
+  refine ⟨N₀, ?_⟩
+  intro L v hL hvlo hvhi
+  let ε : ℝ :=
+    2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
+      (∑' k : ℕ, (((k + 1 : ℝ) ^ 2)⁻¹))
+  have hε : 0 ≤ ε := by
+    dsimp [ε]
+    positivity
+  have hprimitive' : ∀ x : ℝ,
+      |highBandEtaSpectralPrimitiveFiniteSumClampedReal L x -
+          highBandEtaPrimitive x| ≤ ε := by
+    intro x
+    simpa [ε] using hprimitive L x hL
+  have hweight :=
+    highBandKernelWeightFromPrimitive_error
+      (highBandEtaSpectralPrimitiveFiniteSumClampedReal L)
+      ε v hε hvlo hvhi hprimitive'
+  simpa [highBandKernelWeightFromSpectralPrimitive, ε] using hweight
+
+end GFx
+end ThreeTen
+end DirichletDivisor
