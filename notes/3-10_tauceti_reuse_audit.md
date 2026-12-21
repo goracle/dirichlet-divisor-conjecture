@@ -139,3 +139,14 @@ only `EulerMaclaurin` and `Gamma.IntegralComplexRate` are imported so far):
 First use in the repo: `FrequencyLocalized/CubicTableFFTRow.lean` (table row = DFT = radix-two
 Cooley–Tukey product, WP C8).  Still to do: audit Airy/VanDerCorput/StationaryPhase against
 Lemmas 5.5/5.6 before proving any Airy-type estimate from scratch.
+
+**Which of these the repo actually needs (2026-12-20, after reading the middle-band saddle route):**
+the saddle evaluator in `Cubic*` already uses the elementary closed-form route (plan line ~385:
+"replace Airy-type pieces by elementary closed forms"), so the Airy function is *not* on the
+critical path.  Used so far: `ZMod/RadixTwo` (`CubicTableFFTRow`: table row = DFT = Cooley–Tukey
+product), `Airy/RealIntegral` (`CubicAiryScaled`: scaled `∫₀^R e(cy³+xy)dy → Ai + i Gi`),
+`VanDerCorput` (`CubicVanDerCorput`: `‖∫ₐᵇ e(cy³+βy²+xy)‖ ≤ 14(12πc)^{-1/3}` uniformly in `β,x,a,b`).
+Still unused and potentially useful: `Interval/{OutwardRounding,RoundedEnclosure}` (certified
+arithmetic, R5), `StationaryPhase/*`, `Bluestein` (non-power-of-two table lengths).
+Open for the FFT table: row sparsity of the butterfly/twiddle factors (≤2 nonzeros per row) to turn
+`polyExpSum_row_eq_fft` into an operation count, and the `(m₂, m₃)` grid-row count against `K^{4μ}`.
