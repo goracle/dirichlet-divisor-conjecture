@@ -1020,8 +1020,8 @@ def highBandEtaSpectralClampedPrimitiveNumerator
 the closed interval [-den,den], for positive den. -/
 theorem highBandEtaSpectralClampedPrimitiveNumerator_mem
     (num den : ℤ) (hden : 0 < den) :
-    -den ≤ highBandEtaSpectralClampedNumerator num den ∧
-      highBandEtaSpectralClampedNumerator num den ≤ den := by
+    -den ≤ highBandEtaSpectralClampedPrimitiveNumerator num den ∧
+      highBandEtaSpectralClampedPrimitiveNumerator num den ≤ den := by
   by_cases hlow : num ≤ -den
   · simp [highBandEtaSpectralClampedPrimitiveNumerator, hlow]
     omega
@@ -1035,17 +1035,17 @@ theorem highBandEtaSpectralClampedPrimitiveNumerator_mem
 one after division by its positive denominator. -/
 theorem highBandEtaSpectralClampedPrimitiveNumerator_abs_div_le_one
     (num den : ℤ) (hden : 0 < den) :
-    |(highBandEtaSpectralClampedNumerator num den : ℝ) /
+    |(highBandEtaSpectralClampedPrimitiveNumerator num den : ℝ) /
       (den : ℝ)| ≤ 1 := by
   have hmem :=
     highBandEtaSpectralClampedPrimitiveNumerator_mem num den hden
   have hdenR : 0 < (den : ℝ) := by exact_mod_cast hden
   have hlo :
       -(den : ℝ) ≤
-        (highBandEtaSpectralClampedNumerator num den : ℝ) := by
+        (highBandEtaSpectralClampedPrimitiveNumerator num den : ℝ) := by
     exact_mod_cast hmem.1
   have hhi :
-      (highBandEtaSpectralClampedNumerator num den : ℝ) ≤
+      (highBandEtaSpectralClampedPrimitiveNumerator num den : ℝ) ≤
         (den : ℝ) := by
     exact_mod_cast hmem.2
   rw [abs_div, abs_of_pos hdenR]
@@ -1057,12 +1057,12 @@ theorem highBandEtaSpectralClampedPrimitiveNumerator_abs_div_le_one
 denominator in absolute magnitude. -/
 theorem highBandEtaSpectralClampedPrimitiveNumerator_abs_le
     (num den : ℤ) (hden : 0 < den) :
-    |(highBandEtaSpectralClampedNumerator num den : ℝ)| ≤
+    |(highBandEtaSpectralClampedPrimitiveNumerator num den : ℝ)| ≤
       (den : ℝ) := by
   have hmem :=
     highBandEtaSpectralClampedPrimitiveNumerator_mem num den hden
   have hlo : -(den : ℝ) ≤
-      (highBandEtaSpectralClampedNumerator num den : ℝ) := by
+      (highBandEtaSpectralClampedPrimitiveNumerator num den : ℝ) := by
     exact_mod_cast hmem.1
   have hhi :
       (highBandEtaSpectralClampedPrimitiveNumerator num den : ℝ) ≤
