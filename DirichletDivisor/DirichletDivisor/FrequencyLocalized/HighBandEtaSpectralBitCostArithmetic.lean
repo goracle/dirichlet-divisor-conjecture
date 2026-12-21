@@ -391,10 +391,13 @@ theorem highBandEtaSpectralIntegerProductBitLength_le
       _ ≤ ((C : ℝ) * (2 : ℝ) ^ p) *
             ((D : ℝ) * (2 : ℝ) ^ p) :=
         mul_le_mul hx hy (abs_nonneg _) (by positivity)
-      _ = (C * D : ℝ) * (2 : ℝ) ^ (2 * p) := by
-        rw [show 2 * p = p + p by omega, ← pow_add]
-        push_cast
+      _ = (C * D : ℝ) * ((2 : ℝ) ^ p * (2 : ℝ) ^ p) := by
         ring
+      _ = (C * D : ℝ) * (2 : ℝ) ^ (p + p) := by
+        rw [← pow_add]
+      _ = (C * D : ℝ) * (2 : ℝ) ^ (2 * p) := by
+        congr 2
+        omega
   exact highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
     (x * y) (C * D) (2 * p) hprod
 
