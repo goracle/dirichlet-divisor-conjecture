@@ -595,13 +595,20 @@ theorem highBandEtaSpectralBumpMassFixed_coordinateMagnitude_le
       |((0 : ℤ) : ℝ)| ≤ (1 : ℝ) * (2 : ℝ) ^ q
     rw [abs_of_nonneg (by positivity)]
     simpa using hwidthReal
+  have hsum'' :
+      highBandEtaSpectralCoordinateMagnitude
+        (GFx.bumpMassGridSum r pArg q) ≤
+        (2 * (M : ℝ)) * (2 : ℝ) ^ q := by
+    calc
+      _ ≤ (M : ℝ) * (2 * (2 : ℝ) ^ q) := hsum'
+      _ = (2 * (M : ℝ)) * (2 : ℝ) ^ q := by ring
   have hfixed :=
     highBandEtaSpectralCoordinateMagnitude_mulR_axis_le
       q (GFx.bumpMassGridWidth r q)
       (GFx.bumpMassGridSum r pArg q)
-      1 (M : ℝ) * 2
+      1 (2 * (M : ℝ))
       (by norm_num) (by positivity)
-      hwidth hsum' (Or.inr rfl)
+      hwidth hsum'' (Or.inr rfl)
   simpa [GFx.bumpMassFixed, M] using hfixed
 
 /-- Exact fixed-point addition adds coordinate magnitudes without
