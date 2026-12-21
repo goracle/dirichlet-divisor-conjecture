@@ -3,6 +3,7 @@ module
 public import DirichletDivisor.FrequencyLocalized.FixedPointBumpMass
 public import DirichletDivisor.FrequencyLocalized.HighBandEtaFourierCoefficients
 public import DirichletDivisor.FrequencyLocalized.HighBandKernelTrapezoid
+public import DirichletDivisor.FrequencyLocalized.HighBandKernelFixedPointSamples
 
 @[expose] public section
 
@@ -976,6 +977,93 @@ theorem bumpMassInvFixed_error_of_fourier_alias_explicit
     q (bumpMassFixed r pArg q) εM hεM (by simpa [εM] using hsmall)
     hmass'
   simpa [εM] using hinv
+
+
+/-- A normalized dyadic eta sample can now use the Fourier-certified
+reciprocal mass directly: the mass approximation is no longer an external
+certificate. The two argument precisions are kept separate because the
+one-time mass grid and the per-node bump sample have independent budgets. -/
+theorem highBandKernelFixedPointEtaDyadic_error_of_fourier_alias_explicit
+    (p pArg q r : ℕ) (U : ℤ)
+    (hr : 1 ≤ r) (hrArg : r ≤ pArg) (hrq : r ≤ q)
+    (hqp : 2 * pArg ≤ q) (hSampleQP : 2 * p ≤ q)
+    (hbudgetMass :
+      (4 : ℝ) ^ (2 * pArg) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ pArg)
+    (hbudgetSample :
+      (4 : ℝ) ^ (2 * p) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ p)
+    (hA : 8 ≤
+      Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)))
+    (hsmall :
+      2 * bumpMass *
+          ((2 : ℝ) ^ 16 *
+            Real.exp
+              (-Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) / 2) *
+            (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))) +
+        1 / 2 ^ q +
+          2 * (1 / 2 ^ pArg +
+            (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q)) ≤
+          1 / 8)
+    (hU : U * U < (2 : ℤ) ^ (2 * p)) :
+    ‖GFx.val q
+        (highBandKernelFixedPointEtaDyadic p q U
+          (bumpMassInvFixed q (bumpMassFixed r pArg q))) -
+        (eta ((U : ℝ) / 2 ^ p) : ℂ)‖ ≤
+      1 / 2 ^ q +
+        (1 / 2 ^ p +
+          (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q)) *
+            (4 +
+              (1 / (2 * (2 : ℝ) ^ q) +
+                32 *
+                  (2 * bumpMass *
+                      ((2 : ℝ) ^ 16 *
+                        Real.exp
+                          (-Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) / 2) *
+                        (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))) +
+                    1 / 2 ^ q +
+                      2 * (1 / 2 ^ pArg +
+                        (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q))))) +
+          (1 / (2 * (2 : ℝ) ^ q) +
+            32 *
+              (2 * bumpMass *
+                  ((2 : ℝ) ^ 16 *
+                    Real.exp
+                      (-Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) / 2) *
+                    (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))) +
+                1 / 2 ^ q +
+                  2 * (1 / 2 ^ pArg +
+                    (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q)))) := by
+  let εM : ℝ :=
+    2 * bumpMass *
+        ((2 : ℝ) ^ 16 *
+          Real.exp
+            (-Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) / 2) *
+          (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))) +
+      1 / 2 ^ q +
+        2 * (1 / 2 ^ pArg +
+          (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q))
+  let εm : ℝ := 1 / (2 * (2 : ℝ) ^ q) + 32 * εM
+  have hεM : 0 ≤ εM := by
+    dsimp [εM]
+    positivity
+  have hεm : 0 ≤ εm := by
+    dsimp [εm]
+    positivity
+  have hinv :=
+    bumpMassInvFixed_error_of_fourier_alias_explicit
+      r pArg q hr hrArg hrq hqp hbudgetMass hA
+      (by simpa [εM] using hsmall)
+  have hmassInv :
+      ‖GFx.val q
+          (bumpMassInvFixed q (bumpMassFixed r pArg q)) -
+        (bumpMass⁻¹ : ℂ)‖ ≤ εm := by
+    simpa [εm, εM] using hinv
+  have hsample :=
+    highBandKernelFixedPointEtaDyadic_error
+      p q U (bumpMassInvFixed q (bumpMassFixed r pArg q))
+      hSampleQP hU hbudgetSample εm hεm hmassInv
+  simpa [εm, εM] using hsample
 
 
 end GFx
