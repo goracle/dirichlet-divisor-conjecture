@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Data.Nat.Log
+public import Mathlib.Analysis.SumIntegralComparisons
 public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralKernelBridge
 public import DirichletDivisor.FrequencyLocalized.HighBandKernelQuadraturePairBudget
 
@@ -801,6 +802,66 @@ theorem highBandEtaSpectralArgumentArithmeticBudget
       rw [← pow_add]
       congr 1
       omega
+
+
+
+/-! ## Uniform constants for the Fourier-certified bump-mass grid -/
+
+/-- The unnormalized Gevrey bump is bounded above by one. Integrating on
+its support interval therefore gives the elementary upper bound I₀≤2. -/
+theorem highBandEtaSpectralBumpMass_le_two :
+    DirichletDivisor.bumpMass ≤ 2 := by
+  unfold DirichletDivisor.bumpMass
+  apply intervalIntegral.integral_mono_on (by norm_num)
+    (continuous_const.intervalIntegrable _ _)
+    DirichletDivisor.bump_continuous.intervalIntegrable
+  intro x hx
+  exact
+    (DirichletDivisor.ThreeTen.GFx.highBandFixedPoint_bump_nonneg_le_one
+      x).2
+
+/-- The reciprocal-square majorant appearing in the eta alias bound has
+total mass at most two. The integral test applies to
+f(x)=(x+1)^(-2), whose integral on (0,∞) is exactly one. -/
+theorem highBandEtaSpectralReciprocalSquareSeries_le_two :
+    (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) ≤ 2 := by
+  let f : ℝ → ℝ := fun x => ((x + 1) ^ 2)⁻¹
+  let g : ℝ → ℝ := fun x => -((x + 1)⁻¹)
+  have hanti : AntitoneOn f (Set.Ici (0 : ℝ)) := by
+    intro x hx y hy hxy
+    dsimp [f]
+    apply inv_anti₀ (by positivity)
+    nlinarith
+  have hderiv : ∀ x ∈ Set.Ici (0 : ℝ), HasDerivAt g (f x) x := by
+    intro x hx
+    have hlin : HasDerivAt (fun y : ℝ => y + 1) 1 x := by
+      simpa using (hasDerivAt_id x).add_const 1
+    have hinv := hlin.inv (by positivity : x + 1 ≠ 0)
+    simpa [g, f] using hinv.neg
+  have hnonneg : ∀ x ∈ Set.Ioi (0 : ℝ), 0 ≤ f x := by
+    intro x hx
+    dsimp [f]
+    positivity
+  have hlim : Tendsto g atTop (𝓝 0) := by
+    have hden : Tendsto (fun x : ℝ => x + 1) atTop atTop :=
+      tendsto_atTop_add_const_right _ 1 tendsto_id
+    have hinv :
+        Tendsto (fun x : ℝ => (x + 1)⁻¹) atTop (𝓝 0) :=
+      tendsto_inv_atTop_zero.comp hden
+    simpa [g] using hinv.neg
+  have hfi : IntegrableOn f (Set.Ioi (0 : ℝ)) :=
+    MeasureTheory.integrableOn_Ioi_deriv_of_nonneg'
+      (a := 0) (g := g) (g' := f) hderiv hnonneg hlim
+  have hI : (∫ x in Set.Ioi (0 : ℝ), f x) = 1 := by
+    have h :=
+      MeasureTheory.integral_Ioi_of_hasDerivAt_of_nonneg'
+        (a := 0) (g := g) (g' := f) hderiv hnonneg hlim
+    simpa [g] using h
+  have hsum := hanti.tsum_le_integral hfi hnonneg
+  change (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) ≤ 2
+  have hsum' :
+      (∑' n : ℕ, f n) ≤ f 0 + ∫ x in Set.Ioi (0 : ℝ), f x := hsum
+  simpa [f, hI] using hsum'
 
 end ThreeTen
 end DirichletDivisor
