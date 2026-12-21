@@ -389,6 +389,267 @@ theorem bumpMassEtaGridMean_eq_integer_alias_tsum
   exact bumpMassEtaFilteredTsum_eq_integer_alias_tsum
     M hM bumpMassEtaShiftedFourierCoeff
 
+/-! ## Explicit stretched-exponential alias tail -/
+
+/-- A positive/negative pair of noncentral eta Fourier aliases, with the
+natural index n corresponding to the positive integer n+1. -/
+noncomputable def bumpMassEtaAliasPair (M n : ℕ) : ℝ :=
+  ‖highBandEtaPeriodicFourierCoeff
+      ((M : ℤ) * ((n + 1 : ℕ) : ℤ))‖ +
+    ‖highBandEtaPeriodicFourierCoeff
+      (-((M : ℤ) * ((n + 1 : ℕ) : ℤ)))‖
+
+/-- The complete two-sided noncentral alias majorant. -/
+noncomputable def bumpMassEtaAliasPairSeries (M : ℕ) : ℝ :=
+  ∑' n : ℕ, bumpMassEtaAliasPair M n
+
+/-- Each noncentral alias pair has a reciprocal-square majorant with an
+explicit stretched-exponential prefactor. -/
+theorem bumpMassEtaAliasPair_le
+    (M n : ℕ) (hM : 0 < M)
+    (hA : 8 ≤ Real.sqrt (2 * (M : ℝ))) :
+    bumpMassEtaAliasPair M n ≤
+      (2 : ℝ) ^ 16 *
+        Real.exp (-Real.sqrt (2 * (M : ℝ)) / 2) *
+          ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹) := by
+  let A : ℝ := Real.sqrt (2 * (M : ℝ))
+  let x : ℝ := (n + 1 : ℕ)
+  have hA0 : 0 < A := by
+    dsimp [A]
+    positivity
+  have hx1 : 1 ≤ x := by
+    dsimp [x]
+    exact_mod_cast (show 1 ≤ n + 1 by omega)
+  have hx0 : 0 ≤ x := le_trans (by norm_num) hx1
+  have hcastPos :
+      |(((M : ℤ) * ((n + 1 : ℕ) : ℤ) : ℤ) : ℝ)| =
+        (M : ℝ) * x := by
+    rw [Int.cast_mul]
+    push_cast
+    rw [abs_of_nonneg (mul_nonneg (Nat.cast_nonneg M) (Nat.cast_nonneg (n + 1))]
+    rfl
+  have hcastNeg :
+      |(-((M : ℤ) * ((n + 1 : ℕ) : ℤ) : ℤ) : ℝ)| =
+        (M : ℝ) * x := by
+    rw [Int.cast_neg, abs_neg, hcastPos]
+  have hrootPos :
+      Real.sqrt
+        (2 * |(((M : ℤ) * ((n + 1 : ℕ) : ℤ) : ℤ) : ℝ)|) =
+        A * Real.sqrt x := by
+    rw [hcastPos]
+    have hfactor : 2 * ((M : ℝ) * x) = (2 * (M : ℝ)) * x := by ring
+    rw [hfactor, Real.sqrt_mul (by positivity)]
+    rfl
+  have hrootNeg :
+      Real.sqrt
+        (2 * |(-((M : ℤ) * ((n + 1 : ℕ) : ℤ) : ℤ) : ℝ)|) =
+        A * Real.sqrt x := by
+    rw [hcastNeg]
+    rw [hcastPos] at hrootPos
+    have hfactor : 2 * ((M : ℝ) * x) = (2 * (M : ℝ)) * x := by ring
+    rw [hfactor, Real.sqrt_mul (by positivity)]
+    rfl
+  have hcoeffPos :
+      ‖highBandEtaPeriodicFourierCoeff
+          ((M : ℤ) * ((n + 1 : ℕ) : ℤ))‖ ≤
+        2 ^ 15 * Real.exp (-(A * Real.sqrt x)) := by
+    have h :=
+      highBandEtaPeriodicFourierCoeff_norm_le
+        ((M : ℤ) * ((n + 1 : ℕ) : ℤ))
+    rw [hrootPos] at h
+    simpa [A] using h
+  have hcoeffNeg :
+      ‖highBandEtaPeriodicFourierCoeff
+          (-((M : ℤ) * ((n + 1 : ℕ) : ℤ)))‖ ≤
+        2 ^ 15 * Real.exp (-(A * Real.sqrt x)) := by
+    have h :=
+      highBandEtaPeriodicFourierCoeff_norm_le
+        (-((M : ℤ) * ((n + 1 : ℕ) : ℤ)))
+    rw [hrootNeg] at h
+    simpa [A] using h
+  have hexp :=
+    highBand_alias_exp_sqrt_le_inv_sq A x hA hx1
+  have hpos :
+      ‖highBandEtaPeriodicFourierCoeff
+          ((M : ℤ) * ((n + 1 : ℕ) : ℤ))‖ ≤
+        2 ^ 15 * (Real.exp (-A / 2) * (x ^ 2)⁻¹) := by
+    calc
+      _ ≤ 2 ^ 15 * Real.exp (-(A * Real.sqrt x)) :=
+        hcoeffPos
+      _ ≤ 2 ^ 15 * (Real.exp (-A / 2) * (x ^ 2)⁻¹) :=
+        mul_le_mul_of_nonneg_left hexp (by positivity)
+  have hneg :
+      ‖highBandEtaPeriodicFourierCoeff
+          (-((M : ℤ) * ((n + 1 : ℕ) : ℤ)))‖ ≤
+        2 ^ 15 * (Real.exp (-A / 2) * (x ^ 2)⁻¹) := by
+    calc
+      _ ≤ 2 ^ 15 * Real.exp (-(A * Real.sqrt x)) :=
+        hcoeffNeg
+      _ ≤ 2 ^ 15 * (Real.exp (-A / 2) * (x ^ 2)⁻¹) :=
+        mul_le_mul_of_nonneg_left hexp (by positivity)
+  unfold bumpMassEtaAliasPair
+  calc
+    _ ≤ 2 ^ 15 * (Real.exp (-A / 2) * (x ^ 2)⁻¹) +
+        2 ^ 15 * (Real.exp (-A / 2) * (x ^ 2)⁻¹) :=
+      add_le_add hpos hneg
+    _ = (2 : ℝ) ^ 16 * Real.exp (-A / 2) * (x ^ 2)⁻¹ := by
+      norm_num [A]
+      ring
+
+/-- The two-sided eta alias majorant is summable. -/
+theorem bumpMassEtaAliasPair_summable
+    (M : ℕ) (hM : 0 < M)
+    (hA : 8 ≤ Real.sqrt (2 * (M : ℝ))) :
+    Summable (bumpMassEtaAliasPair M) := by
+  let C : ℝ :=
+    (2 : ℝ) ^ 16 * Real.exp (-Real.sqrt (2 * (M : ℝ)) / 2)
+  have hC : 0 ≤ C := by
+    dsimp [C]
+    positivity
+  have hdom :=
+    (highBand_alias_reciprocal_sq_summable).mul_left C
+  apply Summable.of_norm_bounded hdom
+  intro n
+  have hpair := bumpMassEtaAliasPair_le M n hM hA
+  have hnonneg : 0 ≤ bumpMassEtaAliasPair M n := by
+    unfold bumpMassEtaAliasPair
+    positivity
+  rw [Real.norm_eq_abs, abs_of_nonneg hnonneg]
+  simpa [C, mul_assoc] using hpair
+
+/-- Explicit upper bound for the complete two-sided eta alias tail. -/
+theorem bumpMassEtaAliasPairSeries_le
+    (M : ℕ) (hM : 0 < M)
+    (hA : 8 ≤ Real.sqrt (2 * (M : ℝ))) :
+    bumpMassEtaAliasPairSeries M ≤
+      (2 : ℝ) ^ 16 *
+        Real.exp (-Real.sqrt (2 * (M : ℝ)) / 2) *
+          (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) := by
+  let C : ℝ :=
+    (2 : ℝ) ^ 16 * Real.exp (-Real.sqrt (2 * (M : ℝ)) / 2)
+  have hC : 0 ≤ C := by
+    dsimp [C]
+    positivity
+  have hterm :
+      ∀ n : ℕ, bumpMassEtaAliasPair M n ≤
+        C * ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹) := by
+    intro n
+    have h := bumpMassEtaAliasPair_le M n hM hA
+    simpa [C, mul_assoc] using h
+  have hdom :=
+    (highBand_alias_reciprocal_sq_summable).mul_left C
+  have hsum := bumpMassEtaAliasPair_summable M hM hA
+  have hle := hsum.tsum_le_tsum hterm hdom
+  dsimp [bumpMassEtaAliasPairSeries]
+  calc
+    (∑' n : ℕ, bumpMassEtaAliasPair M n)
+        ≤ ∑' n : ℕ, C * ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹) := hle
+    _ = C * (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) := by
+      rw [← tsum_mul_left]
+    _ = (2 : ℝ) ^ 16 *
+        Real.exp (-Real.sqrt (2 * (M : ℝ)) / 2) *
+          (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) := rfl
+
+/-- Zeroth Fourier coefficient of normalized eta is one half. -/
+theorem highBandEtaPeriodicFourierCoeff_zero :
+    highBandEtaPeriodicFourierCoeff 0 = (1 / 2 : ℂ) := by
+  have hFs : Fs 0 0 0 = 1 := by
+    rw [highBandEtaIntegralTransform_eq_Fs 0]
+    simp [highBandEtaPeriodicIntegrand, intervalIntegral.integral_ofReal,
+      eta_integral]
+  rw [highBandEtaPeriodicFourierCoeff_eq, hFs]
+  norm_num
+
+/-- Split the integer alias series into its central coefficient and the
+positive and negative noncentral aliases. -/
+theorem bumpMassEtaIntegerAliasSplit
+    (M : ℕ) (hM : 0 < M) :
+    (∑' k : ℤ,
+      highBandEtaPeriodicFourierCoeff ((M : ℤ) * k)) =
+      highBandEtaPeriodicFourierCoeff 0 +
+        (∑' n : ℕ+,
+          highBandEtaPeriodicFourierCoeff ((M : ℤ) * (n : ℤ))) +
+        ∑' n : ℕ+,
+          highBandEtaPeriodicFourierCoeff (-((M : ℤ) * (n : ℤ))) := by
+  let g : ℤ → ℂ := fun k =>
+    highBandEtaPeriodicFourierCoeff ((M : ℤ) * k)
+  have hMne : (M : ℤ) ≠ 0 := by
+    exact_mod_cast (Nat.ne_of_gt hM)
+  have hmul : Function.Injective (fun k : ℤ => (M : ℤ) * k) := by
+    intro a b hab
+    exact mul_left_cancel₀ hMne hab
+  have hsum : Summable g := by
+    exact (highBandEtaPeriodicFourierCoeff_summable).comp_injective hmul
+  simpa [g, mul_neg, mul_assoc] using
+    (tsum_int_eq_zero_add_tsum_pnat hsum)
+
+/-- The error of the period-two eta grid mean from its central Fourier
+coefficient is bounded by the complete noncentral alias majorant. -/
+theorem bumpMassEtaGridMean_error_le_aliasPairSeries
+    (M : ℕ) (hM : 0 < M) (hMeven : Even M) :
+    ‖bumpMassEtaGridMean M - (1 / 2 : ℂ)‖ ≤
+      bumpMassEtaAliasPairSeries M := by
+  let g : ℤ → ℂ := fun k =>
+    highBandEtaPeriodicFourierCoeff ((M : ℤ) * k)
+  have hMne : (M : ℤ) ≠ 0 := by
+    exact_mod_cast (Nat.ne_of_gt hM)
+  have hmul : Function.Injective (fun k : ℤ => (M : ℤ) * k) := by
+    intro a b hab
+    exact mul_left_cancel₀ hMne hab
+  have hsum : Summable g := by
+    exact (highBandEtaPeriodicFourierCoeff_summable).comp_injective hmul
+  have hpnat := (summable_int_iff_summable_nat_and_neg.mp hsum)
+  have hposPNat :
+      Summable (fun n : ℕ+ => g (n : ℤ)) :=
+    (summable_pnat_iff_summable_nat
+      (f := fun n : ℕ => g (n : ℤ))).mpr hpnat.1
+  have hnegPNat :
+      Summable (fun n : ℕ+ => g (-(n : ℤ))) :=
+    (summable_pnat_iff_summable_nat
+      (f := fun n : ℕ => g (-(n : ℤ)))).mpr hpnat.2
+  have hposNorm := hposPNat.norm
+  have hnegNorm := hnegPNat.norm
+  have hposNatShift :
+      Summable (fun n : ℕ => g ((n + 1 : ℕ) : ℤ)) :=
+    (summable_nat_add_iff 1).mpr hpnat.1
+  have hnegNatShift :
+      Summable (fun n : ℕ => g (-((n + 1 : ℕ) : ℤ))) :=
+    (summable_nat_add_iff 1).mpr hpnat.2
+  have hsplit := bumpMassEtaIntegerAliasSplit M hM
+  have hdiff :
+      bumpMassEtaGridMean M - (1 / 2 : ℂ) =
+        (∑' n : ℕ+, g (n : ℤ)) +
+          ∑' n : ℕ+, g (-(n : ℤ)) := by
+    rw [bumpMassEtaGridMean_eq_eta_alias_tsum M hM hMeven, hsplit]
+    simp [g, highBandEtaPeriodicFourierCoeff_zero]
+    ring
+  have hposEq :
+      (∑' n : ℕ+, ‖g (n : ℤ)‖) =
+        (∑' n : ℕ, ‖g ((n + 1 : ℕ) : ℤ)‖) :=
+    tsum_pnat_eq_tsum_succ (f := fun n : ℕ => ‖g (n : ℤ)‖)
+  have hnegEq :
+      (∑' n : ℕ+, ‖g (-(n : ℤ))‖) =
+        (∑' n : ℕ, ‖g (-((n + 1 : ℕ) : ℤ))‖) :=
+    tsum_pnat_eq_tsum_succ (f := fun n : ℕ => ‖g (-(n : ℤ))‖)
+  have hpair :
+      (∑' n : ℕ+, ‖g (n : ℤ)‖) +
+        ∑' n : ℕ+, ‖g (-(n : ℤ))‖ =
+      bumpMassEtaAliasPairSeries M := by
+    rw [hposEq, hnegEq]
+    rw [← Summable.tsum_add hposNatShift.norm hnegNatShift.norm]
+    rfl
+  calc
+    ‖bumpMassEtaGridMean M - (1 / 2 : ℂ)‖
+        = ‖(∑' n : ℕ+, g (n : ℤ)) +
+            ∑' n : ℕ+, g (-(n : ℤ))‖ := by rw [hdiff]
+    _ ≤ ‖∑' n : ℕ+, g (n : ℤ)‖ +
+          ‖∑' n : ℕ+, g (-(n : ℤ))‖ := norm_add_le _ _
+    _ ≤ (∑' n : ℕ+, ‖g (n : ℤ)‖) +
+          ∑' n : ℕ+, ‖g (-(n : ℤ))‖ :=
+        add_le_add (norm_tsum_le_tsum_norm hposNorm)
+          (norm_tsum_le_tsum_norm hnegNorm)
+    _ = bumpMassEtaAliasPairSeries M := hpair
+
 /-- The translation phase vanishes on every M-divisible Fourier mode when
 M is even. -/
 theorem bumpMassEtaShiftPhase_eq_one
