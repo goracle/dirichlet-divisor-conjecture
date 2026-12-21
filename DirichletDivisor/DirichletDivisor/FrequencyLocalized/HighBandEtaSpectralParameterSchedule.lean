@@ -21,8 +21,21 @@ def highBandEtaSpectralLogBits (N : ℕ) : ℕ :=
 /-- The primitive cutoff threshold supplied by the proved uniform
 fixed-point primitive theorem. -/
 noncomputable def highBandEtaSpectralFixedPointCutoffThreshold : ℕ :=
-  Classical.choose
-    highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal_total_error
+  max
+    (Classical.choose
+      highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal_total_error)
+    (Classical.choose highBandEtaSpectralKernelTrapezoidSigned_total_error)
+
+theorem highBandEtaSpectralFixedPointCutoffThreshold_ge_primitive :
+    Classical.choose
+        highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal_total_error ≤
+      highBandEtaSpectralFixedPointCutoffThreshold :=
+  le_max_left _ _
+
+theorem highBandEtaSpectralFixedPointCutoffThreshold_ge_kernel :
+    Classical.choose highBandEtaSpectralKernelTrapezoidSigned_total_error ≤
+      highBandEtaSpectralFixedPointCutoffThreshold :=
+  le_max_right _ _
 
 /-- The analytic and fixed-point primitive truncation is evaluated at
 N^100. This deliberately over-resolves the Fourier tail so that it remains
@@ -1161,7 +1174,8 @@ theorem highBandEtaSpectralPrimitiveScheduledError :
     Classical.choose_spec
       highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal_total_error
   simpa [r, L, pArg, p0, k, q] using
-    hprimitive r pArg p0 k L num den hL₀ hden hq8
+    hprimitive r pArg p0 k L num den
+      (highBandEtaSpectralFixedPointCutoffThreshold_ge_primitive.trans hL₀) hden hq8
       hr hrArg hrq hqp hbudget hA hsmall hsize
       hRangeL hAngleSmallL hp0k hcut hgrid
 
@@ -1527,7 +1541,7 @@ theorem highBandEtaSpectralKernelTrapezoidScheduledError :
     linarith [hwindow]
   have hScaleEq := highBandAliasScale_three_quarter M
   have hsqrt256 : (16 : ℝ) ≤ Real.sqrt (M : ℝ) := by
-    have hMreal : (256 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM
+    have hMreal : (256 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM256
     have hroot : Real.sqrt (256 : ℝ) ≤ Real.sqrt (M : ℝ) :=
       Real.sqrt_le_sqrt hMreal
     norm_num at hroot
@@ -1543,7 +1557,8 @@ theorem highBandEtaSpectralKernelTrapezoidScheduledError :
   have hresult :=
     Classical.choose_spec highBandEtaSpectralKernelTrapezoidSigned_total_error
       r pArg p0 k L Lphase s M X U
-      hL₀ hq8 hM hU hX hMU hA hs hr hrArg hrq hqp
+      (highBandEtaSpectralFixedPointCutoffThreshold_ge_kernel.trans hL₀)
+      hq8 hM hU hX hMU hA hs hr hrArg hrq hqp
       hbudget hAη hsmall hsize hRangeL hAngleSmallL hp0k
       hcut hgrid hRangePhase hAngleSmallPhase hphaseMode
   simpa [r, pArg, p0, k, L, Lphase, s, M, U, q,
