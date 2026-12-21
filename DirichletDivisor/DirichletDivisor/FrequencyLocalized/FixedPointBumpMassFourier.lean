@@ -3584,6 +3584,215 @@ theorem highBandKernelFixedPointDyadicFloorGridValue_error
       add_le_add hkernelGrid hdyadic
 
 
+/-! ## Uniform kernel and divisor-pair error ledger -/
+
+/-- Explicit error of the generated fixed-point high-band kernel table on
+the dyadic floor grid. The three analytic/numerical components are separated:
+frequency-grid Lipschitz error, Fourier alias tail, and fixed-point sample
+and phase errors. -/
+noncomputable def highBandKernelFourierFloorGridError
+    (p0 k s M r pArg : ℕ) (U : ℝ) : ℝ :=
+  let q : ℕ := p0 + k + 2
+  let Ugrid : ℝ := U + 1 / (2 : ℝ) ^ s
+  let eEta : ℝ := highBandEtaDyadicFourierError pArg pArg q r
+  let ePrimitive : ℝ := 20 / (2 : ℝ) ^ r + 1 / 2 ^ q + 2 * eEta
+  let eWeight : ℝ :=
+    1 / 2 ^ q +
+      2 * ePrimitive * (9 / 4 + 1 / (2 * (2 : ℝ) ^ q)) +
+      1 / (2 * (2 : ℝ) ^ q)
+  let ePhase : ℝ :=
+    realExpSquareError q
+      ((18 * ((q : ℝ) + 4) + 4) / 2 ^ q) k +
+      2 * (80 * Ugrid * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0))
+  12 * Real.pi / (2 : ℝ) ^ s +
+    2 * highBandAliasFourierConstant *
+      Real.exp (-highBandAliasScale ((3 / 4 : ℝ) * (M : ℝ)) / 2) *
+      (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) +
+    (4 / 3 : ℝ) *
+      (1 / 2 ^ q + eWeight * (1 + ePhase) + (9 / 4) * ePhase)
+
+/-- Every real frequency in the certified band is approximated by the
+fully generated fixed-point trapezoid table, with one error independent of
+the particular frequency and depending only on the global parameters. -/
+theorem highBandKernelFixedPointDyadicFloorGrid_uniform_error
+    (p0 k s M r pArg : ℕ) (U : ℝ)
+    (hM : 0 < M) (hU : 0 ≤ U)
+    (hRange : 16 * (U + 1 / (2 : ℝ) ^ s) ≤
+      2 ^ (k + 1))
+    (hAngleSmall :
+      80 * (U + 1 / (2 : ℝ) ^ s) * ((p0 : ℝ) + 1) /
+          2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1)
+    (hP0 : 5 ≤ p0 + k)
+    (hMU : 2 * (U + 1 / (2 : ℝ) ^ s) ≤
+      (3 / 4 : ℝ) * (M : ℝ))
+    (hAlias : 8 ≤ highBandAliasScale ((3 / 4 : ℝ) * (M : ℝ)))
+    (hr : 1 ≤ r) (hrArg : r ≤ pArg)
+    (hQArg : r ≤ p0 + k + 2)
+    (hQP : 2 * pArg ≤ p0 + k + 2)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) *
+          (2 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ (p0 + k + 2) / (2 : ℝ) ^ pArg)
+    (hA : 8 ≤
+      Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)))
+    (hsmall :
+      bumpMassFourierGridError r pArg (p0 + k + 2) ≤ 1 / 8) :
+    ∀ ξ : ℝ, |ξ| ≤ U →
+      |highBandKernel ξ -
+        highBandKernelFixedPointDyadicFloorGridValue
+          p0 k s M r pArg ξ| ≤
+        highBandKernelFourierFloorGridError
+          p0 k s M r pArg U := by
+  intro ξ hξ
+  let q : ℕ := p0 + k + 2
+  let Ugrid : ℝ := U + 1 / (2 : ℝ) ^ s
+  let ξgrid : ℝ := highBandKernelFloorGrid (2 ^ s) ξ
+  have hgridBound : |ξgrid| ≤ Ugrid := by
+    have hbracket :=
+      highBandKernelFloorGrid_bracket (2 ^ s) (by positivity) ξ
+    rw [abs_le]
+    constructor
+    · have hlow : ξgrid ≥ ξ - 1 / (2 : ℝ) ^ s := by
+        dsimp [ξgrid]
+        rw [show (2 ^ s : ℕ) = 2 ^ s by rfl]
+        simpa using (sub_le_iff_le_add.mpr hbracket.2)
+      · linarith [abs_le.mp hξ]
+    · have hhigh : ξgrid ≤ ξ := by
+        exact hbracket.1
+      · linarith [abs_le.mp hξ]
+  have hkernel :=
+    highBandKernelFixedPointDyadicFloorGridValue_error
+      p0 k s M r pArg ξ U hM hU hξ
+      hRange hAngleSmall hP0 hMU hAlias hr hrArg hQArg hQP
+      hbudget hA hsmall
+  have halias :=
+    highBandKernelAliasPairSeries_le_explicit
+      ((3 / 4 : ℝ) * (M : ℝ)) Ugrid ξgrid
+      (by positivity) (by positivity)
+      (by simpa [Ugrid] using hMU) hgridBound
+      (by simpa using hAlias)
+  have hsplit :
+      highBandKernelAliasPairSeries
+          ((3 / 4 : ℝ) * (M : ℝ)) ξgrid +
+        (4 / 3 : ℝ) *
+          (1 / 2 ^ q +
+            (1 / (2 : ℝ) ^ q +
+              2 * (20 / (2 : ℝ) ^ r +
+                1 / (2 : ℝ) ^ q +
+                2 * highBandEtaDyadicFourierError pArg pArg q r) *
+                  (9 / 4 + 1 / (2 * (2 : ℝ) ^ q)) +
+              1 / (2 * (2 : ℝ) ^ q)) *
+                (1 +
+                  realExpSquareError q
+                    ((18 * ((q : ℝ) + 4) + 4) / 2 ^ q) k +
+                  2 * (80 * Ugrid * ((p0 : ℝ) + 1) / 2 ^ p0 +
+                    1 / (2 * 2 ^ p0))) +
+            (9 / 4) *
+              (realExpSquareError q
+                  ((18 * ((q : ℝ) + 4) + 4) / 2 ^ q) k +
+                2 * (80 * Ugrid * ((p0 : ℝ) + 1) / 2 ^ p0 +
+                  1 / (2 * 2 ^ p0))) ≤
+      highBandKernelFourierFloorGridError p0 k s M r pArg U := by
+    dsimp [highBandKernelFourierFloorGridError, q, Ugrid]
+    have hsum0 :
+        0 ≤ (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) :=
+      tsum_nonneg (fun n => by positivity)
+    have hconst :
+        0 ≤ 2 * highBandAliasFourierConstant *
+          Real.exp
+            (-highBandAliasScale ((3 / 4 : ℝ) * (M : ℝ)) / 2) *
+          (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) := by
+      positivity
+    exact add_le_add_right halias _
+  calc
+    |highBandKernel ξ -
+        highBandKernelFixedPointDyadicFloorGridValue
+          p0 k s M r pArg ξ|
+      ≤ highBandKernelAliasPairSeries
+          ((3 / 4 : ℝ) * (M : ℝ)) ξgrid +
+          (4 / 3 : ℝ) *
+            (1 / 2 ^ q +
+              (1 / (2 : ℝ) ^ q +
+                2 * (20 / (2 : ℝ) ^ r +
+                  1 / (2 : ℝ) ^ q +
+                  2 * highBandEtaDyadicFourierError pArg pArg q r) *
+                    (9 / 4 + 1 / (2 * (2 : ℝ) ^ q)) +
+                1 / (2 * (2 : ℝ) ^ q)) *
+                  (1 +
+                    realExpSquareError q
+                      ((18 * ((q : ℝ) + 4) + 4) / 2 ^ q) k +
+                    2 * (80 * Ugrid * ((p0 : ℝ) + 1) / 2 ^ p0 +
+                      1 / (2 * 2 ^ p0))) +
+              (9 / 4) *
+                (realExpSquareError q
+                    ((18 * ((q : ℝ) + 4) + 4) / 2 ^ q) k +
+                  2 * (80 * Ugrid * ((p0 : ℝ) + 1) / 2 ^ p0 +
+                    1 / (2 * 2 ^ p0))) := by
+        simpa [q, Ugrid] using hkernel
+    _ ≤ highBandKernelFourierFloorGridError
+        p0 k s M r pArg U := hsplit
+
+/-- The generated Fourier evaluator propagates through the actual
+once-per-product dyadic interior pair sets, with their existing common
+pair budget charged only once. -/
+theorem highBandDyadicInteriorPairSet_fourierFixedPoint_sum_error
+    (N Y : ℕ) (U H : ℝ) (J p0 k s M r pArg : ℕ)
+    (hH : 0 < H) (hU : 0 ≤ U)
+    (hM : 0 < M)
+    (hRange : 16 * (U + 1 / (2 : ℝ) ^ s) ≤
+      2 ^ (k + 1))
+    (hAngleSmall :
+      80 * (U + 1 / (2 : ℝ) ^ s) * ((p0 : ℝ) + 1) /
+          2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1)
+    (hP0 : 5 ≤ p0 + k)
+    (hMU : 2 * (U + 1 / (2 : ℝ) ^ s) ≤
+      (3 / 4 : ℝ) * (M : ℝ))
+    (hAlias : 8 ≤ highBandAliasScale ((3 / 4 : ℝ) * (M : ℝ)))
+    (hr : 1 ≤ r) (hrArg : r ≤ pArg)
+    (hQArg : r ≤ p0 + k + 2)
+    (hQP : 2 * pArg ≤ p0 + k + 2)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) *
+          (2 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ (p0 + k + 2) / (2 : ℝ) ^ pArg)
+    (hA : 8 ≤
+      Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)))
+    (hsmall :
+      bumpMassFourierGridError r pArg (p0 + k + 2) ≤ 1 / 8) :
+    |(∑ j ∈ Finset.range J,
+        ∑ p ∈ highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p) -
+      (∑ j ∈ Finset.range J,
+        ∑ p ∈ highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelApproxContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p
+            (highBandKernelFixedPointDyadicFloorGridValue
+              p0 k s M r pArg))| ≤
+      (J : ℝ) *
+        ((highBandFactorizationPairSet N Y U H).card : ℝ) *
+          ((Y : ℝ) / H) *
+            highBandKernelFourierFloorGridError
+              p0 k s M r pArg U := by
+  apply highBandDyadicInteriorPairSet_fixedPointKernel_sum_error
+    N Y U H
+    (highBandKernelFourierFloorGridError p0 k s M r pArg U)
+    J (highBandKernelFixedPointDyadicFloorGridValue
+      p0 k s M r pArg)
+    hH hU (by positivity)
+  intro ξ hξ
+  exact highBandKernelFixedPointDyadicFloorGrid_uniform_error
+    p0 k s M r pArg U hM hU
+    hRange hAngleSmall hP0 hMU hAlias hr hrArg hQArg hQP
+    hbudget hA hsmall ξ hξ
+
+
+
 end GFx
 end ThreeTen
 end DirichletDivisor
