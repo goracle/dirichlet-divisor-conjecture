@@ -161,6 +161,208 @@ theorem bumpMassGridPoint_eq_uniform
   field_simp
   ring
 
+/-! ## Dyadic primitive quadrature from the explicit Lipschitz bound -/
+
+/-- Exact normalized-eta left sum up to the k-th dyadic grid point. -/
+noncomputable def highBandEtaPrimitiveDyadicLeftSum
+    (r pArg k : ℕ) : ℝ :=
+  (1 / (2 : ℝ) ^ r) *
+    ∑ j ∈ Finset.range k,
+      eta (bumpMassGridPoint r pArg j)
+
+/-- The primitive at a dyadic grid point is the sum of the integrals over
+the preceding dyadic cells. -/
+theorem highBandEtaPrimitive_eq_sum_cell_integrals
+    (r pArg k : ℕ) (hrArg : r ≤ pArg) :
+    highBandEtaPrimitive (bumpMassGridPoint r pArg k) =
+      ∑ j ∈ Finset.range k,
+        ∫ u in bumpMassGridPoint r pArg j ..
+          bumpMassGridPoint r pArg (j + 1), eta u := by
+  induction k with
+  | zero =>
+      have hzero :
+          bumpMassGridPoint r pArg 0 = -1 := by
+        rw [bumpMassGridPoint_eq_uniform r pArg 0 hrArg]
+        norm_num
+      simp [highBandEtaPrimitive, hzero]
+  | succ k ih =>
+      let a : ℝ := bumpMassGridPoint r pArg k
+      let b : ℝ := bumpMassGridPoint r pArg (k + 1)
+      have hsplit := intervalIntegral.integral_add_adjacent_intervals
+        (eta_intervalIntegrable (-1) a)
+        (eta_intervalIntegrable a b)
+      change (∫ u in (-1 : ℝ)..b, eta u) = _
+      rw [← hsplit, ih]
+      simp [a, b, Finset.sum_range_succ]
+
+/-- The error on a single dyadic cell is at most eight times the square of
+its width. -/
+theorem eta_dyadic_left_cell_error
+    (r pArg j : ℕ) (hrArg : r ≤ pArg)
+    (hj : j + 1 ≤ 2 ^ (r + 1)) :
+    |(∫ u in bumpMassGridPoint r pArg j ..
+          bumpMassGridPoint r pArg (j + 1), eta u) -
+      (1 / (2 : ℝ) ^ r) * eta (bumpMassGridPoint r pArg j)| ≤
+      8 * (1 / (2 : ℝ) ^ r) ^ 2 := by
+  let a : ℝ := bumpMassGridPoint r pArg j
+  let b : ℝ := bumpMassGridPoint r pArg (j + 1)
+  let h : ℝ := 1 / (2 : ℝ) ^ r
+  have haCoord := bumpMassGridPoint_eq_uniform r pArg j hrArg
+  have hbCoord := bumpMassGridPoint_eq_uniform r pArg (j + 1) hrArg
+  have hpow : (2 : ℝ) ^ (r + 1) = 2 * (2 : ℝ) ^ r := by
+    rw [pow_succ]
+    ring
+  have ha : -1 ≤ a ∧ a ≤ 1 := by
+    rw [haCoord]
+    constructor
+    · dsimp [a]
+      positivity
+    · have hjR : (j : ℝ) ≤ (2 : ℝ) ^ (r + 1) := by
+        exact_mod_cast (Nat.le_trans (Nat.le_succ j) hj)
+      dsimp [a]
+      rw [hpow]
+      have hden : 0 < (2 : ℝ) ^ r := by positivity
+      constructor <;> nlinarith
+  have hb : -1 ≤ b ∧ b ≤ 1 := by
+    rw [hbCoord]
+    constructor
+    · dsimp [b]
+      positivity
+    · have hjR : ((j + 1 : ℕ) : ℝ) ≤ (2 : ℝ) ^ (r + 1) := by
+        exact_mod_cast hj
+      dsimp [b]
+      rw [hpow]
+      have hden : 0 < (2 : ℝ) ^ r := by positivity
+      constructor <;> nlinarith
+  have hdiff : b - a = h := by
+    rw [haCoord, hbCoord]
+    dsimp [a, b, h]
+    push_cast
+    field_simp
+    ring
+  have hab : a ≤ b := by linarith
+  have hpoint :
+      ∀ t ∈ Set.Icc a b,
+        -8 * h ≤ eta t - eta a ∧ eta t - eta a ≤ 8 * h := by
+    intro t ht
+    have hlip := eta_abs_sub_le_eight t a
+      (le_trans ha.1 ht.1)
+      (le_trans ht.2 hb.2)
+      ha.1 ha.2
+    have hdist : |t - a| ≤ h := by
+      rw [abs_of_nonneg (sub_nonneg.mpr ht.1)]
+      linarith [ht.2, hdiff]
+    have hbound :
+        |eta t - eta a| ≤ 8 * h :=
+      hlip.trans (mul_le_mul_of_nonneg_left hdist (by norm_num))
+    exact abs_le.mp hbound
+  have hsubInt :
+      IntervalIntegrable (fun t : ℝ => eta t - eta a) volume a b :=
+    (eta_continuous.sub continuous_const).intervalIntegrable _ _
+  have hconstInt :
+      IntervalIntegrable (fun _ : ℝ => 8 * h) volume a b :=
+    continuous_const.intervalIntegrable _ _
+  have hconstNegInt :
+      IntervalIntegrable (fun _ : ℝ => -8 * h) volume a b :=
+    continuous_const.intervalIntegrable _ _
+  have hupper :=
+    intervalIntegral.integral_mono_on hab hsubInt hconstInt
+      (fun t ht => (hpoint t ht).2)
+  have hlower :=
+    intervalIntegral.integral_mono_on hab hconstNegInt hsubInt
+      (fun t ht => (hpoint t ht).1)
+  have hupperConst :
+      (∫ t in a..b, (8 * h : ℝ)) = 8 * h ^ 2 := by
+    rw [intervalIntegral.integral_const, smul_eq_mul, hdiff]
+    ring
+  have hlowerConst :
+      (∫ t in a..b, (-8 * h : ℝ)) = -8 * h ^ 2 := by
+    rw [intervalIntegral.integral_const, smul_eq_mul, hdiff]
+    ring
+  have hdiffIntegral :
+      (∫ t in a..b, eta t) - h * eta a =
+        ∫ t in a..b, (eta t - eta a) := by
+    symm
+    rw [intervalIntegral.integral_sub
+      (eta_continuous.intervalIntegrable _ _)
+      (continuous_const.intervalIntegrable _ _)]
+    rw [intervalIntegral.integral_const, smul_eq_mul, hdiff]
+    ring
+  have hbounds :
+      -8 * h ^ 2 ≤ (∫ t in a..b, (eta t - eta a)) ∧
+        (∫ t in a..b, (eta t - eta a)) ≤ 8 * h ^ 2 := by
+    exact ⟨by simpa [hlowerConst] using hlower,
+      by simpa [hupperConst] using hupper⟩
+  rw [hdiffIntegral]
+  exact abs_le.mpr hbounds
+
+/-- The analytic error of the dyadic left sum for the eta primitive at
+every grid point is at most sixteen grid widths. -/
+theorem highBandEtaPrimitiveDyadicLeftSum_error
+    (r pArg k : ℕ) (hrArg : r ≤ pArg)
+    (hk : k ≤ 2 ^ (r + 1)) :
+    |highBandEtaPrimitive (bumpMassGridPoint r pArg k) -
+      highBandEtaPrimitiveDyadicLeftSum r pArg k| ≤
+      16 / (2 : ℝ) ^ r := by
+  let h : ℝ := 1 / (2 : ℝ) ^ r
+  let M : ℕ := 2 ^ (r + 1)
+  have hsum := highBandEtaPrimitive_eq_sum_cell_integrals r pArg k hrArg
+  have hdiff :
+      highBandEtaPrimitive (bumpMassGridPoint r pArg k) -
+        highBandEtaPrimitiveDyadicLeftSum r pArg k =
+      ∑ j ∈ Finset.range k,
+        ((∫ u in bumpMassGridPoint r pArg j ..
+            bumpMassGridPoint r pArg (j + 1), eta u) -
+          h * eta (bumpMassGridPoint r pArg j)) := by
+    rw [hsum, highBandEtaPrimitiveDyadicLeftSum]
+    dsimp [h]
+    rw [← Finset.mul_sum, Finset.sum_sub_distrib]
+  have hMwidth : (M : ℝ) * h = 2 := by
+    dsimp [M, h]
+    rw [pow_succ]
+    field_simp
+    ring
+  have hkR : (k : ℝ) ≤ (M : ℝ) := by
+    exact_mod_cast hk
+  have hsumBound :
+      |∑ j ∈ Finset.range k,
+        ((∫ u in bumpMassGridPoint r pArg j ..
+            bumpMassGridPoint r pArg (j + 1), eta u) -
+          h * eta (bumpMassGridPoint r pArg j))| ≤
+        (k : ℝ) * (8 * h ^ 2) := by
+    calc
+      _ ≤ ∑ j ∈ Finset.range k,
+          |(∫ u in bumpMassGridPoint r pArg j ..
+              bumpMassGridPoint r pArg (j + 1), eta u) -
+            h * eta (bumpMassGridPoint r pArg j)| :=
+        Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ _j ∈ Finset.range k, 8 * h ^ 2 := by
+        apply Finset.sum_le_sum
+        intro j hj
+        exact eta_dyadic_left_cell_error r pArg j hrArg (by
+          have h1 : j < k := Finset.mem_range.mp hj
+          omega)
+      _ = (k : ℝ) * (8 * h ^ 2) := by
+        simp [Finset.sum_const, nsmul_eq_mul]
+  have hwidthBound :
+      (k : ℝ) * (8 * h ^ 2) ≤ 16 * h := by
+    calc
+      (k : ℝ) * (8 * h ^ 2)
+          ≤ (M : ℝ) * (8 * h ^ 2) :=
+            mul_le_mul_of_nonneg_right hkR (by positivity)
+      _ = 8 * h * ((M : ℝ) * h) := by ring
+      _ = 16 * h := by rw [hMwidth]; ring
+  calc
+    |highBandEtaPrimitive (bumpMassGridPoint r pArg k) -
+        highBandEtaPrimitiveDyadicLeftSum r pArg k|
+      = |∑ j ∈ Finset.range k,
+          ((∫ u in bumpMassGridPoint r pArg j ..
+              bumpMassGridPoint r pArg (j + 1), eta u) -
+            h * eta (bumpMassGridPoint r pArg j))| := by rw [hdiff]
+    _ ≤ (k : ℝ) * (8 * h ^ 2) := hsumBound
+    _ ≤ 16 * h := hwidthBound
+    _ = 16 / (2 : ℝ) ^ r := by simp [h]
+
 /-- The shifted circle grid point is exactly the dyadic sample point used by
 the fixed-point bump-mass sum. -/
 theorem bumpMassEtaGridPoint_sub_one_eq_gridPoint
