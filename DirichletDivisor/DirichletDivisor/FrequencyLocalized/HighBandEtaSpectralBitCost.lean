@@ -810,8 +810,7 @@ theorem highBandEtaSpectralEtaGridSample_coordinateMagnitude_le
           (GFx.bumpMassGridNumerator r pArg j))
         (GFx.bumpMassInvFixed q (GFx.bumpMassFixed r pArg q))
         2 9 (by norm_num) (by norm_num)
-        (by simpa [GFx.bumpDyadicFixed] using hbump)
-        hinv (Or.inr haxis)
+        hbump hinv (Or.inr haxis)
     have hscale : (1 : ℝ) ≤ (2 : ℝ) ^ q :=
       one_le_pow₀ (by norm_num)
     have hmul' :
