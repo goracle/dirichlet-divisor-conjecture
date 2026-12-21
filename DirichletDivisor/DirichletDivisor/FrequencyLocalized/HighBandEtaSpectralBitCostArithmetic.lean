@@ -993,8 +993,7 @@ theorem highBandEtaSpectralRdivAbs_le (x : ℤ) (p : ℕ) :
       |((GFx.rdiv x p : ℤ) : ℝ)|
           = |(((GFx.rdiv x p : ℤ) : ℝ) - (x : ℝ) / (2 : ℝ) ^ p) +
               (x : ℝ) / (2 : ℝ) ^ p| := by congr 1 <;> ring
-      _ ≤ _ :=
-        highBandEtaSpectralRealAbsAdd_le _ _
+      _ ≤ _ := highBandEtaSpectralRealAbsAdd_le _ _
   have hdiv :
       |(x : ℝ) / (2 : ℝ) ^ p| =
         |(x : ℝ)| / (2 : ℝ) ^ p := by
@@ -1008,8 +1007,6 @@ theorem highBandEtaSpectralRdivAbs_le (x : ℤ) (p : ℕ) :
     _ = |(x : ℝ)| / (2 : ℝ) ^ p + 1 / 2 := by rw [hdiv]
     _ ≤ |(x : ℝ)| / (2 : ℝ) ^ p + 1 := by nlinarith
 
-/-- The companion rounded rational division has the same magnitude
-estimate, with its positive integer denominator left explicit. -/
 theorem highBandEtaSpectralRdivGAbs_le
     (x d : ℤ) (hd : 0 < d) :
     |((GFx.rdivG x d : ℤ) : ℝ)| ≤
@@ -1024,14 +1021,13 @@ theorem highBandEtaSpectralRdivGAbs_le
       |((GFx.rdivG x d : ℤ) : ℝ)|
           = |(((GFx.rdivG x d : ℤ) : ℝ) - (x : ℝ) / (d : ℝ)) +
               (x : ℝ) / (d : ℝ)| := by congr 1 <;> ring
-      _ ≤ _ :=
-        highBandEtaSpectralRealAbsAdd_le _ _
+      _ ≤ _ := highBandEtaSpectralRealAbsAdd_le _ _
   have hdiv :
       |(x : ℝ) / (d : ℝ)| = |(x : ℝ)| / (d : ℝ) := by
     rw [abs_div, abs_of_pos hdR]
   calc
     |((GFx.rdivG x d : ℤ) : ℝ)|
-        ≤ |((GFx.rdivG x d : ℤ) : ℝ) - (x : ℝ) / (d : ℝ)| +
+        ≤ |((GFx.rdivG x d : ℝ) - (x : ℝ) / (d : ℝ)| +
             |(x : ℝ) / (d : ℝ)| := htriangle
     _ ≤ (1 / 2 : ℝ) + |(x : ℝ) / (d : ℝ)| :=
       add_le_add hround le_rfl
