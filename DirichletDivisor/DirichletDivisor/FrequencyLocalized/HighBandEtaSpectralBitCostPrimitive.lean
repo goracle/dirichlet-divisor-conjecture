@@ -746,11 +746,12 @@ theorem highBandEtaSpectralZeroModeTermRawBitLengths_le_of_schedule
   have hoffError :=
     highBandEtaSpectralRationalOffsetFixedPoint_error
       (highBandEtaSpectralOutputBits N) num den hden
+  have hxb := abs_le.mp hx
   have hoffTarget :
       ‖((((num : ℝ) / (den : ℝ) + 1 : ℝ)) : ℂ)‖ ≤ 2 := by
     rw [Complex.norm_real, Real.norm_eq_abs]
-    rw [abs_of_nonneg (by linarith : 0 ≤ (num : ℝ) / (den : ℝ) + 1)]
-    linarith
+    rw [abs_of_nonneg (by linarith [hxb.1] : 0 ≤ (num : ℝ) / (den : ℝ) + 1)]
+    linarith [hxb.2]
   have hroundOne :
       1 / (2 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N) ≤ 1 := by
     apply (div_le_one (by positivity)).2
