@@ -87,7 +87,7 @@ theorem highBandEtaSpectralPhaseNumerator_angle_error
       (-(piFx p0 : ℝ) * (m : ℝ) * A / D) / 2 ^ p0 =
         -((piFx p0 : ℝ) / 2 ^ p0) * (m : ℝ) * (A / D) := by
     field_simp
-    ring
+    try ring
   have hroundScaled :
       |T / 2 ^ p0 -
         (-((piFx p0 : ℝ) / 2 ^ p0) * (m : ℝ) * x)| ≤
@@ -118,8 +118,7 @@ theorem highBandEtaSpectralPhaseNumerator_angle_error
               (-Real.pi * (m : ℝ) * x) =
             ((m : ℝ) * x) *
               (Real.pi - (piFx p0 : ℝ) / 2 ^ p0) := by ring
-      rw [heq, abs_mul, abs_mul, abs_neg]
-      ring
+      rw [heq, abs_mul, abs_mul, abs_sub_comm]
     rw [hfactor]
     calc
       (|(m : ℝ)| * |x|) *
@@ -183,6 +182,7 @@ theorem highBandEtaSpectralFixedPointPhase_error
     have htheta : |θ| ≤ 2 ^ (k + 1) := by
       dsimp [θ]
       rw [abs_mul, abs_mul, abs_neg, abs_of_pos Real.pi_pos]
+      have hxmem := bumpMassGridPoint_mem_unit_interval r pArg j hrArg hj
       have hxabs : |bumpMassGridPoint r pArg j| ≤ 1 := by
         rw [abs_le]
         constructor <;> linarith
@@ -194,7 +194,9 @@ theorem highBandEtaSpectralFixedPointPhase_error
             |bumpMassGridPoint r pArg j|
           ≤ 4 * |(m : ℝ)| * 1 :=
             mul_le_mul hpim hxabs (by positivity) (by positivity)
-        _ ≤ 16 * |(m : ℝ)| := by nlinarith
+        _ ≤ 16 * |(m : ℝ)| := by
+          have := abs_nonneg (m : ℝ)
+          linarith
         _ ≤ 2 ^ (k + 1) := hRange
     have hAngleBound :
         20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
@@ -207,8 +209,8 @@ theorem highBandEtaSpectralFixedPointPhase_error
             |(T : ℝ) / 2 ^ p0 - θ| + |θ| := by
         have := abs_sub_abs_le_abs_sub ((T : ℝ) / 2 ^ p0) θ
         linarith
-      exact le_trans htriangle
-        (add_le_add hAngle htheta)
+      have hA1 := le_trans hAngle hAngleBound
+      linarith [htriangle, hA1, htheta]
     have hpow : (2 : ℝ) ^ (k + 1) + 1 ≤
         4 * (2 : ℝ) ^ k := by
       have hk : 1 ≤ (2 : ℝ) ^ k :=
@@ -341,6 +343,19 @@ theorem highBandEtaSpectralFixedPointProduct_error
       add_le_add (GFx.mulR_error q sample phase) hprod
     _ = 1 / 2 ^ q + εη * (1 + εχ) + H * εχ := by ring
 
+/-- The circle character is the exact oscillatory phase at its real
+representative. -/
+theorem highBandEtaSpectralCircleCharacter_eq
+    (m : ℤ) (x : ℝ) :
+    AddCircle.fourier (-m) (x : AddCircle highBandEtaPeriod) =
+      Complex.exp
+        (Complex.I * ((-Real.pi * (m : ℝ) * x : ℝ) : ℂ)) := by
+  rw [AddCircle.fourier_coe_apply]
+  simp only [highBandEtaPeriod]
+  congr 1
+  push_cast
+  ring
+
 /-- The fixed-point phase is directly certified against the
 `AddCircle.fourier` character used in the exact DFT alias identity. -/
 theorem highBandEtaSpectralFixedPointPhase_circle_error
@@ -364,18 +379,6 @@ theorem highBandEtaSpectralFixedPointPhase_circle_error
   rw [highBandEtaSpectralCircleCharacter_eq]
   exact highBandEtaSpectralFixedPointPhase_error
     p0 k r pArg j m hrArg hj hRange hAngleSmall hp0
-
-/-- The circle character is the exact oscillatory phase at its real
-representative. -/
-theorem highBandEtaSpectralCircleCharacter_eq
-    (m : ℤ) (x : ℝ) :
-    AddCircle.fourier (-m) (x : AddCircle highBandEtaPeriod) =
-      Complex.exp
-        (Complex.I * ((-Real.pi * (m : ℝ) * x : ℝ) : ℂ)) := by
-  rw [AddCircle.fourier_coe_apply]
-  simp only [highBandEtaPeriod]
-  push_cast
-  ring_nf
 
 end ThreeTen
 end DirichletDivisor
