@@ -109,6 +109,72 @@ theorem highBandEtaFourierTerm_intervalIntegral_hasSum
   exact intervalIntegral.hasSum_integral_of_dominated_convergence
     bound hFmeas hbound hboundSummable hboundIntegrable hpoint
 
+/-- Closed form for the anchored primitive of one Fourier mode.
+The zero mode contributes its coefficient times (x+1); a nonzero mode
+contributes the endpoint difference of its exponential divided by the
+Fourier derivative factor. -/
+noncomputable def highBandEtaSpectralPrimitiveMode
+    (n : ℤ) (x : ℝ) : ℂ :=
+  if n = 0 then
+    highBandEtaPeriodicFourierCoeff n * (x + 1)
+  else
+    highBandEtaPeriodicFourierCoeff n •
+      (((highBandEtaPeriod : ℂ) /
+          (-2 * Real.pi * Complex.I * (-n : ℂ))) *
+        (AddCircle.fourier n (x : AddCircle highBandEtaPeriod) -
+          AddCircle.fourier n
+            ((-1 : ℝ) : AddCircle highBandEtaPeriod)))
+
+/-- For a nonzero integer frequency, the anchored exponential mode has
+derivative equal to the corresponding Fourier character. This is exactly
+Mathlib's range-normalized derivative theorem for AddCircle.fourier. -/
+theorem highBandEtaFourierModeAntiderivative_hasDerivAt
+    (n : ℤ) (hn : n ≠ 0) (x : ℝ) :
+    HasDerivAt
+      (fun y : ℝ =>
+        ((highBandEtaPeriod : ℂ) /
+            (-2 * Real.pi * Complex.I * (-n : ℂ))) *
+          (AddCircle.fourier n (y : AddCircle highBandEtaPeriod) -
+            AddCircle.fourier n
+              ((-1 : ℝ) : AddCircle highBandEtaPeriod)))
+      (AddCircle.fourier n (x : AddCircle highBandEtaPeriod)) x := by
+  have hbase :=
+    AddCircle.hasDerivAt_div_mul_fourier_neg
+      (T := highBandEtaPeriod) (hT := inferInstance)
+      (n := -n) (neg_ne_zero.mpr hn) x
+  simpa only [neg_neg] using hbase.sub_const
+    (((highBandEtaPeriod : ℂ) /
+        (-2 * Real.pi * Complex.I * (-n : ℂ))) *
+      AddCircle.fourier n
+        ((-1 : ℝ) : AddCircle highBandEtaPeriod))
+
+/-- The anchored primitive mode differentiates to the nth eta Fourier
+summand whenever n is nonzero. -/
+theorem highBandEtaSpectralPrimitiveMode_hasDerivAt
+    (n : ℤ) (hn : n ≠ 0) (x : ℝ) :
+    HasDerivAt (highBandEtaSpectralPrimitiveMode n)
+      (highBandEtaFourierTerm n x) x := by
+  have h :=
+    (highBandEtaFourierModeAntiderivative_hasDerivAt n hn x).const_smul
+      (highBandEtaPeriodicFourierCoeff n)
+  simpa [highBandEtaSpectralPrimitiveMode, hn,
+    highBandEtaFourierTerm, smul_eq_mul, mul_comm] using h
+
+/-- Exact closed form for the interval integral of each Fourier mode. -/
+theorem highBandEtaFourierTerm_integral_eq_primitiveMode
+    (n : ℤ) (x : ℝ) :
+    (∫ u in (-1 : ℝ)..x, highBandEtaFourierTerm n u) =
+      highBandEtaSpectralPrimitiveMode n x := by
+  by_cases hn : n = 0
+  · subst n
+    simp [highBandEtaFourierTerm, highBandEtaSpectralPrimitiveMode,
+      AddCircle.fourier_zero, intervalIntegral.integral_const]
+    ring
+  · rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (fun u _ => highBandEtaSpectralPrimitiveMode_hasDerivAt n hn u)
+      ((highBandEtaFourierTerm_continuous n).intervalIntegrable _ _)]
+    simp [highBandEtaSpectralPrimitiveMode, hn]
+
 namespace GFx
 
 /-- Exact spectral primitive identity: the normalized eta primitive is the
