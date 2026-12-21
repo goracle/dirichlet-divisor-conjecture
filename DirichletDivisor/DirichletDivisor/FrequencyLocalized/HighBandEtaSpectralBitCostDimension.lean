@@ -2253,5 +2253,133 @@ theorem highBandEtaSpectralKernelNodeWeightCompleteRawBitLengths_eventually :
   exact ⟨hfinalNode, hphaseNode⟩
 
 
+
+
+/-- Both support-clamped primitive endpoint tables at one trapezoid node
+have complete raw integer ledgers, including all retained modes and every
+finite-sum accumulator prefix. -/
+abbrev highBandEtaSpectralKernelNodeWeightPrimitiveSumsCompleteRawBitLengths
+    (N j : ℕ) : Prop :=
+  let M := highBandKernelDyadicNodeCount (N : ℝ)
+  let n := highBandKernelGridNodeNumerator M j
+  let d := highBandKernelGridNodeDenominator M
+  let u := 6 * n - 5 * d
+  let l := 3 * n - 5 * d
+  highBandEtaSpectralPrimitiveFiniteSumCompleteRawBitLengths
+    N (highBandEtaSpectralClampedPrimitiveNumerator u d) d ∧
+  highBandEtaSpectralPrimitiveFiniteSumCompleteRawBitLengths
+    N (highBandEtaSpectralClampedPrimitiveNumerator l d) d
+
+/-- The full primitive finite-sum ledgers hold for both clamped rational
+endpoints at every sufficiently large scheduled trapezoid node. -/
+theorem highBandEtaSpectralKernelNodeWeightPrimitiveSumsCompleteRawBitLengths_eventually :
+    ∃ N₀ : ℕ, 1024 ≤ N₀ ∧
+      ∀ N : ℕ, N₀ ≤ N →
+        ∀ j, j < highBandKernelDyadicNodeCount (N : ℝ) →
+          highBandEtaSpectralKernelNodeWeightPrimitiveSumsCompleteRawBitLengths
+            N j := by
+  obtain ⟨Nprecision, hNprecision, hcontract⟩ :=
+    highBandEtaSpectralCompletePrimitivePrecisionContract_eventually
+  let N₀ := max Nprecision 1024
+  have hN₀ : 1024 ≤ N₀ := by
+    dsimp [N₀]
+    exact le_max_right _ _
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N hN j hj
+  have hNprecision' : Nprecision ≤ N :=
+    le_trans (le_max_left _ _) hN
+  have hprecision := hcontract N hNprecision'
+  rcases hprecision with ⟨hTarget, _hcutoff, hbudgetRaw, hsmallRaw⟩
+  have hNbase : 1024 ≤ N :=
+    le_trans hN₀ hN
+  have hbudget :
+      (4 : ℝ) ^
+          (2 * highBandEtaSpectralArgumentBits N) *
+          (2 * ((highBandEtaSpectralOutputBits N : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ highBandEtaSpectralOutputBits N /
+          (2 : ℝ) ^ highBandEtaSpectralArgumentBits N := by
+    simpa [highBandEtaSpectralOutputBits] using hbudgetRaw
+  have hsmall :
+      GFx.bumpMassFourierGridError
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralOutputBits N) ≤ 1 / 8 := by
+    simpa [highBandEtaSpectralOutputBits] using hsmallRaw
+  let M := highBandKernelDyadicNodeCount (N : ℝ)
+  let n := highBandKernelGridNodeNumerator M j
+  let d := highBandKernelGridNodeDenominator M
+  let u := 6 * n - 5 * d
+  let l := 3 * n - 5 * d
+  let eu := highBandEtaSpectralClampedPrimitiveNumerator u d
+  let el := highBandEtaSpectralClampedPrimitiveNumerator l d
+  have hnode :=
+    highBandEtaSpectralKernelNodeIntegerMagnitudeBounds_le_of_schedule
+      N j hNbase hj
+  rcases hnode with ⟨_hM, _hnpos, hdpos, _hnBound, hdBound⟩
+  have heuBound :
+      |(eu : ℝ)| ≤
+        (3 * highBandEtaSpectralDimensionConstant : ℕ) *
+          (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5) := by
+    have hclamp :=
+      highBandEtaSpectralClampedPrimitiveNumerator_abs_le u d hdpos
+    exact hclamp.trans (by simpa [d, M] using hdBound)
+  have helBound :
+      |(el : ℝ)| ≤
+        (3 * highBandEtaSpectralDimensionConstant : ℕ) *
+          (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5) := by
+    have hclamp :=
+      highBandEtaSpectralClampedPrimitiveNumerator_abs_le l d hdpos
+    exact hclamp.trans (by simpa [d, M] using hdBound)
+  have heuRatio :
+      |(eu : ℝ) / (d : ℝ)| ≤ 1 := by
+    simpa [eu, d, u, n, M] using
+      highBandEtaSpectralClampedPrimitiveNumerator_abs_div_le_one u
+        (highBandKernelGridNodeDenominator M) hdpos
+  have helRatio :
+      |(el : ℝ) / (d : ℝ)| ≤ 1 := by
+    simpa [el, d, l, n, M] using
+      highBandEtaSpectralClampedPrimitiveNumerator_abs_div_le_one l
+        (highBandKernelGridNodeDenominator M) hdpos
+  have hupper :=
+    highBandEtaSpectralPrimitiveFiniteSumCompleteRawBitLengths_le_of_schedule
+      N eu d hNbase hTarget hdpos heuRatio heuBound
+      (by simpa [d, M] using hdBound) hbudget hsmall
+  have hlower :=
+    highBandEtaSpectralPrimitiveFiniteSumCompleteRawBitLengths_le_of_schedule
+      N el d hNbase hTarget hdpos helRatio helBound
+      (by simpa [d, M] using hdBound) hbudget hsmall
+  simpa [highBandEtaSpectralKernelNodeWeightPrimitiveSumsCompleteRawBitLengths,
+    M, n, d, u, l, eu, el] using And.intro hupper hlower
+
+/-- Total per-node raw ledger: the already-complete node weight arithmetic
+and the two complete support-clamped primitive finite sums. -/
+abbrev highBandEtaSpectralKernelNodeWeightTotalRawBitLengths
+    (N j : ℕ) : Prop :=
+  highBandEtaSpectralKernelNodeWeightCompleteRawBitLengths N j ∧
+  highBandEtaSpectralKernelNodeWeightPrimitiveSumsCompleteRawBitLengths N j
+
+/-- All raw integer intermediates in the full high-band kernel node
+computation are certified uniformly over every trapezoid node for all
+sufficiently large N. -/
+theorem highBandEtaSpectralKernelNodeWeightTotalRawBitLengths_eventually :
+    ∃ N₀ : ℕ, 1024 ≤ N₀ ∧
+      ∀ N : ℕ, N₀ ≤ N →
+        ∀ j, j < highBandKernelDyadicNodeCount (N : ℝ) →
+          highBandEtaSpectralKernelNodeWeightTotalRawBitLengths N j := by
+  obtain ⟨N₁, hN₁, hnode⟩ :=
+    highBandEtaSpectralKernelNodeWeightCompleteRawBitLengths_eventually
+  obtain ⟨N₂, hN₂, hprimitive⟩ :=
+    highBandEtaSpectralKernelNodeWeightPrimitiveSumsCompleteRawBitLengths_eventually
+  let N₀ := max N₁ N₂
+  have hN₀ : 1024 ≤ N₀ := by
+    dsimp [N₀]
+    exact le_trans hN₁ (le_max_left _ _)
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N hN j hj
+  have hN₁' : N₁ ≤ N := le_trans (le_max_left _ _) hN
+  have hN₂' : N₂ ≤ N := le_trans (le_max_right _ _) hN
+  exact ⟨hnode N hN₁' j hj, hprimitive N hN₂' j hj⟩
+
+
 end ThreeTen
 end DirichletDivisor
