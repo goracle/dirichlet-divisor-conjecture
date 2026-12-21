@@ -156,5 +156,158 @@ theorem highBandEtaFourierCoeff_neg_cutoff_bound_eventually
             _ = 2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ)) *
                   (((n : ℝ) ^ 2)⁻¹) := by ring
 
+
+/-- The complete two-sided Fourier tail above L is dominated by a
+summable reciprocal-square series, uniformly once L exceeds the fixed
+stretched-exponential threshold. -/
+theorem highBandEtaFourierCoeff_twoSided_tail_sum_bound :
+    ∃ N₀ : ℕ, ∀ L : ℕ, N₀ ≤ L →
+      (∑' k : ℕ,
+        ‖highBandEtaPeriodicFourierCoeff ((L + 1 + k : ℕ) : ℤ)‖ +
+        ‖highBandEtaPeriodicFourierCoeff (-((L + 1 + k : ℕ) : ℤ))‖) ≤
+      ∑' k : ℕ,
+        (2 ^ 16 * Real.exp (-Real.sqrt (L : ℝ))) *
+          (((k + 1 : ℝ) ^ 2)⁻¹) := by
+  have hdecay :=
+    highBand_exp_neg_sqrt_nat_le_inv_sq_eventually
+      (1 / 3 : ℝ) (by norm_num)
+  obtain ⟨N₀, hN₀⟩ := Filter.eventually_atTop.1 hdecay
+  refine ⟨N₀, ?_⟩
+  intro L hL
+  let A : ℝ := 2 ^ 16 * Real.exp (-Real.sqrt (L : ℝ))
+  let f : ℕ → ℝ := fun k =>
+    ‖highBandEtaPeriodicFourierCoeff ((L + 1 + k : ℕ) : ℤ)‖ +
+      ‖highBandEtaPeriodicFourierCoeff (-((L + 1 + k : ℕ) : ℤ))‖
+  let g : ℕ → ℝ := fun k =>
+    A * (((k + 1 : ℝ) ^ 2)⁻¹)
+  have hbase0 : Summable (fun k : ℕ => ((k : ℝ) ^ 2)⁻¹) :=
+    Real.summable_nat_pow_inv.mpr (by norm_num : 1 < 2)
+  have hbase : Summable (fun k : ℕ => (((k + 1 : ℝ) ^ 2)⁻¹)) := by
+    simpa [Nat.cast_add, Nat.cast_one] using
+      (_root_.summable_nat_add_iff 1).2 hbase0
+  have hmajor : Summable g := by
+    dsimp [g]
+    exact hbase.mul_left A
+  have hpoint : ∀ k : ℕ, f k ≤ g k := by
+    intro k
+    let m : ℕ := L + 1 + k
+    have hLm : L ≤ m := by
+      dsimp [m]
+      omega
+    have hN₀m : N₀ ≤ m := by
+      dsimp [m]
+      omega
+    have hdecaym := hN₀ m hN₀m
+    have hcoeffPos :=
+      highBandEtaPeriodicFourierCoeff_norm_le (m : ℤ)
+    have habsPos : |((m : ℤ) : ℝ)| = (m : ℝ) :=
+      abs_of_nonneg (by positivity)
+    rw [habsPos] at hcoeffPos
+    have hcoeffNeg :=
+      highBandEtaPeriodicFourierCoeff_norm_le (-(m : ℤ))
+    have habsNeg : |((-(m : ℤ) : ℤ) : ℝ)| = (m : ℝ) := by
+      rw [Int.cast_neg, abs_neg]
+      exact abs_of_nonneg (by positivity)
+    rw [habsNeg] at hcoeffNeg
+    have hsplit := highBandEtaFourier_sqrt_split L m hLm
+    have hexp :
+        Real.exp (-Real.sqrt (2 * (m : ℝ))) ≤
+          Real.exp (-Real.sqrt (L : ℝ)) *
+            Real.exp (-(1 / 3 : ℝ) * Real.sqrt (m : ℝ)) := by
+      calc
+        Real.exp (-Real.sqrt (2 * (m : ℝ)))
+            ≤ Real.exp (-Real.sqrt (L : ℝ) -
+                (1 / 3 : ℝ) * Real.sqrt (m : ℝ)) :=
+              Real.exp_le_exp.mpr (by nlinarith [hsplit])
+        _ = Real.exp (-Real.sqrt (L : ℝ)) *
+              Real.exp (-(1 / 3 : ℝ) * Real.sqrt (m : ℝ)) := by
+              rw [← Real.exp_add]
+              congr 1
+              ring
+    have hcoeffPosCut :
+        ‖highBandEtaPeriodicFourierCoeff (m : ℤ)‖ ≤
+          2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ)) *
+            (((m : ℝ) ^ 2)⁻¹) := by
+      calc
+        ‖highBandEtaPeriodicFourierCoeff (m : ℤ)‖
+            ≤ 2 ^ 15 * Real.exp (-Real.sqrt (2 * (m : ℝ))) :=
+              hcoeffPos
+        _ ≤ 2 ^ 15 *
+              (Real.exp (-Real.sqrt (L : ℝ)) *
+                Real.exp (-(1 / 3 : ℝ) * Real.sqrt (m : ℝ))) :=
+              mul_le_mul_of_nonneg_left hexp (by positivity)
+        _ = (2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ))) *
+              Real.exp (-(1 / 3 : ℝ) * Real.sqrt (m : ℝ)) := by ring
+        _ ≤ (2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ))) *
+              (((m : ℝ) ^ 2)⁻¹) :=
+              mul_le_mul_of_nonneg_left hdecaym
+                (mul_nonneg (by positivity)
+                  (Real.exp_pos (-Real.sqrt (L : ℝ))).le)
+        _ = 2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ)) *
+              (((m : ℝ) ^ 2)⁻¹) := by ring
+    have hcoeffNegCut :
+        ‖highBandEtaPeriodicFourierCoeff (-(m : ℤ))‖ ≤
+          2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ)) *
+            (((m : ℝ) ^ 2)⁻¹) := by
+      calc
+        ‖highBandEtaPeriodicFourierCoeff (-(m : ℤ))‖
+            ≤ 2 ^ 15 * Real.exp (-Real.sqrt (2 * (m : ℝ))) :=
+              hcoeffNeg
+        _ ≤ 2 ^ 15 *
+              (Real.exp (-Real.sqrt (L : ℝ)) *
+                Real.exp (-(1 / 3 : ℝ) * Real.sqrt (m : ℝ))) :=
+              mul_le_mul_of_nonneg_left hexp (by positivity)
+        _ = (2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ))) *
+              Real.exp (-(1 / 3 : ℝ) * Real.sqrt (m : ℝ)) := by ring
+        _ ≤ (2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ))) *
+              (((m : ℝ) ^ 2)⁻¹) :=
+              mul_le_mul_of_nonneg_left hdecaym
+                (mul_nonneg (by positivity)
+                  (Real.exp_pos (-Real.sqrt (L : ℝ))).le)
+        _ = 2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ)) *
+              (((m : ℝ) ^ 2)⁻¹) := by ring
+    have hkLE : ((k + 1 : ℕ) : ℝ) ≤ (m : ℝ) := by
+      have hkLE' : k + 1 ≤ m := by
+        dsimp [m]
+        omega
+      exact_mod_cast hkLE'
+    have hsqLE :
+        ((k + 1 : ℝ) ^ 2) ≤ (m : ℝ) ^ 2 := by
+      have hknonneg : 0 ≤ (k + 1 : ℝ) := by positivity
+      have hmnonneg : 0 ≤ (m : ℝ) := by positivity
+      nlinarith
+    have hinvLE :
+        (((m : ℝ) ^ 2)⁻¹) ≤ (((k + 1 : ℝ) ^ 2)⁻¹) :=
+      one_div_le_one_div_of_le (by positivity) hsqLE
+    have hposShift :
+        ‖highBandEtaPeriodicFourierCoeff (m : ℤ)‖ ≤
+          2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ)) *
+            (((k + 1 : ℝ) ^ 2)⁻¹) :=
+      le_trans hcoeffPosCut
+        (mul_le_mul_of_nonneg_left hinvLE (by positivity))
+    have hnegShift :
+        ‖highBandEtaPeriodicFourierCoeff (-(m : ℤ))‖ ≤
+          2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ)) *
+            (((k + 1 : ℝ) ^ 2)⁻¹) :=
+      le_trans hcoeffNegCut
+        (mul_le_mul_of_nonneg_left hinvLE (by positivity))
+    dsimp [f, g, A, m]
+    calc
+      ‖highBandEtaPeriodicFourierCoeff ((L + 1 + k : ℕ) : ℤ)‖ +
+          ‖highBandEtaPeriodicFourierCoeff (-((L + 1 + k : ℕ) : ℤ))‖
+        ≤ 2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ)) *
+              (((k + 1 : ℝ) ^ 2)⁻¹) +
+            2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ)) *
+              (((k + 1 : ℝ) ^ 2)⁻¹) :=
+          add_le_add hposShift hnegShift
+      _ = 2 ^ 16 * Real.exp (-Real.sqrt (L : ℝ)) *
+            (((k + 1 : ℝ) ^ 2)⁻¹) := by ring
+  have hf : Summable f :=
+    Summable.of_nonneg_of_le
+      (fun k => add_nonneg (norm_nonneg _) (norm_nonneg _))
+      hpoint hmajor
+  have hsum := Summable.tsum_le_tsum hpoint hf hmajor
+  simpa [f, g, A] using hsum
+
 end ThreeTen
 end DirichletDivisor
