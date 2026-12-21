@@ -59,7 +59,7 @@ theorem bumpMassEtaFourier_add_argument
     (n : ℤ) (x y : AddCircle highBandEtaPeriod) :
     AddCircle.fourier n (x + y) =
       AddCircle.fourier n x * AddCircle.fourier n y := by
-  rw [AddCircle.fourier_apply, zsmul_add, toCircle_add,
+  rw [AddCircle.fourier_apply, zsmul_add, AddCircle.toCircle_add,
     AddCircle.fourier_apply, AddCircle.fourier_apply]
 
 /-- The character at the j-th circle-grid point is the j-th power of the
