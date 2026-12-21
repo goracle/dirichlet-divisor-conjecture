@@ -86,8 +86,6 @@ theorem highBandEtaFourierCoeff_pos_cutoff_bound_eventually
           mul_le_mul_of_nonneg_left hexp (by positivity)
     _ ≤ 2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ)) *
           (((n : ℝ) ^ 2)⁻¹) := by
-          have hmul := mul_le_mul_of_nonneg_left hn
-            (Real.exp_pos (-Real.sqrt (L : ℝ))).le
           calc
             2 ^ 15 *
                 (Real.exp (-Real.sqrt (L : ℝ)) *
