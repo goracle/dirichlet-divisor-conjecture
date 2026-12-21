@@ -715,6 +715,23 @@ theorem highBandEtaSpectral_exp_coeff_le_inv_dyadic
 
 
 
+
+
+/-- A fixed N≥1024 forces at least ten dyadic logarithm bits. -/
+theorem highBandEtaSpectralLogBits_ge_ten
+    (N : ℕ) (hN : 1024 ≤ N) :
+    10 ≤ highBandEtaSpectralLogBits N := by
+  by_contra h
+  have hλ : highBandEtaSpectralLogBits N ≤ 9 := by omega
+  have hNpow : N ≤ 2 ^ highBandEtaSpectralLogBits N := by
+    dsimp [highBandEtaSpectralLogBits]
+    exact Nat.le_pow_clog Nat.one_lt_two N
+  have hpow :
+      2 ^ highBandEtaSpectralLogBits N ≤ 2 ^ 9 :=
+    Nat.pow_le_pow_right (by omega : 0 < 2) hλ
+  norm_num at hpow
+  omega
+
 /-- The Fourier-certified bump-mass grid error is exponentially small
 at the chosen pArg=10 log₂N, q=54 log₂N+14 precision. -/
 theorem highBandEtaSpectralBumpMassFourierError_le
