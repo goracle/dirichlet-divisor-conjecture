@@ -1922,18 +1922,18 @@ theorem highBandEtaSpectralPhaseFullRawBitLengths_le_of_schedule
 
 abbrev highBandEtaSpectralBumpMassGridSampleFullRawBitLengths
     (N j : ℕ) : Prop :=
+    let q := highBandEtaSpectralOutputBits N
+    let S := highBandEtaSpectralLogBits N + 1
     highBandEtaSpectralBumpMassGridNumeratorRawBitLengths
       (highBandEtaSpectralGridExponent N)
       (highBandEtaSpectralArgumentBits N) j ∧
     highBandEtaSpectralBumpDyadicExponentRawBitLengths
-        (highBandEtaSpectralArgumentBits N)
-        (highBandEtaSpectralOutputBits N)
+        (highBandEtaSpectralArgumentBits N) q
         (GFx.bumpMassGridNumerator
           (highBandEtaSpectralGridExponent N)
           (highBandEtaSpectralArgumentBits N) j) ∧
-      (∀ a, a ≤ highBandEtaSpectralOutputBits N + 4 →
-        highBandEtaSpectralExpCoeffRawBitLengths
-          (highBandEtaSpectralOutputBits N) a) ∧
+      (∀ a, a ≤ q + 4 →
+        highBandEtaSpectralExpCoeffScaledRawBitLengths q a S) ∧
       (∀ n, n < highBandEtaSpectralOutputBits N + 4 →
         highBandEtaSpectralHornerStepRawBitLengths
           (highBandEtaSpectralOutputBits N) n
@@ -2004,6 +2004,7 @@ theorem highBandEtaSpectralBumpMassGridSampleFullRawBitLengths_le_of_schedule
   let r := highBandEtaSpectralGridExponent N
   let p := highBandEtaSpectralArgumentBits N
   let q := highBandEtaSpectralOutputBits N
+  let S := highBandEtaSpectralLogBits N + 1
   let U := GFx.bumpMassGridNumerator r p j
   let T := GFx.bumpDyadicExponentNumerator p q U
   have hU :=
@@ -2039,11 +2040,20 @@ theorem highBandEtaSpectralBumpMassGridSampleFullRawBitLengths_le_of_schedule
   have hexpRaw :=
     highBandEtaSpectralBumpDyadicExponentRawBitLengths_le
       p q U hqp hU hUabs
+  have hS : 1 ≤ S := by
+    dsimp [S]
+    omega
+  have hq66 : q ≤ 66 * S := by
+    dsimp [q, S, highBandEtaSpectralOutputBits,
+      highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits,
+      highBandEtaSpectralLogBits]
+    omega
   have hcoeff :
       ∀ a, a ≤ q + 4 →
-        highBandEtaSpectralExpCoeffRawBitLengths q a := by
+        highBandEtaSpectralExpCoeffScaledRawBitLengths q a S := by
     intro a ha
-    exact highBandEtaSpectralExpCoeffRawBitLengths_le q a ha
+    exact highBandEtaSpectralExpCoeffScaledRawBitLengths_le
+      q a S hS hq66 (by omega)
   have hhorner :=
     highBandEtaSpectralExpRealHornerStepRawBitLengths_le q T hTq
   have hsquares :=
