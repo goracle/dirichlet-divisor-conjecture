@@ -346,7 +346,8 @@ theorem highBandEtaSpectralRdivGRawMagnitude_bounds
       _ ≤ |2 * (x : ℝ)| + |(d : ℝ)| :=
         highBandEtaSpectralRealAbsAdd_le _ _
       _ = 2 * |(x : ℝ)| + |(d : ℝ)| := by
-        rw [abs_mul, abs_of_pos (by norm_num : (0:ℝ)<2)]
+        rw [abs_mul]
+        norm_num
   · norm_num [Int.cast_mul, abs_mul]
 
 /-- Signed-integer storage width, counting zero as one bit.
