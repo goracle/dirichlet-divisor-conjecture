@@ -559,7 +559,7 @@ theorem highBandEtaSpectralKernelAnalyticFloorGridError_le_inv_fourth :
             Real.exp
               (-Real.sqrt
                 (highBandKernelDyadicNodeCount (N : ℝ) : ℝ) / 4) *
-            (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹) ≤
+            (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) ≤
           (12 * Real.pi + 4 * highBandAliasFourierConstant) /
             (N : ℝ) ^ 4 := by
   let N₀ : ℝ := highBandKernelTrapezoidN0
@@ -569,7 +569,7 @@ theorem highBandEtaSpectralKernelAnalyticFloorGridError_le_inv_fourth :
       (le_max_left _ _)
   refine ⟨N₀, hN₀, ?_⟩
   intro N hN
-  let λ := highBandEtaSpectralLogBits N
+  let lgN := highBandEtaSpectralLogBits N
   let s := highBandEtaSpectralFrequencyBits N
   let M := highBandKernelDyadicNodeCount (N : ℝ)
   have hNpos : 0 < (N : ℝ) := by
@@ -581,19 +581,19 @@ theorem highBandEtaSpectralKernelAnalyticFloorGridError_le_inv_fourth :
     have h := Real.log_le_log (Real.exp_pos 2) hNexp
     simpa using h
   have hlogNonneg : 0 ≤ Real.log (N : ℝ) := by linarith
-  have hNpowNat : N ≤ 2 ^ λ := by
-    dsimp [λ, highBandEtaSpectralLogBits]
+  have hNpowNat : N ≤ 2 ^ lgN := by
+    dsimp [lgN, highBandEtaSpectralLogBits]
     exact Nat.le_pow_clog Nat.one_lt_two N
-  have hNpow : (N : ℝ) ≤ (2 : ℝ) ^ λ := by
+  have hNpow : (N : ℝ) ≤ (2 : ℝ) ^ lgN := by
     exact_mod_cast hNpowNat
-  have hs : s = 4 * λ := by
-    dsimp [s, λ, highBandEtaSpectralFrequencyBits,
+  have hs : s = 4 * lgN := by
+    dsimp [s, lgN, highBandEtaSpectralFrequencyBits,
       highBandEtaSpectralLogBits]
     rfl
-  have hsPowNat : N ^ 4 ≤ 2 ^ (4 * λ) :=
+  have hsPowNat : N ^ 4 ≤ 2 ^ (4 * lgN) :=
     Nat.pow_le_pow_left hNpowNat 4
   have hsPow : (N : ℝ) ^ 4 ≤ (2 : ℝ) ^ s := by
-    have hcast : (N ^ 4 : ℝ) ≤ (2 ^ (4 * λ) : ℕ) := by
+    have hcast : (N ^ 4 : ℝ) ≤ (2 ^ (4 * lgN) : ℕ) := by
       exact_mod_cast hsPowNat
     simpa [hs] using hcast
   have hmesh :
