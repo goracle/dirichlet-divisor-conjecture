@@ -3790,6 +3790,43 @@ theorem highBandDyadicInteriorPairSet_fourierFixedPoint_sum_error
 
 
 
+/-- Feasibility audit for the current first-order primitive table: an
+analytic quadrature error at most N^-2 forces at least 40*N^2 grid samples.
+Thus this construction is a correctness bridge, not yet the desired
+polylogarithmic-time primitive evaluator. -/
+theorem highBandEtaPrimitiveGridSamples_lower_bound
+    (N r : ℕ) (hN : 1 ≤ N)
+    (herr : 20 / (2 : ℝ) ^ r ≤ (N : ℝ) ^ (-2 : ℝ)) :
+    40 * (N : ℝ) ^ 2 ≤ (2 : ℝ) ^ (r + 1) := by
+  have hNpos : 0 < (N : ℝ) := by
+    exact_mod_cast (lt_of_lt_of_le (by norm_num) hN)
+  have hpowpos : 0 < (2 : ℝ) ^ r := by positivity
+  have hNpow :
+      (N : ℝ) ^ (-2 : ℝ) * (N : ℝ) ^ 2 = 1 := by
+    rw [← Real.rpow_natCast, ← Real.rpow_add hNpos]
+    norm_num
+  have hscaled :
+      (20 / (2 : ℝ) ^ r) * (N : ℝ) ^ 2 ≤ 1 := by
+    calc
+      (20 / (2 : ℝ) ^ r) * (N : ℝ) ^ 2
+          ≤ ((N : ℝ) ^ (-2 : ℝ)) * (N : ℝ) ^ 2 :=
+        mul_le_mul_of_nonneg_right herr (sq_nonneg _)
+      _ = 1 := hNpow
+  have hratio :
+      (20 * (N : ℝ) ^ 2) / (2 : ℝ) ^ r ≤ 1 := by
+    simpa [div_mul_eq_mul_div] using hscaled
+  have hbase :
+      20 * (N : ℝ) ^ 2 ≤ (2 : ℝ) ^ r :=
+    (div_le_iff₀ hpowpos).mp hratio
+  calc
+    40 * (N : ℝ) ^ 2
+        = 2 * (20 * (N : ℝ) ^ 2) := by ring
+    _ ≤ 2 * (2 : ℝ) ^ r :=
+      mul_le_mul_of_nonneg_left hbase (by norm_num)
+    _ = (2 : ℝ) ^ (r + 1) := by rw [pow_succ]; ring
+
+
+
 end GFx
 end ThreeTen
 end DirichletDivisor
