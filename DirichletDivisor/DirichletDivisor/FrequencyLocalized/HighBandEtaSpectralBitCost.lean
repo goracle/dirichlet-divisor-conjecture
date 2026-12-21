@@ -266,8 +266,9 @@ theorem highBandEtaSpectralExpCoeff_coordinateMagnitude_le
     (p k : ℕ) :
     highBandEtaSpectralCoordinateMagnitude (GFx.expCoeff p k) ≤
       2 * (2 : ℝ) ^ p := by
-  have hfactNat : 1 ≤ k.factorial :=
-    Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero k)
+  have hfactNat : 1 ≤ k.factorial := by
+    have hpos := Nat.factorial_pos k
+    omega
   have hfactInt : 1 ≤ (k.factorial : ℤ) := by exact_mod_cast hfactNat
   have hfactReal : 1 ≤ ((k.factorial : ℤ) : ℝ) := by exact_mod_cast hfactInt
   have hscale : 1 ≤ (2 : ℝ) ^ p := one_le_pow₀ (by norm_num)
@@ -288,10 +289,10 @@ theorem highBandEtaSpectralExpCoeff_coordinateMagnitude_le
         exact add_le_add_right
           (div_le_self (by positivity) hfactReal) 1
       _ ≤ 2 * (2 : ℝ) ^ p := by nlinarith [hscale]
-  unfold highBandEtaSpectralCoordinateMagnitude GFx.expCoeff
-  simp only [Int.cast_zero, abs_zero, max_def]
-  split_ifs <;> norm_num at *
-  exact hcoef
+  change max
+    |((GFx.rdivG ((2 : ℤ) ^ p) (k.factorial : ℤ) : ℤ) : ℝ)|
+    |((0 : ℤ) : ℝ)| ≤ 2 * (2 : ℝ) ^ p
+  exact max_le hcoef (by norm_num)
 
 /-- Coordinate growth for every prefix of a fixed-point Horner evaluation
 whose multiplier lies on a coordinate axis. The coefficient bound B and
