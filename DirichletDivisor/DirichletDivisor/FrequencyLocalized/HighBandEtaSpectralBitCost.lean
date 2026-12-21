@@ -1672,6 +1672,202 @@ theorem highBandEtaSpectralNegativeModeScalar_coordinateMagnitude_le_of_schedule
       q (highBandEtaSpectralNegativeModeScalar q m) 2 hnorm
   simpa [q] using hwidth
 
+/-- Every stored positive-frequency primitive-mode term has
+O(2^q) integer coordinates. This explicitly bounds the DFT coefficient,
+the -i/(pi m) integration scalar, and the endpoint phase difference. -/
+theorem highBandEtaSpectralPositiveModeTerm_coordinateMagnitude_le_of_schedule
+    (N m : ℕ) (num den : ℤ)
+    (hN : 1024 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hm : 0 < m)
+    (hmode : (m : ℝ) ≤
+      (highBandEtaSpectralPrimitiveCutoff N : ℝ))
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
+    (hbudget :
+      (4 : ℝ) ^
+          (2 * highBandEtaSpectralArgumentBits N) *
+          (2 * ((highBandEtaSpectralOutputBits N : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ highBandEtaSpectralOutputBits N /
+          (2 : ℝ) ^ highBandEtaSpectralArgumentBits N)
+    (hsmall :
+      GFx.bumpMassFourierGridError
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralOutputBits N) ≤ 1 / 8) :
+    highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralPositiveModeTermFixedPoint
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N)
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N) m num den) ≤
+      9897 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N := by
+  let r := highBandEtaSpectralGridExponent N
+  let pArg := highBandEtaSpectralArgumentBits N
+  let p0 := highBandEtaSpectralPiBits N
+  let k := highBandEtaSpectralRangeBits N
+  let q := highBandEtaSpectralOutputBits N
+  have hmInt :
+      |((m : ℤ) : ℝ)| ≤
+        (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
+    rw [Int.cast_natCast, abs_of_nonneg (by positivity)]
+    exact hmode
+  have hcoeff :=
+    highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le_of_schedule
+      N (m : ℤ) (by omega) hTarget hmInt hbudget hsmall
+  have hscalar :=
+    highBandEtaSpectralPositiveModeScalar_coordinateMagnitude_le_of_schedule
+      N m hN hTarget hm hmode
+  have hphase :=
+    highBandEtaSpectralRationalPhaseDifference_coordinateMagnitude_le_of_schedule
+      N num den (-(m : ℤ)) (by omega) hTarget hden hx
+      (by simpa [Int.cast_natCast, abs_neg, abs_of_nonneg
+        (show 0 ≤ (m : ℝ) by positivity)] using hmInt)
+  have hscale : (1 : ℝ) ≤ (2 : ℝ) ^ q :=
+    one_le_pow₀ (by norm_num)
+  have hfirst :=
+    highBandEtaSpectralCoordinateMagnitude_mulR_le
+      q
+      (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k (m : ℤ))
+      (highBandEtaSpectralPositiveModeScalar q m)
+      309 2 (by norm_num) (by norm_num) hcoeff hscalar
+  have hfirst' :
+      highBandEtaSpectralCoordinateMagnitude
+          (GFx.mulR q
+            (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k (m : ℤ))
+            (highBandEtaSpectralPositiveModeScalar q m)) ≤
+        1237 * (2 : ℝ) ^ q := by
+    calc
+      _ ≤ 2 * 309 * 2 * (2 : ℝ) ^ q + 1 := by
+        simpa only [mul_assoc, mul_left_comm, mul_comm] using hfirst
+      _ ≤ 1237 * (2 : ℝ) ^ q := by nlinarith [hscale]
+  have hsecond :=
+    highBandEtaSpectralCoordinateMagnitude_mulR_le
+      q
+      (GFx.mulR q
+        (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k (m : ℤ))
+        (highBandEtaSpectralPositiveModeScalar q m))
+      (GFx.sub
+        (highBandEtaSpectralRationalPhase p0 k num den (-(m : ℤ)))
+        (highBandEtaSpectralRationalPhase p0 k (-den) den (-(m : ℤ))))
+      1237 4 (by norm_num) (by norm_num) hfirst' hphase
+  have hsecond' :
+      highBandEtaSpectralCoordinateMagnitude
+          (GFx.mulR q
+            (GFx.mulR q
+              (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k (m : ℤ))
+              (highBandEtaSpectralPositiveModeScalar q m))
+            (GFx.sub
+              (highBandEtaSpectralRationalPhase p0 k num den (-(m : ℤ)))
+              (highBandEtaSpectralRationalPhase p0 k (-den) den (-(m : ℤ))))) ≤
+        9897 * (2 : ℝ) ^ q := by
+    calc
+      _ ≤ 2 * 1237 * 4 * (2 : ℝ) ^ q + 1 := by
+        simpa only [mul_assoc, mul_left_comm, mul_comm] using hsecond
+      _ ≤ 9897 * (2 : ℝ) ^ q := by nlinarith [hscale]
+  simpa [highBandEtaSpectralPositiveModeTermFixedPoint,
+    r, pArg, p0, k, q,
+    highBandEtaSpectralOutputBits,
+    highBandEtaSpectralPiBits,
+    highBandEtaSpectralRangeBits] using hsecond'
+
+/-- Every stored negative-frequency primitive-mode term has the same
+integer-coordinate bound, with the conjugate DFT index and phase. -/
+theorem highBandEtaSpectralNegativeModeTerm_coordinateMagnitude_le_of_schedule
+    (N m : ℕ) (num den : ℤ)
+    (hN : 1024 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hm : 0 < m)
+    (hmode : (m : ℝ) ≤
+      (highBandEtaSpectralPrimitiveCutoff N : ℝ))
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
+    (hbudget :
+      (4 : ℝ) ^
+          (2 * highBandEtaSpectralArgumentBits N) *
+          (2 * ((highBandEtaSpectralOutputBits N : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ highBandEtaSpectralOutputBits N /
+          (2 : ℝ) ^ highBandEtaSpectralArgumentBits N)
+    (hsmall :
+      GFx.bumpMassFourierGridError
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralOutputBits N) ≤ 1 / 8) :
+    highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralNegativeModeTermFixedPoint
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N)
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N) m num den) ≤
+      9897 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N := by
+  let r := highBandEtaSpectralGridExponent N
+  let pArg := highBandEtaSpectralArgumentBits N
+  let p0 := highBandEtaSpectralPiBits N
+  let k := highBandEtaSpectralRangeBits N
+  let q := highBandEtaSpectralOutputBits N
+  have hmInt :
+      |(-(m : ℤ) : ℝ)| ≤
+        (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
+    rw [Int.cast_neg, Int.cast_natCast, abs_neg,
+      abs_of_nonneg (show 0 ≤ (m : ℝ) by positivity)]
+    exact hmode
+  have hcoeff :=
+    highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le_of_schedule
+      N (-(m : ℤ)) (by omega) hTarget hmInt hbudget hsmall
+  have hscalar :=
+    highBandEtaSpectralNegativeModeScalar_coordinateMagnitude_le_of_schedule
+      N m hN hTarget hm hmode
+  have hphase :=
+    highBandEtaSpectralRationalPhaseDifference_coordinateMagnitude_le_of_schedule
+      N num den (m : ℤ) (by omega) hTarget hden hx hmInt
+  have hscale : (1 : ℝ) ≤ (2 : ℝ) ^ q :=
+    one_le_pow₀ (by norm_num)
+  have hfirst :=
+    highBandEtaSpectralCoordinateMagnitude_mulR_le
+      q
+      (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k (-(m : ℤ)))
+      (highBandEtaSpectralNegativeModeScalar q m)
+      309 2 (by norm_num) (by norm_num) hcoeff hscalar
+  have hfirst' :
+      highBandEtaSpectralCoordinateMagnitude
+          (GFx.mulR q
+            (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k (-(m : ℤ)))
+            (highBandEtaSpectralNegativeModeScalar q m)) ≤
+        1237 * (2 : ℝ) ^ q := by
+    calc
+      _ ≤ 2 * 309 * 2 * (2 : ℝ) ^ q + 1 := by
+        simpa only [mul_assoc, mul_left_comm, mul_comm] using hfirst
+      _ ≤ 1237 * (2 : ℝ) ^ q := by nlinarith [hscale]
+  have hsecond :=
+    highBandEtaSpectralCoordinateMagnitude_mulR_le
+      q
+      (GFx.mulR q
+        (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k (-(m : ℤ)))
+        (highBandEtaSpectralNegativeModeScalar q m))
+      (GFx.sub
+        (highBandEtaSpectralRationalPhase p0 k num den (m : ℤ))
+        (highBandEtaSpectralRationalPhase p0 k (-den) den (m : ℤ)))
+      1237 4 (by norm_num) (by norm_num) hfirst' hphase
+  have hsecond' :
+      highBandEtaSpectralCoordinateMagnitude
+          (GFx.mulR q
+            (GFx.mulR q
+              (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k (-(m : ℤ)))
+              (highBandEtaSpectralNegativeModeScalar q m))
+            (GFx.sub
+              (highBandEtaSpectralRationalPhase p0 k num den (m : ℤ))
+              (highBandEtaSpectralRationalPhase p0 k (-den) den (m : ℤ)))) ≤
+        9897 * (2 : ℝ) ^ q := by
+    calc
+      _ ≤ 2 * 1237 * 4 * (2 : ℝ) ^ q + 1 := by
+        simpa only [mul_assoc, mul_left_comm, mul_comm] using hsecond
+      _ ≤ 9897 * (2 : ℝ) ^ q := by nlinarith [hscale]
+  simpa [highBandEtaSpectralNegativeModeTermFixedPoint,
+    r, pArg, p0, k, q,
+    highBandEtaSpectralOutputBits,
+    highBandEtaSpectralPiBits,
+    highBandEtaSpectralRangeBits] using hsecond'
+
 /-- Coordinate growth of an exact finite sum of fixed-point words. The
 bound is linear in the number of summands, with no hidden complex-norm
 conversion factor. -/
