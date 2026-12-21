@@ -201,7 +201,7 @@ theorem highBandEtaSpectralGridSize_lt_four_target
 theorem highBandEtaSpectralOutputBits_eq
     (N : ℕ) :
     highBandEtaSpectralOutputBits N =
-      54 * highBandEtaSpectralLogBits N + 14 := by
+      52 * highBandEtaSpectralLogBits N + 14 := by
   simp [highBandEtaSpectralOutputBits, highBandEtaSpectralPiBits,
     highBandEtaSpectralRangeBits]
   omega
@@ -281,23 +281,21 @@ theorem highBandEtaSpectralPhaseModeCutoff_spec
 budget by a power of two. -/
 private theorem highBandEtaSpectral_linear_roundoff_bound
     (n : ℕ) (hn : 1 ≤ n) :
-    40 * (30 * n + 1) ≤ 2 ^ (24 * n) := by
+    1280 * (36 * n + 1) ≤ 2 ^ (30 * n) := by
   induction n, hn using Nat.le_induction with
   | base =>
       norm_num
   | succ n hn ih =>
       have hstep :
-          40 * (30 * (n + 1) + 1) ≤
-            2 ^ 24 * (40 * (30 * n + 1)) := by
+          1280 * (36 * (n + 1) + 1) ≤
+            2 ^ 30 * (1280 * (36 * n + 1)) := by
         omega
       calc
-        40 * (30 * (n + 1) + 1)
-            ≤ 2 ^ 24 * (40 * (30 * n + 1)) := hstep
-        _ ≤ 2 ^ 24 * 2 ^ (24 * n) :=
-          Nat.mul_le_mul_left (2 ^ 24) ih
-        _ = 2 ^ (24 * (n + 1)) := by
-          rw [Nat.mul_succ, pow_add]
-          ring
+        1280 * (36 * (n + 1) + 1)
+            ≤ 2 ^ 30 * (1280 * (36 * n + 1)) := hstep
+        _ ≤ 2 ^ 30 * 2 ^ (30 * n) :=
+          Nat.mul_le_mul_left (2 ^ 30) ih
+        _ = 2 ^ (30 * (n + 1)) := by ring
 
 /-- Once the combined grid target is at most N^6, the chosen logarithmic
 precision schedule discharges the retained-mode range and small-angle
@@ -389,7 +387,7 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
   have hpArg : r ≤ pArg := by
     dsimp [pArg]
     omega
-  have hqval : q = 54 * lgN + 14 := by
+  have hqval : q = 52 * lgN + 14 := by
     dsimp [q, p0, k]
     omega
   have hrq : r ≤ q := by
@@ -428,7 +426,7 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
       _ = (2 : ℝ) ^ (6 * lgN + 4) := by
             rw [show (6 * lgN + 4 : ℕ) = 4 + 6 * lgN by omega,
               pow_add]
-            norm_num
+            ring
       _ ≤ (2 : ℝ) ^ (k + 1) := by
             exact_mod_cast hpowNat
   have hangleBaseNat :
@@ -664,30 +662,25 @@ theorem highBandEtaSpectralGridTarget_eventually_le_sixth_power :
 
 
 /-- The linear factor in the fixed-point Taylor/DFT arithmetic budget is
-dominated by the spare eight logarithmic bits in q-pArg. -/
+dominated by the spare logarithmic bits in q-pArg. -/
 private theorem highBandEtaSpectral_budget_linear
     (n : ℕ) (hn : 1 ≤ n) :
-    108 * n + 37 ≤ 2 ^ (4 * n + 14) := by
+    104 * n + 37 ≤ 2 ^ (2 * n + 14) := by
   induction n, hn using Nat.le_induction with
   | base =>
       norm_num
   | succ n hn ih =>
       have hstep :
-          108 * (n + 1) + 37 ≤
-            2 ^ 4 * (108 * n + 37) := by
+          104 * (n + 1) + 37 ≤
+            2 ^ 2 * (104 * n + 37) := by
         omega
       calc
-        108 * (n + 1) + 37
-            ≤ 2 ^ 4 * (108 * n + 37) := hstep
-        _ ≤ 2 ^ 4 * 2 ^ (4 * n + 14) :=
-          Nat.mul_le_mul_left (2 ^ 4) ih
-        _ = 2 ^ (4 * (n + 1) + 14) := by
-          rw [show 4 * (n + 1) + 14 = (4 * n + 14) + 4 by omega,
-            pow_add]
-          norm_num
+        104 * (n + 1) + 37
+            ≤ 2 ^ 2 * (104 * n + 37) := hstep
+        _ ≤ 2 ^ 2 * 2 ^ (2 * n + 14) :=
+          Nat.mul_le_mul_left (2 ^ 2) ih
+        _ = 2 ^ (2 * (n + 1) + 14) := by ring
 
-/-- The selected pArg and q satisfy the exact arithmetic-budget
-hypothesis required by the fixed-point bump and DFT sample evaluators. -/
 /-- The widened argument precision and shared output precision
 satisfy the exact fixed-point arithmetic budget used by the bump and DFT
 evaluators. -/
@@ -702,14 +695,14 @@ theorem highBandEtaSpectralArgumentArithmeticBudget
     dsimp [lgN, highBandEtaSpectralLogBits]
     exact Nat.clog_pos Nat.one_lt_two (by omega)
   have hlinearNat :
-      108 * lgN + 37 ≤ 2 ^ (4 * lgN + 14) :=
+      104 * lgN + 37 ≤ 2 ^ (2 * lgN + 14) :=
     highBandEtaSpectral_budget_linear lgN hlgN
   have hlinear :
-      108 * (lgN : ℝ) + 37 ≤
-        (2 : ℝ) ^ (4 * lgN + 14) := by
+      104 * (lgN : ℝ) + 37 ≤
+        (2 : ℝ) ^ (2 * lgN + 14) := by
     exact_mod_cast hlinearNat
-  have hq : highBandEtaSpectralOutputBits N = 54 * lgN + 14 := by
-    show highBandEtaSpectralOutputBits N = 54 * lgN + 14
+  have hq : highBandEtaSpectralOutputBits N = 52 * lgN + 14 := by
+    show highBandEtaSpectralOutputBits N = 52 * lgN + 14
     rw [highBandEtaSpectralOutputBits_eq]
   have hp : highBandEtaSpectralArgumentBits N = 10 * lgN := by
     rfl
@@ -719,17 +712,17 @@ theorem highBandEtaSpectralArgumentArithmeticBudget
     congr 1
     omega
   have hfactor :
-      2 * (((54 * lgN + 14 : ℕ) : ℝ) + 4) + 1 =
-        108 * (lgN : ℝ) + 37 := by
+      2 * (((52 * lgN + 14 : ℕ) : ℝ) + 4) + 1 =
+        104 * (lgN : ℝ) + 37 := by
     push_cast
     ring
   have hquot :
-      (2 : ℝ) ^ (54 * lgN + 14) /
+      (2 : ℝ) ^ (52 * lgN + 14) /
           (2 : ℝ) ^ (10 * lgN) =
-        (2 : ℝ) ^ (44 * lgN + 14) := by
+        (2 : ℝ) ^ (42 * lgN + 14) := by
     have hpow :
-        (2 : ℝ) ^ (54 * lgN + 14) =
-          (2 : ℝ) ^ (10 * lgN) * (2 : ℝ) ^ (44 * lgN + 14) := by
+        (2 : ℝ) ^ (52 * lgN + 14) =
+          (2 : ℝ) ^ (10 * lgN) * (2 : ℝ) ^ (42 * lgN + 14) := by
       rw [← pow_add]
       congr 1
       omega
@@ -737,11 +730,11 @@ theorem highBandEtaSpectralArgumentArithmeticBudget
   rw [hp, hq, hfour, hfactor, hquot]
   calc
     (2 : ℝ) ^ (40 * lgN) *
-        (108 * (lgN : ℝ) + 37)
+        (104 * (lgN : ℝ) + 37)
       ≤ (2 : ℝ) ^ (40 * lgN) *
-          (2 : ℝ) ^ (4 * lgN + 14) :=
+          (2 : ℝ) ^ (2 * lgN + 14) :=
         mul_le_mul_of_nonneg_left hlinear (by positivity)
-    _ = (2 : ℝ) ^ (44 * lgN + 14) := by
+    _ = (2 : ℝ) ^ (42 * lgN + 14) := by
       rw [← pow_add]
       congr 1
       omega
@@ -953,8 +946,8 @@ theorem highBandEtaSpectralMassGridRoundingError_le_one_sixteenth
     dsimp [lgN, highBandEtaSpectralLogBits]
     exact Nat.clog_pos Nat.one_lt_two (by omega)
   have hp : p = 10 * lgN := by rfl
-  have hq : q = 54 * lgN + 14 := by
-    show highBandEtaSpectralOutputBits N = 54 * lgN + 14
+  have hq : q = 52 * lgN + 14 := by
+    show highBandEtaSpectralOutputBits N = 52 * lgN + 14
     rw [highBandEtaSpectralOutputBits_eq]
   have hp6 : 6 ≤ p := by omega
   have hq6 : 6 ≤ q := by omega
@@ -981,7 +974,7 @@ theorem highBandEtaSpectralMassGridRoundingError_le_one_sixteenth
         (2 : ℝ) ^ (2 * p + 6) =
           64 * (2 : ℝ) ^ (2 * p) := by
       rw [pow_add]
-      norm_num
+      ring
       ring
     rw [hpowid] at hpowgap
     linarith
@@ -1213,68 +1206,68 @@ private theorem highBandEtaSpectral_linear_phase_small
         _ = 2 ^ (10 * (n + 1)) := by
           rw [show 10 * (n + 1) = 10 * n + 10 by omega,
             pow_add]
-          norm_num
+          ring
 
 /-- Linear factors in the repeated-squaring exponent are swallowed by
 the twelve-logarithm margin after the N^6 cutoff. -/
 private theorem highBandEtaSpectral_linear_phase_square
     (n : ℕ) (hn : 3 ≤ n) :
-    1000 * (n + 1) ≤ 2 ^ (12 * n - 10) := by
+    1000 * (n + 1) ≤ 2 ^ (10 * n - 10) := by
   induction n, hn using Nat.le_induction with
   | base =>
       norm_num
   | succ n hn ih =>
       have hstep :
           1000 * (n + 1 + 1) ≤
-            2 ^ 12 * (1000 * (n + 1)) := by
+            2 ^ 10 * (1000 * (n + 1)) := by
         omega
       calc
         1000 * (n + 1 + 1)
-            ≤ 2 ^ 12 * (1000 * (n + 1)) := hstep
-        _ ≤ 2 ^ 12 * 2 ^ (12 * n - 10) :=
-          Nat.mul_le_mul_left (2 ^ 12) ih
-        _ = 2 ^ (12 * (n + 1) - 10) := by
-          have he : 12 * (n + 1) - 10 = (12 * n - 10) + 12 := by omega
+            ≤ 2 ^ 10 * (1000 * (n + 1)) := hstep
+        _ ≤ 2 ^ 10 * 2 ^ (10 * n - 10) :=
+          Nat.mul_le_mul_left (2 ^ 10) ih
+        _ = 2 ^ (10 * (n + 1) - 10) := by
+          have he : 10 * (n + 1) - 10 = (10 * n - 10) + 12 := by omega
           rw [he, pow_add]
-          norm_num
+          ring
 
 /-- With the widened (p0,k,q) schedule, the repeated-squaring part of
 every rational primitive phase is at most 2^(-10 lambda). -/
 theorem highBandEtaSpectralPhaseRepeatedSquaringError_le
     (N : ℕ) (hN : 8 ≤ N) :
-    realExpSquareError
+    GFx.realExpSquareError
         (highBandEtaSpectralOutputBits N)
         ((18 * (((highBandEtaSpectralOutputBits N + 4 : ℕ) : ℝ) + 0) + 4) /
           2 ^ highBandEtaSpectralOutputBits N)
         (highBandEtaSpectralRangeBits N) ≤
       1 / (2 : ℝ) ^ (10 * highBandEtaSpectralLogBits N) := by
-  let λ : ℕ := highBandEtaSpectralLogBits N
+  let lgN : ℕ := highBandEtaSpectralLogBits N
   let p0 : ℕ := highBandEtaSpectralPiBits N
   let k : ℕ := highBandEtaSpectralRangeBits N
   let q : ℕ := p0 + k + 2
-  have hλ : 3 ≤ λ := by
+  have hlam : 3 ≤ lgN := by
     by_contra h
-    have hλ' : λ ≤ 2 := by omega
-    have hNpow : N ≤ 2 ^ λ := by
-      dsimp [λ, highBandEtaSpectralLogBits]
+    have hlam' : lgN ≤ 2 := by omega
+    have hNpow : N ≤ 2 ^ lgN := by
+      dsimp [lgN, highBandEtaSpectralLogBits]
       exact Nat.le_pow_clog Nat.one_lt_two N
-    have hpow : 2 ^ λ ≤ 4 := by
-      have hpow' : 2 ^ λ ≤ 2 ^ 2 :=
-        Nat.pow_le_pow_right (by omega) hλ'
+    have hpow : 2 ^ lgN ≤ 4 := by
+      have hpow' : 2 ^ lgN ≤ 2 ^ 2 :=
+        Nat.pow_le_pow_right (by omega) hlam'
       norm_num at hpow'
       exact hpow'
     omega
-  have hp0 : p0 = 36 * λ := by rfl
-  have hk : k = 16 * λ + 12 := by rfl
-  have hq : q = 54 * λ + 14 := by
+  have hp0 : p0 = 36 * lgN := by rfl
+  have hk : k = 16 * lgN + 12 := by rfl
+  have hq : q = 52 * lgN + 14 := by
     dsimp [q, p0, k]
     omega
-  have hNpow : N ≤ 2 ^ λ := by
-    dsimp [λ, highBandEtaSpectralLogBits]
+  have hNpow : N ≤ 2 ^ lgN := by
+    dsimp [lgN, highBandEtaSpectralLogBits]
     exact Nat.le_pow_clog Nat.one_lt_two N
   have hnum :
       18 * (((q + 4 : ℕ) : ℝ)) + 5 ≤
-        1000 * ((λ : ℝ) + 1) := by
+        1000 * ((lgN : ℝ) + 1) := by
     rw [hq]
     push_cast
     nlinarith
@@ -1283,42 +1276,42 @@ theorem highBandEtaSpectralPhaseRepeatedSquaringError_le
         (18 * (((q : ℕ) : ℝ) + 4) + 5) /
           (2 : ℝ) ^ q := by norm_num
   have hlinear :
-      1000 * (λ + 1) ≤ 2 ^ (12 * λ - 10) :=
-    highBandEtaSpectral_linear_phase_square λ hλ
+      1000 * (lgN + 1) ≤ 2 ^ (10 * lgN - 10) :=
+    highBandEtaSpectral_linear_phase_square lgN hlam
   have hsmallNum :
       18 * (((q : ℕ) : ℝ) + 4) + 5 ≤
-        (2 : ℝ) ^ (12 * λ - 10) := by
+        (2 : ℝ) ^ (10 * lgN - 10) := by
     have hnum' :
         18 * (((q : ℕ) : ℝ) + 4) + 5 ≤
-          1000 * ((λ : ℝ) + 1) := by
+          1000 * ((lgN : ℝ) + 1) := by
       simpa [hq] using hnum
-    have hpow : 1000 * ((λ : ℝ) + 1) ≤
-        (2 : ℝ) ^ (12 * λ - 10) := by
+    have hpow : 1000 * ((lgN : ℝ) + 1) ≤
+        (2 : ℝ) ^ (10 * lgN - 10) := by
       exact_mod_cast hlinear
     exact hnum'.trans hpow
   have htargetDiv :
-      (1 / (2 : ℝ) ^ (10 * λ)) *
-          (2 : ℝ) ^ (54 * λ + 14) =
-        (2 : ℝ) ^ (44 * λ + 14) := by
-    rw [show 54 * λ + 14 =
-      10 * λ + (44 * λ + 14) by omega, pow_add]
+      (1 / (2 : ℝ) ^ (10 * lgN)) *
+          (2 : ℝ) ^ (52 * lgN + 14) =
+        (2 : ℝ) ^ (42 * lgN + 14) := by
+    rw [show 52 * lgN + 14 =
+      10 * lgN + (42 * lgN + 14) by omega, pow_add]
     field_simp
   have hpowNumerator :
-      (2 : ℝ) ^ (44 * λ + 14) =
-        (2 : ℝ) ^ (32 * λ + 24) *
-          (2 : ℝ) ^ (12 * λ - 10) := by
+      (2 : ℝ) ^ (42 * lgN + 14) =
+        (2 : ℝ) ^ (32 * lgN + 24) *
+          (2 : ℝ) ^ (10 * lgN - 10) := by
     rw [← pow_add]
     congr 1
     omega
   have hE :
-      (2 : ℝ) ^ (32 * λ + 24) *
+      (2 : ℝ) ^ (32 * lgN + 24) *
           ((18 * (((q : ℕ) : ℝ) + 4) + 5) /
             (2 : ℝ) ^ q) ≤
-        1 / (2 : ℝ) ^ (10 * λ) := by
+        1 / (2 : ℝ) ^ (10 * lgN) := by
     rw [hq]
     rw [mul_div_assoc]
     apply (div_le_iff₀ (by positivity : (0 : ℝ) <
-      (2 : ℝ) ^ (54 * λ + 14))).2
+      (2 : ℝ) ^ (52 * lgN + 14))).2
     rw [htargetDiv, hpowNumerator]
     exact mul_le_mul_of_nonneg_left hsmallNum (by positivity)
   have he0 :
@@ -1337,7 +1330,7 @@ theorem highBandEtaSpectralPhaseRepeatedSquaringError_le
           (((18 * (((q + 4 : ℕ) : ℝ)) + 4) / 2 ^ q) +
             1 / 2 ^ q) ≤ 1 := by
     have hkpow :
-        (4 : ℝ) ^ k = (2 : ℝ) ^ (32 * λ + 24) := by
+        (4 : ℝ) ^ k = (2 : ℝ) ^ (32 * lgN + 24) := by
       rw [hk]
       rw [show (4 : ℝ) = (2 : ℝ) ^ 2 by norm_num, ← pow_mul]
       congr 1
@@ -1346,41 +1339,41 @@ theorem highBandEtaSpectralPhaseRepeatedSquaringError_le
       (4 : ℝ) ^ k *
           (((18 * (((q + 4 : ℕ) : ℝ)) + 4) / 2 ^ q) +
             1 / 2 ^ q)
-        ≤ (2 : ℝ) ^ (32 * λ + 24) *
+        ≤ (2 : ℝ) ^ (32 * lgN + 24) *
             ((18 * (((q + 4 : ℕ) : ℝ)) + 5) / 2 ^ q) := by
               rw [hkpow]
               exact mul_le_mul_of_nonneg_left heRound (by positivity)
-      _ ≤ 1 / (2 : ℝ) ^ (10 * λ) := hE
+      _ ≤ 1 / (2 : ℝ) ^ (10 * lgN) := hE
       _ ≤ 1 := by
-        have hp : 1 ≤ (2 : ℝ) ^ (10 * λ) := one_le_pow₀ (by norm_num)
+        have hp : 1 ≤ (2 : ℝ) ^ (10 * lgN) := one_le_pow₀ (by norm_num)
         apply (div_le_one (by positivity)).2
         linarith
-  have hrec := realExpSquareError_le_four_pow q k
+  have hrec := GFx.realExpSquareError_le_four_pow q k
     ((18 * (((q + 4 : ℕ) : ℝ)) + 4) / 2 ^ q) he0 hbudget
   have hresult := hrec k le_rfl
   have hresult' :
-      realExpSquareError q
+      GFx.realExpSquareError q
           ((18 * (((q + 4 : ℕ) : ℝ)) + 4) / 2 ^ q) k ≤
         (4 : ℝ) ^ k *
           ((18 * (((q + 4 : ℕ) : ℝ)) + 5) / 2 ^ q) :=
     hresult.trans (mul_le_mul_of_nonneg_left heRound (by positivity))
   have hkpow :
-      (4 : ℝ) ^ k = (2 : ℝ) ^ (32 * λ + 24) := by
+      (4 : ℝ) ^ k = (2 : ℝ) ^ (32 * lgN + 24) := by
     rw [hk, show (4 : ℝ) = (2 : ℝ) ^ 2 by norm_num, ← pow_mul]
     congr 1
     omega
   have hresult'' :
-      realExpSquareError q
+      GFx.realExpSquareError q
           ((18 * (((q + 4 : ℕ) : ℝ)) + 4) / 2 ^ q) k ≤
-        1 / (2 : ℝ) ^ (10 * λ) := by
+        1 / (2 : ℝ) ^ (10 * lgN) := by
     rw [hkpow] at hresult'
     exact hresult'.trans hE
   calc
-    realExpSquareError (highBandEtaSpectralOutputBits N)
+    GFx.realExpSquareError (highBandEtaSpectralOutputBits N)
         ((18 * (((highBandEtaSpectralOutputBits N + 4 : ℕ) : ℝ) + 0) + 4) /
           2 ^ highBandEtaSpectralOutputBits N)
         (highBandEtaSpectralRangeBits N)
-        ≤ 1 / (2 : ℝ) ^ (10 * λ) := by
+        ≤ 1 / (2 : ℝ) ^ (10 * lgN) := by
           simpa [q, hq, p0, k, highBandEtaSpectralOutputBits_eq,
             highBandEtaSpectralRangeBits, highBandEtaSpectralLogBits] using
             hresult''
@@ -1395,7 +1388,7 @@ theorem highBandEtaSpectralPrimitiveCutoff_le_dyadic
     (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6) :
     (highBandEtaSpectralPrimitiveCutoff N : ℝ) ≤
       (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N) := by
-  let λ := highBandEtaSpectralLogBits N
+  let lgN := highBandEtaSpectralLogBits N
   have hLtarget :
       highBandEtaSpectralPrimitiveCutoff N ≤
         highBandEtaSpectralGridTarget N := by
@@ -1404,13 +1397,13 @@ theorem highBandEtaSpectralPrimitiveCutoff_le_dyadic
   have hLnat :
       highBandEtaSpectralPrimitiveCutoff N ≤ N ^ 6 :=
     hLtarget.trans hTarget
-  have hNpow : N ≤ 2 ^ λ := by
-    dsimp [λ, highBandEtaSpectralLogBits]
+  have hNpow : N ≤ 2 ^ lgN := by
+    dsimp [lgN, highBandEtaSpectralLogBits]
     exact Nat.le_pow_clog Nat.one_lt_two N
-  have hN6 : N ^ 6 ≤ 2 ^ (6 * λ) := by
+  have hN6 : N ^ 6 ≤ 2 ^ (6 * lgN) := by
     calc
-      N ^ 6 ≤ (2 ^ λ) ^ 6 := Nat.pow_le_pow_left hNpow 6
-      _ = 2 ^ (6 * λ) := by rw [pow_mul']
+      N ^ 6 ≤ (2 ^ lgN) ^ 6 := Nat.pow_le_pow_left hNpow 6
+      _ = 2 ^ (6 * lgN) := by rw [pow_mul']
   exact_mod_cast hLnat.trans hN6
 
 /-- The signed outer-frequency cutoff is bounded by the same
@@ -1419,17 +1412,17 @@ theorem highBandEtaSpectralPhaseModeCutoff_le_dyadic
     (N : ℕ) (hN : 2 ≤ N) :
     (highBandEtaSpectralPhaseModeCutoff N : ℝ) ≤
       (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5) := by
-  let λ := highBandEtaSpectralLogBits N
+  let lgN := highBandEtaSpectralLogBits N
   let s := highBandEtaSpectralFrequencyBits N
   let A : ℝ :=
     9 * (Real.log (N : ℝ)) ^ 2 * (2 : ℝ) ^ s
   let Lphase := highBandEtaSpectralPhaseModeCutoff N
-  have hλ : 1 ≤ λ := by
-    dsimp [λ, highBandEtaSpectralLogBits]
+  have hlam : 1 ≤ lgN := by
+    dsimp [lgN, highBandEtaSpectralLogBits]
     exact Nat.clog_pos Nat.one_lt_two hN
-  have hNpow : (N : ℝ) ≤ (2 : ℝ) ^ λ := by
-    have hNat : N ≤ 2 ^ λ := by
-      dsimp [λ, highBandEtaSpectralLogBits]
+  have hNpow : (N : ℝ) ≤ (2 : ℝ) ^ lgN := by
+    have hNat : N ≤ 2 ^ lgN := by
+      dsimp [lgN, highBandEtaSpectralLogBits]
       exact Nat.le_pow_clog Nat.one_lt_two N
     exact_mod_cast hNat
   have hNpos : 0 < (N : ℝ) := by positivity
@@ -1442,47 +1435,47 @@ theorem highBandEtaSpectralPhaseModeCutoff_le_dyadic
         Real.log_le_sub_one_of_pos hNpos
       _ ≤ (N : ℝ) := by linarith
   have hlogSq :
-      (Real.log (N : ℝ)) ^ 2 ≤ (2 : ℝ) ^ (2 * λ) := by
+      (Real.log (N : ℝ)) ^ 2 ≤ (2 : ℝ) ^ (2 * lgN) := by
     calc
       (Real.log (N : ℝ)) ^ 2 ≤ (N : ℝ) ^ 2 := by
         nlinarith [hlogNonneg, hlogLe]
-      _ ≤ ((2 : ℝ) ^ λ) ^ 2 :=
+      _ ≤ ((2 : ℝ) ^ lgN) ^ 2 :=
         pow_le_pow_left₀ hNpos.le hNpow 2
-      _ = (2 : ℝ) ^ (2 * λ) := by ring
-  have hs : s = 4 * λ := by
-    dsimp [s, highBandEtaSpectralFrequencyBits, λ]
+      _ = (2 : ℝ) ^ (2 * lgN) := by ring
+  have hs : s = 4 * lgN := by
+    dsimp [s, highBandEtaSpectralFrequencyBits, lgN]
     rfl
   have hA :
-      A ≤ 9 * (2 : ℝ) ^ (6 * λ) := by
+      A ≤ 9 * (2 : ℝ) ^ (6 * lgN) := by
     dsimp [A]
     calc
       9 * (Real.log (N : ℝ)) ^ 2 * (2 : ℝ) ^ s
-          ≤ 9 * (2 : ℝ) ^ (2 * λ) * (2 : ℝ) ^ (4 * λ) :=
+          ≤ 9 * (2 : ℝ) ^ (2 * lgN) * (2 : ℝ) ^ (4 * lgN) :=
         mul_le_mul_of_nonneg_right
           (mul_le_mul_of_nonneg_left hlogSq (by norm_num))
           (by positivity)
-      _ = 9 * (2 : ℝ) ^ (6 * λ) := by
+      _ = 9 * (2 : ℝ) ^ (6 * lgN) := by
         rw [hs, ← pow_add]
         congr 1
         omega
   have hceil :
-      (Nat.ceil A : ℝ) ≤ 9 * (2 : ℝ) ^ (6 * λ) + 1 := by
+      (Nat.ceil A : ℝ) ≤ 9 * (2 : ℝ) ^ (6 * lgN) + 1 := by
     have h := Nat.ceil_lt_add_one (show 0 ≤ A by dsimp [A]; positivity)
     linarith
-  have hpow1 : (1 : ℝ) ≤ (2 : ℝ) ^ (6 * λ) :=
+  have hpow1 : (1 : ℝ) ≤ (2 : ℝ) ^ (6 * lgN) :=
     one_le_pow₀ (by norm_num)
   have hphase :
-      (Lphase : ℝ) ≤ (2 : ℝ) ^ (6 * λ + 5) := by
+      (Lphase : ℝ) ≤ (2 : ℝ) ^ (6 * lgN + 5) := by
     dsimp [Lphase, highBandEtaSpectralPhaseModeCutoff]
     push_cast
     calc
       2 * ((Nat.ceil A : ℝ) + 1)
-          ≤ 2 * (9 * (2 : ℝ) ^ (6 * λ) + 2) :=
+          ≤ 2 * (9 * (2 : ℝ) ^ (6 * lgN) + 2) :=
         mul_le_mul_of_nonneg_left (by linarith) (by norm_num)
-      _ ≤ 22 * (2 : ℝ) ^ (6 * λ) := by nlinarith [hpow1]
-      _ ≤ 32 * (2 : ℝ) ^ (6 * λ) := by nlinarith [hpow1]
-      _ = (2 : ℝ) ^ (6 * λ + 5) := by ring
-  simpa [Lphase, λ] using hphase
+      _ ≤ 22 * (2 : ℝ) ^ (6 * lgN) := by nlinarith [hpow1]
+      _ ≤ 32 * (2 : ℝ) ^ (6 * lgN) := by nlinarith [hpow1]
+      _ = (2 : ℝ) ^ (6 * lgN + 5) := by ring
+  simpa [Lphase, lgN] using hphase
 
 /-- A stronger linear absorption inequality for the outer angle error. -/
 private theorem highBandEtaSpectral_linear_phase_angle
@@ -1504,7 +1497,7 @@ private theorem highBandEtaSpectral_linear_phase_angle
         _ = 2 ^ (10 * (n + 1)) := by
           rw [show 10 * (n + 1) = 10 * n + 10 by omega,
             pow_add]
-          norm_num
+          ring
 
 /-- The complete signed rational-phase error is at most 2^(-9 lambda)
 for either the primitive mode cutoff or the outer kernel-node cutoff. -/
@@ -1517,163 +1510,163 @@ theorem highBandEtaSpectralPrimitivePhaseErrorBound_le
         (highBandEtaSpectralPiBits N)
         (highBandEtaSpectralRangeBits N) Lmode ≤
       1 / (2 : ℝ) ^ (9 * highBandEtaSpectralLogBits N) := by
-  let λ := highBandEtaSpectralLogBits N
+  let lgN := highBandEtaSpectralLogBits N
   let p0 := highBandEtaSpectralPiBits N
   let k := highBandEtaSpectralRangeBits N
   let q := p0 + k + 2
-  have hλ : 3 ≤ λ := by
+  have hlam : 3 ≤ lgN := by
     by_contra h
-    have hλ' : λ ≤ 2 := by omega
-    have hNpow : N ≤ 2 ^ λ := by
-      dsimp [λ, highBandEtaSpectralLogBits]
+    have hlam' : lgN ≤ 2 := by omega
+    have hNpow : N ≤ 2 ^ lgN := by
+      dsimp [lgN, highBandEtaSpectralLogBits]
       exact Nat.le_pow_clog Nat.one_lt_two N
-    have hpow : 2 ^ λ ≤ 4 := by
-      have hpow' : 2 ^ λ ≤ 2 ^ 2 :=
-        Nat.pow_le_pow_right (by omega) hλ'
+    have hpow : 2 ^ lgN ≤ 4 := by
+      have hpow' : 2 ^ lgN ≤ 2 ^ 2 :=
+        Nat.pow_le_pow_right (by omega) hlam'
       norm_num at hpow'
       exact hpow'
     omega
-  have hp0 : p0 = 36 * λ := by rfl
-  have hk : k = 16 * λ + 12 := by rfl
-  have hq : q = 54 * λ + 14 := by
+  have hp0 : p0 = 36 * lgN := by rfl
+  have hk : k = 16 * lgN + 12 := by rfl
+  have hq : q = 52 * lgN + 14 := by
     dsimp [q, p0, k]
     omega
   have hExp :=
     highBandEtaSpectralPhaseRepeatedSquaringError_le N hN
   have hExp' :
-      realExpSquareError q
+      GFx.realExpSquareError q
           ((18 * (((q + 4 : ℕ) : ℝ)) + 4) / 2 ^ q) k ≤
-        1 / (2 : ℝ) ^ (10 * λ) := by
+        1 / (2 : ℝ) ^ (10 * lgN) := by
     simpa [q, hq, p0, k, highBandEtaSpectralOutputBits_eq,
       highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits,
       highBandEtaSpectralLogBits] using hExp
   have hlinearNat :
-      30000 * (λ + 1) ≤ 2 ^ (10 * λ) :=
-    highBandEtaSpectral_linear_phase_angle λ hλ
+      30000 * (lgN + 1) ≤ 2 ^ (10 * lgN) :=
+    highBandEtaSpectral_linear_phase_angle lgN hlam
   have hlinearNat' :
-      (30000 * (λ + 1) : ℕ) ≤ 2 ^ (10 * λ) := hlinearNat
+      (30000 * (lgN + 1) : ℕ) ≤ 2 ^ (10 * lgN) := hlinearNat
   have hlinear :
-      20 * (36 * (λ : ℝ) + 1) ≤
-        (2 : ℝ) ^ (10 * λ) := by
-    have hcast : (30000 : ℝ) * ((λ : ℝ) + 1) ≤
-        (2 : ℝ) ^ (10 * λ) := by
+      20 * (36 * (lgN : ℝ) + 1) ≤
+        (2 : ℝ) ^ (10 * lgN) := by
+    have hcast : (30000 : ℝ) * ((lgN : ℝ) + 1) ≤
+        (2 : ℝ) ^ (10 * lgN) := by
       exact_mod_cast hlinearNat'
     nlinarith
   have hAngleFirst :
-      20 * (Lmode : ℝ) * (36 * (λ : ℝ) + 1) /
-          (2 : ℝ) ^ (36 * λ) ≤
-        1 / (2 : ℝ) ^ (20 * λ - 5) := by
+      20 * (Lmode : ℝ) * (36 * (lgN : ℝ) + 1) /
+          (2 : ℝ) ^ (36 * lgN) ≤
+        1 / (2 : ℝ) ^ (20 * lgN - 5) := by
     have hmul :
-        20 * (Lmode : ℝ) * (36 * (λ : ℝ) + 1) ≤
-          20 * (2 : ℝ) ^ (6 * λ + 5) *
-            (36 * (λ : ℝ) + 1) := by
+        20 * (Lmode : ℝ) * (36 * (lgN : ℝ) + 1) ≤
+          20 * (2 : ℝ) ^ (6 * lgN + 5) *
+            (36 * (lgN : ℝ) + 1) := by
       exact mul_le_mul_of_nonneg_right
-        (by simpa [λ] using hLmode)
+        (by simpa [lgN] using hLmode)
         (by positivity)
     have hbase :
-        20 * (2 : ℝ) ^ (6 * λ + 5) *
-            (36 * (λ : ℝ) + 1) ≤
-          (2 : ℝ) ^ (16 * λ + 5) := by
+        20 * (2 : ℝ) ^ (6 * lgN + 5) *
+            (36 * (lgN : ℝ) + 1) ≤
+          (2 : ℝ) ^ (16 * lgN + 5) := by
       have hpow :
-          20 * (36 * (λ : ℝ) + 1) ≤
-            (2 : ℝ) ^ (10 * λ) := hlinear
+          20 * (36 * (lgN : ℝ) + 1) ≤
+            (2 : ℝ) ^ (10 * lgN) := hlinear
       calc
-        20 * (2 : ℝ) ^ (6 * λ + 5) *
-            (36 * (λ : ℝ) + 1)
-          = (2 : ℝ) ^ (6 * λ + 5) *
-              (20 * (36 * (λ : ℝ) + 1)) := by ring
-        _ ≤ (2 : ℝ) ^ (6 * λ + 5) *
-            (2 : ℝ) ^ (10 * λ) :=
+        20 * (2 : ℝ) ^ (6 * lgN + 5) *
+            (36 * (lgN : ℝ) + 1)
+          = (2 : ℝ) ^ (6 * lgN + 5) *
+              (20 * (36 * (lgN : ℝ) + 1)) := by ring
+        _ ≤ (2 : ℝ) ^ (6 * lgN + 5) *
+            (2 : ℝ) ^ (10 * lgN) :=
           mul_le_mul_of_nonneg_left hpow (by positivity)
-        _ = (2 : ℝ) ^ (16 * λ + 5) := by
+        _ = (2 : ℝ) ^ (16 * lgN + 5) := by
           rw [← pow_add]
           congr 1
           omega
     have hden :
-        (2 : ℝ) ^ (36 * λ) =
-          (2 : ℝ) ^ (16 * λ + 5) *
-            (2 : ℝ) ^ (20 * λ - 5) := by
+        (2 : ℝ) ^ (36 * lgN) =
+          (2 : ℝ) ^ (16 * lgN + 5) *
+            (2 : ℝ) ^ (20 * lgN - 5) := by
       rw [← pow_add]
       congr 1
       omega
     calc
-      20 * (Lmode : ℝ) * (36 * (λ : ℝ) + 1) /
-          (2 : ℝ) ^ (36 * λ)
-        ≤ (2 : ℝ) ^ (16 * λ + 5) /
-            (2 : ℝ) ^ (36 * λ) :=
+      20 * (Lmode : ℝ) * (36 * (lgN : ℝ) + 1) /
+          (2 : ℝ) ^ (36 * lgN)
+        ≤ (2 : ℝ) ^ (16 * lgN + 5) /
+            (2 : ℝ) ^ (36 * lgN) :=
           div_le_div_of_nonneg_right hmul (by positivity)
-      _ = 1 / (2 : ℝ) ^ (20 * λ - 5) := by
+      _ = 1 / (2 : ℝ) ^ (20 * lgN - 5) := by
         rw [hden]
         field_simp
   have hAngleSecond :
-      1 / (2 * (2 : ℝ) ^ (36 * λ)) ≤
-        1 / (2 : ℝ) ^ (20 * λ - 5) := by
-    have hexp : 20 * λ - 5 ≤ 36 * λ := by omega
+      1 / (2 * (2 : ℝ) ^ (36 * lgN)) ≤
+        1 / (2 : ℝ) ^ (20 * lgN - 5) := by
+    have hexp : 20 * lgN - 5 ≤ 36 * lgN := by omega
     have hpow :
-        (2 : ℝ) ^ (20 * λ - 5) ≤ (2 : ℝ) ^ (36 * λ) := by
+        (2 : ℝ) ^ (20 * lgN - 5) ≤ (2 : ℝ) ^ (36 * lgN) := by
       apply Real.rpow_le_rpow_of_exponent_le
       · norm_num
       · exact_mod_cast hexp
     have hden :
-        (2 : ℝ) ^ (20 * λ - 5) ≤
-          2 * (2 : ℝ) ^ (36 * λ) := by nlinarith [hpow]
+        (2 : ℝ) ^ (20 * lgN - 5) ≤
+          2 * (2 : ℝ) ^ (36 * lgN) := by nlinarith [hpow]
     exact one_div_le_one_div_of_le
-      (by positivity : (0 : ℝ) < (2 : ℝ) ^ (20 * λ - 5))
+      (by positivity : (0 : ℝ) < (2 : ℝ) ^ (20 * lgN - 5))
       hden
   have hAngle :
       2 * (20 * (Lmode : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
         1 / (2 * 2 ^ p0)) ≤
-        1 / (2 : ℝ) ^ (10 * λ) := by
+        1 / (2 : ℝ) ^ (10 * lgN) := by
     have hsum := add_le_add hAngleFirst hAngleSecond
     have hfour :
-        4 * (1 / (2 : ℝ) ^ (20 * λ - 5)) ≤
-          1 / (2 : ℝ) ^ (10 * λ) := by
-      have hexp : 10 * λ + 2 ≤ 20 * λ - 5 := by omega
+        4 * (1 / (2 : ℝ) ^ (20 * lgN - 5)) ≤
+          1 / (2 : ℝ) ^ (10 * lgN) := by
+      have hexp : 10 * lgN + 2 ≤ 20 * lgN - 5 := by omega
       have hpowNat :
-          2 ^ (10 * λ + 2) ≤ 2 ^ (20 * λ - 5) :=
+          2 ^ (10 * lgN + 2) ≤ 2 ^ (20 * lgN - 5) :=
         Nat.pow_le_pow_right (by omega : 0 < 2) hexp
-      have hpow : (2 : ℝ) ^ (10 * λ + 2) ≤
-          (2 : ℝ) ^ (20 * λ - 5) := by exact_mod_cast hpowNat
+      have hpow : (2 : ℝ) ^ (10 * lgN + 2) ≤
+          (2 : ℝ) ^ (20 * lgN - 5) := by exact_mod_cast hpowNat
       have hmul :
-          4 * (2 : ℝ) ^ (10 * λ) ≤
-            (2 : ℝ) ^ (20 * λ - 5) := by
+          4 * (2 : ℝ) ^ (10 * lgN) ≤
+            (2 : ℝ) ^ (20 * lgN - 5) := by
         calc
-          4 * (2 : ℝ) ^ (10 * λ)
-              = (2 : ℝ) ^ (10 * λ + 2) := by
+          4 * (2 : ℝ) ^ (10 * lgN)
+              = (2 : ℝ) ^ (10 * lgN + 2) := by
                   rw [show (4 : ℝ) = (2 : ℝ) ^ 2 by norm_num,
                     ← pow_add]
-          _ ≤ (2 : ℝ) ^ (20 * λ - 5) := hpow
+          _ ≤ (2 : ℝ) ^ (20 * lgN - 5) := hpow
       calc
-        4 * (1 / (2 : ℝ) ^ (20 * λ - 5))
-            = 4 / (2 : ℝ) ^ (20 * λ - 5) := by ring
-        _ ≤ 1 / (2 : ℝ) ^ (10 * λ) :=
+        4 * (1 / (2 : ℝ) ^ (20 * lgN - 5))
+            = 4 / (2 : ℝ) ^ (20 * lgN - 5) := by ring
+        _ ≤ 1 / (2 : ℝ) ^ (10 * lgN) :=
           (div_le_div_iff₀ (by positivity) (by positivity)).2 hmul
     calc
       2 * (20 * (Lmode : ℝ) * ((p0 : ℝ) + 1) /
           2 ^ p0 + 1 / (2 * 2 ^ p0))
-        = 2 * (20 * (Lmode : ℝ) * (36 * (λ : ℝ) + 1) /
-              (2 : ℝ) ^ (36 * λ) +
-            1 / (2 * (2 : ℝ) ^ (36 * λ))) := by
+        = 2 * (20 * (Lmode : ℝ) * (36 * (lgN : ℝ) + 1) /
+              (2 : ℝ) ^ (36 * lgN) +
+            1 / (2 * (2 : ℝ) ^ (36 * lgN))) := by
               simp [p0, hp0]
-      _ ≤ 4 * (1 / (2 : ℝ) ^ (20 * λ - 5)) :=
+      _ ≤ 4 * (1 / (2 : ℝ) ^ (20 * lgN - 5)) :=
         by nlinarith [hsum]
-      _ ≤ 1 / (2 : ℝ) ^ (10 * λ) := hfour
+      _ ≤ 1 / (2 : ℝ) ^ (10 * lgN) := hfour
   calc
     highBandEtaSpectralPrimitivePhaseErrorBound p0 k Lmode
-      = realExpSquareError q
+      = GFx.realExpSquareError q
           ((18 * (((q + 4 : ℕ) : ℝ)) + 4) / 2 ^ q) k +
         2 * (20 * (Lmode : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
           1 / (2 * 2 ^ p0)) := by
             rfl
-    _ ≤ 1 / (2 : ℝ) ^ (10 * λ) +
-        1 / (2 : ℝ) ^ (10 * λ) :=
+    _ ≤ 1 / (2 : ℝ) ^ (10 * lgN) +
+        1 / (2 : ℝ) ^ (10 * lgN) :=
       add_le_add hExp' hAngle
-    _ = 1 / (2 : ℝ) ^ (9 * λ) := by
-      have hpow : 1 ≤ (2 : ℝ) ^ λ := one_le_pow₀ (by norm_num)
+    _ = 1 / (2 : ℝ) ^ (9 * lgN) := by
+      have hpow : 1 ≤ (2 : ℝ) ^ lgN := one_le_pow₀ (by norm_num)
       have hpowid :
-          (2 : ℝ) ^ (10 * λ) =
-            2 * (2 : ℝ) ^ (9 * λ) := by
-        rw [show 10 * λ = 9 * λ + 1 by omega, pow_succ]
+          (2 : ℝ) ^ (10 * lgN) =
+            2 * (2 : ℝ) ^ (9 * lgN) := by
+        rw [show 10 * lgN = 9 * lgN + 1 by omega, pow_succ]
         norm_num
       rw [hpowid]
       field_simp
@@ -1701,7 +1694,7 @@ private theorem highBandEtaSpectral_outer_roundoff_bound
         _ = 2 ^ (30 * (n + 1)) := by
           rw [show 30 * (n + 1) = 30 * n + 30 by omega,
             pow_add]
-          norm_num
+          ring
 
 /-- The canonical outer dyadic phase cutoff satisfies the range, angle,
 and signed-frequency mode hypotheses of the rational-node phase theorem. -/
@@ -1889,7 +1882,8 @@ theorem highBandEtaSpectralOuterPhasePrecisionContract
     by
       intro X hX
       simpa [s, Lphase, lgN, highBandEtaSpectralFrequencyEnvelope] using
-        hMode X hX
+        hMode X hX⟩
+
 /-- The outer phase cutoff also covers the lower dyadic floor grid: its
 integer numerator can be one mesh cell beyond the active real-frequency
 window, and the extra +1 in the ceiling definition absorbs that cell. -/
@@ -2205,9 +2199,7 @@ theorem highBandEtaSpectralScheduledPhaseErrors :
           ≤ (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N) := hLdyadic
       _ ≤ (2 : ℝ) ^
           (6 * highBandEtaSpectralLogBits N + 5) := by
-            apply Real.rpow_le_rpow_of_exponent_le
-            · norm_num
-            · norm_num
+            exact pow_le_pow_right₀ (by norm_num) (by omega)
   exact ⟨
     highBandEtaSpectralPrimitivePhaseErrorBound_le
       N (highBandEtaSpectralPrimitiveCutoff N) hN8 hLdyadic',
