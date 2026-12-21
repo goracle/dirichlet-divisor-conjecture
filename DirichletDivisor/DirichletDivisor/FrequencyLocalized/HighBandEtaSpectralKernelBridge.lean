@@ -734,5 +734,242 @@ theorem highBandEtaSpectralKernelTrapezoid_total_error :
           hphase j hj)
   simpa [q, εw, εz, highBandEtaSpectralKernelNodeWeights,
     highBandEtaSpectralKernelNodePhases] using hgridNodes
+
+
+/-! ## Signed dyadic frequencies -/
+
+/-- Rational-node phase for a signed dyadic frequency X/2^s. -/
+def highBandEtaSpectralKernelNodePhaseSignedFixedPoint
+    (p0 k Lphase s M j : ℕ) (X : ℤ) : GFx :=
+  let num : ℤ := highBandKernelGridNodeNumerator M j
+  let den : ℤ := highBandKernelGridNodeDenominator M
+  highBandEtaSpectralRationalPhase p0 k num
+    (den * (2 : ℤ) ^ s) (-(2 * X))
+
+/-- The signed rational-node phase has the same uniform error as the
+nonnegative-frequency phase, with the mode range expressed using |X|. -/
+theorem highBandEtaSpectralKernelNodePhaseSignedFixedPoint_error
+    (p0 k Lphase s M j : ℕ) (X : ℤ)
+    (hM : 0 < M) (hj : j < M) (hs : 1 ≤ s)
+    (hRangeL : 16 * (Lphase : ℝ) ≤ 2 ^ (k + 1))
+    (hAngleSmallL :
+      20 * (Lphase : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1)
+    (hp0 : 5 ≤ p0 + k)
+    (hmode : 2 * |(X : ℝ)| ≤ Lphase) :
+    ‖val (p0 + k + 2)
+        (highBandEtaSpectralKernelNodePhaseSignedFixedPoint
+          p0 k Lphase s M j X) -
+      highBandKernelGridNodePhase M j
+        ((X : ℝ) / 2 ^ s)‖ ≤
+      highBandEtaSpectralPrimitivePhaseErrorBound p0 k Lphase := by
+  let num : ℤ := highBandKernelGridNodeNumerator M j
+  let den : ℤ := highBandKernelGridNodeDenominator M
+  let den' : ℤ := den * (2 : ℤ) ^ s
+  let v : ℝ := highBandKernelGridNodeCoordinate M j
+  let x : ℝ := (num : ℝ) / (den' : ℝ)
+  let m : ℤ := -(2 * X)
+  have hden : 0 < den := by
+    dsimp [den]
+    exact highBandKernelGridNodeDenominator_pos M hM
+  have hden' : 0 < den' := by
+    dsimp [den']
+    positivity
+  have hvMem := highBandKernelGridNodeCoordinate_mem M j
+  have hvlo : 2 / 3 ≤ v := by simpa [v] using hvMem.1
+  have hvhi : v ≤ 2 := by simpa [v] using hvMem.2
+  have hvNode : v = (num : ℝ) / (den : ℝ) := by
+    simpa [v, num, den] using
+      highBandKernelGridNodeCoordinate_eq_rational M j hM hj
+  have hratio : x = v / (2 : ℝ) ^ s := by
+    dsimp [x, den']
+    rw [hvNode]
+    push_cast
+    field_simp [ne_of_gt (by exact_mod_cast hden : (0 : ℝ) < (den : ℝ))]
+    <;> ring
+  have hpowNat : 2 ≤ 2 ^ s := by
+    cases s with
+    | zero => omega
+    | succ t =>
+        rw [pow_succ]
+        have htpos : 0 < 2 ^ t := by positivity
+        omega
+  have hpow : (2 : ℝ) ≤ (2 : ℝ) ^ s := by
+    exact_mod_cast hpowNat
+  have hx : |x| ≤ 1 := by
+    rw [hratio, abs_div, abs_of_pos (by positivity : (0 : ℝ) < (2 : ℝ) ^ s)]
+    apply (div_le_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ s)).2
+    rw [abs_of_nonneg (le_trans (by norm_num : (0 : ℝ) ≤ 2 / 3) hvlo)]
+    linarith [le_trans hvhi hpow]
+  have hmBound : |(m : ℝ)| ≤ (Lphase : ℝ) := by
+    dsimp [m]
+    rw [Int.cast_neg, abs_neg, Int.cast_mul, abs_mul,
+      abs_of_nonneg (by norm_num : (0 : ℝ) ≤ (2 : ℝ))]
+    nlinarith [hmode]
+  have hphase :=
+    highBandEtaSpectralRationalPhase_circle_error_of_mode_bound
+      p0 k Lphase num den' m hden' hx hRangeL
+      hAngleSmallL hp0 hmBound
+  have hchar :
+      AddCircle.fourier (-m) (x : AddCircle highBandEtaPeriod) =
+        Complex.exp (Complex.I * (((-Real.pi * (m : ℝ) * x) : ℝ) : ℂ)) := by
+    exact highBandEtaSpectralCircleCharacter_eq m x
+  have hangle :
+      -Real.pi * (m : ℝ) * x =
+        2 * Real.pi * ((X : ℝ) / 2 ^ s) * v := by
+    rw [hratio]
+    dsimp [m]
+    push_cast
+    ring
+  have htarget :
+      Complex.exp (Complex.I * (((-Real.pi * (m : ℝ) * x) : ℝ) : ℂ)) =
+        highBandKernelGridNodePhase M j ((X : ℝ) / 2 ^ s) := by
+    rw [hangle]
+    rfl
+  have hfixed :
+      highBandEtaSpectralKernelNodePhaseSignedFixedPoint
+          p0 k Lphase s M j X =
+        highBandEtaSpectralRationalPhase p0 k num den' m := by
+    simp [highBandEtaSpectralKernelNodePhaseSignedFixedPoint,
+      num, den, den', m]
+  rw [hfixed]
+  first
+    | (rw [hchar, htarget] at hphase
+       simpa [x, num, den'] using hphase)
+    | (have hphase' := hphase
+       simp only [x] at hchar
+       rw [hchar, htarget] at hphase'
+       simpa [x, num, den'] using hphase')
+
+/-- Generated signed-frequency phase table, usable on both sides of the
+dyadic frequency origin. -/
+noncomputable def highBandEtaSpectralKernelNodePhasesSigned
+    (p0 k Lphase s M : ℕ) (X : ℤ) : ℕ → GFx :=
+  fun j => highBandEtaSpectralKernelNodePhaseSignedFixedPoint
+    p0 k Lphase s M j X
+
+/-- End-to-end trapezoid certificate with the signed-frequency spectral
+phase table. -/
+theorem highBandEtaSpectralKernelTrapezoidSigned_total_error :
+    ∃ L₀ : ℕ, ∀ r pArg p0 k L Lphase s M : ℕ, (X : ℤ) → ∀ U : ℝ,
+      L₀ ≤ L →
+      8 ≤ p0 + k + 2 →
+      0 < M →
+      0 ≤ U →
+      |(X : ℝ) / 2 ^ s| ≤ U →
+      2 * U ≤ (3 / 4 : ℝ) * (M : ℝ) →
+      8 ≤ highBandAliasScale ((3 / 4 : ℝ) * (M : ℝ)) →
+      1 ≤ s →
+      1 ≤ r → r ≤ pArg →
+      r ≤ p0 + k + 2 →
+      2 * pArg ≤ p0 + k + 2 →
+      (4 : ℝ) ^ (2 * pArg) *
+          (2 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ (p0 + k + 2) / (2 : ℝ) ^ pArg →
+      8 ≤ Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) →
+      bumpMassFourierGridError r pArg (p0 + k + 2) ≤ 1 / 8 →
+      2 ^ (r + 1) ≤ 2 ^ (p0 + k + 2) →
+      16 * (L : ℝ) ≤ 2 ^ (k + 1) →
+      20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1 →
+      5 ≤ p0 + k →
+      highBandEtaSpectralAliasCutoff ≤
+        2 ^ (r + 1) - (L + 1) →
+      L + 1 ≤ 2 ^ (r + 1) →
+      16 * (Lphase : ℝ) ≤ 2 ^ (k + 1) →
+      20 * (Lphase : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1 →
+      2 * |(X : ℝ)| ≤ Lphase →
+      |highBandKernel ((X : ℝ) / 2 ^ s) -
+          highBandKernelFixedPointTrapezoidValue
+            (p0 + k + 2) M
+            (fun j =>
+              highBandKernelFixedPointSample
+                (p0 + k + 2)
+                (highBandEtaSpectralKernelNodeWeightFixedPoint
+                  r pArg p0 k L M j)
+                (highBandEtaSpectralKernelNodePhaseSignedFixedPoint
+                  p0 k Lphase s M j X))| ≤
+        highBandKernelAliasPairSeries
+            ((3 / 4 : ℝ) * (M : ℝ)) ((X : ℝ) / 2 ^ s) +
+          (4 / 3 : ℝ) *
+            (1 / 2 ^ (p0 + k + 2) +
+              highBandEtaSpectralKernelNodeWeightErrorBound
+                r pArg p0 k L *
+                  (1 +
+                    highBandEtaSpectralPrimitivePhaseErrorBound
+                      p0 k Lphase) +
+              (9 / 4) *
+                highBandEtaSpectralPrimitivePhaseErrorBound
+                  p0 k Lphase) := by
+  obtain ⟨L₀, hweightBound⟩ :=
+    highBandEtaSpectralKernelNodeWeightFixedPoint_error
+  refine ⟨L₀, ?_⟩
+  intro r pArg p0 k L Lphase s M X U hL hq hM hU hξ hMU hA hs
+    hr hrArg hrq hqp hbudget hAη hsmall hsize hRangeL
+    hAngleSmallL hp0 hcut hgrid hRangePhase hAngleSmallPhase hMode
+  let q : ℕ := p0 + k + 2
+  let εw : ℝ := highBandEtaSpectralKernelNodeWeightErrorBound
+    r pArg p0 k L
+  let εz : ℝ := highBandEtaSpectralPrimitivePhaseErrorBound
+    p0 k Lphase
+  have hεw : 0 ≤ εw := by
+    dsimp [εw]
+    exact highBandEtaSpectralKernelNodeWeightErrorBound_nonneg
+      r pArg p0 k L
+  have hεz : 0 ≤ εz := by
+    dsimp [εz]
+    exact highBandEtaSpectralPrimitivePhaseErrorBound_nonneg
+      p0 k Lphase
+  have hprimitive :
+      ∀ x : ℝ,
+        |highBandEtaPrimitive x -
+          highBandEtaPrimitive x| ≤ 0 := by
+    intro x
+    simp
+  have hweight :
+      ∀ j ∈ Finset.range M,
+        ‖val q
+            (highBandEtaSpectralKernelNodeWeightFixedPoint
+              r pArg p0 k L M j) -
+          (highBandKernelWeightFromPrimitive
+            highBandEtaPrimitive
+            (highBandKernelGridNodeCoordinate M j) : ℂ)‖ ≤ εw := by
+    intro j hj
+    exact hweightBound r pArg p0 k L M j hL hM
+      (Finset.mem_range.mp hj) hq
+      hr hrArg hrq hqp hbudget hAη hsmall hsize hRangeL
+      hAngleSmallL hp0 hcut hgrid
+  have hphase :
+      ∀ j ∈ Finset.range M,
+        ‖val q
+            (highBandEtaSpectralKernelNodePhaseSignedFixedPoint
+              p0 k Lphase s M j X) -
+          highBandKernelGridNodePhase M j
+            ((X : ℝ) / 2 ^ s)‖ ≤ εz := by
+    intro j hj
+    exact highBandEtaSpectralKernelNodePhaseSignedFixedPoint_error
+      p0 k Lphase s M j X hM (Finset.mem_range.mp hj) hs
+      hRangePhase hAngleSmallPhase hp0 hMode
+  have hgridNodes :=
+    highBandKernelFixedPointTrapezoid_total_error_of_grid_nodes
+      q M hM U ((X : ℝ) / 2 ^ s) hU hξ hMU hA
+      highBandEtaPrimitive
+      (highBandEtaSpectralKernelNodeWeights r pArg p0 k L M)
+      (highBandEtaSpectralKernelNodePhasesSigned p0 k Lphase s M X)
+      0 εw εz (by norm_num) hεw hεz
+      hprimitive
+      (by
+        intro j hj
+        simpa [highBandEtaSpectralKernelNodeWeights, q, εw] using
+          hweight j hj)
+      (by
+        intro j hj
+        simpa [highBandEtaSpectralKernelNodePhasesSigned, q, εz] using
+          hphase j hj)
+  simpa [q, εw, εz,
+    highBandEtaSpectralKernelNodeWeights,
+    highBandEtaSpectralKernelNodePhasesSigned] using hgridNodes
+
 end ThreeTen
 end DirichletDivisor
