@@ -1399,18 +1399,30 @@ theorem highBandEtaSpectralPrimitiveFiniteSumCompleteRawBitLengths_le_of_schedul
           (9897 * t) q hnegIm
       ⟩
     ⟩
+  have hposCoordAtFull :=
+    highBandEtaSpectralFixedPointTermSum_coordinateMagnitude_le
+      q L posTerms A hA hposTerms
+  have hnegCoordAtFull :=
+    highBandEtaSpectralFixedPointTermSum_coordinateMagnitude_le
+      q L negTerms A hA hnegTerms
   have hposSum :
       highBandEtaSpectralCoordinateMagnitude posSum ≤
         (9897 * L : ℕ) * (2 : ℝ) ^ q := by
-    simpa [posSum, L] using
-      (hposCoordAtFull := highBandEtaSpectralFixedPointTermSum_coordinateMagnitude_le
-        q L posTerms A hA hposTerms)
+    calc
+      _ ≤ (L : ℝ) * A := by simpa [posSum] using hposCoordAtFull
+      _ = (9897 * L : ℕ) * (2 : ℝ) ^ q := by
+        dsimp [A]
+        push_cast
+        ring
   have hnegSum :
       highBandEtaSpectralCoordinateMagnitude negSum ≤
         (9897 * L : ℕ) * (2 : ℝ) ^ q := by
-    simpa [negSum, L] using
-      (hnegCoordAtFull := highBandEtaSpectralFixedPointTermSum_coordinateMagnitude_le
-        q L negTerms A hA hnegTerms)
+    calc
+      _ ≤ (L : ℝ) * A := by simpa [negSum] using hnegCoordAtFull
+      _ = (9897 * L : ℕ) * (2 : ℝ) ^ q := by
+        dsimp [A]
+        push_cast
+        ring
   have hinnerCoord' :=
     highBandEtaSpectralCoordinateMagnitude_add_le
       posSum negSum
@@ -1470,7 +1482,7 @@ theorem highBandEtaSpectralPrimitiveFiniteSumCompleteRawBitLengths_le_of_schedul
           q + Nat.clog 2 (9897 * t) + 1 ∧
          highBandEtaSpectralSignedIntegerBitLength
             (highBandEtaSpectralFixedPointTermSum q t negTerms).im ≤
-          q + Nat.clog 2 (9897 * t) + 1) ∧
+          q + Nat.clog 2 (9897 * t) + 1)) ∧
       highBandEtaSpectralAddRawBitLengths q posSum negSum
         (9897 * L) (9897 * L) ∧
       highBandEtaSpectralAddRawBitLengths q zeroTerm innerSum
