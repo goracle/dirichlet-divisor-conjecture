@@ -3139,5 +3139,188 @@ theorem highBandEtaSpectralKernelNodePhaseNumeratorRawBitLengthsOfIndependentSca
     hp0 hnumBound hdenBound hmodeBound hdenScale hdenPos
 
 
+
+
+/-- The s-th word in the outer repeated-squaring chain for a rational
+endpoint phase. -/
+noncomputable def highBandEtaSpectralRationalPhaseSquarePrefix
+    (p0 k : ℕ) (num den m : ℤ) (s : ℕ) : GFx :=
+  GFx.squareN (p0 + k + 2) s
+    (GFx.expIwide (p0 + k)
+      (highBandEtaSpectralRationalPhaseNumerator p0 num den m))
+
+/-- Every prefix of a rational endpoint phase's range-squaring chain has
+O(2^q) coordinates. The angle numerator is controlled by the rational
+phase-angle error, and the same repeated-squaring recurrence as the DFT
+characters controls all intermediate words. -/
+theorem highBandEtaSpectralRationalPhasePrefixCoordinateMagnitude_le
+    (p0 k : ℕ) (num den m : ℤ)
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
+    (hRange : 16 * |(m : ℝ)| ≤ (2 : ℝ) ^ (k + 1))
+    (hAngleSmall :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1)
+    (hp0 : 5 ≤ p0 + k)
+    (hRepeated :
+      GFx.realExpSquareError (p0 + k + 2)
+        ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+          2 ^ (p0 + k + 2)) k ≤ 1)
+    (s : ℕ) (hs : s ≤ k) :
+    highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralRationalPhaseSquarePrefix
+          p0 k num den m s) ≤
+      2 * (2 : ℝ) ^ (p0 + k + 2) := by
+  let q : ℕ := p0 + k + 2
+  let T : ℤ := highBandEtaSpectralRationalPhaseNumerator p0 num den m
+  let e : ℝ := (18 * ((q : ℝ) + 4) + 4) / 2 ^ q
+  let θ : ℝ := -Real.pi * (m : ℝ) * ((num : ℝ) / (den : ℝ))
+  have hAngle :=
+    highBandEtaSpectralRationalPhaseNumerator_angle_error
+      p0 num den m hden hx
+  have htheta : |θ| ≤ (2 : ℝ) ^ (k + 1) := by
+    dsimp [θ]
+    rw [abs_mul, abs_mul, abs_neg,
+      abs_of_pos Real.pi_pos]
+    have hpi4 : Real.pi ≤ 4 := Real.pi_lt_four.le
+    have hpim : Real.pi * |(m : ℝ)| ≤ 4 * |(m : ℝ)| :=
+      mul_le_mul_of_nonneg_right hpi4 (abs_nonneg _)
+    calc
+      Real.pi * |(m : ℝ)| *
+          |(num : ℝ) / (den : ℝ)|
+        ≤ 4 * |(m : ℝ)| * 1 :=
+          mul_le_mul hpim hx (by positivity) (by positivity)
+      _ ≤ 16 * |(m : ℝ)| := by nlinarith
+      _ ≤ (2 : ℝ) ^ (k + 1) := hRange
+  have htriangle :
+      |(T : ℝ) / 2 ^ p0| ≤
+        |(T : ℝ) / 2 ^ p0 - θ| + |θ| := by
+    have h := abs_sub_abs_le_abs_sub
+      ((T : ℝ) / 2 ^ p0) θ
+    linarith
+  have hTscaled :
+      |(T : ℝ) / 2 ^ p0| ≤
+        (2 : ℝ) ^ (k + 1) + 1 := by
+    have hAngleBound : |(T : ℝ) / 2 ^ p0 - θ| ≤ 1 :=
+      hAngle.trans hAngleSmall
+    linarith
+  have hpow : (2 : ℝ) ^ (k + 1) + 1 ≤
+      4 * (2 : ℝ) ^ k := by
+    have hk : 1 ≤ (2 : ℝ) ^ k :=
+      one_le_pow₀ (by norm_num)
+    rw [pow_succ]
+    linarith
+  have hTfinal : |(T : ℝ) / 2 ^ p0| ≤
+      4 * (2 : ℝ) ^ k :=
+    hTscaled.trans hpow
+  have hp0pos : 0 < (2 : ℝ) ^ p0 := by positivity
+  have hTbound :
+      |(T : ℝ)| ≤ 4 * (2 : ℝ) ^ (p0 + k) := by
+    have hTbound' :
+        |(T : ℝ)| ≤
+          (4 * (2 : ℝ) ^ k) * (2 : ℝ) ^ p0 := by
+      rw [abs_div, abs_of_pos hp0pos] at hTfinal
+      exact (div_le_iff₀ hp0pos).mp hTfinal
+    calc
+      |(T : ℝ)| ≤
+          (4 * (2 : ℝ) ^ k) * (2 : ℝ) ^ p0 := hTbound'
+      _ = 4 * (2 : ℝ) ^ (p0 + k) := by
+        rw [pow_add]
+        ring
+  have hq : q = p0 + k + 2 := rfl
+  have hbase :=
+    GFx.expIwide_error (p0 + k) hp0 T hTbound
+  have hw : ‖Complex.exp
+      (Complex.I * (((T : ℝ) / (2 : ℝ) ^ (p0 + k) : ℝ) : ℂ))‖ = 1 :=
+    GFx.norm_exp_I_mul _
+  let w : ℂ :=
+    Complex.exp
+      (Complex.I * (((T : ℝ) / (2 : ℝ) ^ (p0 + k) : ℝ) : ℂ))
+  have hbase' :
+      ‖GFx.val q (GFx.expIwide (p0 + k) T) - w‖ ≤ e := by
+    simpa [q, e, w] using hbase
+  have he : 0 ≤ e := by
+    dsimp [e]
+    positivity
+  have hmono :=
+    highBandEtaSpectralRealExpSquareError_le_of_prefix
+      q e he s k hs
+  have hEs :
+      GFx.realExpSquareError q e s ≤ 1 :=
+    hmono.trans (by simpa [q, e] using hRepeated)
+  have hsquare :=
+    GFx.squareN_error q s (GFx.expIwide (p0 + k) T)
+      w e hw he hbase'
+  have hwpow : ‖w ^ (2 ^ s)‖ ≤ 1 := by
+    rw [norm_pow]
+    exact pow_le_one₀ (norm_nonneg _) (by rw [hw]; norm_num)
+  have hnorm :
+      ‖GFx.val q
+          (GFx.squareN q s (GFx.expIwide (p0 + k) T))‖ ≤ 2 := by
+    calc
+      _ = ‖w ^ (2 ^ s) +
+          (GFx.val q
+            (GFx.squareN q s (GFx.expIwide (p0 + k) T)) -
+            w ^ (2 ^ s))‖ := by congr 1; ring
+      _ ≤ ‖w ^ (2 ^ s)‖ +
+          ‖GFx.val q
+            (GFx.squareN q s (GFx.expIwide (p0 + k) T)) -
+            w ^ (2 ^ s)‖ := norm_add_le _ _
+      _ ≤ 1 + GFx.realExpSquareError q e s :=
+        add_le_add hwpow hsquare
+      _ ≤ 2 := by linarith
+  simpa [highBandEtaSpectralRationalPhaseSquarePrefix, q, T] using
+    highBandEtaSpectralCoordinateMagnitude_le_of_val_norm
+      q (GFx.squareN q s (GFx.expIwide (p0 + k) T)) 2 hnorm
+
+/-- All rounded multiplications in the outer rational-phase squaring
+chain have raw integer-temporary width certificates. -/
+theorem highBandEtaSpectralRationalPhaseOuterSquareRawBitLengths_le
+    (p0 k : ℕ) (num den m : ℤ)
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
+    (hRange : 16 * |(m : ℝ)| ≤ (2 : ℝ) ^ (k + 1))
+    (hAngleSmall :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1)
+    (hp0 : 5 ≤ p0 + k)
+    (hRepeated :
+      GFx.realExpSquareError (p0 + k + 2)
+        ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+          2 ^ (p0 + k + 2)) k ≤ 1) :
+    ∀ s, s < k →
+      highBandEtaSpectralMulRRawBitLengths
+        (p0 + k + 2)
+        (highBandEtaSpectralRationalPhaseSquarePrefix
+          p0 k num den m s)
+        (highBandEtaSpectralRationalPhaseSquarePrefix
+          p0 k num den m s) 2 2 ∧
+      highBandEtaSpectralMulRCoordinateBitLengths
+        (p0 + k + 2)
+        (highBandEtaSpectralRationalPhaseSquarePrefix
+          p0 k num den m s)
+        (highBandEtaSpectralRationalPhaseSquarePrefix
+          p0 k num den m s) 2 2 := by
+  intro s hs
+  have hmag :=
+    highBandEtaSpectralRationalPhasePrefixCoordinateMagnitude_le
+      p0 k num den m hden hx hRange hAngleSmall hp0 hRepeated
+      s (by omega)
+  exact ⟨
+    highBandEtaSpectralMulRRawBitLengths_le
+      (p0 + k + 2)
+      (highBandEtaSpectralRationalPhaseSquarePrefix
+        p0 k num den m s)
+      (highBandEtaSpectralRationalPhaseSquarePrefix
+        p0 k num den m s) 2 2 hmag hmag,
+    highBandEtaSpectralMulRCoordinateBitLengths_le
+      (p0 + k + 2)
+      (highBandEtaSpectralRationalPhaseSquarePrefix
+        p0 k num den m s)
+      (highBandEtaSpectralRationalPhaseSquarePrefix
+        p0 k num den m s) 2 2 hmag hmag
+  ⟩
+
+
 end ThreeTen
 end DirichletDivisor
