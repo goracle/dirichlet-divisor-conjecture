@@ -811,5 +811,92 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_error_of_eta_samples
     r pArg p0 k m εη εχ hεη hεχ hrArg hsize hsample hphase
 
 
+
+/-- Parameter-specialized normalized DFT certificate. Both numerical
+tables are now the actual tables already present in the repository:
+the eta samples use the Fourier-certified bump-mass reciprocal, and the
+phase samples use the fixed-point pi/exponential evaluator. The only
+remaining hypotheses are the explicit precision/range conditions of those
+two component theorems. -/
+theorem highBandEtaSpectralFixedPointDFTCoefficient_error_of_fourier_samples
+    (r pArg p0 k : ℕ) (m : ℤ)
+    (hr : 1 ≤ r) (hrArg : r ≤ pArg)
+    (hrq : r ≤ p0 + k + 2) (hqp : 2 * pArg ≤ p0 + k + 2)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) *
+          (2 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ (p0 + k + 2) / (2 : ℝ) ^ pArg)
+    (hA : 8 ≤
+      Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)))
+    (hsmall :
+      bumpMassFourierGridError r pArg (p0 + k + 2) ≤ 1 / 8)
+    (hsize : 2 ^ (r + 1) ≤ 2 ^ (p0 + k + 2))
+    (hRange : 16 * |(m : ℝ)| ≤ 2 ^ (k + 1))
+    (hAngleSmall :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1)
+    (hp0 : 5 ≤ p0 + k) :
+    ‖val (p0 + k + 2)
+        (highBandEtaSpectralFixedPointDFTCoefficient
+          r pArg p0 k m) -
+      highBandEtaSpectralGridCoefficient (2 ^ (r + 1)) m‖ ≤
+      1 / 2 ^ (p0 + k + 2) +
+        2 * (1 / 2 ^ (p0 + k + 2) +
+          highBandEtaDyadicFourierError pArg pArg
+            (p0 + k + 2) r *
+            (1 +
+              realExpSquareError (p0 + k + 2)
+                ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+                  2 ^ (p0 + k + 2)) k +
+              2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+                1 / (2 * 2 ^ p0))) +
+          4 * (realExpSquareError (p0 + k + 2)
+                ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+                  2 ^ (p0 + k + 2)) k +
+              2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+                1 / (2 * 2 ^ p0))) +
+        4 * (2 ^ (r + 1) : ℝ) /
+          (2 * (2 : ℝ) ^ (p0 + k + 2)) := by
+  let q : ℕ := p0 + k + 2
+  let εη : ℝ := highBandEtaDyadicFourierError pArg pArg q r
+  let εχ : ℝ :=
+    realExpSquareError q
+      ((18 * ((q : ℝ) + 4) + 4) / 2 ^ q) k +
+      2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0))
+  have hεη : 0 ≤ εη := by
+    dsimp [εη]
+    unfold highBandEtaDyadicFourierError
+    positivity
+  have hεχ : 0 ≤ εχ := by
+    dsimp [εχ]
+    positivity
+  have hsample :
+      ∀ j ∈ Finset.range (2 ^ (r + 1)),
+        ‖val q
+            (highBandKernelFixedPointEtaGridSample r pArg q j) -
+          (eta (bumpMassGridPoint r pArg j) : ℂ)‖ ≤ εη := by
+    intro j hj
+    exact highBandKernelFixedPointEtaGridSample_error_of_fourier_alias
+      r pArg q j hr hrArg hrq hqp
+      (by simpa [q] using hbudget)
+      hA (by simpa [q] using hsmall)
+      (Finset.mem_range.mp hj)
+  have hphase :
+      ∀ j ∈ Finset.range (2 ^ (r + 1)),
+        ‖val q
+            (highBandEtaSpectralFixedPointPhase p0 k r pArg j m) -
+          AddCircle.fourier (-m)
+            (bumpMassGridPoint r pArg j :
+              AddCircle highBandEtaPeriod)‖ ≤ εχ := by
+    intro j hj
+    exact highBandEtaSpectralFixedPointPhase_circle_error
+      p0 k r pArg j m hrArg (Finset.mem_range.mp hj)
+      hRange hAngleSmall hp0
+  have hresult :=
+    highBandEtaSpectralFixedPointDFTCoefficient_error_of_eta_samples
+      r pArg p0 k m hεη hεχ hrArg hsize hsample hphase
+  simpa [q, εη, εχ] using hresult
+
 end ThreeTen
 end DirichletDivisor
