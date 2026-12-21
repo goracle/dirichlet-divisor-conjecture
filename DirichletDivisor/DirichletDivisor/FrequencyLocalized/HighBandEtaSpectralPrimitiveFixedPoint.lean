@@ -1336,5 +1336,243 @@ theorem highBandEtaSpectralNegativeModeTermFixedPoint_analytic_error
     r pArg p0 k m num den hm hq εcoeff εphase
     hεcoeff hεphase hcoeff hphaseX hphaseStart
 
+
+
+/-- The zero-mode fixed-point product approximates c₀(x+1). -/
+theorem highBandEtaSpectralZeroModeTermFixedPoint_product_error
+    (r pArg p0 k : ℕ) (num den : ℤ)
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
+    (εcoeff : ℝ) (hεcoeff : 0 ≤ εcoeff)
+    (hcoeff :
+      ‖val (p0 + k + 2)
+          (highBandEtaSpectralFixedPointDFTCoefficient
+            r pArg p0 k 0) -
+        highBandEtaPeriodicFourierCoeff 0‖ ≤ εcoeff) :
+    ‖val (p0 + k + 2)
+        (highBandEtaSpectralZeroModeTermFixedPoint
+          r pArg p0 k num den) -
+      highBandEtaPeriodicFourierCoeff 0 *
+        ((((num : ℝ) / (den : ℝ) + 1 : ℝ)) : ℂ)‖ ≤
+      1 / 2 ^ (p0 + k + 2) +
+        εcoeff * (2 + 1 / (2 * 2 ^ (p0 + k + 2))) +
+        (2 ^ 15 : ℝ) * (1 / (2 * 2 ^ (p0 + k + 2))) := by
+  let q : ℕ := p0 + k + 2
+  let a : GFx :=
+    highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k 0
+  let b : GFx := highBandEtaSpectralRationalOffsetFixedPoint q num den
+  let A : ℂ := highBandEtaPeriodicFourierCoeff 0
+  let x : ℝ := (num : ℝ) / (den : ℝ)
+  let B : ℂ := ((x + 1 : ℝ) : ℂ)
+  let εb : ℝ := 1 / (2 * 2 ^ q)
+  have hεb : 0 ≤ εb := by positivity
+  have hA : ‖A‖ ≤ (2 ^ 15 : ℝ) := by
+    dsimp [A]
+    have h := highBandEtaPeriodicFourierCoeff_norm_le (0 : ℤ)
+    have hexp : Real.exp (-Real.sqrt (2 * |(0 : ℝ)|)) ≤ 1 := by
+      apply Real.exp_le_one_iff.mpr
+      nlinarith [Real.sqrt_nonneg (2 * |(0 : ℝ)|)]
+    calc
+      ‖highBandEtaPeriodicFourierCoeff 0‖
+          ≤ 2 ^ 15 * Real.exp (-Real.sqrt (2 * |(0 : ℝ)|)) := h
+      _ ≤ 2 ^ 15 := by nlinarith
+  have hB : ‖B‖ ≤ 2 := by
+    dsimp [B, x]
+    rw [Complex.norm_real, Real.norm_eq_abs]
+    have hmem := abs_le.mp hx
+    have hnonneg : 0 ≤ (num : ℝ) / (den : ℝ) + 1 := by linarith
+    have hupper : (num : ℝ) / (den : ℝ) + 1 ≤ 2 := by linarith
+    rw [abs_of_nonneg hnonneg]
+    exact hupper
+  have hvalb :
+      ‖val q b - B‖ ≤ εb := by
+    dsimp [b, B, x, εb, q]
+    simpa [highBandEtaSpectralRationalOffsetFixedPoint] using
+      highBandEtaSpectralRationalOffsetFixedPoint_error
+        (p0 + k + 2) num den hden
+  have hvalbNorm : ‖val q b‖ ≤ 2 + εb := by
+    calc
+      ‖val q b‖ = ‖B + (val q b - B)‖ := by congr 1; ring
+      _ ≤ ‖B‖ + ‖val q b - B‖ := norm_add_le _ _
+      _ ≤ 2 + εb := add_le_add hB hvalb
+  have hprod :
+      ‖val q a * val q b - A * B‖ ≤
+        εcoeff * (2 + εb) + (2 ^ 15 : ℝ) * εb := by
+    have hdecomp :
+        val q a * val q b - A * B =
+          (val q a - A) * val q b + A * (val q b - B) := by ring
+    rw [hdecomp]
+    calc
+      ‖(val q a - A) * val q b + A * (val q b - B)‖
+        ≤ ‖val q a - A‖ * ‖val q b‖ +
+            ‖A‖ * ‖val q b - B‖ := by
+              rw [norm_add_le, norm_mul, norm_mul]
+      _ ≤ εcoeff * (2 + εb) + (2 ^ 15 : ℝ) * εb := by
+        apply add_le_add
+        · exact mul_le_mul (by simpa [a, A, q] using hcoeff)
+            hvalbNorm (norm_nonneg _) hεcoeff
+        · exact mul_le_mul hA hvalb (norm_nonneg _) (by positivity)
+  have hround := GFx.mulR_error q a b
+  have hdef :
+      highBandEtaSpectralZeroModeTermFixedPoint
+          r pArg p0 k num den = GFx.mulR q a b := by
+    simp [highBandEtaSpectralZeroModeTermFixedPoint, a, b, q]
+  change ‖val q
+      (highBandEtaSpectralZeroModeTermFixedPoint
+        r pArg p0 k num den) - A * B‖ ≤ _
+  rw [hdef]
+  calc
+    ‖val q (GFx.mulR q a b) - A * B‖
+      ≤ ‖val q (GFx.mulR q a b) - val q a * val q b‖ +
+          ‖val q a * val q b - A * B‖ :=
+        norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ 1 / 2 ^ q +
+        (εcoeff * (2 + εb) + (2 ^ 15 : ℝ) * εb) :=
+      add_le_add hround hprod
+    _ = 1 / 2 ^ (p0 + k + 2) +
+        εcoeff * (2 + 1 / (2 * 2 ^ (p0 + k + 2))) +
+        (2 ^ 15 : ℝ) * (1 / (2 * 2 ^ (p0 + k + 2))) := by
+      simp [q, εb]
+      ring
+
+/-- A uniform per-mode certificate composes into a finite symmetric
+spectral primitive certificate. The accumulator performs exact coordinate-
+wise addition, so the total error is the zero-mode error plus one error
+charge for each positive and negative retained mode. -/
+theorem highBandEtaSpectralPrimitiveFiniteSumFixedPoint_error_of_modes
+    (r pArg p0 k L : ℕ) (num den : ℤ) (x : ℝ)
+    (εzero εmode : ℝ)
+    (hεzero : 0 ≤ εzero) (hεmode : 0 ≤ εmode)
+    (hzero :
+      ‖val (p0 + k + 2)
+          (highBandEtaSpectralZeroModeTermFixedPoint
+            r pArg p0 k num den) -
+        highBandEtaSpectralPrimitiveMode 0 x‖ ≤ εzero)
+    (hpositive :
+      ∀ j ∈ Finset.range L,
+        ‖val (p0 + k + 2)
+            (highBandEtaSpectralPositiveModeTermFixedPoint
+              r pArg p0 k (j + 1) num den) -
+          highBandEtaSpectralPrimitiveMode
+            ((j + 1 : ℕ) : ℤ) x‖ ≤ εmode)
+    (hnegative :
+      ∀ j ∈ Finset.range L,
+        ‖val (p0 + k + 2)
+            (highBandEtaSpectralNegativeModeTermFixedPoint
+              r pArg p0 k (j + 1) num den) -
+          highBandEtaSpectralPrimitiveMode
+            (-((j + 1 : ℕ) : ℤ)) x‖ ≤ εmode) :
+    ‖val (p0 + k + 2)
+        (highBandEtaSpectralPrimitiveFiniteSumFixedPoint
+          r pArg p0 k L num den) -
+      GFx.highBandEtaSpectralPrimitiveFiniteSum L x‖ ≤
+      εzero + 2 * (L : ℝ) * εmode := by
+  let q : ℕ := p0 + k + 2
+  let zeroTerm : GFx :=
+    highBandEtaSpectralZeroModeTermFixedPoint r pArg p0 k num den
+  let posTerm : ℕ → GFx := fun j =>
+    highBandEtaSpectralPositiveModeTermFixedPoint
+      r pArg p0 k (j + 1) num den
+  let negTerm : ℕ → GFx := fun j =>
+    highBandEtaSpectralNegativeModeTermFixedPoint
+      r pArg p0 k (j + 1) num den
+  let posMode : ℕ → ℂ := fun j =>
+    highBandEtaSpectralPrimitiveMode ((j + 1 : ℕ) : ℤ) x
+  let negMode : ℕ → ℂ := fun j =>
+    highBandEtaSpectralPrimitiveMode (-((j + 1 : ℕ) : ℤ)) x
+  let P : ℂ := ∑ j ∈ Finset.range L, val q (posTerm j)
+  let P0 : ℂ := ∑ j ∈ Finset.range L, posMode j
+  let Q : ℂ := ∑ j ∈ Finset.range L, val q (negTerm j)
+  let Q0 : ℂ := ∑ j ∈ Finset.range L, negMode j
+  have hvalPos :
+      val q (highBandEtaSpectralFixedPointTermSum q L posTerm) = P := by
+    simpa [P, posTerm, q] using
+      val_highBandEtaSpectralFixedPointTermSum q L posTerm
+  have hvalNeg :
+      val q (highBandEtaSpectralFixedPointTermSum q L negTerm) = Q := by
+    simpa [Q, negTerm, q] using
+      val_highBandEtaSpectralFixedPointTermSum q L negTerm
+  have hval :
+      val q
+          (highBandEtaSpectralPrimitiveFiniteSumFixedPoint
+            r pArg p0 k L num den) =
+        val q zeroTerm + (P + Q) := by
+    simp [highBandEtaSpectralPrimitiveFiniteSumFixedPoint,
+      zeroTerm, posTerm, negTerm, q, val_add, hvalPos, hvalNeg, P, Q]
+  have hP :
+      ‖P - P0‖ ≤ (L : ℝ) * εmode := by
+    have heq :
+        P - P0 = ∑ j ∈ Finset.range L,
+          (val q (posTerm j) - posMode j) := by
+      dsimp [P, P0]
+      rw [← Finset.sum_sub_distrib]
+    rw [heq]
+    calc
+      ‖∑ j ∈ Finset.range L,
+          (val q (posTerm j) - posMode j)‖
+        ≤ ∑ j ∈ Finset.range L,
+            ‖val q (posTerm j) - posMode j‖ := norm_sum_le _ _
+      _ ≤ ∑ _j ∈ Finset.range L, εmode := by
+            apply Finset.sum_le_sum
+            intro j hj
+            exact hpositive j hj
+      _ = (L : ℝ) * εmode := by simp
+  have hQ :
+      ‖Q - Q0‖ ≤ (L : ℝ) * εmode := by
+    have heq :
+        Q - Q0 = ∑ j ∈ Finset.range L,
+          (val q (negTerm j) - negMode j) := by
+      dsimp [Q, Q0]
+      rw [← Finset.sum_sub_distrib]
+    rw [heq]
+    calc
+      ‖∑ j ∈ Finset.range L,
+          (val q (negTerm j) - negMode j)‖
+        ≤ ∑ j ∈ Finset.range L,
+            ‖val q (negTerm j) - negMode j‖ := norm_sum_le _ _
+      _ ≤ ∑ _j ∈ Finset.range L, εmode := by
+            apply Finset.sum_le_sum
+            intro j hj
+            exact hnegative j hj
+      _ = (L : ℝ) * εmode := by simp
+  have htarget :
+      GFx.highBandEtaSpectralPrimitiveFiniteSum L x =
+        highBandEtaSpectralPrimitiveMode 0 x + (P0 + Q0) := by
+    unfold GFx.highBandEtaSpectralPrimitiveFiniteSum
+    dsimp [P0, Q0, posMode, negMode]
+    abel
+  rw [hval, htarget]
+  have hsum :
+      ‖(val q zeroTerm + (P + Q)) -
+          (highBandEtaSpectralPrimitiveMode 0 x + (P0 + Q0))‖ ≤
+        εzero + (L : ℝ) * εmode + (L : ℝ) * εmode := by
+    have heq :
+        (val q zeroTerm + (P + Q)) -
+            (highBandEtaSpectralPrimitiveMode 0 x + (P0 + Q0)) =
+          (val q zeroTerm - highBandEtaSpectralPrimitiveMode 0 x) +
+            ((P - P0) + (Q - Q0)) := by abel
+    rw [heq]
+    calc
+      ‖(val q zeroTerm - highBandEtaSpectralPrimitiveMode 0 x) +
+          ((P - P0) + (Q - Q0))‖
+        ≤ ‖val q zeroTerm - highBandEtaSpectralPrimitiveMode 0 x‖ +
+            ‖(P - P0) + (Q - Q0)‖ := norm_add_le _ _
+      _ ≤ εzero + (‖P - P0‖ + ‖Q - Q0‖) := by
+            have hinner := norm_add_le (P - P0) (Q - Q0)
+            linarith
+      _ ≤ εzero + ((L : ℝ) * εmode + (L : ℝ) * εmode) :=
+            add_le_add_left (add_le_add hP hQ) εzero
+  calc
+    ‖val q
+        (highBandEtaSpectralPrimitiveFiniteSumFixedPoint
+          r pArg p0 k L num den) -
+      GFx.highBandEtaSpectralPrimitiveFiniteSum L x‖
+      = ‖(val q zeroTerm + (P + Q)) -
+          (highBandEtaSpectralPrimitiveMode 0 x + (P0 + Q0))‖ := by
+            simpa using hsum
+    _ ≤ εzero + 2 * (L : ℝ) * εmode := by
+      have hsum' := hsum
+      nlinarith
+
 end ThreeTen
 end DirichletDivisor
