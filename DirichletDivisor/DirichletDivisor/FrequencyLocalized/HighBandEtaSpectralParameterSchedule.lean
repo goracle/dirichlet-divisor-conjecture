@@ -1049,5 +1049,85 @@ theorem highBandEtaSpectralCompletePrimitivePrecisionContract_eventually :
     highBandEtaSpectralPiBits,
     highBandEtaSpectralRangeBits] using hcontract
 
+
+
+/-- The actual support-clamped fixed-point spectral primitive now has an
+unconditional eventual N-dependent error bound. Every arithmetic and
+alias hypothesis is discharged by the common logarithmic schedule. -/
+theorem highBandEtaSpectralPrimitiveScheduledError :
+    ∃ N₀ : ℕ, 2 ≤ N₀ ∧
+      ∀ N : ℕ, N₀ ≤ N →
+        ∀ num den : ℤ, 0 < den →
+          |highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal
+              (highBandEtaSpectralGridExponent N)
+              (highBandEtaSpectralArgumentBits N)
+              (highBandEtaSpectralPiBits N)
+              (highBandEtaSpectralRangeBits N)
+              (highBandEtaSpectralPrimitiveCutoff N)
+              num den -
+            GFx.highBandEtaPrimitive ((num : ℝ) / (den : ℝ))| ≤
+          highBandEtaSpectralPrimitiveFixedPointErrorBound
+              (highBandEtaSpectralGridExponent N)
+              (highBandEtaSpectralArgumentBits N)
+              (highBandEtaSpectralPiBits N)
+              (highBandEtaSpectralRangeBits N)
+              (highBandEtaSpectralPrimitiveCutoff N) +
+          2 ^ 17 *
+            Real.exp
+              (-Real.sqrt
+                (highBandEtaSpectralPrimitiveCutoff N : ℝ)) *
+            (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) := by
+  obtain ⟨N₀, hN₀, hcontract⟩ :=
+    highBandEtaSpectralCompletePrimitivePrecisionContract_eventually
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N hN num den hden
+  let lgN := highBandEtaSpectralLogBits N
+  let r := highBandEtaSpectralGridExponent N
+  let L := highBandEtaSpectralPrimitiveCutoff N
+  let pArg := highBandEtaSpectralArgumentBits N
+  let p0 := highBandEtaSpectralPiBits N
+  let k := highBandEtaSpectralRangeBits N
+  let q := p0 + k + 2
+  have hbundle := hcontract N hN
+  have hbundle' :
+      highBandEtaSpectralFixedPointCutoffThreshold ≤ L ∧
+      (1 ≤ r ∧
+        r ≤ pArg ∧
+        r ≤ q ∧
+        2 * pArg ≤ q ∧
+        r ≤ p0 + k ∧
+        5 ≤ p0 + k ∧
+        8 ≤ q ∧
+        2 ^ (r + 1) ≤ 2 ^ q ∧
+        16 * (L : ℝ) ≤ 2 ^ (k + 1) ∧
+        20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0) ≤ 1 ∧
+        highBandEtaSpectralAliasCutoff ≤
+          2 ^ (r + 1) - (L + 1) ∧
+        L + 1 ≤ 2 ^ (r + 1) ∧
+        8 ≤ Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ))) ∧
+      (4 : ℝ) ^ (2 * pArg) *
+          (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ pArg ∧
+      GFx.bumpMassFourierGridError r pArg q ≤ 1 / 8 := by
+    simpa [lgN, r, L, pArg, p0, k, q,
+      highBandEtaSpectralLogBits,
+      highBandEtaSpectralGridExponent,
+      highBandEtaSpectralPrimitiveCutoff,
+      highBandEtaSpectralArgumentBits,
+      highBandEtaSpectralPiBits,
+      highBandEtaSpectralRangeBits] using hbundle
+  rcases hbundle' with ⟨hL₀, hret, hbudget, hsmall⟩
+  rcases hret with
+    ⟨hr, hrArg, hrq, hqp, hrp0k, hp0k, hq8,
+      hsize, hRangeL, hAngleSmallL, hcut, hgrid, hA⟩
+  have hprimitive :=
+    Classical.choose_spec
+      highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal_total_error
+  simpa [r, L, pArg, p0, k, q] using
+    hprimitive r pArg p0 k L num den hL₀ hden hq8
+      hr hrArg hrq hqp hbudget hA hsmall hsize
+      hRangeL hAngleSmallL hp0k hcut hgrid
+
 end ThreeTen
 end DirichletDivisor
