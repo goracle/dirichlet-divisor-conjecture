@@ -2235,5 +2235,125 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped_total_error :
       rw [hclamp]
       simpa [x] using hinterior
 
+
+
+/-- The support-clamped fixed-point primitive has the same total
+stretched-exponential error for every rational input, including the two
+saturated exterior regions. -/
+theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped_total_error :
+    ∃ L₀ : ℕ, ∀ r pArg p0 k L : ℕ, ∀ num den : ℤ,
+      L₀ ≤ L →
+      0 < den →
+      8 ≤ p0 + k + 2 →
+      1 ≤ r → r ≤ pArg →
+      r ≤ p0 + k + 2 →
+      2 * pArg ≤ p0 + k + 2 →
+      (4 : ℝ) ^ (2 * pArg) *
+          (2 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ (p0 + k + 2) / (2 : ℝ) ^ pArg →
+      8 ≤ Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) →
+      bumpMassFourierGridError r pArg (p0 + k + 2) ≤ 1 / 8 →
+      2 ^ (r + 1) ≤ 2 ^ (p0 + k + 2) →
+      16 * (L : ℝ) ≤ 2 ^ (k + 1) →
+      20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0) ≤ 1 →
+      5 ≤ p0 + k →
+      highBandEtaSpectralAliasCutoff ≤
+        2 ^ (r + 1) - (L + 1) →
+      L + 1 ≤ 2 ^ (r + 1) →
+      ‖val (p0 + k + 2)
+          (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+            r pArg p0 k L num den) -
+        (GFx.highBandEtaPrimitive
+          ((num : ℝ) / (den : ℝ)) : ℂ)‖ ≤
+        highBandEtaSpectralPrimitiveFixedPointErrorBound
+          r pArg p0 k L +
+          2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
+            (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) := by
+  obtain ⟨L₀, hfixed⟩ :=
+    highBandEtaSpectralPrimitiveFiniteSumFixedPoint_total_error
+  refine ⟨L₀, ?_⟩
+  intro r pArg p0 k L num den hL hden hq hr hrArg hrq hqp
+    hbudget hA hsmall hsize hRangeL hAngleSmallL hp0 hcut hgrid
+  let x : ℝ := (num : ℝ) / (den : ℝ)
+  by_cases hleft : num ≤ -den
+  · have hdenR : 0 < (den : ℝ) := by exact_mod_cast hden
+    have hxleft : x ≤ -1 := by
+      dsimp [x]
+      apply (div_le_iff₀ hdenR).2
+      have hcast : (num : ℝ) ≤ -(den : ℝ) := by
+        exact_mod_cast hleft
+      linarith
+    have hprimitiveZero :=
+      GFx.highBandEtaPrimitive_eq_zero_of_le_neg_one x hxleft
+    simp [highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped,
+      hleft, GFx.val_gzero, hprimitiveZero, x]
+  · by_cases hright : den ≤ num
+    · have hdenR : 0 < (den : ℝ) := by exact_mod_cast hden
+      have hxone : (den : ℝ) / (den : ℝ) = 1 := by
+        field_simp
+      have hxden : |(den : ℝ) / (den : ℝ)| ≤ 1 := by
+        rw [hxone]
+        norm_num
+      have hendpoint :=
+        hfixed r pArg p0 k L den den hL hden hxden hq hr hrArg hrq hqp
+          hbudget hA hsmall hsize hRangeL hAngleSmallL hp0 hcut hgrid
+      have hendpoint' :
+          ‖val (p0 + k + 2)
+              (highBandEtaSpectralPrimitiveFiniteSumFixedPoint
+                r pArg p0 k L den den) - (1 : ℂ)‖ ≤
+            highBandEtaSpectralPrimitiveFixedPointErrorBound
+              r pArg p0 k L +
+              2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
+                (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) := by
+        simpa [hxone, GFx.highBandEtaPrimitive_eq_one_of_one_le] using
+          hendpoint
+      have hnotleft : ¬ den ≤ -den := by omega
+      have hclamp :
+          highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+              r pArg p0 k L num den =
+            highBandEtaSpectralPrimitiveFiniteSumFixedPoint
+              r pArg p0 k L den den := by
+        simp [highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped,
+          hnotleft, hright]
+      have hxone' : x ≥ 1 := by
+        dsimp [x]
+        apply (le_div_iff₀ hdenR).2
+        exact_mod_cast hright
+      have hprimitiveOne' :=
+        GFx.highBandEtaPrimitive_eq_one_of_one_le x hxone'
+      rw [hclamp, hprimitiveOne']
+      exact hendpoint'
+    · have hleft' : -den < num := lt_of_not_ge hleft
+      have hright' : num < den := lt_of_not_ge hright
+      have hdenR : 0 < (den : ℝ) := by exact_mod_cast hden
+      have hxlo : -1 < x := by
+        dsimp [x]
+        apply (lt_div_iff₀ hdenR).2
+        have hcast : -(den : ℝ) < (num : ℝ) := by
+          exact_mod_cast hleft'
+        linarith
+      have hxhi : x < 1 := by
+        dsimp [x]
+        apply (div_lt_iff₀ hdenR).2
+        have hcast : (num : ℝ) < (den : ℝ) := by
+          exact_mod_cast hright'
+        exact hcast
+      have hxmem : |x| ≤ 1 := by
+        rw [abs_le]
+        constructor <;> linarith
+      have hinterior :=
+        hfixed r pArg p0 k L num den hL hden hxmem hq hr hrArg hrq hqp
+          hbudget hA hsmall hsize hRangeL hAngleSmallL hp0 hcut hgrid
+      have hclamp :
+          highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+              r pArg p0 k L num den =
+            highBandEtaSpectralPrimitiveFiniteSumFixedPoint
+              r pArg p0 k L num den := by
+        simp [highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped,
+          not_le_of_gt hleft', not_le_of_gt hright']
+      rw [hclamp]
+      simpa [x] using hinterior
+
 end ThreeTen
 end DirichletDivisor
