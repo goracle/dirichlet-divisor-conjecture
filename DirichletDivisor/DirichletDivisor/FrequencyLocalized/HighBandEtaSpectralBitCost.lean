@@ -430,6 +430,94 @@ theorem highBandEtaSpectralExpRealCoordinateMagnitude_le
       (Or.inr rfl) hcoeff
   simpa [GFx.expReal, z] using hhorner
 
+/-- Every intermediate rounded square in a range-reduced real
+exponential has O(2^q) integer coordinates. The proof uses the existing
+4^j error recurrence for each prefix j≤k; no final-output-only argument is
+being substituted for an intermediate bound. -/
+theorem highBandEtaSpectralExpRealWideIntermediateCoordinateMagnitude_le
+    (q k : ℕ) (T : ℤ)
+    (hT : |(T : ℝ)| ≤ (2 : ℝ) ^ q)
+    (hTneg : T ≤ 0)
+    (hbudget :
+      (4 : ℝ) ^ k * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ q) :
+    ∀ j, j ≤ k →
+      highBandEtaSpectralCoordinateMagnitude
+        (GFx.squareN q j (GFx.expReal q T)) ≤
+        2 * (2 : ℝ) ^ q := by
+  let e : ℝ := 2 * ((q : ℝ) + 4) / (2 : ℝ) ^ q
+  let w : ℂ := Complex.exp
+    ((((T : ℝ) / (2 : ℝ) ^ q : ℝ) : ℂ))
+  have he : 0 ≤ e := by dsimp [e]; positivity
+  have hsum :
+      e + 1 / (2 : ℝ) ^ q =
+        (2 * ((q : ℝ) + 4) + 1) / (2 : ℝ) ^ q := by
+    dsimp [e]
+    ring
+  have hscaled :
+      ((4 : ℝ) ^ k * (2 * ((q : ℝ) + 4) + 1)) /
+          (2 : ℝ) ^ q ≤ 1 := by
+    have hdiv :=
+      div_le_div_of_nonneg_right hbudget
+        (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ q)
+    calc
+      _ ≤ ((2 : ℝ) ^ q / (2 : ℝ) ^ q) := by
+        simpa using hdiv
+      _ = 1 := by field_simp
+  have hbudgetUnit :
+      (4 : ℝ) ^ k * (e + 1 / (2 : ℝ) ^ q) ≤ 1 := by
+    calc
+      _ = ((4 : ℝ) ^ k *
+          (2 * ((q : ℝ) + 4) + 1)) / (2 : ℝ) ^ q := by
+        rw [hsum]
+        ring
+      _ ≤ 1 := hscaled
+  have hrec :=
+    GFx.realExpSquareError_le_four_pow q k e he hbudgetUnit
+  have hw : ‖w‖ ≤ 1 := by
+    dsimp [w]
+    rw [Complex.norm_exp]
+    simp only [Complex.ofReal_re]
+    apply Real.exp_le_one_iff.mpr
+    exact div_nonpos_of_nonpos_of_nonneg
+      (by exact_mod_cast hTneg) (by positivity)
+  have h0 :
+      ‖GFx.val q (GFx.expReal q T) - w‖ ≤ e := by
+    have h := GFx.expReal_error q T hT
+    rw [Complex.ofReal_exp] at h
+    simpa [w, e] using h
+  intro j hj
+  have hErr : GFx.realExpSquareError q e j ≤ 1 := by
+    have hpow :
+        (4 : ℝ) ^ j ≤ (4 : ℝ) ^ k :=
+      pow_le_pow_right₀ (by norm_num) hj
+    have hA : 0 ≤ e + 1 / (2 : ℝ) ^ q := by positivity
+    calc
+      GFx.realExpSquareError q e j
+          ≤ (4 : ℝ) ^ j * (e + 1 / (2 : ℝ) ^ q) :=
+        hrec j hj
+      _ ≤ (4 : ℝ) ^ k * (e + 1 / (2 : ℝ) ^ q) :=
+        mul_le_mul_of_nonneg_right hpow hA
+      _ ≤ 1 := hbudgetUnit
+  have hsquare :=
+    GFx.squareN_error q j (GFx.expReal q T) w e hw he h0
+  have htarget : ‖w ^ (2 ^ j)‖ ≤ 1 := by
+    rw [norm_pow]
+    exact pow_le_one₀ (norm_nonneg _) hw
+  have hnorm :
+      ‖GFx.val q (GFx.squareN q j (GFx.expReal q T))‖ ≤ 2 := by
+    calc
+      _ = ‖w ^ (2 ^ j) +
+          (GFx.val q (GFx.squareN q j (GFx.expReal q T)) -
+            w ^ (2 ^ j))‖ := by congr 1; ring
+      _ ≤ ‖w ^ (2 ^ j)‖ +
+          ‖GFx.val q (GFx.squareN q j (GFx.expReal q T)) -
+            w ^ (2 ^ j)‖ := norm_add_le _ _
+      _ ≤ 1 + 1 := add_le_add htarget (by linarith [hsquare])
+      _ = 2 := by norm_num
+  exact highBandEtaSpectralCoordinateMagnitude_le_of_val_norm
+    q (GFx.squareN q j (GFx.expReal q T)) 2 hnorm
+
 /-- Exact fixed-point addition adds coordinate magnitudes without
 any rounding loss. -/
 theorem highBandEtaSpectralCoordinateMagnitude_add_le
