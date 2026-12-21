@@ -54,6 +54,24 @@ theorem highBandEtaSpectralCoordinateMagnitude_im_le
   change max |(a.re : ℝ)| |(a.im : ℝ)| ≤ B at h
   exact (le_max_right _ _).trans h
 
+/-- Real absolute-value triangle inequalities in explicit order. -/
+theorem highBandEtaSpectralRealAbsAdd_le (x y : ℝ) :
+    |x + y| ≤ |x| + |y| := by
+  apply abs_le.mpr
+  constructor
+  · have hx : -|x| ≤ x := neg_abs_le x
+    have hy : -|y| ≤ y := neg_abs_le y
+    linarith
+  · exact add_le_add (le_abs_self x) (le_abs_self y)
+
+/-- The corresponding absolute-value bound for a difference. -/
+theorem highBandEtaSpectralRealAbsSub_le (x y : ℝ) :
+    |x - y| ≤ |x| + |y| := by
+  calc
+    |x - y| = |x + -y| := by congr 1; ring
+    _ ≤ |x| + |-y| := highBandEtaSpectralRealAbsAdd_le x (-y)
+    _ = |x| + |y| := by rw [abs_neg]
+
 /-- Exact fixed-point addition adds coordinate magnitudes without
 any rounding loss. -/
 theorem highBandEtaSpectralCoordinateMagnitude_add_le
@@ -67,10 +85,10 @@ theorem highBandEtaSpectralCoordinateMagnitude_add_le
   have hBim := highBandEtaSpectralCoordinateMagnitude_im_le b B hb
   unfold highBandEtaSpectralCoordinateMagnitude GFx.add
   apply max_le
-  · simpa only [Int.cast_add] using
-      (abs_add_le (a.re : ℝ) (b.re : ℝ)).trans (add_le_add hAre hBre)
-  · simpa only [Int.cast_add] using
-      (abs_add_le (a.im : ℝ) (b.im : ℝ)).trans (add_le_add hAim hBim)
+  · exact (highBandEtaSpectralRealAbsAdd_le
+      (a.re : ℝ) (b.re : ℝ)).trans (add_le_add hAre hBre)
+  · exact (highBandEtaSpectralRealAbsAdd_le
+      (a.im : ℝ) (b.im : ℝ)).trans (add_le_add hAim hBim)
 
 /-- Exact subtraction obeys the same coordinate growth bound as addition. -/
 theorem highBandEtaSpectralCoordinateMagnitude_sub_le
@@ -84,18 +102,10 @@ theorem highBandEtaSpectralCoordinateMagnitude_sub_le
   have hBim := highBandEtaSpectralCoordinateMagnitude_im_le b B hb
   unfold highBandEtaSpectralCoordinateMagnitude GFx.sub
   apply max_le
-  · have htri :
-        |(a.re : ℝ) - (b.re : ℝ)| ≤
-          |(a.re : ℝ)| + |(b.re : ℝ)| := by
-        simpa only [sub_zero, zero_sub, abs_neg] using
-          (abs_sub_le (a.re : ℝ) (0 : ℝ) (b.re : ℝ))
-    simpa only [Int.cast_sub] using htri.trans (add_le_add hAre hBre)
-  · have htri :
-        |(a.im : ℝ) - (b.im : ℝ)| ≤
-          |(a.im : ℝ)| + |(b.im : ℝ)| := by
-        simpa only [sub_zero, zero_sub, abs_neg] using
-          (abs_sub_le (a.im : ℝ) (0 : ℝ) (b.im : ℝ))
-    simpa only [Int.cast_sub] using htri.trans (add_le_add hAim hBim)
+  · exact (highBandEtaSpectralRealAbsSub_le
+      (a.re : ℝ) (b.re : ℝ)).trans (add_le_add hAre hBre)
+  · exact (highBandEtaSpectralRealAbsSub_le
+      (a.im : ℝ) (b.im : ℝ)).trans (add_le_add hAim hBim)
 
 
 /-- Coordinate growth of an exact finite sum of fixed-point words. The
@@ -148,7 +158,8 @@ theorem highBandEtaSpectralCoordinateMagnitude_rangeSum_le
         calc
           _ ≤ |(((Finset.range L).sum
                 (fun j => (terms j).re) : ℤ) : ℝ)| +
-              |((terms L).re : ℝ)| := abs_add_le _ _
+              |((terms L).re : ℝ)| :=
+            highBandEtaSpectralRealAbsAdd_le _ _
           _ ≤ (L : ℝ) * A + A := add_le_add hprevRe hlastRe
           _ = ((L + 1 : ℕ) : ℝ) * A := by push_cast; ring
       have hIm :
@@ -159,7 +170,8 @@ theorem highBandEtaSpectralCoordinateMagnitude_rangeSum_le
         calc
           _ ≤ |(((Finset.range L).sum
                 (fun j => (terms j).im) : ℤ) : ℝ)| +
-              |((terms L).im : ℝ)| := abs_add_le _ _
+              |((terms L).im : ℝ)| :=
+            highBandEtaSpectralRealAbsAdd_le _ _
           _ ≤ (L : ℝ) * A + A := add_le_add hprevIm hlastIm
           _ = ((L + 1 : ℕ) : ℝ) * A := by push_cast; ring
       unfold highBandEtaSpectralCoordinateMagnitude
@@ -235,19 +247,23 @@ theorem highBandEtaSpectralMulRRawNumeratorMagnitude_le
   have hmulRR :
       |(a.re : ℝ) * (b.re : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
-    exact mul_le_mul hAre hBre (abs_nonneg _) (mul_nonneg hA (by positivity))
+    have hBscale : 0 ≤ B * scale := mul_nonneg hB (by positivity)
+    exact mul_le_mul hAre hBre (abs_nonneg _) hBscale
   have hmulII :
       |(a.im : ℝ) * (b.im : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
-    exact mul_le_mul hAim hBim (abs_nonneg _) (mul_nonneg hA (by positivity))
+    have hBscale : 0 ≤ B * scale := mul_nonneg hB (by positivity)
+    exact mul_le_mul hAim hBim (abs_nonneg _) hBscale
   have hmulRI :
       |(a.re : ℝ) * (b.im : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
-    exact mul_le_mul hAre hBim (abs_nonneg _) (mul_nonneg hA (by positivity))
+    have hBscale : 0 ≤ B * scale := mul_nonneg hB (by positivity)
+    exact mul_le_mul hAre hBim (abs_nonneg _) hBscale
   have hmulIR :
       |(a.im : ℝ) * (b.re : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
-    exact mul_le_mul hAim hBre (abs_nonneg _) (mul_nonneg hA (by positivity))
+    have hBscale : 0 ≤ B * scale := mul_nonneg hB (by positivity)
+    exact mul_le_mul hAim hBre (abs_nonneg _) hBscale
   constructor
   · calc
       |((a.re * b.re - a.im * b.im : ℤ) : ℝ)|
@@ -255,9 +271,9 @@ theorem highBandEtaSpectralMulRRawNumeratorMagnitude_le
               (a.im : ℝ) * (b.im : ℝ)| := by push_cast; rfl
       _ ≤ |(a.re : ℝ) * (b.re : ℝ)| +
             |(a.im : ℝ) * (b.im : ℝ)| := by
-          simpa only [sub_zero, zero_sub, abs_neg] using
-            (abs_sub_le ((a.re : ℝ) * (b.re : ℝ)) (0 : ℝ)
-              ((a.im : ℝ) * (b.im : ℝ)))
+          highBandEtaSpectralRealAbsSub_le
+            ((a.re : ℝ) * (b.re : ℝ))
+            ((a.im : ℝ) * (b.im : ℝ))
       _ ≤ (A * scale) * (B * scale) +
             (A * scale) * (B * scale) :=
           add_le_add hmulRR hmulII
@@ -275,7 +291,7 @@ theorem highBandEtaSpectralMulRRawNumeratorMagnitude_le
               (a.im : ℝ) * (b.re : ℝ)| := by push_cast; rfl
       _ ≤ |(a.re : ℝ) * (b.im : ℝ)| +
             |(a.im : ℝ) * (b.re : ℝ)| :=
-          abs_add_le _ _
+          highBandEtaSpectralRealAbsAdd_le _ _
       _ ≤ (A * scale) * (B * scale) +
             (A * scale) * (B * scale) :=
           add_le_add hmulRI hmulIR
@@ -300,7 +316,8 @@ theorem highBandEtaSpectralRdivRawMagnitude_bounds
   · calc
       |((2 * x + (2 : ℤ) ^ p : ℤ) : ℝ)|
           = |2 * (x : ℝ) + (2 : ℝ) ^ p| := by push_cast; rfl
-      _ ≤ |2 * (x : ℝ)| + |(2 : ℝ) ^ p| := abs_add_le _ _
+      _ ≤ |2 * (x : ℝ)| + |(2 : ℝ) ^ p| :=
+        highBandEtaSpectralRealAbsAdd_le _ _
       _ = 2 * |(x : ℝ)| + (2 : ℝ) ^ p := by
         rw [abs_mul, abs_of_pos (by norm_num : (0:ℝ)<2),
           abs_of_nonneg (by positivity : (0:ℝ)≤(2:ℝ)^p)]
@@ -317,7 +334,8 @@ theorem highBandEtaSpectralRdivGRawMagnitude_bounds
   · calc
       |((2 * x + d : ℤ) : ℝ)|
           = |2 * (x : ℝ) + (d : ℝ)| := by push_cast; rfl
-      _ ≤ |2 * (x : ℝ)| + |(d : ℝ)| := abs_add_le _ _
+      _ ≤ |2 * (x : ℝ)| + |(d : ℝ)| :=
+        highBandEtaSpectralRealAbsAdd_le _ _
       _ = 2 * |(x : ℝ)| + |(d : ℝ)| := by
         rw [abs_mul, abs_of_pos (by norm_num : (0:ℝ)<2)]
   · norm_num [Int.cast_mul, abs_mul]
@@ -443,7 +461,8 @@ theorem highBandEtaSpectralIntegerAddBitLength_le
     calc
       |((x + y : ℤ) : ℝ)| =
           |(x : ℝ) + (y : ℝ)| := by push_cast; rfl
-      _ ≤ |(x : ℝ)| + |(y : ℝ)| := abs_add_le _ _
+      _ ≤ |(x : ℝ)| + |(y : ℝ)| :=
+        highBandEtaSpectralRealAbsAdd_le _ _
       _ ≤ (C : ℝ) * (2 : ℝ) ^ p +
             (D : ℝ) * (2 : ℝ) ^ p := add_le_add hx hy
       _ = (C + D : ℕ) * (2 : ℝ) ^ p := by
@@ -465,9 +484,8 @@ theorem highBandEtaSpectralIntegerSubBitLength_le
     calc
       |((x - y : ℤ) : ℝ)| =
           |(x : ℝ) - (y : ℝ)| := by push_cast; rfl
-      _ ≤ |(x : ℝ)| + |(y : ℝ)| := by
-        simpa only [sub_zero, zero_sub, abs_neg] using
-          (abs_sub_le (x : ℝ) (0 : ℝ) (y : ℝ))
+      _ ≤ |(x : ℝ)| + |(y : ℝ)| :=
+        highBandEtaSpectralRealAbsSub_le (x : ℝ) (y : ℝ)
       _ ≤ (C : ℝ) * (2 : ℝ) ^ p +
             (D : ℝ) * (2 : ℝ) ^ p := add_le_add hx hy
       _ = (C + D : ℕ) * (2 : ℝ) ^ p := by
