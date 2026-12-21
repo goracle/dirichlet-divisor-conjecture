@@ -1,6 +1,12 @@
 module
 
 public import TauCeti.Analysis.Fourier.VanDerCorput
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.Calculus.ContDiff.Basic
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 
 @[expose] public section
 
@@ -30,8 +36,9 @@ theorem cubic_iteratedDeriv_three (c β x : ℝ) :
   have d1 : ∀ z : ℝ, HasDerivAt (fun y : ℝ => c * y ^ 3 + (β * y ^ 2 + x * y))
       (3 * c * z ^ 2 + (2 * β * z + x)) z := by
     intro z
-    have h := ((hasDerivAt_pow 3 z).const_mul c).add
-      (((hasDerivAt_pow 2 z).const_mul β).add ((hasDerivAt_id' z).const_mul x))
+    have h := HasDerivAt.add (HasDerivAt.const_mul c (hasDerivAt_pow 3 z))
+      (HasDerivAt.add (HasDerivAt.const_mul β (hasDerivAt_pow 2 z))
+        (HasDerivAt.const_mul x (hasDerivAt_id' z)))
     refine h.congr_deriv ?_
     first
       | (norm_num; done)
@@ -40,8 +47,9 @@ theorem cubic_iteratedDeriv_three (c β x : ℝ) :
   have d2 : ∀ z : ℝ, HasDerivAt (fun y : ℝ => 3 * c * y ^ 2 + (2 * β * y + x))
       (6 * c * z + 2 * β) z := by
     intro z
-    have h := ((hasDerivAt_pow 2 z).const_mul (3 * c)).add
-      (((hasDerivAt_id' z).const_mul (2 * β)).add (hasDerivAt_const z x))
+    have h := HasDerivAt.add (HasDerivAt.const_mul (3 * c) (hasDerivAt_pow 2 z))
+      (HasDerivAt.add (HasDerivAt.const_mul (2 * β) (hasDerivAt_id' z))
+        (hasDerivAt_const z x))
     refine h.congr_deriv ?_
     first
       | (norm_num; done)
@@ -49,7 +57,7 @@ theorem cubic_iteratedDeriv_three (c β x : ℝ) :
       | ring
   have d3 : ∀ z : ℝ, HasDerivAt (fun y : ℝ => 6 * c * y + 2 * β) (6 * c) z := by
     intro z
-    have h := ((hasDerivAt_id' z).const_mul (6 * c)).add_const (2 * β)
+    have h := HasDerivAt.add_const (HasDerivAt.const_mul (6 * c) (hasDerivAt_id' z)) (2 * β)
     refine h.congr_deriv ?_
     first
       | (norm_num; done)
@@ -75,7 +83,8 @@ theorem cubic_vdc (c β x a b : ℝ) (hc : 0 < c) (hab : a < b) :
         (2 * (Real.pi : ℂ) * Complex.I * ((c * y ^ 3 + (β * y ^ 2 + x * y) : ℝ) : ℂ))‖ ≤
       14 * (2 * Real.pi * (6 * c)) ^ (-(1 / 3 : ℝ)) := by
   have hcd : ContDiff ℝ 3 (fun y : ℝ => c * y ^ 3 + (β * y ^ 2 + x * y)) := by
-    fun_prop
+    exact contDiff_const.mul (contDiff_id.pow 3) |>.add
+      ((contDiff_const.mul (contDiff_id.pow 2)).add (contDiff_const.mul contDiff_id))
   have hlow : ∀ y ∈ Icc a b, 6 * c ≤
       |iteratedDerivWithin 3 (fun y : ℝ => c * y ^ 3 + (β * y ^ 2 + x * y)) (Icc a b) y| := by
     intro y hy
