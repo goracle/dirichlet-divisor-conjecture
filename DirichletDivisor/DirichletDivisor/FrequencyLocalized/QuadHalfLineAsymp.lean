@@ -22,8 +22,9 @@ namespace ThreeTen
 /-- `‖e(a²/(4β))‖ = 1`. -/
 theorem quadHalfLine_phase_norm (a β : ℝ) :
     ‖Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (((a ^ 2 / (4 * β) : ℝ)) : ℂ))‖ = 1 := by
-  rw [Complex.norm_exp]
-  simp
+  rw [show (2 * (Real.pi : ℂ) * Complex.I * (((a ^ 2 / (4 * β) : ℝ)) : ℂ)) =
+      (((2 * Real.pi * (a ^ 2 / (4 * β)) : ℝ)) : ℂ) * Complex.I by push_cast; ring]
+  exact Complex.norm_exp_ofReal_mul_I _
 
 /-- The cancellation `e(a²/(4β)) · e(-β s²) = 1` at `s = -a/(2β)`. -/
 theorem quadHalfLine_phase_cancel (a β : ℝ) (hβ : 0 < β) :
@@ -67,7 +68,11 @@ theorem quadHalfLineValue_neg_first_order (a β : ℝ) (hβ : 0 < β) (ha : a < 
       1 / (2 * (Real.pi : ℂ) * Complex.I * ((-a : ℝ) : ℂ)) =
       E0 * ((fresnelInf β - fresnelPrim β s) -
         quadPhase 0 β (s : ℂ) / (fresnelK β * (s : ℂ))) := by
-    rw [hV, ← hKs, mul_sub, ← mul_div_assoc, hcancel]
+    have h1 : E0 * (quadPhase 0 β (s : ℂ) / (fresnelK β * (s : ℂ))) =
+        1 / (fresnelK β * (s : ℂ)) := by
+      rw [← mul_div_assoc, hcancel]
+    rw [hV, ← hKs]
+    linear_combination h1
   rw [hmain, norm_mul, quadHalfLine_phase_norm, one_mul]
   have h := fresnelInf_sub_prim_first_order β s hβ hspos
   have hn : ‖1 / fresnelK β ^ 2‖ = 1 / (4 * Real.pi * β) ^ 2 := by
