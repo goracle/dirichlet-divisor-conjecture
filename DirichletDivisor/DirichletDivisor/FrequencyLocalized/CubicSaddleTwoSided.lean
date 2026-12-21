@@ -90,7 +90,8 @@ theorem saddle_two_sided_error (i : ℕ) (c β : ℝ)
     rw [hKdef]; exact mul_pos hR (by positivity)
   have hK2pos : 0 < K2 := by
     rw [hK2def]; exact mul_pos hR2 (by positivity)
-  have hc := (saddleIntegrand_differentiable i c β).continuous.comp Complex.continuous_ofReal
+  have hc : Continuous fun y : ℝ => saddleIntegrand i c β (y : ℂ) :=
+    (saddleIntegrand_differentiable i c β).continuous.comp Complex.continuous_ofReal
   have hadj := intervalIntegral.integral_add_adjacent_intervals
     (hc.intervalIntegrable (μ := MeasureTheory.volume) (-K2) 0)
     (hc.intervalIntegrable (μ := MeasureTheory.volume) 0 K)
