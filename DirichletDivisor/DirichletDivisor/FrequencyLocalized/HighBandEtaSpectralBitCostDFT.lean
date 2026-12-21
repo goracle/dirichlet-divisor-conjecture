@@ -1864,10 +1864,7 @@ theorem highBandEtaSpectralPhaseFullRawBitLengths_le_of_schedule
     dsimp [S]
     omega
   have hq66 : q ≤ 66 * S := by
-    dsimp [q, S, highBandEtaSpectralOutputBits,
-      highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits,
-      highBandEtaSpectralLogBits]
-    omega
+    simpa [q, S] using highBandEtaSpectralOutputBits_le_66_scale N
   have hq10 : 10 ≤ q := by
     dsimp [q, highBandEtaSpectralOutputBits,
       highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits]
@@ -2044,10 +2041,7 @@ theorem highBandEtaSpectralBumpMassGridSampleFullRawBitLengths_le_of_schedule
     dsimp [S]
     omega
   have hq66 : q ≤ 66 * S := by
-    dsimp [q, S, highBandEtaSpectralOutputBits,
-      highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits,
-      highBandEtaSpectralLogBits]
-    omega
+    simpa [q, S] using highBandEtaSpectralOutputBits_le_66_scale N
   have hcoeff :
       ∀ a, a ≤ q + 4 →
         highBandEtaSpectralExpCoeffScaledRawBitLengths q a S := by
