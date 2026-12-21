@@ -661,5 +661,152 @@ theorem mulR_mulR_error
 
 end GFx
 
+
+
+/-! ## Finite fixed-point spectral primitive table -/
+
+/-- Fixed-point representation of x+1 for an exact rational endpoint
+x=num/den. -/
+def highBandEtaSpectralRationalOffsetFixedPoint
+    (q : ℕ) (num den : ℤ) : GFx :=
+  ⟨rdivG ((2 : ℤ) ^ q * (num + den)) den, 0⟩
+
+/-- The rational offset table approximates x+1 with half an output ulp. -/
+theorem highBandEtaSpectralRationalOffsetFixedPoint_error
+    (q : ℕ) (num den : ℤ) (hden : 0 < den) :
+    ‖val q (highBandEtaSpectralRationalOffsetFixedPoint q num den) -
+      ((((num : ℝ) / (den : ℝ) + 1 : ℝ)) : ℂ)‖ ≤
+        1 / (2 * 2 ^ q) := by
+  let R : ℤ := rdivG ((2 : ℤ) ^ q * (num + den)) den
+  have hround :=
+    rdivG_error ((2 : ℤ) ^ q * (num + den)) den hden
+  have hdenR : 0 < (den : ℝ) := by exact_mod_cast hden
+  have hscale :
+      |(R : ℝ) / (2 : ℝ) ^ q -
+        ((num : ℝ) / (den : ℝ) + 1)| ≤ 1 / (2 * 2 ^ q) := by
+    have hsum :
+        ((num + den : ℤ) : ℝ) =
+          (num : ℝ) + (den : ℝ) := by push_cast; ring
+    have hround' :
+        |(R : ℝ) -
+          (2 : ℝ) ^ q * ((num : ℝ) / (den : ℝ) + 1)| ≤ 1 / 2 := by
+      simpa [R, hsum, div_eq_mul_inv, mul_add, mul_assoc,
+        mul_left_comm, mul_comm] using hround
+    rw [← sub_div, abs_div,
+      abs_of_pos (by positivity : (0 : ℝ) < (2 : ℝ) ^ q)]
+    calc
+      |(R : ℝ) -
+          (2 : ℝ) ^ q * ((num : ℝ) / (den : ℝ) + 1)| /
+          (2 : ℝ) ^ q
+        ≤ (1 / 2) / (2 : ℝ) ^ q :=
+          div_le_div_of_nonneg_right hround' (by positivity)
+      _ = 1 / (2 * 2 ^ q) := by ring
+  have hval :
+      val q (highBandEtaSpectralRationalOffsetFixedPoint q num den) =
+        (((R : ℝ) / (2 : ℝ) ^ q : ℝ) : ℂ) := by
+    apply Complex.ext
+    · simp [val, highBandEtaSpectralRationalOffsetFixedPoint, R]
+    · simp [val, highBandEtaSpectralRationalOffsetFixedPoint, R]
+  rw [hval, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+  exact hscale
+
+/-- One positive-frequency primitive mode: coefficient times -i/(πm),
+then times the phase difference between x and the anchor -1. -/
+noncomputable def highBandEtaSpectralPositiveModeTermFixedPoint
+    (r pArg p0 k m : ℕ) (num den : ℤ) : GFx :=
+  let q := p0 + k + 2
+  let coeff := highBandEtaSpectralFixedPointDFTCoefficient
+    r pArg p0 k (m : ℤ)
+  let scalar := highBandEtaSpectralPositiveModeScalar q m
+  let phaseX :=
+    highBandEtaSpectralRationalPhase p0 k num den (-(m : ℤ))
+  let phaseStart :=
+    highBandEtaSpectralRationalPhase p0 k (-den) den (-(m : ℤ))
+  GFx.mulR q (GFx.mulR q coeff scalar)
+    (GFx.sub phaseX phaseStart)
+
+/-- One negative-frequency primitive mode: coefficient times +i/(πm),
+then times the phase difference between x and the anchor -1. -/
+noncomputable def highBandEtaSpectralNegativeModeTermFixedPoint
+    (r pArg p0 k m : ℕ) (num den : ℤ) : GFx :=
+  let q := p0 + k + 2
+  let coeff := highBandEtaSpectralFixedPointDFTCoefficient
+    r pArg p0 k (-(m : ℤ))
+  let scalar := highBandEtaSpectralNegativeModeScalar q m
+  let phaseX :=
+    highBandEtaSpectralRationalPhase p0 k num den (m : ℤ)
+  let phaseStart :=
+    highBandEtaSpectralRationalPhase p0 k (-den) den (m : ℤ)
+  GFx.mulR q (GFx.mulR q coeff scalar)
+    (GFx.sub phaseX phaseStart)
+
+/-- The zero-frequency primitive mode is coefficient times x+1. -/
+noncomputable def highBandEtaSpectralZeroModeTermFixedPoint
+    (r pArg p0 k : ℕ) (num den : ℤ) : GFx :=
+  let q := p0 + k + 2
+  GFx.mulR q
+    (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k 0)
+    (highBandEtaSpectralRationalOffsetFixedPoint q num den)
+
+/-- Coordinate-wise accumulator for a finite table of fixed-point modes.
+Its represented complex value is exactly the sum of the represented terms. -/
+def highBandEtaSpectralFixedPointTermSum
+    (q L : ℕ) (terms : ℕ → GFx) : GFx :=
+  ⟨(Finset.range L).sum fun j => (terms j).re,
+   (Finset.range L).sum fun j => (terms j).im⟩
+
+theorem val_highBandEtaSpectralFixedPointTermSum
+    (q L : ℕ) (terms : ℕ → GFx) :
+    val q (highBandEtaSpectralFixedPointTermSum q L terms) =
+      ∑ j ∈ Finset.range L, val q (terms j) := by
+  apply Complex.ext
+  · simp [highBandEtaSpectralFixedPointTermSum, val, Finset.sum_div]
+  · simp [highBandEtaSpectralFixedPointTermSum, val, Finset.sum_div]
+
+/-- Finite symmetric spectral primitive, evaluated at the rational
+endpoint num/den. Its nonzero modes use the generated DFT coefficients,
+fixed-point reciprocal factors, and rational-node phases. -/
+noncomputable def highBandEtaSpectralPrimitiveFiniteSumFixedPoint
+    (r pArg p0 k L : ℕ) (num den : ℤ) : GFx :=
+  let q := p0 + k + 2
+  let zeroTerm :=
+    highBandEtaSpectralZeroModeTermFixedPoint r pArg p0 k num den
+  let positiveTerms :=
+    highBandEtaSpectralFixedPointTermSum q L
+      (fun j =>
+        highBandEtaSpectralPositiveModeTermFixedPoint
+          r pArg p0 k (j + 1) num den)
+  let negativeTerms :=
+    highBandEtaSpectralFixedPointTermSum q L
+      (fun j =>
+        highBandEtaSpectralNegativeModeTermFixedPoint
+          r pArg p0 k (j + 1) num den)
+  GFx.add zeroTerm (GFx.add positiveTerms negativeTerms)
+
+/-- The spectral primitive evaluator with exact support saturation:
+outside [-1,1] it uses the saturated primitive value, and inside it uses
+the rational-node finite Fourier table. -/
+noncomputable def highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+    (r pArg p0 k L : ℕ) (num den : ℤ) : GFx :=
+  if num ≤ -den then GFx.gzero
+  else if den ≤ num then
+    highBandEtaSpectralPrimitiveFiniteSumFixedPoint
+      r pArg p0 k L den den
+  else
+    highBandEtaSpectralPrimitiveFiniteSumFixedPoint
+      r pArg p0 k L num den
+
+/-- For a positive denominator, the interior branch of the clamped
+evaluator is exactly the branch where num/den lies in [-1,1]. -/
+theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped_interior
+    (r pArg p0 k L : ℕ) (num den : ℤ) (hden : 0 < den)
+    (hlo : -den < num) (hhi : num < den) :
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+      r pArg p0 k L num den =
+      highBandEtaSpectralPrimitiveFiniteSumFixedPoint
+        r pArg p0 k L num den := by
+  simp [highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped,
+    not_le_of_gt hlo, not_le_of_gt hhi]
+
 end ThreeTen
 end DirichletDivisor
