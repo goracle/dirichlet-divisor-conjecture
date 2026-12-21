@@ -1,0 +1,27 @@
+# Hiary Lemma 5.5 as an evaluation lemma: case map and what exists (2026-12-21)
+
+Source: arXiv 0711.5005v4, Lemma 5.5 (p. 42-46) and section 4.3 (p. 29-32), read from the PDF.
+
+**Statement.** For `|beta|,|alpha|,|eta| <= 100 K1^3`, `w in [0,1]`, `theta = +-1`, `|c K1^2| < 1/Lambda`, the double integral
+`(1/K1^j) int_0^K1 y^j e(c y^3 + eta y) int_0^w e((alpha - theta y) x - beta x^2) dx dy`
+can be *computed* to `+- A nu^k K^-2 eps` with `nu^O(1)` operations on `O(nu^2)`-bit numbers.
+Every case reduces to the Airy-type integral (5.27): `(1/Delta^u) int_0^Delta y^u e(c y^3 + eta4 y^2 + eta3 y) dy`,
+`|c Delta^2| < 1/Lambda`, `eta4 = O(1)`, `eta3 = O(K1^3)`, `u = O(nu)`.
+
+## Case map
+
+| Paper case | Reduction | Repo status |
+|---|---|---|
+| (5.27) with saddle in `[0,Delta]` | recentre at the saddle, `y^i e(c y^3 - beta y^2)` on `[-L,M]` | `saddle_total_error`, `saddle_total_error'`, `saddle_reflect_pt` (two-sided). Hypothesis shape `|c| R <= beta/3`, `2 pi |c| T^3 <= 1`. **Not yet checked** that these cover (5.27)'s ranges after the recentering substitution. |
+| (5.27) without saddle | Cauchy shift to the stationary-phase ray, truncate at `O(nu)`, split into unit pieces | Ray/closing-segment machinery exists for Lemma 5.4 (`CubicContourShift`); a version for general `eta4, eta3` is **not** in the repo. |
+| `beta <= L`, `y in I1` (5.23), `|alpha1 - theta y| >= 2(s+1)L` | integrate in `x` exactly, get `(alpha1 - theta y)^-r` factors (5.26), reduce to (5.27) by Taylor | `linMom` recursion (`LinearPhaseMoments`) gives the exact `x`-moments; the `(alpha1 - theta y)^-r` Taylor reduction is **not** formalized. |
+| `beta <= L`, `y in I2` | change of variable `y <- alpha1 - theta y`, cross-term Taylor, direct `x` integration | not formalized. `QuadSmallBeta.quad_small_beta` is the Taylor-in-`x^2` step. |
+| `beta >= L`, `I6`/`I7` (stationary point outside `[0,w]`) | rotate the `x`-contour by `pi/4` (`tau_1`, `tau_2` of (5.30)), truncate, Taylor to (5.27) | `GaussianContourShift` has the rotation as *bounds* (`quad_rotation`, `quad_ray_integral_le`, `quad_vertical_le`); the exact identity form and the Taylor reduction are not formalized. |
+| `beta >= L`, `I4` (stationary point inside `[0,w]`), `sqrt(beta) w <= 1` | direct Taylor in `tau_1(y), x` | not formalized. |
+| `beta >= L`, `I4`, `sqrt(beta) w > 1` | two complementary rays + the Gaussian identity (5.33): `int e(...) = e(pi tau_1^2) / sqrt(2 beta)` giving an (5.27) with a quadratic phase | not formalized. |
+
+## Consequences
+
+* The `Quad*` bound files are only the negligible-region tools (e.g. `tau_2(y) >= L` with exponential decay). They do not prove Lemma 5.5.
+* The three genuinely new analytic pieces are: (a) the no-saddle (5.27) evaluator for general `eta4, eta3`; (b) the exact (not bound) `x`-contour rotation identity; (c) the Taylor-in-`(alpha1 - theta y)^-r` reductions to (5.27).
+* Suggested first target: (b), since `GaussianContourShift` already contains the geometry (`quad_ray_decomposition`, `ray_param_gen`) and only the norm estimates have to be replaced by the identity.
