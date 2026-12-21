@@ -116,3 +116,26 @@ committed to this repository's tracked `lakefile.toml`,
 `lean-toolchain`, and `lake-manifest.json`. Once the source repairs pass
 the full build, record the generated manifest and commit those three files
 together so the integration is reproducible.
+
+## Addendum (2026-12-20): modules in the pinned snapshot that earlier notes missed
+
+Read directly from the pinned checkout `5eceea9` (the project is already on this revision;
+only `EulerMaclaurin` and `Gamma.IntegralComplexRate` are imported so far):
+
+* **Airy functions DO exist** (this corrects "no Airy function in Tau Ceti" in
+  `3-10_hiary_formalization_plan.md`, C6 and §8): `TauCeti/Analysis/SpecialFunctions/Airy/*`
+  (Basic, Real, Equation, Maclaurin, Coefficients, CubicIntegral `Ai(z)=(√3/2π)∫₀^∞…`,
+  RayIntegral, RealIntegral, Recessive, ModulusPhase, Incomplete, Wronskian, ZeroSeries, Scorer…).
+  `Maclaurin`/`Coefficients` are the natural source for a certified Taylor evaluation of `Ai`.
+* **FFT variants**: besides `ZMod/RadixTwo`, also `ZMod/Bluestein`, `ZMod/Rader`, `ZMod/GoodThomas`,
+  `ZMod/CooleyTukey` (non-power-of-two lengths).
+* **Oscillatory-integral tools**: `Analysis/Fourier/VanDerCorput`, `Fourier/NonstationaryPhase/*`,
+  `Fourier/StationaryPhase/*`, `Analysis/Asymptotics/{Oscillatory,Bleistein,LaplaceMethod}`,
+  `Analysis/Asymptotics/Sum/AbelPlana`.
+* **Interval numerics**: `Numerics/Interval/{Expression,OutwardRounding,RoundedEnclosure,Newton,
+  MeanValue,Krawczyk,…}`.
+* `NumberTheory/CircleMethod/AdditiveCharacter` (`expTwoPiI`, `expTwoPiI_intCast_div`).
+
+First use in the repo: `FrequencyLocalized/CubicTableFFTRow.lean` (table row = DFT = radix-two
+Cooley–Tukey product, WP C8).  Still to do: audit Airy/VanDerCorput/StationaryPhase against
+Lemmas 5.5/5.6 before proving any Airy-type estimate from scratch.
