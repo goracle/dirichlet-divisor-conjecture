@@ -505,5 +505,137 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
     by simpa [L, r, lgN] using hgrid,
     by simpa [r] using hA⟩
 
+
+
+/-- The fixed-point primitive tail and alias margins are only a constant
+multiple of log² N, so the combined target is eventually below N^6. -/
+theorem highBandEtaSpectralGridTarget_eventually_le_sixth_power :
+    ∃ N₀ : ℕ, 2 ≤ N₀ ∧
+      ∀ N : ℕ, N₀ ≤ N →
+        highBandEtaSpectralGridTarget N ≤ N ^ 6 := by
+  let L₀ := highBandEtaSpectralFixedPointCutoffThreshold
+  let A₀ := highBandEtaSpectralAliasCutoff
+  let C₀ := L₀ + A₀ + 2 ^ 20 + 10
+  let N₀ := max C₀ 100
+  refine ⟨N₀, ?_, ?_⟩
+  · dsimp [N₀]
+    omega
+  intro N hN
+  have hN100 : 100 ≤ N := by
+    dsimp [N₀] at hN
+    exact le_trans (Nat.le_max_right _ _) hN
+  have hC₀ : C₀ ≤ N := by
+    dsimp [N₀] at hN
+    exact le_trans (Nat.le_max_left _ _) hN
+  have hNpos : 0 < (N : ℝ) := by positivity
+  have hNge1 : 1 ≤ (N : ℝ) := by exact_mod_cast (by omega : 1 ≤ N)
+  have hlogNonneg : 0 ≤ Real.log (N : ℝ) :=
+    Real.log_nonneg hNge1
+  have hlogLe : Real.log (N : ℝ) ≤ (N : ℝ) := by
+    calc
+      Real.log (N : ℝ) ≤ (N : ℝ) - 1 :=
+        Real.log_le_sub_one_of_pos hNpos
+      _ ≤ (N : ℝ) := by linarith
+  let A : ℝ := 9 * (Real.log ((N : ℝ) ^ 100)) ^ 2
+  have hlogPow :
+      Real.log ((N : ℝ) ^ 100) =
+        100 * Real.log (N : ℝ) := by
+    rw [Real.log_pow]
+  have hAupper : A ≤ 90000 * (N : ℝ) ^ 2 := by
+    dsimp [A]
+    rw [hlogPow]
+    have hprod :
+        0 ≤ ((N : ℝ) - Real.log (N : ℝ)) *
+          ((N : ℝ) + Real.log (N : ℝ)) :=
+      mul_nonneg (sub_nonneg.mpr hlogLe)
+        (by positivity)
+    nlinarith
+  have hceilLt :
+      (Nat.ceil A : ℝ) < A + 1 :=
+    Nat.ceil_lt_add_one (show 0 ≤ A by dsimp [A]; positivity)
+  have hceilReal :
+      (Nat.ceil A : ℝ) ≤ 90000 * (N : ℝ) ^ 2 + 1 := by
+    linarith
+  have hceilNat :
+      Nat.ceil A ≤ 90000 * N ^ 2 + 1 := by
+    exact_mod_cast hceilReal
+  have hLbound :
+      highBandEtaSpectralPrimitiveCutoff N ≤
+        L₀ + 90000 * N ^ 2 + 1 := by
+    dsimp [highBandEtaSpectralPrimitiveCutoff, L₀, A]
+    calc
+      max highBandEtaSpectralFixedPointCutoffThreshold
+          (Nat.ceil (9 * (Real.log ((N : ℝ) ^ 100)) ^ 2))
+        ≤ highBandEtaSpectralFixedPointCutoffThreshold +
+            Nat.ceil (9 * (Real.log ((N : ℝ) ^ 100)) ^ 2) := by omega
+      _ ≤ highBandEtaSpectralFixedPointCutoffThreshold +
+            (90000 * N ^ 2 + 1) :=
+        Nat.add_le_add_left hceilNat _
+  have hGapBound :
+      highBandEtaSpectralAliasGap N ≤
+        2 ^ 20 + 90000 * N ^ 2 + 1 := by
+    dsimp [highBandEtaSpectralAliasGap, A]
+    exact Nat.add_le_add_left hceilNat _
+  have hMaxBound :
+      max A₀ (highBandEtaSpectralAliasGap N) ≤
+        A₀ + highBandEtaSpectralAliasGap N := by
+    omega
+  have hTargetBound :
+      highBandEtaSpectralGridTarget N ≤
+        C₀ + 180000 * N ^ 2 := by
+    dsimp [highBandEtaSpectralGridTarget, C₀, L₀, A₀]
+    calc
+      highBandEtaSpectralPrimitiveCutoff N + 1 +
+          max highBandEtaSpectralAliasCutoff
+            (highBandEtaSpectralAliasGap N)
+        ≤ (highBandEtaSpectralFixedPointCutoffThreshold +
+              90000 * N ^ 2 + 1) + 1 +
+            (highBandEtaSpectralAliasCutoff +
+              highBandEtaSpectralAliasGap N) := by
+                exact Nat.add_le_add
+                  (Nat.add_le_add_right hLbound 2) hMaxBound
+      _ ≤ (highBandEtaSpectralFixedPointCutoffThreshold +
+              highBandEtaSpectralAliasCutoff + 2 ^ 20 + 10) +
+            180000 * N ^ 2 := by
+              rw [show 180000 * N ^ 2 =
+                90000 * N ^ 2 + 90000 * N ^ 2 by omega]
+              omega
+  have hpow4Nat : 360000 ≤ N ^ 4 := by
+    have h1004 : 360000 ≤ 100 ^ 4 := by norm_num
+    exact h1004.trans (Nat.pow_le_pow_left hN100 4)
+  have hpow4 : (360000 : ℝ) ≤ (N : ℝ) ^ 4 := by
+    exact_mod_cast hpow4Nat
+  have hC₀Real : (C₀ : ℝ) ≤ (N : ℝ) := by
+    exact_mod_cast hC₀
+  have hNleN2 : (N : ℝ) ≤ (N : ℝ) ^ 2 := by
+    nlinarith [show 1 ≤ (N : ℝ) from hNge1]
+  have htwoPow :
+      2 * (N : ℝ) ^ 2 ≤ (N : ℝ) ^ 6 := by
+    calc
+      2 * (N : ℝ) ^ 2 ≤
+          (N : ℝ) ^ 4 * (N : ℝ) ^ 2 :=
+        mul_le_mul_of_nonneg_right
+          (by nlinarith [hpow4]) (sq_nonneg (N : ℝ))
+      _ = (N : ℝ) ^ 6 := by ring
+  have hC₀Half :
+      (C₀ : ℝ) ≤ (N : ℝ) ^ 6 / 2 := by
+    calc
+      (C₀ : ℝ) ≤ (N : ℝ) := hC₀Real
+      _ ≤ (N : ℝ) ^ 2 := hNleN2
+      _ ≤ (N : ℝ) ^ 6 / 2 := by nlinarith [htwoPow]
+  have hTailHalf :
+      180000 * (N : ℝ) ^ 2 ≤ (N : ℝ) ^ 6 / 2 := by
+    have hmul :=
+      mul_le_mul_of_nonneg_right hpow4 (sq_nonneg (N : ℝ))
+    nlinarith
+  have htotal :
+      (C₀ : ℝ) + 180000 * (N : ℝ) ^ 2 ≤
+        (N : ℝ) ^ 6 :=
+    (add_le_add hC₀Half hTailHalf).trans_eq (by ring)
+  have htotalNat :
+      C₀ + 180000 * N ^ 2 ≤ N ^ 6 := by
+    exact_mod_cast htotal
+  exact hTargetBound.trans htotalNat
+
 end ThreeTen
 end DirichletDivisor
