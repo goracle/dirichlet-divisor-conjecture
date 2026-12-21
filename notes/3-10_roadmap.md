@@ -168,14 +168,27 @@
 > - Commit `c27f9e4` exposes an important implementation detail:
 >   `GFx.expCoeff p k` divides by `k!`. For the actual Taylor range
 >   `k≤p+4`, the raw factorial, biased numerator, and doubled denominator
->   have explicit `O((p+4)^2))-bit bounds. Thus the *global* arithmetic
+>   have explicit `O((p+4)^2)`-bit bounds. Thus the *global* arithmetic
 >   temporary width is not honestly `O(S)`; the schoolbook cost should use
 >   a width envelope `O(S^2)` (equivalently, set the current cost parameter
 >   `W=O(S)`), still yielding a polylogarithmic multiplier.
 > - Commit `c5c53a9` connects those raw Horner-stage bounds to both real and
 >   imaginary-axis exponential initializers and adds explicit output-word
->   widths. These additions, like all source changes after the user-confirmed
->   green baseline, are **awaiting local Lake validation**.
+>   widths.
+> - The DFT normalization ledger now also charges the actual reciprocal-grid
+>   `rdivG` numerator and doubled denominator, then the rounded
+>   multiplication of that reciprocal by the unnormalized DFT accumulator.
+>   It uses the `77·2^(r+1)` accumulator envelope, and retains the sharper
+>   309-coordinate bound for the normalized coefficient.
+> - Commits `1d3ca62`, `c62d52e`, and `ecc65b5` bound the DFT phase
+>   numerator construction: `piFx` is bounded by `24·2^p` from its
+>   existing Machin error theorem; the two products with the retained
+>   frequency and grid numerator, the `rdivG` biased numerator and doubled
+>   denominator, and the returned phase integer all receive signed-width
+>   bounds. The final theorem instantiates these bounds using the existing
+>   retained-mode precision contract for every scheduled grid point and mode.
+>   These additions, like all source changes after the user-confirmed green
+>   baseline, are **awaiting local Lake validation**.
 >
 > No GitHub CI checks are reported, and these post-green additions have not
 > yet been locally compiled. Keep Claude's independent `QuadFresnelTail.lean`
