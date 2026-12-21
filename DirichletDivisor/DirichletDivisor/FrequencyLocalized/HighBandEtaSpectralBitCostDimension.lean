@@ -890,9 +890,10 @@ theorem highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths_le_of_schedul
       hden
   have hcoeff :
       ∀ a, a ≤ q + 4 →
-        highBandEtaSpectralExpCoeffRawBitLengths q a := by
+        highBandEtaSpectralExpCoeffScaledRawBitLengths q a S := by
     intro a ha
-    exact highBandEtaSpectralExpCoeffRawBitLengths_le q a ha
+    exact highBandEtaSpectralExpCoeffScaledRawBitLengths_le
+      q a S hS hq66 (by omega)
   have hhorner :=
     highBandEtaSpectralExpIHornerStepRawBitLengths_le q T hT
   have hinner :=
@@ -917,7 +918,7 @@ theorem highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths_le_of_schedul
         (3 * highBandEtaSpectralDimensionConstant)
         (3 * highBandEtaSpectralDimensionConstant) 1 ∧
       (∀ a, a ≤ q + 4 →
-        highBandEtaSpectralExpCoeffRawBitLengths q a) ∧
+        highBandEtaSpectralExpCoeffScaledRawBitLengths q a S) ∧
       (∀ n, n < q + 4 →
         highBandEtaSpectralHornerStepRawBitLengths
           q n (⟨0, T⟩ : GFx) (GFx.expCoeff q) 2) ∧
