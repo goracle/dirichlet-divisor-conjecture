@@ -1409,19 +1409,10 @@ theorem highBandEtaSpectralRealExpSquareError_le_of_prefix
       GFx.realExpSquareError q e n ≤
         GFx.realExpSquareError q e (n + 1) := by
     have hn := GFx.realExpSquareError_nonneg q e he n
+    have h0 : (0 : ℝ) ≤ 1 / (2 : ℝ) ^ q := by positivity
     simp only [GFx.realExpSquareError]
-    nlinarith [sq_nonneg (GFx.realExpSquareError q e n)]
-  induction k with
-  | zero =>
-      have hj : j = 0 := by omega
-      subst j
-      exact le_rfl
-  | succ k ih =>
-      by_cases h : j ≤ k
-      · exact (ih h).trans (hstep k)
-      · have hj : j = k + 1 := by omega
-        rw [hj]
-        exact le_rfl
+    nlinarith [mul_nonneg hn hn, h0]
+  exact (monotone_nat_of_le_succ hstep) hjk
 
 /-- A signed phase numerator is no larger than the range-reduced
 exponential's certified input range. This extracts the intermediate
@@ -1472,7 +1463,7 @@ theorem highBandEtaSpectralPhaseNumerator_abs_le_of_schedule
           mul_le_mul hpim hxabs (by positivity) (by positivity)
       _ ≤ 16 * |(m : ℝ)| := by
         have := abs_nonneg (m : ℝ)
-        nlinarith
+        linarith
       _ ≤ (2 : ℝ) ^ (k + 1) := hRange
   have hAngle :=
     highBandEtaSpectralPhaseNumerator_angle_error
@@ -1521,7 +1512,7 @@ theorem highBandEtaSpectralPhaseNumerator_abs_le_of_schedule
           highBandEtaSpectralRangeBits N) := by simp [p0, k]
 
 /-- The s-th intermediate phase word in the actual range-squaring chain. -/
-def highBandEtaSpectralPhaseSquarePrefix
+noncomputable def highBandEtaSpectralPhaseSquarePrefix
     (N j : ℕ) (m : ℤ) (s : ℕ) : GFx :=
   GFx.squareN (highBandEtaSpectralOutputBits N) s
     (GFx.expIwide
@@ -1629,24 +1620,14 @@ theorem highBandEtaSpectralPhaseOuterSquareRawBitLengths_le_of_schedule
         (highBandEtaSpectralPrimitiveCutoff N : ℝ))
     (hj : j < 2 ^ (highBandEtaSpectralGridExponent N + 1)) :
     ∀ s, s < highBandEtaSpectralRangeBits N →
-      highBandEtaSpectralMulRRawBitLengths_le
+      highBandEtaSpectralMulRRawBitLengths
         (highBandEtaSpectralOutputBits N)
         (highBandEtaSpectralPhaseSquarePrefix N j m s)
-        (highBandEtaSpectralPhaseSquarePrefix N j m s)
-        2 2
-        (highBandEtaSpectralPhasePrefixCoordinateMagnitude_le_of_schedule
-          N j m hN hTarget hmode hj s (by omega))
-        (highBandEtaSpectralPhasePrefixCoordinateMagnitude_le_of_schedule
-          N j m hN hTarget hmode hj s (by omega)) ∧
-      highBandEtaSpectralMulRCoordinateBitLengths_le
+        (highBandEtaSpectralPhaseSquarePrefix N j m s) 2 2 ∧
+      highBandEtaSpectralMulRCoordinateBitLengths
         (highBandEtaSpectralOutputBits N)
         (highBandEtaSpectralPhaseSquarePrefix N j m s)
-        (highBandEtaSpectralPhaseSquarePrefix N j m s)
-        2 2
-        (highBandEtaSpectralPhasePrefixCoordinateMagnitude_le_of_schedule
-          N j m hN hTarget hmode hj s (by omega))
-        (highBandEtaSpectralPhasePrefixCoordinateMagnitude_le_of_schedule
-          N j m hN hTarget hmode hj s (by omega)) := by
+        (highBandEtaSpectralPhaseSquarePrefix N j m s) 2 2 := by
   intro s hs
   have hmag :=
     highBandEtaSpectralPhasePrefixCoordinateMagnitude_le_of_schedule
@@ -1704,8 +1685,7 @@ theorem highBandEtaSpectralExpIPrefixCoordinateMagnitude_le
     ring
   have hbudget :
       (4 : ℝ) ^ 2 * (e + 1 / (2 : ℝ) ^ q) ≤ 1 := by
-    rw [heq]
-    apply (div_le_one (by positivity)).2
+    rw [heq, ← mul_div_assoc, div_le_one (by positivity)]
     have hqReal : 3 ≤ (q : ℝ) := by exact_mod_cast (by omega : 3 ≤ q)
     nlinarith [hpowReal, hqReal]
   have hrec :=
@@ -1757,20 +1737,12 @@ theorem highBandEtaSpectralExpIPow4RawBitLengths_le
     (hq : 10 ≤ q)
     (hT : |(T : ℝ)| ≤ (2 : ℝ) ^ q) :
     ∀ s, s < 2 →
-      highBandEtaSpectralMulRRawBitLengths_le
+      highBandEtaSpectralMulRRawBitLengths
         q (GFx.squareN q s (GFx.expI q T))
-          (GFx.squareN q s (GFx.expI q T)) 2 2
-          (highBandEtaSpectralExpIPrefixCoordinateMagnitude_le
-            q T hq hT s (by omega))
-          (highBandEtaSpectralExpIPrefixCoordinateMagnitude_le
-            q T hq hT s (by omega)) ∧
-      highBandEtaSpectralMulRCoordinateBitLengths_le
+          (GFx.squareN q s (GFx.expI q T)) 2 2 ∧
+      highBandEtaSpectralMulRCoordinateBitLengths
         q (GFx.squareN q s (GFx.expI q T))
-          (GFx.squareN q s (GFx.expI q T)) 2 2
-          (highBandEtaSpectralExpIPrefixCoordinateMagnitude_le
-            q T hq hT s (by omega))
-          (highBandEtaSpectralExpIPrefixCoordinateMagnitude_le
-            q T hq hT s (by omega)) := by
+          (GFx.squareN q s (GFx.expI q T)) 2 2 := by
   intro s hs
   have hmag :=
     highBandEtaSpectralExpIPrefixCoordinateMagnitude_le
