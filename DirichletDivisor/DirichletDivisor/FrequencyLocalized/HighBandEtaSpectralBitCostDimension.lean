@@ -1068,8 +1068,9 @@ theorem highBandEtaSpectralPrimitiveEndpointPhaseDifferenceRawBitLengths_le_of_s
   have hdenRealPos : 0 < (den : ℝ) := by exact_mod_cast hden
   have hanchorRatio :
       |((-den : ℤ) : ℝ) / (den : ℝ)| ≤ 1 := by
-    rw [Int.cast_neg, abs_div, abs_neg,
-      abs_of_pos hdenRealPos, abs_of_pos hdenRealPos]
+    have hratio : (-(den : ℝ)) / (den : ℝ) = -1 := by
+      field_simp [ne_of_gt hdenRealPos]
+    rw [Int.cast_neg, hratio]
     norm_num
   have hanchorPhase :=
     highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths_le_of_schedule
@@ -2252,8 +2253,10 @@ theorem highBandEtaSpectralKernelNodeWeightPrimitivePhasesRawBitLengths_le_of_sc
       l d hdpos
   have hanchorRatio :
       |((-d : ℤ) : ℝ) / (d : ℝ)| ≤ 1 := by
-    rw [Int.cast_neg]
-    simpa [abs_div, abs_of_pos hdRealPos]
+    have hratio : (-(d : ℝ)) / (d : ℝ) = -1 := by
+      field_simp [ne_of_gt hdRealPos]
+    rw [Int.cast_neg, hratio]
+    norm_num
   intro m hm
   have hUpper :=
     highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths_le_of_schedule
@@ -2425,8 +2428,10 @@ theorem highBandEtaSpectralKernelNodeWeightPrimitiveSumsCompleteRawBitLengths_ev
     highBandEtaSpectralPrimitiveFiniteSumCompleteRawBitLengths_le_of_schedule
       N el d hNbase hTarget hdpos helRatio helBound
       hdBoundD hbudget hsmall
-  simpa [highBandEtaSpectralKernelNodeWeightPrimitiveSumsCompleteRawBitLengths,
-    M, n, d, u, l, eu, el] using And.intro hupper hlower
+  change
+    highBandEtaSpectralPrimitiveFiniteSumCompleteRawBitLengths N eu d ∧
+    highBandEtaSpectralPrimitiveFiniteSumCompleteRawBitLengths N el d
+  exact ⟨hupper, hlower⟩
 
 /-- Total per-node raw ledger: the already-complete node weight arithmetic
 and the two complete support-clamped primitive finite sums. -/
