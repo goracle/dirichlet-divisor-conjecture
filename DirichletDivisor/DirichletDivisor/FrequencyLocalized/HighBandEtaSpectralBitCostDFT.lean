@@ -2762,8 +2762,8 @@ theorem highBandEtaSpectralKernelNodePhaseNumeratorRawBitLengths_le
       0 < highBandKernelGridNodeDenominator M := by
     exact highBandKernelGridNodeDenominator_pos M hM
   have hdenPos :
-      0 < highBandKernelGridNodeDenominator M * (2 : ℤ) ^ s := by
-    positivity
+      0 < highBandKernelGridNodeDenominator M * (2 : ℤ) ^ s :=
+    mul_pos hnodeDenPos (by positivity)
   exact highBandEtaSpectralRationalPhaseNumeratorRawBitLengths_le
     p0 (2 * Q)
     (highBandKernelGridNodeNumerator M j)
