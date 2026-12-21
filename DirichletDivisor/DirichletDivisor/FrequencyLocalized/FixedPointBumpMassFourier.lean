@@ -87,16 +87,20 @@ theorem eta_deriv_abs_le_eight
   have hnum :
       |(x ^ 2 * Real.exp (-x)) * (-2 * u)| =
         (x ^ 2 * Real.exp (-x)) * (2 * |u|) := by
-    rw [abs_mul, abs_mul, abs_of_nonneg (by positivity : 0 ≤ x ^ 2 * Real.exp (-x)),
-      abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), abs_neg]
+    rw [abs_mul, abs_mul,
+      abs_of_nonneg (by positivity : 0 ≤ x ^ 2 * Real.exp (-x)),
+      abs_neg,
+      abs_of_nonneg (by norm_num : (0 : ℝ) ≤ (2 : ℝ))]
     ring
   have hnumerator :
       |(x ^ 2 * Real.exp (-x)) * (-2 * u)| ≤ 2 := by
     rw [hnum]
     calc
       (x ^ 2 * Real.exp (-x)) * (2 * |u|)
-          ≤ 1 * (2 * 1) :=
-            mul_le_mul hpow' (by linarith) (by positivity) (by norm_num)
+          ≤ (x ^ 2 * Real.exp (-x)) * 2 :=
+            mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+      _ ≤ 1 * 2 :=
+            mul_le_mul_of_nonneg_right hpow' (by norm_num)
       _ = 2 := by ring
   have hinv : bumpMass⁻¹ ≤ 4 :=
     highBandFixedPoint_bumpMass_inv_bounds.2
@@ -122,7 +126,7 @@ theorem eta_abs_sub_le_eight
         (eta_continuous.continuousOn.mono (by
           intro x hx
           exact ⟨le_trans ha hx.1, le_trans hx.2 hb'⟩))
-        ((eta_contDiff.differentiable (by norm_num : 1 ≤ (2 : ℕ))).differentiableOn)
+        ((eta_contDiff.differentiable (by norm_num)).differentiableOn)
     have hcabs : |c| < 1 :=
       abs_lt.mpr ⟨lt_of_le_of_lt ha hc.1, lt_of_lt_of_le hc.2 hb'⟩
     have hderiv := eta_deriv_abs_le_eight c (by
@@ -130,7 +134,7 @@ theorem eta_abs_sub_le_eight
       nlinarith)
     have hdiff : eta b - eta a = deriv eta c * (b - a) := by
       rw [hcslope]
-      field_simp
+      field_simp [ne_of_gt (sub_pos.mpr hab)]
     calc
       |eta b - eta a| = |deriv eta c| * |b - a| := by
         rw [hdiff, abs_mul]
