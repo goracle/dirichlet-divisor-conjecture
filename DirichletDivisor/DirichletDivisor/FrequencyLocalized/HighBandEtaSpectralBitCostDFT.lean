@@ -2654,5 +2654,124 @@ theorem highBandEtaSpectralRationalPhaseNumeratorRawBitLengths_le
   ⟩
 
 
+
+
+/-- Raw rational-phase numerator ledger specialized to the actual
+trapezoid-node representation. The node numerator is at most 6M, its
+denominator is 3M, and the signed-frequency scaling contributes one
+additional factor 2^s. Thus all three inputs fit an explicit 2Q-bit
+magnitude envelope when M≤C·2^Q, s≤Q, and 2|X|≤2^Q. -/
+theorem highBandEtaSpectralKernelNodePhaseNumeratorRawBitLengths_le
+    (p0 Q s M j : ℕ) (X : ℤ) (C : ℕ)
+    (hp0 : 1 ≤ p0) (hp0Q : p0 ≤ 2 * Q)
+    (hM : 0 < M) (hj : j < M)
+    (hMbound : M ≤ C * 2 ^ Q)
+    (hs : s ≤ Q)
+    (hX : 2 * |(X : ℝ)| ≤ (2 : ℝ) ^ Q) :
+    highBandEtaSpectralRationalPhaseNumeratorRawBitLengths
+      p0 (2 * Q)
+      (highBandKernelGridNodeNumerator M j)
+      (highBandKernelGridNodeDenominator M * (2 : ℤ) ^ s)
+      (-(2 * X))
+      (6 * C) (3 * C) 1 := by
+  have hMreal : (M : ℝ) ≤ (C : ℝ) * (2 : ℝ) ^ Q := by
+    exact_mod_cast hMbound
+  have hQtwo : (2 : ℝ) ^ Q ≤ (2 : ℝ) ^ (2 * Q) := by
+    exact_mod_cast
+      (Nat.pow_le_pow_right (by norm_num : 0 < 2)
+        (by omega : Q ≤ 2 * Q))
+  have hnodePos :=
+    highBandKernelGridNodeNumerator_pos M j hM hj
+  have hnodeUpper :
+      highBandKernelGridNodeNumerator M j ≤ 6 * (M : ℤ) := by
+    by_cases hcut : 2 * j ≤ M
+    · simp [highBandKernelGridNodeNumerator, hcut]
+      omega
+    · simp [highBandKernelGridNodeNumerator, hcut]
+      omega
+  have hnodeRealNonneg :
+      0 ≤ (highBandKernelGridNodeNumerator M j : ℝ) := by
+    exact_mod_cast (le_of_lt hnodePos)
+  have hnumBound :
+      |(highBandKernelGridNodeNumerator M j : ℝ)| ≤
+        (6 * C : ℕ) * (2 : ℝ) ^ (2 * Q) := by
+    calc
+      _ = (highBandKernelGridNodeNumerator M j : ℝ) :=
+        abs_of_nonneg hnodeRealNonneg
+      _ ≤ 6 * (M : ℝ) := by exact_mod_cast hnodeUpper
+      _ ≤ 6 * (C : ℝ) * (2 : ℝ) ^ Q :=
+        mul_le_mul_of_nonneg_left hMreal (by norm_num)
+      _ ≤ 6 * (C : ℝ) * (2 : ℝ) ^ (2 * Q) :=
+        mul_le_mul_of_nonneg_left hQtwo (by positivity)
+      _ = (6 * C : ℕ) * (2 : ℝ) ^ (2 * Q) := by
+        push_cast
+        ring
+  have hdenBaseBound :
+      |(highBandKernelGridNodeDenominator M : ℝ)| ≤
+        (3 * C : ℕ) * (2 : ℝ) ^ Q := by
+    have hdenEq :
+        (highBandKernelGridNodeDenominator M : ℝ) =
+          3 * (M : ℝ) := by
+      simp [highBandKernelGridNodeDenominator]
+    rw [hdenEq, abs_of_nonneg (by positivity)]
+    calc
+      3 * (M : ℝ) ≤ 3 * (C : ℝ) * (2 : ℝ) ^ Q :=
+        mul_le_mul_of_nonneg_left hMreal (by norm_num)
+      _ = (3 * C : ℕ) * (2 : ℝ) ^ Q := by
+        push_cast
+        ring
+  have hpow :
+      (2 : ℝ) ^ s ≤ (2 : ℝ) ^ Q := by
+    exact_mod_cast
+      (Nat.pow_le_pow_right (by norm_num : 0 < 2) hs)
+  have hdenCast :
+      (((highBandKernelGridNodeDenominator M * (2 : ℤ) ^ s : ℤ) : ℝ)) =
+        (highBandKernelGridNodeDenominator M : ℝ) *
+          (2 : ℝ) ^ s := by
+    push_cast
+    rfl
+  have hdenBound :
+      |((highBandKernelGridNodeDenominator M * (2 : ℤ) ^ s : ℤ) : ℝ)| ≤
+        (3 * C : ℕ) * (2 : ℝ) ^ (2 * Q) := by
+    rw [hdenCast, abs_mul,
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ s)]
+    calc
+      |(highBandKernelGridNodeDenominator M : ℝ)| *
+          (2 : ℝ) ^ s ≤
+        ((3 * C : ℕ) * (2 : ℝ) ^ Q) * (2 : ℝ) ^ Q :=
+          mul_le_mul hdenBaseBound hpow (abs_nonneg _)
+            (by positivity)
+      _ = (3 * C : ℕ) * (2 : ℝ) ^ (2 * Q) := by
+        push_cast
+        rw [← pow_add]
+        congr 1
+        omega
+  have hmodeBound :
+      |((-(2 * X) : ℤ) : ℝ)| ≤
+        (1 : ℕ) * (2 : ℝ) ^ (2 * Q) := by
+    have hcast : ((2 * X : ℤ) : ℝ) = 2 * (X : ℝ) := by
+      push_cast
+      ring
+    rw [Int.cast_neg, abs_neg, hcast, abs_mul,
+      abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+    calc
+      2 * |(X : ℝ)| ≤ (2 : ℝ) ^ Q := hX
+      _ ≤ (2 : ℝ) ^ (2 * Q) := hQtwo
+      _ = (1 : ℕ) * (2 : ℝ) ^ (2 * Q) := by ring
+  have hnodeDenPos :
+      0 < highBandKernelGridNodeDenominator M := by
+    exact highBandKernelGridNodeDenominator_pos M hM
+  have hdenPos :
+      0 < highBandKernelGridNodeDenominator M * (2 : ℤ) ^ s := by
+    positivity
+  exact highBandEtaSpectralRationalPhaseNumeratorRawBitLengths_le
+    p0 (2 * Q)
+    (highBandKernelGridNodeNumerator M j)
+    (highBandKernelGridNodeDenominator M * (2 : ℤ) ^ s)
+    (-(2 * X))
+    (6 * C) (3 * C) 1
+    hp0 hp0Q hnumBound hdenBound hmodeBound hdenPos
+
+
 end ThreeTen
 end DirichletDivisor
