@@ -3077,7 +3077,7 @@ theorem highBandKernelGridPhaseNumerator_angle_error
         2 * Real.pi * ξ *
           highBandKernelGridNodeCoordinate M j| ≤
         80 * U * ((p0 : ℝ) + 1) / 2 ^ p0 := by
-    rw [← hcoord, ← hXi']
+    rw [hcoord, hXi']
     have hfactor :
         |2 * ((piFx p0 : ℝ) / 2 ^ p0) * ((X : ℝ) / 2 ^ s) *
             (A / D) -
