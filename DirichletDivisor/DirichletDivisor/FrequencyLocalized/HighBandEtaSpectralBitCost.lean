@@ -435,12 +435,12 @@ exponential has O(2^q) integer coordinates. The proof uses the existing
 4^j error recurrence for each prefix j≤k; no final-output-only argument is
 being substituted for an intermediate bound. -/
 theorem highBandEtaSpectralExpRealWideIntermediateCoordinateMagnitude_le
-    (q k : ℕ) (T : ℤ)
+    (p q k : ℕ) (T : ℤ)
     (hT : |(T : ℝ)| ≤ (2 : ℝ) ^ q)
     (hTneg : T ≤ 0)
     (hbudget :
       (4 : ℝ) ^ k * (2 * ((q : ℝ) + 4) + 1) ≤
-        (2 : ℝ) ^ q / (2 : ℝ) ^ q) :
+        (2 : ℝ) ^ q / (2 : ℝ) ^ p) :
     ∀ j, j ≤ k →
       highBandEtaSpectralCoordinateMagnitude
         (GFx.squareN q j (GFx.expReal q T)) ≤
@@ -461,9 +461,11 @@ theorem highBandEtaSpectralExpRealWideIntermediateCoordinateMagnitude_le
       div_le_div_of_nonneg_right hbudget
         (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ q)
     calc
-      _ ≤ ((2 : ℝ) ^ q / (2 : ℝ) ^ q) := by
-        simpa using hdiv
-      _ = 1 := by field_simp
+      _ ≤ ((2 : ℝ) ^ q / (2 : ℝ) ^ p) / (2 : ℝ) ^ q := hdiv
+      _ = 1 / (2 : ℝ) ^ p := by field_simp
+      _ ≤ 1 := by
+        apply (div_le_one (by positivity)).2
+        exact one_le_pow₀ (by norm_num)
   have hbudgetUnit :
       (4 : ℝ) ^ k * (e + 1 / (2 : ℝ) ^ q) ≤ 1 := by
     calc
