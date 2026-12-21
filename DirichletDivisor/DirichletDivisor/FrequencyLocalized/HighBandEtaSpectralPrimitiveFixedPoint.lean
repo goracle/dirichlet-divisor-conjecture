@@ -815,5 +815,360 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped_interior
   simp [highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped,
     not_le_of_gt hlo, not_le_of_gt hhi]
 
+
+
+/-- The scalar integration-factor error at output precision q. -/
+def highBandEtaSpectralModeScalarError (q m : ℕ) : ℝ :=
+  2 / 2 ^ q + (m : ℝ) * (20 * ((q : ℝ) + 1) / 2 ^ q)
+
+/-- The positive-frequency mode's rounded coefficient/scalar/phase
+product is certified against the exact continuous Fourier-mode product. -/
+theorem highBandEtaSpectralPositiveModeTermFixedPoint_product_error
+    (r pArg p0 k m : ℕ) (num den : ℤ)
+    (hm : 0 < m) (hq : 8 ≤ p0 + k + 2)
+    (εcoeff εphase : ℝ)
+    (hεcoeff : 0 ≤ εcoeff) (hεphase : 0 ≤ εphase)
+    (hcoeff :
+      ‖val (p0 + k + 2)
+          (highBandEtaSpectralFixedPointDFTCoefficient
+            r pArg p0 k (m : ℤ)) -
+        highBandEtaPeriodicFourierCoeff (m : ℤ)‖ ≤ εcoeff)
+    (hphaseX :
+      ‖val (p0 + k + 2)
+          (highBandEtaSpectralRationalPhase
+            p0 k num den (-(m : ℤ))) -
+        AddCircle.fourier (m : ℤ)
+          (((num : ℝ) / (den : ℝ)) :
+            AddCircle highBandEtaPeriod)‖ ≤ εphase)
+    (hphaseStart :
+      ‖val (p0 + k + 2)
+          (highBandEtaSpectralRationalPhase
+            p0 k (-den) den (-(m : ℤ))) -
+        AddCircle.fourier (m : ℤ)
+          ((-1 : ℝ) : AddCircle highBandEtaPeriod)‖ ≤ εphase) :
+    ‖val (p0 + k + 2)
+        (highBandEtaSpectralPositiveModeTermFixedPoint
+          r pArg p0 k m num den) -
+      highBandEtaPeriodicFourierCoeff (m : ℤ) *
+        (-Complex.I * (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)) *
+        (AddCircle.fourier (m : ℤ)
+            (((num : ℝ) / (den : ℝ)) :
+              AddCircle highBandEtaPeriod) -
+          AddCircle.fourier (m : ℤ)
+            ((-1 : ℝ) : AddCircle highBandEtaPeriod))‖ ≤
+      1 / 2 ^ (p0 + k + 2) +
+        (1 / 2 ^ (p0 + k + 2) +
+          εcoeff *
+            (1 + highBandEtaSpectralModeScalarError
+              (p0 + k + 2) m) +
+          (2 ^ 15 : ℝ) *
+            highBandEtaSpectralModeScalarError (p0 + k + 2) m) *
+          (2 + 2 * εphase) +
+        (2 ^ 15 : ℝ) *
+          (1 + highBandEtaSpectralModeScalarError
+            (p0 + k + 2) m) * (2 * εphase) := by
+  let q : ℕ := p0 + k + 2
+  let a : GFx :=
+    highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k (m : ℤ)
+  let b : GFx := highBandEtaSpectralPositiveModeScalar q m
+  let phaseX : GFx :=
+    highBandEtaSpectralRationalPhase p0 k num den (-(m : ℤ))
+  let phaseStart : GFx :=
+    highBandEtaSpectralRationalPhase p0 k (-den) den (-(m : ℤ))
+  let c : GFx := GFx.sub phaseX phaseStart
+  let A : ℂ := highBandEtaPeriodicFourierCoeff (m : ℤ)
+  let B : ℂ :=
+    -Complex.I * (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)
+  let χX : ℂ :=
+    AddCircle.fourier (m : ℤ)
+      (((num : ℝ) / (den : ℝ)) : AddCircle highBandEtaPeriod)
+  let χStart : ℂ :=
+    AddCircle.fourier (m : ℤ)
+      ((-1 : ℝ) : AddCircle highBandEtaPeriod)
+  let C : ℂ := χX - χStart
+  let εs : ℝ := highBandEtaSpectralModeScalarError q m
+  let εc : ℝ := 2 * εphase
+  have hεs : 0 ≤ εs := by
+    dsimp [εs, highBandEtaSpectralModeScalarError]
+    positivity
+  have hεc : 0 ≤ εc := by positivity
+  have hA : ‖A‖ ≤ (2 ^ 15 : ℝ) := by
+    dsimp [A]
+    have h := highBandEtaPeriodicFourierCoeff_norm_le (m : ℤ)
+    have hexp :
+        Real.exp (-Real.sqrt (2 * |(m : ℝ)|)) ≤ 1 := by
+      apply Real.exp_le_one_iff.mpr
+      nlinarith [Real.sqrt_nonneg (2 * |(m : ℝ)|)]
+    calc
+      ‖highBandEtaPeriodicFourierCoeff (m : ℤ)‖
+          ≤ 2 ^ 15 * Real.exp (-Real.sqrt (2 * |(m : ℝ)|)) := h
+      _ ≤ 2 ^ 15 := by nlinarith
+  have hB : ‖B‖ ≤ 1 := by
+    dsimp [B]
+    rw [norm_mul, norm_neg, Complex.norm_I, one_mul,
+      Complex.norm_real, Real.norm_eq_abs]
+    have hmR : 0 < (m : ℝ) := by exact_mod_cast hm
+    have hden : 1 ≤ Real.pi * (m : ℝ) := by
+      have hpi := Real.pi_gt_three
+      nlinarith
+    rw [abs_of_pos (inv_pos.mpr (mul_pos Real.pi_pos hmR))]
+    exact inv_le_one_of_one_le₀ hden
+  have hC : ‖C‖ ≤ 2 := by
+    dsimp [C, χX, χStart]
+    calc
+      ‖AddCircle.fourier (m : ℤ)
+            (((num : ℝ) / (den : ℝ)) :
+              AddCircle highBandEtaPeriod) -
+          AddCircle.fourier (m : ℤ)
+            ((-1 : ℝ) : AddCircle highBandEtaPeriod)‖
+        ≤ ‖AddCircle.fourier (m : ℤ)
+              (((num : ℝ) / (den : ℝ)) :
+                AddCircle highBandEtaPeriod)‖ +
+            ‖AddCircle.fourier (m : ℤ)
+              ((-1 : ℝ) : AddCircle highBandEtaPeriod)‖ :=
+          norm_sub_le _ _
+      _ = 2 := by
+        rw [highBandEtaFourierCharacter_norm,
+          highBandEtaFourierCharacter_norm]
+        norm_num
+  have hscalar :
+      ‖val q b - B‖ ≤ εs := by
+    dsimp [b, B, εs, highBandEtaSpectralModeScalarError, q]
+    exact highBandEtaSpectralPositiveModeScalar_error
+      (p0 + k + 2) m hq hm
+  have hphase :
+      ‖val q c - C‖ ≤ εc := by
+    dsimp [c, C, χX, χStart]
+    rw [val_sub]
+    have heq :
+        (val q phaseX - val q phaseStart) -
+            (AddCircle.fourier (m : ℤ)
+                (((num : ℝ) / (den : ℝ)) :
+                  AddCircle highBandEtaPeriod) -
+              AddCircle.fourier (m : ℤ)
+                ((-1 : ℝ) : AddCircle highBandEtaPeriod)) =
+          (val q phaseX -
+              AddCircle.fourier (m : ℤ)
+                (((num : ℝ) / (den : ℝ)) :
+                  AddCircle highBandEtaPeriod)) -
+            (val q phaseStart -
+              AddCircle.fourier (m : ℤ)
+                ((-1 : ℝ) : AddCircle highBandEtaPeriod)) := by ring
+    rw [heq]
+    calc
+      ‖(val q phaseX -
+            AddCircle.fourier (m : ℤ)
+              (((num : ℝ) / (den : ℝ)) :
+                AddCircle highBandEtaPeriod)) -
+          (val q phaseStart -
+            AddCircle.fourier (m : ℤ)
+              ((-1 : ℝ) : AddCircle highBandEtaPeriod))‖
+        ≤ ‖val q phaseX -
+              AddCircle.fourier (m : ℤ)
+                (((num : ℝ) / (den : ℝ)) :
+                  AddCircle highBandEtaPeriod)‖ +
+            ‖val q phaseStart -
+              AddCircle.fourier (m : ℤ)
+                ((-1 : ℝ) : AddCircle highBandEtaPeriod)‖ :=
+          norm_sub_le _ _
+      _ ≤ εphase + εphase := add_le_add hphaseX hphaseStart
+      _ = εc := by ring
+  have hgeneric :=
+    GFx.mulR_mulR_error q a b c A B C
+      εcoeff εs εc (2 ^ 15 : ℝ) 1 2
+      hεcoeff hεs hεc (by positivity) (by norm_num) (by norm_num)
+      hA hB hC
+      (by simpa [a, q] using hcoeff)
+      (by simpa [b, B, εs, q, highBandEtaSpectralModeScalarError]
+        using hscalar)
+      (by simpa [c, C, q] using hphase)
+  have hdef :
+      highBandEtaSpectralPositiveModeTermFixedPoint
+          r pArg p0 k m num den =
+        GFx.mulR q (GFx.mulR q a b) c := by
+    simp [highBandEtaSpectralPositiveModeTermFixedPoint,
+      a, b, c, phaseX, phaseStart, q]
+  change ‖val q
+      (highBandEtaSpectralPositiveModeTermFixedPoint
+        r pArg p0 k m num den) - A * B * C‖ ≤ _
+  rw [hdef]
+  simpa [A, B, C, εs, εc, q, highBandEtaSpectralModeScalarError] using
+    hgeneric
+
+/-- The rounded negative-frequency mode obeys the same product error
+ledger, with the conjugate sign in the integration factor and phase. -/
+theorem highBandEtaSpectralNegativeModeTermFixedPoint_product_error
+    (r pArg p0 k m : ℕ) (num den : ℤ)
+    (hm : 0 < m) (hq : 8 ≤ p0 + k + 2)
+    (εcoeff εphase : ℝ)
+    (hεcoeff : 0 ≤ εcoeff) (hεphase : 0 ≤ εphase)
+    (hcoeff :
+      ‖val (p0 + k + 2)
+          (highBandEtaSpectralFixedPointDFTCoefficient
+            r pArg p0 k (-(m : ℤ))) -
+        highBandEtaPeriodicFourierCoeff (-(m : ℤ))‖ ≤ εcoeff)
+    (hphaseX :
+      ‖val (p0 + k + 2)
+          (highBandEtaSpectralRationalPhase
+            p0 k num den (m : ℤ)) -
+        AddCircle.fourier (-(m : ℤ))
+          (((num : ℝ) / (den : ℝ)) :
+            AddCircle highBandEtaPeriod)‖ ≤ εphase)
+    (hphaseStart :
+      ‖val (p0 + k + 2)
+          (highBandEtaSpectralRationalPhase
+            p0 k (-den) den (m : ℤ)) -
+        AddCircle.fourier (-(m : ℤ))
+          ((-1 : ℝ) : AddCircle highBandEtaPeriod)‖ ≤ εphase) :
+    ‖val (p0 + k + 2)
+        (highBandEtaSpectralNegativeModeTermFixedPoint
+          r pArg p0 k m num den) -
+      highBandEtaPeriodicFourierCoeff (-(m : ℤ)) *
+        (Complex.I * (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)) *
+        (AddCircle.fourier (-(m : ℤ))
+            (((num : ℝ) / (den : ℝ)) :
+              AddCircle highBandEtaPeriod) -
+          AddCircle.fourier (-(m : ℤ))
+            ((-1 : ℝ) : AddCircle highBandEtaPeriod))‖ ≤
+      1 / 2 ^ (p0 + k + 2) +
+        (1 / 2 ^ (p0 + k + 2) +
+          εcoeff *
+            (1 + highBandEtaSpectralModeScalarError
+              (p0 + k + 2) m) +
+          (2 ^ 15 : ℝ) *
+            highBandEtaSpectralModeScalarError (p0 + k + 2) m) *
+          (2 + 2 * εphase) +
+        (2 ^ 15 : ℝ) *
+          (1 + highBandEtaSpectralModeScalarError
+            (p0 + k + 2) m) * (2 * εphase) := by
+  let q : ℕ := p0 + k + 2
+  let a : GFx :=
+    highBandEtaSpectralFixedPointDFTCoefficient
+      r pArg p0 k (-(m : ℤ))
+  let b : GFx := highBandEtaSpectralNegativeModeScalar q m
+  let phaseX : GFx :=
+    highBandEtaSpectralRationalPhase p0 k num den (m : ℤ)
+  let phaseStart : GFx :=
+    highBandEtaSpectralRationalPhase p0 k (-den) den (m : ℤ)
+  let c : GFx := GFx.sub phaseX phaseStart
+  let A : ℂ := highBandEtaPeriodicFourierCoeff (-(m : ℤ))
+  let B : ℂ :=
+    Complex.I * (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)
+  let χX : ℂ :=
+    AddCircle.fourier (-(m : ℤ))
+      (((num : ℝ) / (den : ℝ)) : AddCircle highBandEtaPeriod)
+  let χStart : ℂ :=
+    AddCircle.fourier (-(m : ℤ))
+      ((-1 : ℝ) : AddCircle highBandEtaPeriod)
+  let C : ℂ := χX - χStart
+  let εs : ℝ := highBandEtaSpectralModeScalarError q m
+  let εc : ℝ := 2 * εphase
+  have hεs : 0 ≤ εs := by
+    dsimp [εs, highBandEtaSpectralModeScalarError]
+    positivity
+  have hεc : 0 ≤ εc := by positivity
+  have hA : ‖A‖ ≤ (2 ^ 15 : ℝ) := by
+    dsimp [A]
+    have h := highBandEtaPeriodicFourierCoeff_norm_le (-(m : ℤ))
+    have hexp :
+        Real.exp (-Real.sqrt (2 * |(-(m : ℤ) : ℝ)|)) ≤ 1 := by
+      apply Real.exp_le_one_iff.mpr
+      nlinarith [Real.sqrt_nonneg (2 * |(-(m : ℤ) : ℝ)|)]
+    calc
+      ‖highBandEtaPeriodicFourierCoeff (-(m : ℤ))‖
+          ≤ 2 ^ 15 * Real.exp (-Real.sqrt (2 * |(-(m : ℤ) : ℝ)|)) := h
+      _ ≤ 2 ^ 15 := by nlinarith
+  have hB : ‖B‖ ≤ 1 := by
+    dsimp [B]
+    rw [norm_mul, Complex.norm_I, one_mul,
+      Complex.norm_real, Real.norm_eq_abs]
+    have hmR : 0 < (m : ℝ) := by exact_mod_cast hm
+    have hden : 1 ≤ Real.pi * (m : ℝ) := by
+      have hpi := Real.pi_gt_three
+      nlinarith
+    rw [abs_of_pos (inv_pos.mpr (mul_pos Real.pi_pos hmR))]
+    exact inv_le_one_of_one_le₀ hden
+  have hC : ‖C‖ ≤ 2 := by
+    dsimp [C, χX, χStart]
+    calc
+      ‖AddCircle.fourier (-(m : ℤ))
+            (((num : ℝ) / (den : ℝ)) :
+              AddCircle highBandEtaPeriod) -
+          AddCircle.fourier (-(m : ℤ))
+            ((-1 : ℝ) : AddCircle highBandEtaPeriod)‖
+        ≤ ‖AddCircle.fourier (-(m : ℤ))
+              (((num : ℝ) / (den : ℝ)) :
+                AddCircle highBandEtaPeriod)‖ +
+            ‖AddCircle.fourier (-(m : ℤ))
+              ((-1 : ℝ) : AddCircle highBandEtaPeriod)‖ :=
+          norm_sub_le _ _
+      _ = 2 := by
+        rw [highBandEtaFourierCharacter_norm,
+          highBandEtaFourierCharacter_norm]
+        norm_num
+  have hscalar :
+      ‖val q b - B‖ ≤ εs := by
+    dsimp [b, B, εs, highBandEtaSpectralModeScalarError, q]
+    exact highBandEtaSpectralNegativeModeScalar_error
+      (p0 + k + 2) m hq hm
+  have hphase :
+      ‖val q c - C‖ ≤ εc := by
+    dsimp [c, C, χX, χStart]
+    rw [val_sub]
+    have heq :
+        (val q phaseX - val q phaseStart) -
+            (AddCircle.fourier (-(m : ℤ))
+                (((num : ℝ) / (den : ℝ)) :
+                  AddCircle highBandEtaPeriod) -
+              AddCircle.fourier (-(m : ℤ))
+                ((-1 : ℝ) : AddCircle highBandEtaPeriod)) =
+          (val q phaseX -
+              AddCircle.fourier (-(m : ℤ))
+                (((num : ℝ) / (den : ℝ)) :
+                  AddCircle highBandEtaPeriod)) -
+            (val q phaseStart -
+              AddCircle.fourier (-(m : ℤ))
+                ((-1 : ℝ) : AddCircle highBandEtaPeriod)) := by ring
+    rw [heq]
+    calc
+      ‖(val q phaseX -
+            AddCircle.fourier (-(m : ℤ))
+              (((num : ℝ) / (den : ℝ)) :
+                AddCircle highBandEtaPeriod)) -
+          (val q phaseStart -
+            AddCircle.fourier (-(m : ℤ))
+              ((-1 : ℝ) : AddCircle highBandEtaPeriod))‖
+        ≤ ‖val q phaseX -
+              AddCircle.fourier (-(m : ℤ))
+                (((num : ℝ) / (den : ℝ)) :
+                  AddCircle highBandEtaPeriod)‖ +
+            ‖val q phaseStart -
+              AddCircle.fourier (-(m : ℤ))
+                ((-1 : ℝ) : AddCircle highBandEtaPeriod)‖ :=
+          norm_sub_le _ _
+      _ ≤ εphase + εphase := add_le_add hphaseX hphaseStart
+      _ = εc := by ring
+  have hgeneric :=
+    GFx.mulR_mulR_error q a b c A B C
+      εcoeff εs εc (2 ^ 15 : ℝ) 1 2
+      hεcoeff hεs hεc (by positivity) (by norm_num) (by norm_num)
+      hA hB hC
+      (by simpa [a, q] using hcoeff)
+      (by simpa [b, B, εs, q, highBandEtaSpectralModeScalarError]
+        using hscalar)
+      (by simpa [c, C, q] using hphase)
+  have hdef :
+      highBandEtaSpectralNegativeModeTermFixedPoint
+          r pArg p0 k m num den =
+        GFx.mulR q (GFx.mulR q a b) c := by
+    simp [highBandEtaSpectralNegativeModeTermFixedPoint,
+      a, b, c, phaseX, phaseStart, q]
+  change ‖val q
+      (highBandEtaSpectralNegativeModeTermFixedPoint
+        r pArg p0 k m num den) - A * B * C‖ ≤ _
+  rw [hdef]
+  simpa [A, B, C, εs, εc, q, highBandEtaSpectralModeScalarError] using
+    hgeneric
+
 end ThreeTen
 end DirichletDivisor
