@@ -186,6 +186,11 @@ theorem highBandEtaSpectralInversePiMode_error
 
 /-! ## Fixed-point characters at arbitrary rational endpoints -/
 
+namespace DirichletDivisor
+namespace ThreeTen
+
+open GFx
+
 /-- Rounded numerator for the character exp(-π i m x), where x is
 represented exactly as num/den. -/
 def highBandEtaSpectralRationalPhaseNumerator
