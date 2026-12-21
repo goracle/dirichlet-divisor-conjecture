@@ -22,19 +22,31 @@
 > representation `highThetaBand(v)=P(6v-5)-P(3v-5)` and its
 > `9/2`-factor weight transfer are also present.
 
-> **New high-mode Fourier grid layer (source committed 2026-12-20; build
-> validation pending):** `FixedPointBumpMassFourier.lean` is now imported by
-> `FrequencyLocalized.lean`. It proves the exact finite-character filter for
-> the translated period-two eta grid, the Fourier-series formula for the
-> finite grid mean, reindexing to integer aliases, and cancellation of the
-> translation phase on every alias when the grid size is even. This closes
-> the abstract DFT identity for the normalization grid, but is not yet the
-> Riemann-error theorem: the remaining steps are to identify the translated
-> circle samples with `bumpMassGridPoint`, bound the noncentral eta aliases
-> explicitly using the stretched-exponential coefficient estimate, and feed
-> that bound into `bumpMassFixed_error_of_riemann`. The new module and its
-> umbrella import were added after the user-confirmed green build; do not
-> count them as build-validated until the next full build succeeds.
+> **High-mode bump-mass Fourier completion (source committed 2026-12-20;
+> build validation pending):** `FixedPointBumpMassFourier.lean` is imported
+> by `FrequencyLocalized.lean`. It identifies the translated period-two
+> eta-circle grid with the actual `bumpMassGridPoint` samples (including
+> the identified endpoint), proves the finite-character divisibility filter,
+> reindexes the exact sample mean as integer Fourier aliases, and cancels
+> the translation phase for the even grid sizes used by the mass evaluator.
+> The eta coefficient estimate gives the explicit pair bound
+> `2^16 * exp(-sqrt(2M)/2) * (n+1)^(-2)`; the summed alias tail is therefore
+> `2^16 * exp(-sqrt(2M)/2) * Σ_(n≥0) (n+1)^(-2)`.
+>
+> The new theorem `bumpMassGridRiemann_error_le_aliasPairSeries` transfers
+> this Fourier tail into the actual dyadic left-Riemann sum for `bumpMass`.
+> The theorem `bumpMassFixed_error_of_fourier_alias` then composes that
+> analytic estimate with the existing fixed-point sample, summation, and
+> reciprocal arithmetic ledger. Its fully explicit variant,
+> `bumpMassFixed_error_of_fourier_alias_explicit`, replaces the Riemann
+> hypothesis by the displayed stretched-exponential alias majorant. Thus
+> the normalization evaluator no longer needs a free analytic
+> Riemann-error input along this route. The remaining work is to specialize
+> the dyadic exponents/precision parameters to make the total error meet the
+> requested (N^{-c}) threshold, and to attach a bit-cost ledger for the
+> fixed-point mass computation. All declarations in this new source batch,
+> including the umbrella import, were added after the user-confirmed green
+> build; do not count them as build-validated until a subsequent full build.
 >
 > **Live high-mode frontier:** the current tree additionally has
 > `highBandKernelFixedPointTrapezoid_total_error_of_grid_nodes`, which
