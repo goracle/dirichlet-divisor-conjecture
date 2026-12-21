@@ -9,6 +9,15 @@ set_option linter.style.whitespace false
 namespace DirichletDivisor
 namespace ThreeTen
 
+abbrev highBandEtaSpectralTwoMulRawBitLengths
+    (q : ℕ) (a b c : GFx) (A B C : ℕ) : Prop :=
+  (highBandEtaSpectralMulRRawBitLengths q a b A B ∧
+      highBandEtaSpectralMulRCoordinateBitLengths q a b A B) ∧
+    (highBandEtaSpectralMulRRawBitLengths q (GFx.mulR q a b) c
+        (2 * A * B + 1) C ∧
+      highBandEtaSpectralMulRCoordinateBitLengths q (GFx.mulR q a b) c
+        (2 * A * B + 1) C)
+
 /-- Complete bit-level accounting for two sequential rounded
 Gaussian products. The intermediate coordinate envelope is propagated using
 the exact 2AB+1 bound, so the second multiplication is not charged against
@@ -21,42 +30,7 @@ theorem highBandEtaSpectralTwoMulRawBitLengths_le
       (B : ℝ) * (2 : ℝ) ^ q)
     (hc : highBandEtaSpectralCoordinateMagnitude c ≤
       (C : ℝ) * (2 : ℝ) ^ q) :
-    (highBandEtaSpectralMulRRawBitLengths_le q a b A B ha hb ∧
-      highBandEtaSpectralMulRCoordinateBitLengths_le q a b A B ha hb) ∧
-    (highBandEtaSpectralMulRRawBitLengths_le q (GFx.mulR q a b) c
-        (2 * A * B + 1) C
-        (by
-          have hmul :=
-            highBandEtaSpectralCoordinateMagnitude_mulR_le
-              q a b (A : ℝ) (B : ℝ) (by positivity) (by positivity) ha hb
-          have hscale : 1 ≤ (2 : ℝ) ^ q :=
-            one_le_pow₀ (by norm_num)
-          calc
-            highBandEtaSpectralCoordinateMagnitude (GFx.mulR q a b)
-                ≤ 2 * (A : ℝ) * (B : ℝ) * (2 : ℝ) ^ q + 1 := hmul
-            _ ≤ 2 * (A : ℝ) * (B : ℝ) * (2 : ℝ) ^ q +
-                  (2 : ℝ) ^ q := by nlinarith [hscale]
-            _ = (2 * A * B + 1 : ℕ) * (2 : ℝ) ^ q := by
-              push_cast
-              ring)
-        hc ∧
-      highBandEtaSpectralMulRCoordinateBitLengths_le q (GFx.mulR q a b) c
-        (2 * A * B + 1) C
-        (by
-          have hmul :=
-            highBandEtaSpectralCoordinateMagnitude_mulR_le
-              q a b (A : ℝ) (B : ℝ) (by positivity) (by positivity) ha hb
-          have hscale : 1 ≤ (2 : ℝ) ^ q :=
-            one_le_pow₀ (by norm_num)
-          calc
-            highBandEtaSpectralCoordinateMagnitude (GFx.mulR q a b)
-                ≤ 2 * (A : ℝ) * (B : ℝ) * (2 : ℝ) ^ q + 1 := hmul
-            _ ≤ 2 * (A : ℝ) * (B : ℝ) * (2 : ℝ) ^ q +
-                  (2 : ℝ) ^ q := by nlinarith [hscale]
-            _ = (2 * A * B + 1 : ℕ) * (2 : ℝ) ^ q := by
-              push_cast
-              ring)
-        hc) := by
+    highBandEtaSpectralTwoMulRawBitLengths q a b c A B C := by
   have hfirst :=
     highBandEtaSpectralCoordinateMagnitude_mulR_le
       q a b (A : ℝ) (B : ℝ) (by positivity) (by positivity) ha hb
@@ -318,7 +292,7 @@ theorem highBandEtaSpectralPositiveModeTermRawBitLengths_le_of_schedule
         (highBandEtaSpectralGridExponent N)
         (highBandEtaSpectralArgumentBits N)
         (highBandEtaSpectralOutputBits N) ≤ 1 / 8) :
-    highBandEtaSpectralTwoMulRawBitLengths_le
+    highBandEtaSpectralTwoMulRawBitLengths
       (highBandEtaSpectralOutputBits N)
       (highBandEtaSpectralFixedPointDFTCoefficient
         (highBandEtaSpectralGridExponent N)
@@ -334,27 +308,7 @@ theorem highBandEtaSpectralPositiveModeTermRawBitLengths_le_of_schedule
         (highBandEtaSpectralRationalPhase
           (highBandEtaSpectralPiBits N)
           (highBandEtaSpectralRangeBits N) (-den) den (-(m : ℤ))))
-      309 2 4
-      (by
-        have hmInt :
-            |((m : ℤ) : ℝ)| ≤
-              (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
-          rw [Int.cast_natCast, abs_of_nonneg (by positivity)]
-          exact hmode
-        exact highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le_of_schedule
-          N (m : ℤ) (by omega) hTarget hmInt hbudget hsmall)
-      (by
-        exact highBandEtaSpectralPositiveModeScalar_coordinateMagnitude_le_of_schedule
-          N m hN hTarget hm hmode)
-      (by
-        have hmInt :
-            |((m : ℤ) : ℝ)| ≤
-              (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
-          rw [Int.cast_natCast, abs_of_nonneg (by positivity)]
-          exact hmode
-        exact highBandEtaSpectralRationalPhaseDifference_coordinateMagnitude_le_of_schedule
-          N num den (-(m : ℤ)) (by omega) hTarget hden hx
-          (by rw [Int.cast_neg, abs_neg]; exact hmInt)) := by
+      309 2 4 := by
   let hmInt : |((m : ℤ) : ℝ)| ≤
       (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
     rw [Int.cast_natCast, abs_of_nonneg (by positivity)]
@@ -505,7 +459,7 @@ theorem highBandEtaSpectralNegativeModeTermRawBitLengths_le_of_schedule
         (highBandEtaSpectralGridExponent N)
         (highBandEtaSpectralArgumentBits N)
         (highBandEtaSpectralOutputBits N) ≤ 1 / 8) :
-    highBandEtaSpectralTwoMulRawBitLengths_le
+    highBandEtaSpectralTwoMulRawBitLengths
       (highBandEtaSpectralOutputBits N)
       (highBandEtaSpectralFixedPointDFTCoefficient
         (highBandEtaSpectralGridExponent N)
@@ -521,31 +475,7 @@ theorem highBandEtaSpectralNegativeModeTermRawBitLengths_le_of_schedule
         (highBandEtaSpectralRationalPhase
           (highBandEtaSpectralPiBits N)
           (highBandEtaSpectralRangeBits N) (-den) den (m : ℤ)))
-      309 2 4
-      (by
-        have hmInt :
-            |(((-(m : ℤ)) : ℤ) : ℝ)| ≤
-              (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
-          have hmPos :
-              |((m : ℤ) : ℝ)| ≤
-                (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
-            rw [Int.cast_natCast, abs_of_nonneg (by positivity)]
-            exact hmode
-          rw [Int.cast_neg, abs_neg]
-          exact hmPos
-        exact highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le_of_schedule
-          N (-(m : ℤ)) (by omega) hTarget hmInt hbudget hsmall)
-      (by
-        exact highBandEtaSpectralNegativeModeScalar_coordinateMagnitude_le_of_schedule
-          N m hN hTarget hm hmode)
-      (by
-        have hmPos :
-            |((m : ℤ) : ℝ)| ≤
-              (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
-          rw [Int.cast_natCast, abs_of_nonneg (by positivity)]
-          exact hmode
-        exact highBandEtaSpectralRationalPhaseDifference_coordinateMagnitude_le_of_schedule
-          N num den (m : ℤ) (by omega) hTarget hden hx hmPos) := by
+      309 2 4 := by
   have hmPos :
       |((m : ℤ) : ℝ)| ≤
         (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
@@ -720,11 +650,12 @@ theorem highBandEtaSpectralZeroModeTerm_coordinateMagnitude_le_of_schedule
     highBandEtaSpectralRationalOffsetFixedPoint_error q num den hden
   have hxlo : -1 ≤ (num : ℝ) / (den : ℝ) := (abs_le.mp hx).1
   have hxhi : (num : ℝ) / (den : ℝ) ≤ 1 := (abs_le.mp hx).2
+  have hxb := abs_le.mp hx
   have hoffTarget :
       ‖((((num : ℝ) / (den : ℝ) + 1 : ℝ)) : ℂ)‖ ≤ 2 := by
     rw [Complex.norm_real, Real.norm_eq_abs]
-    rw [abs_of_nonneg (by linarith : 0 ≤ (num : ℝ) / (den : ℝ) + 1)]
-    linarith
+    rw [abs_of_nonneg (by linarith [hxb.1] : 0 ≤ (num : ℝ) / (den : ℝ) + 1)]
+    linarith [hxb.2]
   have hroundOne :
       1 / (2 * (2 : ℝ) ^ q) ≤ 1 := by
     apply (div_le_one (by positivity)).2
@@ -789,18 +720,7 @@ theorem highBandEtaSpectralZeroModeTermRawBitLengths_le_of_schedule
         (highBandEtaSpectralGridExponent N)
         (highBandEtaSpectralArgumentBits N)
         (highBandEtaSpectralOutputBits N) ≤ 1 / 8) :
-    ∃ hcoeff : highBandEtaSpectralCoordinateMagnitude
-        (highBandEtaSpectralFixedPointDFTCoefficient
-          (highBandEtaSpectralGridExponent N)
-          (highBandEtaSpectralArgumentBits N)
-          (highBandEtaSpectralPiBits N)
-          (highBandEtaSpectralRangeBits N) 0) ≤
-        309 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N,
-    ∃ hoff : highBandEtaSpectralCoordinateMagnitude
-        (highBandEtaSpectralRationalOffsetFixedPoint
-          (highBandEtaSpectralOutputBits N) num den) ≤
-        3 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N,
-      highBandEtaSpectralMulRRawBitLengths_le
+    highBandEtaSpectralMulRRawBitLengths
         (highBandEtaSpectralOutputBits N)
         (highBandEtaSpectralFixedPointDFTCoefficient
           (highBandEtaSpectralGridExponent N)
@@ -809,8 +729,8 @@ theorem highBandEtaSpectralZeroModeTermRawBitLengths_le_of_schedule
           (highBandEtaSpectralRangeBits N) 0)
         (highBandEtaSpectralRationalOffsetFixedPoint
           (highBandEtaSpectralOutputBits N) num den)
-        309 3 hcoeff hoff ∧
-      highBandEtaSpectralMulRCoordinateBitLengths_le
+        309 3 ∧
+      highBandEtaSpectralMulRCoordinateBitLengths
         (highBandEtaSpectralOutputBits N)
         (highBandEtaSpectralFixedPointDFTCoefficient
           (highBandEtaSpectralGridExponent N)
@@ -819,7 +739,7 @@ theorem highBandEtaSpectralZeroModeTermRawBitLengths_le_of_schedule
           (highBandEtaSpectralRangeBits N) 0)
         (highBandEtaSpectralRationalOffsetFixedPoint
           (highBandEtaSpectralOutputBits N) num den)
-        309 3 hcoeff hoff := by
+        309 3 := by
   have hcoeff :=
     highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le_of_schedule
       N 0 (by omega) hTarget (by simp) hbudget hsmall
@@ -862,8 +782,7 @@ theorem highBandEtaSpectralZeroModeTermRawBitLengths_le_of_schedule
       (highBandEtaSpectralOutputBits N)
       (highBandEtaSpectralRationalOffsetFixedPoint
         (highBandEtaSpectralOutputBits N) num den) 3 hoffNorm
-  exact ⟨hcoeff, hoff,
-    ⟨
+  exact ⟨
       highBandEtaSpectralMulRRawBitLengths_le
         (highBandEtaSpectralOutputBits N)
         (highBandEtaSpectralFixedPointDFTCoefficient
@@ -884,7 +803,7 @@ theorem highBandEtaSpectralZeroModeTermRawBitLengths_le_of_schedule
         (highBandEtaSpectralRationalOffsetFixedPoint
           (highBandEtaSpectralOutputBits N) num den)
         309 3 hcoeff hoff
-    ⟩⟩
+    ⟩
 
 /-- The entire finite symmetric primitive table has a coordinate bound
 linear in the retained mode count L. Both signs use the common per-mode
