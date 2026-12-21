@@ -3260,7 +3260,7 @@ theorem highBandKernelFixedPointPhaseFromDyadicFrequency_error
           (Complex.I * (((T : ℝ) / 2 ^ (p0 + k) : ℝ) : ℂ)) ^
           (2 ^ k) =
         Complex.exp (Complex.I * (((T : ℝ) / 2 ^ p0 : ℝ) : ℂ)) := by
-    rw [← Complex.exp_nat_mul]
+    rw [← Complex.exp_natCast_mul]
     congr 1
     push_cast
     field_simp [pow_add]
