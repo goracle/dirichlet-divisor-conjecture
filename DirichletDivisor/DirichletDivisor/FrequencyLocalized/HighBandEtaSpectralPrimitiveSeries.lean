@@ -340,10 +340,12 @@ theorem highBandEtaSpectralIntegratedTail_norm_tsum_bound :
           (2 ^ 16 * Real.exp (-Real.sqrt (L : ℝ))) *
             (((k + 1 : ℝ) ^ 2)⁻¹)) :=
       mul_le_mul_of_nonneg_left hcoeffBound (by norm_num)
+    _ = 2 * ((2 ^ 16 * Real.exp (-Real.sqrt (L : ℝ))) *
+          (∑' k : ℕ, (((k + 1 : ℝ) ^ 2)⁻¹))) := by
+      congr 1
+      rw [tsum_mul_left]
     _ = 2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
-          (∑' k : ℕ, (((k + 1 : ℝ) ^ 2)⁻¹)) := by
-      rw [← tsum_mul_left]
-      ring
+          (∑' k : ℕ, (((k + 1 : ℝ) ^ 2)⁻¹)) := by ring
 
 namespace GFx
 
