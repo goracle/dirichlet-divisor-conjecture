@@ -55,8 +55,10 @@ theorem highBandEtaSpectralShiftedCharacterAverage_eq
     highBandEtaSpectralShiftedCharacterAverage M d =
         bumpMassEtaCharacterAverage M d *
           AddCircle.fourier d ((-1 : ℝ) : AddCircle highBandEtaPeriod) := by
-            simp [highBandEtaSpectralShiftedCharacterAverage,
-              bumpMassEtaCharacterAverage, hsum]
+            unfold highBandEtaSpectralShiftedCharacterAverage
+              bumpMassEtaCharacterAverage
+            rw [hsum]
+            ring
     _ = if (M : ℤ) ∣ d then 1 else 0 := by
           rw [bumpMassEtaCharacterAverage_eq M hM d]
           by_cases hd : (M : ℤ) ∣ d
@@ -196,8 +198,32 @@ theorem highBandEtaSpectralGridCoefficient_eq_alias_tsum
               apply tsum_congr
               intro n
               unfold highBandEtaSpectralShiftedCharacterAverage
-              rw [Finset.mul_sum]
-              ring
+              calc
+                (M : ℂ)⁻¹ *
+                    (∑ j ∈ Finset.range M,
+                      highBandEtaPeriodicFourierCoeff n *
+                        AddCircle.fourier (n - m)
+                          (bumpMassEtaGridPoint M j -
+                            ((1 : ℝ) : AddCircle highBandEtaPeriod))) =
+                  ∑ j ∈ Finset.range M,
+                    highBandEtaPeriodicFourierCoeff n *
+                      ((M : ℂ)⁻¹ *
+                        AddCircle.fourier (n - m)
+                          (bumpMassEtaGridPoint M j -
+                            ((1 : ℝ) : AddCircle highBandEtaPeriod)) * 1) := by
+                      rw [Finset.mul_sum]
+                      apply Finset.sum_congr rfl
+                      intro j hj
+                      ring
+                _ = highBandEtaPeriodicFourierCoeff n *
+                    ((M : ℂ)⁻¹ *
+                      ∑ j ∈ Finset.range M,
+                        AddCircle.fourier (n - m)
+                          (bumpMassEtaGridPoint M j -
+                            ((1 : ℝ) : AddCircle highBandEtaPeriod))) := by
+                      rw [← Finset.mul_sum]
+                      congr 1
+                      rw [← Finset.mul_sum]
     _ = ∑' n : ℤ,
           if (M : ℤ) ∣ n - m then
             highBandEtaPeriodicFourierCoeff n else 0 := by
