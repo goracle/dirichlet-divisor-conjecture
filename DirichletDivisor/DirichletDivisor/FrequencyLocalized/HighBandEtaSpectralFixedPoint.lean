@@ -296,6 +296,30 @@ theorem highBandEtaSpectralFixedPointPhase_error
             linarith
           exact le_trans hexpAngle h2
 
+/-- The fixed-point phase is directly certified against the
+`AddCircle.fourier` character used in the exact DFT alias identity. -/
+theorem highBandEtaSpectralFixedPointPhase_circle_error
+    (p0 k r pArg j : ℕ) (m : ℤ)
+    (hrArg : r ≤ pArg) (hj : j < 2 ^ (r + 1))
+    (hRange : 16 * |(m : ℝ)| ≤ 2 ^ (k + 1))
+    (hAngleSmall :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1)
+    (hp0 : 5 ≤ p0 + k) :
+    ‖val (p0 + k + 2)
+        (highBandEtaSpectralFixedPointPhase p0 k r pArg j m) -
+      AddCircle.fourier (-m)
+        (bumpMassGridPoint r pArg j :
+          AddCircle highBandEtaPeriod)‖ ≤
+      realExpSquareError (p0 + k + 2)
+        ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+          2 ^ (p0 + k + 2)) k +
+        2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0)) := by
+  rw [highBandEtaSpectralCircleCharacter_eq]
+  exact highBandEtaSpectralFixedPointPhase_error
+    p0 k r pArg j m hrArg hj hRange hAngleSmall hp0
+
 /-- The circle character is the exact oscillatory phase at its real
 representative. -/
 theorem highBandEtaSpectralCircleCharacter_eq
