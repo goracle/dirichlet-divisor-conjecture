@@ -304,9 +304,6 @@ theorem highBandEtaSpectralRealAxisRecipRawBitLengths_le
   have hAre :=
     highBandEtaSpectralCoordinateMagnitude_re_le a
       ((A : ℝ) * (2 : ℝ) ^ q) ha
-  have hAim :=
-    highBandEtaSpectralCoordinateMagnitude_im_le a
-      ((A : ℝ) * (2 : ℝ) ^ q) ha
   have hscaleCast :
       (scale : ℝ) = (2 : ℝ) ^ (2 * q) := by
     dsimp [scale]
@@ -380,6 +377,139 @@ theorem highBandEtaSpectralRealAxisRecipRawBitLengths_le
     hscaleBits, hnumBits, hdenBits,
     hReDiv.1, hReDiv.2, hImDiv.1, hImDiv.2
   ⟩
+
+/-- The scalar-approximation error is at most one at the scheduled
+output precision. This reusable estimate also bounds the reciprocal word
+before it is multiplied by the exact unit imaginary factor. -/
+theorem highBandEtaSpectralModeScalarError_le_one_of_schedule
+    (N m : ℕ) (hN : 1024 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hm : 0 < m)
+    (hmode : (m : ℝ) ≤
+      (highBandEtaSpectralPrimitiveCutoff N : ℝ)) :
+    highBandEtaSpectralModeScalarError
+      (highBandEtaSpectralOutputBits N) m ≤ 1 := by
+  let q := highBandEtaSpectralOutputBits N
+  have hscalarL :=
+    highBandEtaSpectralModeScalarError_le N hN hTarget
+  have hscalar :
+      highBandEtaSpectralModeScalarError q m ≤
+        2 / (2 : ℝ) ^
+          (9 * highBandEtaSpectralLogBits N) := by
+    unfold highBandEtaSpectralModeScalarError at hscalarL ⊢
+    have hfactor :
+        0 ≤ 20 * ((q : ℝ) + 1) / (2 : ℝ) ^ q := by positivity
+    have hmul := mul_le_mul_of_nonneg_right hmode hfactor
+    exact (add_le_add le_rfl hmul).trans (by simpa [q] using hscalarL)
+  have hpow :
+      1 ≤ (2 : ℝ) ^ (9 * highBandEtaSpectralLogBits N) :=
+    one_le_pow₀ (by norm_num)
+  have hone :
+      2 / (2 : ℝ) ^ (9 * highBandEtaSpectralLogBits N) ≤ 1 := by
+    apply (div_le_one (by positivity)).2
+    have hl := highBandEtaSpectralLogBits_ge_ten N hN
+    have h2 :
+        (2 : ℝ) ^ 1 ≤
+          (2 : ℝ) ^ (9 * highBandEtaSpectralLogBits N) :=
+      pow_le_pow_right₀ (by norm_num) (by omega)
+    linarith [pow_one (2 : ℝ)]
+  exact hscalar.trans hone
+
+/-- A certified fixed-point reciprocal of πm has bounded coordinates.
+The target reciprocal has norm at most one, and the scheduled
+reciprocal-rounding-plus-Machin error is at most one. -/
+theorem highBandEtaSpectralInversePiMode_coordinateMagnitude_le
+    (q m : ℕ) (hq : 8 ≤ q) (hm : 0 < m)
+    (herror : highBandEtaSpectralModeScalarError q m ≤ 1) :
+    highBandEtaSpectralCoordinateMagnitude
+      (highBandEtaSpectralInversePiMode q m) ≤
+        2 * (2 : ℝ) ^ q := by
+  have hmR : 1 ≤ (m : ℝ) := by
+    exact_mod_cast (show 1 ≤ m by omega)
+  have hpi : 1 ≤ Real.pi := by linarith [Real.pi_gt_three]
+  have hden : 1 ≤ Real.pi * (m : ℝ) := by nlinarith
+  have htargetNorm :
+      ‖(((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)‖ ≤ 1 := by
+    rw [Complex.norm_real, Real.norm_eq_abs]
+    rw [abs_of_pos (inv_pos.mpr (mul_pos Real.pi_pos (by positivity)))]
+    exact (inv_le_one₀ (by positivity)).2 hden
+  have herror' :
+      ‖GFx.val q (highBandEtaSpectralInversePiMode q m) -
+        (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)‖ ≤
+        highBandEtaSpectralModeScalarError q m := by
+    have h := highBandEtaSpectralInversePiMode_error q m hq hm
+    calc
+      _ ≤ 1 / (2 : ℝ) ^ q +
+          (m : ℝ) * (20 * ((q : ℝ) + 1) / (2 : ℝ) ^ q) := h
+      _ ≤ 2 / (2 : ℝ) ^ q +
+          (m : ℝ) * (20 * ((q : ℝ) + 1) / (2 : ℝ) ^ q) := by
+        gcongr
+  have hnorm :
+      ‖GFx.val q (highBandEtaSpectralInversePiMode q m)‖ ≤ 2 := by
+    calc
+      _ = ‖(((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ) +
+          (GFx.val q (highBandEtaSpectralInversePiMode q m) -
+            (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ))‖ := by
+              congr 1
+              ring
+      _ ≤ ‖(((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)‖ +
+          ‖GFx.val q (highBandEtaSpectralInversePiMode q m) -
+            (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)‖ := norm_add_le _ _
+      _ ≤ 1 + highBandEtaSpectralModeScalarError q m :=
+        add_le_add htargetNorm herror'
+      _ ≤ 2 := by linarith
+  exact highBandEtaSpectralCoordinateMagnitude_le_of_val_norm
+    q (highBandEtaSpectralInversePiMode q m) 2 hnorm
+
+/-- The complete reciprocal input used by the integration scalar has
+an explicit raw integer ledger: its real-axis numerator is m·piFx(q),
+and its imaginary coordinate is exactly zero. -/
+theorem highBandEtaSpectralInversePiModeRawBitLengths_le
+    (q m : ℕ) (hq : 1 ≤ q) :
+    highBandEtaSpectralRealAxisRecipRawBitLengths_le
+      q (highBandEtaSpectralPiModeDenominator q m) (24 * m)
+      (by
+        have hpi := highBandEtaSpectralPiFx_abs_le q hq
+        have hRe :
+            |(((m : ℤ) * piFx q : ℤ) : ℝ)| ≤
+              (24 * m : ℕ) * (2 : ℝ) ^ q := by
+          rw [Int.cast_mul, Int.cast_natCast, abs_mul,
+            abs_of_nonneg (by positivity : (0 : ℝ) ≤ (m : ℝ))]
+          calc
+            (m : ℝ) * |(piFx q : ℝ)| ≤
+                (m : ℝ) * (24 * (2 : ℝ) ^ q) :=
+              mul_le_mul_of_nonneg_left hpi (by positivity)
+            _ = (24 * m : ℕ) * (2 : ℝ) ^ q := by
+              push_cast
+              ring
+        change max
+            |(((m : ℤ) * piFx q : ℤ) : ℝ)|
+            |((0 : ℤ) : ℝ)| ≤
+          (24 * m : ℕ) * (2 : ℝ) ^ q
+        exact max_le hRe (by norm_num))
+      (by rfl)
+
+/-- The scheduled reciprocal input remains bounded before its final
+unit-imaginary multiplication. -/
+theorem highBandEtaSpectralInversePiMode_coordinateMagnitude_le_of_schedule
+    (N m : ℕ) (hN : 1024 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hm : 0 < m)
+    (hmode : (m : ℝ) ≤
+      (highBandEtaSpectralPrimitiveCutoff N : ℝ)) :
+    highBandEtaSpectralCoordinateMagnitude
+      (highBandEtaSpectralInversePiMode
+        (highBandEtaSpectralOutputBits N) m) ≤
+        2 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N := by
+  have hq : 8 ≤ highBandEtaSpectralOutputBits N := by
+    dsimp [highBandEtaSpectralOutputBits,
+      highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits]
+    have hl := highBandEtaSpectralLogBits_ge_ten N hN
+    omega
+  exact highBandEtaSpectralInversePiMode_coordinateMagnitude_le
+    (highBandEtaSpectralOutputBits N) m hq hm
+    (highBandEtaSpectralModeScalarError_le_one_of_schedule
+      N m hN hTarget hm hmode)
 
 /-- Every raw integer temporary in both rounded products
 forming a scheduled positive-frequency primitive term has an explicit
