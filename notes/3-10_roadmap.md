@@ -62,16 +62,39 @@
 >
 > The theorem
 > `highBandKernelFixedPointTrapezoid_total_error_of_fourier_primitive`
-> now composes that concrete primitive with the existing actual-circle-node
-> trapezoid certificate. In this composition, the primitive is no longer an
-> external oracle. The remaining per-node assumptions are still the fixed-
-> point weight arithmetic table and phase table; the next work is to
-> construct those tables from rational node coordinates and the fixed-point
-> exp/reciprocal machinery, then specialize (r,pArg,p,q) and finish the
-> complete bit-cost ledger. All declarations in this new source batch,
-> including its import of `HighBandKernelFixedPointSamples`, were added
-> after the user-confirmed green build; do not count them as build-validated
-> until a subsequent full build succeeds.
+> first composed the concrete primitive with the actual-circle-node
+> trapezoid certificate. That step has now been strengthened: the source
+> derives each trapezoid node's exact rational coordinate
+> `highBandKernelGridNodeNumerator/(3*M)`, constructs its reciprocal-square
+> by one rounded integer division, and builds the high-band weight from two
+> fixed-point primitive values and that reciprocal-square. The theorem
+> `highBandKernelFixedPointTrapezoid_total_error_of_fourier_weights`
+> therefore no longer needs an externally supplied per-node weight table.
+>
+> The last numerical table has also been constructed for dyadic-rational
+> frequencies. `highBandKernelGridPhaseNumerator` forms the rounded
+> rational node angle using the fixed-point Machin approximation to pi;
+> `highBandKernelFixedPointPhaseFromDyadicFrequency` evaluates a
+> range-reduced angle and applies repeated fixed-point squaring. Its error
+> theorem includes the pi-series remainder, rounded-division ulp, and
+> accumulated square error. The composite
+> `highBandKernelFixedPointTrapezoid_total_error_of_fourier_weights_and_dyadic_frequency`
+> now feeds both generated weight and phase tables into the actual
+> trapezoid ledger for `xi = X/2^s), under explicit range and precision
+> hypotheses. At this interface the only remaining inputs are global
+> precision/range choices; there are no per-node weight or phase oracles.
+>
+> Remaining high-mode work: (1) convert the actual input frequencies to a
+> dyadic rational representation with a certified error small enough for
+> the kernel Lipschitz bound; (2) choose (r,pArg,p0,k,s,q) explicitly as
+> functions of (N) to meet the (N^{-2}) kernel-error target and the
+> existing pair multiplier; (3) prove the bit-cost ledger for the integer
+> division, fixed-point pi, bump and primitive table, reciprocal-square,
+> exponential initialization, and repeated squaring; and (4) plug that
+> numerical evaluator into the once-per-product pair ledger. This new
+> source batch and its umbrella import remain build-pending: the user's
+> preceding green build predates these edits, and no Lean build has been run
+> in this session.
 >
 > **Live high-mode frontier:** the current tree additionally has
 > `highBandKernelFixedPointTrapezoid_total_error_of_grid_nodes`, which
