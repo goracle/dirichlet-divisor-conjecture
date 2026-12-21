@@ -655,6 +655,85 @@ theorem highBandEtaSpectralRdivGRawBitLength_bounds
       (2 * d) (2 * Cd) q hden
   ⟩
 
+/-- Raw-width ledger for constructing the integer numerator of a
+dyadic mass-grid point. The factors are the signed displacement j-2^r
+and the dyadic scale 2^(p-r); their product is the actual numerator U. -/
+theorem highBandEtaSpectralBumpMassGridNumeratorRawBitLengths_le
+    (r pArg j : ℕ) (hrArg : r ≤ pArg)
+    (hj : j < 2 ^ (r + 1)) :
+    highBandEtaSpectralSignedIntegerBitLength ((2 : ℤ) ^ r) ≤ r + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength (j : ℤ) ≤ r + 2 ∧
+    highBandEtaSpectralSignedIntegerBitLength (-((2 : ℤ) ^ r)) ≤ r + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (-((2 : ℤ) ^ r) + (j : ℤ)) ≤ r + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        ((2 : ℤ) ^ (pArg - r)) ≤ pArg - r + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (GFx.bumpMassGridNumerator r pArg j) ≤ pArg + 1 := by
+  let a : ℤ := -((2 : ℤ) ^ r) + (j : ℤ)
+  let b : ℤ := (2 : ℤ) ^ (pArg - r)
+  have hpow : (2 : ℤ) ^ (r + 1) = 2 * (2 : ℤ) ^ r := by
+    rw [pow_succ]
+    ring
+  have hjnonneg : 0 ≤ (j : ℤ) := by positivity
+  have hjupper : (j : ℤ) ≤ (2 : ℤ) ^ (r + 1) := by
+    exact_mod_cast (Nat.le_of_lt hj)
+  have hjupper' : (j : ℤ) ≤ 2 * (2 : ℤ) ^ r := by
+    rw [hpow] at hjupper
+    exact hjupper
+  have haBounds :
+      -((2 : ℤ) ^ r) ≤ a ∧ a ≤ (2 : ℤ) ^ r := by
+    dsimp [a]
+    constructor <;> omega
+  have haReal : |(a : ℝ)| ≤ (2 : ℝ) ^ r := by
+    have hlo : -(2 : ℝ) ^ r ≤ (a : ℝ) := by exact_mod_cast haBounds.1
+    have hhi : (a : ℝ) ≤ (2 : ℝ) ^ r := by exact_mod_cast haBounds.2
+    exact abs_le.mpr ⟨hlo, hhi⟩
+  have hbReal : |(b : ℝ)| ≤ (2 : ℝ) ^ (pArg - r) := by
+    dsimp [b]
+    rw [Int.cast_pow, Int.cast_ofNat, abs_of_nonneg (by positivity)]
+  have hprodReal :
+      |((a * b : ℤ) : ℝ)| ≤ (2 : ℝ) ^ pArg := by
+    calc
+      _ = |(a : ℝ)| * |(b : ℝ)| := by
+        rw [Int.cast_mul, abs_mul]
+      _ ≤ (2 : ℝ) ^ r * (2 : ℝ) ^ (pArg - r) :=
+        mul_le_mul haReal hbReal (abs_nonneg _) (by positivity)
+      _ = (2 : ℝ) ^ (r + (pArg - r)) := by rw [← pow_add]
+      _ = (2 : ℝ) ^ pArg := by
+        congr 1
+        exact Nat.add_sub_of_le hrArg
+  have hpowR :
+      |(((2 : ℤ) ^ r : ℤ) : ℝ)| ≤ (2 : ℝ) ^ r := by
+    rw [Int.cast_pow, Int.cast_ofNat, abs_of_nonneg (by positivity)]
+  have hjR :
+      |((j : ℤ) : ℝ)| ≤ (2 : ℝ) ^ (r + 1) := by
+    rw [Int.cast_natCast, abs_of_nonneg (by positivity)]
+    exact_mod_cast (Nat.le_of_lt hj)
+  have hnegR :
+      |(( -((2 : ℤ) ^ r) : ℤ) : ℝ)| ≤ (2 : ℝ) ^ r := by
+    rw [Int.cast_neg, abs_neg]
+    exact hpowR
+  have haBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow a r haReal
+  have hpowBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+      ((2 : ℤ) ^ r) r hpowR
+  have hjBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+      (j : ℤ) (r + 1) hjR
+  have hnegBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+      (-((2 : ℤ) ^ r)) r hnegR
+  have hbBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+      b (pArg - r) hbReal
+  have hUBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+      (GFx.bumpMassGridNumerator r pArg j) pArg (by
+        simpa [a, b, GFx.bumpMassGridNumerator] using hprodReal)
+  exact ⟨hpowBits, by omega, hnegBits, haBits, hbBits, hUBits⟩
+
 /-- Raw-width ledger for the rounded exponent division in one dyadic
 bump sample. It includes the grid numerator, its square, the exact positive
 denominator 2^(2p)-U^2, the negated 2^q dividend, the doubled dividend,
