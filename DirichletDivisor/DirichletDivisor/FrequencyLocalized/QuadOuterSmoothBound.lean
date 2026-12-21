@@ -31,8 +31,8 @@ theorem quadOuter_smooth_term_norm_le (α θ g y : ℝ) (hg : 0 < g)
     rw [Complex.norm_real, Real.norm_eq_abs]
   rw [norm_div, norm_one, norm_mul, norm_mul, norm_mul, Complex.norm_I, h2, hπn, ha, mul_one]
   have hpos : 0 < 2 * Real.pi * g := by positivity
-  rw [div_le_div_iff₀ (by positivity) hpos]
-  nlinarith [mul_le_mul_of_nonneg_left hgap (by positivity : (0:ℝ) ≤ 2 * Real.pi)]
+  exact one_div_le_one_div_of_le hpos
+    (mul_le_mul_of_nonneg_left hgap (by positivity))
 
 theorem quadOuter_smooth_integral_le (α θ g M : ℝ) (F : ℝ → ℂ) (a b : ℝ) (hab : a ≤ b)
     (hg : 0 < g) (hM : 0 ≤ M)

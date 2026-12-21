@@ -1018,7 +1018,7 @@ theorem highBandEtaSpectralAtanInvTermRawBitLengths_le
     highBandEtaSpectralNatIntegerBitLength_le
       (2 ^ P / (e * m ^ e)) P hquotNat
   have hquotReal :
-      |((((2 ^ P / (e * m ^ e) : ℕ) : ℤ) : ℝ)| ≤
+      |(((2 ^ P / (e * m ^ e) : ℕ) : ℤ) : ℝ)| ≤
         (2 : ℝ) ^ P := by
     rw [Int.cast_natCast, abs_of_nonneg (by positivity)]
     exact_mod_cast hquotNat
@@ -1029,9 +1029,9 @@ theorem highBandEtaSpectralAtanInvTermRawBitLengths_le
         (2 : ℝ) ^ P := by
     calc
       _ = |(((-1 : ℤ) ^ k : ℤ) : ℝ)| *
-            |((((2 ^ P / (e * m ^ e) : ℕ) : ℤ) : ℝ)| := by
+            |(((2 ^ P / (e * m ^ e) : ℕ) : ℤ) : ℝ)| := by
         rw [Int.cast_mul, abs_mul]
-      _ = |((((2 ^ P / (e * m ^ e) : ℕ) : ℤ) : ℝ)| := by
+      _ = |(((2 ^ P / (e * m ^ e) : ℕ) : ℤ) : ℝ)| := by
         rw [hsign]
         ring
       _ ≤ (2 : ℝ) ^ P := hquotReal
@@ -1086,12 +1086,7 @@ theorem highBandEtaSpectralAtanInvFx_abs_le
     _ = (2 : ℝ) ^ (2 * P) := by
       rw [show 2 * P = P + P by omega, ← pow_add]
 
-/-- The complete Machin construction has explicit widths for both floored
-arctangent accumulators, their integer multipliers, and the final difference.
-The per-term theorem above separately bounds the raw power and denominator
-temporaries in each of the two actual series. -/
-theorem highBandEtaSpectralMachinPiRawBitLengths_le
-    (P : ℕ) :
+abbrev highBandEtaSpectralMachinPiRawBitLengths (P : ℕ) : Prop :=
     (∀ k, k < P →
       highBandEtaSpectralAtanInvTermRawBitLengths P 5 k) ∧
     (∀ k, k < P →
@@ -1105,7 +1100,15 @@ theorem highBandEtaSpectralMachinPiRawBitLengths_le
     highBandEtaSpectralSignedIntegerBitLength (4 * atanInvFx P 239 P) ≤
       2 * P + 3 ∧
     highBandEtaSpectralSignedIntegerBitLength (piFx P) ≤
-      2 * P + 6 := by
+      2 * P + 6
+
+/-- The complete Machin construction has explicit widths for both floored
+arctangent accumulators, their integer multipliers, and the final difference.
+The per-term theorem above separately bounds the raw power and denominator
+temporaries in each of the two actual series. -/
+theorem highBandEtaSpectralMachinPiRawBitLengths_le
+    (P : ℕ) :
+    highBandEtaSpectralMachinPiRawBitLengths P := by
   have hA5 := highBandEtaSpectralAtanInvFx_abs_le P 5
   have hA239 := highBandEtaSpectralAtanInvFx_abs_le P 239
   have hA5Bits :=
@@ -1122,7 +1125,7 @@ theorem highBandEtaSpectralMachinPiRawBitLengths_le
       _ = 16 * |(atanInvFx P 5 P : ℝ)| := by norm_num
       _ ≤ 16 * (2 : ℝ) ^ (2 * P) :=
         mul_le_mul_of_nonneg_left hA5 (by norm_num)
-      _ = (2 : ℝ) ^ (2 * P + 4) := by rw [pow_add]; norm_num
+      _ = (2 : ℝ) ^ (2 * P + 4) := by ring
   have h4mag :
       |((4 * atanInvFx P 239 P : ℤ) : ℝ)| ≤
         (2 : ℝ) ^ (2 * P + 2) := by
@@ -1131,7 +1134,7 @@ theorem highBandEtaSpectralMachinPiRawBitLengths_le
       _ = 4 * |(atanInvFx P 239 P : ℝ)| := by norm_num
       _ ≤ 4 * (2 : ℝ) ^ (2 * P) :=
         mul_le_mul_of_nonneg_left hA239 (by norm_num)
-      _ = (2 : ℝ) ^ (2 * P + 2) := by rw [pow_add]; norm_num
+      _ = (2 : ℝ) ^ (2 * P + 2) := by ring
   have hpiMag :
       |(piFx P : ℝ)| ≤ (2 : ℝ) ^ (2 * P + 5) := by
     unfold piFx
@@ -1139,17 +1142,17 @@ theorem highBandEtaSpectralMachinPiRawBitLengths_le
     calc
       _ ≤ |((16 * atanInvFx P 5 P : ℤ) : ℝ)| +
           |((4 * atanInvFx P 239 P : ℤ) : ℝ)| :=
-        abs_sub_le _ _
+        (by rw [sub_eq_add_neg]; exact (abs_add_le _ _).trans_eq (by rw [abs_neg]))
       _ ≤ (2 : ℝ) ^ (2 * P + 4) +
           (2 : ℝ) ^ (2 * P + 2) :=
         add_le_add h16mag h4mag
       _ ≤ (2 : ℝ) ^ (2 * P + 5) := by
-        have hpow : (2 : ℝ) ^ (2 * P + 2) ≤
-            (2 : ℝ) ^ (2 * P + 4) := by
-          apply pow_le_pow_right₀ (by norm_num)
-          omega
-        rw [show 2 * P + 5 = 1 + (2 * P + 4) by omega, pow_add]
-        nlinarith [hpow]
+        have hx : 0 < (2 : ℝ) ^ (2 * P) := by positivity
+        have e4 : (2 : ℝ) ^ (2 * P + 4) = 16 * (2 : ℝ) ^ (2 * P) := by ring
+        have e2 : (2 : ℝ) ^ (2 * P + 2) = 4 * (2 : ℝ) ^ (2 * P) := by ring
+        have e5 : (2 : ℝ) ^ (2 * P + 5) = 32 * (2 : ℝ) ^ (2 * P) := by ring
+        rw [e4, e2, e5]
+        linarith
   have h16bits :=
     highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
       (16 * atanInvFx P 5 P) (2 * P + 4) h16mag
@@ -1381,10 +1384,13 @@ theorem highBandEtaSpectralScheduledPhaseAndMachinRawBitLengths_le
       |(m : ℝ)| ≤
         (highBandEtaSpectralPrimitiveCutoff N : ℝ))
     (hj : j < 2 ^ (highBandEtaSpectralGridExponent N + 1)) :
-    highBandEtaSpectralMachinPiRawBitLengths_le
+    highBandEtaSpectralMachinPiRawBitLengths
         (highBandEtaSpectralPiBits N) ∧
-    highBandEtaSpectralPhaseNumeratorRawBitLengths_le_of_schedule
-        N j m hN hTarget hmode hj := by
+    highBandEtaSpectralPhaseNumeratorRawBitLengths
+      (highBandEtaSpectralPiBits N)
+      (highBandEtaSpectralArgumentBits N)
+      (highBandEtaSpectralGridExponent N) j
+      (highBandEtaSpectralOutputBits N) m 1 := by
   exact ⟨
     highBandEtaSpectralMachinPiRawBitLengths_le
       (highBandEtaSpectralPiBits N),
