@@ -79,14 +79,14 @@
 > and the final (4/3\le2) remainder-factor step. A duplicate local
 > declaration introduced during the first repair was removed in the second
 > commit. Commit `bfefd8a` additionally normalizes the two outer mode-error
-> inequalities at their use sites, so the common bound is converted between
-> (2^k(1/d)) and (2^k/d) without changing the earlier precision estimates.
-> These are source-level repairs only: the full floor-grid/remainder batch
-> remains build-pending until a fresh local Lake build is confirmed.
-> GitHub reports no CI status checks or push-triggered workflow runs for the
-> repair commit. Remaining high-mode work is the bit-cost charge for DFT,
-> reciprocal/phase tables, and O(log^2 N) mode/node assembly, followed by
-> the final global regime assembly.
+> inequalities at their use sites. **The user confirmed a full repository
+> build green after these repairs (2026-12-21).** Thus the arbitrary-real
+> floor-grid evaluator, eventual O(N^(-3)) uniform kernel remainder, and
+> O(N^(-2)) once-per-product pair-sum replacement are now in the validated
+> chain. GitHub has no reported CI status checks or push-triggered workflow
+> runs; validation is the user's local full build. Remaining high-mode work
+> is the bit-cost charge for DFT, reciprocal/phase tables, and O(log^2 N)
+> mode/node assembly, followed by final global regime assembly.
 
 > **Closed green analytic chain at the confirmed baseline:** the Fourier
 > coefficient/summability and alias-tail chain; the current source's
@@ -1038,19 +1038,20 @@ This removes the former kernel-decay bottleneck. `BandTail` proves the actual `p
 
 ---
 
-## Progress estimate (2026-12-20; effort-weighted refresh)
+## Progress estimate (2026-12-21; effort-weighted refresh)
 
-The best current estimate is **about 55–60% (central estimate 57%) of the
-complete self-contained deterministic N^(3/10+o(1)) formalization**. This is
-an effort-weighted engineering estimate, not a theorem-coverage statistic.
-The uncertainty is dominated by the constructive Hiary evaluators, the
-spectral fixed-point high-mode evaluator and bit-cost ledger, and the final
-all-regime error/runtime assembly.
+The best current estimate remains **about 55–60% (central estimate 57%) of
+the complete self-contained deterministic N^(3/10+o(1)) formalization**.
+This is an effort-weighted engineering estimate, not a theorem-coverage
+statistic. The floor-grid correctness/error chain is now user-build-green;
+the uncertainty is increasingly concentrated in the constructive Hiary
+evaluator, the still-open bit-operation realization of the spectral tables,
+and final all-regime error/runtime assembly.
 
 | Milestone | Current estimate | What remains |
 |---|---:|---|
 | Analytic reduction, frequency split, small columns, low-side forest, high-band kernel/Poisson identities and arithmetic regrouping | 85–90% | Final global error/runtime assembly, evaluator interfaces, and any remaining small-column details. |
-| High-band Poisson/lattice decomposition, once-per-product factorization, divisor generation and band bookkeeping | 95–98% | Machine-to-window bridge, clean N^(3/10+eta) work bound, kernel regularity/complex decay, Fourier bump-mass aliasing, generated trapezoid weights/phases, and pair-ledger bridge are user-build-green. The spectral primitive, common precision schedule, signed kernel-node phases, scheduled trapezoid certificate, arbitrary-real floor-grid bridge, explicit O(N^(-3)) kernel remainder, and O(N^(-2)) pair-sum replacement are now source-complete but build-pending. Still need the bit-cost charge. |
+| High-band analytic/kernel and once-per-product arithmetic chain | 95–98% | User-build-green: machine-to-window bridge, clean N^(3/10+eta) work bound, kernel regularity/complex decay, Fourier bump-mass aliasing, generated trapezoid weights/phases, spectral primitive and common precision schedule, signed kernel-node phases, scheduled trapezoid certificate, arbitrary-real floor-grid bridge, explicit O(N^(-3)) kernel remainder, and O(N^(-2)) pair-sum replacement. Remaining: prove the binary bit widths of all generated integer intermediates, charge the DFT/reciprocal/phase tables and O(log^2 N) node/mode assembly, then connect this evaluator cost to the global runtime. |
 | Repeated-factorization TM2, conditional on the external single-call minFac machine | 95% | Public-input execution, halting, factor/product correctness, canonical output and C*n^(2*epsilon) timed-output theorem are build-green. The remaining factoring dependency is the explicit external minFac premise, not a local wrapper gap. |
 | Low-band evaluator | Accuracy/contract layer complete; bit-cost implementation incomplete | Finish certified fixed-point operations and prove the bit-cost envelope; settle the small-tau cost branch in the application. |
 | Middle-band Hiary evaluator | ~35–45% (re-audited 2026-12-21; rough effort estimate, not a line count) | **Done (0 `sorry`, user-build-green unless noted):** Lemmas 5.1-5.4 end to end (Euler-Maclaurin, `CubicContourShift`); Lemma 5.3 accuracy; Lemma 5.5 as bounds in every regime (`QuadAssemble`, `QuadSmallBeta`, `QuadFresnel`, `QuadCentral`: small/large beta, far, negative alpha, central/stationary-crossing); cubic saddle total error (`CubicSaddle*`); table size, off-grid Taylor interpolation, query cost, radix-two FFT row (`CubicTableSixGrid`/`Interp`/`Query`/`FFTRow`); per-block and aggregate error ledgers; the q3 half-split; weighted quadratic prefix moments from the theta evaluator (`QuadraticPrefixMoment`). **Added 2026-12-21 (source-complete, pending user build):** `QuadFresnelExact`, `QuadFresnelLinear`, `QuadOuterEval` give the exact half-line value `quadHalfLineValue alpha beta` of `int_0^inf e(alpha x - beta x^2) dx`, a finite-interval error `C/(2 beta K - alpha)`, and the replacement of the inner `x`-integral by that exact value on outer `y`-pieces (`quadOuter_replace_inner'`); details in `3-10_lemma55_evaluation_plan.md`. **Open:** (1) **Lemma 5.5 is an evaluation lemma, not a bound** (read from the paper PDF 2026-12-21: arXiv 0711.5005v4 p.42-46): it says the double integral (5.21) can be *computed* to `+-A nu^k K^-2 eps`. The absolute-value files (`QuadFresnel`, `QuadCentral`, `QuadAssemble` bounds) only discard negligible regions; they do not prove Lemma 5.5. The paper's proof reduces every regime to the Airy-type integrals (5.27) `int_0^D y^u e(c y^3 + eta4 y^2 + eta3 y) dy` (then evaluated as in section 4.3, which is what `CubicSaddle*` / `saddle_total_error` appear to cover): case `beta <= L` by Taylor in `x^2` and the sets `I1`/`I2` of (5.23); case `beta >= L` by splitting `y` into `I4` (stationary point in `[0,w]`) and `I5 = I6 u I7`, rotating the `x`-contour by `pi/4`. None of that reduction is formalized yet; (2) Lemma 5.6 tail assembly (`quad_tail_le` exists, the `x -> infinity` incomplete-Gamma/Fresnel step and its reduction to `O(nu)` quadratic sums do not); (3) the end-to-end Theorem 2.2 statement tying the lemmas into one evaluator with error `2^-p`; (4) correctness of the table entries at grid points and certified fixed-point arithmetic; (5) bit-cost proof (the cubic cost model is still a hypothesis in `CubicBalance`). The earlier 10-15% figure undercounted work done since 2026-12-17. |
@@ -1059,14 +1060,13 @@ all-regime error/runtime assembly.
 The repeated-factorization machine is essentially complete under its
 explicit external single-call minFac premise. Its public input, termination,
 decoded output, product correctness, timed-output theorem, and direct
-machine-to-window bridge are green. The analytic Fourier/trapezoid/pair-budget chain is user-build-green.
-The spectral fixed-point primitive, signed kernel-trapezoid schedule,
-arbitrary-frequency floor-grid bridge, explicit O(N^(-3)) kernel remainder,
-and O(N^(-2)) dyadic-interior replacement now have eventual N-dependent
-source theorems. The latest floor-grid source repairs are committed but still
-need a fresh local build. The principal high-mode gaps are the bit-cost charge
-for the polylogarithmic spectral/phase tables and their O(log^2 N)
-accumulation, and the global regime assembly.
+machine-to-window bridge are green. The analytic Fourier/trapezoid/pair-budget
+and arbitrary-real spectral floor-grid/error chain are now user-build-green,
+including the O(N^(-3)) uniform kernel remainder and O(N^(-2))
+dyadic-interior replacement. The principal high-mode gaps are the binary
+bit-width proof for every integer intermediate, the bit-operation charge
+for the DFT/reciprocal/phase tables and their O(log^2 N) accumulation, and
+the global regime assembly.
 
 Thus the mathematical reduction and high-band arithmetic accounting are
 much further along than the entire executable proof. The dominant remaining
