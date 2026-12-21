@@ -36,6 +36,39 @@ word, viewed as a real number. -/
 def highBandEtaSpectralCoordinateMagnitude (a : GFx) : ℝ :=
   max |(a.re : ℝ)| |(a.im : ℝ)|
 
+/-- A norm bound on the represented complex value gives the
+corresponding integer-coordinate bound at the fixed-point scale. -/
+theorem highBandEtaSpectralCoordinateMagnitude_le_of_val_norm
+    (p : ℕ) (a : GFx) (C : ℝ)
+    (hval : ‖GFx.val p a‖ ≤ C) :
+    highBandEtaSpectralCoordinateMagnitude a ≤
+      C * (2 : ℝ) ^ p := by
+  have hscale : 0 < (2 : ℝ) ^ p := by positivity
+  have hRe :
+      |(a.re : ℝ)| / (2 : ℝ) ^ p ≤ C := by
+    calc
+      |(a.re : ℝ)| / (2 : ℝ) ^ p =
+          |(GFx.val p a).re| := by
+            simp [GFx.val, abs_div, abs_of_pos hscale]
+      _ ≤ ‖GFx.val p a‖ := Complex.abs_re_le_norm _
+      _ ≤ C := hval
+  have hIm :
+      |(a.im : ℝ)| / (2 : ℝ) ^ p ≤ C := by
+    calc
+      |(a.im : ℝ)| / (2 : ℝ) ^ p =
+          |(GFx.val p a).im| := by
+            simp [GFx.val, abs_div, abs_of_pos hscale]
+      _ ≤ ‖GFx.val p a‖ := Complex.abs_im_le_norm _
+      _ ≤ C := hval
+  have hRe' :
+      |(a.re : ℝ)| ≤ C * (2 : ℝ) ^ p :=
+    (div_le_iff₀ hscale).1 hRe
+  have hIm' :
+      |(a.im : ℝ)| ≤ C * (2 : ℝ) ^ p :=
+    (div_le_iff₀ hscale).1 hIm
+  unfold highBandEtaSpectralCoordinateMagnitude
+  exact max_le hRe' hIm'
+
 /-- The rounded integer division used by GFx has an explicit magnitude
 bound: its output is at most |x|/2^p plus one. -/
 theorem highBandEtaSpectralRdivAbs_le (x : ℤ) (p : ℕ) :
