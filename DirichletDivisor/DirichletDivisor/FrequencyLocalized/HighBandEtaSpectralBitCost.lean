@@ -755,6 +755,77 @@ theorem highBandEtaSpectralBumpMassInvFixed_coordinateMagnitude_le
   exact highBandEtaSpectralCoordinateMagnitude_le_of_val_norm
     q (GFx.bumpMassInvFixed q massFixed) 9 hvalNorm
 
+/-- The actual normalized eta grid word has O(2^q) integer
+coordinates. The proof follows the generated computation: bound every
+unnormalized bump word, construct the Fourier-certified mass and its
+reciprocal, then apply one rounded multiplication by the real reciprocal. -/
+theorem highBandEtaSpectralEtaGridSample_coordinateMagnitude_le
+    (r pArg q j : ℕ)
+    (hr : 1 ≤ r) (hrArg : r ≤ pArg) (hrq : r ≤ q)
+    (hqp : 2 * pArg ≤ q)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ pArg)
+    (hA : 8 ≤
+      Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)))
+    (hsmall : GFx.bumpMassFourierGridError r pArg q ≤ 1 / 8)
+    (hj : j < 2 ^ (r + 1)) :
+    highBandEtaSpectralCoordinateMagnitude
+        (GFx.highBandKernelFixedPointEtaGridSample r pArg q j) ≤
+      19 * (2 : ℝ) ^ q := by
+  by_cases hj0 : j = 0
+  · subst j
+    simp [GFx.highBandKernelFixedPointEtaGridSample,
+      highBandEtaSpectralCoordinateMagnitude, GFx.gzero]
+  · have hjpos : 0 < j := Nat.pos_of_ne_zero hj0
+    have hU := GFx.bumpMassGridNumerator_sq_lt
+      r pArg j hrArg hjpos hj
+    have hbump :=
+      highBandEtaSpectralBumpDyadicFixed_coordinateMagnitude_le
+        pArg q (GFx.bumpMassGridNumerator r pArg j) hqp hU hbudget
+    let εM : ℝ := GFx.bumpMassFourierGridError r pArg q
+    have hseries :
+        0 ≤ (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) :=
+      tsum_nonneg (fun n => by positivity)
+    have hεM : 0 ≤ εM := by
+      dsimp [εM, GFx.bumpMassFourierGridError]
+      have hmass0 : 0 ≤ bumpMass := bumpMass_pos.le
+      positivity
+    have hmass :=
+      GFx.bumpMassFixed_error_of_fourier_alias_explicit
+        r pArg q hr hrArg hrq hqp hbudget hA
+    have hmass' :
+        ‖GFx.val q (GFx.bumpMassFixed r pArg q) -
+          (bumpMass : ℂ)‖ ≤ εM := by
+      simpa [εM, GFx.bumpMassFourierGridError] using hmass
+    have hinv :=
+      highBandEtaSpectralBumpMassInvFixed_coordinateMagnitude_le
+        q (GFx.bumpMassFixed r pArg q) εM hεM hsmall hmass'
+    have haxis :
+        (GFx.bumpMassInvFixed q (GFx.bumpMassFixed r pArg q)).im = 0 := rfl
+    have hmul :=
+      highBandEtaSpectralCoordinateMagnitude_mulR_axis_right_le
+        q
+        (GFx.bumpDyadicFixed pArg q
+          (GFx.bumpMassGridNumerator r pArg j))
+        (GFx.bumpMassInvFixed q (GFx.bumpMassFixed r pArg q))
+        2 9 (by norm_num) (by norm_num)
+        (by simpa [GFx.bumpDyadicFixed] using hbump)
+        hinv (Or.inr haxis)
+    have hscale : (1 : ℝ) ≤ (2 : ℝ) ^ q :=
+      one_le_pow₀ (by norm_num)
+    have hmul' :
+        highBandEtaSpectralCoordinateMagnitude
+            (GFx.highBandKernelFixedPointEtaDyadic pArg q
+              (GFx.bumpMassGridNumerator r pArg j)
+              (GFx.bumpMassInvFixed q (GFx.bumpMassFixed r pArg q))) ≤
+          19 * (2 : ℝ) ^ q := by
+      calc
+        _ ≤ 2 * 9 * (2 : ℝ) ^ q + 1 := by
+          simpa [GFx.highBandKernelFixedPointEtaDyadic] using hmul
+        _ ≤ 19 * (2 : ℝ) ^ q := by nlinarith [hscale]
+    simpa [GFx.highBandKernelFixedPointEtaGridSample, hj0] using hmul'
+
 /-- Exact fixed-point addition adds coordinate magnitudes without
 any rounding loss. -/
 theorem highBandEtaSpectralCoordinateMagnitude_add_le
