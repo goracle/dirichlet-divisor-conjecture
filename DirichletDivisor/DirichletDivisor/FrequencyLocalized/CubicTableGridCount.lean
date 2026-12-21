@@ -107,5 +107,47 @@ theorem cubic_table_interp_exists (N l D : ℕ) (hN : 0 < N) (s B₁ B₂ B₃ �
   rw [cubicOffsetPoly_add_sub] at hg
   exact hg
 
+theorem grid_box_card_le (M₁ M₂ M₃ : ℕ) (X₁ X₂ X₃ : ℝ)
+    (h₁ : 2 * (M₁ : ℝ) + 1 ≤ X₁) (h₂ : 2 * (M₂ : ℝ) + 1 ≤ X₂)
+    (h₃ : 2 * (M₃ : ℝ) + 1 ≤ X₃) :
+    (((Finset.Icc (-(M₁ : ℤ)) (M₁ : ℤ)) ×ˢ
+        ((Finset.Icc (-(M₂ : ℤ)) (M₂ : ℤ)) ×ˢ
+          (Finset.Icc (-(M₃ : ℤ)) (M₃ : ℤ)))).card : ℝ) ≤ X₁ * X₂ * X₃ := by
+  rw [Finset.card_product, Finset.card_product, grid_index_finset_card,
+    grid_index_finset_card, grid_index_finset_card]
+  push_cast
+  have p₁ : 0 ≤ 2 * (M₁ : ℝ) + 1 := by positivity
+  have p₂ : 0 ≤ 2 * (M₂ : ℝ) + 1 := by positivity
+  have p₃ : 0 ≤ 2 * (M₃ : ℝ) + 1 := by positivity
+  have hm := mul_le_mul (mul_le_mul h₁ h₂ p₂ (le_trans p₁ h₁)) h₃ p₃
+    (mul_nonneg (le_trans p₁ h₁) (le_trans p₂ h₂))
+  calc (2 * (M₁ : ℝ) + 1) * ((2 * (M₂ : ℝ) + 1) * (2 * (M₃ : ℝ) + 1))
+      = (2 * (M₁ : ℝ) + 1) * (2 * (M₂ : ℝ) + 1) * (2 * (M₃ : ℝ) + 1) := by ring
+    _ ≤ X₁ * X₂ * X₃ := hm
+
+/-- **Grid count.**  The index box of `cubic_table_interp_exists` has at most
+`(2B₁N/s+4)(2B₂N²/s+4)(2B₃N³/s+4)` points. -/
+theorem cubic_table_grid_card_le (N : ℕ) (hN : 0 < N) (s B₁ B₂ B₃ : ℝ) (hs0 : 0 < s)
+    (hB₁ : 0 ≤ B₁) (hB₂ : 0 ≤ B₂) (hB₃ : 0 ≤ B₃) :
+    (((Finset.Icc (-(⌈B₁ / (s / (N : ℝ)) + 1 / 2⌉₊ : ℕ) : ℤ)
+          (⌈B₁ / (s / (N : ℝ)) + 1 / 2⌉₊ : ℕ)) ×ˢ
+        ((Finset.Icc (-(⌈B₂ / (s / (N : ℝ) ^ 2) + 1 / 2⌉₊ : ℕ) : ℤ)
+          (⌈B₂ / (s / (N : ℝ) ^ 2) + 1 / 2⌉₊ : ℕ)) ×ˢ
+        (Finset.Icc (-(⌈B₃ / (s / (N : ℝ) ^ 3) + 1 / 2⌉₊ : ℕ) : ℤ)
+          (⌈B₃ / (s / (N : ℝ) ^ 3) + 1 / 2⌉₊ : ℕ)))).card : ℝ) ≤
+      (2 * (B₁ / (s / (N : ℝ))) + 4) * (2 * (B₂ / (s / (N : ℝ) ^ 2)) + 4) *
+        (2 * (B₃ / (s / (N : ℝ) ^ 3)) + 4) := by
+  have hNp : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
+  exact grid_box_card_le _ _ _ _ _ _
+    (grid_index_card_le B₁ _ (div_pos hs0 hNp) hB₁)
+    (grid_index_card_le B₂ _ (div_pos hs0 (pow_pos hNp 2)) hB₂)
+    (grid_index_card_le B₃ _ (div_pos hs0 (pow_pos hNp 3)) hB₃)
+
+/-- Closed form of the per-coordinate factor: `2 (B/(s/N^i)) + 4 = 2 B N^i / s + 4`. -/
+theorem grid_factor_eq (s B Np : ℝ) (hs : s ≠ 0) :
+    2 * (B / (s / Np)) + 4 = 2 * B * Np / s + 4 := by
+  rw [div_div_eq_mul_div]
+  ring
+
 end ThreeTen
 end DirichletDivisor
