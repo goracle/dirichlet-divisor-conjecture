@@ -872,15 +872,8 @@ theorem highBandEtaSpectralPiFx_abs_le
   have hscaled := (div_le_iff₀ hpow).1 hpiAbsScaled
   nlinarith
 
-/-- Raw integer-width accounting for a spectral DFT character numerator.
-The numerator contains two successive products, first piFx·m and then
-multiplication by the dyadic grid numerator, followed by the rational
-rounding division. All operands and division temporaries are explicit. -/
-theorem highBandEtaSpectralPhaseNumeratorRawBitLengths_le
-    (p0 pArg r j Q : ℕ) (m : ℤ) (C : ℕ)
-    (hp0 : 1 ≤ p0) (hp0Q : p0 ≤ Q) (hArgQ : pArg ≤ Q)
-    (hrArg : r ≤ pArg) (hj : j < 2 ^ (r + 1))
-    (hm : |(m : ℝ)| ≤ (C : ℝ) * (2 : ℝ) ^ Q) :
+abbrev highBandEtaSpectralPhaseNumeratorRawBitLengths
+    (p0 pArg r j Q : ℕ) (m : ℤ) (C : ℕ) : Prop :=
     highBandEtaSpectralSignedIntegerBitLength (piFx p0) ≤
         Q + Nat.clog 2 24 + 1 ∧
     highBandEtaSpectralSignedIntegerBitLength m ≤
@@ -905,7 +898,18 @@ theorem highBandEtaSpectralPhaseNumeratorRawBitLengths_le
         3 * Q + Nat.clog 2 2 + 1 ∧
     highBandEtaSpectralSignedIntegerBitLength
         (highBandEtaSpectralPhaseNumerator p0 r pArg j m) ≤
-        3 * Q + Nat.clog 2 (24 * C + 1) + 1 := by
+        3 * Q + Nat.clog 2 (24 * C + 1) + 1
+
+/-- Raw integer-width accounting for a spectral DFT character numerator.
+The numerator contains two successive products, first piFx·m and then
+multiplication by the dyadic grid numerator, followed by the rational
+rounding division. All operands and division temporaries are explicit. -/
+theorem highBandEtaSpectralPhaseNumeratorRawBitLengths_le
+    (p0 pArg r j Q : ℕ) (m : ℤ) (C : ℕ)
+    (hp0 : 1 ≤ p0) (hp0Q : p0 ≤ Q) (hArgQ : pArg ≤ Q)
+    (hrArg : r ≤ pArg) (hj : j < 2 ^ (r + 1))
+    (hm : |(m : ℝ)| ≤ (C : ℝ) * (2 : ℝ) ^ Q) :
+    highBandEtaSpectralPhaseNumeratorRawBitLengths p0 pArg r j Q m C := by
   have hpi := highBandEtaSpectralPiFx_abs_le p0 hp0
   have hp0pow : (2 : ℝ) ^ p0 ≤ (2 : ℝ) ^ Q := by
     exact_mod_cast
@@ -987,7 +991,7 @@ theorem highBandEtaSpectralPhaseNumeratorRawBitLengths_le
       ((2 : ℤ) ^ pArg) (24 * C) 1 (3 * Q) hsecond (by exact_mod_cast hden)
   have hdenPos : (0 : ℤ) < (2 : ℤ) ^ pArg := by positivity
   have hdenReal : 1 ≤ (((2 : ℤ) ^ pArg : ℤ) : ℝ) := by
-    have hnat : 1 ≤ 2 ^ pArg := by positivity
+    have hnat : 1 ≤ 2 ^ pArg := Nat.one_le_two_pow
     exact_mod_cast hnat
   have hround :=
     highBandEtaSpectralRdivGAbs_le
@@ -1024,7 +1028,7 @@ theorem highBandEtaSpectralPhaseNumeratorRawBitLengths_le
       ((2 : ℤ) ^ pArg) pArg (by
         rw [show (((2 : ℤ) ^ pArg : ℤ) : ℝ) =
           (2 : ℝ) ^ pArg by push_cast; rfl,
-          abs_of_nonneg (by positivity)]),
+          abs_of_nonneg (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ pArg)]),
     hraw.1,
     hraw.2,
     highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow_add_one
@@ -1042,7 +1046,12 @@ theorem highBandEtaSpectralPhaseNumeratorRawBitLengths_le_of_schedule
       |(m : ℝ)| ≤
         (highBandEtaSpectralPrimitiveCutoff N : ℝ))
     (hj : j < 2 ^ (highBandEtaSpectralGridExponent N + 1)) :
-    highBandEtaSpectralPhaseNumeratorRawBitLengths_le
+    highBandEtaSpectralPhaseNumeratorRawBitLengths
+      (highBandEtaSpectralPiBits N)
+      (highBandEtaSpectralArgumentBits N)
+      (highBandEtaSpectralGridExponent N) j
+      (highBandEtaSpectralOutputBits N) m 1 := by
+  exact highBandEtaSpectralPhaseNumeratorRawBitLengths_le
       (highBandEtaSpectralPiBits N)
       (highBandEtaSpectralArgumentBits N)
       (highBandEtaSpectralGridExponent N) j
@@ -1086,7 +1095,7 @@ theorem highBandEtaSpectralPhaseNumeratorRawBitLengths_le_of_schedule
             simpa [L] using hmode
           _ ≤ (2 : ℝ) ^ (k + 1) := hL
           _ ≤ (2 : ℝ) ^ q := hpow
-          _ = (1 : ℝ) * (2 : ℝ) ^ q := by ring)
+          _ = ((1 : ℕ) : ℝ) * (2 : ℝ) ^ q := by simp)
 
 /-- A finite DFT summand is now charged at integer-bit level, both for
 all raw GFx.mulR temporaries and for the two stored rounded coordinates. -/
