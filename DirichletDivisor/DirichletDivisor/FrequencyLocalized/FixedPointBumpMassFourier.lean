@@ -3649,14 +3649,26 @@ theorem highBandKernelFixedPointDyadicFloorGrid_uniform_error
   let q : ℕ := p0 + k + 2
   let Ugrid : ℝ := U + 1 / (2 : ℝ) ^ s
   let ξgrid : ℝ := highBandKernelFloorGrid (2 ^ s) ξ
+  have hqcast : (qfreq : ℝ) = (2 : ℝ) ^ s := by
+    simp [qfreq, Nat.cast_pow]
+  have hXle : (X : ℝ) ≤ (qfreq : ℝ) * ξ := by
+    dsimp [X, qfreq, highBandKernelFloorGridIndex]
+    exact Int.floor_le _
+  have hXlt : (qfreq : ℝ) * ξ < (X : ℝ) + 1 := by
+    dsimp [X, qfreq, highBandKernelFloorGridIndex]
+    exact Int.lt_floor_add_one _
   have hgridBound : |ξgrid| ≤ Ugrid := by
-    have hbracket :=
-      highBandKernelFloorGrid_bracket (2 ^ s) (by positivity) ξ
-    have hlow : ξ - 1 / (2 : ℝ) ^ s ≤ ξgrid := by
-      have hh := sub_le_iff_le_add.mpr hbracket.2
-      simpa [ξgrid, Nat.cast_pow] using hh
+    have hqpos : 0 < (qfreq : ℝ) := by exact_mod_cast hqfreq
     have hhigh : ξgrid ≤ ξ := by
-      simpa [ξgrid, Nat.cast_pow] using hbracket.1
+      dsimp [ξgrid, highBandKernelFloorGrid]
+      rw [hqcast]
+      apply (div_le_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ s)).2
+      exact hXle
+    have hlow : ξ - 1 / (2 : ℝ) ^ s ≤ ξgrid := by
+      dsimp [ξgrid, highBandKernelFloorGrid]
+      rw [hqcast]
+      apply (div_le_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ s)).2
+      nlinarith [hXlt]
     rw [abs_le]
     constructor <;> linarith [abs_le.mp hξ]
   have hkernel :=
