@@ -439,8 +439,7 @@ theorem highBandEtaSpectralInversePiMode_coordinateMagnitude_le
       ‖(((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)‖ ≤ 1 := by
     rw [Complex.norm_real, Real.norm_eq_abs]
     rw [abs_of_pos (inv_pos.mpr (mul_pos Real.pi_pos (by positivity)))]
-    change 1 / (Real.pi * (m : ℝ)) ≤ 1
-    exact (div_le_one (by positivity)).2 hden
+    exact (inv_le_one₀ (by positivity)).2 hden
   have herror' :
       ‖GFx.val q (highBandEtaSpectralInversePiMode q m) -
         (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)‖ ≤
@@ -451,9 +450,9 @@ theorem highBandEtaSpectralInversePiMode_coordinateMagnitude_le
           (m : ℝ) * (20 * ((q : ℝ) + 1) / (2 : ℝ) ^ q) := h
       _ ≤ 2 / (2 : ℝ) ^ q +
           (m : ℝ) * (20 * ((q : ℝ) + 1) / (2 : ℝ) ^ q) := by
-        apply add_le_add_right
-        exact (div_le_div_of_nonneg_right
-          (by norm_num : (1 : ℝ) ≤ 2) (by positivity))
+        have h12 : 1 / (2 : ℝ) ^ q ≤ 2 / (2 : ℝ) ^ q :=
+          div_le_div_of_nonneg_right (by norm_num) (by positivity)
+        linarith
   have hnorm :
       ‖GFx.val q (highBandEtaSpectralInversePiMode q m)‖ ≤ 2 := by
     calc
