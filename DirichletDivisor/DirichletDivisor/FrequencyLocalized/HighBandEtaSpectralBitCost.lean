@@ -259,6 +259,143 @@ theorem highBandEtaSpectralCoordinateMagnitude_mulR_axis_le
   exact max_le (by simpa [scale] using hRe)
     (by simpa [scale] using hIm)
 
+/-- Every rounded reciprocal-factorial coefficient used by the
+exponential Horner evaluator has integer coordinates bounded by two fixed-
+point units. -/
+theorem highBandEtaSpectralExpCoeff_coordinateMagnitude_le
+    (p k : ℕ) :
+    highBandEtaSpectralCoordinateMagnitude (GFx.expCoeff p k) ≤
+      2 * (2 : ℝ) ^ p := by
+  have hfactNat : 1 ≤ k.factorial :=
+    Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero k)
+  have hfactInt : 1 ≤ (k.factorial : ℤ) := by exact_mod_cast hfactNat
+  have hfactReal : 1 ≤ ((k.factorial : ℤ) : ℝ) := by exact_mod_cast hfactInt
+  have hscale : 1 ≤ (2 : ℝ) ^ p := one_le_pow₀ (by norm_num)
+  have hround :=
+    highBandEtaSpectralRdivGAbs_le
+      ((2 : ℤ) ^ p) (k.factorial : ℤ) (by exact_mod_cast Nat.factorial_pos k)
+  have hnum : (((2 : ℤ) ^ p : ℤ) : ℝ) = (2 : ℝ) ^ p := by
+    push_cast
+    rfl
+  have hcoef :
+      |((GFx.rdivG ((2 : ℤ) ^ p) (k.factorial : ℤ) : ℤ) : ℝ)| ≤
+        2 * (2 : ℝ) ^ p := by
+    calc
+      _ ≤ |(((2 : ℤ) ^ p : ℤ) : ℝ)| /
+            ((k.factorial : ℤ) : ℝ) + 1 := hround
+      _ ≤ (2 : ℝ) ^ p + 1 := by
+        rw [hnum, abs_of_nonneg (by positivity : 0 ≤ (2 : ℝ) ^ p)]
+        exact add_le_add_right
+          (div_le_self (by positivity) hfactReal) 1
+      _ ≤ 2 * (2 : ℝ) ^ p := by nlinarith [hscale]
+  unfold highBandEtaSpectralCoordinateMagnitude GFx.expCoeff
+  simp only [Int.cast_zero, abs_zero, max_def]
+  split_ifs <;> norm_num at *
+  exact hcoef
+
+/-- Coordinate growth for every prefix of a fixed-point Horner evaluation
+whose multiplier lies on a coordinate axis. The coefficient bound B and
+the unit-disk multiplier bound A≤1 give a linear O(n) growth envelope. -/
+theorem highBandEtaSpectralHornerCoordinateMagnitude_le
+    (p n : ℕ) (z : GFx) (coeff : ℕ → GFx) (A B : ℝ)
+    (hA0 : 0 ≤ A) (hAone : A ≤ 1) (hB0 : 0 ≤ B)
+    (hz : highBandEtaSpectralCoordinateMagnitude z ≤
+      A * (2 : ℝ) ^ p)
+    (haxis : z.re = 0 ∨ z.im = 0)
+    (hcoeff : ∀ j, highBandEtaSpectralCoordinateMagnitude (coeff j) ≤
+      B * (2 : ℝ) ^ p) :
+    highBandEtaSpectralCoordinateMagnitude (GFx.horner p z coeff n) ≤
+      (n : ℝ) * (B + 1) * (2 : ℝ) ^ p := by
+  induction n with
+  | zero =>
+      simp [GFx.horner, GFx.gzero, highBandEtaSpectralCoordinateMagnitude]
+  | succ n ih =>
+      have htail := ih (fun j => coeff (j + 1))
+        (by intro j; exact hcoeff (j + 1))
+      have hscale : 1 ≤ (2 : ℝ) ^ p :=
+        one_le_pow₀ (by norm_num)
+      have hC0 : 0 ≤ (n : ℝ) * (B + 1) :=
+        mul_nonneg (by positivity) (by linarith [hB0])
+      have hmul :=
+        highBandEtaSpectralCoordinateMagnitude_mulR_axis_le
+          p z (GFx.horner p z (fun j => coeff (j + 1)) n)
+          A ((n : ℝ) * (B + 1)) hA0 hC0 hz htail haxis
+      have hcoeff0 := hcoeff 0
+      have hadd :=
+        highBandEtaSpectralCoordinateMagnitude_add_le
+          (coeff 0)
+          (GFx.mulR p z (GFx.horner p z (fun j => coeff (j + 1)) n))
+          (B * (2 : ℝ) ^ p)
+          (A * ((n : ℝ) * (B + 1)) * (2 : ℝ) ^ p + 1)
+          hcoeff0 hmul
+      change highBandEtaSpectralCoordinateMagnitude
+        (GFx.add (coeff 0)
+          (GFx.mulR p z (GFx.horner p z (fun j => coeff (j + 1)) n))) ≤
+        ((n + 1 : ℕ) : ℝ) * (B + 1) * (2 : ℝ) ^ p
+      calc
+        _ ≤ B * (2 : ℝ) ^ p +
+            (A * ((n : ℝ) * (B + 1)) * (2 : ℝ) ^ p + 1) := hadd
+        _ ≤ B * (2 : ℝ) ^ p +
+            ((n : ℝ) * (B + 1) * (2 : ℝ) ^ p +
+              (2 : ℝ) ^ p) := by
+          apply add_le_add_left
+          have hAterm :
+              A * ((n : ℝ) * (B + 1)) * (2 : ℝ) ^ p ≤
+                ((n : ℝ) * (B + 1)) * (2 : ℝ) ^ p := by
+            exact mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_right hAone hC0)
+              (by positivity)
+          nlinarith [hAterm, hscale]
+        _ = ((n + 1 : ℕ) : ℝ) * (B + 1) * (2 : ℝ) ^ p := by
+          push_cast
+          ring
+
+/-- The imaginary-axis exponential Horner table has O(p) integer
+coordinate magnitude at every prefix, not merely at its final output. -/
+theorem highBandEtaSpectralExpICoordinateMagnitude_le
+    (p : ℕ) (T : ℤ)
+    (hT : |(T : ℝ)| ≤ (2 : ℝ) ^ p) :
+    highBandEtaSpectralCoordinateMagnitude (GFx.expI p T) ≤
+      3 * ((p + 4 : ℕ) : ℝ) * (2 : ℝ) ^ p := by
+  let z : GFx := ⟨0, T⟩
+  have hz : highBandEtaSpectralCoordinateMagnitude z ≤
+      (1 : ℝ) * (2 : ℝ) ^ p := by
+    dsimp [z, highBandEtaSpectralCoordinateMagnitude]
+    exact max_le (by norm_num) hT
+  have hcoeff : ∀ j, highBandEtaSpectralCoordinateMagnitude
+      (GFx.expCoeff p j) ≤ (2 : ℝ) * (2 : ℝ) ^ p := by
+    intro j
+    exact highBandEtaSpectralExpCoeff_coordinateMagnitude_le p j
+  have hhorner :=
+    highBandEtaSpectralHornerCoordinateMagnitude_le
+      p (p + 4) z (GFx.expCoeff p) 1 2
+      (by norm_num) (by norm_num) (by norm_num) hz
+      (Or.inl rfl) hcoeff
+  simpa [GFx.expI, z] using hhorner
+
+/-- The real-axis exponential Horner table has the same O(p) integer
+coordinate magnitude bound at every prefix. -/
+theorem highBandEtaSpectralExpRealCoordinateMagnitude_le
+    (p : ℕ) (T : ℤ)
+    (hT : |(T : ℝ)| ≤ (2 : ℝ) ^ p) :
+    highBandEtaSpectralCoordinateMagnitude (GFx.expReal p T) ≤
+      3 * ((p + 4 : ℕ) : ℝ) * (2 : ℝ) ^ p := by
+  let z : GFx := ⟨T, 0⟩
+  have hz : highBandEtaSpectralCoordinateMagnitude z ≤
+      (1 : ℝ) * (2 : ℝ) ^ p := by
+    dsimp [z, highBandEtaSpectralCoordinateMagnitude]
+    exact max_le hT (by norm_num)
+  have hcoeff : ∀ j, highBandEtaSpectralCoordinateMagnitude
+      (GFx.expCoeff p j) ≤ (2 : ℝ) * (2 : ℝ) ^ p := by
+    intro j
+    exact highBandEtaSpectralExpCoeff_coordinateMagnitude_le p j
+  have hhorner :=
+    highBandEtaSpectralHornerCoordinateMagnitude_le
+      p (p + 4) z (GFx.expCoeff p) 1 2
+      (by norm_num) (by norm_num) (by norm_num) hz
+      (Or.inr rfl) hcoeff
+  simpa [GFx.expReal, z] using hhorner
+
 /-- Exact fixed-point addition adds coordinate magnitudes without
 any rounding loss. -/
 theorem highBandEtaSpectralCoordinateMagnitude_add_le
