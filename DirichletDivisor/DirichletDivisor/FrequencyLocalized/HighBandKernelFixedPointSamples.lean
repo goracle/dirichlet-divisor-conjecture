@@ -769,6 +769,104 @@ theorem highBandKernelGridNodeCoordinate_mem (M j : ℕ) :
   · have := h.2
     linarith
 
+
+/-- Integer numerator for the real trapezoid node in the fundamental
+interval (2/3,2]. Low indices are translated by one period; high indices
+already lie in the chosen interval. -/
+def highBandKernelGridNodeNumerator (M j : ℕ) : ℤ :=
+  if 2 * j ≤ M then (4 : ℤ) * j + 4 * M else (4 : ℤ) * j
+
+/-- The common positive denominator of every rational trapezoid node. -/
+def highBandKernelGridNodeDenominator (M : ℕ) : ℤ :=
+  3 * M
+
+/-- Every real representative used by the trapezoidal evaluator is exactly
+the rational number formed by the integer numerator over 3M. -/
+theorem highBandKernelGridNodeCoordinate_eq_rational
+    (M j : ℕ) (hM : 0 < M) (hj : j < M) :
+    highBandKernelGridNodeCoordinate M j =
+      (highBandKernelGridNodeNumerator M j : ℝ) /
+        (highBandKernelGridNodeDenominator M : ℝ) := by
+  let t : ℝ := (j : ℝ) * highBandKernelPeriod / (M : ℝ)
+  let c : ℝ :=
+    (highBandKernelGridNodeNumerator M j : ℝ) /
+      (highBandKernelGridNodeDenominator M : ℝ)
+  have hMcast : 0 < (M : ℝ) := by exact_mod_cast hM
+  have hden : 0 < (highBandKernelGridNodeDenominator M : ℝ) := by
+    dsimp [highBandKernelGridNodeDenominator]
+    positivity
+  have hperiod : highBandKernelPeriod = 4 / 3 := by
+    unfold highBandKernelPeriod
+    norm_num
+  have hjcast : (j : ℝ) < (M : ℝ) := by exact_mod_cast hj
+  change toIocMod highBandKernelPeriod_pos' (2 / 3 : ℝ) t = c
+  rw [toIocMod_eq_iff]
+  by_cases hcut : 2 * j ≤ M
+  · have hnum :
+        (highBandKernelGridNodeNumerator M j : ℝ) =
+          4 * (j : ℝ) + 4 * (M : ℝ) := by
+      simp [highBandKernelGridNodeNumerator, hcut]
+      push_cast
+      ring
+    have hc : c = t + 4 / 3 := by
+      rw [hnum, highBandKernelGridNodeDenominator, hperiod] at c
+      dsimp [c, t]
+      field_simp
+      <;> ring
+    have hjnonneg : 0 ≤ (j : ℝ) := by positivity
+    have hcgt : 2 / 3 < c := by
+      rw [hc]
+      have ht : 0 ≤ t := by
+        dsimp [t]
+        rw [hperiod]
+        positivity
+      linarith
+    have hcle : c ≤ 2 := by
+      rw [hc]
+      have hcast : (2 * (j : ℝ)) ≤ (M : ℝ) := by exact_mod_cast hcut
+      have hbound : t ≤ 2 / 3 := by
+        dsimp [t]
+        rw [hperiod]
+        apply (div_le_iff₀ hMcast).2
+        nlinarith
+      linarith
+    refine ⟨⟨hcgt, hcle⟩, ⟨-1, ?_⟩⟩
+    rw [hc]
+    dsimp [t]
+    rw [hperiod]
+    simp
+    ring
+  · have hcut' : M < 2 * j := by omega
+    have hnum :
+        (highBandKernelGridNodeNumerator M j : ℝ) =
+          4 * (j : ℝ) := by
+      simp [highBandKernelGridNodeNumerator, hcut]
+      push_cast
+      ring
+    have hc : c = t := by
+      rw [hnum, highBandKernelGridNodeDenominator, hperiod] at c
+      dsimp [c, t]
+      field_simp
+      <;> ring
+    have hct : 2 / 3 < c := by
+      rw [hc]
+      dsimp [t]
+      rw [hperiod]
+      apply (lt_div_iff₀ hMcast).2
+      have hcast : (M : ℝ) < 2 * (j : ℝ) := by exact_mod_cast hcut'
+      nlinarith
+    have hcle : c ≤ 2 := by
+      rw [hc]
+      dsimp [t]
+      rw [hperiod]
+      apply (le_trans ?_ (by norm_num : (4 / 3 : ℝ) ≤ 2))
+      apply (div_lt_iff₀ hMcast).2
+      nlinarith
+    refine ⟨⟨hct, hcle⟩, ⟨0, ?_⟩⟩
+    rw [hc]
+    dsimp [t]
+    simp
+
 theorem highBandKernelGridNodeCoordinate_coe (M j : ℕ) :
     ((highBandKernelGridNodeCoordinate M j : ℝ) :
         AddCircle highBandKernelPeriod) = highBandKernelGridPoint M j := by
