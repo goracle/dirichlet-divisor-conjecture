@@ -1630,10 +1630,36 @@ theorem highBandEtaSpectralRationalPhase_circle_error_of_mode_bound
   have h :=
     highBandEtaSpectralRationalPhase_circle_error
       p0 k num den m hden hx hRange hAngleSmall hp0
-  simpa [highBandEtaSpectralPrimitivePhaseErrorBound] using
-    (h.trans (by
-      dsimp [highBandEtaSpectralPrimitivePhaseErrorBound]
-      exact le_of_eq rfl))
+  have hterm :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0) ≤
+        20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0) := by
+    apply add_le_add_right
+    calc
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0
+          = |(m : ℝ)| *
+              (20 * ((p0 : ℝ) + 1) / 2 ^ p0) := by ring
+      _ ≤ (L : ℝ) *
+            (20 * ((p0 : ℝ) + 1) / 2 ^ p0) :=
+        mul_le_mul_of_nonneg_right hm hphaseFactor
+      _ = 20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 := by ring
+  have hterm' :
+      2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0)) ≤
+        2 * (20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0)) :=
+    mul_le_mul_of_nonneg_left hterm (by norm_num)
+  have hbound :
+      realExpSquareError (p0 + k + 2)
+          ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+            2 ^ (p0 + k + 2)) k +
+        2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0)) ≤
+        highBandEtaSpectralPrimitivePhaseErrorBound p0 k L := by
+    dsimp [highBandEtaSpectralPrimitivePhaseErrorBound]
+    exact add_le_add_left hterm' _
+  exact h.trans hbound
 
 /-- Uniform coefficient error for every Fourier mode |m|≤L, expressed
 using the same parameter contract as the phase table and the noncentral
