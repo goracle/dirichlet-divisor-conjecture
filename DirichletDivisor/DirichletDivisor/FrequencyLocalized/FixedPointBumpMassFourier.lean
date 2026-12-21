@@ -2083,10 +2083,13 @@ theorem highBandKernelFixedPointTrapezoid_total_error_of_fourier_primitive
                   2 * highBandEtaDyadicFourierError pArg pArg q r)) *
                 (1 + εz) +
             (9 / 4) * εz) := by
+  have hEtaError :
+      0 ≤ highBandEtaDyadicFourierError pArg pArg q r :=
+    highBandEtaDyadicFourierError_nonneg pArg pArg q r
   have hεF :
       0 ≤ 20 / (2 : ℝ) ^ r +
         2 * highBandEtaDyadicFourierError pArg pArg q r :=
-    by positivity
+    add_nonneg (by positivity) (mul_nonneg (by norm_num) hEtaError)
   have hprimitive :
       ∀ x : ℝ,
         |highBandEtaPrimitiveFourierDyadicApproxAt r pArg q x -
