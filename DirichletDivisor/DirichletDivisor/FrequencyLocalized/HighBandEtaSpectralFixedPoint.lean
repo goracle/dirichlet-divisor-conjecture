@@ -509,5 +509,305 @@ theorem highBandEtaSpectralFixedPointPhase_circle_error
   exact highBandEtaSpectralFixedPointPhase_error
     p0 k r pArg j m hrArg hj hRange hAngleSmall hp0
 
+
+/-- Fixed-point encoding of the reciprocal of the spectral grid size
+M = 2^(r+1). It rounds 2^q/M to an integer before interpreting the result
+at scale 2^-q. -/
+def highBandEtaSpectralInverseGridScale (q r : ℕ) : GFx :=
+  ⟨rdivG ((2 : ℤ) ^ q) ((2 : ℤ) ^ (r + 1)), 0⟩
+
+/-- The reciprocal grid-scale approximation has one half-ulp error. -/
+theorem highBandEtaSpectralInverseGridScale_error
+    (q r : ℕ) :
+    ‖val q (highBandEtaSpectralInverseGridScale q r) -
+      ((((2 ^ (r + 1) : ℕ) : ℝ)⁻¹ : ℝ) : ℂ)‖ ≤
+      1 / (2 * (2 : ℝ) ^ q) := by
+  let M : ℝ := (2 ^ (r + 1) : ℕ)
+  have hM : 0 < M := by dsimp [M]; positivity
+  have hq : 0 < (2 : ℝ) ^ q := by positivity
+  have hMZ : 0 < ((2 : ℤ) ^ (r + 1) : ℤ) := by positivity
+  have hround :=
+    rdivG_error ((2 : ℤ) ^ q) ((2 : ℤ) ^ (r + 1)) hMZ
+  have hpow : (((2 : ℤ) ^ q : ℤ) : ℝ) = (2 : ℝ) ^ q := by
+    push_cast
+    rfl
+  have hden : (((2 : ℤ) ^ (r + 1) : ℤ) : ℝ) = M := by
+    simp [M]
+  have hquot :
+      |((rdivG ((2 : ℤ) ^ q) ((2 : ℤ) ^ (r + 1)) : ℤ) : ℝ) /
+          (2 : ℝ) ^ q - M⁻¹| ≤ 1 / (2 * (2 : ℝ) ^ q) := by
+    have hscaled :
+        |((rdivG ((2 : ℤ) ^ q) ((2 : ℤ) ^ (r + 1)) : ℤ) : ℝ) /
+            (2 : ℝ) ^ q -
+          ((((2 : ℤ) ^ q : ℤ) : ℝ) /
+            (((2 : ℤ) ^ (r + 1) : ℤ) : ℝ)) /
+            (2 : ℝ) ^ q| ≤
+          1 / (2 * (2 : ℝ) ^ q) := by
+      rw [← sub_div, abs_div, abs_of_pos hq]
+      calc
+        |((rdivG ((2 : ℤ) ^ q) ((2 : ℤ) ^ (r + 1)) : ℤ) : ℝ) -
+            (((2 : ℤ) ^ q : ℤ) : ℝ) /
+              (((2 : ℤ) ^ (r + 1) : ℤ) : ℝ)| /
+              (2 : ℝ) ^ q
+          ≤ (1 / 2) / (2 : ℝ) ^ q :=
+            div_le_div_of_nonneg_right hround (by positivity)
+        _ = 1 / (2 * (2 : ℝ) ^ q) := by ring
+    rw [hpow, hden] at hscaled
+    have htarget :
+        ((2 : ℝ) ^ q / M) / (2 : ℝ) ^ q = M⁻¹ := by
+      field_simp
+    rw [htarget] at hscaled
+    exact hscaled
+  have hval :
+      val q (highBandEtaSpectralInverseGridScale q r) =
+        ((((rdivG ((2 : ℤ) ^ q) ((2 : ℤ) ^ (r + 1)) : ℤ) : ℝ) /
+          (2 : ℝ) ^ q : ℝ) : ℂ) := by
+    apply Complex.ext
+    · simp [val, highBandEtaSpectralInverseGridScale]
+    · simp [val, highBandEtaSpectralInverseGridScale]
+  rw [hval, ← Complex.ofReal_inv, ← Complex.ofReal_sub,
+    Complex.norm_real, Real.norm_eq_abs]
+  simpa [M] using hquot
+
+/-- The normalized fixed-point DFT coefficient: one rounded multiplication
+of the unnormalized spectral numerator by the fixed-point reciprocal of M. -/
+noncomputable def highBandEtaSpectralFixedPointDFTCoefficient
+    (r pArg p0 k : ℕ) (m : ℤ) : GFx :=
+  GFx.mulR (p0 + k + 2)
+    (highBandEtaSpectralInverseGridScale (p0 + k + 2) r)
+    (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m)
+
+/-- The four-bound for eta is already available from the bump-mass lower
+bound: eta = bump / bumpMass, bump ≤ 1 and bumpMass⁻¹ ≤ 4. -/
+theorem highBandEtaSpectral_eta_norm_le_four (x : ℝ) :
+    ‖(eta x : ℂ)‖ ≤ 4 := by
+  have hx := highBandEta_le_four x
+  rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hx.1]
+  exact hx.2
+
+/-- The exact finite DFT numerator has magnitude at most 4M. -/
+theorem highBandEtaSpectralExactDFTSum_norm_le
+    (r pArg : ℕ) (m : ℤ) :
+    ‖∑ j ∈ Finset.range (2 ^ (r + 1)),
+        (eta (bumpMassGridPoint r pArg j) : ℂ) *
+          AddCircle.fourier (-m)
+            (bumpMassGridPoint r pArg j :
+              AddCircle highBandEtaPeriod)‖ ≤
+      (2 ^ (r + 1) : ℕ) * 4 := by
+  have hnorm :
+      ∀ j ∈ Finset.range (2 ^ (r + 1)),
+        ‖(eta (bumpMassGridPoint r pArg j) : ℂ) *
+            AddCircle.fourier (-m)
+              (bumpMassGridPoint r pArg j :
+                AddCircle highBandEtaPeriod)‖ ≤ 4 := by
+    intro j hj
+    rw [norm_mul]
+    have heta := highBandEtaSpectral_eta_norm_le_four
+      (bumpMassGridPoint r pArg j)
+    have hchar :
+        ‖AddCircle.fourier (-m)
+            (bumpMassGridPoint r pArg j :
+              AddCircle highBandEtaPeriod)‖ = 1 := by
+      first
+        | exact Circle.norm_coe _
+        | (rw [AddCircle.fourier_apply]; exact Circle.norm_coe _)
+    simpa [hchar] using heta
+  calc
+    ‖∑ j ∈ Finset.range (2 ^ (r + 1)),
+        (eta (bumpMassGridPoint r pArg j) : ℂ) *
+          AddCircle.fourier (-m)
+            (bumpMassGridPoint r pArg j :
+              AddCircle highBandEtaPeriod)‖
+      ≤ ∑ j ∈ Finset.range (2 ^ (r + 1)),
+          ‖(eta (bumpMassGridPoint r pArg j) : ℂ) *
+            AddCircle.fourier (-m)
+              (bumpMassGridPoint r pArg j :
+                AddCircle highBandEtaPeriod)‖ :=
+        norm_sum_le _ _
+    _ ≤ ∑ _j ∈ Finset.range (2 ^ (r + 1)), (4 : ℝ) := by
+          apply Finset.sum_le_sum
+          intro j hj
+          exact hnorm j hj
+    _ = (2 ^ (r + 1) : ℕ) * 4 := by simp
+
+/-- Fully normalized finite-DFT error. The first term is the final rounded
+product, the second is the grid-reciprocal ulp propagated across the exact
+DFT numerator (bounded by 4M), and the last is the normalized unnormalized-
+sum error. The size hypothesis M ≤ 2^q keeps the reciprocal approximation
+within 2/M. -/
+theorem highBandEtaSpectralFixedPointDFTCoefficient_error
+    (r pArg p0 k : ℕ) (m : ℤ)
+    (εη εχ : ℝ)
+    (hεη : 0 ≤ εη) (hεχ : 0 ≤ εχ)
+    (hsize : 2 ^ (r + 1) ≤ 2 ^ (p0 + k + 2))
+    (hsample : ∀ j ∈ Finset.range (2 ^ (r + 1)),
+      ‖val (p0 + k + 2)
+          (highBandKernelFixedPointEtaGridSample
+            r pArg (p0 + k + 2) j) -
+        (eta (bumpMassGridPoint r pArg j) : ℂ)‖ ≤ εη)
+    (hphase : ∀ j ∈ Finset.range (2 ^ (r + 1)),
+      ‖val (p0 + k + 2)
+          (highBandEtaSpectralFixedPointPhase p0 k r pArg j m) -
+        AddCircle.fourier (-m)
+          (bumpMassGridPoint r pArg j :
+            AddCircle highBandEtaPeriod)‖ ≤ εχ) :
+    ‖val (p0 + k + 2)
+        (highBandEtaSpectralFixedPointDFTCoefficient
+          r pArg p0 k m) -
+      highBandEtaSpectralGridCoefficient (2 ^ (r + 1)) m‖ ≤
+      1 / 2 ^ (p0 + k + 2) +
+        2 * (1 / 2 ^ (p0 + k + 2) +
+          εη * (1 + εχ) + 4 * εχ) +
+        4 * (2 ^ (r + 1) : ℝ) /
+          (2 * 2 ^ (p0 + k + 2)) := by
+  let q : ℕ := p0 + k + 2
+  let M : ℕ := 2 ^ (r + 1)
+  let SR : ℝ := (M : ℝ)
+  let c : ℂ := ((SR⁻¹ : ℝ) : ℂ)
+  let S : ℂ := ∑ j ∈ Finset.range M,
+    (eta (bumpMassGridPoint r pArg j) : ℂ) *
+      AddCircle.fourier (-m)
+        (bumpMassGridPoint r pArg j :
+          AddCircle highBandEtaPeriod)
+  let A : ℂ := val q (highBandEtaSpectralInverseGridScale q r)
+  let T : ℂ := val q (highBandEtaSpectralFixedPointDFTSum
+    r pArg p0 k m)
+  have hδ : 0 ≤ 1 / 2 ^ q + εη * (1 + εχ) + 4 * εχ := by
+    positivity
+  have hsumError :
+      ‖T - S‖ ≤ (M : ℝ) *
+        (1 / 2 ^ q + εη * (1 + εχ) + 4 * εχ) := by
+    have h := highBandEtaSpectralFixedPointDFTSum_error
+      r pArg p0 k m εη εχ 4 hεη hεχ (by norm_num)
+      hsample hphase
+      (fun j hj => by
+        rw [Complex.norm_real, Real.norm_eq_abs]
+        have he := highBandEtaSpectral_eta_norm_le_four
+          (bumpMassGridPoint r pArg j)
+        simpa [abs_of_nonneg (highBandEta_le_four
+          (bumpMassGridPoint r pArg j)).1] using he)
+    simpa [A, T, S, q, M] using h
+  have hSBound : ‖S‖ ≤ (M : ℝ) * 4 := by
+    dsimp [S]
+    simpa [M] using highBandEtaSpectralExactDFTSum_norm_le r pArg m
+  have hInvError : ‖A - c‖ ≤ 1 / (2 * (2 : ℝ) ^ q) := by
+    dsimp [A, c, SR]
+    simpa [q, M] using highBandEtaSpectralInverseGridScale_error q r
+  have hsizeR : (M : ℝ) ≤ 2 ^ q := by
+    exact_mod_cast hsize
+  have hMpos : 0 < (M : ℝ) := by positivity
+  have hInvNorm : ‖A‖ ≤ 2 / (M : ℝ) := by
+    calc
+      ‖A‖ = ‖c + (A - c)‖ := by congr 1; ring
+      _ ≤ ‖c‖ + ‖A - c‖ := norm_add_le _ _
+      _ ≤ (M : ℝ)⁻¹ + 1 / (2 * (2 : ℝ) ^ q) := by
+        apply add_le_add hInvError
+        rw [c, Complex.norm_real, Real.norm_eq_abs,
+          abs_of_pos (inv_pos.mpr hMpos)]
+      _ ≤ 2 / (M : ℝ) := by
+        have hrecip :
+            1 / (2 * (2 : ℝ) ^ q) ≤ 1 / (2 * (M : ℝ)) := by
+          apply one_div_le_one_div_of_le
+          · positivity
+          · linarith
+        have hrewrite : (M : ℝ)⁻¹ = 1 / (M : ℝ) := by rw [one_div]
+        rw [hrewrite] at *
+        nlinarith [hrecip]
+  have hproduct :
+      ‖A * T - c * S‖ ≤
+        2 * (1 / 2 ^ q + εη * (1 + εχ) + 4 * εχ) +
+          4 * (M : ℝ) / (2 * (2 : ℝ) ^ q) := by
+    have hdecomp : A * T - c * S =
+        A * (T - S) + (A - c) * S := by ring
+    rw [hdecomp]
+    calc
+      ‖A * (T - S) + (A - c) * S‖
+        ≤ ‖A * (T - S)‖ + ‖(A - c) * S‖ := norm_add_le _ _
+      _ = ‖A‖ * ‖T - S‖ + ‖A - c‖ * ‖S‖ := by
+            rw [norm_mul, norm_mul]
+      _ ≤ (2 / (M : ℝ)) *
+            ((M : ℝ) *
+              (1 / 2 ^ q + εη * (1 + εχ) + 4 * εχ)) +
+            (1 / (2 * (2 : ℝ) ^ q)) * ((M : ℝ) * 4) := by
+              apply add_le_add
+              · exact mul_le_mul hInvNorm hsumError
+                  (norm_nonneg _) (by positivity)
+              · exact mul_le_mul hInvError hSBound
+                  (norm_nonneg _) (by positivity)
+      _ = 2 * (1 / 2 ^ q + εη * (1 + εχ) + 4 * εχ) +
+            4 * (M : ℝ) / (2 * (2 : ℝ) ^ q) := by
+              field_simp
+              ring
+  have hrounded :
+      ‖val q (GFx.mulR q
+          (highBandEtaSpectralInverseGridScale q r)
+          (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m)) -
+        A * T‖ ≤ 1 / 2 ^ q := by
+    simpa [A, T] using
+      (GFx.mulR_error q
+        (highBandEtaSpectralInverseGridScale q r)
+        (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m))
+  have htarget :
+      c * S = highBandEtaSpectralGridCoefficient M m := by
+    rw [highBandEtaSpectralGridCoefficient_eq_dyadic_eta_sum
+      r pArg (by omega) m]
+    simp [c, S, M, SR, Complex.ofReal_inv]
+  change ‖val q
+      (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k m) -
+        highBandEtaSpectralGridCoefficient M m‖ ≤ _
+  rw [highBandEtaSpectralFixedPointDFTCoefficient, htarget]
+  calc
+    ‖val q (GFx.mulR q
+          (highBandEtaSpectralInverseGridScale q r)
+          (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m)) -
+        c * S‖
+      ≤ ‖val q (GFx.mulR q
+            (highBandEtaSpectralInverseGridScale q r)
+            (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m)) -
+          A * T‖ + ‖A * T - c * S‖ :=
+        norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ 1 / 2 ^ q +
+          (2 * (1 / 2 ^ q + εη * (1 + εχ) + 4 * εχ) +
+            4 * (M : ℝ) / (2 * (2 : ℝ) ^ q)) :=
+      add_le_add hrounded hproduct
+    _ = 1 / 2 ^ (p0 + k + 2) +
+          2 * (1 / 2 ^ (p0 + k + 2) +
+            εη * (1 + εχ) + 4 * εχ) +
+          4 * (2 ^ (r + 1) : ℝ) /
+            (2 * (2 : ℝ) ^ (p0 + k + 2)) := by
+          simp [q, M]
+          ring
+
+/-- Specialization of the normalized DFT error with the genuine global
+eta bound H=4, rather than an independent sample-magnitude assumption. -/
+theorem highBandEtaSpectralFixedPointDFTCoefficient_error_of_eta_samples
+    (r pArg p0 k : ℕ) (m : ℤ)
+    (εη εχ : ℝ)
+    (hεη : 0 ≤ εη) (hεχ : 0 ≤ εχ)
+    (hsize : 2 ^ (r + 1) ≤ 2 ^ (p0 + k + 2))
+    (hsample : ∀ j ∈ Finset.range (2 ^ (r + 1)),
+      ‖val (p0 + k + 2)
+          (highBandKernelFixedPointEtaGridSample
+            r pArg (p0 + k + 2) j) -
+        (eta (bumpMassGridPoint r pArg j) : ℂ)‖ ≤ εη)
+    (hphase : ∀ j ∈ Finset.range (2 ^ (r + 1)),
+      ‖val (p0 + k + 2)
+          (highBandEtaSpectralFixedPointPhase p0 k r pArg j m) -
+        AddCircle.fourier (-m)
+          (bumpMassGridPoint r pArg j :
+            AddCircle highBandEtaPeriod)‖ ≤ εχ) :
+    ‖val (p0 + k + 2)
+        (highBandEtaSpectralFixedPointDFTCoefficient
+          r pArg p0 k m) -
+      highBandEtaSpectralGridCoefficient (2 ^ (r + 1)) m‖ ≤
+      1 / 2 ^ (p0 + k + 2) +
+        2 * (1 / 2 ^ (p0 + k + 2) +
+          εη * (1 + εχ) + 4 * εχ) +
+        4 * (2 ^ (r + 1) : ℝ) /
+          (2 * (2 : ℝ) ^ (p0 + k + 2)) := by
+  exact highBandEtaSpectralFixedPointDFTCoefficient_error
+    r pArg p0 k m εη εχ hεη hεχ hsize hsample hphase
+
+
 end ThreeTen
 end DirichletDivisor
