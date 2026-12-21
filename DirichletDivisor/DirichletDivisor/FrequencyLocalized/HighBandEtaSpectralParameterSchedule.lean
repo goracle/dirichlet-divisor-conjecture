@@ -1550,11 +1550,14 @@ theorem highBandEtaSpectralPrimitivePhaseErrorBound_le
   have hlinearNat :
       30000 * (λ + 1) ≤ 2 ^ (10 * λ) :=
     highBandEtaSpectral_linear_phase_angle λ hλ
+  have hlinearNat' :
+      (30000 * (λ + 1) : ℕ) ≤ 2 ^ (10 * λ) := hlinearNat
   have hlinear :
       20 * (36 * (λ : ℝ) + 1) ≤
         (2 : ℝ) ^ (10 * λ) := by
-    have h := Nat.cast_le.mpr hlinearNat
-    norm_num at h
+    have hcast : (30000 : ℝ) * ((λ : ℝ) + 1) ≤
+        (2 : ℝ) ^ (10 * λ) := by
+      exact_mod_cast hlinearNat'
     nlinarith
   have hAngleFirst :
       20 * (Lmode : ℝ) * (36 * (λ : ℝ) + 1) /
@@ -1611,32 +1614,39 @@ theorem highBandEtaSpectralPrimitivePhaseErrorBound_le
       apply Real.rpow_le_rpow_of_exponent_le
       · norm_num
       · exact_mod_cast hexp
-    apply (div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 1)
-      (by positivity) ?_)
-    nlinarith [hpow]
+    apply (div_le_iff₀ (by positivity : (0 : ℝ) <
+      2 * (2 : ℝ) ^ (36 * λ))).2
+    have hden : (2 : ℝ) ^ (20 * λ - 5) ≤
+        2 * (2 : ℝ) ^ (36 * λ) := by nlinarith [hpow]
+    have hpos : 0 < (2 : ℝ) ^ (20 * λ - 5) := by positivity
+    have hdiv :
+        (1 / (2 : ℝ) ^ (20 * λ - 5)) *
+            (2 * (2 : ℝ) ^ (36 * λ)) ≥ 1 := by
+      apply (one_le_div₀ hpos).2
+      nlinarith [hden]
+    nlinarith
   have hAngle :
       2 * (20 * (Lmode : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
         1 / (2 * 2 ^ p0)) ≤
         1 / (2 : ℝ) ^ (10 * λ) := by
     have hsum := add_le_add hAngleFirst hAngleSecond
-    have h2 :
-        2 * (1 / (2 : ℝ) ^ (20 * λ - 5)) ≤
+    have hfour :
+        4 * (1 / (2 : ℝ) ^ (20 * λ - 5)) ≤
           1 / (2 : ℝ) ^ (10 * λ) := by
-      have hexp : 10 * λ ≤ 20 * λ - 6 := by omega
       have hpow :
-          (2 : ℝ) ^ (10 * λ) ≤ (2 : ℝ) ^ (20 * λ - 6) := by
+          (2 : ℝ) ^ (10 * λ) ≤ (2 : ℝ) ^ (20 * λ - 7) := by
         apply Real.rpow_le_rpow_of_exponent_le
         · norm_num
-        · exact_mod_cast hexp
+        · exact_mod_cast (by omega : 10 * λ ≤ 20 * λ - 7)
       have hpow' :
           (2 : ℝ) ^ (20 * λ - 5) =
-            2 * (2 : ℝ) ^ (20 * λ - 6) := by
-        rw [show 20 * λ - 5 = (20 * λ - 6) + 1 by omega,
-          pow_succ]
+            4 * (2 : ℝ) ^ (20 * λ - 7) := by
+        rw [show 20 * λ - 5 = (20 * λ - 7) + 2 by omega,
+          pow_add]
         norm_num
       rw [hpow']
       apply (div_le_iff₀ (by positivity : (0 : ℝ) <
-        2 * (2 : ℝ) ^ (20 * λ - 6))).2
+        4 * (2 : ℝ) ^ (20 * λ - 7))).2
       nlinarith
     calc
       2 * (20 * (Lmode : ℝ) * ((p0 : ℝ) + 1) /
@@ -1645,10 +1655,9 @@ theorem highBandEtaSpectralPrimitivePhaseErrorBound_le
               (2 : ℝ) ^ (36 * λ) +
             1 / (2 * (2 : ℝ) ^ (36 * λ))) := by
               simp [p0, hp0]
-      _ ≤ 2 * (1 / (2 : ℝ) ^ (20 * λ - 5) +
-            1 / (2 : ℝ) ^ (20 * λ - 5)) :=
-        mul_le_mul_of_nonneg_left hsum (by norm_num)
-      _ ≤ 1 / (2 : ℝ) ^ (10 * λ) := by nlinarith [h2]
+      _ ≤ 4 * (1 / (2 : ℝ) ^ (20 * λ - 5)) :=
+        by nlinarith [hsum]
+      _ ≤ 1 / (2 : ℝ) ^ (10 * λ) := hfour
   calc
     highBandEtaSpectralPrimitivePhaseErrorBound p0 k Lmode
       = realExpSquareError q
