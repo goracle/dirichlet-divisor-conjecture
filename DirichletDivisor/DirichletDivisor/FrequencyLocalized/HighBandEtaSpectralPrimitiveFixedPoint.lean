@@ -1240,5 +1240,101 @@ theorem highBandEtaSpectralPrimitiveMode_neg_eq
   simp only [smul_eq_mul]
   ring
 
+
+
+/-- Direct positive-mode correctness theorem: the generated fixed-point
+term approximates the analytic integrated Fourier mode. -/
+theorem highBandEtaSpectralPositiveModeTermFixedPoint_analytic_error
+    (r pArg p0 k m : ℕ) (num den : ℤ)
+    (hm : 0 < m) (hq : 8 ≤ p0 + k + 2)
+    (εcoeff εphase : ℝ)
+    (hεcoeff : 0 ≤ εcoeff) (hεphase : 0 ≤ εphase)
+    (hcoeff :
+      ‖val (p0 + k + 2)
+          (highBandEtaSpectralFixedPointDFTCoefficient
+            r pArg p0 k (m : ℤ)) -
+        highBandEtaPeriodicFourierCoeff (m : ℤ)‖ ≤ εcoeff)
+    (hphaseX :
+      ‖val (p0 + k + 2)
+          (highBandEtaSpectralRationalPhase
+            p0 k num den (-(m : ℤ))) -
+        AddCircle.fourier (m : ℤ)
+          (((num : ℝ) / (den : ℝ)) :
+            AddCircle highBandEtaPeriod)‖ ≤ εphase)
+    (hphaseStart :
+      ‖val (p0 + k + 2)
+          (highBandEtaSpectralRationalPhase
+            p0 k (-den) den (-(m : ℤ))) -
+        AddCircle.fourier (m : ℤ)
+          ((-1 : ℝ) : AddCircle highBandEtaPeriod)‖ ≤ εphase) :
+    ‖val (p0 + k + 2)
+        (highBandEtaSpectralPositiveModeTermFixedPoint
+          r pArg p0 k m num den) -
+      highBandEtaSpectralPrimitiveMode
+        (m : ℤ) ((num : ℝ) / (den : ℝ))‖ ≤
+      1 / 2 ^ (p0 + k + 2) +
+        (1 / 2 ^ (p0 + k + 2) +
+          εcoeff *
+            (1 + highBandEtaSpectralModeScalarError
+              (p0 + k + 2) m) +
+          (2 ^ 15 : ℝ) *
+            highBandEtaSpectralModeScalarError (p0 + k + 2) m) *
+          (2 + 2 * εphase) +
+        (2 ^ 15 : ℝ) *
+          (1 + highBandEtaSpectralModeScalarError
+            (p0 + k + 2) m) * (2 * εphase) := by
+  rw [highBandEtaSpectralPrimitiveMode_pos_eq
+    m hm ((num : ℝ) / (den : ℝ))]
+  exact highBandEtaSpectralPositiveModeTermFixedPoint_product_error
+    r pArg p0 k m num den hm hq εcoeff εphase
+    hεcoeff hεphase hcoeff hphaseX hphaseStart
+
+/-- Direct negative-mode correctness theorem: the generated fixed-point
+term approximates the analytic integrated Fourier mode. -/
+theorem highBandEtaSpectralNegativeModeTermFixedPoint_analytic_error
+    (r pArg p0 k m : ℕ) (num den : ℤ)
+    (hm : 0 < m) (hq : 8 ≤ p0 + k + 2)
+    (εcoeff εphase : ℝ)
+    (hεcoeff : 0 ≤ εcoeff) (hεphase : 0 ≤ εphase)
+    (hcoeff :
+      ‖val (p0 + k + 2)
+          (highBandEtaSpectralFixedPointDFTCoefficient
+            r pArg p0 k (-(m : ℤ))) -
+        highBandEtaPeriodicFourierCoeff (-(m : ℤ))‖ ≤ εcoeff)
+    (hphaseX :
+      ‖val (p0 + k + 2)
+          (highBandEtaSpectralRationalPhase
+            p0 k num den (m : ℤ)) -
+        AddCircle.fourier (-(m : ℤ))
+          (((num : ℝ) / (den : ℝ)) :
+            AddCircle highBandEtaPeriod)‖ ≤ εphase)
+    (hphaseStart :
+      ‖val (p0 + k + 2)
+          (highBandEtaSpectralRationalPhase
+            p0 k (-den) den (m : ℤ)) -
+        AddCircle.fourier (-(m : ℤ))
+          ((-1 : ℝ) : AddCircle highBandEtaPeriod)‖ ≤ εphase) :
+    ‖val (p0 + k + 2)
+        (highBandEtaSpectralNegativeModeTermFixedPoint
+          r pArg p0 k m num den) -
+      highBandEtaSpectralPrimitiveMode
+        (-(m : ℤ)) ((num : ℝ) / (den : ℝ))‖ ≤
+      1 / 2 ^ (p0 + k + 2) +
+        (1 / 2 ^ (p0 + k + 2) +
+          εcoeff *
+            (1 + highBandEtaSpectralModeScalarError
+              (p0 + k + 2) m) +
+          (2 ^ 15 : ℝ) *
+            highBandEtaSpectralModeScalarError (p0 + k + 2) m) *
+          (2 + 2 * εphase) +
+        (2 ^ 15 : ℝ) *
+          (1 + highBandEtaSpectralModeScalarError
+            (p0 + k + 2) m) * (2 * εphase) := by
+  rw [highBandEtaSpectralPrimitiveMode_neg_eq
+    m hm ((num : ℝ) / (den : ℝ))]
+  exact highBandEtaSpectralNegativeModeTermFixedPoint_product_error
+    r pArg p0 k m num den hm hq εcoeff εphase
+    hεcoeff hεphase hcoeff hphaseX hphaseStart
+
 end ThreeTen
 end DirichletDivisor
