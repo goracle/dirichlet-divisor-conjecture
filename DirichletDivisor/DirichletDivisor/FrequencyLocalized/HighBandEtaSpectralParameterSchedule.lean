@@ -2225,5 +2225,21 @@ theorem highBandEtaSpectralScheduledPhaseErrors :
     highBandEtaSpectralPrimitivePhaseErrorBound_le
       N (highBandEtaSpectralPhaseModeCutoff N) hN8 hLphase⟩
 
+
+
+/-- The output precision is at most 66 times the logarithmic scale
+parameter S=clog₂(N)+1. This is the bridge used to account for the
+factorial-backed Taylor coefficient temporaries, whose widths are
+quadratic in the output precision. -/
+theorem highBandEtaSpectralOutputBits_le_66_scale (N : ℕ) :
+    highBandEtaSpectralOutputBits N ≤
+      66 * (highBandEtaSpectralLogBits N + 1) := by
+  simp only [highBandEtaSpectralOutputBits,
+    highBandEtaSpectralPiBits,
+    highBandEtaSpectralRangeBits]
+  omega
+
+
+
 end ThreeTen
 end DirichletDivisor
