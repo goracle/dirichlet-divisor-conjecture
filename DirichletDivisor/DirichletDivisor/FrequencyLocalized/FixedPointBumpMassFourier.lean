@@ -2284,6 +2284,176 @@ theorem highBandKernelGridInvSquare_error
 
 
 
+/-! ## A fixed-point (integer) accumulator for the primitive table -/
+
+/-- Sum the real and imaginary integer coordinates of a finite GFx table. -/
+def highBandEtaPrimitiveDyadicGFxSum
+    (r pArg q k : ℕ) : GFx :=
+  ⟨(Finset.range k).sum fun j =>
+      (highBandKernelFixedPointEtaGridSample r pArg q j).re,
+    (Finset.range k).sum fun j =>
+      (highBandKernelFixedPointEtaGridSample r pArg q j).im⟩
+
+/-- The fixed-point left primitive table, including the rounded final
+multiplication by the dyadic cell width. -/
+def highBandEtaPrimitiveDyadicGFxApprox
+    (r pArg q k : ℕ) : GFx :=
+  mulR q (bumpMassGridWidth r q)
+    (highBandEtaPrimitiveDyadicGFxSum r pArg q k)
+
+/-- The value of the integer accumulator is the exact sum of the represented
+complex eta samples. -/
+theorem val_highBandEtaPrimitiveDyadicGFxSum
+    (r pArg q k : ℕ) :
+    val q (highBandEtaPrimitiveDyadicGFxSum r pArg q k) =
+      ∑ j ∈ Finset.range k,
+        val q (highBandKernelFixedPointEtaGridSample r pArg q j) := by
+  apply Complex.ext <;>
+    simp [val, highBandEtaPrimitiveDyadicGFxSum, Finset.sum_div]
+
+/-- The fixed-point primitive at a dyadic endpoint has an explicit error:
+the analytic cell quadrature, the Fourier-certified eta sample errors, and
+the one final rounded width multiplication. -/
+theorem highBandEtaPrimitiveDyadicGFxApprox_error
+    (r pArg q k : ℕ) (hr : 1 ≤ r) (hrArg : r ≤ pArg)
+    (hrq : r ≤ q) (hqp : 2 * pArg ≤ q)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ pArg)
+    (hA : 8 ≤
+      Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)))
+    (hsmall : bumpMassFourierGridError r pArg q ≤ 1 / 8)
+    (hk : k ≤ 2 ^ (r + 1)) :
+    ‖val q (highBandEtaPrimitiveDyadicGFxApprox r pArg q k) -
+      (highBandEtaPrimitive (bumpMassGridPoint r pArg k) : ℂ)‖ ≤
+        16 / (2 : ℝ) ^ r +
+          1 / 2 ^ q +
+          2 * highBandEtaDyadicFourierError pArg pArg q r := by
+  let w : ℝ := 1 / (2 : ℝ) ^ r
+  let M : ℕ := 2 ^ (r + 1)
+  let Sη : ℂ :=
+    ∑ j ∈ Finset.range k,
+      (eta (bumpMassGridPoint r pArg j) : ℂ)
+  let samples : GFx := highBandEtaPrimitiveDyadicGFxSum r pArg q k
+  have hEη :
+      0 ≤ highBandEtaDyadicFourierError pArg pArg q r :=
+    highBandEtaDyadicFourierError_nonneg pArg pArg q r
+  have hsample :
+      ∀ j ∈ Finset.range k,
+        ‖val q (highBandKernelFixedPointEtaGridSample r pArg q j) -
+          (eta (bumpMassGridPoint r pArg j) : ℂ)‖ ≤
+            highBandEtaDyadicFourierError pArg pArg q r := by
+    intro j hj
+    exact highBandKernelFixedPointEtaGridSample_error_of_fourier_alias
+      r pArg q j hr hrArg hrq hqp hbudget hA hsmall
+      (lt_of_lt_of_le (Finset.mem_range.mp hj) hk)
+  have hsumEq :
+      val q samples - Sη =
+        ∑ j ∈ Finset.range k,
+          (val q (highBandKernelFixedPointEtaGridSample r pArg q j) -
+            (eta (bumpMassGridPoint r pArg j) : ℂ)) := by
+    rw [show val q samples =
+      ∑ j ∈ Finset.range k,
+        val q (highBandKernelFixedPointEtaGridSample r pArg q j) by
+          exact val_highBandEtaPrimitiveDyadicGFxSum r pArg q k]
+    rw [Sη, Finset.sum_sub_distrib]
+  have hsumError :
+      ‖val q samples - Sη‖ ≤
+        (k : ℝ) * highBandEtaDyadicFourierError pArg pArg q r := by
+    rw [hsumEq]
+    calc
+      ‖∑ j ∈ Finset.range k,
+          (val q (highBandKernelFixedPointEtaGridSample r pArg q j) -
+            (eta (bumpMassGridPoint r pArg j) : ℂ))‖
+        ≤ ∑ j ∈ Finset.range k,
+            ‖val q (highBandKernelFixedPointEtaGridSample r pArg q j) -
+              (eta (bumpMassGridPoint r pArg j) : ℂ)‖ :=
+          norm_sum_le _ _
+      _ ≤ ∑ _j ∈ Finset.range k,
+            highBandEtaDyadicFourierError pArg pArg q r := by
+          apply Finset.sum_le_sum
+          intro j hj
+          exact hsample j hj
+      _ = (k : ℝ) * highBandEtaDyadicFourierError pArg pArg q r := by simp
+  have hwidth :
+      val q (bumpMassGridWidth r q) = (w : ℂ) := by
+    simpa [w] using val_bumpMassGridWidth r q hrq
+  have hw0 : 0 ≤ w := by dsimp [w]; positivity
+  have hMwidth : (M : ℝ) * w = 2 := by
+    dsimp [M, w]
+    rw [pow_succ]
+    field_simp
+    ring
+  have hkR : (k : ℝ) ≤ (M : ℝ) := by
+    exact_mod_cast hk
+  have hwk : w * (k : ℝ) ≤ 2 := by
+    calc
+      w * (k : ℝ) ≤ w * (M : ℝ) :=
+        mul_le_mul_of_nonneg_left hkR hw0
+      _ = 2 := by rw [mul_comm, hMwidth]
+  have hround :=
+    mulR_error q (bumpMassGridWidth r q) samples
+  have hproduct :
+      ‖val q (mulR q (bumpMassGridWidth r q) samples) -
+        (w : ℂ) * Sη‖ ≤
+        1 / 2 ^ q +
+          2 * highBandEtaDyadicFourierError pArg pArg q r := by
+    calc
+      ‖val q (mulR q (bumpMassGridWidth r q) samples) -
+          (w : ℂ) * Sη‖
+        ≤ ‖val q (mulR q (bumpMassGridWidth r q) samples) -
+              val q (bumpMassGridWidth r q) * val q samples‖ +
+            ‖val q (bumpMassGridWidth r q) * val q samples -
+              (w : ℂ) * Sη‖ :=
+          norm_sub_le_norm_sub_add_norm_sub _ _ _
+      _ ≤ 1 / 2 ^ q +
+            ‖(w : ℂ) * (val q samples - Sη)‖ := by
+          apply add_le_add hround
+          rw [hwidth, ← mul_sub]
+      _ = 1 / 2 ^ q + w * ‖val q samples - Sη‖ := by
+          rw [norm_mul, Complex.norm_real, Real.norm_eq_abs,
+            abs_of_nonneg hw0]
+      _ ≤ 1 / 2 ^ q +
+            w * ((k : ℝ) *
+              highBandEtaDyadicFourierError pArg pArg q r) := by
+          apply add_le_add_left
+          exact mul_le_mul_of_nonneg_left hsumError hw0
+      _ ≤ 1 / 2 ^ q +
+            2 * highBandEtaDyadicFourierError pArg pArg q r := by
+          have := mul_le_mul_of_nonneg_right hwk hEη
+          nlinarith
+  have hleft :
+      (highBandEtaPrimitiveDyadicLeftSum r pArg k : ℂ) =
+        (w : ℂ) * Sη := by
+    apply Complex.ext <;>
+      simp [highBandEtaPrimitiveDyadicLeftSum, Sη, w,
+        Complex.ofReal_mul, Finset.mul_sum]
+  have hanalytic :
+      ‖(w : ℂ) * Sη -
+        (highBandEtaPrimitive (bumpMassGridPoint r pArg k) : ℂ)‖ ≤
+        16 / (2 : ℝ) ^ r := by
+    rw [← hleft, Complex.norm_real]
+    have h :=
+      highBandEtaPrimitiveDyadicLeftSum_error r pArg k hrArg hk
+    simpa [w, abs_sub_comm] using h
+  calc
+    ‖val q (highBandEtaPrimitiveDyadicGFxApprox r pArg q k) -
+        (highBandEtaPrimitive (bumpMassGridPoint r pArg k) : ℂ)‖
+      ≤ ‖val q (mulR q (bumpMassGridWidth r q) samples) -
+            (w : ℂ) * Sη‖ +
+          ‖(w : ℂ) * Sη -
+            (highBandEtaPrimitive (bumpMassGridPoint r pArg k) : ℂ)‖ :=
+        norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ 1 / 2 ^ q +
+          2 * highBandEtaDyadicFourierError pArg pArg q r +
+          16 / (2 : ℝ) ^ r :=
+        add_le_add hproduct hanalytic
+    _ = 16 / (2 : ℝ) ^ r +
+          1 / 2 ^ q +
+          2 * highBandEtaDyadicFourierError pArg pArg q r := by ring
+
+
+
 end GFx
 end ThreeTen
 end DirichletDivisor
