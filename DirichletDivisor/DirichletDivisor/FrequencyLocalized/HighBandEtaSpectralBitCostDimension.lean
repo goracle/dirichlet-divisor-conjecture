@@ -1068,11 +1068,12 @@ theorem highBandEtaSpectralPrimitiveEndpointPhaseDifferenceRawBitLengths_le_of_s
           (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5) := by
     rw [Int.cast_neg, abs_neg]
     exact hdenBound
+  have hdenRealPos : 0 < (den : ℝ) := by exact_mod_cast hden
   have hanchorRatio :
       |((-den : ℤ) : ℝ) / (den : ℝ)| ≤ 1 := by
-    rw [Int.cast_neg, abs_neg, abs_div,
-      abs_of_pos (by exact_mod_cast hden : (0 : ℝ) < (den : ℝ))]
-    simp
+    rw [Int.cast_neg, abs_div, abs_neg,
+      abs_of_pos hdenRealPos, abs_of_pos hdenRealPos]
+    norm_num
   have hanchorPhase :=
     highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths_le_of_schedule
       N (-den) den m hN hTarget hden hanchorRatio
@@ -1126,33 +1127,6 @@ theorem highBandEtaSpectralPrimitiveModeTermFullRawBitLengths_le_of_schedule
         (highBandEtaSpectralOutputBits N) ≤ 1 / 8) :
     highBandEtaSpectralPrimitiveModeTermFullRawBitLengths
       N m num den := by
-  have hmode : (m : ℝ) ≤
-      (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
-    exact_mod_cast hmle
-  have hpositivePhase :=
-    highBandEtaSpectralPrimitiveEndpointPhaseDifferenceRawBitLengths_le_of_schedule
-      N num den (-(m : ℤ)) (by omega) hTarget hden hx
-      hnumBound hdenBound
-      (by
-        rw [Int.cast_neg, abs_neg, Int.cast_natCast,
-          abs_of_nonneg (by positivity)]
-        exact hmode)
-  have hnegativePhase :=
-    highBandEtaSpectralPrimitiveEndpointPhaseDifferenceRawBitLengths_le_of_schedule
-      N num den (m : ℤ) (by omega) hTarget hden hx
-      hnumBound hdenBound
-      (by
-        rw [Int.cast_natCast, abs_of_nonneg (by positivity)]
-        exact hmode)
-  have hpositiveTerm :=
-    highBandEtaSpectralPositiveModeTermRawBitLengths_le_of_schedule
-      N m num den hN hTarget hm hmode hden hx hbudget hsmall
-  have hnegativeTerm :=
-    highBandEtaSpectralNegativeModeTermRawBitLengths_le_of_schedule
-      N m num den hN hTarget hm hmode hden hx hbudget hsmall
-  exact ⟨hpositivePhase, hpositiveTerm, hnegativePhase, hnegativeTerm⟩
-
-
   have hmode : (m : ℝ) ≤
       (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
     exact_mod_cast hmle
@@ -1479,8 +1453,9 @@ theorem highBandEtaSpectralPrimitiveFiniteSumCompleteRawBitLengths_le_of_schedul
       highBandEtaSpectralPrimitiveFiniteSumFixedPoint r pArg p0 k L num den =
         GFx.add zeroTerm innerSum := by
     simp [highBandEtaSpectralPrimitiveFiniteSumFixedPoint,
+      highBandEtaSpectralFixedPointTermSum,
       zeroTerm, innerSum, posSum, negSum, posTerms, negTerms,
-      r, pArg, p0, k, q]
+      r, pArg, p0, k, q, highBandEtaSpectralOutputBits]
   have hfull :
       highBandEtaSpectralRationalOffsetRawBitLengths
         q (6 * highBandEtaSpectralLogBits N + 5)
@@ -1521,7 +1496,7 @@ theorem highBandEtaSpectralPrimitiveFiniteSumCompleteRawBitLengths_le_of_schedul
         q + Nat.clog 2 (1855 + 19794 * L) + 1) := by
     refine ⟨hoffset, hzeroRaw.1, ?_, hprefix, haddInner, haddOuter, ?_⟩
     · exact hmodeRaw
-    · simpa [hsumDef] using hsumBits
+    · simpa [hsumDef, q, L, r, pArg, p0, k] using hsumBits
   simpa [highBandEtaSpectralPrimitiveFiniteSumCompleteRawBitLengths,
     q, L, r, pArg, p0, k, posTerms, negTerms,
     posSum, negSum, zeroTerm, innerSum] using hfull
@@ -2120,16 +2095,28 @@ theorem highBandEtaSpectralKernelNodeWeightFinalRawBitLengths_eventually :
   have hlowerPrimitive :=
     hprimitive N (le_trans (le_max_left _ _) hN)
       l d hdpos
+  have hupperPrimitive' :
+      highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+          r pArg p0 k L u d) ≤
+        (A : ℝ) * (2 : ℝ) ^ q := by
+    simpa [A, q, L, r, pArg, p0, k] using hupperPrimitive
+  have hlowerPrimitive' :
+      highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+          r pArg p0 k L l d) ≤
+        (A : ℝ) * (2 : ℝ) ^ q := by
+    simpa [A, q, L, r, pArg, p0, k] using hlowerPrimitive
   have hupperRe :=
     highBandEtaSpectralCoordinateMagnitude_re_le
       (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
         r pArg p0 k L u d)
-      ((A : ℝ) * (2 : ℝ) ^ q) hupperPrimitive
+      ((A : ℝ) * (2 : ℝ) ^ q) hupperPrimitive'
   have hlowerRe :=
     highBandEtaSpectralCoordinateMagnitude_re_le
       (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
         r pArg p0 k L l d)
-      ((A : ℝ) * (2 : ℝ) ^ q) hlowerPrimitive
+      ((A : ℝ) * (2 : ℝ) ^ q) hlowerPrimitive'
   have hupperCoord :
       highBandEtaSpectralCoordinateMagnitude upper ≤
         (A : ℝ) * (2 : ℝ) ^ q := by
@@ -2229,31 +2216,47 @@ theorem highBandEtaSpectralKernelNodeWeightPrimitivePhasesRawBitLengths_le_of_sc
     highBandEtaSpectralClampedPrimitiveNumerator_abs_le u d hdpos
   have helAbs :=
     highBandEtaSpectralClampedPrimitiveNumerator_abs_le l d hdpos
+  have hdRealPos : 0 < (d : ℝ) := by exact_mod_cast hdpos
+  have hdBoundReal :
+      (d : ℝ) ≤
+        (3 * highBandEtaSpectralDimensionConstant : ℕ) *
+          (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5) := by
+    rw [← abs_of_pos hdRealPos]
+    exact hdBound
   have heuBound :
       |(eu : ℝ)| ≤
         (3 * highBandEtaSpectralDimensionConstant : ℕ) *
           (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5) :=
-    heuAbs.trans hdBound
+    heuAbs.trans hdBoundReal
   have helBound :
       |(el : ℝ)| ≤
         (3 * highBandEtaSpectralDimensionConstant : ℕ) *
           (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5) :=
-    helAbs.trans hdBound
+    helAbs.trans hdBoundReal
   have hanchorBound :
       |((-d : ℤ) : ℝ)| ≤
         (3 * highBandEtaSpectralDimensionConstant : ℕ) *
           (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5) := by
     rw [Int.cast_neg, abs_neg]
     exact hdBound
-  have heuRatio :=
-    highBandEtaSpectralClampedPrimitiveNumerator_abs_div_le_one u d hdpos
-  have helRatio :=
-    highBandEtaSpectralClampedPrimitiveNumerator_abs_div_le_one l d hdpos
+  have heuRatio :
+      |(eu : ℝ) / (d : ℝ)| ≤ 1 := by
+    change
+      |(highBandEtaSpectralClampedPrimitiveNumerator u d : ℝ) /
+        (d : ℝ)| ≤ 1
+    exact highBandEtaSpectralClampedPrimitiveNumerator_abs_div_le_one
+      u d hdpos
+  have helRatio :
+      |(el : ℝ) / (d : ℝ)| ≤ 1 := by
+    change
+      |(highBandEtaSpectralClampedPrimitiveNumerator l d : ℝ) /
+        (d : ℝ)| ≤ 1
+    exact highBandEtaSpectralClampedPrimitiveNumerator_abs_div_le_one
+      l d hdpos
   have hanchorRatio :
       |((-d : ℤ) : ℝ) / (d : ℝ)| ≤ 1 := by
-    rw [Int.cast_neg, abs_neg, abs_div,
-      abs_of_pos (by exact_mod_cast hdpos : (0 : ℝ) < (d : ℝ))]
-    simp
+    rw [Int.cast_neg]
+    simpa [abs_div, abs_of_pos hdRealPos]
   intro m hm
   have hUpper :=
     highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths_le_of_schedule
@@ -2370,7 +2373,7 @@ theorem highBandEtaSpectralKernelNodeWeightPrimitiveSumsCompleteRawBitLengths_ev
   let el := highBandEtaSpectralClampedPrimitiveNumerator l d
   have hnode :=
     highBandEtaSpectralKernelNodeIntegerMagnitudeBounds_le_of_schedule
-      N j hNbase hj
+      N j (by omega) hj
   rcases hnode with ⟨_hM, _hnpos, hdpos, _hnBound, hdBound⟩
   have heuBound :
       |(eu : ℝ)| ≤
