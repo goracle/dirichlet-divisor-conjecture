@@ -1635,5 +1635,47 @@ theorem highBandEtaSpectralKernelNodeWeightPrimitivePhasesRawBitLengths_le_of_sc
   exact ⟨hUpper, hLower, hAnchor⟩
 
 
+
+
+/-- Complete per-node raw ledger, including every retained-mode rational
+phase in the two primitive endpoint sums as well as the final node-weight
+arithmetic and rounded product. -/
+abbrev highBandEtaSpectralKernelNodeWeightCompleteRawBitLengths
+    (N j : ℕ) : Prop :=
+  highBandEtaSpectralKernelNodeWeightFinalRawBitLengths N j ∧
+  highBandEtaSpectralKernelNodeWeightPrimitivePhasesRawBitLengths N j
+
+/-- The complete raw integer-stage ledger for every generated kernel node
+holds uniformly for all sufficiently large N. This combines the two
+support-clamped primitive endpoint phase tables with endpoint/offset
+arithmetic, reciprocal-square division, subtraction, and final mulR. -/
+theorem highBandEtaSpectralKernelNodeWeightCompleteRawBitLengths_eventually :
+    ∃ N₀ : ℕ, 1024 ≤ N₀ ∧
+      ∀ N : ℕ, N₀ ≤ N →
+        ∀ j, j < highBandKernelDyadicNodeCount (N : ℝ) →
+          highBandEtaSpectralKernelNodeWeightCompleteRawBitLengths N j := by
+  obtain ⟨Nfinal, hNfinal, hfinal⟩ :=
+    highBandEtaSpectralKernelNodeWeightFinalRawBitLengths_eventually
+  obtain ⟨Ntarget, hNtarget, htarget⟩ :=
+    highBandEtaSpectralGridTarget_eventually_le_sixth_power
+  let N₀ := max Nfinal Ntarget
+  have hN₀ : 1024 ≤ N₀ := by
+    dsimp [N₀]
+    exact le_trans hNfinal (le_max_left _ _)
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N hN j hj
+  have hNfinalBound : Nfinal ≤ N :=
+    le_trans (le_max_left _ _) hN
+  have hNtargetBound : Ntarget ≤ N :=
+    le_trans (le_max_right _ _) hN
+  have hTarget := htarget N hNtargetBound
+  have hbase : 8 ≤ N := by omega
+  have hfinalNode := hfinal N hNfinalBound j hj
+  have hphaseNode :=
+    highBandEtaSpectralKernelNodeWeightPrimitivePhasesRawBitLengths_le_of_schedule
+      N j hbase hTarget hj
+  exact ⟨hfinalNode, hphaseNode⟩
+
+
 end ThreeTen
 end DirichletDivisor
