@@ -307,7 +307,10 @@ theorem highBandEtaFourierCoeff_twoSided_tail_sum_bound :
       (fun k => add_nonneg (norm_nonneg _) (norm_nonneg _))
       hpoint hmajor
   have hsum := Summable.tsum_le_tsum hpoint hf hmajor
-  exact hsum
+  first
+    | exact hsum
+    | (simp only [f, g, A] at hsum; exact hsum)
+    | simpa only [f, g, A] using hsum
 
 end ThreeTen
 end DirichletDivisor
