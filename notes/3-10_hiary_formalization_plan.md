@@ -410,6 +410,7 @@ Airy-type evaluators and the rotated Gaussian are the main new analysis (no Airy
   and `quad_tail_converges` (`int_a^n e(alpha x - beta x^2) dx` converges along `n : N` and the limit has norm
   at most `4/sqrt(beta)`; Cauchy via `quad_interval_le`). Remaining regime for the `y`-integral: the
   stationary point `(alpha - theta*y)/(2*beta)` crossing `[0,w]` as `y` varies.
+  **Correction (2026-12-21, after reading the paper):** the next paragraph's "done" claim is about *bounds*. Hiary's Lemma 5.5 is an evaluation statement (compute (5.21) to `+-nu^k K^-2 eps`), proved by reducing each regime to the Airy-type integral (5.27) of section 4.3. The `Quad*` bounds are only the negligible-region tools; the regime reductions `I1/I2` (beta <= L) and `I4/I5=I6+I7` (beta >= L) are still to be formalized.
   **Update (2026-12-21 audit):** this regime is now covered by `QuadCentral.lean`
   (`lemma55_central`, `lemma55_central_auto`, `lemma55_central_simple`, 0 `sorry`): split `[0,K]` at the
   cut points `t1 <= t2` (far above the window on `[0,t1]`, far below on `[t2,K]`, uniform `4/sqrt(beta)` bound
