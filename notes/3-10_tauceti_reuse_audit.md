@@ -150,3 +150,20 @@ Still unused and potentially useful: `Interval/{OutwardRounding,RoundedEnclosure
 arithmetic, R5), `StationaryPhase/*`, `Bluestein` (non-power-of-two table lengths).
 Open for the FFT table: row sparsity of the butterfly/twiddle factors (≤2 nonzeros per row) to turn
 `polyExpSum_row_eq_fft` into an operation count, and the `(m₂, m₃)` grid-row count against `K^{4μ}`.
+
+## Addendum (2026-12-21): Tau Ceti inventory at the pinned revision `5eceea9`
+
+Checked with `git ls-tree` at the pinned SHA (not HEAD). Corrections and additions to the tables above:
+
+* **Airy functions DO exist** (the C6 row of `3-10_hiary_formalization_plan.md` §8.2 says "no Airy function in Tau Ceti"; that is stale).
+  `TauCeti/Analysis/SpecialFunctions/Airy/*` has `Basic`, `Equation` (ODE, Wronskian), `Maclaurin`, `Recessive` (`Real.abs_airyAi_le`, `Real.airyAi_pos`, decay/monotonicity,
+  `exists_abs_airyAi_le_mul_exp_neg`), `LargeArgument` (asymptotic expansion), `CubicIntegral`, `RealIntegral`
+  (`airyAi_cos_integral`, `airyAi_neg_cos_integral`, locally uniform limits of `∫₀^R exp(i(t³/3+ξt))`), `ModulusPhase`, `Incomplete`, `Kernel`, Scorer `Gi/Hi`, `Bessel` links.
+  `CubicAiryScaled.lean` already uses `Airy.RealIntegral`. What is still missing for Lemmas 5.5/5.6 is quantitative uniform-in-`(R, xi)` truncation error for the
+  Airy-type integral and the Hiary parameter bookkeeping, not the special function itself.
+* **`NumberTheory/ExponentialSum/*`** is present at the pin: `Interval` (`intervalExpSum`), `VanDerCorput`, `IteratedVanDerCorput`, `Quadratic`, `FirstDerivativeCount`,
+  `SecondDerivativeCount`, `FourierCount`, `NearIntegerCount`. (`KusminLandau` is only in newer Tau Ceti HEAD, not at the pin.)
+* `Analysis/Fourier/VanDerCorput` (general-`k` van der Corput for integrals, weighted version with `psi`/`psi'`) is at the pin and is already imported by the repo.
+  It is the natural tool for the one remaining regime of Lemma 5.5's outer `y`-integral (stationary point `(alpha - theta*y)/(2*beta)` crossing `[0,w]`),
+  via the second-derivative test (`|phase''| >= 2*beta`) giving `O(beta^{-1/2})` without Fresnel-specific machinery.
+* Not in Tau Ceti at the pin: Mordell/sech integrals, rigorous `erfc`/Faddeeva evaluators, a six-variable FFT table.
