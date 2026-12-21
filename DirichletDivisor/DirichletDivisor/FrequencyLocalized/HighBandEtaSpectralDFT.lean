@@ -205,25 +205,39 @@ theorem highBandEtaSpectralGridCoefficient_eq_alias_tsum
                         AddCircle.fourier (n - m)
                           (bumpMassEtaGridPoint M j -
                             ((1 : ℝ) : AddCircle highBandEtaPeriod))) =
-                  ∑ j ∈ Finset.range M,
-                    highBandEtaPeriodicFourierCoeff n *
-                      ((M : ℂ)⁻¹ *
-                        AddCircle.fourier (n - m)
-                          (bumpMassEtaGridPoint M j -
-                            ((1 : ℝ) : AddCircle highBandEtaPeriod)) * 1) := by
-                      rw [Finset.mul_sum]
-                      apply Finset.sum_congr rfl
-                      intro j hj
-                      ring
-                _ = highBandEtaPeriodicFourierCoeff n *
+                  highBandEtaPeriodicFourierCoeff n *
                     ((M : ℂ)⁻¹ *
                       ∑ j ∈ Finset.range M,
                         AddCircle.fourier (n - m)
                           (bumpMassEtaGridPoint M j -
                             ((1 : ℝ) : AddCircle highBandEtaPeriod))) := by
-                      rw [← Finset.mul_sum]
-                      congr 1
-                      rw [← Finset.mul_sum]
+                      calc
+                        _ = ∑ j ∈ Finset.range M,
+                            (M : ℂ)⁻¹ *
+                              (highBandEtaPeriodicFourierCoeff n *
+                                AddCircle.fourier (n - m)
+                                  (bumpMassEtaGridPoint M j -
+                                    ((1 : ℝ) : AddCircle highBandEtaPeriod))) := by
+                              rw [Finset.mul_sum]
+                        _ = ∑ j ∈ Finset.range M,
+                            highBandEtaPeriodicFourierCoeff n *
+                              ((M : ℂ)⁻¹ *
+                                AddCircle.fourier (n - m)
+                                  (bumpMassEtaGridPoint M j -
+                                    ((1 : ℝ) : AddCircle highBandEtaPeriod))) := by
+                              apply Finset.sum_congr rfl
+                              intro j hj
+                              ring
+                        _ = highBandEtaPeriodicFourierCoeff n *
+                            ∑ j ∈ Finset.range M,
+                              (M : ℂ)⁻¹ *
+                                AddCircle.fourier (n - m)
+                                  (bumpMassEtaGridPoint M j -
+                                    ((1 : ℝ) : AddCircle highBandEtaPeriod)) := by
+                              rw [← Finset.mul_sum]
+                        _ = _ := by
+                              congr 1
+                              rw [← Finset.mul_sum]
     _ = ∑' n : ℤ,
           if (M : ℤ) ∣ n - m then
             highBandEtaPeriodicFourierCoeff n else 0 := by
