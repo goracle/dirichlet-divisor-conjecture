@@ -922,5 +922,71 @@ theorem highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths_le_of_schedul
     p0, k, q, Q, T, ℓ] using hfull
 
 
+
+
+/-! ## Support-clamped rational primitive endpoints -/
+
+/-- The rational endpoint actually presented to the interior primitive
+table by the support clamp. The lower saturated branch returns zero; the
+upper saturated branch evaluates at +1; the interior branch keeps num. -/
+def highBandEtaSpectralClampedPrimitiveNumerator
+    (num den : ℤ) : ℤ :=
+  if num ≤ -den then 0 else if den ≤ num then den else num
+
+/-- The effective numerator selected by the support clamp always lies in
+the closed interval [-den,den], for positive den. -/
+theorem highBandEtaSpectralClampedPrimitiveNumerator_mem
+    (num den : ℤ) (hden : 0 < den) :
+    -den ≤ highBandEtaSpectralClampedNumerator num den ∧
+      highBandEtaSpectralClampedNumerator num den ≤ den := by
+  by_cases hlow : num ≤ -den
+  · simp [highBandEtaSpectralClampedPrimitiveNumerator, hlow]
+    omega
+  · by_cases hhigh : den ≤ num
+    · simp [highBandEtaSpectralClampedPrimitiveNumerator, hlow, hhigh]
+      omega
+    · simp [highBandEtaSpectralClampedPrimitiveNumerator, hlow, hhigh]
+      omega
+
+/-- The effective support-clamped endpoint has absolute value at most
+one after division by its positive denominator. -/
+theorem highBandEtaSpectralClampedPrimitiveNumerator_abs_div_le_one
+    (num den : ℤ) (hden : 0 < den) :
+    |(highBandEtaSpectralClampedNumerator num den : ℝ) /
+      (den : ℝ)| ≤ 1 := by
+  have hmem :=
+    highBandEtaSpectralClampedPrimitiveNumerator_mem num den hden
+  have hdenR : 0 < (den : ℝ) := by exact_mod_cast hden
+  have hlo :
+      -(den : ℝ) ≤
+        (highBandEtaSpectralClampedNumerator num den : ℝ) := by
+    exact_mod_cast hmem.1
+  have hhi :
+      (highBandEtaSpectralClampedNumerator num den : ℝ) ≤
+        (den : ℝ) := by
+    exact_mod_cast hmem.2
+  rw [abs_div, abs_of_pos hdenR]
+  apply (div_le_iff₀ hdenR).2
+  rw [abs_le]
+  constructor <;> linarith
+
+/-- The support-clamped endpoint numerator does not exceed the
+denominator in absolute magnitude. -/
+theorem highBandEtaSpectralClampedPrimitiveNumerator_abs_le
+    (num den : ℤ) (hden : 0 < den) :
+    |(highBandEtaSpectralClampedNumerator num den : ℝ)| ≤
+      (den : ℝ) := by
+  have hmem :=
+    highBandEtaSpectralClampedPrimitiveNumerator_mem num den hden
+  have hlo : -(den : ℝ) ≤
+      (highBandEtaSpectralClampedNumerator num den : ℝ) := by
+    exact_mod_cast hmem.1
+  have hhi :
+      (highBandEtaSpectralClampedPrimitiveNumerator num den : ℝ) ≤
+        (den : ℝ) := by
+    exact_mod_cast hmem.2
+  exact abs_le.mpr ⟨by linarith, hhi⟩
+
+
 end ThreeTen
 end DirichletDivisor
