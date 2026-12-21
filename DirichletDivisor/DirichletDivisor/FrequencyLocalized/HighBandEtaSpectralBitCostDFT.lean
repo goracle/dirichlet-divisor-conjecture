@@ -1016,7 +1016,7 @@ theorem highBandEtaSpectralAtanInvTermRawBitLengths_le
 P summands and each quotient is at most 2^P. Its signed width is at most
 2P+1 bits. -/
 theorem highBandEtaSpectralAtanInvFx_abs_le
-    (P m : ℕ) (hm : 1 ≤ m) :
+    (P m : ℕ) :
     |(atanInvFx P m P : ℝ)| ≤ (2 : ℝ) ^ (2 * P) := by
   have hterm (k : ℕ) :
       |(-1 : ℝ) ^ k *
