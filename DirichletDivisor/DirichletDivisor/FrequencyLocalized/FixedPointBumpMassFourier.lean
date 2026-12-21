@@ -3581,7 +3581,7 @@ theorem highBandKernelFixedPointDyadicFloorGridValue_error
                   2 * (80 * Ugrid * ((p0 : ℝ) + 1) /
                         2 ^ p0 +
                     1 / (2 * 2 ^ p0))) :=
-      add_le_add (abs_of_nonneg (by positivity)) hdyadic
+      add_le_add hkernelGrid hdyadic
 
 
 end GFx
