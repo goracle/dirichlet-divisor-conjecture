@@ -979,5 +979,75 @@ theorem highBandEtaSpectralMassGridError_le_one_eighth
   dsimp only [highBandEtaSpectralGridSize] at halias
   exact add_le_add halias hround
 
+
+
+/-- Complete precision contract for the fixed-point spectral primitive.
+The cutoff threshold, retained-mode geometry, DFT arithmetic budget, and
+Fourier-certified bump-mass error are all discharged by this one theorem. -/
+theorem highBandEtaSpectralCompletePrimitivePrecisionContract
+    (N : ℕ) (hN : 2 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6) :
+    let lgN := highBandEtaSpectralLogBits N
+    let r := highBandEtaSpectralGridExponent N
+    let L := highBandEtaSpectralPrimitiveCutoff N
+    let pArg := highBandEtaSpectralArgumentBits N
+    let p0 := highBandEtaSpectralPiBits N
+    let k := highBandEtaSpectralRangeBits N
+    let q := p0 + k + 2
+    highBandEtaSpectralFixedPointCutoffThreshold ≤ L ∧
+    highBandEtaSpectralRetainedModePrecisionContract N hN hTarget ∧
+    (4 : ℝ) ^ (2 * pArg) *
+        (2 * ((q : ℝ) + 4) + 1) ≤
+      (2 : ℝ) ^ q / (2 : ℝ) ^ pArg ∧
+    GFx.bumpMassFourierGridError r pArg q ≤ 1 / 8 := by
+  refine ⟨highBandEtaSpectralFixedPointCutoffThreshold_le N,
+    highBandEtaSpectralRetainedModePrecisionContract N hN hTarget,
+    ?_, ?_⟩
+  · simpa [highBandEtaSpectralArgumentBits,
+      highBandEtaSpectralOutputBits_eq, q,
+      highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits,
+      pArg, p0, k] using
+      highBandEtaSpectralArgumentArithmeticBudget N hN
+  · simpa [r, pArg, q, p0, k,
+      highBandEtaSpectralArgumentBits,
+      highBandEtaSpectralOutputBits_eq,
+      highBandEtaSpectralPiBits,
+      highBandEtaSpectralRangeBits] using
+      highBandEtaSpectralMassGridError_le_one_eighth N hN
+
+/-- All hypotheses for the retained spectral primitive evaluator hold for
+every sufficiently large N under the single explicit schedule above. -/
+theorem highBandEtaSpectralCompletePrimitivePrecisionContract_eventually :
+    ∃ N₀ : ℕ, 2 ≤ N₀ ∧
+      ∀ N : ℕ, N₀ ≤ N →
+        let lgN := highBandEtaSpectralLogBits N
+        let r := highBandEtaSpectralGridExponent N
+        let L := highBandEtaSpectralPrimitiveCutoff N
+        let pArg := highBandEtaSpectralArgumentBits N
+        let p0 := highBandEtaSpectralPiBits N
+        let k := highBandEtaSpectralRangeBits N
+        let q := p0 + k + 2
+        highBandEtaSpectralFixedPointCutoffThreshold ≤ L ∧
+        highBandEtaSpectralRetainedModePrecisionContract N
+          (by omega) (highBandEtaSpectralGridTarget N ≤ N ^ 6) ∧
+        (4 : ℝ) ^ (2 * pArg) *
+            (2 * ((q : ℝ) + 4) + 1) ≤
+          (2 : ℝ) ^ q / (2 : ℝ) ^ pArg ∧
+        GFx.bumpMassFourierGridError r pArg q ≤ 1 / 8 := by
+  obtain ⟨N₀, hN₀, hTarget⟩ :=
+    highBandEtaSpectralGridTarget_eventually_le_sixth_power
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N hN
+  have hN2 : 2 ≤ N := le_trans hN₀ hN
+  have hcontract :=
+    highBandEtaSpectralCompletePrimitivePrecisionContract
+      N hN2 (hTarget N hN)
+  simpa [highBandEtaSpectralLogBits,
+    highBandEtaSpectralGridExponent,
+    highBandEtaSpectralPrimitiveCutoff,
+    highBandEtaSpectralArgumentBits,
+    highBandEtaSpectralPiBits,
+    highBandEtaSpectralRangeBits] using hcontract
+
 end ThreeTen
 end DirichletDivisor
