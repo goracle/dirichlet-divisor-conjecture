@@ -94,7 +94,7 @@ theorem saddleTotalErr_le_choice (i : ℕ) (c β K R L : ℝ) (n nE : ℕ) (ε :
     hn hnE hb hbT ha (saddle_Tprime_hQ c β K hβ hcK hTK) ?_ hB ?_ hD hE hF
   · rw [hTsq]; exact hA
   · have : 2 * Real.pi * β * Real.sqrt (L / (Real.pi * β)) ^ 2 = 2 * L := by
-      rw [← hTsq]; ring
+      linarith [hTsq]
     rw [this]; exact hC
 
 end ThreeTen
