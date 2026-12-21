@@ -1194,5 +1194,119 @@ theorem highBandEtaSpectralPrimitiveFiniteSumClamped_coordinateMagnitude_eventua
         hlow, hhigh] using h
 
 
+/-- The support-clamped evaluator inherits the same explicit integer
+width bound at every rational endpoint, including the zero and saturated
+branches outside the support interval. -/
+theorem highBandEtaSpectralPrimitiveFiniteSumClampedBitLengths_eventually :
+    ∃ N₀ : ℕ, 1024 ≤ N₀ ∧
+      ∀ N : ℕ, N₀ ≤ N →
+        ∀ num den : ℤ, 0 < den →
+          highBandEtaSpectralSignedIntegerBitLength
+              (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+                (highBandEtaSpectralGridExponent N)
+                (highBandEtaSpectralArgumentBits N)
+                (highBandEtaSpectralPiBits N)
+                (highBandEtaSpectralRangeBits N)
+                (highBandEtaSpectralPrimitiveCutoff N) num den).re ≤
+            highBandEtaSpectralOutputBits N +
+              Nat.clog 2 (1855 + 19794 *
+                highBandEtaSpectralPrimitiveCutoff N) + 1 ∧
+          highBandEtaSpectralSignedIntegerBitLength
+              (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+                (highBandEtaSpectralGridExponent N)
+                (highBandEtaSpectralArgumentBits N)
+                (highBandEtaSpectralPiBits N)
+                (highBandEtaSpectralRangeBits N)
+                (highBandEtaSpectralPrimitiveCutoff N) num den).im ≤
+            highBandEtaSpectralOutputBits N +
+              Nat.clog 2 (1855 + 19794 *
+                highBandEtaSpectralPrimitiveCutoff N) + 1 := by
+  obtain ⟨N₀, hN₀, hcoord⟩ :=
+    highBandEtaSpectralPrimitiveFiniteSumClamped_coordinateMagnitude_eventually
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N hN num den hden
+  have hmag := hcoord N hN num den hden
+  have hRe :=
+    highBandEtaSpectralCoordinateMagnitude_re_le
+      (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N)
+        (highBandEtaSpectralPrimitiveCutoff N) num den)
+      ((1855 + 19794 *
+        (highBandEtaSpectralPrimitiveCutoff N : ℝ)) *
+        (2 : ℝ) ^ highBandEtaSpectralOutputBits N) hmag
+  have hIm :=
+    highBandEtaSpectralCoordinateMagnitude_im_le
+      (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N)
+        (highBandEtaSpectralPrimitiveCutoff N) num den)
+      ((1855 + 19794 *
+        (highBandEtaSpectralPrimitiveCutoff N : ℝ)) *
+        (2 : ℝ) ^ highBandEtaSpectralOutputBits N) hmag
+  have hRe' :
+      |((highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N)
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N)
+          (highBandEtaSpectralPrimitiveCutoff N) num den).re : ℝ)| ≤
+        (1855 + 19794 *
+          highBandEtaSpectralPrimitiveCutoff N : ℕ) *
+          (2 : ℝ) ^ highBandEtaSpectralOutputBits N := by
+    calc
+      _ ≤ (1855 + 19794 *
+          (highBandEtaSpectralPrimitiveCutoff N : ℝ)) *
+          (2 : ℝ) ^ highBandEtaSpectralOutputBits N := hRe
+      _ = (1855 + 19794 *
+          highBandEtaSpectralPrimitiveCutoff N : ℕ) *
+          (2 : ℝ) ^ highBandEtaSpectralOutputBits N := by
+        push_cast
+        ring
+  have hIm' :
+      |((highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N)
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N)
+          (highBandEtaSpectralPrimitiveCutoff N) num den).im : ℝ)| ≤
+        (1855 + 19794 *
+          highBandEtaSpectralPrimitiveCutoff N : ℕ) *
+          (2 : ℝ) ^ highBandEtaSpectralOutputBits N := by
+    calc
+      _ ≤ (1855 + 19794 *
+          (highBandEtaSpectralPrimitiveCutoff N : ℝ)) *
+          (2 : ℝ) ^ highBandEtaSpectralOutputBits N := hIm
+      _ = (1855 + 19794 *
+          highBandEtaSpectralPrimitiveCutoff N : ℕ) *
+          (2 : ℝ) ^ highBandEtaSpectralOutputBits N := by
+        push_cast
+        ring
+  exact ⟨
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N)
+        (highBandEtaSpectralPrimitiveCutoff N) num den).re
+      (1855 + 19794 * highBandEtaSpectralPrimitiveCutoff N)
+      (highBandEtaSpectralOutputBits N) hRe',
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N)
+        (highBandEtaSpectralPrimitiveCutoff N) num den).im
+      (1855 + 19794 * highBandEtaSpectralPrimitiveCutoff N)
+      (highBandEtaSpectralOutputBits N) hIm'
+  ⟩
+
+
 end ThreeTen
 end DirichletDivisor
