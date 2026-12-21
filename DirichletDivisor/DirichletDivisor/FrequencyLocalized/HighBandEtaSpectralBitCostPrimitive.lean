@@ -286,91 +286,20 @@ theorem highBandEtaSpectralRealAxisRecipRawBitLengths_le
           3 * q + Nat.clog 2 A + 1 ∧
     highBandEtaSpectralSignedIntegerBitLength (a.re * a.re) ≤
         2 * q + Nat.clog 2 (A * A) + 1 ∧
-    highBandEtaSpectralRdivGRawBitLength_bounds
-      (a.re * ((2 : ℤ) ^ q * (2 : ℤ) ^ q))
-      (a.re * a.re + a.im * a.im) A (A * A) (3 * q) (by
-        have hAre :=
-          highBandEtaSpectralCoordinateMagnitude_re_le a
-            ((A : ℝ) * (2 : ℝ) ^ q) ha
-        have hscale :
-            |((((2 : ℤ) ^ q * (2 : ℤ) ^ q : ℤ) : ℝ))| =
-              (2 : ℝ) ^ (2 * q) := by
-          have hcast :
-              (((2 : ℤ) ^ q * (2 : ℤ) ^ q : ℤ) : ℝ) =
-                (2 : ℝ) ^ q * (2 : ℝ) ^ q := by
-            push_cast
-            rfl
-          rw [hcast, abs_of_nonneg (by positivity)]
-          rw [show 2 * q = q + q by omega, ← pow_add]
-        have hnum :
-            |((a.re * ((2 : ℤ) ^ q * (2 : ℤ) ^ q) : ℤ) : ℝ)| ≤
-              (A : ℝ) * (2 : ℝ) ^ (3 * q) := by
-          calc
-            _ = |(a.re : ℝ)| *
-                |((((2 : ℤ) ^ q * (2 : ℤ) ^ q : ℤ) : ℝ)| := by
-              rw [Int.cast_mul, abs_mul]
-            _ ≤ ((A : ℝ) * (2 : ℝ) ^ q) *
-                (2 : ℝ) ^ (2 * q) :=
-              mul_le_mul hAre hscale.le (abs_nonneg _) (by positivity)
-            _ = (A : ℝ) * (2 : ℝ) ^ (3 * q) := by
-              rw [show 3 * q = q + 2 * q by omega, ← pow_add]
-              ring
-        have hdenSq :
-            |((a.re * a.re : ℤ) : ℝ)| ≤
-              (A * A : ℕ) * (2 : ℝ) ^ (2 * q) := by
-          rw [Int.cast_mul, abs_mul]
-          calc
-            _ ≤ ((A : ℝ) * (2 : ℝ) ^ q) *
-                ((A : ℝ) * (2 : ℝ) ^ q) :=
-              mul_le_mul hAre hAre (abs_nonneg _) (by positivity)
-            _ = (A * A : ℕ) * (2 : ℝ) ^ (2 * q) := by
-              rw [show 2 * q = q + q by omega, ← pow_add]
-              push_cast
-              ring
-        have hden :
-            |((a.re * a.re + a.im * a.im : ℤ) : ℝ)| ≤
-              (A * A : ℕ) * (2 : ℝ) ^ (3 * q) := by
-          rw [him, mul_zero, add_zero]
-          have hpow : (2 : ℝ) ^ (2 * q) ≤ (2 : ℝ) ^ (3 * q) := by
-            apply pow_le_pow_right₀ (by norm_num)
-            omega
-          calc
-            _ ≤ (A * A : ℕ) * (2 : ℝ) ^ (2 * q) := hdenSq
-            _ ≤ (A * A : ℕ) * (2 : ℝ) ^ (3 * q) :=
-              mul_le_mul_of_nonneg_left hpow (by positivity)
-        exact ⟨hnum, hden⟩) ∧
-    highBandEtaSpectralRdivGRawBitLength_bounds
-      (-(a.im * ((2 : ℤ) ^ q * (2 : ℤ) ^ q)))
-      (a.re * a.re + a.im * a.im) 0 (A * A) (3 * q)
-      (by simp [him])
-      (by
-        have hAre :=
-          highBandEtaSpectralCoordinateMagnitude_re_le a
-            ((A : ℝ) * (2 : ℝ) ^ q) ha
-        have hdenSq :
-            |((a.re * a.re : ℤ) : ℝ)| ≤
-              (A * A : ℕ) * (2 : ℝ) ^ (2 * q) := by
-          rw [Int.cast_mul, abs_mul]
-          calc
-            _ ≤ ((A : ℝ) * (2 : ℝ) ^ q) *
-                ((A : ℝ) * (2 : ℝ) ^ q) :=
-              mul_le_mul hAre hAre (abs_nonneg _) (by positivity)
-            _ = (A * A : ℕ) * (2 : ℝ) ^ (2 * q) := by
-              rw [show 2 * q = q + q by omega, ← pow_add]
-              push_cast
-              ring
-        have hden :
-            |((a.re * a.re + a.im * a.im : ℤ) : ℝ)| ≤
-              (A * A : ℕ) * (2 : ℝ) ^ (3 * q) := by
-          rw [him, mul_zero, add_zero]
-          have hpow : (2 : ℝ) ^ (2 * q) ≤ (2 : ℝ) ^ (3 * q) := by
-            apply pow_le_pow_right₀ (by norm_num)
-            omega
-          calc
-            _ ≤ (A * A : ℕ) * (2 : ℝ) ^ (2 * q) := hdenSq
-            _ ≤ (A * A : ℕ) * (2 : ℝ) ^ (3 * q) :=
-              mul_le_mul_of_nonneg_left hpow (by positivity)
-        exact hden) := by
+    highBandEtaSpectralSignedIntegerBitLength
+        (2 * (a.re * ((2 : ℤ) ^ q * (2 : ℤ) ^ q)) +
+          (a.re * a.re + a.im * a.im)) ≤
+          3 * q + Nat.clog 2 (2 * A + A * A) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (2 * (a.re * a.re + a.im * a.im)) ≤
+          3 * q + Nat.clog 2 (2 * (A * A)) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (2 * (-(a.im * ((2 : ℤ) ^ q * 2 ^ q)) +
+          (a.re * a.re + a.im * a.im))) ≤
+          3 * q + Nat.clog 2 (A * A) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (2 * (a.re * a.re + a.im * a.im)) ≤
+          3 * q + Nat.clog 2 (2 * (A * A)) + 1 := by
   let scale : ℤ := (2 : ℤ) ^ q * (2 : ℤ) ^ q
   have hAre :=
     highBandEtaSpectralCoordinateMagnitude_re_le a
@@ -449,7 +378,8 @@ theorem highBandEtaSpectralRealAxisRecipRawBitLengths_le
           push_cast
           rfl
         rw [hcast, abs_of_nonneg (by positivity)]),
-    hscaleBits, hnumBits, hdenBits, hReDiv, hImDiv
+    hscaleBits, hnumBits, hdenBits,
+    hReDiv.1, hReDiv.2, hImDiv.1, hImDiv.2
   ⟩
 
 /-- Every raw integer temporary in both rounded products
