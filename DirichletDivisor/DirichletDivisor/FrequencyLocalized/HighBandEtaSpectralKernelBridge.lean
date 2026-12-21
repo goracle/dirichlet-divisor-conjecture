@@ -593,6 +593,7 @@ threshold is explicit in the existential cutoff. -/
 theorem highBandEtaSpectralKernelTrapezoid_total_error :
     ∃ L₀ : ℕ, ∀ r pArg p0 k L Lphase s M X : ℕ, ∀ U : ℝ,
       L₀ ≤ L →
+      8 ≤ p0 + k + 2 →
       0 < M →
       0 ≤ U →
       |(X : ℝ) / 2 ^ s| ≤ U →
