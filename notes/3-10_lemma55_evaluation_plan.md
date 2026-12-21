@@ -35,3 +35,7 @@ This covers the case-map row "stationary point left of the window end by at leas
 ## Progress log (2026-12-21, QuadFresnelTail)
 
 New file (source-complete, pending user build): `QuadFresnelTail`. With `phi(u)=e(-beta u^2)`, `K=4 pi i beta`, the antiderivative `Psi(u)=phi(u)(-1/(K u) + 1/(K^2 u^3))` has `Psi' = phi (1 - 3/(K^2 u^4))`, so `int_s^t phi = Psi(t)-Psi(s) + (3/K^2) int_s^t phi u^-4` (`fresnel_tail_identity`), remainder `<= 1/(3 s^3)` (`fresnel_tail_remainder_le`). Limit `t -> infinity` gives the exact first-order expansion `fresnelInf_sub_prim_first_order`: `||(F_inf - F(s)) - phi(s)/(K s)|| <= 2/((4 pi beta)^2 s^3)`. This is the first step of the `(alpha1 - theta y)^-r` Taylor reduction: for `tau=(alpha-theta y)/(2 beta) < 0` the Fresnel factor is `phi(tau)/(K|tau|)`-type with an `O(|tau|^-3)` error, and `phi(tau) * e(a^2/4beta)` recombines into the pure Airy phase. Next: iterate to order `r` and integrate the main term against `y^j e(c y^3 + ...)` on the `y`-pieces.
+
+## Progress log (2026-12-21, QuadHalfLineAsymp)
+
+New file (source-complete, pending user build): `QuadHalfLineAsymp`. For `a < 0`, `e(a^2/4beta) * e(-beta s^2) = 1` at `s = -a/(2 beta)` (`quadHalfLine_phase_cancel`), so the first-order Fresnel tail gives `||V(a,beta) - 1/(2 pi i (-a))|| <= 2 (4 pi beta)^-2 / s^3` (`quadHalfLineValue_neg_first_order`). This is the explicit `(alpha1 - theta y)^-1` leading term of the `beta <= L`, `y in I1` case; iterating the same antiderivative trick gives the higher `(alpha1-theta y)^-r` terms.
