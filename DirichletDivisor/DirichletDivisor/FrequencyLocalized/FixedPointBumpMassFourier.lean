@@ -406,7 +406,7 @@ noncomputable def bumpMassEtaAliasPairSeries (M : ℕ) : ℝ :=
 /-- Each noncentral alias pair has a reciprocal-square majorant with an
 explicit stretched-exponential prefactor. -/
 theorem bumpMassEtaAliasPair_le
-    (M n : ℕ) (hM : 0 < M)
+    (M n : ℕ) (_hM : 0 < M)
     (hA : 8 ≤ Real.sqrt (2 * (M : ℝ))) :
     bumpMassEtaAliasPair M n ≤
       (2 : ℝ) ^ 16 *
@@ -414,13 +414,9 @@ theorem bumpMassEtaAliasPair_le
           ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹) := by
   let A : ℝ := Real.sqrt (2 * (M : ℝ))
   let x : ℝ := (n + 1 : ℕ)
-  have hA0 : 0 < A := by
-    dsimp [A]
-    positivity
   have hx1 : 1 ≤ x := by
     dsimp [x]
     exact_mod_cast (show 1 ≤ n + 1 by omega)
-  have hx0 : 0 ≤ x := le_trans (by norm_num) hx1
   have hcastPos :
       |(((M : ℤ) * ((n + 1 : ℕ) : ℤ) : ℤ) : ℝ)| =
         (M : ℝ) * x := by
@@ -637,7 +633,7 @@ theorem bumpMassEtaGridMean_error_le_aliasPairSeries
       bumpMassEtaAliasPairSeries M := by
     rw [hposEq, hnegEq]
     rw [← Summable.tsum_add hposNatShift.norm hnegNatShift.norm]
-    rfl
+    simp [g, bumpMassEtaAliasPair, mul_neg]
   calc
     ‖bumpMassEtaGridMean M - (1 / 2 : ℂ)‖
         = ‖(∑' n : ℕ+, g (n : ℤ)) +
