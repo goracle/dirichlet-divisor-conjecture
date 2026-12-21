@@ -400,11 +400,11 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
     rw [hqval]
     omega
   have hRangeL : 16 * (L : ℝ) ≤ (2 : ℝ) ^ (k + 1) := by
-    have hexpNat : 6 * λ + 13 ≤ k + 1 := by
+    have hexpNat : 6 * λ + 4 ≤ k + 1 := by
       dsimp [k]
       omega
     have hpowNat :
-        2 ^ (6 * λ + 13) ≤ 2 ^ (k + 1) :=
+        2 ^ (6 * λ + 4) ≤ 2 ^ (k + 1) :=
       Nat.pow_le_pow_right (by omega : 0 < 2) hexpNat
     calc
       16 * (L : ℝ)
@@ -490,9 +490,8 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
     have hnonneg := Real.sqrt_nonneg
       (2 * ((2 ^ (r + 1) : ℕ) : ℝ))
     nlinarith
-  refine ⟨hrpos, ?_⟩
-  refine ⟨?_, ?_⟩
-  exact ⟨by simpa [r, pArg, λ] using hpArg,
+  exact ⟨hrpos,
+    by simpa [r, pArg, λ] using hpArg,
     by simpa [r, q, λ] using hrq,
     by simpa [pArg, q, λ] using hqp,
     by simpa [r, p0, k, λ] using hrp0k,
