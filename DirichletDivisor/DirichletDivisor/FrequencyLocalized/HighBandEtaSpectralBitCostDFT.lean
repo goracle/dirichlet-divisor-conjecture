@@ -1784,6 +1784,176 @@ theorem highBandEtaSpectralExpIPow4RawBitLengths_le
         (GFx.squareN q s (GFx.expI q T)) 2 2 hmag hmag
   ⟩
 
+/-- Complete integer-temporary ledger for a scheduled Fourier
+character. It includes Machin pi construction, the two phase-numerator
+products and division, every Taylor coefficient division, every Horner
+step, both inner expIpow4 squarings, and every outer range-reduction square. -/
+abbrev highBandEtaSpectralPhaseFullRawBitLengths
+    (N j : ℕ) (m : ℤ) : Prop :=
+  highBandEtaSpectralMachinPiRawBitLengths
+      (highBandEtaSpectralPiBits N) ∧
+  highBandEtaSpectralPhaseNumeratorRawBitLengths
+      (highBandEtaSpectralPiBits N)
+      (highBandEtaSpectralArgumentBits N)
+      (highBandEtaSpectralGridExponent N) j
+      (highBandEtaSpectralOutputBits N) m 1 ∧
+  (∀ a, a ≤ highBandEtaSpectralOutputBits N + 4 →
+    highBandEtaSpectralSignedIntegerBitLength
+        ((2 : ℤ) ^ highBandEtaSpectralOutputBits N) ≤
+          (highBandEtaSpectralOutputBits N + 4) ^ 2 + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength (a.factorial : ℤ) ≤
+          (highBandEtaSpectralOutputBits N + 4) ^ 2 + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (2 * ((2 : ℤ) ^ highBandEtaSpectralOutputBits N) +
+          (a.factorial : ℤ)) ≤
+          (highBandEtaSpectralOutputBits N + 4) ^ 2 +
+            Nat.clog 2 3 + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (2 * (a.factorial : ℤ)) ≤
+          (highBandEtaSpectralOutputBits N + 4) ^ 2 +
+            Nat.clog 2 2 + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (GFx.expCoeff (highBandEtaSpectralOutputBits N) a).re ≤
+          highBandEtaSpectralOutputBits N + Nat.clog 2 2 + 1) ∧
+  (∀ n, n < highBandEtaSpectralOutputBits N + 4 →
+    highBandEtaSpectralHornerStepRawBitLengths
+      (highBandEtaSpectralOutputBits N) n
+      (⟨0, highBandEtaSpectralPhaseNumerator
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N) j m⟩ : GFx)
+      (GFx.expCoeff (highBandEtaSpectralOutputBits N)) 2) ∧
+  (∀ s, s < 2 →
+    highBandEtaSpectralMulRRawBitLengths
+        (highBandEtaSpectralOutputBits N)
+        (GFx.squareN (highBandEtaSpectralOutputBits N) s
+          (GFx.expI (highBandEtaSpectralOutputBits N)
+            (highBandEtaSpectralPhaseNumerator
+              (highBandEtaSpectralPiBits N)
+              (highBandEtaSpectralGridExponent N)
+              (highBandEtaSpectralArgumentBits N) j m)))
+        (GFx.squareN (highBandEtaSpectralOutputBits N) s
+          (GFx.expI (highBandEtaSpectralOutputBits N)
+            (highBandEtaSpectralPhaseNumerator
+              (highBandEtaSpectralPiBits N)
+              (highBandEtaSpectralGridExponent N)
+              (highBandEtaSpectralArgumentBits N) j m)))
+        2 2 ∧
+    highBandEtaSpectralMulRCoordinateBitLengths
+        (highBandEtaSpectralOutputBits N)
+        (GFx.squareN (highBandEtaSpectralOutputBits N) s
+          (GFx.expI (highBandEtaSpectralOutputBits N)
+            (highBandEtaSpectralPhaseNumerator
+              (highBandEtaSpectralPiBits N)
+              (highBandEtaSpectralGridExponent N)
+              (highBandEtaSpectralArgumentBits N) j m)))
+        (GFx.squareN (highBandEtaSpectralOutputBits N) s
+          (GFx.expI (highBandEtaSpectralOutputBits N)
+            (highBandEtaSpectralPhaseNumerator
+              (highBandEtaSpectralPiBits N)
+              (highBandEtaSpectralGridExponent N)
+              (highBandEtaSpectralArgumentBits N) j m)))
+        2 2) ∧
+  (∀ s, s < highBandEtaSpectralRangeBits N →
+    highBandEtaSpectralMulRRawBitLengths
+        (highBandEtaSpectralOutputBits N)
+        (highBandEtaSpectralPhaseSquarePrefix N j m s)
+        (highBandEtaSpectralPhaseSquarePrefix N j m s) 2 2 ∧
+    highBandEtaSpectralMulRCoordinateBitLengths
+        (highBandEtaSpectralOutputBits N)
+        (highBandEtaSpectralPhaseSquarePrefix N j m s)
+        (highBandEtaSpectralPhaseSquarePrefix N j m s) 2 2)
+
+/-- The complete scheduled Fourier-phase computation has an explicit
+integer-width proof at every internal arithmetic stage. The only
+superlinear local term is the factorial denominator in expCoeff, whose
+width is bounded by (q+4)^2+O(1). -/
+theorem highBandEtaSpectralPhaseFullRawBitLengths_le_of_schedule
+    (N j : ℕ) (m : ℤ)
+    (hN : 8 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hmode :
+      |(m : ℝ)| ≤
+        (highBandEtaSpectralPrimitiveCutoff N : ℝ))
+    (hj : j < 2 ^ (highBandEtaSpectralGridExponent N + 1)) :
+    highBandEtaSpectralPhaseFullRawBitLengths N j m := by
+  let p := highBandEtaSpectralPiBits N +
+    highBandEtaSpectralRangeBits N
+  let q := highBandEtaSpectralOutputBits N
+  let T := highBandEtaSpectralPhaseNumerator
+    (highBandEtaSpectralPiBits N)
+    (highBandEtaSpectralGridExponent N)
+    (highBandEtaSpectralArgumentBits N) j m
+  have hTbound :=
+    highBandEtaSpectralPhaseNumerator_abs_le_of_schedule
+      N j m hN hTarget hmode hj
+  have hpq : p + 2 = q := by
+    dsimp [p, q, highBandEtaSpectralOutputBits]
+    omega
+  have hTq : |(T : ℝ)| ≤ (2 : ℝ) ^ q := by
+    calc
+      |(T : ℝ)| ≤ 4 * (2 : ℝ) ^ p := by
+        simpa [T, p] using hTbound
+      _ = (2 : ℝ) ^ (p + 2) := by
+        rw [show (4 : ℝ) = (2 : ℝ) ^ 2 by norm_num,
+          ← pow_add]
+        congr 1
+        omega
+      _ = (2 : ℝ) ^ q := by rw [hpq]
+  have hlog : 1 ≤ highBandEtaSpectralLogBits N := by
+    dsimp [highBandEtaSpectralLogBits]
+    exact Nat.clog_pos (by norm_num) (by omega)
+  have hq10 : 10 ≤ q := by
+    dsimp [q, highBandEtaSpectralOutputBits,
+      highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits]
+    omega
+  have hpi :=
+    highBandEtaSpectralMachinPiRawBitLengths_le
+      (highBandEtaSpectralPiBits N)
+  have hphase :=
+    highBandEtaSpectralPhaseNumeratorRawBitLengths_le_of_schedule
+      N j m hN hTarget hmode hj
+  have hcoeff :
+      ∀ a, a ≤ q + 4 →
+        highBandEtaSpectralExpCoeffRawBitLengths_le q a (by omega) := by
+    intro a ha
+    exact highBandEtaSpectralExpCoeffRawBitLengths_le q a (by omega)
+  have hhorner :=
+    highBandEtaSpectralExpIHornerStepRawBitLengths_le q T hTq
+  have hinner :=
+    highBandEtaSpectralExpIPow4RawBitLengths_le q T hq10 hTq
+  have houter :=
+    highBandEtaSpectralPhaseOuterSquareRawBitLengths_le_of_schedule
+      N j m hN hTarget hmode hj
+  simpa [highBandEtaSpectralPhaseFullRawBitLengths, q, T] using
+    (show
+      highBandEtaSpectralMachinPiRawBitLengths
+          (highBandEtaSpectralPiBits N) ∧
+      highBandEtaSpectralPhaseNumeratorRawBitLengths
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralArgumentBits N)
+          (highBandEtaSpectralGridExponent N) j q m 1 ∧
+      (∀ a, a ≤ q + 4 →
+        highBandEtaSpectralExpCoeffRawBitLengths_le q a (by omega)) ∧
+      (∀ n, n < q + 4 →
+        highBandEtaSpectralHornerStepRawBitLengths q n
+          (⟨0, T⟩ : GFx) (GFx.expCoeff q) 2) ∧
+      (∀ s, s < 2 →
+        highBandEtaSpectralMulRRawBitLengths q
+          (GFx.squareN q s (GFx.expI q T))
+          (GFx.squareN q s (GFx.expI q T)) 2 2 ∧
+        highBandEtaSpectralMulRCoordinateBitLengths q
+          (GFx.squareN q s (GFx.expI q T))
+          (GFx.squareN q s (GFx.expI q T)) 2 2) ∧
+      (∀ s, s < highBandEtaSpectralRangeBits N →
+        highBandEtaSpectralMulRRawBitLengths q
+          (highBandEtaSpectralPhaseSquarePrefix N j m s)
+          (highBandEtaSpectralPhaseSquarePrefix N j m s) 2 2 ∧
+        highBandEtaSpectralMulRCoordinateBitLengths q
+          (highBandEtaSpectralPhaseSquarePrefix N j m s)
+          (highBandEtaSpectralPhaseSquarePrefix N j m s) 2 2) from
+      ⟨hpi, hphase, hcoeff, hhorner, hinner, houter⟩)
+
 /-- A finite DFT summand is now charged at integer-bit level, both for
 all raw GFx.mulR temporaries and for the two stored rounded coordinates. -/
 theorem highBandEtaSpectralDFTSummand_rawBitLengths_le
