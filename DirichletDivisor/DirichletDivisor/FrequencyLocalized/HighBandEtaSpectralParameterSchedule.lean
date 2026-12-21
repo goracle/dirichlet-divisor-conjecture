@@ -644,5 +644,87 @@ theorem highBandEtaSpectralGridTarget_eventually_le_sixth_power :
     exact_mod_cast htotal
   exact hTargetBound.trans htotalNat
 
+
+
+/-- The linear factor in the fixed-point Taylor/DFT arithmetic budget is
+dominated by the spare eight logarithmic bits in q-pArg. -/
+private theorem highBandEtaSpectral_budget_linear
+    (n : ℕ) (hn : 1 ≤ n) :
+    76 * n + 37 ≤ 2 ^ (8 * n + 14) := by
+  induction n, hn using Nat.le_induction with
+  | base =>
+      norm_num
+  | succ n hn ih =>
+      have hstep :
+          76 * (n + 1) + 37 ≤
+            2 ^ 8 * (76 * n + 37) := by
+        omega
+      calc
+        76 * (n + 1) + 37
+            ≤ 2 ^ 8 * (76 * n + 37) := hstep
+        _ ≤ 2 ^ 8 * 2 ^ (8 * n + 14) :=
+          Nat.mul_le_mul_left (2 ^ 8) ih
+        _ = 2 ^ (8 * (n + 1) + 14) := by
+          rw [Nat.mul_succ, pow_add]
+          ring
+
+/-- The selected pArg and q satisfy the exact arithmetic-budget
+hypothesis required by the fixed-point bump and DFT sample evaluators. -/
+theorem highBandEtaSpectralArgumentArithmeticBudget
+    (N : ℕ) (hN : 2 ≤ N) :
+    (4 : ℝ) ^ (2 * highBandEtaSpectralArgumentBits N) *
+        (2 * (((highBandEtaSpectralOutputBits N : ℕ) : ℝ) + 4) + 1) ≤
+      (2 : ℝ) ^ highBandEtaSpectralOutputBits N /
+        (2 : ℝ) ^ highBandEtaSpectralArgumentBits N := by
+  let λ : ℕ := highBandEtaSpectralLogBits N
+  have hλ : 1 ≤ λ := by
+    dsimp [λ, highBandEtaSpectralLogBits]
+    exact Nat.clog_pos Nat.one_lt_two (by omega)
+  have hlinearNat :
+      76 * λ + 37 ≤ 2 ^ (8 * λ + 14) :=
+    highBandEtaSpectral_budget_linear λ hλ
+  have hlinear :
+      76 * (λ : ℝ) + 37 ≤ (2 : ℝ) ^ (8 * λ + 14) := by
+    exact_mod_cast hlinearNat
+  have hq : highBandEtaSpectralOutputBits N = 38 * λ + 14 := by
+    rw [highBandEtaSpectralOutputBits_eq]
+    rfl
+  have hp : highBandEtaSpectralArgumentBits N = 6 * λ := by
+    rfl
+  have hfour :
+      (4 : ℝ) ^ (2 * (6 * λ)) = (2 : ℝ) ^ (24 * λ) := by
+    calc
+      (4 : ℝ) ^ (2 * (6 * λ))
+          = ((2 : ℝ) ^ 2) ^ (12 * λ) := by norm_num
+      _ = (2 : ℝ) ^ (2 * (12 * λ)) := by rw [pow_mul]
+      _ = (2 : ℝ) ^ (24 * λ) := by congr 1 <;> omega
+  have hfactor :
+      2 * (((38 * λ + 14 : ℕ) : ℝ) + 4) + 1 =
+        76 * (λ : ℝ) + 37 := by
+    push_cast
+    ring
+  have hquot :
+      (2 : ℝ) ^ (38 * λ + 14) /
+          (2 : ℝ) ^ (6 * λ) =
+        (2 : ℝ) ^ (32 * λ + 14) := by
+    have hpow :
+        (2 : ℝ) ^ (38 * λ + 14) =
+          (2 : ℝ) ^ (6 * λ) * (2 : ℝ) ^ (32 * λ + 14) := by
+      rw [← pow_add]
+      congr 1
+      omega
+    rw [hpow, mul_div_cancel_left₀ _ (by positivity)]
+  rw [hp, hq, hfour, hfactor, hquot]
+  calc
+    (2 : ℝ) ^ (24 * λ) *
+        (76 * (λ : ℝ) + 37)
+      ≤ (2 : ℝ) ^ (24 * λ) *
+          (2 : ℝ) ^ (8 * λ + 14) :=
+        mul_le_mul_of_nonneg_left hlinear (by positivity)
+    _ = (2 : ℝ) ^ (32 * λ + 14) := by
+      rw [← pow_add]
+      congr 1
+      omega
+
 end ThreeTen
 end DirichletDivisor
