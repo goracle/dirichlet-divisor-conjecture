@@ -2773,5 +2773,135 @@ theorem highBandEtaSpectralKernelNodePhaseNumeratorRawBitLengths_le
     hp0 hp0Q hnumBound hdenBound hmodeBound hdenPos
 
 
+
+
+/-- Rational phase numerator widths with the Machin precision kept
+separate from the magnitudes of the rational data. This sharper scaling is
+needed for the actual outer-node schedule: pi is stored at 36 log bits,
+while the node and active frequency coordinates are only about 6 log bits. -/
+abbrev highBandEtaSpectralRationalPhaseNumeratorRawBitLengthsOfScales
+    (p0 Q : ℕ) (num den m : ℤ)
+    (Cnum Cden Cm : ℕ) : Prop :=
+  highBandEtaSpectralSignedIntegerBitLength (piFx p0) ≤
+      p0 + Nat.clog 2 24 + 1 ∧
+  highBandEtaSpectralSignedIntegerBitLength m ≤
+      Q + Nat.clog 2 Cm + 1 ∧
+  highBandEtaSpectralSignedIntegerBitLength num ≤
+      Q + Nat.clog 2 Cnum + 1 ∧
+  highBandEtaSpectralSignedIntegerBitLength (-(piFx p0) * m) ≤
+      p0 + Q + Nat.clog 2 (24 * Cm) + 1 ∧
+  highBandEtaSpectralSignedIntegerBitLength
+      (-(piFx p0) * m * num) ≤
+      p0 + 2 * Q + Nat.clog 2 (24 * Cm * Cnum) + 1 ∧
+  highBandEtaSpectralSignedIntegerBitLength den ≤
+      p0 + 2 * Q + Nat.clog 2 Cden + 1 ∧
+  highBandEtaSpectralSignedIntegerBitLength
+      (2 * (-(piFx p0) * m * num) + den) ≤
+      p0 + 2 * Q +
+        Nat.clog 2 (2 * (24 * Cm * Cnum) + Cden) + 1 ∧
+  highBandEtaSpectralSignedIntegerBitLength (2 * den) ≤
+      p0 + 2 * Q + Nat.clog 2 (2 * Cden) + 1 ∧
+  highBandEtaSpectralSignedIntegerBitLength
+      (highBandEtaSpectralRationalPhaseNumerator p0 num den m) ≤
+      p0 + 2 * Q + Nat.clog 2 (24 * Cm * Cnum + 1) + 1
+
+/-- The complete raw integer ledger for rational phase-numerator
+construction, with distinct precision scales for pi and the rational
+endpoint/mode inputs. -/
+theorem highBandEtaSpectralRationalPhaseNumeratorRawBitLengthsOfScales_le
+    (p0 Q : ℕ) (num den m : ℤ)
+    (Cnum Cden Cm : ℕ)
+    (hp0 : 1 ≤ p0)
+    (hnum : |(num : ℝ)| ≤ (Cnum : ℝ) * (2 : ℝ) ^ Q)
+    (hdenBound : |(den : ℝ)| ≤ (Cden : ℝ) * (2 : ℝ) ^ Q)
+    (hm : |(m : ℝ)| ≤ (Cm : ℝ) * (2 : ℝ) ^ Q)
+    (hden : 0 < den) :
+    highBandEtaSpectralRationalPhaseNumeratorRawBitLengthsOfScales
+      p0 Q num den m Cnum Cden Cm := by
+  have hpi := highBandEtaSpectralPiFx_abs_le p0 hp0
+  have hfirst :
+      |((-(piFx p0) * m : ℤ) : ℝ)| ≤
+        (24 * Cm : ℕ) * (2 : ℝ) ^ (p0 + Q) := by
+    calc
+      _ = |(piFx p0 : ℝ)| * |(m : ℝ)| := by
+        rw [Int.cast_mul, Int.cast_neg, abs_mul, abs_neg]
+      _ ≤ (24 * (2 : ℝ) ^ p0) *
+            ((Cm : ℝ) * (2 : ℝ) ^ Q) :=
+        mul_le_mul hpi hm (abs_nonneg _) (by positivity)
+      _ = (24 * Cm : ℕ) * (2 : ℝ) ^ (p0 + Q) := by
+        push_cast
+        rw [← pow_add]
+        ring
+  have hsecond :
+      |((-(piFx p0) * m * num : ℤ) : ℝ)| ≤
+        (24 * Cm * Cnum : ℕ) * (2 : ℝ) ^ (p0 + 2 * Q) := by
+    calc
+      _ = |((-(piFx p0) * m : ℤ) : ℝ)| * |(num : ℝ)| := by
+        rw [Int.cast_mul, abs_mul]
+      _ ≤ ((24 * Cm : ℕ) : ℝ) * (2 : ℝ) ^ (p0 + Q) *
+            ((Cnum : ℝ) * (2 : ℝ) ^ Q) :=
+        mul_le_mul hfirst hnum (abs_nonneg _) (by positivity)
+      _ = (24 * Cm * Cnum : ℕ) *
+            (2 : ℝ) ^ (p0 + 2 * Q) := by
+        push_cast
+        rw [← pow_add]
+        congr 1
+        omega
+        <;> ring
+  have hdenScale :
+      (2 : ℝ) ^ Q ≤ (2 : ℝ) ^ (p0 + 2 * Q) := by
+    exact_mod_cast
+      (Nat.pow_le_pow_right (by norm_num : 0 < 2)
+        (by omega : Q ≤ p0 + 2 * Q))
+  have hdenWide :
+      |(den : ℝ)| ≤ (Cden : ℝ) * (2 : ℝ) ^ (p0 + 2 * Q) :=
+    hdenBound.trans (mul_le_mul_of_nonneg_left hdenScale (by positivity))
+  have hraw :=
+    highBandEtaSpectralRdivGRawBitLength_bounds
+      (-(piFx p0) * m * num) den
+      (24 * Cm * Cnum) Cden (p0 + 2 * Q) hsecond hdenWide
+  have hdenZ : (1 : ℤ) ≤ den := by omega
+  have hdenReal : (1 : ℝ) ≤ (den : ℝ) := by exact_mod_cast hdenZ
+  have hround :=
+    highBandEtaSpectralRdivGAbs_le
+      (-(piFx p0) * m * num) den hden
+  have hphaseBound :
+      |((highBandEtaSpectralRationalPhaseNumerator
+          p0 num den m : ℤ) : ℝ)| ≤
+        (24 * Cm * Cnum : ℕ) *
+          (2 : ℝ) ^ (p0 + 2 * Q) + 1 := by
+    calc
+      _ ≤ |((-(piFx p0) * m * num : ℤ) : ℝ)| /
+            (den : ℝ) + 1 := by
+        simpa [highBandEtaSpectralRationalPhaseNumerator] using hround
+      _ ≤ |((-(piFx p0) * m * num : ℤ) : ℝ)| + 1 := by
+        have hdiv := div_le_self
+          (abs ((-(piFx p0) * m * num : ℤ) : ℝ)) hdenReal
+        linarith
+      _ ≤ (24 * Cm * Cnum : ℕ) *
+          (2 : ℝ) ^ (p0 + 2 * Q) + 1 := by
+        exact add_le_add_right hsecond 1
+  exact ⟨
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (piFx p0) 24 p0 hpi,
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      m Cm Q hm,
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      num Cnum Q hnum,
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (-(piFx p0) * m) (24 * Cm) (p0 + Q) hfirst,
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (-(piFx p0) * m * num) (24 * Cm * Cnum)
+      (p0 + 2 * Q) hsecond,
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      den Cden (p0 + 2 * Q) hdenWide,
+    hraw.1,
+    hraw.2,
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow_add_one
+      (highBandEtaSpectralRationalPhaseNumerator p0 num den m)
+      (24 * Cm * Cnum) (p0 + 2 * Q) hphaseBound
+  ⟩
+
+
 end ThreeTen
 end DirichletDivisor
