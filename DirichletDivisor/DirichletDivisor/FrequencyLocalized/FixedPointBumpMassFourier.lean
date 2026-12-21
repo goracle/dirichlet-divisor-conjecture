@@ -2767,8 +2767,7 @@ theorem highBandKernelFixedPointWeightFromFourier_error
             (highThetaBand v : ℂ) *
               (val q invSquare -
                 ((v ^ (-2 : ℝ) : ℝ) : ℂ))‖ := by
-              rw [← hfactor]
-              rw [Complex.ofReal_mul]
+              rw [Complex.ofReal_mul, ← hfactor]
       _ ≤ ‖(val q (sub upper lower) - (highThetaBand v : ℂ)) *
               val q invSquare‖ +
             ‖(highThetaBand v : ℂ) *
@@ -2776,10 +2775,10 @@ theorem highBandKernelFixedPointWeightFromFourier_error
                 ((v ^ (-2 : ℝ) : ℝ) : ℂ))‖ := norm_add_le _ _
       _ = ‖val q (sub upper lower) - (highThetaBand v : ℂ)‖ *
             ‖val q invSquare‖ +
-          ‖(highThetaBand v : ℂ)‖ *
+          highThetaBand v *
             ‖val q invSquare -
               ((v ^ (-2 : ℝ) : ℝ) : ℂ)‖ := by
-              rw [norm_mul, norm_mul]
+              rw [norm_mul, norm_mul, hcutNorm]
       _ ≤ (2 * εP) * (9 / 4 + εV) + 1 * εV := by
             apply add_le_add
             · exact mul_le_mul hdiff hinvSquareNorm
