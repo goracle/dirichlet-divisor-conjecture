@@ -128,6 +128,14 @@
 > here to verify it. Keep the Fresnel errors separate from the high-mode cost
 > chain. The next isolated check remains a serial build of
 > `DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCostArithmetic`.
+> Commit `6968936` then fixes the next isolated-build diagnostics in
+> `HighBandEtaSpectralBitCostArithmetic.lean`: cast normalization for the
+> dyadic rdiv denominator, simplification of the Horner multiplier bound after
+> monotonicity, and the real-inverse/division bridge in the bump-mass reciprocal
+> norm estimate. Like the preceding arithmetic repairs, this is a source-only
+> change and remains **awaiting local Lake validation**. The latest build log
+> also still contains the independent errors in Claude's
+> `QuadFresnelTail.lean`; those are kept separate from this high-mode lane.
 > Still open are exact bounds for every raw integer numerator/denominator
 > temporary (not just stored GFx words), conversion of coordinate bounds
 > into explicit integer bit lengths, the outer rational-node weight/phase
