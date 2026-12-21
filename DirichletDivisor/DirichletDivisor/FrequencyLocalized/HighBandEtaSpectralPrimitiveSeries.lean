@@ -763,8 +763,9 @@ theorem highBandEtaSpectralPrimitiveLogCutoff_error :
   have hC : 0 ≤ C := by
     dsimp [C]
     positivity
-  obtain ⟨N₀, hprimitive⟩ :=
-    highBandEtaSpectralPrimitiveFiniteSumClampedReal_error
+  have hprimitive :=
+    Classical.choose_spec
+      highBandEtaSpectralPrimitiveFiniteSumClampedReal_error
   refine ⟨max 2 C, le_max_left _ _, ?_⟩
   intro N x hN
   let L : ℕ := highBandEtaSpectralPrimitiveLogCutoff N
@@ -870,9 +871,12 @@ theorem highBandKernelWeightFromSpectralPrimitiveLogCutoff_error :
   refine ⟨N₀, hprimitive.1, ?_⟩
   intro N v hN hvlo hvhi
   let ε : ℝ := (N : ℝ) ^ (-2 : ℝ)
+  have hNpos : 0 < (N : ℝ) := by
+    have hNlarge : 2 ≤ (N : ℝ) := le_trans hprimitive.1 hN
+    linarith
   have hε : 0 ≤ ε := by
     dsimp [ε]
-    exact Real.rpow_nonneg (by positivity) _
+    exact Real.rpow_nonneg hNpos.le _
   have hprimitive' : ∀ x : ℝ,
       |highBandEtaSpectralPrimitiveFiniteSumClampedReal
           (highBandEtaSpectralPrimitiveLogCutoff N) x -
