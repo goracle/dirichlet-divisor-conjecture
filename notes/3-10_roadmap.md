@@ -13,12 +13,16 @@
 > The user subsequently confirmed a full build green through the
 > two-sided coefficient-tail sum bound, exact finite-DFT alias identity,
 > dyadic eta-sample identification, fixed-point phase evaluator and
-> unnormalized finite-DFT error ledger. The current post-green source delta
-> adds a rounded reciprocal-M scale, a normalized fixed-point DFT coefficient,
-> a proof using the already-green global bound `0 ≤ eta ≤ 4`, and an
-> explicit-parameter specialization to the existing eta/phase evaluators.
-> This newest normalization/specialization delta has not yet been included
-> in the user's confirmed green build.
+> unnormalized finite-DFT error ledger. The post-green source delta now adds
+> a rounded reciprocal-M scale, a normalized fixed-point DFT coefficient,
+> an explicit-parameter specialization to the eta/phase evaluators, a
+> uniform noncentral-alias estimate and a direct fixed-point approximation
+> theorem for each low continuous Fourier coefficient. It also adds
+> `HighBandEtaSpectralPrimitiveSeries.lean`: using coefficient summability
+> as a uniform majorant, this proves that the exact eta primitive is the sum
+> of the interval integrals of its Fourier modes. This entire
+> normalization/alias/termwise-integration batch and its umbrella import
+> postdate the user's latest confirmed green build and remain build-pending.
 
 > **Closed green analytic chain at the confirmed baseline:** the Fourier
 > coefficient/summability and alias-tail chain; the current source's
@@ -161,16 +165,31 @@
 > directly against the `AddCircle.fourier` character. The new
 > `highBandEtaSpectralFixedPointDFTSum` and its error theorem assemble the
 > unnormalized DFT numerator; the theorem charges
-> (2^{r+1})(2^{-q}+ε_η(1+ε_χ)+Hε_χ). The already-green theorem
-> `highBandEta_le_four` supplies the concrete choice H=4. The newest
-> `highBandEtaSpectralInverseGridScale` and
-> `highBandEtaSpectralFixedPointDFTCoefficient` add the rounded reciprocal-M
-> scale. Their normalized coefficient error is now proved, and the
-> parameter-specialized version invokes the actual Fourier-certified eta
-> sample and fixed-point phase theorems. It remains to validate this latest
-> source delta, bound noncentral aliases uniformly for |m|≤L, and prove the
-> termwise integrated-Fourier primitive identity and its uniform truncation
-> error.
+> (2^{r+1})(2^{-q}+ε_η(1+ε_χ)+Hε_χ). The existing global eta bound
+> `highBandEta_le_four` supplies H=4. The reciprocal-M fixed-point scale and
+> normalized DFT coefficient are now present, with a specialized arithmetic
+> error theorem using the actual eta and phase evaluators.
+>
+> The new uniform coefficient-tail theorem gives
+> (\|c_n\|≤2^{15}e^{-\sqrt R}(j+1)^{-2}) whenever
+> (|n|≥R+j+1) for R above a fixed threshold. It feeds
+> `highBandEtaSpectralGridCoefficient_noncentral_alias_bound`: for
+> (|m|≤L) and (M>L), the DFT's noncentral aliases contribute at most
+> (2^{16}e^{-\sqrt{M-L-1}}\sum_{j≥0}(j+1)^{-2}).
+> Consequently
+> `highBandEtaSpectralFixedPointFourierCoeff_error_of_fourier_samples`
+> directly approximates the continuous coefficient c_m by the fixed-point
+> DFT coefficient, with explicit DFT arithmetic and alias errors.
+>
+> Finally, `HighBandEtaSpectralPrimitiveSeries.lean` uses coefficient
+> summability as a constant integrable majorant and proves
+> `GFx.highBandEtaPrimitive_eq_tsum_integrated_fourier`: on [-1,1], the
+> normalized eta primitive is exactly the sum of interval integrals of its
+> continuous Fourier modes. This closes the termwise-integration identity,
+> but not yet the finite-mode primitive evaluator. Still open: evaluate each
+> integrated mode explicitly, charge finite-mode arithmetic, and choose
+> (L,M,r,pArg,p0,k) as functions of N so the total primitive error and bit
+> cost are polylogarithmic.
 >
 > The repeated-factorization TM2 is user-confirmed green through the complete
 > timed public-input-to-halt chain, decoded-factor/product correctness, and
