@@ -523,7 +523,6 @@ word-size contract. -/
 theorem highBandEtaSpectralKernelNodePhaseFullRawBitLengths_le_of_schedule
     (N j : ℕ) (X : ℤ)
     (hN : 8 ≤ N)
-    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
     (hj : j < highBandKernelDyadicNodeCount (N : ℝ))
     (hfrequency :
       |(X : ℝ) /
