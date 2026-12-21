@@ -2033,6 +2033,79 @@ theorem highBandEtaPrimitiveFourierDyadicApproxAt_error
         2 * highBandEtaDyadicFourierError pArg pArg q r := by ring
 
 
+/-- Nonnegativity of the explicit Fourier-derived eta-sample error. -/
+theorem highBandEtaDyadicFourierError_nonneg
+    (p pArg q r : ℕ) :
+    0 ≤ highBandEtaDyadicFourierError p pArg q r := by
+  have hseries :
+      0 ≤ (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) :=
+    tsum_nonneg (fun n => by positivity)
+  unfold highBandEtaDyadicFourierError
+    bumpMassInverseFourierError bumpMassFourierGridError
+  positivity
+
+/-- High-band trapezoidal error with the primitive approximation now
+constructed from the Fourier-certified bump-mass grid. Only the finite
+weight and phase arithmetic tables remain as entrywise certificates. -/
+theorem highBandKernelFixedPointTrapezoid_total_error_of_fourier_primitive
+    (p M r pArg q : ℕ) (hM : 0 < M) (U ξ : ℝ)
+    (hU : 0 ≤ U) (hξ : |ξ| ≤ U)
+    (hMU : 2 * U ≤ (3 / 4 : ℝ) * (M : ℝ))
+    (hAlias : 8 ≤ highBandAliasScale ((3 / 4 : ℝ) * (M : ℝ)))
+    (hr : 1 ≤ r) (hrArg : r ≤ pArg) (hrq : r ≤ q)
+    (hqp : 2 * pArg ≤ q)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ pArg)
+    (hA : 8 ≤
+      Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)))
+    (hsmall : bumpMassFourierGridError r pArg q ≤ 1 / 8)
+    (weights phases : ℕ → GFx)
+    (εarith εz : ℝ) (hεarith : 0 ≤ εarith) (hεz : 0 ≤ εz)
+    (harith : ∀ j ∈ Finset.range M,
+      ‖GFx.val p (weights j) -
+        (highBandKernelWeightFromPrimitive
+          (highBandEtaPrimitiveFourierDyadicApproxAt r pArg q)
+          (highBandKernelGridNodeCoordinate M j) : ℂ)‖ ≤ εarith)
+    (hphase : ∀ j ∈ Finset.range M,
+      ‖GFx.val p (phases j) -
+        highBandKernelGridNodePhase M j ξ‖ ≤ εz) :
+    |highBandKernel ξ -
+        highBandKernelFixedPointTrapezoidValue p M
+          (fun j => highBandKernelFixedPointSample p
+            (weights j) (phases j))| ≤
+      highBandKernelAliasPairSeries ((3 / 4 : ℝ) * (M : ℝ)) ξ +
+        (4 / 3 : ℝ) *
+          (1 / 2 ^ p +
+            (εarith +
+              (9 / 2 : ℝ) *
+                (20 / (2 : ℝ) ^ r +
+                  2 * highBandEtaDyadicFourierError pArg pArg q r)) *
+                (1 + εz) +
+            (9 / 4) * εz) := by
+  have hεF :
+      0 ≤ 20 / (2 : ℝ) ^ r +
+        2 * highBandEtaDyadicFourierError pArg pArg q r :=
+    by positivity
+  have hprimitive :
+      ∀ x : ℝ,
+        |highBandEtaPrimitiveFourierDyadicApproxAt r pArg q x -
+          highBandEtaPrimitive x| ≤
+          20 / (2 : ℝ) ^ r +
+            2 * highBandEtaDyadicFourierError pArg pArg q r := by
+    intro x
+    have h :=
+      highBandEtaPrimitiveFourierDyadicApproxAt_error
+        r pArg q x hr hrArg hrq hqp hbudget hA hsmall
+    simpa [abs_sub_comm] using h
+  exact highBandKernelFixedPointTrapezoid_total_error_of_grid_nodes
+    p M hM U ξ hU hξ hMU hAlias
+    (highBandEtaPrimitiveFourierDyadicApproxAt r pArg q)
+    weights phases εarith εz hεF hεarith hεz
+    hprimitive harith hphase
+
+
+
 end GFx
 end ThreeTen
 end DirichletDivisor
