@@ -1568,7 +1568,7 @@ theorem highBandEtaSpectralPrimitivePhaseErrorBound_le
           20 * (2 : ℝ) ^ (6 * λ + 5) *
             (36 * (λ : ℝ) + 1) := by
       exact mul_le_mul_of_nonneg_right
-        (by simpa [pow_add] using hLmode)
+        (by simpa [λ] using hLmode)
         (by positivity)
     have hbase :
         20 * (2 : ℝ) ^ (6 * λ + 5) *
