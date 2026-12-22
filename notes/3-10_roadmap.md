@@ -2131,3 +2131,59 @@ Commit e3b7a86 extends HighBandEtaSpectralBitCostPi.lean to import the existing 
 Scope is intentionally precise: this is a combined theorem in the existing abstract recursive-power/word-operation convention. It does not certify Lean kernel reduction, arbitrary-precision bit complexity, or a hardware implementation. It also relies on the existing phase and node-weight operation formulas; a separate evaluator-call-graph audit is still needed before treating those formulas as a fully literal instruction count. In particular, the current model's +32 per node and the phase primitive's +8 allowance should be checked against each underlying helper's exact arithmetic tree. Do not feed this coefficient into the operational-width theorem until that audit is complete.
 
 Validation: commit e3b7a86 is source-only and awaits the user's next full lake build. The frozen HighBandEtaSpectralBitCost.lean and HighBandEtaSpectralBitCostDimension.lean remain untouched.
+
+
+## Second Machin-π call site found: integrated-mode scalars (2026-12-22)
+
+The evaluator audit has found a second, independent π construction that the
+single-cache setup certificate does not cover. In
+`HighBandEtaSpectralPrimitiveFixedPoint.lean`:
+
+- The cached rational phases now use the supplied `piScaled`, at precision
+  `p0`.
+- However, each positive/negative integrated-mode scalar is still built by
+  `highBandEtaSpectralPositiveModeScalar q m` /
+  `highBandEtaSpectralNegativeModeScalar q m`.
+- Those call `highBandEtaSpectralInversePiMode q m`, whose denominator is
+  `m * piFx q`. Thus `piFx q` is recomputed for each mode scalar; the
+  cached phase argument does not reach this path.
+- Here `q = p0 + k + 2), and the current precision contract gives
+  `q \le 66 S). A separate shared Machin cache at precision `q` is
+  therefore needed, unless the scalar is reformulated to consume the
+  precision-`p0` cache with a proved rescaling/error contract.
+
+Consequently, the combined certificate
+`highBandEtaSpectralCachedTrapezoidSetupOperations_le` is **not yet** a
+literal evaluator-operation certificate: its one-time `piFx p0` charge
+covers the rational phase calls only, while mode-scalar construction still
+contains uncached `piFx q` calls. Do not use its coefficient as a complete
+end-to-end setup charge.
+
+The call-graph audit also sharpens the local allowances:
+
+- `expIwide` expands to `expIpow4`, whose expression tree contains three
+  `mulR` applications, followed by `squareN` with `k` recursive
+  squarings. The Horner evaluator uses `p0+k+4` steps. This explains the
+  linear dependence in `p0+2k+8` under the current coarse convention
+  (one unit per Horner step, rounded multiplication, and numerator
+  reduction), but the convention must explicitly state whether the two
+  integer multiplications in the rational numerator and the componentwise
+  operations inside `mulR` are primitive units or bundled operations.
+- A node weight additionally constructs two endpoint arguments, computes
+  two endpoint primitives, forms their difference, constructs the
+  reciprocal-square `rdivG((2^q * den^2), num^2)), and performs the final
+  rounded product. The current `+32` has not yet been decomposed into a
+  proved bound for those exact helper calls.
+- The signed trapezoid's node phase table is separate from the primitive
+  phases; the outer sample applies one rounded sample product per node and
+  the normalized finite mean has its own sum/scaling expression. These
+  operations need to be included in the same explicit convention.
+
+Next action: thread a second cached integer `piFx q` through the inverse-π
+mode scalar and both signs of every retained Fourier mode; preserve the
+existing APIs as compatibility wrappers. Then re-count the two cached π
+constructions, reciprocal factors, endpoint/zero-mode arithmetic, node
+weight product, signed node phase, and trapezoid sample/mean. Only after
+that should the combined setup/query theorem be revised. Keep
+`HighBandEtaSpectralBitCost.lean` and
+`HighBandEtaSpectralBitCostDimension.lean` frozen.
