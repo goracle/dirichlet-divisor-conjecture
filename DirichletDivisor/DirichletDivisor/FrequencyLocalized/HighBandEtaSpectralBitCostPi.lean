@@ -75,7 +75,10 @@ theorem highBandEtaSpectralCachedPiSetupCharge_le_scale
   have hpi := highBandEtaSpectralCachedPiSetupCharge_le p0
   have hS2 : 1 ≤ S ^ 2 := Nat.one_le_pow 2 S hS
   have hp0sq : p0 ^ 2 ≤ (36 * S) ^ 2 := by
-    exact Nat.pow_le_pow_right (by omega : 0 < 2) hp0
+    calc
+      p0 ^ 2 = p0 * p0 := by ring
+      _ ≤ (36 * S) * (36 * S) := Nat.mul_le_mul hp0 hp0
+      _ = (36 * S) ^ 2 := by ring
   have hpoly :
       8 * p0 ^ 2 + 10 * p0 + 3 ≤
         8 * (36 * S) ^ 2 + 10 * (36 * S) + 3 := by
