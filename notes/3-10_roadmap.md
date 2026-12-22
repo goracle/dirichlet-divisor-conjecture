@@ -2564,3 +2564,29 @@ column-weighted error. This does not yet close the small-column evaluator.
 
 Validation: source commit 1c13cdf is awaiting the user's full local
 `lake build`.
+
+
+## Terminal overhang aggregated over small columns (2026-12-22; build pending)
+
+After the user confirmed commit 1c13cdf build-green, commits
+`448cc81` and `b10ffe2` add
+`highBand_terminal_overhang_small_columns_le` to
+`HighBandBernoulliPartition.lean`. It sums the terminal-band reciprocal
+majorant over (1\le a\le A), retaining the actual outer Poisson factor
+(a), and obtains the coarse but explicit bound
+[
+ A^2\,(M+2)(M+1)^{-2}.
+]
+This is the first column-aggregated terminal leakage estimate. It is
+deliberately conservative; no triangular-number optimization is needed
+for the current interface.
+
+The bound is now ready to be combined with (M=\lfloor H2^J\rfloor)
+and the finite-band schedule. Still required: prove the floor/ceiling
+endpoint relation for the canonical terminal Poisson interval, connect
+the finite-band index (J=\texttt{highBandFiniteBandCount N}) to the
+chosen harmonic cutoff, and compare the resulting (A^2/M) leakage
+against the actual small-column budget. This does not evaluate the
+in-cutoff Bernoulli/transition contribution.
+
+Validation: commits 448cc81 and b10ffe2 await a full local `lake build`.
