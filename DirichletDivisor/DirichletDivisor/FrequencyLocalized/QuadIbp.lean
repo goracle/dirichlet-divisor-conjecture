@@ -64,5 +64,4 @@ theorem quad_ibp (α β w : ℝ) (k k' : ℝ → ℂ) (hk : ∀ x, HasDerivAt k 
         ((α : ℂ) - 2 * (β : ℂ) * (x : ℂ)) * k x) := by fun_prop
     exact (this.mul hψc).intervalIntegrable _ _
   rw [intervalIntegral.integral_add hi1 hi2] at hFTC
-  simp only at hFTC
   linear_combination -hFTC

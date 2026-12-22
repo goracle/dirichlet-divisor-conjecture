@@ -4157,7 +4157,7 @@ theorem highBand_restricted_columns_arithmetic_tail_abs_le_inv :
     apply Finset.sum_le_sum
     intro j hj
     apply Finset.sum_le_sum_of_subset_of_nonneg
-    · exact Finset.filter_subset
+    · exact Finset.filter_subset _ _
     · intro a ha hnot
       exact hE_nonneg a ha j
   have hcolumn :
@@ -4180,8 +4180,8 @@ theorem highBand_restricted_columns_arithmetic_tail_abs_le_inv :
         intro a ha
         exact highBand_column_band_arithmetic_tail_abs_le
           N a Y (9 * (Real.log (N : ℝ)) ^ 2) H j
-          (Finset.mem_filter.mp ha).1.1
-          (Finset.mem_filter.mp ha).1.2 hH1
+          (Finset.mem_Icc.mp (Finset.mem_filter.mp ha).1).1
+          (Finset.mem_Icc.mp (Finset.mem_filter.mp ha).1).2 hH1
   calc
     |∑ j ∈ Finset.range J,
         ∑ a ∈ (Finset.Icc 1 Y).filter (fun a => A ≤ a),
