@@ -154,5 +154,168 @@ theorem frac_cell_poly (κ ρ t : ℝ) (s N : ℕ) (ht0 : 0 ≤ t) (ht1 : t ≤ 
   calc |κ| * t ≤ |κ| * 1 := mul_le_mul_of_nonneg_left ht1 (abs_nonneg κ)
     _ ≤ ρ := by linarith
 
+/-- The Taylor polynomial of the unit-cell moment `∫₀¹ x^k e(κx) dx`. -/
+noncomputable def momentPoly (κ : ℝ) (k N : ℕ) : ℂ :=
+  ∑ m ∈ Finset.range N,
+    (2 * (Real.pi : ℂ) * Complex.I * (κ : ℂ)) ^ m / (m.factorial : ℂ) *
+      (1 / ((k : ℂ) + m + 1))
+
+theorem norm_e_real (a : ℝ) :
+    ‖Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((a : ℝ) : ℂ))‖ = 1 := by
+  have : 2 * (Real.pi : ℂ) * Complex.I * (a : ℂ) = ((2 * Real.pi * a : ℝ) : ℂ) * Complex.I := by
+    push_cast; ring
+  rw [this, Complex.norm_exp_ofReal_mul_I]
+
+theorem norm_binom_coeff (s k : ℕ) (z : ℂ) (a : ℝ) :
+    ‖(s.choose k : ℂ) * z ^ (s - k) *
+        Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((a : ℝ) : ℂ))‖ =
+      (s.choose k : ℝ) * ‖z‖ ^ (s - k) := by
+  rw [norm_mul, norm_mul, norm_e_real, mul_one, norm_pow, Complex.norm_natCast]
+
+theorem binom_sum_eq (s : ℕ) (a b : ℝ) :
+    ∑ k ∈ Finset.range (s + 1), (s.choose k : ℝ) * a ^ k * b ^ (s - k) = (a + b) ^ s := by
+  rw [add_pow]
+  refine Finset.sum_congr rfl (fun k _ => ?_)
+  ring
+
+/-- **I2 moment, whole cells plus fractional cell.**  For `W ≥ 0`, `|κ| ≤ ρ`,
+`4πρ ≤ N+1`, the integral `∫₀^W x^s e(κx) dx` equals an explicit polynomial in `κ`
+up to `(⌊W⌋+1)(W+1)^s · 2(2πρ)^N/N!`. -/
+theorem moment_poly_W (κ ρ W : ℝ) (s N : ℕ) (hW : 0 ≤ W) (hκ : |κ| ≤ ρ)
+    (hN : 4 * Real.pi * ρ ≤ (N : ℝ) + 1) :
+    ‖(∫ x in (0 : ℝ)..W, (x : ℂ) ^ s *
+          Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ))) -
+        ((∑ n ∈ Finset.range ⌊W⌋₊, ∑ k ∈ Finset.range (s + 1),
+          ((s.choose k : ℂ) * (n : ℂ) ^ (s - k) *
+              Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * n : ℝ) : ℂ))) *
+            momentPoly κ k N) +
+        ∑ k ∈ Finset.range (s + 1),
+          ((s.choose k : ℂ) * ((⌊W⌋₊ : ℝ) : ℂ) ^ (s - k) *
+              Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+                ((κ * (⌊W⌋₊ : ℝ) : ℝ) : ℂ))) *
+            (((W - ⌊W⌋₊ : ℝ) : ℂ) ^ (k + 1) * momentPoly (κ * (W - ⌊W⌋₊)) k N))‖ ≤
+      ((⌊W⌋₊ : ℝ) + 1) * ((W + 1) ^ s *
+        (2 * (2 * Real.pi * ρ) ^ N / (N.factorial : ℝ))) := by
+  have hρ : 0 ≤ ρ := le_trans (abs_nonneg κ) hκ
+  have hpi := Real.pi_pos
+  set E : ℝ := 2 * (2 * Real.pi * ρ) ^ N / (N.factorial : ℝ) with hE
+  have hE0 : 0 ≤ E := by rw [hE]; positivity
+  set M : ℕ := ⌊W⌋₊ with hM
+  set t : ℝ := W - M with ht
+  have ht0 : 0 ≤ t := by rw [ht]; linarith [Nat.floor_le hW]
+  have ht1 : t ≤ 1 := by rw [ht]; linarith [Nat.lt_floor_add_one W]
+  have hMW : (M : ℝ) ≤ W := Nat.floor_le hW
+  have hW1 : 0 ≤ (W + 1) ^ s := by positivity
+  have hI : ∀ k : ℕ, ‖(∫ x in (0 : ℝ)..1, (x : ℂ) ^ k *
+      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ))) - momentPoly κ k N‖ ≤ E := by
+    intro k
+    have := cross_term_poly κ ρ k N hκ hN
+    simp only [Complex.ofReal_mul]
+    exact this
+  rw [integral_pow_exp_split_real κ W s hW]
+  set A := ∑ n ∈ Finset.range M, ∑ k ∈ Finset.range (s + 1),
+        ((s.choose k : ℂ) * (n : ℂ) ^ (s - k) *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * n : ℝ) : ℂ))) *
+          ∫ x in (0 : ℝ)..1, (x : ℂ) ^ k *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ)) with hA
+  have hA : ‖(∑ n ∈ Finset.range M, ∑ k ∈ Finset.range (s + 1),
+        ((s.choose k : ℂ) * (n : ℂ) ^ (s - k) *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * n : ℝ) : ℂ))) *
+          ∫ x in (0 : ℝ)..1, (x : ℂ) ^ k *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ))) -
+      ∑ n ∈ Finset.range M, ∑ k ∈ Finset.range (s + 1),
+        ((s.choose k : ℂ) * (n : ℂ) ^ (s - k) *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * n : ℝ) : ℂ))) *
+          momentPoly κ k N‖ ≤ M * ((W + 1) ^ s * E) := by
+    rw [← Finset.sum_sub_distrib]
+    refine (norm_sum_le _ _).trans ?_
+    have : ∀ n ∈ Finset.range M, ‖(∑ k ∈ Finset.range (s + 1),
+        ((s.choose k : ℂ) * (n : ℂ) ^ (s - k) *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * n : ℝ) : ℂ))) *
+          ∫ x in (0 : ℝ)..1, (x : ℂ) ^ k *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ))) -
+      ∑ k ∈ Finset.range (s + 1),
+        ((s.choose k : ℂ) * (n : ℂ) ^ (s - k) *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * n : ℝ) : ℂ))) *
+          momentPoly κ k N‖ ≤ (W + 1) ^ s * E := by
+      intro n hn
+      have hn1 : (n : ℝ) + 1 ≤ W := by
+        have : n + 1 ≤ M := Finset.mem_range.mp hn
+        have : ((n + 1 : ℕ) : ℝ) ≤ M := by exact_mod_cast this
+        push_cast at this
+        linarith
+      rw [← Finset.sum_sub_distrib]
+      refine (norm_sum_le _ _).trans ?_
+      calc ∑ k ∈ Finset.range (s + 1), ‖((s.choose k : ℂ) * (n : ℂ) ^ (s - k) *
+              Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * n : ℝ) : ℂ))) *
+            (∫ x in (0 : ℝ)..1, (x : ℂ) ^ k *
+              Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ))) -
+            ((s.choose k : ℂ) * (n : ℂ) ^ (s - k) *
+              Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * n : ℝ) : ℂ))) *
+            momentPoly κ k N‖
+          ≤ ∑ k ∈ Finset.range (s + 1), (s.choose k : ℝ) * (n : ℝ) ^ (s - k) * E := by
+            refine Finset.sum_le_sum (fun k _ => ?_)
+            rw [← mul_sub, norm_mul, norm_binom_coeff, Complex.norm_natCast]
+            exact mul_le_mul_of_nonneg_left (hI k) (by positivity)
+        _ = (n + 1 : ℝ) ^ s * E := by
+            rw [← Finset.sum_mul]
+            congr 1
+            have := binom_sum_eq s 1 (n : ℝ)
+            rw [add_comm] at this
+            rw [this]
+            refine Finset.sum_congr rfl (fun k _ => ?_)
+            ring
+        _ ≤ (W + 1) ^ s * E := by
+            apply mul_le_mul_of_nonneg_right _ hE0
+            exact pow_le_pow_left₀ (by positivity) (by linarith) s
+    calc _ ≤ ∑ n ∈ Finset.range M, (W + 1) ^ s * E := Finset.sum_le_sum this
+      _ = M * ((W + 1) ^ s * E) := by simp
+  have hB : ‖(∑ k ∈ Finset.range (s + 1),
+        ((s.choose k : ℂ) * ((M : ℝ) : ℂ) ^ (s - k) *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * (M : ℝ) : ℝ) : ℂ))) *
+          ∫ x in (0 : ℝ)..t, (x : ℂ) ^ k *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ))) -
+      ∑ k ∈ Finset.range (s + 1),
+        ((s.choose k : ℂ) * ((M : ℝ) : ℂ) ^ (s - k) *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * (M : ℝ) : ℝ) : ℂ))) *
+          ((t : ℂ) ^ (k + 1) * momentPoly (κ * t) k N)‖ ≤ (W + 1) ^ s * E := by
+    rw [← Finset.sum_sub_distrib]
+    refine (norm_sum_le _ _).trans ?_
+    calc ∑ k ∈ Finset.range (s + 1), ‖((s.choose k : ℂ) * ((M : ℝ) : ℂ) ^ (s - k) *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * (M : ℝ) : ℝ) : ℂ))) *
+          (∫ x in (0 : ℝ)..t, (x : ℂ) ^ k *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ))) -
+          ((s.choose k : ℂ) * ((M : ℝ) : ℂ) ^ (s - k) *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * (M : ℝ) : ℝ) : ℂ))) *
+          ((t : ℂ) ^ (k + 1) * momentPoly (κ * t) k N)‖
+        ≤ ∑ k ∈ Finset.range (s + 1), (s.choose k : ℝ) * (M : ℝ) ^ (s - k) * (t ^ k * E) := by
+          refine Finset.sum_le_sum (fun k _ => ?_)
+          rw [← mul_sub, norm_mul, norm_binom_coeff]
+          have hMn : ‖((M : ℝ) : ℂ)‖ = M := by simp
+          rw [hMn]
+          apply mul_le_mul_of_nonneg_left _ (by positivity)
+          have h := frac_cell_poly κ ρ t k N ht0 ht1 hκ hN
+          refine h.trans ?_
+          calc t ^ (k + 1) * E = t ^ k * (t * E) := by ring
+            _ ≤ t ^ k * (1 * E) := by
+                apply mul_le_mul_of_nonneg_left _ (by positivity)
+                exact mul_le_mul_of_nonneg_right ht1 hE0
+            _ = t ^ k * E := by ring
+      _ = (t + M) ^ s * E := by
+          have := binom_sum_eq s t (M : ℝ)
+          rw [← this, Finset.sum_mul]
+          refine Finset.sum_congr rfl (fun k _ => ?_)
+          ring
+      _ ≤ (W + 1) ^ s * E := by
+          apply mul_le_mul_of_nonneg_right _ hE0
+          exact pow_le_pow_left₀ (by linarith) (by rw [ht]; linarith) s
+  have hsplit : ∀ (A1 B1 A2 B2 : ℂ), ‖A1 + B1 - (A2 + B2)‖ ≤ ‖A1 - A2‖ + ‖B1 - B2‖ := by
+    intro A1 B1 A2 B2
+    calc ‖A1 + B1 - (A2 + B2)‖ = ‖(A1 - A2) + (B1 - B2)‖ := by congr 1; ring
+      _ ≤ _ := norm_add_le _ _
+  refine (hsplit _ _ _ _).trans ?_
+  calc _ ≤ (M : ℝ) * ((W + 1) ^ s * E) + (W + 1) ^ s * E := add_le_add hA hB
+    _ = ((M : ℝ) + 1) * ((W + 1) ^ s * E) := by ring
+
 end ThreeTen
 end DirichletDivisor
