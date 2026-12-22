@@ -893,5 +893,39 @@ theorem highBandDyadicInteriorPairSet_floorGridTable_error
     ((H * (2 : ℝ) ^ (j + 1) / (p.1 : ℝ)) *
       ((N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ))) hfreq
 
+
+/-- The floor-grid table error estimate also holds on a restricted
+column range. -/
+theorem highBandDyadicInteriorPairSet_floorGridTable_error_of_column_lower_bound
+    (N Y A : ℕ) (U H ε : ℝ) (J q : ℕ) (table : ℤ → ℝ)
+    (hH : 0 < H) (hq : 0 < q) (hU : 0 ≤ U) (hε : 0 ≤ ε)
+    (hTable : ∀ i ∈ highBandKernelFloorGridIndexRange q U,
+      |table i - highBandKernel ((i : ℝ) / (q : ℝ))| ≤ ε) :
+    |(∑ j ∈ Finset.range J,
+        ∑ p ∈ ((highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1)),
+          highBandPairKernelContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p) -
+      (∑ j ∈ Finset.range J,
+        ∑ p ∈ ((highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1)),
+          highBandPairKernelApproxContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1))
+            p (highBandKernelFloorGridTable q table))| ≤
+      (J : ℝ) *
+        ((highBandFactorizationPairSet N Y U H).card : ℝ) *
+          ((Y : ℝ) / H) * (12 * Real.pi / (q : ℝ) + ε) := by
+  apply highBandDyadicInteriorPairSet_approx_error_of_column_lower_bound
+    N Y A U H (12 * Real.pi / (q : ℝ) + ε) J
+    (highBandKernelFloorGridTable q table) hH (by positivity)
+  intro j hj p hp
+  have hfreq := highBandBandInteriorPairSet_frequency_abs_le
+    N Y U H (H * (2 : ℝ) ^ (j + 1))
+    (by positivity) hU (Finset.mem_filter.mp hp).1
+  exact highBandKernelFloorGridTable_error
+    q hq U ε table hU hε hTable
+    ((H * (2 : ℝ) ^ (j + 1) / (p.1 : ℝ)) *
+      ((N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ))) hfreq
+
 end ThreeTen
 end DirichletDivisor
