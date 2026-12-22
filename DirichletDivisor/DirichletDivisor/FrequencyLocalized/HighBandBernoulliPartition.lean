@@ -618,7 +618,8 @@ theorem highBand_terminal_floor_envelope_le (T : ℝ) (hT : 0 < T) :
     ((⌊T⌋₊ + 2 : ℝ) * (⌊T⌋₊ + 1 : ℝ) ^ (-2 : ℝ)) ≤
       2 / T := by
   have hm : (⌊T⌋₊ : ℝ) + 1 ≤ T + 1 := by
-    exact_mod_cast Nat.floor_le (le_of_lt hT)
+    have := Nat.floor_le (le_of_lt hT)
+    linarith
   have hTlt : T < (⌊T⌋₊ : ℝ) + 1 := Nat.lt_floor_add_one T
   have hmpos : 0 < (⌊T⌋₊ : ℝ) + 1 := by positivity
   have hratio :
@@ -636,8 +637,8 @@ theorem highBand_terminal_floor_envelope_le (T : ℝ) (hT : 0 < T) :
   calc
     ((⌊T⌋₊ : ℝ) + 2) * (((⌊T⌋₊ : ℝ) + 1) ^ 2)⁻¹
       ≤ 2 / ((⌊T⌋₊ : ℝ) + 1) := hleft
-    _ ≤ 2 / T := by
-      exact mul_le_mul_of_nonneg_left hden (by norm_num)
+    _ ≤ 2 / T :=
+      div_le_div_of_nonneg_left (by norm_num) hT (le_of_lt hTlt)
 
 /-- The terminal overhang of a single band is O(A²/T), uniformly in
 its phase. -/
@@ -667,7 +668,7 @@ theorem highBand_terminal_overhang_all_bands_small_columns_le
             (⌈2 * (H * (2 : ℝ) ^ (j + 1))⌉₊),
             highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
               Real.cos (2 * Real.pi * (h : ℝ) * x))| ≤
-      (A : ℝ) ^ 2 * (1 / H) := by
+      (A : ℝ) ^ 2 * (2 / H) := by
   calc
     |∑ j ∈ Finset.range J,
       ∑ a ∈ Finset.Icc 1 A,
@@ -695,7 +696,7 @@ theorem highBand_terminal_overhang_all_bands_small_columns_le
           mul_pos hH (by positivity)
         exact highBand_terminal_cosine_overhang_small_columns_le_inv_scale
           A (H * (2 : ℝ) ^ (j + 1)) x hT
-    _ = ((A : ℝ) ^ 2 * (1 / H)) *
+    _ = ((A : ℝ) ^ 2 * (2 / H)) *
           (∑ j ∈ Finset.range J, 1 / (2 : ℝ) ^ (j + 1)) := by
         rw [Finset.mul_sum]
         apply Finset.sum_congr rfl
@@ -703,7 +704,7 @@ theorem highBand_terminal_overhang_all_bands_small_columns_le
         have hpow : (2 : ℝ) ^ (j + 1) ≠ 0 := by positivity
         field_simp
         <;> ring
-    _ ≤ (A : ℝ) ^ 2 * (1 / H) := by
+    _ ≤ (A : ℝ) ^ 2 * (2 / H) := by
         have hgeom := highBand_reciprocal_dyadic_sum J
         have hgeom_le :
             (∑ j ∈ Finset.range J, 1 / (2 : ℝ) ^ (j + 1)) ≤ 1 := by
@@ -711,11 +712,13 @@ theorem highBand_terminal_overhang_all_bands_small_columns_le
           have hp : 0 < (2 : ℝ) ^ J := by positivity
           have hrec : 0 < 1 / (2 : ℝ) ^ J := by positivity
           linarith
-        exact mul_le_mul_of_nonneg_left hgeom_le (by positivity)
+        have hK : 0 ≤ (A : ℝ) ^ 2 * (2 / H) := by positivity
+        have h := mul_le_mul_of_nonneg_left hgeom_le hK
+        rwa [mul_one] at h
 
 
 /-- Complete high-band small-column estimate: the in-cutoff intervals
-and terminal overhangs together contribute at most 13A²/(4H), uniformly
+and terminal overhangs together contribute at most 17A²/(4H), uniformly
 in the phase and independently of the number of dyadic bands. The
 middle-transition term is intentionally not included. -/
 theorem highBand_all_high_bands_small_columns_le
@@ -736,7 +739,7 @@ theorem highBand_all_high_bands_small_columns_le
               (⌈2 * (H * (2 : ℝ) ^ (j + 1))⌉₊),
               highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
                 Real.cos (2 * Real.pi * (h : ℝ) * x)))| ≤
-      (A : ℝ) ^ 2 * (13 / (4 * H)) := by
+      (A : ℝ) ^ 2 * (17 / (4 * H)) := by
   have hmid := highBand_incutoff_all_bands_small_columns_le A J H x hH
   have htail := highBand_terminal_overhang_all_bands_small_columns_le
     A J H x hH
@@ -773,11 +776,11 @@ theorem highBand_all_high_bands_small_columns_le
               (⌊H * (2 : ℝ) ^ (j + 1)⌋₊)
               (⌈2 * (H * (2 : ℝ) ^ (j + 1))⌉₊),
               highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
-                Real.cos (2 * Real.pi * (h : ℝ) * x))| := abs_add _ _
+                Real.cos (2 * Real.pi * (h : ℝ) * x))| := abs_add_le _ _
     _ ≤ (A : ℝ) ^ 2 * (9 / (4 * H)) +
-        (A : ℝ) ^ 2 * (1 / H) :=
+        (A : ℝ) ^ 2 * (2 / H) :=
       add_le_add hmid htail
-    _ = (A : ℝ) ^ 2 * (13 / (4 * H)) := by ring
+    _ = (A : ℝ) ^ 2 * (17 / (4 * H)) := by ring
 
 end ThreeTen
 end DirichletDivisor
