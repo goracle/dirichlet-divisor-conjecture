@@ -373,7 +373,7 @@ theorem highBand_middle_transition_and_high_bands_phase_varying_small_columns_le
       |(a : ℝ) *
         (middle a +
           ((∑ j ∈ Finset.range J, bandIn a j) +
-            (∑ j ∈ Finset.range J, bandTail a j))| ≤
+            (∑ j ∈ Finset.range J, bandTail a j)))| ≤
         (a : ℝ) * (95 / (16 * H)) := by
     rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg a)]
     exact mul_le_mul_of_nonneg_left (hsingle a)
@@ -387,7 +387,7 @@ theorem highBand_middle_transition_and_high_bands_phase_varying_small_columns_le
             |(a : ℝ) *
               (middle a +
                 ((∑ j ∈ Finset.range J, bandIn a j) +
-                  (∑ j ∈ Finset.range J, bandTail a j))| :=
+                  (∑ j ∈ Finset.range J, bandTail a j)))| :=
       Finset.abs_sum_le_sum_abs _ _
     _ ≤ ∑ a ∈ S, (a : ℝ) * (95 / (16 * H)) :=
       Finset.sum_le_sum fun a ha => hterm a ha
