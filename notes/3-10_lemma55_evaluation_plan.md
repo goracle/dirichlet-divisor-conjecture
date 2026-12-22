@@ -98,3 +98,9 @@ Next: feed this to `saddle_two_sided_error` (side conditions) and handle disc �
 `e(η0')·Σ_i C(j,i) y0^{j−i}·[(−1)^i approx_i(−c,K2) + approx_i(c,K)]` up to `Σ_i |C(j,i) y0^{j−i}|·(err_i(−c,K2)+err_i(c,K))`
 (same hypotheses as `saddle_two_sided_error`, shared across `i`). Remaining: instantiate `R,K,T,T',n,nE` from the
 Lemma 5.5 parameters, the no-saddle regime, and translating the sum of explicit errors into `ε K⁻²`.
+
+### QuadAiryNoSaddle (mid band)
+`airy_no_saddle_bound`: if `3c y²+2η4 y+η3 ≥ λ > 0` and `6c y+2η4 ≥ 0` on `[a,b] ⊂ [0,∞)`, then
+`‖∫_a^b airyPhaseTerm‖ ≤ 2 b^j · 3/(2πλ)` (from `cubic_vdc_weighted`, `K1 = 1`). This covers the
+phase-derivative-bounded-below regime of (5.27) (including no real saddle); the mirror `φ' ≤ −λ` case and the
+sub-interval near a saddle remain to be assembled with `airy_saddle_total`.
