@@ -743,7 +743,7 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
       (highBandEtaSpectralPiBits N)
       (highBandEtaSpectralRangeBits N)
       (highBandEtaSpectralOutputBits N)
-      hN8 hQbound hCache
+      (le_trans (by norm_num : 2 ≤ 8) hN8) hQbound hCache
   have hRpow :
       (N : ℝ) ^ (3 / 10 + η / 2) ≤
         (N : ℝ) ^ (3 / 10 + η) :=
