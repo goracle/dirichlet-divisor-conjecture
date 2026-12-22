@@ -2270,3 +2270,25 @@ single table definition, so they now concern the dual-cached evaluator
 without changing their numerical estimates or pair budget. Next, continue
 from the global pair-sum replacement into the final high-band/factoring
 assembly. This is proof integration, not an operation-count audit.
+
+
+## Spectral high-band interior precision budget (2026-12-22)
+
+Commit `ee577c9` adds `HighBandEtaSpectralPairBudget.lean`. It converts
+the already-established dual-cached spectral floor-grid pair-sum estimate
+`highBandEtaSpectralDyadicInteriorPairSumError_le_inv_sq` into the
+high-band ledger's required `1/N` interior precision budget. The proof
+chooses the eventual threshold large enough that the fixed error constant
+is at most N, so `C/N^2 ≤ 1/N`. The new theorem is imported by the
+frequency-localized umbrella in commit `28e5871`.
+
+This closes the precision interface for the spectral evaluator: the
+once-per-product interior pair sum now has a directly available `1/N)
+error theorem using the dual-cached floor-grid value. It does not yet
+combine that interior replacement with the separate signed arithmetic
+tail and the rest of the low/middle/small-column error ledger. The next
+high-mode assembly step is to make that interior/tail decomposition
+consume the spectral pair-sum estimate explicitly.
+
+Validation: source and umbrella-import commits are awaiting the user's
+next full `lake build`.
