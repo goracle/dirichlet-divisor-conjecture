@@ -1713,3 +1713,28 @@ public round (via the exact even/odd/terminal dispatcher suffix bounds). `TotalT
 halts (`final.l = none`) in at most `C*n^(2*epsilon)` steps. The later timed-correctness
 module identifies this endpoint with the decoded accumulator/product endpoint and packages
 the result as a genuine `TM2OutputsInTime` witness.
+
+
+## Spectral schedule OOM follow-up (2026-12-21)
+
+The user reports that compiling
+`HighBandEtaSpectralBitCostSchedule` still terminates the `lake build`
+process for memory exhaustion after the prior recursion-depth workaround.
+The previous `omega` closure was therefore not a safe fix: it presented
+the fully expanded setup/query/Taylor cost expressions to arithmetic
+automation, which can itself cause severe elaboration and memory growth.
+
+Commits `3e0a114` and `e29c14a` replace that closure with a small generic
+Nat lemma in `HighBandEtaSpectralBitCostOps`. The lemma composes two
+inequalities using only associativity/commutativity on six opaque Nat
+variables; the schedule theorem now applies it directly to the already
+proved setup-plus-Taylor bound and query bound. This keeps the large
+spectral cost expressions out of both `omega` and recursive simplification.
+The frozen `HighBandEtaSpectralBitCost.lean` is unchanged.
+
+This is a targeted attempt to remove the likely elaboration hotspot, not
+a claim that OOM is resolved. Await the user's single-target build result.
+If it still OOMs, next isolate the scheduled theorem's imports and elaboration
+in a minimal module, then split its dimension/precision instantiation from
+the cost-bound composition. Do not increase recursion/heartbeat limits as
+a substitute for reducing elaboration pressure.
