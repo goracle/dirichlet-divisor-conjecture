@@ -264,5 +264,16 @@ theorem airy_inv_power_eval (c η4 η3 η0 a b α θ Y : ℝ) (hab : a ≤ b) (h
     refine hdiff.trans ?_
     exact mul_le_mul_of_nonneg_left hrem' (by positivity)
 
+/-- Absorbing a further linear phase `e(λ y + μ)` into the Airy phase. -/
+theorem airyPhase_mul_linear (c η4 η3 η0 lam mu y : ℝ) :
+    airyPhase c η4 η3 η0 y *
+        Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((lam : ℂ) * (y : ℂ) + (mu : ℂ))) =
+      airyPhase c η4 (η3 + lam) (η0 + mu) y := by
+  unfold airyPhase
+  rw [← Complex.exp_add]
+  congr 1
+  push_cast
+  ring
+
 end ThreeTen
 end DirichletDivisor
