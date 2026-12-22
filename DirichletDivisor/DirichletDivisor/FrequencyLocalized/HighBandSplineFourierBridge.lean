@@ -302,7 +302,7 @@ theorem highBand_splineBernS_spectral_prefix_le
     rw [← hswap, ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro a ha
-    rw [hsingle a]
+    rw [← mul_add, hsingle a]
   have hprefix :
       |(-2 * Real.pi ^ 2) * (splineBernS 0 1 N A : ℝ) -
         ∑ a ∈ Finset.Icc 1 A, (a : ℝ) * fourier a| ≤
