@@ -1,6 +1,7 @@
 module
 
-public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCostDimension
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 @[expose] public section
 
