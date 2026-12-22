@@ -3040,41 +3040,50 @@ full build.
 The materialized high-mode cache evaluator and its amortized word/bit
 cost contracts were user-build-green at the preceding checkpoint.
 
-## 2026-12-22: Bernoulli/spline and cached high-mode certificate composition
+## 2026-12-22: exact Bernoulli small columns plus restricted spectral high columns
 (source-added; awaiting the next full local build)
 
-The existing small-column Bernoulli/spline analysis is complete and is not
-an open evaluator task. In particular,
-`highBand_splineBernS_spectral_prefix_le` in
-`HighBandSplineFourierBridge.lean` already identifies the finite
-Bernoulli/Fourier prefix with the middle-plus-high-band prefix, with error
-`A^2/M). The middle (B_2) main term and reciprocal-square Fourier tail
-are established in `HighBandBernoulliPartition.lean`. Do not duplicate
-these proofs.
+The small-column Bernoulli/spline block was already complete and remains
+unchanged. highBand_splineBernS_zero_eq_real_B2 in
+HighBandSplineFourierBridge.lean gives the exact identity
+\[
+\mathrm{splineBernS}(0,1,N,A)
+=-\frac12\sum_{a=1}^{A} a\,B_2(\{N/a\}).
+\]
+highBand_middle_full_bernoulli_eval in HighBandBernoulliPartition.lean
+also gives the complete reciprocal-square Fourier evaluation. Do not
+duplicate this work or approximate the small columns by a new finite
+Fourier prefix.
 
-`FrequencyLocalized/HighBandBernoulliMachineBridge.lean` adds the
-finite-prefix/full-Poisson-support reconciliation. Every nonterminal band
-vanishes above the shared cutoff (M=\lfloor H2^J\rfloor); only the
-terminal dyadic band contributes an overhang. Its phase-varying small-column
-bound uses the actual per-column phase (N/a) and costs at most
-(2A^2/(H2^J)).
+FrequencyLocalized/HighBandBernoulliMachineBridge.lean now composes the
+actual architecture split:
+
+- Columns \(1\le a<A\) contribute exactly
+  \[
+  -2\pi^2\,\mathrm{splineBernS}(0,1,N,A-1)
+  =\pi^2\sum_{a=1}^{A-1}a B_2(\{N/a\}).
+  \]
+- Columns \(A\le a\le Y\) use the existing restricted
+  highBand_restricted_spectral_harmonic_and_minFac_tm2_rpow_certificate.
+  The restricted harmonic sum is replaced by the dual-cached floor-grid
+  product-pair sum with error at most \(2/N\).
 
 The new
-`highBand_splineBernS_and_spectral_large_column_bit_cost_certificate`
-composes that completed Bernoulli block with the existing dual-cached
-large-column replacement and the actual repeated-factorization TM2. One
-statement now exposes the value identity, error bound
-[
-2/N + A^2/M + 2A^2/(H2^J),
-]
-the timed/correct TM2 factorization witness, the once-per-product
-factorization/divisor-generation work bound, the actual number
-(Q=J_{\rm band}|\mathrm{pairSet}|) of pair-band cache queries, and the
-multi-query cache bit-cost ledger. The query-count lemma proves that (Q)
-is bounded by the same work ledger; cache setup, both Machin constants,
-and the Taylor table are each charged once.
+highBand_splineBernS_and_spectral_large_column_total_bit_time_certificate
+returns this exact small/large decomposition, the \(2/N\) high-band
+approximation error, the actual repeated-factorization TM2 witness and
+product correctness, the once-per-product factorization/divisor-generation
+work, and the amortized dual-cache bit cost for
+\(Q=J_{\rm band}\,|\mathrm{pairSet}|\) actual pair-band queries. The
+query-count theorem bounds \(Q\) by the existing work ledger, while cache
+setup, both Machin constants, and the Taylor table are charged once. For
+every positive slack \(\eta\), the combined factorization and cache-query
+bit cost is \(O(N^{3/10+\eta})\), conditional only on the existing external
+single-call Nat.minFac subexponential-time premise.
 
-These source additions and the new import are committed but **awaiting
-local `lake build` validation**. They do not claim the global low/mid/high
-assembly. Claude's ownership of the `Quad*`, `QuadI2*`, and `Cubic*`
+This replaces the immediately preceding finite-prefix/terminal-overhang
+attempt; that unnecessary intermediate construction has been removed.
+The new theorem and import are committed but **awaiting local lake build
+validation**. This is the high-mode package, not the global low/mid/high
+assembly. Claude's ownership of the Quad*, QuadI2*, and Cubic*
 low/middle evaluator files is unchanged.
