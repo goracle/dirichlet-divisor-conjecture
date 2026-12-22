@@ -165,7 +165,7 @@ theorem highBand_spectral_harmonic_sum_error_le_two_inv :
               (highBandEtaSpectralKernelFloorGridValue N))| ≤
         2 / (N : ℝ) := by
   obtain ⟨Npair, hNpair, hpair⟩ :=
-    highBandEtaSpectralDyadicInteriorPairSumError_le_inv_of_column_lower_bound
+    highBandEtaSpectralDyadicInteriorPairSumError_le_inv
   obtain ⟨Nharm, hNharm, hharm⟩ :=
     highBand_all_columns_harmonic_eq_product_fibers_error_le_inv
   let N₀ : ℝ := max Npair Nharm
@@ -177,7 +177,7 @@ theorem highBand_spectral_harmonic_sum_error_le_two_inv :
     le_trans (le_max_left Npair Nharm) hN
   have hNharm' : Nharm ≤ (N : ℝ) :=
     le_trans (le_max_right Npair Nharm) hN
-  have hpairBound := hpair N Y 1 H hNpair' hY hH
+  have hpairBound := hpair N Y H hNpair' hY hH
   obtain ⟨error, hdecomp, herror⟩ :=
     hharm N Y (highBandFiniteBandCount N) H
       hNharm' hY1 hY hH hHpoisson hwindow
