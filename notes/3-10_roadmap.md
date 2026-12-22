@@ -2520,3 +2520,25 @@ It does **not** yet evaluate the canonical finite band intervals in
 `highBandColumnBandHarmonicSum`, bound the omitted Fourier tail uniformly
 at the required small-column cutoff, or discharge the middle evaluator.
 The new module is source-level and awaits the next full local `lake build`.
+
+
+## Terminal dyadic frequency overhang isolated (2026-12-22; build pending)
+
+After the user confirmed the finite Bernoulli coefficient partition build-green,
+commits `93a2aaa` and `f3b8b08` extend
+`HighBandBernoulliPartition.lean` with two ingredients:
+
+- `highBand_weight_nonneg_and_le_inv_sq`: each positive-frequency band
+  coefficient lies between zero and (h^{-2}), using the existing
+  (0\le\Phi\le1) cutoff bounds;
+- `highBand_lower_bands_vanish_above_cutoff`: for every nonterminal
+  dyadic index (j+1<J), its band is identically zero above the common
+  cutoff (H2^J).
+
+Consequently the only canonical-support overhang beyond the finite
+Bernoulli cutoff comes from the terminal band. Its individual coefficients
+are dominated by the reciprocal-square tail. The remaining quantitative
+step is to sum that tail over the terminal support interval and then over
+the small columns, with the chosen cutoff and (A,Y,H) scales. The new
+source awaits a full local `lake build`; this does not yet close the
+small-column evaluator.
