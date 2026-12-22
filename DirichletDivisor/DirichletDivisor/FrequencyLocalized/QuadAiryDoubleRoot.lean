@@ -106,14 +106,14 @@ theorem airy_dr_three_piece (c η4 η3 η0 m δ a b : ℝ) (j : ℕ) (hc : c ≠
   rw [htot]
   have hw : (m + δ) - (m - δ) = 2 * δ := by ring
   rw [hw] at hM
-  calc _ ≤ ‖∫ y in a..(m - δ), airyPhaseTerm c η4 η3 η0 j y +
-            ∫ y in (m - δ)..(m + δ), airyPhaseTerm c η4 η3 η0 j y‖ +
-          ‖∫ y in (m + δ)..b, airyPhaseTerm c η4 η3 η0 j y‖ := norm_add_le _ _
-    _ ≤ (‖∫ y in a..(m - δ), airyPhaseTerm c η4 η3 η0 j y‖ +
-          ‖∫ y in (m - δ)..(m + δ), airyPhaseTerm c η4 η3 η0 j y‖) +
-          ‖∫ y in (m + δ)..b, airyPhaseTerm c η4 η3 η0 j y‖ := by
-        gcongr; exact norm_add_le _ _
-    _ ≤ _ := by linarith
+  have n1 := norm_add_le
+    ((∫ y in a..(m - δ), airyPhaseTerm c η4 η3 η0 j y) +
+      (∫ y in (m - δ)..(m + δ), airyPhaseTerm c η4 η3 η0 j y))
+    (∫ y in (m + δ)..b, airyPhaseTerm c η4 η3 η0 j y)
+  have n2 := norm_add_le
+    (∫ y in a..(m - δ), airyPhaseTerm c η4 η3 η0 j y)
+    (∫ y in (m - δ)..(m + δ), airyPhaseTerm c η4 η3 η0 j y)
+  linarith
 
 end ThreeTen
 end DirichletDivisor
