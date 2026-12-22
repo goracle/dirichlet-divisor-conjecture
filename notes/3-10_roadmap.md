@@ -3093,3 +3093,25 @@ The new theorem and import are committed but **awaiting local lake build
 validation**. This is the high-mode package, not the global low/mid/high
 assembly. Claude's ownership of the Quad*, QuadI2*, and Cubic*
 low/middle evaluator files is unchanged.
+
+
+## 2026-12-22: first bridge compile diagnostics and source correction
+The user's first full build of `HighBandBernoulliMachineBridge.lean` found
+three related issues: a duplicated unattached doc-comment before the first
+cached-query declaration; a missing direct import of
+`HighBandEtaSpectralCachedTables.lean` (the file defining
+`HighBandEtaSpectralKernelCachedTables`,
+`highBandEtaSpectralBuildKernelCachedTables`, and
+`highBandEtaSpectralKernelTrapezoidValueCached`); and a floor-grid identity
+proof whose broad `simp` invocation cascaded into an unresolved placeholder.
+Source commit `c902e13` adds the cache-table import, merges the duplicate
+docstrings, and proves the floor-grid result directly from the already-proved
+dyadic table identity. The same update raises the file heartbeat budget to
+1,000,000 for the large combined theorem after the reported 200,000-heartbeat
+timeout.
+
+This is a source correction, **not yet a green-build claim**. The updated
+bridge still needs a complete local `lake build`; GitHub reports no CI status
+or push workflow run for the commit. No low/mid Claude-owned files were
+modified, and the exact Bernoulli/small-column architecture and (2/N)
+restricted high-band error are unchanged.
