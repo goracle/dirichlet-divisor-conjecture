@@ -145,8 +145,11 @@ theorem highBandEtaSpectralCachedTrapezoidSetupOperations_le
       10731 * B * S ^ 5 := by
     calc
       _ ≤ 10731 * S ^ 2 := hpi
-      _ ≤ 10731 * B * S ^ 2 :=
-        Nat.mul_le_mul_right (10731 * S ^ 2) hB
+      _ ≤ 10731 * B * S ^ 2 := by
+        have h := Nat.mul_le_mul_right (10731 * S ^ 2) hB
+        calc 10731 * S ^ 2 = 1 * (10731 * S ^ 2) := by ring
+          _ ≤ B * (10731 * S ^ 2) := h
+          _ = 10731 * B * S ^ 2 := by ring
       _ ≤ 10731 * B * S ^ 5 :=
         Nat.mul_le_mul_left (10731 * B) hS25
   unfold highBandEtaSpectralCachedTrapezoidSetupOperations
