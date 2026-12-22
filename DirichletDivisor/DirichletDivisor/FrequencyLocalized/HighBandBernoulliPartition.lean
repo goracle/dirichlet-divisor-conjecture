@@ -28,6 +28,7 @@ theorem highBand_theta_multiplier_le_one (v : ℝ) :
   unfold highThetaBand highThetaCut
   have hleft := thetaCut_le_one (3 * (v / 2) - 1)
   have hright := thetaCut_nonneg (3 * v - 1)
+  simp only [Function.comp_apply, Pi.sub_apply]
   linarith
 
 /-- Every positive-frequency high-band weight is nonnegative and at most
@@ -44,7 +45,8 @@ theorem highBand_weight_nonneg_and_le_inv_sq
   have hp : 0 ≤ t ^ (-2 : ℝ) := by positivity
   constructor
   · exact mul_nonneg hv hp
-  · exact mul_le_mul_of_nonneg_right hm hp
+  · have h := mul_le_mul_of_nonneg_right hm hp
+    rwa [one_mul] at h
 
 /-- In a finite dyadic partition, every band except the terminal one
 vanishes strictly above the common cutoff H * 2^J. Thus the only
