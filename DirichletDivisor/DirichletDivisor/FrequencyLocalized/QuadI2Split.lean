@@ -56,5 +56,56 @@ theorem integral_pow_exp_split (κ : ℝ) (s N : ℕ) :
     apply Continuous.intervalIntegrable
     fun_prop
 
+/-- Pointwise binomial shift expansion with a real shift `d`. -/
+theorem pow_exp_shift_expand (κ d x : ℝ) (s : ℕ) :
+    ((x + d : ℝ) : ℂ) ^ s *
+        Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * (x + d) : ℝ) : ℂ)) =
+      ∑ k ∈ Finset.range (s + 1),
+        ((s.choose k : ℂ) * (d : ℂ) ^ (s - k) *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * d : ℝ) : ℂ))) *
+          ((x : ℂ) ^ k *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ))) := by
+  have e : ((κ * (x + d) : ℝ) : ℂ) = ((κ * x : ℝ) : ℂ) + ((κ * d : ℝ) : ℂ) := by
+    push_cast; ring
+  rw [e, mul_add, Complex.exp_add, Complex.ofReal_add, add_pow, Finset.sum_mul,
+    Finset.sum_mul]
+  refine Finset.sum_congr rfl (fun k _ => ?_)
+  ring
+
+/-- Real upper limit `W ≥ 0`: whole cells plus one fractional cell
+`∫₀^{W-⌊W⌋}`, each binomially expanded. -/
+theorem integral_pow_exp_split_real (κ W : ℝ) (s : ℕ) (hW : 0 ≤ W) :
+    (∫ x in (0 : ℝ)..W, (x : ℂ) ^ s *
+        Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ))) =
+      (∑ n ∈ Finset.range ⌊W⌋₊, ∑ k ∈ Finset.range (s + 1),
+        ((s.choose k : ℂ) * (n : ℂ) ^ (s - k) *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * n : ℝ) : ℂ))) *
+          ∫ x in (0 : ℝ)..1, (x : ℂ) ^ k *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ))) +
+      ∑ k ∈ Finset.range (s + 1),
+        ((s.choose k : ℂ) * ((⌊W⌋₊ : ℝ) : ℂ) ^ (s - k) *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * (⌊W⌋₊ : ℝ) : ℝ) : ℂ))) *
+          ∫ x in (0 : ℝ)..(W - ⌊W⌋₊), (x : ℂ) ^ k *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ)) := by
+  set f : ℝ → ℂ := fun x => (x : ℂ) ^ s *
+    Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ)) with hf
+  have hfc : Continuous f := by rw [hf]; fun_prop
+  rw [← intervalIntegral.integral_add_adjacent_intervals (b := ((⌊W⌋₊ : ℕ) : ℝ))
+    (hfc.intervalIntegrable _ _) (hfc.intervalIntegrable _ _)]
+  congr 1
+  · exact integral_pow_exp_split κ s ⌊W⌋₊
+  · have h := intervalIntegral.integral_comp_add_right f (((⌊W⌋₊ : ℕ) : ℝ))
+      (a := 0) (b := W - ⌊W⌋₊)
+    rw [zero_add, sub_add_cancel] at h
+    rw [← h]
+    have hp := fun x : ℝ => pow_exp_shift_expand κ ((⌊W⌋₊ : ℕ) : ℝ) x s
+    rw [intervalIntegral.integral_congr (fun x _ => hp x),
+      intervalIntegral.integral_finsetSum]
+    · refine Finset.sum_congr rfl (fun k _ => ?_)
+      rw [intervalIntegral.integral_const_mul]
+    · intro k _
+      apply Continuous.intervalIntegrable
+      fun_prop
+
 end ThreeTen
 end DirichletDivisor

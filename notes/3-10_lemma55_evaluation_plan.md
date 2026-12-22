@@ -172,3 +172,4 @@ QuadAiryPolyWeight refactor: `inv_power_poly_approx` (pointwise Taylor polynomia
 `QuadI2Split.integral_pow_exp_split`: `∫₀^N x^s e(κx) dx = Σ_{n<N} Σ_{k≤s} C(s,k) n^{s-k} e(κn) ∫₀¹ x^k e(κx) dx`
 (unit-cell split + binomial expansion). Combined with `cross_term_poly` and `quad_I2_y_eval` this
 leaves for I2 only the substitution `y ← α1−θy` (`QuadOuterReflect`) and the fractional last cell. Unbuilt.
+`QuadI2Split.integral_pow_exp_split_real`: real upper limit W≥0 = whole cells + one fractional cell ∫₀^{W−⌊W⌋}, binomially expanded (`pow_exp_shift_expand`). Unbuilt.
