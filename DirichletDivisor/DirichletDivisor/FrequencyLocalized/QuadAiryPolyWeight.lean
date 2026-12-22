@@ -275,6 +275,7 @@ theorem airy_inv_power_eval (c η4 η3 η0 a b α θ Y : ℝ) (hab : a ≤ b) (h
     have h2 := hlow y hyI
     have h3 : α - θ * y = 0 := by exact_mod_cast h
     rw [h3, abs_zero] at h2
+    have hap : 0 < |α| := abs_pos.2 hα
     linarith
   exact airy_taylor_weight_eval c η4 η3 η0 a b _ hab m' coef'
     (fun y => (1 / ((α : ℂ) - (θ : ℂ) * (y : ℂ))) ^ r)
@@ -304,6 +305,7 @@ theorem airy_pow_inv_power_eval (c η4 η3 η0 a b α θ Y : ℝ) (hab : a ≤ b
     have h2 := hlow y hyI
     have h3 : α - θ * y = 0 := by exact_mod_cast h
     rw [h3, abs_zero] at h2
+    have hap : 0 < |α| := abs_pos.2 hα
     linarith
   let coef'' : ℕ → ℂ := fun u => if j ≤ u then coef' (u - j) else 0
   have hshiftgen : ∀ F : ℕ → ℂ, ∑ u ∈ Finset.range (j + m'), coef'' u * F u =
