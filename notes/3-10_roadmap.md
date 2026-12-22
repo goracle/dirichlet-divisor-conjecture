@@ -53,8 +53,10 @@
 > constructing all q+5 coefficients once costs at most
 > 1,775,000,000*Cwide*S^5 when q≤66S. This is an explicit O(S^5) setup
 > charge, not an assertion that factorial intermediates fit the ordinary
-> W*S word width. Commit 060cf1c adds this separation. It is source-level
-> only and awaits the user's local build. The remaining width task is now
+> W*S word width. Commit 060cf1c adds this separation, and commit 1f3886d
+> packages it with the ordinary cached-setup theorem in
+> `highBandEtaSpectralSetupPlusTaylorTableBitCost_le_of_width`. These are
+> source-level additions only and await the user's local build. The remaining width task is now
 > narrower: prove a uniform O(S) bound for the non-Taylor evaluator
 > intermediates, then combine their cached setup/query charges with this
 > one-time O(S^5) coefficient-table construction.
