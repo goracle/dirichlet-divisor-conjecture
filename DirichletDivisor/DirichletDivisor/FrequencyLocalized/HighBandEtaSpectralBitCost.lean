@@ -57,5 +57,32 @@ theorem highBandEtaSpectralQueryBitCost_le_of_width
       Nat.mul_le_mul_right _ hops
     _ = 102 * Cword * B * W ^ 2 * S ^ 5 := by ring
 
+
+/-- One factorial-backed Taylor-coefficient construction is charged
+separately from ordinary fixed-point word operations. Its intermediate
+integers have quadratic precision width (5000*S^2 bits), rather than the
+linear W*S width used by the cached evaluator operations. -/
+def highBandEtaSpectralTaylorCoefficientBitCost
+    (Cwide q S : ℕ) : ℕ :=
+  Cwide * (5000 * S ^ 2) ^ 2
+
+/-- The complete Taylor coefficient table has q+5 entries (indices
+0,...,q+4). Since q≤66S, constructing the table once costs O(S^5)
+schoolbook bit operations, even though its factorial-backed intermediates
+are O(S^2) bits wide. This cost must be added once to cached setup; it must
+not be hidden inside the linear-width word-cost contract. -/
+theorem highBandEtaSpectralTaylorCoefficientTableBitCost_le
+    (q S Cwide : ℕ) (hS : 1 ≤ S) (hq : q ≤ 66 * S) :
+    (q + 5) * highBandEtaSpectralTaylorCoefficientBitCost Cwide q S ≤
+      1775000000 * Cwide * S ^ 5 := by
+  have hcount : q + 5 ≤ 71 * S := by omega
+  calc
+    _ ≤ (71 * S) * highBandEtaSpectralTaylorCoefficientBitCost
+        Cwide q S :=
+      Nat.mul_le_mul_right _ hcount
+    _ = 1775000000 * Cwide * S ^ 5 := by
+      simp [highBandEtaSpectralTaylorCoefficientBitCost]
+      ring
+
 end ThreeTen
 end DirichletDivisor
