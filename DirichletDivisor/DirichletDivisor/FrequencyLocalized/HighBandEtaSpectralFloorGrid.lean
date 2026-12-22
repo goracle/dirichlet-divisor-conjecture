@@ -541,19 +541,19 @@ theorem highBandEtaSpectralDyadicInteriorPairSumError_le_inv_sq_of_column_lower_
   obtain ⟨Npair, hNpair, hpair⟩ :=
     highBandDyadicPairBudget_le_self
   let C : ℝ := Ckernel
-  let N₀ : ℝ := max Nkernel Npair
+  let N₀ : ℝ := max Nfloor (max Nkernel Npair)
   have hC : 0 ≤ C := by dsimp [C]; exact hCkernel
   have hN₀ : 2 ≤ N₀ :=
-    le_trans (le_trans (by norm_num) hNkernel) (le_max_left _ _)
+    le_trans (le_trans (le_trans (by norm_num) hNkernel) (le_max_left _ _))
+      (le_max_right _ _)
   refine ⟨C, N₀, hC, hN₀, ?_⟩
   intro N Y H hN hY hH
   have hNfloor' : Nfloor ≤ (N : ℝ) :=
-    le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hN
+    le_trans (le_max_left _ _) hN
   have hNkernel' : Nkernel ≤ (N : ℝ) :=
-    le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hN
+    le_trans (le_max_left _ _) (le_trans (le_max_right _ _) hN)
   have hNpair' : Npair ≤ (N : ℝ) :=
-    le_trans (le_max_right _ _) hN
-    le_trans (le_max_right _ _) hN
+    le_trans (le_max_right _ _) (le_trans (le_max_right _ _) hN)
   have hNpos : 0 < (N : ℝ) :=
     lt_of_lt_of_le (by norm_num) (le_trans hN₀ hN)
   have hHpos : 0 < H :=
