@@ -83,7 +83,9 @@ theorem highBand_bernoulli2_mod_eval (N a : ℕ) (ha : 0 < a) :
   have hpolyR :
       (((Polynomial.bernoulli 2).eval q : ℚ) : ℝ) =
         (q : ℝ) ^ 2 - (q : ℝ) + 1 / 6 := by
-    exact_mod_cast hpoly
+    rw [hpoly]
+    push_cast
+    ring
   have hqR :
       (q : ℝ) = ((N % a : ℕ) : ℝ) / (a : ℝ) := by
     dsimp [q]
@@ -117,7 +119,12 @@ theorem highBand_splineBernS_zero_eq_real_B2 (A N : ℕ) :
     have ha0 : 0 < a := by
       have := Finset.mem_Icc.mp ha
       omega
-    rw [map_mul, map_natCast, highBand_bernoulli2_mod_eval N a ha0]
+    rw [map_mul]
+    change (a : ℝ) *
+      (((Polynomial.bernoulli 2).eval
+        ((((N % a : ℕ) : ℚ) / (a : ℚ)) : ℚ) : ℚ) : ℝ) =
+      (a : ℝ) * B2 (fr ((N : ℝ) / (a : ℝ)))
+    rw [highBand_bernoulli2_mod_eval N a ha0]
   change (algebraMap ℚ ℝ)
       (-(1 / 2 : ℚ) *
         ∑ a ∈ Finset.Icc 1 A,
