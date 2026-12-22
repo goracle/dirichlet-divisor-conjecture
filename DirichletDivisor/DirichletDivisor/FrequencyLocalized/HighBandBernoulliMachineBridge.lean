@@ -183,7 +183,7 @@ theorem highBandEtaSpectralCachedPairApproxSum_eq_direct
   apply Finset.sum_congr rfl
   intro j hj
   apply Finset.sum_congr rfl
-  intro p hp
+  intro p _
   exact highBandEtaSpectralPairKernelApproxContributionFromTables_eq
     N (H * (2 : ℝ) ^ (j + 1)) p
 
@@ -791,7 +791,10 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
               (highBandEtaSpectralKernelFloorGridValue N) :=
     highBandEtaSpectralCachedPairApproxSum_eq_direct N Y A H
   have hError : |error| ≤ 2 / (N : ℝ) := by
-    dsimp [error, largeHarmonic, spectral]
+    rw [show error =
+      largeHarmonic -
+        highBandEtaSpectralCachedPairApproxSum N Y A H
+          (highBandEtaSpectralCanonicalKernelCachedTables N) by rfl]
     rw [hCachedSpectral]
     exact hRestrictedError
   have hBernoulli :
