@@ -310,18 +310,18 @@ theorem quad_I1_expansion (α1 θ β w Y δ B a b : ℝ) (wt : ℝ → ℂ) (hθ
               quadPhase (α1 - θ * y) β ((0 : ℝ) : ℂ))‖ ≤
       B * (‖quadIbpC β R‖ / δ ^ (2 * R) * w) * (b - a) := by
   rw [← intervalIntegral.integral_sub hi1 hi2]
-  have := intervalIntegral.norm_integral_le_of_norm_le_const (a := a) (b := b)
-    (C := B * (‖quadIbpC β R‖ / δ ^ (2 * R) * w)) (by
-      intro y hy
-      rw [Set.uIoc_of_le hab] at hy
-      have hy' : y ∈ Set.Icc a b := ⟨hy.1.le, hy.2⟩
-      have hexp := quad_halfline_expansion_box α1 θ β w Y y δ hθ (le_trans ha hy'.1)
-        (le_trans hy'.2 hbY) hw hδ hα R
-      rw [← mul_sub, norm_mul]
-      exact mul_le_mul (hwt y hy') hexp (norm_nonneg _)
-        (le_trans (norm_nonneg _) (hwt y hy')))
-  rw [abs_of_nonneg (sub_nonneg.mpr hab)] at this
-  exact this
+  refine le_trans (intervalIntegral.norm_integral_le_of_norm_le_const
+    (C := B * (‖quadIbpC β R‖ / δ ^ (2 * R) * w)) ?_) (le_of_eq ?_)
+  · intro y hy
+    beta_reduce
+    rw [Set.uIoc_of_le hab] at hy
+    have hy' : y ∈ Set.Icc a b := ⟨hy.1.le, hy.2⟩
+    have hexp := quad_halfline_expansion_box α1 θ β w Y y δ hθ (le_trans ha hy'.1)
+      (le_trans hy'.2 hbY) hw hδ hα R
+    rw [← mul_sub, norm_mul]
+    exact mul_le_mul (hwt y hy') hexp (norm_nonneg _)
+      (le_trans (norm_nonneg _) (hwt y hy'))
+  · rw [abs_of_nonneg (sub_nonneg.mpr hab)]
 
 end ThreeTen
 end DirichletDivisor
