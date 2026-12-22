@@ -248,6 +248,7 @@ theorem highBandSmallColumnFullBands_eq_prefix_add_terminal
       rw [hinner h hh]
       simp
     simp [hinnerSum]
+  have hJ' : 0 < J := hJ
   have hJrepr : J = (J - 1) + 1 := by omega
   have hzero :
       (∑ j ∈ Finset.range (J - 1), tailAt j) = 0 := by
@@ -267,8 +268,7 @@ theorem highBandSmallColumnFullBands_eq_prefix_add_terminal
     calc
       (∑ j ∈ Finset.range J, tailAt j) =
           ∑ j ∈ Finset.range ((J - 1) + 1), tailAt j := by
-            congr 1
-            omega
+            rw [Nat.sub_add_cancel hJ']
       _ = (∑ j ∈ Finset.range (J - 1), tailAt j) +
             tailAt (J - 1) := hsumRange
       _ = tailAt (J - 1) := by rw [hzero, zero_add]
@@ -521,7 +521,7 @@ theorem highBand_splineBernS_and_spectral_large_column_certificate
           mul_le_mul_of_nonneg_left hpow hHpos.le
     have hfloor : 0 < Mprefix := by
       dsimp [Mprefix]
-      exact Nat.floor_pos.mpr (lt_of_lt_of_le zero_lt_one hprod)
+      exact Nat.floor_pos.mpr hprod
     omega
   have hcut : (Mprefix : ℝ) ≤ H * (2 : ℝ) ^ J := by
     dsimp [Mprefix]
@@ -966,7 +966,7 @@ theorem highBandEtaSpectralScaleParameter_pow8_rpow_envelope
   have hJ := highBand_finite_band_count_add_one_le_log N hN
   have hSdef :
       (S : ℝ) = (highBandFiniteBandCount N : ℝ) + 1 := by
-    dsimp [S, highBandEtaSpectralScaleParameter,
+    simp [S, highBandEtaSpectralScaleParameter,
       highBandEtaSpectralLogBits, highBandFiniteBandCount]
   have hSlog :
       (S : ℝ) ≤ c * (Real.log (N : ℝ) + 1) := by
@@ -1014,9 +1014,9 @@ is \(O(N^{3/10+\eta})\). The only scale input is the already-certified
 \(S=\\lceil\\log_2N\\rceil+1\) schedule. -/
 theorem highBandEtaSpectralDualCacheMultiQueryBitCost_rpow_envelope
     (η Cq : ℝ) (hη : 0 < η) (hCq : 0 ≤ Cq)
-    (Cword Cwide B : ℕ) :
+    (Cword Cwide B W : ℕ) :
     ∃ Ccache : ℝ, 0 ≤ Ccache ∧
-      ∀ N Q M L J pArg p0 k q W : ℕ,
+      ∀ N Q M L J pArg p0 k q : ℕ,
         2 ≤ N →
         (Q : ℝ) ≤ Cq * (N : ℝ) ^ (3 / 10 + η / 2) →
         highBandEtaSpectralDualCacheMultiQueryBitCostTotal
@@ -1038,7 +1038,7 @@ theorem highBandEtaSpectralDualCacheMultiQueryBitCost_rpow_envelope
     dsimp [Ccache, K]
     positivity
   refine ⟨Ccache, hCcache, ?_⟩
-  intro N Q M L J pArg p0 k q W hN hQ hCost
+  intro N Q M L J pArg p0 k q hN hQ hCost
   have hS : 1 ≤ highBandEtaSpectralScaleParameter N := by
     unfold highBandEtaSpectralScaleParameter
     omega
@@ -1099,15 +1099,22 @@ theorem highBandEtaSpectralDualCacheMultiQueryBitCost_rpow_envelope
         calc
           (K : ℝ) * (Q + 1 : ℕ) *
               (highBandEtaSpectralScaleParameter N : ℝ) ^ 8
-            ≤ (K : ℝ) *
+            = (K : ℝ) *
+                (((Q + 1 : ℕ) : ℝ) *
+                  (highBandEtaSpectralScaleParameter N : ℝ) ^ 8) := by ring
+          _ ≤ (K : ℝ) *
                 (((Cq + 1) * (N : ℝ) ^ (3 / 10 + η / 2)) *
                   (Cscale * (N : ℝ) ^ (η / 2))) :=
               mul_le_mul_of_nonneg_left hproduct hK
           _ = _ := by ring
       _ = Ccache * (N : ℝ) ^ (3 / 10 + η) := by
-        rw [hcombine]
         dsimp [Ccache]
-        ring
+        calc
+          (K : ℝ) * ((Cq + 1) * (N : ℝ) ^ (3 / 10 + η / 2)) *
+              (Cscale * (N : ℝ) ^ (η / 2))
+            = (K : ℝ) * (Cq + 1) * Cscale *
+                ((N : ℝ) ^ (3 / 10 + η / 2) * (N : ℝ) ^ (η / 2)) := by ring
+          _ = _ := by rw [hcombine]
   exact hCacheBound
 
 
@@ -1201,6 +1208,7 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
     highBandEtaSpectralDualCacheMultiQueryBitCost_rpow_envelope
       η C_work hη hC_work Cword Cwide
       highBandEtaSpectralDimensionConstant
+      highBandEtaSpectralWordWidthConstant
   let C_total : ℝ := C_work + C_cache
   have hC_total : 0 ≤ C_total := by
     dsimp [C_total]
@@ -1231,7 +1239,6 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
       (highBandEtaSpectralPiBits N)
       (highBandEtaSpectralRangeBits N)
       (highBandEtaSpectralOutputBits N)
-      highBandEtaSpectralWordWidthConstant
       hN2 hQbound hCache
   have hNreal : 1 ≤ (N : ℝ) := by
     exact_mod_cast (show 1 ≤ N by omega)
