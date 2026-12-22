@@ -175,11 +175,8 @@ theorem highBand_splineBernS_fourier_prefix_le
   rw [hscale]
   have htail :=
     highBand_reciprocal_fourier_partial_tail_small_columns_le A M N hM
-  convert htail using 1
-  congr 1
-  apply Finset.sum_congr rfl
-  intro a ha
-  ring
+  rw [← Finset.sum_sub_distrib]
+  exact htail
 
 
 end ThreeTen
