@@ -4353,5 +4353,87 @@ theorem highBand_restricted_columns_arithmetic_tail_abs_le_inv :
         exact hcolumn j hj
     _ ≤ 1 / (N : ℝ) := hrestricted.trans hEfull
 
+
+/-- The high-column harmonic sum has the same once-per-product interior
+representation as the restricted lattice sum, with only the signed
+arithmetic tails left over. The interval form is used by the small/large
+column split; the cutoff is not silently dropped. -/
+theorem highBand_restricted_columns_harmonic_eq_pair_sum_add_arithmetic_tails
+    (N Y A J : ℕ) (H : ℝ)
+    (hA : 1 ≤ A) (hAY : A ≤ Y)
+    (hH : 3 / 2 ≤ H)
+    (hwindow :
+      (Y : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) / H < (N : ℝ)) :
+    (∑ a ∈ Finset.Icc A Y,
+      ∑ j ∈ Finset.range J,
+        highBandColumnBandHarmonicSum N a H j) =
+      (∑ j ∈ Finset.range J,
+        ∑ p ∈ (highBandBandInteriorPairSet N Y
+            (9 * (Real.log (N : ℝ)) ^ 2) H
+            (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
+          highBandPairKernelContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p) +
+      (∑ j ∈ Finset.range J,
+        ∑ a ∈ Finset.Icc A Y,
+          highBandColumnBandArithmeticTail
+            N a (9 * (Real.log (N : ℝ)) ^ 2) H j) := by
+  classical
+  have hset :
+      Finset.Icc A Y =
+        (Finset.Icc 1 Y).filter (fun a => A ≤ a) := by
+    ext a
+    simp only [Finset.mem_Icc, Finset.mem_filter]
+    omega
+  rw [highBand_column_interval_finite_dyadic_poisson_identity
+    N A Y J H hA hH]
+  rw [hset]
+  exact highBand_restricted_columns_lattice_eq_pair_sum_add_arithmetic_tails
+    N Y A J (9 * (Real.log (N : ℝ)) ^ 2) H
+    (by positivity) hH hwindow
+
+/-- The high-column harmonic-to-once-per-product replacement has eventual
+error at most 1/N. This is the restricted counterpart of the all-column
+harmonic bridge and is the interface needed to close the high-mode
+spectral replacement after the small columns are handled separately. -/
+theorem highBand_restricted_columns_harmonic_eq_pair_sum_error_le_inv :
+    ∃ N₀ : ℝ, 2 ≤ N₀ ∧
+      ∀ N Y A J : ℕ, ∀ H : ℝ,
+        N₀ ≤ (N : ℝ) →
+        1 ≤ Y → Y ^ 30 ≤ N ^ 11 →
+        1 ≤ A → A ≤ Y →
+        (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+        3 / 2 ≤ H →
+        (Y : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) / H < (N : ℝ) →
+      ∃ error : ℝ,
+        (∑ a ∈ Finset.Icc A Y,
+          ∑ j ∈ Finset.range J,
+            highBandColumnBandHarmonicSum N a H j) =
+          (∑ j ∈ Finset.range J,
+            ∑ p ∈ (highBandBandInteriorPairSet N Y
+                (9 * (Real.log (N : ℝ)) ^ 2) H
+                (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
+              highBandPairKernelContribution (N : ℝ)
+                (H * (2 : ℝ) ^ (j + 1)) p) + error ∧
+        |error| ≤ 1 / (N : ℝ) := by
+  obtain ⟨Ntail, hNtail, htail⟩ :=
+    highBand_restricted_columns_arithmetic_tail_abs_le_inv
+  let N₀ := max Ntail 2
+  have hN₀ : 2 ≤ N₀ := le_max_right _ _
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N Y A J H hN hY1 hY hA hAY hH hHpoisson hwindow
+  have hNtail' : Ntail ≤ (N : ℝ) :=
+    le_trans (le_max_left _ _) hN
+  have htailBound := htail N Y A J H hNtail' hY1 hY hH
+  have hdecomp :=
+    highBand_restricted_columns_harmonic_eq_pair_sum_add_arithmetic_tails
+      N Y A J H hA hAY hHpoisson hwindow
+  refine ⟨
+    ∑ j ∈ Finset.range J,
+      ∑ a ∈ Finset.Icc A Y,
+        highBandColumnBandArithmeticTail
+          N a (9 * (Real.log (N : ℝ)) ^ 2) H j,
+    hdecomp, ?_⟩
+  simpa [Finset.sum_comm] using htailBound
+
 end ThreeTen
 end DirichletDivisor
