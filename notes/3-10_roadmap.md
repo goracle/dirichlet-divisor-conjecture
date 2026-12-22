@@ -2637,3 +2637,38 @@ The estimate is still only the *out-of-cutoff terminal-band overhang*.
 The in-cutoff contribution is not bounded by this argument, and the
 middle-transition/Bernoulli evaluator and lens-cap residual remain open.
 The new source awaits the next full local `lake build`.
+
+
+## In-cutoff high-band small-column bound added (2026-12-22; build pending)
+
+Commits `0727a4e` and `76b9383` add the complementary estimate to the
+terminal-overhang bound in `HighBandBernoulliPartition.lean`.
+For an interval `(L,M]` satisfying
+[
+2T/3\le L+1,\qquad M\le T,
+]
+the coefficient sum is at most (9/(4T)). Restoring the cosine phase
+and summing the outer column factor gives
+[
+\left|\sum_{a\le A}a\sum_{L<h\le M}
+ w_T(h)\cos(2\pi hx)\right|
+\le \frac{9A^2}{4T},
+]
+uniformly in (x). The canonical wrapper instantiates this on
+((\lfloor2T/3\rfloor,\lfloor T\rfloor]), the in-cutoff portion
+below the chosen cutoff (M=\lfloor T\rfloor).
+
+Commit `6f6cae7` tightens the real-power rewrite and positivity
+hypothesis in that proof. It also adds the exact finite geometric sum
+[
+\sum_{j<J}2^{-(j+1)}=1-2^{-J}
+]
+and uses it to show that the sum of the per-band in-cutoff envelopes
+over all active dyadic scales (T_j=H2^{j+1}) is at most
+(9A^2/(4H)), with no logarithmic factor.
+
+This is a genuine estimate for the high-band in-cutoff part, complementary
+to the terminal overhang estimate (O(A^2/T)). It does **not** evaluate
+the separate middle-transition weight (w_{\rm mid}(h)), whose support
+reaches the lowest harmonics, and it does not discharge the lens-cap
+residual. The source updates await a full local `lake build`.
