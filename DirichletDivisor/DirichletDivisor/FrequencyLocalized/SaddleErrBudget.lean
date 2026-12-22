@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.CubicSaddleTwoSided
+public import DirichletDivisor.FrequencyLocalized.CubicSaddleTailClosed
 
 @[expose] public section
 
@@ -82,6 +83,33 @@ theorem factorial_tail_le (n : ℕ) (hn : 0 < n) :
   have hs : ((n.succ : ℕ) : ℝ) = (n : ℝ) + 1 := by push_cast; ring
   rw [hs, ← div_eq_mul_inv, div_le_div_iff₀ (by positivity) hp]
   nlinarith [mul_pos hf hnpos]
+
+/-- Piece 3 (Gaussian-moment tail sum): `≤ a` once `2πβT² ≥ -log(a/S)`, where
+`S = Σ_m ‖coeff_m‖ (i+3m+1)!`, in the regime `1 ≤ 4πβ`, `T ≤ 1`, `1 ≤ 4πβT`. -/
+theorem saddle_piece3_le (i : ℕ) (c β T a : ℝ) (n : ℕ) (hb : 1 ≤ 2 * (2 * Real.pi * β))
+    (hT : 0 < T) (hT1 : T ≤ 1) (hbT : 1 ≤ 2 * (2 * Real.pi * β) * T) (ha : 0 < a)
+    (hS : 0 < ∑ m ∈ Finset.range n,
+        ‖saddleMomentCoeff i c m‖ * (((i + 3 * m + 1).factorial : ℕ) : ℝ))
+    (h : -Real.log (a / ∑ m ∈ Finset.range n,
+        ‖saddleMomentCoeff i c m‖ * (((i + 3 * m + 1).factorial : ℕ) : ℝ)) ≤
+      2 * Real.pi * β * T ^ 2) :
+    ∑ m ∈ Finset.range n, ‖saddleMomentCoeff i c m‖ *
+        saddleTailBound (2 * Real.pi * β) T (i + 3 * m) ≤ a :=
+  (saddle_tail_sum_le i c (2 * Real.pi * β) T n hb hT hT1 hbT).trans
+    (const_mul_exp_neg_le _ _ _ hS ha h)
+
+/-- Piece 6 (endpoint-moment tail sum): `≤ a'` once `rate·T' ≥ -log(a'/S)`. -/
+theorem saddle_piece6_le (i : ℕ) (c β K T' a' : ℝ) (nE : ℕ)
+    (hr : 1 ≤ endRate c β K) (hT0 : 0 ≤ T') (hT1 : T' ≤ 1) (ha : 0 < a')
+    (hS : 0 < ∑ p ∈ Finset.range ((endPolyP i c β K nE).natDegree + 1),
+        ‖(endPolyP i c β K nE).coeff p‖ * (((p + 1).factorial : ℕ) : ℝ))
+    (h : -Real.log (a' / ∑ p ∈ Finset.range ((endPolyP i c β K nE).natDegree + 1),
+        ‖(endPolyP i c β K nE).coeff p‖ * (((p + 1).factorial : ℕ) : ℝ)) ≤
+      endRate c β K * T') :
+    ∑ p ∈ Finset.range ((endPolyP i c β K nE).natDegree + 1),
+        ‖(endPolyP i c β K nE).coeff p‖ * endMomentTail (endRate c β K) T' p ≤ a' :=
+  (end_tail_sum_le (endRate c β K) T' (endPolyP i c β K nE) hr hT0 hT1).trans
+    (const_mul_exp_neg_le _ _ _ hS ha h)
 
 end ThreeTen
 end DirichletDivisor
