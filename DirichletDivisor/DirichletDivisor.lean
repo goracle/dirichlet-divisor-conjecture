@@ -458,3 +458,6 @@ import DirichletDivisor.BandSmoothEval
 import DirichletDivisor.BandSmoothAssembly
 import DirichletDivisor.BandSmoothDecomp
 import DirichletDivisor.BandSmoothFast
+
+import DirichletDivisor.FrequencyLocalized.HighBandBernoulliPartition
+import DirichletDivisor.FrequencyLocalized.HighBandSplineFourierBridge
