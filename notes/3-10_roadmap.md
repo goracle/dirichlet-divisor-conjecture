@@ -2187,3 +2187,38 @@ weight product, signed node phase, and trapezoid sample/mean. Only after
 that should the combined setup/query theorem be revised. Keep
 `HighBandEtaSpectralBitCost.lean` and
 `HighBandEtaSpectralBitCostDimension.lean` frozen.
+
+
+## Dual cached-π evaluator path threaded (2026-12-22)
+
+Added a second cache parameter for the integrated Fourier-mode scalar path,
+at the actual precision used by its reciprocal:
+
+- `highBandEtaSpectralPiModeDenominatorWithPi`,
+  `highBandEtaSpectralInversePiModeWithPi`, and positive/negative
+  `...ModeScalarWithPi` now accept a caller-supplied integer approximation
+  to `pi * 2^q`.
+- New positive/negative mode constructors
+  `...ModeTermFixedPointWithPis` accept both caches:
+  `piScaled` at precision `p0` for rational phases, and
+  `piScaledQ` at precision `q = p0+k+2` for inverse-π mode scalars.
+- The finite and support-clamped primitive APIs now have corresponding
+  `...WithPis` variants, with equality theorems recovering the legacy
+  evaluator when the two caches are `piFx p0` and `piFx q`.
+- The kernel bridge now has a two-cache real primitive, node weight, and
+  complete signed trapezoid evaluator, plus an equality theorem to the
+  legacy trapezoid for the canonical pair of Machin values.
+- The existing one-cache `...WithPi` APIs are preserved as compatibility
+  APIs. They still recompute `piFx q` in the integrated-mode scalar and
+  must not be used as evidence of the fully cached operation count.
+
+This is an API/evaluator-identity refactor; build validation is pending.
+The combined operation theorem still charges only one Machin construction
+and must be revised to charge both `piFx p0` and `piFx q`. Since the
+existing hypotheses already give both `p0 ≤ 36 S` and `q ≤ 66 S`, the
+second construction has the same conservative bound
+`10731 S^2`; the eventual coefficient will increase by at least
+`10731 B` after absorption into the existing `B S^5` envelope.
+
+The exact `+8` phase and `+32` node allowances remain under audit; this
+API change does not itself prove their primitive operation decomposition.
