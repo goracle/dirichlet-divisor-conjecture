@@ -671,39 +671,99 @@ theorem highBandEtaSpectralKernelNodeWeightFixedPointCached_eq
     highBandEtaSpectralPrimitiveRealFixedPointCached_eq,
     hpi]
 
-/-- Complete trapezoid evaluator using one materialized spectral cache for
-all nodes.  Only the signed node phase is evaluated at query time. -/
+/-! ## Materialized node weights and the frequency-query path -/
+
+/-- A trapezoid cache adds the M frequency-independent Poisson node weights
+to the shared spectral coefficient/scalar tables. -/
+structure HighBandEtaSpectralKernelCachedTables where
+  spectral : HighBandEtaSpectralCachedTables
+  nodeWeights : Array GFx
+
+/-- Build the complete trapezoid setup.  All DFT coefficients and mode
+scalars are built once by the inner spectral cache; every rational Poisson
+node weight is then evaluated once and stored in its own array. -/
+noncomputable def highBandEtaSpectralBuildKernelCachedTables
+    (r pArg p0 k L M : ℕ) (piScaled piScaledQ : ℤ) :
+    HighBandEtaSpectralKernelCachedTables :=
+  let spectral :=
+    highBandEtaSpectralBuildCachedTables
+      r pArg p0 k L piScaled piScaledQ
+  let nodeWeights :=
+    Array.ofFn (fun j : Fin M =>
+      highBandEtaSpectralKernelNodeWeightFixedPointCached
+        r pArg p0 k L M j.val spectral piScaled)
+  { spectral := spectral, nodeWeights := nodeWeights }
+
+/-- The materialized node-weight array has exactly one entry per
+trapezoid node. -/
+theorem highBandEtaSpectralBuildKernelCachedTables_nodeWeights_size
+    (r pArg p0 k L M : ℕ) (piScaled piScaledQ : ℤ) :
+    (highBandEtaSpectralBuildKernelCachedTables
+      r pArg p0 k L M piScaled piScaledQ).nodeWeights.size = M := by
+  simp [highBandEtaSpectralBuildKernelCachedTables]
+
+/-- Every in-range node-weight lookup is the corresponding cached
+primitive-derived Poisson weight. -/
+theorem highBandEtaSpectralBuildKernelCachedTables_nodeWeights_getD
+    (r pArg p0 k L M : ℕ) (piScaled piScaledQ : ℤ)
+    (j : ℕ) (hj : j < M) :
+    (highBandEtaSpectralBuildKernelCachedTables
+      r pArg p0 k L M piScaled piScaledQ).nodeWeights.getD j gzero =
+      highBandEtaSpectralKernelNodeWeightFixedPointCached
+        r pArg p0 k L M j
+        (highBandEtaSpectralBuildCachedTables
+          r pArg p0 k L piScaled piScaledQ) piScaled := by
+  simp [highBandEtaSpectralBuildKernelCachedTables,
+    Array.getD, hj]
+
+/-- With a canonical precision-p0 Machin cache, every stored node weight
+equals the existing dual-pi node evaluator. -/
+theorem highBandEtaSpectralBuildKernelCachedTables_nodeWeights_getD_eq
+    (r pArg p0 k L M : ℕ) (piScaled piScaledQ : ℤ)
+    (hpi : piScaled = piFx p0)
+    (j : ℕ) (hj : j < M) :
+    (highBandEtaSpectralBuildKernelCachedTables
+      r pArg p0 k L M piScaled piScaledQ).nodeWeights.getD j gzero =
+      highBandEtaSpectralKernelNodeWeightFixedPointWithPis
+        r pArg p0 k L M j piScaled piScaledQ := by
+  rw [highBandEtaSpectralBuildKernelCachedTables_nodeWeights_getD
+    r pArg p0 k L M piScaled piScaledQ j hj]
+  exact highBandEtaSpectralKernelNodeWeightFixedPointCached_eq
+    r pArg p0 k L M j piScaled piScaledQ hpi
+
+/-- Complete frequency query over a materialized trapezoid cache.  Each node
+does one array read; only its signed rational phase and the final rounded
+sample product are recomputed for the new frequency. -/
 noncomputable def highBandEtaSpectralKernelTrapezoidValueCached
     (r pArg p0 k L Lphase s M : ℕ)
-    (X piScaled : ℤ) (tables : HighBandEtaSpectralCachedTables) : ℝ :=
+    (X piScaled : ℤ) (tables : HighBandEtaSpectralKernelCachedTables) : ℝ :=
   highBandKernelFixedPointTrapezoidValue
     (p0 + k + 2) M
     (fun j =>
       highBandKernelFixedPointSample
         (p0 + k + 2)
-        (highBandEtaSpectralKernelNodeWeightFixedPointCached
-          r pArg p0 k L M j tables piScaled)
+        (tables.nodeWeights.getD j gzero)
         (highBandEtaSpectralKernelNodePhaseSignedFixedPointWithPi
           p0 k Lphase s M j X piScaled))
 
-/-- The array-backed trapezoid is evaluator-identical to the existing
-two-pi cached trapezoid when its precision-p0 phase cache is canonical. -/
+/-- The fully materialized array-backed trapezoid is evaluator-identical to
+the existing dual-pi evaluator for canonical precision-p0 phase data. -/
 theorem highBandEtaSpectralKernelTrapezoidValueCached_eq
     (r pArg p0 k L Lphase s M : ℕ)
     (X piScaled piScaledQ : ℤ)
     (hpi : piScaled = piFx p0) :
     highBandEtaSpectralKernelTrapezoidValueCached
         r pArg p0 k L Lphase s M X piScaled
-        (highBandEtaSpectralBuildCachedTables
-          r pArg p0 k L piScaled piScaledQ) =
+        (highBandEtaSpectralBuildKernelCachedTables
+          r pArg p0 k L M piScaled piScaledQ) =
       highBandEtaSpectralKernelTrapezoidValueWithPis
         r pArg p0 k L Lphase s M X piScaled piScaledQ := by
   unfold highBandEtaSpectralKernelTrapezoidValueCached
     highBandEtaSpectralKernelTrapezoidValueWithPis
   congr 1
   funext j
-  rw [highBandEtaSpectralKernelNodeWeightFixedPointCached_eq
-    r pArg p0 k L M j piScaled piScaledQ hpi]
+  rw [highBandEtaSpectralBuildKernelCachedTables_nodeWeights_getD_eq
+    r pArg p0 k L M piScaled piScaledQ hpi j (by omega)]
 
 end ThreeTen
 end DirichletDivisor
