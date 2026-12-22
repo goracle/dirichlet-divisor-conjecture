@@ -294,6 +294,7 @@ import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2InitialFacto
 import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2RestartIteration
 import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2Halting
 import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2AccumulatorCorrectness
+import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralMachineCertificate
 
 /-!
 # Frequency-localized divisor-sum method
