@@ -47,7 +47,7 @@ theorem integral_pow_exp_split (κ : ℝ) (s N : ℕ) :
     rw [Finset.sum_mul]
     apply Finset.sum_congr rfl
     intro k hk
-    ring
+    ac_rfl
   rw [h1, intervalIntegral.integral_congr (fun x _ => hp x),
     intervalIntegral.integral_finsetSum]
   · refine Finset.sum_congr rfl (fun k _ => ?_)
