@@ -257,6 +257,7 @@ theorem highBandEtaSpectralRationalPhaseNumerator_angle_error
       |T - (-(piFx p0 : ℝ) * (m : ℝ) * (num : ℝ) / D)| ≤
         1 / 2 := by
     simpa [T, D, highBandEtaSpectralRationalPhaseNumerator,
+      highBandEtaSpectralRationalPhaseNumeratorWithPi,
       Int.cast_mul, Int.cast_neg, div_eq_mul_inv,
       mul_assoc, mul_left_comm, mul_comm] using hround
   have hscale :
@@ -447,7 +448,12 @@ theorem highBandEtaSpectralRationalPhase_error
   have hdef : highBandEtaSpectralRationalPhase
       p0 k num den m =
         squareN q k (expIwide (p0 + k) T) := by
-    simp [highBandEtaSpectralRationalPhase, q, T]
+    change highBandEtaSpectralRationalPhaseWithPi
+        p0 k (piFx p0) num den m =
+      squareN q k (expIwide (p0 + k)
+        (highBandEtaSpectralRationalPhaseNumeratorWithPi
+          (piFx p0) num den m))
+    simp [q, T, highBandEtaSpectralRationalPhaseNumerator]
   rw [hdef]
   calc
     ‖val q (squareN q k (expIwide (p0 + k) T)) -
