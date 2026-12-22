@@ -82,8 +82,14 @@
 > and tighten the remaining operation-level accounting (especially the
 > distinction between cached one-time setup and repeated per-node/query work),
 > rather than claiming an unproved uniform bound for every raw Taylor
-> intermediate. Commit 9fb9f25 is the latest source addition and awaits the
-> user's local build.
+> intermediate. The first attempt placed this final composition in the already-large
+> `HighBandEtaSpectralBitCost.lean`; the user's build then OOM'd while compiling
+> that module. In response, commit e79b947 removes the composition from the
+> core file, commit 01012fe places it in the separate
+> `HighBandEtaSpectralBitCostCertified.lean`, and commit 244dd8a imports that
+> module after the core bit-cost module. The core file is now back to its
+> pre-composition size; the split is intended to reduce peak elaboration memory
+> for that target. The new module/import split is awaiting a local build check.
 >
 > The common retained-band contract now derives uniform coefficient and
 > rational-phase errors from one parameter bundle. The explicit schedule
