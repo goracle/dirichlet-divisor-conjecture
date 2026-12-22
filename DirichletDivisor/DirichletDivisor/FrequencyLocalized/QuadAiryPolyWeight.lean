@@ -152,5 +152,39 @@ theorem airy_taylor_weight_eval (c η4 η3 η0 a b B : ℝ) (hab : a ≤ b) (m :
   rw [this]
   simpa using hrem
 
+/-- Power difference estimate: `‖x^r − y^r‖ ≤ r M^(r-1) ‖x − y‖` when `‖x‖, ‖y‖ ≤ M`. -/
+theorem norm_pow_sub_pow_le' (x y : ℂ) (M : ℝ) (hx : ‖x‖ ≤ M) (hy : ‖y‖ ≤ M) (r : ℕ) :
+    ‖x ^ r - y ^ r‖ ≤ r * M ^ (r - 1) * ‖x - y‖ := by
+  have hM : 0 ≤ M := (norm_nonneg x).trans hx
+  have h := geom_sum₂_mul x y r
+  rw [← h, norm_mul]
+  have hs : ‖∑ i ∈ Finset.range r, x ^ i * y ^ (r - 1 - i)‖ ≤ r * M ^ (r - 1) := by
+    calc ‖∑ i ∈ Finset.range r, x ^ i * y ^ (r - 1 - i)‖
+        ≤ ∑ i ∈ Finset.range r, ‖x ^ i * y ^ (r - 1 - i)‖ := norm_sum_le _ _
+      _ ≤ ∑ i ∈ Finset.range r, M ^ (r - 1) := by
+          refine Finset.sum_le_sum (fun i hi => ?_)
+          have hir : i ≤ r - 1 := by have := Finset.mem_range.1 hi; omega
+          rw [norm_mul, norm_pow, norm_pow]
+          calc ‖x‖ ^ i * ‖y‖ ^ (r - 1 - i) ≤ M ^ i * M ^ (r - 1 - i) :=
+                mul_le_mul (pow_le_pow_left₀ (norm_nonneg x) hx i)
+                  (pow_le_pow_left₀ (norm_nonneg y) hy _) (by positivity) (by positivity)
+            _ = M ^ (r - 1) := by rw [← pow_add]; congr 1; omega
+      _ = r * M ^ (r - 1) := by simp
+  exact mul_le_mul_of_nonneg_right hs (norm_nonneg _)
+
+/-- A power of a polynomial weight is again a polynomial weight. -/
+theorem poly_weight_pow (m : ℕ) (coef : ℕ → ℂ) (r : ℕ) :
+    ∃ (m' : ℕ) (coef' : ℕ → ℂ), ∀ y : ℂ,
+      (∑ u ∈ Finset.range m, coef u * y ^ u) ^ r = ∑ u ∈ Finset.range m', coef' u * y ^ u := by
+  set p : Polynomial ℂ := ∑ u ∈ Finset.range m, Polynomial.C (coef u) * Polynomial.X ^ u with hp
+  refine ⟨(p ^ r).natDegree + 1, fun u => (p ^ r).coeff u, fun y => ?_⟩
+  have h1 := Polynomial.eval_eq_sum_range (p := p ^ r) y
+  rw [Polynomial.eval_pow] at h1
+  have h2 : p.eval y = ∑ u ∈ Finset.range m, coef u * y ^ u := by
+    rw [hp, Polynomial.eval_finset_sum]
+    simp
+  rw [h2] at h1
+  exact h1
+
 end ThreeTen
 end DirichletDivisor
