@@ -128,12 +128,12 @@ theorem highBandEtaSpectralSetupWordOperations_le
       M * (highBandEtaSpectralPhaseWordOperations p0 k + 2) + 3 ≤
         (181 * B + 3) * S ^ 3 := by
     calc
-      _ ≤ (B * S ^ 2) * (102 * S) + 3 := by
+      _ ≤ (B * S ^ 2) * (181 * S) + 3 := by
         exact Nat.add_le_add_right (Nat.mul_le_mul hM hphase2) 3
       _ = (181 * B) * S ^ 3 + 3 := by ring
       _ ≤ (181 * B) * S ^ 3 + 3 * S ^ 3 :=
         Nat.add_le_add_left (Nat.mul_le_mul_left 3 hS3) _
-      _ = (102 * B + 3) * S ^ 3 := by ring
+      _ = (181 * B + 3) * S ^ 3 := by ring
   have hterm2 :
       (2 * L + 1) *
           (M * (highBandEtaSpectralPhaseWordOperations p0 k + 2) + 3) ≤
@@ -141,7 +141,7 @@ theorem highBandEtaSpectralSetupWordOperations_le
     calc
       _ ≤ (3 * B * S ^ 2) * ((181 * B + 3) * S ^ 3) :=
         Nat.mul_le_mul h2L hinnerDft
-      _ = (3 * B * (102 * B + 3)) * S ^ 5 := by ring
+      _ = (3 * B * (181 * B + 3)) * S ^ 5 := by ring
       _ = (543 * B ^ 2 + 9 * B) * S ^ 5 := by ring
   have hinnerNode :
       8 * L * highBandEtaSpectralPhaseWordOperations p0 k +
@@ -164,22 +164,25 @@ theorem highBandEtaSpectralSetupWordOperations_le
           have hpow : S ^ 2 ≤ S ^ 3 :=
             Nat.pow_le_pow_right (by omega : 0 < S) (by omega)
           exact Nat.mul_le_mul_left (16 * B) hpow
-    have hconst : 34 ≤ 34 * S ^ 3 :=
-      Nat.mul_le_mul_left 34 hS3
+    have hconst :
+        highBandEtaSpectralNodeFixedOverheadOperations ≤ 34 * S ^ 3 := by
+      rw [highBandEtaSpectralNodeFixedOverheadOperations_eq]
+      exact Nat.mul_le_mul_left 34 hS3
     calc
-      _ ≤ 1432 * B * S ^ 3 + 16 * B * S ^ 3 + 34 :=
+      _ ≤ 1432 * B * S ^ 3 + 16 * B * S ^ 3 +
+          highBandEtaSpectralNodeFixedOverheadOperations :=
         Nat.add_le_add (Nat.add_le_add hphaseProduct hLterm) le_rfl
       _ ≤ 1432 * B * S ^ 3 + 16 * B * S ^ 3 + 34 * S ^ 3 :=
         Nat.add_le_add_left hconst _
-      _ = (1448 * B + 32) * S ^ 3 := by ring
+      _ = (1448 * B + 34) * S ^ 3 := by ring
   have hterm3 :
       J * (8 * L * highBandEtaSpectralPhaseWordOperations p0 k +
-          16 * L + 32) ≤
+          16 * L + highBandEtaSpectralNodeFixedOverheadOperations) ≤
         (1448 * B ^ 2 + 34 * B) * S ^ 5 := by
     calc
-      _ ≤ (B * S ^ 2) * ((1448 * B + 32) * S ^ 3) :=
+      _ ≤ (B * S ^ 2) * ((1448 * B + 34) * S ^ 3) :=
         Nat.mul_le_mul hJ hinnerNode
-      _ = (1448 * B ^ 2 + 32 * B) * S ^ 5 := by ring
+      _ = (1448 * B ^ 2 + 34 * B) * S ^ 5 := by ring
   unfold highBandEtaSpectralSetupWordOperations
   calc
     _ ≤ 188 * B * S ^ 5 +
