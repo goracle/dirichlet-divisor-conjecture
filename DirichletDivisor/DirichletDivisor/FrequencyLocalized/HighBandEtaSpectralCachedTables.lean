@@ -731,6 +731,21 @@ theorem highBandEtaSpectralBuildKernelCachedTables_nodeWeights_getD_eq
   exact highBandEtaSpectralKernelNodeWeightFixedPointCached_eq
     r pArg p0 k L M j piScaled piScaledQ hpi
 
+/-- Trapezoid values depend only on the sample entries in the finite
+summation range. -/
+theorem highBandKernelFixedPointTrapezoidValue_congr_on_range
+    (p M : ℕ) (samples₁ samples₂ : ℕ → GFx)
+    (hsamples : ∀ j ∈ Finset.range M, samples₁ j = samples₂ j) :
+    highBandKernelFixedPointTrapezoidValue p M samples₁ =
+      highBandKernelFixedPointTrapezoidValue p M samples₂ := by
+  unfold highBandKernelFixedPointTrapezoidValue
+    highBandKernelFixedPointDiscreteMean
+  apply congrArg (fun z : ℂ => (4 / 3 : ℝ) * z.re)
+  apply congrArg (fun z : ℂ => (M : ℂ)⁻¹ * z)
+  apply Finset.sum_congr rfl
+  intro j hj
+  rw [hsamples j hj]
+
 /-- Complete frequency query over a materialized trapezoid cache.  Each node
 does one array read; only its signed rational phase and the final rounded
 sample product are recomputed for the new frequency. -/
@@ -760,10 +775,11 @@ theorem highBandEtaSpectralKernelTrapezoidValueCached_eq
         r pArg p0 k L Lphase s M X piScaled piScaledQ := by
   unfold highBandEtaSpectralKernelTrapezoidValueCached
     highBandEtaSpectralKernelTrapezoidValueWithPis
-  congr 1
-  funext j
+  apply highBandKernelFixedPointTrapezoidValue_congr_on_range
+  intro j hj
   rw [highBandEtaSpectralBuildKernelCachedTables_nodeWeights_getD_eq
-    r pArg p0 k L M piScaled piScaledQ hpi j (by omega)]
+    r pArg p0 k L M piScaled piScaledQ hpi j
+    (Finset.mem_range.mp hj)]
 
 end ThreeTen
 end DirichletDivisor
