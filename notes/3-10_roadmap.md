@@ -2861,3 +2861,5 @@ the `Real.tsum_one_div_pow_le` name used in the first draft. Replaced it
 with a local telescoping proof of the shifted reciprocal-square tail,
 using `Real.tsum_le_of_sum_range_le`. The resulting Fourier-tail theorem
 still awaits local build confirmation.
+
+Added 2026-12-22 (I2 x-side): `QuadI2Split` now has unit-cell split + binomial expansion (`integral_pow_exp_split[_real]`), fractional cell (`integral_pow_exp_scale`, `frac_cell_poly`), and `moment_poly_W` (∫₀^W x^s e(κx) dx = explicit polynomial in κ, error (⌊W⌋+1)(W+1)^s·2(2πρ)^N/N!). Remaining for I2: wire `y ← α1−θy` (`QuadOuterReflect`) and feed `quad_I2_y_eval`; then β ≥ L (I4–I7).
