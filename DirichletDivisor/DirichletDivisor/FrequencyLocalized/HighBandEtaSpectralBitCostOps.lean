@@ -179,7 +179,7 @@ theorem highBandEtaSpectralSetupWordOperations_le
       _ ≤ 1432 * B * S ^ 3 + 28 * B * S ^ 3 +
           highBandEtaSpectralNodeFixedOverheadOperations :=
         Nat.add_le_add (Nat.add_le_add hphaseProduct hLterm) le_rfl
-      _ ≤ 1432 * B * S ^ 3 + 16 * B * S ^ 3 + 45 * S ^ 3 :=
+      _ ≤ 1432 * B * S ^ 3 + 28 * B * S ^ 3 + 45 * S ^ 3 :=
         Nat.add_le_add_left hconst _
       _ = (1460 * B + 45) * S ^ 3 := by ring
   have hterm3 :
