@@ -177,7 +177,7 @@ theorem highBand_spectral_harmonic_sum_error_le_two_inv :
     le_trans (le_max_left Npair Nharm) hN
   have hNharm' : Nharm ≤ (N : ℝ) :=
     le_trans (le_max_right Npair Nharm) hN
-  have hpairBound := hpair N Y A H hNpair' hY hH
+  have hpairBound := hpair N Y H hNpair' hY hH
   obtain ⟨error, hdecomp, herror⟩ :=
     hharm N Y (highBandFiniteBandCount N) H
       hNharm' hY1 hY hH hHpoisson hwindow
@@ -367,7 +367,7 @@ theorem highBand_restricted_spectral_harmonic_sum_error_le_two_inv :
     le_trans (le_max_left Npair Nharm) hN
   have hNharm' : Nharm ≤ (N : ℝ) :=
     le_trans (le_max_right Npair Nharm) hN
-  have hpairBound := hpair N Y H hNpair' hY hH
+  have hpairBound := hpair N Y A H hNpair' hY hH
   obtain ⟨error, hdecomp, herror⟩ :=
     hharm N Y A (highBandFiniteBandCount N) H
       hNharm' hY1 hY hA hAY hH hHpoisson hwindow
