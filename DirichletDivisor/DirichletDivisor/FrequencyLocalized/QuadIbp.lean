@@ -432,5 +432,49 @@ theorem quadIbpC_norm_le (β : ℝ) : ∀ R : ℕ, ‖quadIbpC β R‖ ≤ (2 * 
           mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) h1 R) (by positivity)
       _ = _ := by rw [pow_succ]
 
+/-- If `4 R |β| ≤ π δ²` the IBP remainder constant is geometric: `‖c_R‖ / δ^(2R) ≤ (1/2)^R`. -/
+theorem quadIbpC_div_le (β δ : ℝ) (hδ : 0 < δ) (R : ℕ)
+    (hR : 4 * (R : ℝ) * |β| ≤ Real.pi * δ ^ 2) :
+    ‖quadIbpC β R‖ / δ ^ (2 * R) ≤ (1 / 2 : ℝ) ^ R := by
+  have hpi := Real.pi_pos
+  have hd2 : 0 < δ ^ 2 := by positivity
+  have hpow : 0 < (δ ^ 2) ^ R := by positivity
+  have h1 := quadIbpC_norm_le β R
+  have hq : (2 * (R : ℝ) * |β| / Real.pi) / δ ^ 2 ≤ 1 / 2 := by
+    rw [div_div, div_le_iff₀ (by positivity)]
+    nlinarith
+  calc ‖quadIbpC β R‖ / δ ^ (2 * R)
+      ≤ (2 * (R : ℝ) * |β| / Real.pi) ^ R / (δ ^ 2) ^ R := by
+        rw [pow_mul]
+        exact div_le_div_of_nonneg_right h1 hpow.le
+    _ = ((2 * (R : ℝ) * |β| / Real.pi) / δ ^ 2) ^ R := (div_pow _ _ _).symm
+    _ ≤ (1 / 2 : ℝ) ^ R :=
+        pow_le_pow_left₀ (by positivity) hq R
+
+/-- **Choice of the expansion order `R`.**  For `ε > 0` there is `R` such that for every `δ`
+with `4 R |β| ≤ π δ²` the `x`-expansion remainder of `quad_I1_expansion` is at most `ε`. -/
+theorem exists_expansion_order (β Y w a b ε : ℝ) (j : ℕ) (hε : 0 < ε) (hY0 : 0 ≤ Y)
+    (hw : 0 ≤ w) (hab : a ≤ b) :
+    ∃ R : ℕ, ∀ δ : ℝ, 0 < δ → 4 * (R : ℝ) * |β| ≤ Real.pi * δ ^ 2 →
+      Y ^ j * (‖quadIbpC β R‖ / δ ^ (2 * R) * w) * (b - a) ≤ ε := by
+  set K : ℝ := Y ^ j * w * (b - a) with hK
+  have hK0 : 0 ≤ K := by
+    rw [hK]
+    exact mul_nonneg (mul_nonneg (pow_nonneg hY0 j) hw) (sub_nonneg.mpr hab)
+  obtain ⟨R, hRlt⟩ := exists_pow_lt_of_lt_one (by positivity : 0 < ε / (K + 1))
+    (by norm_num : (1 / 2 : ℝ) < 1)
+  refine ⟨R, fun δ hδ hR => ?_⟩
+  have hd := quadIbpC_div_le β δ hδ R hR
+  have hpos : 0 < K + 1 := by linarith
+  have h3 : (1 / 2 : ℝ) ^ R * (K + 1) < ε := by
+    have := mul_lt_mul_of_pos_right hRlt hpos
+    rwa [div_mul_cancel₀ _ hpos.ne'] at this
+  have e : Y ^ j * (‖quadIbpC β R‖ / δ ^ (2 * R) * w) * (b - a) =
+      K * (‖quadIbpC β R‖ / δ ^ (2 * R)) := by rw [hK]; ring
+  rw [e]
+  have h4 : K * (‖quadIbpC β R‖ / δ ^ (2 * R)) ≤ K * (1 / 2 : ℝ) ^ R :=
+    mul_le_mul_of_nonneg_left hd hK0
+  nlinarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) R]
+
 end ThreeTen
 end DirichletDivisor
