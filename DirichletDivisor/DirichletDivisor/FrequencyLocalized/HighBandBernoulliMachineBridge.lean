@@ -226,7 +226,6 @@ theorem highBand_spectral_query_count_le_factorization_work
 
 
 
-set_option maxHeartbeats 1600000 in
 /-- Complete high-mode package: exact Bernoulli/spline small columns,
 dual-cached spectral large columns, the signed Poisson-tail and finite-grid
 errors, the actual repeated-factor TM2 witness, the divisor/factorization
@@ -416,7 +415,6 @@ theorem highBandEtaSpectralDualCacheMultiQueryBitCost_rpow_envelope
 
 
 
-set_option maxHeartbeats 1600000 in
 /-- Final high-mode certificate with one total bit-time envelope. For every
 positive slack eta, it returns the exact Bernoulli/spline plus large-column
 spectral decomposition, the explicit error, the genuine repeated-factor
@@ -527,6 +525,7 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
     highBandEtaSpectralDualCacheMultiQueryBitCost_rpow_envelope
       η C_work hη hC_work Cword Cwide
       highBandEtaSpectralDimensionConstant
+      highBandEtaSpectralWordWidthConstant
   let C_total : ℝ := C_work + C_cache
   have hC_total : 0 ≤ C_total := by
     dsimp [C_total]
@@ -593,9 +592,14 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
     dsimp [smallBernoulli]
     rw [highBand_splineBernS_zero_eq_real_B2]
     ring
-  have hQueryCount :=
+  have hexp : η / 2 / 3 = η / 6 := by ring
+  try rw [hexp] at hWork
+  have hQueryCount0 :=
     highBand_spectral_query_count_le_factorization_work
       N Y H (η / 2) C_machine hwindow hC_machine
+  have hQueryCount := by
+    rw [hexp] at hQueryCount0
+    exact hQueryCount0
   have hQbound :
       ((highBandFiniteBandCount N *
           (highBandFactorizationPairSet N Y
@@ -646,7 +650,6 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
       (highBandEtaSpectralPiBits N)
       (highBandEtaSpectralRangeBits N)
       (highBandEtaSpectralOutputBits N)
-      highBandEtaSpectralWordWidthConstant
       hN8 hQbound hCache
   have hRpow :
       (N : ℝ) ^ (3 / 10 + η / 2) ≤
