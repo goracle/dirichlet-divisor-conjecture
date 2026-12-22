@@ -2222,3 +2222,25 @@ second construction has the same conservative bound
 
 The exact `+8` phase and `+32` node allowances remain under audit; this
 API change does not itself prove their primitive operation decomposition.
+
+
+## Dual-cached high-mode evaluator inherits the analytic trapezoid bound (2026-12-22)
+
+Commit `a199b3f` adds
+`highBandEtaSpectralKernelTrapezoidValueWithPis_error_of_legacy` to
+`HighBandEtaSpectralKernelBridge.lean`. It transfers any established
+analytic error estimate for the legacy signed fixed-point trapezoid directly
+to the fully dual-cached evaluator, provided the caller supplies the two
+canonical Machin values:
+`piScaled = piFx p0` for rational phases and
+`piScaledQ = piFx (p0+k+2)` for inverse-π mode scalars. The proof is an
+exact evaluator-identity rewrite; it does not alter or weaken the existing
+analytic error bound.
+
+This closes the error-transport boundary for the dual-cached implementation.
+The next proof task is to use this bridge in the scheduled high-mode
+quadrature theorem and then in the once-per-product pair-sum replacement,
+so the end-to-end high-mode numerical estimate refers to the actual
+two-cache evaluator rather than only its legacy definition. This is proof
+integration, not an operation-count audit. The new theorem awaits the user's
+next local build.
