@@ -315,5 +315,91 @@ theorem moment_poly_W (κ ρ W : ℝ) (s N : ℕ) (hW : 0 ≤ W) (hκ : |κ| ≤
   calc _ ≤ (M : ℝ) * ((W + 1) ^ s * E) + (W + 1) ^ s * E := add_le_add hA hB
     _ = ((M : ℝ) + 1) * ((W + 1) ^ s * E) := by ring
 
+/-- **Quadratic-phase Taylor step of I2.**  Expanding `e(-βx²)` to order `T` in the inner
+integral `∫₀^w quadPhase κ β`, valid when `4π|β|w² ≤ T+1`. -/
+theorem quad_inner_taylor (κ β w : ℝ) (T : ℕ) (hw : 0 ≤ w)
+    (hT : 4 * Real.pi * |β| * w ^ 2 ≤ (T : ℝ) + 1) :
+    ‖(∫ x in (0 : ℝ)..w, quadPhase κ β (x : ℂ)) -
+        ∑ t ∈ Finset.range T,
+          (-(2 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) ^ t / (t.factorial : ℂ) *
+            ∫ x in (0 : ℝ)..w, (x : ℂ) ^ (2 * t) *
+              Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ))‖ ≤
+      w * (2 * (2 * Real.pi * |β| * w ^ 2) ^ T / (T.factorial : ℝ)) := by
+  have hpi := Real.pi_pos
+  set z : ℝ → ℂ := fun x => (-(2 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) * (x : ℂ) ^ 2 with hz
+  have hq : ∀ x : ℝ, quadPhase κ β (x : ℂ) =
+      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ)) * Complex.exp (z x) := by
+    intro x
+    unfold quadPhase
+    rw [← Complex.exp_add]
+    congr 1
+    simp only [hz]
+    push_cast
+    ring
+  have hf : ∀ (t : ℕ) (x : ℝ),
+      (-(2 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) ^ t / (t.factorial : ℂ) *
+          ((x : ℂ) ^ (2 * t) *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ))) =
+        Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ)) *
+          ((z x) ^ t / (t.factorial : ℂ)) := by
+    intro t x
+    simp only [hz]
+    rw [mul_pow, ← pow_mul]
+    ring
+  have hcz : Continuous z := by rw [hz]; fun_prop
+  have hce : Continuous (fun x : ℝ =>
+      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ))) := by fun_prop
+  have h1 : (∑ t ∈ Finset.range T,
+          (-(2 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) ^ t / (t.factorial : ℂ) *
+            ∫ x in (0 : ℝ)..w, (x : ℂ) ^ (2 * t) *
+              Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ))) =
+      ∫ x in (0 : ℝ)..w, Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ)) *
+        ∑ t ∈ Finset.range T, (z x) ^ t / (t.factorial : ℂ) := by
+    have h2 : ∀ t ∈ Finset.range T,
+        (-(2 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) ^ t / (t.factorial : ℂ) *
+            ∫ x in (0 : ℝ)..w, (x : ℂ) ^ (2 * t) *
+              Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ)) =
+        ∫ x in (0 : ℝ)..w, Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ)) *
+          ((z x) ^ t / (t.factorial : ℂ)) := by
+      intro t _
+      rw [← intervalIntegral.integral_const_mul]
+      exact intervalIntegral.integral_congr (fun x _ => hf t x)
+    rw [Finset.sum_congr rfl h2, ← intervalIntegral.integral_finsetSum
+      (fun t _ => (hce.mul ((hcz.pow t).div_const _)).intervalIntegrable _ _)]
+    refine intervalIntegral.integral_congr (fun x _ => ?_)
+    simp only
+    rw [Finset.mul_sum]
+  have hqc : Continuous (fun x : ℝ => quadPhase κ β (x : ℂ)) := by
+    have : (fun x : ℝ => quadPhase κ β (x : ℂ)) = fun x : ℝ =>
+        Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ)) *
+          Complex.exp (z x) := funext hq
+    rw [this]
+    exact hce.mul (Complex.continuous_exp.comp hcz)
+  have hsc : Continuous (fun x : ℝ => Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+      ((κ * x : ℝ) : ℂ)) * ∑ t ∈ Finset.range T, (z x) ^ t / (t.factorial : ℂ)) :=
+    hce.mul (continuous_finsetSum _ (fun t _ => (hcz.pow t).div_const _))
+  rw [h1, ← intervalIntegral.integral_sub (hqc.intervalIntegrable _ _)
+    (hsc.intervalIntegrable _ _)]
+  refine le_trans (intervalIntegral.norm_integral_le_of_norm_le_const
+    (C := 2 * (2 * Real.pi * |β| * w ^ 2) ^ T / (T.factorial : ℝ)) ?_) (le_of_eq ?_)
+  · intro x hx
+    rw [Set.uIoc_of_le hw] at hx
+    have hx0 : 0 < x := hx.1
+    have hxw : x ≤ w := hx.2
+    rw [hq x, ← mul_sub, norm_mul, norm_e_real, one_mul]
+    apply cexp_taylor_tail
+    · simp only [hz]
+      rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hx0]
+      have hc : ‖(-(2 * (Real.pi : ℂ) * Complex.I * (β : ℂ)))‖ = 2 * Real.pi * |β| := by
+        rw [norm_neg, norm_mul, norm_mul, norm_mul, Complex.norm_I, mul_one]
+        simp [abs_of_pos hpi]
+      rw [hc]
+      have : x ^ 2 ≤ w ^ 2 := pow_le_pow_left₀ hx0.le hxw 2
+      have h0 : 0 ≤ 2 * Real.pi * |β| := by positivity
+      nlinarith [mul_le_mul_of_nonneg_left this h0]
+    · nlinarith [hT]
+  · rw [sub_zero, abs_of_nonneg hw]
+    ring
+
 end ThreeTen
 end DirichletDivisor

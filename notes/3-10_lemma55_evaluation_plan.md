@@ -175,3 +175,4 @@ leaves for I2 only the substitution `y ← α1−θy` (`QuadOuterReflect`) and t
 `QuadI2Split.integral_pow_exp_split_real`: real upper limit W≥0 = whole cells + one fractional cell ∫₀^{W−⌊W⌋}, binomially expanded (`pow_exp_shift_expand`). Unbuilt.
 `QuadI2Split.integral_pow_exp_scale`, `frac_cell_poly`: fractional cell [0,t] moment = t^{s+1}·(cross_term_poly with κ→κt), error t^{s+1}·2(2πρ)^N/N!. Unbuilt.
 `QuadI2Split.moment_poly_W` (+ `momentPoly`, `binom_sum_eq`): ∫₀^W x^s e(κx) dx = explicit polynomial in κ up to (⌊W⌋+1)(W+1)^s·2(2πρ)^N/N!. Closes the x-side of I2 modulo the substitution y ← α1−θy. Unbuilt.
+`QuadI2Split.quad_inner_taylor`: ∫₀^w quadPhase κ β = Σ_{t<T} (−2πiβ)^t/t! ∫₀^w x^{2t} e(κx) up to w·2(2π|β|w²)^T/T! (needs 4π|β|w² ≤ T+1). With `moment_poly_W` gives the κ-polynomial for the I2 inner integral; remaining: rewrite κ=α1−θy as the new variable (airyPhase affine change) and feed `quad_I2_y_eval`. Unbuilt.
