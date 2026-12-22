@@ -18,10 +18,6 @@ theorem highBand_splineBernS_zero_eq_mod_remainder
         ∑ a ∈ Finset.Icc 1 A, (a : ℚ) *
           (Polynomial.bernoulli 2).eval
             ((((N % a : ℕ) : ℚ) / (a : ℚ))) := by
-  have hc0 : higherSplineCoeff 1 0 = 1 := by
-    norm_num [higherSplineCoeff]
-  have hc1 : higherSplineCoeff 1 1 = 0 := by
-    norm_num [higherSplineCoeff]
   unfold splineBernS splineDen
   norm_num [Finset.sum_range_succ, higherSplineCoeff]
 
