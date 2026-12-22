@@ -643,9 +643,9 @@ theorem highBandEtaSpectralDualCacheMultiQueryBitCost_le_of_width
         p0 q S hS hp0 hq
   have hpi :=
     highBandEtaSpectralDualPiCost_le
-      (highBandEtaSpectralPiConstructionOperations p0 +
-        highBandEtaSpectralPiConstructionOperations q)
-      1 S Cword hS (by simpa using hPiOps)
+      (highBandEtaSpectralPiConstructionOperations p0)
+      (highBandEtaSpectralPiConstructionOperations q)
+      S Cword hS hPiOps
   exact Nat.add_le_add hmulti hpi
 
 /-- The number of cached evaluator calls is the number of once-per-product
@@ -655,7 +655,7 @@ nonnegative factorization and divisor-generation costs. -/
 theorem highBand_spectral_query_count_le_factorization_work
     (N Y : ℕ) (H η Cmachine : ℝ)
     (hwindow : (Y : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) / H < (N : ℝ))
-    (hCmachine : 0 ≤ Cmachine) (hη : 0 ≤ η) :
+    (hCmachine : 0 ≤ Cmachine) :
     ((highBandFiniteBandCount N *
         (highBandFactorizationPairSet N Y
           (9 * (Real.log (N : ℝ)) ^ 2) H).card : ℕ) : ℝ) ≤
