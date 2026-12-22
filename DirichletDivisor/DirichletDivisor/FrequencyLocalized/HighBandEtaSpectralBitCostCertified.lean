@@ -110,7 +110,11 @@ theorem highBandEtaSpectralCertifiedSetupAndQueryBitCost_eventually
       highBandEtaSpectralDimensionConstant
       Cword Cwide highBandEtaSpectralWordWidthConstant
       hS hB hM hL hJ hpArg hp0 hk hq
-  exact ⟨hledger N hN, hcost⟩
+  refine ⟨hledger N hN, ?_⟩
+  generalize highBandEtaSpectralWordWidthConstant = W at hcost ⊢
+  generalize highBandEtaSpectralDimensionConstant = B at hcost ⊢
+  generalize highBandEtaSpectralScaleParameter N = S at hcost ⊢
+  exact hcost
 
 end ThreeTen
 end DirichletDivisor
