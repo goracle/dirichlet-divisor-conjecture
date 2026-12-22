@@ -4147,9 +4147,9 @@ theorem highBand_restricted_columns_arithmetic_tail_abs_le_inv :
             (((H * (2 : ℝ) ^ (j + 1)) / (a : ℝ)) *
               ((N : ℝ) - (a : ℝ) *
                 ((highBandCenteredIntEquiv
-                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℝ)))|
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))|
         else 0 := tsum_nonneg (fun n => by split_ifs <;> positivity)
-    positivity
+    exact mul_nonneg (div_nonneg ha0 hden) (add_nonneg hleft hright)
   have hrestricted :
       (∑ j ∈ Finset.range J,
         ∑ a ∈ (Finset.Icc 1 Y).filter (fun a => A ≤ a), E a j) ≤
