@@ -188,18 +188,49 @@ theorem highBandEtaSpectralInversePiMode_error
 /-! ## Fixed-point characters at arbitrary rational endpoints -/
 
 /-- Rounded numerator for the character exp(-π i m x), where x is
-represented exactly as num/den. -/
-def highBandEtaSpectralRationalPhaseNumerator
-    (p0 : ℕ) (num den : ℤ) (m : ℤ) : ℤ :=
-  rdivG (-(piFx p0) * m * num) den
+represented exactly as num/den.  The scaled integer approximation to π is
+an explicit argument so callers can share one Machin computation across
+all phase evaluations in a setup. -/
+def highBandEtaSpectralRationalPhaseNumeratorWithPi
+    (piScaled : ℤ) (num den : ℤ) (m : ℤ) : ℤ :=
+  rdivG (-piScaled * m * num) den
 
-/-- Fixed-point rational character, evaluated by range reduction and
-repeated squaring. -/
-def highBandEtaSpectralRationalPhase
-    (p0 k : ℕ) (num den : ℤ) (m : ℤ) : GFx :=
+/-- Fixed-point rational character with a caller-supplied, cached scaled π. -/
+def highBandEtaSpectralRationalPhaseWithPi
+    (p0 k : ℕ) (piScaled num den : ℤ) (m : ℤ) : GFx :=
   squareN (p0 + k + 2) k
     (expIwide (p0 + k)
-      (highBandEtaSpectralRationalPhaseNumerator p0 num den m))
+      (highBandEtaSpectralRationalPhaseNumeratorWithPi
+        piScaled num den m))
+
+/-- The legacy numerator computes Machin π internally. -/
+def highBandEtaSpectralRationalPhaseNumerator
+    (p0 : ℕ) (num den : ℤ) (m : ℤ) : ℤ :=
+  highBandEtaSpectralRationalPhaseNumeratorWithPi
+    (piFx p0) num den m
+
+/-- The legacy phase constructor is exactly the cached constructor supplied
+with the canonical Machin approximation. -/
+def highBandEtaSpectralRationalPhase
+    (p0 k : ℕ) (num den : ℤ) (m : ℤ) : GFx :=
+  highBandEtaSpectralRationalPhaseWithPi
+    p0 k (piFx p0) num den m
+
+/-- Cached and legacy phase numerators agree when supplied the same π value. -/
+theorem highBandEtaSpectralRationalPhaseNumeratorWithPi_eq
+    (p0 : ℕ) (num den : ℤ) (m : ℤ) :
+    highBandEtaSpectralRationalPhaseNumeratorWithPi
+      (piFx p0) num den m =
+    highBandEtaSpectralRationalPhaseNumerator p0 num den m := by
+  rfl
+
+/-- Cached and legacy rational phases agree definitionally. -/
+theorem highBandEtaSpectralRationalPhaseWithPi_eq
+    (p0 k : ℕ) (num den : ℤ) (m : ℤ) :
+    highBandEtaSpectralRationalPhaseWithPi
+      p0 k (piFx p0) num den m =
+    highBandEtaSpectralRationalPhase p0 k num den m := by
+  rfl
 
 /-- The rational phase numerator approximates the exact angle after
 division by 2^p0. The denominator contributes one half-ulp; the Machin π
