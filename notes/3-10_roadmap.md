@@ -2499,3 +2499,24 @@ interface asks only for the balanced column bound (Y^{30}\le N^{11}) and harmoni
 (N^{1/15}\le H), in addition to the cutoff bounds. The proof still retains the exact
 small-column harmonic remainder and does not claim that this remainder has been evaluated.
 
+
+
+## Bernoulli Fourier coefficients split into middle and high bands (2026-12-22; build pending)
+
+The user confirmed the automatic balanced-window certificate build-green. Commits
+`9c89f37` and `6694024` add and integrate
+`HighBandBernoulliPartition.lean`. Its theorem
+`highBand_bernoulli_fourier_partition` combines the existing exact
+reciprocal-square Fourier identity from `ThreeTen.BernoulliReal` /
+`FrequencyLocalized.FourierB2` with the pointwise dyadic partition in
+`HighBandWindowCost`: on every finite harmonic interval covered by the
+schedule, the middle-transition cosine sum plus all active high-band cosine
+sums equals the corresponding partial
+`Σ h⁻² cos(2π h x)` sum exactly.
+
+This closes a genuine coefficient-level transition identity: no harmonic
+frequencies are dropped between the middle transition and the high bands.
+It does **not** yet evaluate the canonical finite band intervals in
+`highBandColumnBandHarmonicSum`, bound the omitted Fourier tail uniformly
+at the required small-column cutoff, or discharge the middle evaluator.
+The new module is source-level and awaits the next full local `lake build`.
