@@ -89,7 +89,10 @@
 > was still in that same core module. Commits 585b690 and d36387d now move that
 > theorem into the dedicated `HighBandEtaSpectralBitCostSchedule.lean` module;
 > the final broad `omega` call in its proof is replaced by associative/
-> commutative addition normalization. Commits 4ca7ffe and ca9dc32 update the
+> commutative addition normalization. Commit 22b41de further removes seven
+> unfold-heavy `simpa [S, B]` steps in favor of direct projections from the
+> already-proved schedule dimension/precision bounds. Commits 4ca7ffe and
+> ca9dc32 update the
 > certified-module and umbrella import chain. The core file is now 117 lines
 > and contains only the generic word-cost and Taylor-table bounds. The schedule
 > module contains the concrete schedule instantiation, and the final
