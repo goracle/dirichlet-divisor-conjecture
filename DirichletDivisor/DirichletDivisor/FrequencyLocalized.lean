@@ -131,6 +131,7 @@ import DirichletDivisor.FrequencyLocalized.SaddleErrBudget
 import DirichletDivisor.FrequencyLocalized.QuadAiryPolyWeight
 import DirichletDivisor.FrequencyLocalized.QuadI1Assemble
 import DirichletDivisor.FrequencyLocalized.QuadI2Cross
+import DirichletDivisor.FrequencyLocalized.QuadI2Split
 import DirichletDivisor.FrequencyLocalized.QuadIbp
 import DirichletDivisor.FrequencyLocalized.FirstDerivativeTest
 import DirichletDivisor.FrequencyLocalized.SecondDerivativeTest
