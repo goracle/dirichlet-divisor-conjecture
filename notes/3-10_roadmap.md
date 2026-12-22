@@ -2745,3 +2745,27 @@ separate, as does its connection to the original finite Bernoulli
 sum. The lens-cap/high-residual obligation and final global cost
 assembly also remain open. The new source proofs await a full local
 `lake build`.
+
+## 2026-12-22 high-mode continuation: middle-transition support
+
+Added `highBand_middle_weight_nonneg_and_le_inv_sq`,
+`highBand_middle_weight_eq_inv_sq_of_le`, and
+`highBand_middle_weight_eq_zero_of_ge` to
+`FrequencyLocalized/HighBandBernoulliPartition.lean`
+(commit `163d59a`).
+
+These establish the precise shape of the middle term
+\[W_{\rm mid}(H,t)=\Theta(t/(2H))t^{-2}:\]
+it is a nonnegative subweight of \(t^{-2}\), equals \(t^{-2}\) for
+\(0<t\le 4H/3\), and vanishes for \(t\ge 2H\). In particular, the
+low-frequency core is not an error that can be absorbed into the
+\(O(A^2/H)\) high-band estimate: it contains the full reciprocal-square
+weight below \(4H/3\), and must be evaluated by the Bernoulli/spline
+machinery. The transition itself is confined to \((4H/3,2H)\).
+
+**Status:** source committed; local compilation has not yet been checked.
+The previous user-confirmed green build predates this commit. High-band
+small-column oscillations are controlled, but the middle/low evaluator and
+lens-cap/high-residual obligation remain open. Do not hand off to middle/low
+work as a completed high-mode package; the middle-transition evaluator is
+still a high-mode interface obligation.
