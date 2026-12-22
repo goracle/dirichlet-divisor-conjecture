@@ -119,7 +119,6 @@ theorem highBandEtaSpectralDualCachedPiRawBitLengthsAndWidth_le
   · omega
 
 
-set_option maxRecDepth 100000 in
 /-- Concrete scheduled bit-cost certificate for the fully dual-cached
 high-band trapezoid. In addition to the previously certified evaluator
 costs, this charges both Machin constructions, at p0 for endpoint phases
@@ -197,9 +196,10 @@ theorem highBandEtaSpectralCertifiedDualCachedCost
       _ ≤ 66588480000 * Cword * S ^ 7 :=
         Nat.mul_le_mul_left (66588480000 * Cword) hS47
   unfold highBandEtaSpectralDualCacheSetupQueryBitCostTotal
-  refine Nat.add_le_add ?_ ?_
-  · exact hbase
-  · exact hPiCost
+  have hsum := Nat.add_le_add hbase hPiCost
+  refine le_of_eq_of_le ?_ (le_of_le_of_eq hsum ?_)
+  · ring
+  · ring
 
 
 /-- End-to-end dual-cache schoolbook certificate: at every generated
