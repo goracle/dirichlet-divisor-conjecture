@@ -2470,3 +2470,21 @@ the full `1 ≤ a ≤ Y` range. The next proof task is to transfer those
 nonnegative error budgets to the restricted pair set (and retain the
 once-per-product factorization accounting), then combine with the
 middle-transition estimate. The new source awaits a full `lake build`.
+
+## Full-column split certificate: balanced scale discharged (2026-12-22; build pending)
+
+Commit `795e44b` adds
+`highBand_split_spectral_harmonic_and_minFac_tm2_rpow_certificate_of_balanced_window_and_scale`.
+It is the full-column counterpart of the existing balanced-window-and-scale
+machine certificate: from only
+`Y^30 ≤ N^11` and `N^(1/15) ≤ H), it internally raises the eventual
+threshold to ensure `H ≥ 3/2), then returns the exact decomposition into
+columns `1 ≤ a < A` and the filtered spectral approximation on
+`A ≤ a ≤ Y`, with error at most `2/N), alongside the same actual
+repeated-factor TM2 factorization witness and `O(N^(3/10+η)))
+once-per-product work bound.
+
+This removes the last redundant Poisson-scale side condition from the
+split-form interface. It does **not** estimate the explicit small-column
+remainder, prove the middle-transition coupling, or close the global error
+ledger. The source addition awaits the user's next full `lake build`.
