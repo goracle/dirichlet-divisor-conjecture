@@ -2101,3 +2101,13 @@ bound transfers to the cached evaluator whenever the caller proves
 hypothesis list and keeps the analytic estimate independent of the
 evaluator's cache-passing convention. Both cached-trapezoid additions
 still await the next user build.
+
+
+## Build repair: Airy cut signs and cached trapezoid codomain (2026-12-21; pending validation)
+
+The latest user build exposed two independent issues.
+
+- `QuadAiryNoRealSaddle.airy_no_real_saddle_bound_cut`: the four curvature-sign branches had the left/right interval signs reversed in two cases, and attempted to ask `linarith` to infer signs of products. Commit `b9914c4` now derives `x-m ≤ 0` or `0 ≤ x-m` from interval membership, combines that with the sign of `c` using explicit multiplication lemmas, and supplies the correct monotonicity disjunct on each half-interval.
+- `highBandEtaSpectralKernelTrapezoidValueWithPi`: the underlying `highBandKernelFixedPointTrapezoidValue` returns `ℝ`, not `GFx`. Commit `fd9ab17` corrects the cached wrapper's codomain to `ℝ`; this also resolves the downstream `HSub ℝ GFx` mismatch in the error-transport theorem.
+
+Both are source-level repairs and await a full user build. The earlier cached-trapezoid commits remain in place.
