@@ -1246,5 +1246,35 @@ theorem highBandEtaSpectralKernelTrapezoidValueWithPis_eq
       highBandEtaSpectralKernelNodePhaseSignedFixedPointWithPi_eq]
   rw [htable]
 
+
+/-- Error transfer to the fully cached trapezoid evaluator.  The two cache
+equalities are the only extra hypotheses: once the precision-p0 phase cache
+and precision-(p0+k+2) inverse-π cache are the canonical Machin values, the
+new evaluator is definitionally the legacy one, so every established
+analytic trapezoid bound applies unchanged. -/
+theorem highBandEtaSpectralKernelTrapezoidValueWithPis_error_of_legacy
+    (r pArg p0 k L Lphase s M : ℕ) (X : ℤ)
+    (piScaled piScaledQ : ℤ) (ξ ε : ℝ)
+    (hpi0 : piScaled = piFx p0)
+    (hpiq : piScaledQ = piFx (p0 + k + 2))
+    (hlegacy :
+      |ξ -
+        highBandKernelFixedPointTrapezoidValue
+          (p0 + k + 2) M
+          (fun j =>
+            highBandKernelFixedPointSample
+              (p0 + k + 2)
+              (highBandEtaSpectralKernelNodeWeightFixedPoint
+                r pArg p0 k L M j)
+              (highBandEtaSpectralKernelNodePhaseSignedFixedPoint
+                p0 k Lphase s M j X))| ≤ ε) :
+    |ξ -
+      highBandEtaSpectralKernelTrapezoidValueWithPis
+        r pArg p0 k L Lphase s M X piScaled piScaledQ| ≤ ε := by
+  rw [hpi0, hpiq]
+  rw [highBandEtaSpectralKernelTrapezoidValueWithPis_eq]
+  exact hlegacy
+
+
 end ThreeTen
 end DirichletDivisor
