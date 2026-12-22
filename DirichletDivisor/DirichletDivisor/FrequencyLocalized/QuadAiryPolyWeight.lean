@@ -136,9 +136,14 @@ theorem airy_taylor_weight_eval (c η4 η3 η0 a b B : ℝ) (hab : a ≤ b) (m :
   have hsplit : (∫ y in a..b, g y * airyPhase c η4 η3 η0 y) =
       (∫ y in a..b, P y * airyPhase c η4 η3 η0 y) +
         ∫ y in a..b, (g y - P y) * airyPhase c η4 η3 η0 y := by
-    rw [← intervalIntegral.integral_add hPi (hgi.sub hPi)]
-    refine intervalIntegral.integral_congr (fun y _ => ?_)
-    simp only [sub_mul]; ring
+    have hdiff : (∫ y in a..b, (g y - P y) * airyPhase c η4 η3 η0 y) =
+        (∫ y in a..b, g y * airyPhase c η4 η3 η0 y) -
+          ∫ y in a..b, P y * airyPhase c η4 η3 η0 y := by
+      rw [← intervalIntegral.integral_sub hgi hPi]
+      refine intervalIntegral.integral_congr (fun y _ => ?_)
+      simp only [sub_mul]
+    rw [hdiff]
+    ring
   have hpoly := airy_poly_weight_integral c η4 η3 η0 a b m coef
   rw [hsplit]
   have hrem := airy_weight_remainder_bound c η4 η3 η0 a b B hab (fun y => g y - P y) hB
