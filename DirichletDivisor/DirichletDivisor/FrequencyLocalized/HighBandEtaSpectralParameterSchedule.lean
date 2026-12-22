@@ -2240,6 +2240,65 @@ theorem highBandEtaSpectralOutputBits_le_66_scale (N : ℕ) :
   omega
 
 
+/-- Scheduled analytic trapezoid error for the fully dual-cached evaluator.
+The p0 cache is used by rational phases, while the q=p0+k+2 cache is used
+by the integrated-mode reciprocal scalars. The result is exactly the
+previous scheduled estimate, transported through the evaluator identity. -/
+theorem highBandEtaSpectralKernelTrapezoidScheduledErrorWithPis :
+    ∃ N₀ : ℝ, 2 ≤ N₀ ∧
+      ∀ N : ℕ, N₀ ≤ (N : ℝ) →
+        ∀ X : ℤ,
+          |(X : ℝ) /
+              2 ^ highBandEtaSpectralFrequencyBits N| ≤
+            highBandEtaSpectralFrequencyEnvelope N +
+              1 / 2 ^ highBandEtaSpectralFrequencyBits N →
+          |highBandKernel ((X : ℝ) /
+                2 ^ highBandEtaSpectralFrequencyBits N) -
+              highBandEtaSpectralKernelTrapezoidValueWithPis
+                (highBandEtaSpectralGridExponent N)
+                (highBandEtaSpectralArgumentBits N)
+                (highBandEtaSpectralPiBits N)
+                (highBandEtaSpectralRangeBits N)
+                (highBandEtaSpectralPrimitiveCutoff N)
+                (highBandEtaSpectralPhaseModeCutoff N)
+                (highBandEtaSpectralFrequencyBits N)
+                (highBandKernelDyadicNodeCount (N : ℝ))
+                X
+                (piFx (highBandEtaSpectralPiBits N))
+                (piFx (highBandEtaSpectralOutputBits N))| ≤
+          highBandKernelAliasPairSeries
+              ((3 / 4 : ℝ) *
+                (highBandKernelDyadicNodeCount (N : ℝ) : ℝ))
+              ((X : ℝ) /
+                2 ^ highBandEtaSpectralFrequencyBits N) +
+            (4 / 3 : ℝ) *
+              (1 / 2 ^ highBandEtaSpectralOutputBits N +
+                highBandEtaSpectralKernelNodeWeightErrorBound
+                  (highBandEtaSpectralGridExponent N)
+                  (highBandEtaSpectralArgumentBits N)
+                  (highBandEtaSpectralPiBits N)
+                  (highBandEtaSpectralRangeBits N)
+                  (highBandEtaSpectralPrimitiveCutoff N) *
+                  (1 +
+                    highBandEtaSpectralPrimitivePhaseErrorBound
+                      (highBandEtaSpectralPiBits N)
+                      (highBandEtaSpectralRangeBits N)
+                      (highBandEtaSpectralPhaseModeCutoff N)) +
+                (9 / 4 : ℝ) *
+                  highBandEtaSpectralPrimitivePhaseErrorBound
+                    (highBandEtaSpectralPiBits N)
+                    (highBandEtaSpectralRangeBits N)
+                    (highBandEtaSpectralPhaseModeCutoff N)) := by
+  obtain ⟨N₀, hN₀, hlegacy⟩ :=
+    highBandEtaSpectralKernelTrapezoidScheduledError
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N hN X hX
+  have h := hlegacy N hN X hX
+  rw [highBandEtaSpectralKernelTrapezoidValueWithPis_eq]
+  exact h
+
+
+
 
 end ThreeTen
 end DirichletDivisor
