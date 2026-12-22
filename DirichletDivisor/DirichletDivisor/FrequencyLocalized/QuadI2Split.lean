@@ -374,8 +374,7 @@ theorem quad_inner_taylor (κ β w : ℝ) (T : ℕ) (hw : 0 ≤ w)
       exact hc.intervalIntegrable _ _
     rw [Finset.sum_congr rfl h2, ← intervalIntegral.integral_finsetSum hint]
     refine intervalIntegral.integral_congr (fun x _ => ?_)
-    simp only
-    rw [Finset.mul_sum]
+    simp only [Finset.mul_sum]
   have hqc : Continuous (fun x : ℝ => quadPhase κ β (x : ℂ)) := by
     have : (fun x : ℝ => quadPhase κ β (x : ℂ)) = fun x : ℝ =>
         Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ)) *
