@@ -1865,3 +1865,50 @@ coefficients. Keep `HighBandEtaSpectralBitCost.lean` frozen and avoid
 reopening the large operational-width ledger while doing this audit.
 Current status: build green for the existing certificate; evaluator-to-cost
 completeness is an open audit obligation, not a claimed theorem.
+
+## Corrected finding: Machin π is inside every rational phase (2026-12-21)
+
+Follow-up source inspection resolves the earlier ambiguity. In
+`HighBandEtaSpectralPrimitiveFixedPoint.lean`:
+
+- `highBandEtaSpectralRationalPhaseNumerator p0 num den m` is
+  `rdivG (-(piFx p0) * m * num) den`.
+- `highBandEtaSpectralRationalPhase` calls that numerator directly before
+  `expIwide` and `squareN`.
+- `piFx p0 = 16 * atanInvFx p0 5 p0 - 4 * atanInvFx p0 239 p0`.
+- Each `atanInvFx` is a finite sum over `range n`; each term contains
+  an integer power, denominator product, integer division, sign and sum.
+
+Therefore the previous phase count `p0 + 2*k + 8` is not a complete
+operation count for the literal evaluator. The Machin π work is not cached
+by the current function signature: `piFx p0` is recomputed for each
+rational-phase call. The earlier roadmap wording that said it was unclear
+whether phase evaluation included this cost is superseded by this finding.
+
+Do not patch the linear phase count by merely increasing a constant. The
+safe next implementation step is a cache-aware API split: define a phase
+numerator/phase constructor that accepts a precomputed integer `piScaled`
+(the value `piFx p0`), prove it extensionally equal to the current
+`piFx`-calling version when `piScaled = piFx p0`, and then account for
+building `piFx p0` once in setup. This moves the two Machin sums out of
+per-mode/per-node phase counts. The setup cost must then charge the Machin
+construction once, using an explicit term/power/division model; the query
+cost charges only the cached phase arithmetic. If the cache cannot be
+threaded through the primitive constructors without a broad risky rewrite,
+first formalize a conservative un-cached upper bound in a standalone small
+module and recompute the polynomial coefficients there.
+
+Also note that the actual `expIpow4` implementation has three rounded
+multiplications in its expression tree (two inner squares and one final
+product), not merely two. `squareN` adds its own k repeated squarings.
+The existing `+8` overhead may cover these depending on the exact
+interpretation, but that correspondence must be itemized rather than
+assumed. `highBandEtaSpectralReciprocalSquareFixedPoint` uses one
+`rdivG` on `(2^q * den^2) / num^2`; this should receive a separate
+fixed-point division/multiplication charge in the node ledger.
+
+Current status remains: all Lean files build green; the existing
+polylogarithmic bit-cost theorem is a theorem about the declared abstract
+operation model, not yet a proved bound for the literal uncached evaluator.
+Keep the frozen core and large dimension ledger untouched during the API
+and operation-model audit.
