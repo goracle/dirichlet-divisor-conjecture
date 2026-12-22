@@ -407,5 +407,17 @@ theorem quad_inner_taylor (κ β w : ℝ) (T : ℕ) (hw : 0 ≤ w)
   · rw [sub_zero, abs_of_nonneg hw]
     ring
 
+/-- **Affine change of variable in the Airy phase.**  `y = p + q v` turns a cubic phase
+into a cubic phase in `v` with explicit coefficients. -/
+theorem airyPhase_affine (c η4 η3 η0 p q v : ℝ) :
+    airyPhase c η4 η3 η0 (p + q * v) =
+      airyPhase (c * q ^ 3) (3 * c * p * q ^ 2 + η4 * q ^ 2)
+        (3 * c * p ^ 2 * q + 2 * η4 * p * q + η3 * q)
+        (c * p ^ 3 + η4 * p ^ 2 + η3 * p + η0) v := by
+  unfold airyPhase
+  congr 1
+  push_cast
+  ring
+
 end ThreeTen
 end DirichletDivisor
