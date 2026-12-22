@@ -1051,6 +1051,68 @@ theorem highBand_middle_full_bernoulli_eval
             rw [hFourier.tsum_eq]
     _ = Real.pi ^ 2 * ((a : ℝ) * B2 (fr ((N : ℝ) / (a : ℝ)))) := by ring
 
+/-- The finite reciprocal-square Fourier prefix approximates the
+Bernoulli value with the sharp integral-test tail `1/M`.
+The zero-frequency term is zero, so the natural-number tsum splits at M+1. -/
+theorem highBand_reciprocal_fourier_partial_tail_le
+    (M : ℕ) (hM : 1 ≤ M) (x : ℝ) (hx : 0 ≤ x) :
+    |Real.pi ^ 2 * B2 (fr x) -
+      ∑ h ∈ Finset.Icc 1 M,
+        1 / (h : ℝ) ^ 2 * Real.cos (2 * Real.pi * (h : ℝ) * x)| ≤
+      1 / (M : ℝ) := by
+  let f : ℕ → ℝ := fun h =>
+    1 / (h : ℝ) ^ 2 * Real.cos (2 * Real.pi * (h : ℝ) * x)
+  have hseries := B2_fr_hasSum x hx
+  have hsplit := hseries.summable.sum_add_tsum_nat_add (M + 1)
+  have hfinite :
+      (∑ h ∈ Finset.range (M + 1), f h) =
+        ∑ h ∈ Finset.Icc 1 M, f h := by
+    rw [Finset.sum_Icc_eq_sum_range]
+    simp [f, Finset.sum_range_succ]
+  have hmajor : Summable (fun n : ℕ =>
+      1 / ((n + M + 1 : ℕ) : ℝ) ^ 2) := by
+    exact (summable_nat_add_iff (M + 1)).2
+      (by simpa using
+        (Real.summable_one_div_nat_pow.mpr (by norm_num : 1 < (2 : ℝ))))
+  have hterm : ∀ n : ℕ,
+      ‖f (n + (M + 1))‖ ≤
+        1 / ((n + M + 1 : ℕ) : ℝ) ^ 2 := by
+    intro n
+    unfold f
+    rw [Real.norm_eq_abs, abs_mul]
+    have hp : 0 ≤ 1 / ((n + M + 1 : ℕ) : ℝ) ^ 2 := by positivity
+    rw [abs_of_nonneg hp]
+    have hc : |Real.cos (2 * Real.pi * ((n + (M + 1) : ℕ) : ℝ) * x)| ≤ 1 :=
+      Real.abs_cos_le_one _
+    rw [show ((n + (M + 1) : ℕ) : ℝ) = ((n + M + 1 : ℕ) : ℝ) by omega]
+    exact mul_le_of_le_one_right hp hc
+  have hnormSummable : Summable (fun n : ℕ => ‖f (n + (M + 1))‖) :=
+    hmajor.of_nonneg_of_le (fun _ => norm_nonneg _) hterm
+  have hnorm :
+      ‖∑' n : ℕ, f (n + (M + 1))‖ ≤
+        ∑' n : ℕ, 1 / ((n + M + 1 : ℕ) : ℝ) ^ 2 :=
+    (norm_tsum_le_tsum_norm hnormSummable).trans
+      (hnormSummable.tsum_le_tsum hterm hmajor)
+  have htail :
+      (∑' n : ℕ, 1 / ((n + M + 1 : ℕ) : ℝ) ^ 2) ≤
+        1 / (M : ℝ) := by
+    simpa [add_assoc, add_comm, add_left_comm] using
+      (Real.tsum_one_div_pow_le (show 0 < (M : ℝ) by exact_mod_cast hM)
+        (k := 1) (by norm_num : 1 ≤ 1))
+  have hsplit' :
+      Real.pi ^ 2 * B2 (fr x) =
+        (∑ h ∈ Finset.range (M + 1), f h) +
+          ∑' n : ℕ, f (n + (M + 1)) := by
+    rw [← hseries.tsum_eq]
+    exact hsplit
+  rw [hfinite] at hsplit'
+  have hdiff :
+      Real.pi ^ 2 * B2 (fr x) -
+        ∑ h ∈ Finset.Icc 1 M, f h =
+        ∑' n : ℕ, f (n + (M + 1)) := by linarith [hsplit']
+  rw [hdiff, ← Real.norm_eq_abs]
+  exact hnorm.trans htail
+
 /-- The middle transition and every active high band together have a
 uniform small-column bound.  This is the complete quantitative estimate
 for the non-plateau part of the finite Bernoulli partition; the low
