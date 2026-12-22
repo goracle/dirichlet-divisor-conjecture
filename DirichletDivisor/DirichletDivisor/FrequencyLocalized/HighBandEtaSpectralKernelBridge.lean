@@ -1004,6 +1004,30 @@ theorem highBandEtaSpectralKernelTrapezoidValueWithPi_eq
       highBandEtaSpectralKernelNodePhaseSignedFixedPointWithPi_eq]
   rw [htable]
 
+/-- Transport any legacy signed trapezoid error estimate to the
+cached evaluator, provided the supplied cache is the canonical Machin
+integer. This keeps the analytic estimate independent of the evaluator
+calling convention. -/
+theorem highBandEtaSpectralKernelTrapezoidValueWithPi_error_of_legacy
+    (r pArg p0 k L Lphase s M : ℕ) (X piScaled : ℤ)
+    (f : ℝ) (ε : ℝ)
+    (hpi : piScaled = piFx p0)
+    (hlegacy :
+      |f -
+        highBandKernelFixedPointTrapezoidValue
+          (p0 + k + 2) M
+          (fun j =>
+            highBandKernelFixedPointSample
+              (p0 + k + 2)
+              (highBandEtaSpectralKernelNodeWeightFixedPoint
+                r pArg p0 k L M j)
+              (highBandEtaSpectralKernelNodePhaseSignedFixedPoint
+                p0 k Lphase s M j X))| ≤ ε) :
+    |f - highBandEtaSpectralKernelTrapezoidValueWithPi
+      r pArg p0 k L Lphase s M X piScaled| ≤ ε := by
+  rw [hpi, highBandEtaSpectralKernelTrapezoidValueWithPi_eq]
+  exact hlegacy
+
 /-- End-to-end trapezoid certificate with the signed-frequency spectral
 phase table. -/
 theorem highBandEtaSpectralKernelTrapezoidSigned_total_error :
