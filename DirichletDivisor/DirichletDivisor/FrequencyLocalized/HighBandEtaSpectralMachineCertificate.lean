@@ -323,5 +323,80 @@ theorem highBand_spectral_harmonic_and_minFac_tm2_rpow_certificate_of_balanced_w
   have hHpoisson : (3 / 2 : ℝ) ≤ H := le_trans hscale hH
   exact hWork N Y H hNbase' hY1 hY hH hHpoisson
 
+
+/-- Restricted high-column version of the asymptotic spectral/TM2
+certificate. The analytic error is now on columns A ≤ a ≤ Y, while the
+factorization work remains charged to the common once-per-product window.
+This is the machine-backed large-column half of the exact small/large
+column split; it does not evaluate the omitted small columns. -/
+theorem highBand_restricted_spectral_harmonic_and_minFac_tm2_rpow_certificate
+    (M : HighBandMinFacMachine)
+    (hTime : HighBandSubexponentialBitTime M.machine.time)
+    (η : ℝ) (hη : 0 < η) :
+    ∃ C_time C_machine C_work N₀ : ℝ,
+      0 ≤ C_time ∧ 0 ≤ C_machine ∧ 0 ≤ C_work ∧ 2 ≤ N₀ ∧
+        (∀ m : ℕ, 0 < m →
+          ∃ final : Turing.TM2.Cfg
+              (QuotientLiftGlobalAlphabet M)
+              (QuotientLiftGlobalLabel M)
+              (QuotientLiftGlobalState M),
+            ∃ totalSteps : ℕ,
+              Nonempty (Turing.TM2OutputsInTime
+                (highBandMinFacQuotientFinTM2 M)
+                (highBandMinFacQuotientInput M m)
+                (some (final.stk (factorAccumulator M))) totalSteps)
+              ∧ quotientFactorAccumulatorDecode M
+                  (final.stk (factorAccumulator M)) =
+                    some (quotientMinFacFactorSequence m)
+              ∧ (quotientMinFacFactorSequence m).prod = m
+              ∧ (totalSteps : ℝ) ≤ C_time * (m : ℝ) ^ (η / 3)) ∧
+        ∀ N Y A : ℕ, ∀ H : ℝ,
+          N₀ ≤ (N : ℝ) →
+          1 ≤ Y →
+          Y ^ 30 ≤ N ^ 11 →
+          1 ≤ A → A ≤ Y →
+          (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+          3 / 2 ≤ H →
+          (Y : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) / H < (N : ℝ) →
+          |(∑ a ∈ Finset.Icc A Y,
+              ∑ j ∈ Finset.range (highBandFiniteBandCount N),
+                highBandColumnBandHarmonicSum N a H j) -
+            (∑ j ∈ Finset.range (highBandFiniteBandCount N),
+              ∑ p ∈ (highBandBandInteriorPairSet N Y
+                  (9 * (Real.log (N : ℝ)) ^ 2) H
+                  (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
+                highBandPairKernelApproxContribution (N : ℝ)
+                  (H * (2 : ℝ) ^ (j + 1)) p
+                  (highBandEtaSpectralKernelFloorGridValue N))| ≤
+            2 / (N : ℝ) ∧
+          highBandFactorizationWork N Y (highBandFiniteBandCount N)
+              (9 * (Real.log (N : ℝ)) ^ 2) H
+              (fun m =>
+                C_machine * (m : ℝ) ^ (η / 3) +
+                  highBandDivisorGenerationBitCostUpperBound m) ≤
+            C_work * (N : ℝ) ^ (3 / 10 + η) := by
+  obtain ⟨Nspec, hNspec, hspec⟩ :=
+    highBand_restricted_spectral_harmonic_sum_error_le_two_inv
+  obtain ⟨C_time, hC_time, hTimed⟩ :=
+    highBand_minFac_tm2_factorization_time_rpow_envelope
+      M hTime (η / 3) (by positivity)
+  obtain ⟨C_machine, C_work, Nwork, hC_machine, hC_work,
+      hNwork, hWork⟩ :=
+    highBand_tm2_factorization_work_rpow_envelope M hTime η hη
+  let N₀ : ℝ := max Nspec Nwork
+  have hN₀ : 2 ≤ N₀ := le_trans hNspec (le_max_left _ _)
+  refine ⟨C_time, C_machine, C_work, N₀,
+    hC_time, hC_machine, hC_work, hN₀, hTimed, ?_⟩
+  intro N Y A H hN hY1 hY hA hAY hH hHpoisson hwindow
+  have hNspec' : Nspec ≤ (N : ℝ) :=
+    le_trans (le_max_left Nspec Nwork) hN
+  have hNwork' : Nwork ≤ (N : ℝ) :=
+    le_trans (le_max_right Nspec Nwork) hN
+  have herror :=
+    hspec N Y A H hNspec' hY1 hY hA hAY hH hHpoisson hwindow
+  have hwork := hWork N Y H hNwork' hY hH
+  exact ⟨herror, hwork⟩
+
+
 end ThreeTen
 end DirichletDivisor
