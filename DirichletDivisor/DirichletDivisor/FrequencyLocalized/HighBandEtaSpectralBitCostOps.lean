@@ -33,7 +33,7 @@ trapezoid node, apart from its retained Fourier modes. The components are:
 six clamp/negation operations; six endpoint-affine numerator operations;
 twelve operations for the two rational offsets (including both
 four-operation rdivG calls); two zero-mode products; four primitive-assembly
-additions; seven reciprocal-square operations; two operations for constructing
+additions; seven reciprocal-square operations; six operations for constructing
 the rational grid numerator/denominator; and the final subtraction/product. -/
 def highBandEtaSpectralNodeFixedOverheadOperations : ℕ :=
   6 + 6 + 12 + 2 + 4 + 7 + 6 + 2
@@ -42,16 +42,17 @@ theorem highBandEtaSpectralNodeFixedOverheadOperations_eq :
     highBandEtaSpectralNodeFixedOverheadOperations = 45 := by
   norm_num [highBandEtaSpectralNodeFixedOverheadOperations]
 
-/-- Four mode lists are evaluated at the two primitive endpoints: positive
-and negative modes at each endpoint. Each mode term has two rounded products
-and one phase subtraction, for 12L operations. The four real/imaginary
-finite-sum accumulators add at most 4L more. -/
+/-- Four mode lists are evaluated at the two primitive endpoints:
+positive and negative modes at each endpoint. Per mode we charge two table
+reads (coefficient and integration scalar), the j+1 index, two rounded
+products, and one phase subtraction. The four component accumulators add at
+most 4L more. -/
 def highBandEtaSpectralNodeModeAndAccumulatorOperations (L : ℕ) : ℕ :=
-  3 * (4 * L) + 4 * (L - 1)
+  6 * (4 * L) + 4 * (L - 1)
 
 theorem highBandEtaSpectralNodeModeAndAccumulatorOperations_le
     (L : ℕ) :
-    highBandEtaSpectralNodeModeAndAccumulatorOperations L ≤ 16 * L := by
+    highBandEtaSpectralNodeModeAndAccumulatorOperations L ≤ 28 * L := by
   dsimp [highBandEtaSpectralNodeModeAndAccumulatorOperations]
   omega
 
@@ -85,7 +86,7 @@ theorem highBandEtaSpectralSetupWordOperations_le
     (hpArg : pArg ≤ 10 * S) (hp0 : p0 ≤ 36 * S)
     (hk : k ≤ 28 * S) (hq : q ≤ 66 * S) :
     highBandEtaSpectralSetupWordOperations M L J pArg p0 k q ≤
-      (242 * B + 1991 * B ^ 2) * S ^ 5 := by
+      (242 * B + 2003 * B ^ 2) * S ^ 5 := by
   have hS2 : 1 ≤ S ^ 2 := Nat.one_le_pow 2 S hS
   have hS3 : 1 ≤ S ^ 3 := Nat.one_le_pow 3 S hS
   have hS35 : S ^ 3 ≤ S ^ 5 :=
@@ -147,7 +148,7 @@ theorem highBandEtaSpectralSetupWordOperations_le
   have hinnerNode :
       8 * L * highBandEtaSpectralPhaseWordOperations p0 k +
           16 * L + highBandEtaSpectralNodeFixedOverheadOperations ≤
-        (1448 * B + 45) * S ^ 3 := by
+        (1460 * B + 45) * S ^ 3 := by
     have hphaseProduct :
         8 * L * highBandEtaSpectralPhaseWordOperations p0 k ≤
           1432 * B * S ^ 3 := by
@@ -157,10 +158,10 @@ theorem highBandEtaSpectralSetupWordOperations_le
             (le_of_le_of_eq (Nat.mul_le_mul_left 8 hL) (by ring)) hphase
         _ = 1432 * B * S ^ 3 := by ring
     have hLterm :
-        16 * L ≤ 16 * B * S ^ 3 := by
+        28 * L ≤ 28 * B * S ^ 3 := by
       calc
-        16 * L ≤ 16 * B * S ^ 2 :=
-          le_of_le_of_eq (Nat.mul_le_mul_left 16 hL) (by ring)
+        28 * L ≤ 28 * B * S ^ 2 :=
+          le_of_le_of_eq (Nat.mul_le_mul_left 28 hL) (by ring)
         _ ≤ 16 * B * S ^ 3 := by
           have hpow : S ^ 2 ≤ S ^ 3 :=
             Nat.pow_le_pow_right (by omega : 0 < S) (by omega)
@@ -178,8 +179,8 @@ theorem highBandEtaSpectralSetupWordOperations_le
       _ = (1448 * B + 45) * S ^ 3 := by ring
   have hterm3 :
       J * (8 * L * highBandEtaSpectralPhaseWordOperations p0 k +
-          16 * L + highBandEtaSpectralNodeFixedOverheadOperations) ≤
-        (1448 * B ^ 2 + 45 * B) * S ^ 5 := by
+          28 * L + highBandEtaSpectralNodeFixedOverheadOperations) ≤
+        (1460 * B ^ 2 + 45 * B) * S ^ 5 := by
     calc
       _ ≤ (B * S ^ 2) * ((1448 * B + 45) * S ^ 3) :=
         Nat.mul_le_mul hJ hinnerNode
