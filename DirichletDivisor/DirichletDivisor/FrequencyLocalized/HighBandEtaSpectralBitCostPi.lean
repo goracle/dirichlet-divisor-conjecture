@@ -110,8 +110,8 @@ def highBandEtaSpectralCachedTrapezoidSetupOperations
 
 /-- The cached signed trapezoid setup, including its signed phase table
 and one-time Machin construction, remains polylogarithmic. The coefficient
-is explicit: the audited setup contributes (229*B + 1991*B^2) S^5,
-the signed phase table contributes at most 181*B*S^3, and cached pi at
+is explicit: the audited setup contributes (251*B + 2006*B^2) S^5,
+the signed phase table contributes at most 182*B*S^3, and cached pi at
 most 10731*S^2; both lower powers are absorbed using B,S >= 1. -/
 theorem highBandEtaSpectralCachedTrapezoidSetupOperations_le
     (M L J pArg p0 k q S B : ℕ)
@@ -122,7 +122,7 @@ theorem highBandEtaSpectralCachedTrapezoidSetupOperations_le
     (hk : k ≤ 28 * S) (hq : q ≤ 66 * S) :
     highBandEtaSpectralCachedTrapezoidSetupOperations
         M L J pArg p0 k q ≤
-      (11154 * B + 2003 * B ^ 2) * S ^ 5 := by
+      (11164 * B + 2006 * B ^ 2) * S ^ 5 := by
   have hsetup :=
     highBandEtaSpectralSetupWordOperations_le
       M L J pArg p0 k q S B hS hB hM hL hJ hpArg hp0 hk hq
@@ -136,11 +136,11 @@ theorem highBandEtaSpectralCachedTrapezoidSetupOperations_le
   have hS25 : S ^ 2 ≤ S ^ 5 :=
     Nat.pow_le_pow_right (by omega : 0 < S) (by omega)
   have hquery' : highBandEtaSpectralQueryWordOperations J p0 k ≤
-      181 * B * S ^ 5 := by
+      182 * B * S ^ 5 := by
     calc
-      _ ≤ 181 * B * S ^ 3 := hquery
-      _ ≤ 181 * B * S ^ 5 :=
-        Nat.mul_le_mul_left (181 * B) hS35
+      _ ≤ 182 * B * S ^ 3 := hquery
+      _ ≤ 182 * B * S ^ 5 :=
+        Nat.mul_le_mul_left (182 * B) hS35
   have hpi' : highBandEtaSpectralCachedPiSetupCharge p0 ≤
       10731 * B * S ^ 5 := by
     calc
@@ -154,10 +154,10 @@ theorem highBandEtaSpectralCachedTrapezoidSetupOperations_le
         Nat.mul_le_mul_left (10731 * B) hS25
   unfold highBandEtaSpectralCachedTrapezoidSetupOperations
   calc
-    _ ≤ (242 * B + 2003 * B ^ 2) * S ^ 5 +
-        181 * B * S ^ 5 + 10731 * B * S ^ 5 :=
+    _ ≤ (251 * B + 2006 * B ^ 2) * S ^ 5 +
+        182 * B * S ^ 5 + 10731 * B * S ^ 5 :=
       Nat.add_le_add (Nat.add_le_add hsetup hquery') hpi'
-    _ = (11154 * B + 2003 * B ^ 2) * S ^ 5 := by ring
+    _ = (11164 * B + 2006 * B ^ 2) * S ^ 5 := by ring
 
 /-- One-time construction of the integration-precision Machin cache.
 The integration scalar uses piFx q, with q bounded by 66S; its
@@ -242,7 +242,7 @@ theorem highBandEtaSpectralDualCachedTrapezoidSetupOperations_le
     (hk : k ≤ 28 * S) (hq : q ≤ 66 * S) :
     highBandEtaSpectralDualCachedTrapezoidSetupOperations
         M L J pArg p0 k q ≤
-      (46665 * B + 2003 * B ^ 2) * S ^ 5 := by
+      (46675 * B + 2006 * B ^ 2) * S ^ 5 := by
   have hbase :=
     highBandEtaSpectralCachedTrapezoidSetupOperations_le
       M L J pArg p0 k q S B
@@ -270,10 +270,10 @@ theorem highBandEtaSpectralDualCachedTrapezoidSetupOperations_le
     highBandEtaSpectralCachedTrapezoidSetupOperations
         M L J pArg p0 k q +
       highBandEtaSpectralPiConstructionOperations q
-        ≤ (11154 * B + 2003 * B ^ 2) * S ^ 5 +
+        ≤ (11164 * B + 2006 * B ^ 2) * S ^ 5 +
           35511 * B * S ^ 5 :=
       Nat.add_le_add hbase hqCost'
-    _ = (46665 * B + 2003 * B ^ 2) * S ^ 5 := by ring
+    _ = (46675 * B + 2006 * B ^ 2) * S ^ 5 := by ring
 
 
 end ThreeTen
