@@ -64,8 +64,11 @@ theorem airy_no_real_saddle_bound_cut (c η4 η3 η0 a b : ℝ) (j : ℕ) (ha : 
       have hxm : x - m ≤ 0 := sub_nonpos.mpr hx.2
       have hprod : 0 ≤ c * (x - m) :=
         mul_nonneg_of_nonpos_of_nonpos (le_of_lt hn) hxm
-      have hsign : 0 ≤ 6 * c * (x - m) :=
-        mul_nonneg (by norm_num : 0 ≤ (6 : ℝ)) hprod
+      have hsign : 0 ≤ 6 * c * (x - m) := by
+        calc
+          0 ≤ 6 * (c * (x - m)) :=
+            mul_nonneg (by norm_num : 0 ≤ (6 : ℝ)) hprod
+          _ = 6 * c * (x - m) := by ring
       rw [hcurv]
       exact hsign
     · right
@@ -73,8 +76,11 @@ theorem airy_no_real_saddle_bound_cut (c η4 η3 η0 a b : ℝ) (j : ℕ) (ha : 
       have hxm : x - m ≤ 0 := sub_nonpos.mpr hx.2
       have hprod : c * (x - m) ≤ 0 :=
         mul_nonpos_of_nonneg_of_nonpos (le_of_lt hp) hxm
-      have hsign : 6 * c * (x - m) ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos (by norm_num : 0 ≤ (6 : ℝ)) hprod
+      have hsign : 6 * c * (x - m) ≤ 0 := by
+        calc
+          6 * c * (x - m) = 6 * (c * (x - m)) := by ring
+          _ ≤ 0 := mul_nonpos_of_nonneg_of_nonpos
+            (by norm_num : 0 ≤ (6 : ℝ)) hprod
       rw [hcurv]
       exact hsign)
   have h2 := airy_no_real_saddle_bound c η4 η3 η0 m b j hmb (ha.trans ham) hc hD (by
@@ -84,8 +90,11 @@ theorem airy_no_real_saddle_bound_cut (c η4 η3 η0 a b : ℝ) (j : ℕ) (ha : 
       have hxm : 0 ≤ x - m := sub_nonneg.mpr hx.1
       have hprod : c * (x - m) ≤ 0 :=
         mul_nonpos_of_nonpos_of_nonneg (le_of_lt hn) hxm
-      have hsign : 6 * c * (x - m) ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos (by norm_num : 0 ≤ (6 : ℝ)) hprod
+      have hsign : 6 * c * (x - m) ≤ 0 := by
+        calc
+          6 * c * (x - m) = 6 * (c * (x - m)) := by ring
+          _ ≤ 0 := mul_nonpos_of_nonneg_of_nonpos
+            (by norm_num : 0 ≤ (6 : ℝ)) hprod
       rw [hcurv]
       exact hsign
     · left
@@ -93,8 +102,11 @@ theorem airy_no_real_saddle_bound_cut (c η4 η3 η0 a b : ℝ) (j : ℕ) (ha : 
       have hxm : 0 ≤ x - m := sub_nonneg.mpr hx.1
       have hprod : 0 ≤ c * (x - m) :=
         mul_nonneg hp.le hxm
-      have hsign : 0 ≤ 6 * c * (x - m) :=
-        mul_nonneg (by norm_num : 0 ≤ (6 : ℝ)) hprod
+      have hsign : 0 ≤ 6 * c * (x - m) := by
+        calc
+          0 ≤ 6 * (c * (x - m)) :=
+            mul_nonneg (by norm_num : 0 ≤ (6 : ℝ)) hprod
+          _ = 6 * c * (x - m) := by ring
       rw [hcurv]
       exact hsign)
   rw [← hsplit]
