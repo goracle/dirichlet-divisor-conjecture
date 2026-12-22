@@ -1945,3 +1945,35 @@ Do not yet update the global setup coefficient: first establish the exact
 word-operation convention for integer powers/division and propagate the
 cached parameter through the primitive finite-sum and node-weight layer.
 Keep `HighBandEtaSpectralBitCost.lean` frozen.
+
+
+## Cached-π evaluator threading (2026-12-21; build pending)
+
+The user confirmed the full build green after the coordinate-magnitude wrapper
+repair. The cache-aware phase API has now been threaded through the primitive
+and kernel-node evaluator in two source commits:
+
+- `fcb9d3d` adds cached positive- and negative-frequency mode constructors,
+  a cached finite symmetric primitive, and its support-clamped variant.
+  Definitional/evaluator equality theorems state that supplying
+  `piScaled = piFx p0` recovers each legacy mode, the full finite primitive,
+  and the clamped primitive.
+- `bd2e807` adds the cached real-part primitive and cached kernel-node
+  weight. An equality theorem states that the cached node weight with
+  `piFx p0` is exactly the legacy node-weight evaluator.
+
+This is the important architectural milestone: a caller can now compute
+`piFx p0` once and pass the same integer through both endpoint primitive
+evaluations and all signed Fourier modes at a trapezoid node. The legacy
+definitions and their analytic theorems remain unchanged.
+
+Validation status: these two new commits have not yet been compiled by the
+user. Run the full build before relying on the equality lemmas. Do not yet
+change the setup/query operation coefficients: the one-time Machin
+construction still needs a standalone, explicit evaluator-operation bound,
+including its powers, products, divisions, and accumulation. The next
+high-mode task after build validation is to define that lightweight
+operation model and prove a conservative `piFx` construction bound; then
+the node setup count can charge one Machin build rather than eight per-mode
+phase calls. Keep `HighBandEtaSpectralBitCost.lean` frozen and avoid OOM-
+sensitive expansion of the dimension ledger.
