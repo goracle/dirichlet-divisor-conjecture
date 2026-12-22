@@ -269,5 +269,20 @@ theorem quad_D_lower_box (α1 θ β y x Y w δ : ℝ) (hθ : |θ| ≤ 1) (hy0 : 
     linarith [abs_sub_abs_le_abs_sub α1 (θ * y + 2 * β * x)]
   linarith
 
+/-- The finite `x`-expansion at the shifted frequency `α := α1 - θ y`, uniformly for `y ∈ [0,Y]`
+under the box lower bound.  Direct specialization of `quad_halfline_expansion` with
+`quad_D_lower_box`. -/
+theorem quad_halfline_expansion_box (α1 θ β w Y y δ : ℝ) (hθ : |θ| ≤ 1) (hy0 : 0 ≤ y)
+    (hyY : y ≤ Y) (hw : 0 ≤ w) (hδ : 0 < δ) (hα : δ + Y + 2 * |β| * w ≤ |α1|) (R : ℕ) :
+    ‖(∫ x in (0 : ℝ)..w, quadPhase (α1 - θ * y) β (x : ℂ)) -
+        ∑ r ∈ Finset.range R, (-1 : ℂ) ^ r *
+          (quadIbpK (α1 - θ * y) β (quadIbpH (α1 - θ * y) β) r w *
+              quadPhase (α1 - θ * y) β (w : ℂ) -
+            quadIbpK (α1 - θ * y) β (quadIbpH (α1 - θ * y) β) r 0 *
+              quadPhase (α1 - θ * y) β ((0 : ℝ) : ℂ))‖ ≤
+      ‖quadIbpC β R‖ / δ ^ (2 * R) * w :=
+  quad_halfline_expansion (α1 - θ * y) β w δ hw hδ
+    (fun x hx => quad_D_lower_box α1 θ β y x Y w δ hθ hy0 hyY hx.1 hx.2 hα) R
+
 end ThreeTen
 end DirichletDivisor
