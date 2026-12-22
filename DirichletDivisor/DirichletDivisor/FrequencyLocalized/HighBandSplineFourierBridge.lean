@@ -514,7 +514,8 @@ theorem highBand_middle_finite_transition_coeff_sum_le
         · simp only [hq, if_false]
           exact hnonneg h hh
   have hcoeff := highBand_middle_transition_coeff_sum_le H hH
-  exact hremove ▸ hqle.trans hcoeff
+  rw [← hremove]
+  exact hqle.trans hcoeff
 
 
 /-- Across all dyadic bands, the coefficient mass in a finite harmonic
