@@ -2316,3 +2316,27 @@ two independent precision lemmas. It still does not by itself close the
 separate small-column/middle-transition and final factorization-cost ledger.
 
 Validation: awaiting the user's full `lake build`.
+
+
+## Joint spectral-error / factorization-work certificate (2026-12-22; build pending)
+
+Commit `3f3c51f` extends `HighBandEtaSpectralPairBudget.lean` to
+import the high-band window ledger and adds
+`highBand_spectral_harmonic_and_factorization_certificate`.
+
+Under one common factorization window and the balanced (Y,H) hypotheses,
+the theorem returns both:
+- the (2/N) error between the finite high-band harmonic sum and the
+  dual-cached spectral floor-grid pair sum; and
+- the existing (N^{3/10}(18log^2 N+1)
+  (F+(lfloorlog_2Nfloor+1)D)) upper bound for the deterministic
+  factorization plus restricted-divisor-fiber work, assuming per-input
+  factorization cost (F) and fiber bound (D).
+
+The point is to make the analytic approximation and the deterministic
+arithmetic work refer to the identical once-per-product call set. This
+does not yet establish the needed subpolynomial envelopes for (F,D),
+nor does it absorb the middle-transition/small-column contribution; those
+remain distinct proof obligations. No operation-count audit was added.
+
+Validation: awaiting the user's full `lake build`.
