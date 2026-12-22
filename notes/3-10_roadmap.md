@@ -2863,3 +2863,63 @@ using `Real.tsum_le_of_sum_range_le`. The resulting Fourier-tail theorem
 still awaits local build confirmation.
 
 Added 2026-12-22 (I2 x-side): `QuadI2Split` now has unit-cell split + binomial expansion (`integral_pow_exp_split[_real]`), fractional cell (`integral_pow_exp_scale`, `frac_cell_poly`), and `moment_poly_W` (∫₀^W x^s e(κx) dx = explicit polynomial in κ, error (⌊W⌋+1)(W+1)^s·2(2πρ)^N/N!). Remaining for I2: wire `y ← α1−θy` (`QuadOuterReflect`) and feed `quad_I2_y_eval`; then β ≥ L (I4–I7).
+
+## 2026-12-22 high-mode word-operation re-audit (source-added; build pending)
+
+Commits through 9e6f080 re-audit the high-band fixed-point phase and
+per-node operation ledger in HighBandEtaSpectralBitCostOps.lean, then
+propagate the revised constants through HighBandEtaSpectralBitCost.lean,
+HighBandEtaSpectralBitCostSchedule.lean,
+HighBandEtaSpectralBitCostPi.lean, and
+HighBandEtaSpectralBitCostCertified.lean.
+
+The audited phase envelope is
+\[
+  2(p_0+k+6)+3+k+8,
+\]
+counting two operations per Horner stage, the three products in expIpow4,
+the k outer squarings, and the rational-phase numerator / rdivG bundle.
+Under p0 <= 36S and k <= 28S, this is at most 179S, and one phase plus the
+sample product/accumulation is at most 181S.
+
+The node ledger now separates 8L endpoint/anchor phases,
+28L cached mode/lookup/index/accumulator operations, and 45 fixed
+operations. The fixed part includes support-clamp comparisons and
+negations, both affine endpoint numerators, both rational offsets, zero-mode
+products, primitive combination, reciprocal-square construction, rational
+grid-node numerator/denominator construction, and the final node product.
+The mode term charges two cache reads, the j+1 index, two rounded
+products, one phase subtraction, and four component accumulators. The
+resulting generic cached-setup bound is
+\[
+  (242B+2003B^2)S^5,
+\]
+with one-query word operations bounded by 181BS^3. Charging both
+Machin caches, at precisions p0 and q=p0+k+2, gives a combined
+dual-cache operation envelope
+\[
+  (46665B+2003B^2)S^5.
+\]
+The schoolbook certificate carries the corresponding revised setup/query
+terms and retains the separate 1200S-bit width budget for both Machin
+computations.
+
+**Important evaluator/cache interface remains open.** The current
+WithPis definitions still compute highBandEtaSpectralFixedPointDFTCoefficient
+and the positive/negative integration-mode scalars inside each mode term;
+the DFT coefficient definition also calls the eta-grid sample evaluator,
+which reconstructs the bump-mass reciprocal internally. Thus the
+re-audited word ledger describes the intended table-backed execution
+(shared eta samples, DFT coefficients, and mode scalars), not yet the
+present direct definitions. The next high-mode task is to implement those
+tables as actual inputs to a cached primitive/node/trapezoid evaluator and
+prove that the table-backed evaluator equals the existing WithPis evaluator
+for the canonical tables. Until that bridge exists, do not call the revised
+polylogarithmic bit-cost result a literal cost certificate for the current
+direct evaluator.
+
+All source additions in this re-audit are awaiting the user's full local
+lake build. The analytic 2/N high-band interior-plus-tail replacement
+and repeated-factorization TM2 certificate remain the previously
+user-build-green high-mode milestones; this re-audit does not change them.
+The lens-cap/high-residual omitted-subtree obligation remains open.
