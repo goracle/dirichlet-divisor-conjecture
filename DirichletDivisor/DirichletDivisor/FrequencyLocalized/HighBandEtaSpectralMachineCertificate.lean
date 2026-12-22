@@ -477,5 +477,90 @@ theorem highBand_split_spectral_harmonic_and_minFac_tm2_rpow_certificate
   exact ⟨error, hdecomp, herror, hRestricted'.2⟩
 
 
+/-- Balanced-window-and-scale version of the full-column split certificate.
+The lower scale H ≥ N^(1/15) implies H ≥ 3/2 above the fixed threshold,
+so the caller receives the exact small/large column decomposition, the
+2/N spectral error, and the same TM2 factorization/work witness without
+a separate Poisson-scale side condition. -/
+theorem highBand_split_spectral_harmonic_and_minFac_tm2_rpow_certificate_of_balanced_window_and_scale
+    (M : HighBandMinFacMachine)
+    (hTime : HighBandSubexponentialBitTime M.machine.time)
+    (η : ℝ) (hη : 0 < η) :
+    ∃ C_time C_machine C_work N₀ : ℝ,
+      0 ≤ C_time ∧ 0 ≤ C_machine ∧ 0 ≤ C_work ∧ 2 ≤ N₀ ∧
+        (∀ m : ℕ, 0 < m →
+          ∃ final : Turing.TM2.Cfg
+              (QuotientLiftGlobalAlphabet M)
+              (QuotientLiftGlobalLabel M)
+              (QuotientLiftGlobalState M),
+            ∃ totalSteps : ℕ,
+              Nonempty (Turing.TM2OutputsInTime
+                (highBandMinFacQuotientFinTM2 M)
+                (highBandMinFacQuotientInput M m)
+                (some (final.stk (factorAccumulator M))) totalSteps)
+              ∧ quotientFactorAccumulatorDecode M
+                  (final.stk (factorAccumulator M)) =
+                    some (quotientMinFacFactorSequence m)
+              ∧ (quotientMinFacFactorSequence m).prod = m
+              ∧ (totalSteps : ℝ) ≤ C_time * (m : ℝ) ^ (η / 3)) ∧
+        ∀ N Y A : ℕ, ∀ H : ℝ,
+          N₀ ≤ (N : ℝ) →
+          1 ≤ Y →
+          Y ^ 30 ≤ N ^ 11 →
+          1 ≤ A → A ≤ Y →
+          (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+          ∃ error : ℝ,
+            (∑ a ∈ Finset.Icc 1 Y,
+                ∑ j ∈ Finset.range (highBandFiniteBandCount N),
+                  highBandColumnBandHarmonicSum N a H j) =
+              (∑ a ∈ Finset.Icc 1 (A - 1),
+                  ∑ j ∈ Finset.range (highBandFiniteBandCount N),
+                    highBandColumnBandHarmonicSum N a H j) +
+              (∑ j ∈ Finset.range (highBandFiniteBandCount N),
+                  ∑ p ∈ (highBandBandInteriorPairSet N Y
+                      (9 * (Real.log (N : ℝ)) ^ 2) H
+                      (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
+                    highBandPairKernelApproxContribution (N : ℝ)
+                      (H * (2 : ℝ) ^ (j + 1)) p
+                      (highBandEtaSpectralKernelFloorGridValue N)) + error
+            ∧ |error| ≤ 2 / (N : ℝ)
+            ∧ highBandFactorizationWork N Y (highBandFiniteBandCount N)
+                (9 * (Real.log (N : ℝ)) ^ 2) H
+                (fun m =>
+                  C_machine * (m : ℝ) ^ (η / 3) +
+                    highBandDivisorGenerationBitCostUpperBound m) ≤
+              C_work * (N : ℝ) ^ (3 / 10 + η) := by
+  obtain ⟨C_time, C_machine, C_work, Nbase,
+      hC_time, hC_machine, hC_work, hNbase, hTimed, hSplit⟩ :=
+    highBand_split_spectral_harmonic_and_minFac_tm2_rpow_certificate
+      M hTime η hη
+  let N₀ : ℝ := max Nbase ((3 / 2 : ℝ) ^ 15)
+  have hN₀ : 2 ≤ N₀ := by
+    dsimp [N₀]
+    exact le_trans (by norm_num : (2 : ℝ) ≤ (3 / 2 : ℝ) ^ 15)
+      (le_max_right Nbase ((3 / 2 : ℝ) ^ 15))
+  refine ⟨C_time, C_machine, C_work, N₀,
+    hC_time, hC_machine, hC_work, hN₀, hTimed, ?_⟩
+  intro N Y A H hN hY1 hY hA hAY hH
+  have hNbase' : Nbase ≤ (N : ℝ) :=
+    le_trans (le_max_left Nbase ((3 / 2 : ℝ) ^ 15)) hN
+  have hNlarge : (3 / 2 : ℝ) ^ 15 ≤ (N : ℝ) :=
+    le_trans (le_max_right Nbase ((3 / 2 : ℝ) ^ 15)) hN
+  have hroot0 :
+      ((3 / 2 : ℝ) ^ 15) ^ (1 / 15 : ℝ) ≤
+        (N : ℝ) ^ (1 / 15 : ℝ) :=
+    Real.rpow_le_rpow (by positivity) hNlarge (by norm_num)
+  have hrootEq :
+      ((3 / 2 : ℝ) ^ 15) ^ (1 / 15 : ℝ) = (3 / 2 : ℝ) := by
+    rw [← Real.rpow_natCast (3 / 2 : ℝ) 15,
+      ← Real.rpow_mul (by norm_num : 0 ≤ (3 / 2 : ℝ))]
+    norm_num
+  have hscale : (3 / 2 : ℝ) ≤ (N : ℝ) ^ (1 / 15 : ℝ) := by
+    rw [← hrootEq]
+    exact hroot0
+  have hHpoisson : (3 / 2 : ℝ) ≤ H := le_trans hscale hH
+  exact hSplit N Y A H hNbase' hY1 hY hA hAY hH hHpoisson
+
+
 end ThreeTen
 end DirichletDivisor
