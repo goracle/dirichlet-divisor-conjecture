@@ -92,7 +92,7 @@ theorem highBandEtaSpectralScheduledSetupAndQueryBitCost_le_of_width
       S B Cword W hS hB hJ hp0 hk
   have hcombined := Nat.add_le_add hsetup hquery
   dsimp [S, B] at hcombined ⊢
-  simpa only [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hcombined
+  omega
 
 
 
