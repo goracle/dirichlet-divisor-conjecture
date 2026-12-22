@@ -247,5 +247,23 @@ theorem quad_S_integrable (c η4 η3 η0 α1 θ β w a b : ℝ) (j R : ℕ) (hab
     ((quad_bdy_continuousOn c η4 η3 η0 α1 θ β w a b j r hab hnew).sub
       (quad_bdy_continuousOn c η4 η3 η0 α1 θ β 0 a b j r hab hne0))
 
+/-- Integrability of the weighted inner `x`-integral (discharges `hi1` of `quad_I1_full`):
+the parametric integral `y ↦ ∫₀ʷ ψ(α1 - θ y; x) dx` is continuous because `ψ` is jointly
+continuous. -/
+theorem quad_inner_integrable (c η4 η3 η0 α1 θ β w a b : ℝ) (j : ℕ) (hab : a ≤ b) :
+    IntervalIntegrable
+      (fun y : ℝ => ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) *
+        ∫ x in (0 : ℝ)..w, quadPhase (α1 - θ * y) β (x : ℂ))
+      MeasureTheory.volume a b := by
+  have hjoint : Continuous (fun p : ℝ × ℝ => quadPhase (α1 - θ * p.1) β (p.2 : ℂ)) := by
+    unfold quadPhase
+    fun_prop
+  have hpar : Continuous (fun y : ℝ => ∫ x in (0 : ℝ)..w, quadPhase (α1 - θ * y) β (x : ℂ)) :=
+    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous
+      (f := fun y x => quadPhase (α1 - θ * y) β (x : ℂ)) hjoint continuous_const
+  have h3 : Continuous (fun y : ℝ => ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y)) :=
+    (by fun_prop : Continuous fun y : ℝ => (y : ℂ) ^ j).mul (airyPhase_continuous c η4 η3 η0)
+  exact (h3.mul hpar).intervalIntegrable _ _
+
 end ThreeTen
 end DirichletDivisor
