@@ -141,6 +141,11 @@ theorem quadIbpK_hasDerivAt (α β : ℝ) (r : ℕ) (x : ℝ)
   simp only [quadIbpH, quadIbpC]
   push_cast
   field_simp
+  rw [show 1 + r * 2 = 2 * r + 1 by omega]
+  rw [← pow_mul]
+  rw [show (2 * r + 1) * 2 = 4 * r + 2 by omega]
+  rw [show r * 4 = 4 * r by omega]
+  rw [pow_add]
   ring
 
 end ThreeTen
