@@ -3010,7 +3010,7 @@ cascade as one compiling source state.
 Added a reusable multi-frequency cost composition to
 `HighBandEtaSpectralBitCostOps.lean` and
 `HighBandEtaSpectralBitCost.lean`. The setup is charged exactly once;
-for an arbitrary batch of (Q) frequencies the word-operation envelope is
+for an arbitrary batch of \\(Q\\) frequencies the word-operation envelope is
 \[
   (251B+2006B^2)S^5 + 182QB S^3,
 \]
@@ -3018,7 +3018,7 @@ and under (Q\le BS^2) this simplifies to
 \[
   (251B+2188B^2)S^5.
 \]
-The matching schoolbook bit-cost theorem retains the explicit (Q)-term:
+The matching schoolbook bit-cost theorem retains the explicit \\(Q\\)-term:
 \[
  C_{\rm word}W^2\big((251B+2006B^2)S^7+182QB S^5\big),
 \]
