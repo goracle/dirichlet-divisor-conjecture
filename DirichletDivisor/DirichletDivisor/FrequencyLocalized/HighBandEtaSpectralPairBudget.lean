@@ -165,7 +165,7 @@ theorem highBand_spectral_harmonic_sum_error_le_two_inv :
               (highBandEtaSpectralKernelFloorGridValue N))| ≤
         2 / (N : ℝ) := by
   obtain ⟨Npair, hNpair, hpair⟩ :=
-    highBandEtaSpectralDyadicInteriorPairSumError_le_inv
+    highBandEtaSpectralDyadicInteriorPairSumError_le_inv_of_column_lower_bound
   obtain ⟨Nharm, hNharm, hharm⟩ :=
     highBand_all_columns_harmonic_eq_product_fibers_error_le_inv
   let N₀ : ℝ := max Npair Nharm
@@ -177,7 +177,7 @@ theorem highBand_spectral_harmonic_sum_error_le_two_inv :
     le_trans (le_max_left Npair Nharm) hN
   have hNharm' : Nharm ≤ (N : ℝ) :=
     le_trans (le_max_right Npair Nharm) hN
-  have hpairBound := hpair N Y H hNpair' hY hH
+  have hpairBound := hpair N Y A H hNpair' hY hH
   obtain ⟨error, hdecomp, herror⟩ :=
     hharm N Y (highBandFiniteBandCount N) H
       hNharm' hY1 hY hH hHpoisson hwindow
@@ -453,12 +453,35 @@ theorem highBand_all_columns_split_small_plus_spectral_error_le_two_inv :
     highBand_restricted_spectral_harmonic_sum_error_le_two_inv
   refine ⟨N₀, hN₀, ?_⟩
   intro N Y X₀ H hN hY1 hY hX hXY hH hHpoisson hwindow
-  obtain ⟨error, hlarge, herror⟩ :=
+  have hrestrictedBound :=
     hrestricted N Y X₀ H hN hY1 hY hX hXY hH hHpoisson hwindow
-  refine ⟨error, ?_, herror⟩
-  rw [highBand_all_columns_harmonic_sum_split
-    N X₀ Y (highBandFiniteBandCount N) H hX hXY]
-  rw [hlarge]
+  let small :=
+    ∑ a ∈ Finset.Icc 1 (X₀ - 1),
+      ∑ j ∈ Finset.range (highBandFiniteBandCount N),
+        highBandColumnBandHarmonicSum N a H j
+  let large :=
+    ∑ a ∈ Finset.Icc X₀ Y,
+      ∑ j ∈ Finset.range (highBandFiniteBandCount N),
+        highBandColumnBandHarmonicSum N a H j
+  let spectral :=
+    ∑ j ∈ Finset.range (highBandFiniteBandCount N),
+      ∑ p ∈ (highBandBandInteriorPairSet N Y
+          (9 * (Real.log (N : ℝ)) ^ 2) H
+          (H * (2 : ℝ) ^ (j + 1))).filter (fun p => X₀ ≤ p.1),
+        highBandPairKernelApproxContribution (N : ℝ)
+          (H * (2 : ℝ) ^ (j + 1)) p
+          (highBandEtaSpectralKernelFloorGridValue N)
+  let error := large - spectral
+  have hlarge : large = spectral + error := by
+    dsimp [error]
+    ring
+  refine ⟨error, ?_, ?_⟩
+  · rw [highBand_all_columns_harmonic_sum_split
+      N X₀ Y (highBandFiniteBandCount N) H hX hXY]
+    change small + large = small + spectral + error
+    rw [hlarge]
+    simp [small]
+  · simpa [error, large, spectral] using hrestrictedBound
 
 end ThreeTen
 end DirichletDivisor
