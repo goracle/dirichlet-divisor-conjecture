@@ -1111,5 +1111,187 @@ theorem highBandEtaSpectralDualCacheMultiQueryBitCost_rpow_envelope
   exact hCacheBound
 
 
+
+
+/-- Final high-mode certificate with one total bit-time envelope. For every
+positive slack eta, it returns the exact Bernoulli/spline plus large-column
+spectral decomposition, the explicit error, the genuine repeated-factor
+TM2 witness, and a combined factorization-plus-cached-evaluator cost
+\(O(N^{3/10+\eta})\). The sole algorithmic premise is the external
+single-call subexponential Nat.minFac contract. -/
+theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificate
+    (M : HighBandMinFacMachine)
+    (hTime : HighBandSubexponentialBitTime M.machine.time)
+    (η : ℝ) (hη : 0 < η) (Cword Cwide : ℕ) :
+    ∃ C_time C_machine C_work C_cache C_total N₀ : ℝ,
+      0 ≤ C_time ∧ 0 ≤ C_machine ∧ 0 ≤ C_work ∧
+      0 ≤ C_cache ∧ 0 ≤ C_total ∧ 2 ≤ N₀ ∧
+      (∀ m : ℕ, 0 < m →
+        ∃ final : Turing.TM2.Cfg
+            (QuotientLiftGlobalAlphabet M)
+            (QuotientLiftGlobalLabel M)
+            (QuotientLiftGlobalState M),
+          ∃ totalSteps : ℕ,
+            Nonempty (Turing.TM2OutputsInTime
+              (highBandMinFacQuotientFinTM2 M)
+              (highBandMinFacQuotientInput M m)
+              (some (final.stk (factorAccumulator M))) totalSteps)
+            ∧ quotientFactorAccumulatorDecode M
+                (final.stk (factorAccumulator M)) =
+                  some (quotientMinFacFactorSequence m)
+            ∧ (quotientMinFacFactorSequence m).prod = m
+            ∧ (totalSteps : ℝ) ≤ C_time * (m : ℝ) ^ (η / 6)) ∧
+      ∀ N Y A : ℕ, ∀ H : ℝ,
+        N₀ ≤ (N : ℝ) →
+        1 ≤ Y →
+        Y ^ 30 ≤ N ^ 11 →
+        1 ≤ A → A ≤ Y →
+        (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+        ∃ error : ℝ,
+          highBandSmallColumnMiddlePrefix N (A - 1)
+              (⌊H * (2 : ℝ) ^ highBandFiniteBandCount N⌋₊) H +
+            highBandAllColumnFullBands N Y H =
+          (-2 * Real.pi ^ 2) *
+              (splineBernS 0 1 N (A - 1) : ℝ) +
+            (∑ j ∈ Finset.range (highBandFiniteBandCount N),
+              ∑ p ∈ (highBandBandInteriorPairSet N Y
+                  (9 * (Real.log (N : ℝ)) ^ 2) H
+                  (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
+                highBandPairKernelApproxContribution (N : ℝ)
+                  (H * (2 : ℝ) ^ (j + 1)) p
+                  (highBandEtaSpectralKernelFloorGridValue N)) +
+            error
+          ∧ |error| ≤
+              2 / (N : ℝ) +
+                ((A - 1 : ℕ) : ℝ) ^ 2 /
+                  (⌊H * (2 : ℝ) ^ highBandFiniteBandCount N⌋₊ : ℝ) +
+                ((A - 1 : ℕ) : ℝ) ^ 2 *
+                  (2 / (H * (2 : ℝ) ^ highBandFiniteBandCount N)) ∧
+          highBandFactorizationWork N Y (highBandFiniteBandCount N)
+            (9 * (Real.log (N : ℝ)) ^ 2) H
+            (fun m =>
+              C_machine * (m : ℝ) ^ (η / 6) +
+                highBandDivisorGenerationBitCostUpperBound m) ≤
+            C_work * (N : ℝ) ^ (3 / 10 + η / 2) ∧
+          highBandFactorizationWork N Y (highBandFiniteBandCount N)
+            (9 * (Real.log (N : ℝ)) ^ 2) H
+            (fun m =>
+              C_machine * (m : ℝ) ^ (η / 6) +
+                highBandDivisorGenerationBitCostUpperBound m) +
+          ((highBandEtaSpectralDualCacheMultiQueryBitCost
+            (highBandFiniteBandCount N *
+              (highBandFactorizationPairSet N Y
+                (9 * (Real.log (N : ℝ)) ^ 2) H).card)
+            (highBandEtaSpectralGridSize N)
+            (highBandEtaSpectralPrimitiveCutoff N)
+            (highBandKernelDyadicNodeCount (N : ℝ))
+            (highBandEtaSpectralArgumentBits N)
+            (highBandEtaSpectralPiBits N)
+            (highBandEtaSpectralRangeBits N)
+            (highBandEtaSpectralOutputBits N)
+            (highBandEtaSpectralScaleParameter N)
+            Cword Cwide highBandEtaSpectralWordWidthConstant : ℕ) : ℝ) ≤
+            C_total * (N : ℝ) ^ (3 / 10 + η) := by
+  have hηhalf : 0 < η / 2 := by positivity
+  obtain ⟨C_time, C_machine, C_work, N₀, hC_time, hC_machine,
+      hC_work, hN₀, hTimed, hFull⟩ :=
+    highBand_splineBernS_and_spectral_large_column_bit_cost_certificate
+      M hTime (η / 2) hηhalf Cword Cwide
+  obtain ⟨C_cache, hC_cache, hCacheEnvelope⟩ :=
+    highBandEtaSpectralDualCacheMultiQueryBitCost_rpow_envelope
+      (η / 2) C_work hηhalf hC_work Cword Cwide
+      highBandEtaSpectralDimensionConstant
+  let C_total : ℝ := C_work + C_cache
+  have hC_total : 0 ≤ C_total := by
+    dsimp [C_total]
+    exact add_nonneg hC_work hC_cache
+  refine ⟨C_time, C_machine, C_work, C_cache, C_total, N₀,
+    hC_time, hC_machine, hC_work, hC_cache, hC_total, hN₀,
+    hTimed, ?_⟩
+  intro N Y A H hN hY hYpow hA hAY hH
+  obtain ⟨error, hIdentity, hError, hWork, hQueryCount, hCache⟩ :=
+    hFull N Y A H hN hY hYpow hA hAY hH
+  have hN2 : 2 ≤ N := by
+    exact_mod_cast (show (2 : ℝ) ≤ (N : ℝ) from le_trans hN₀ hN)
+  have hQbound :
+      ((highBandFiniteBandCount N *
+          (highBandFactorizationPairSet N Y
+            (9 * (Real.log (N : ℝ)) ^ 2) H).card : ℕ) : ℝ) ≤
+        C_work * (N : ℝ) ^ (3 / 10 + η / 2) :=
+    hQueryCount.trans hWork
+  have hCacheBound :=
+    hCacheEnvelope N
+      (highBandFiniteBandCount N *
+        (highBandFactorizationPairSet N Y
+          (9 * (Real.log (N : ℝ)) ^ 2) H).card)
+      (highBandEtaSpectralGridSize N)
+      (highBandEtaSpectralPrimitiveCutoff N)
+      (highBandKernelDyadicNodeCount (N : ℝ))
+      (highBandEtaSpectralArgumentBits N)
+      (highBandEtaSpectralPiBits N)
+      (highBandEtaSpectralRangeBits N)
+      (highBandEtaSpectralOutputBits N)
+      highBandEtaSpectralWordWidthConstant
+      hN2 hQbound hCache
+  have hNreal : 1 ≤ (N : ℝ) := by
+    exact_mod_cast (show 1 ≤ N by omega)
+  have hNpos : 0 < (N : ℝ) := lt_of_lt_of_le zero_lt_one hNreal
+  have hηpow : 1 ≤ (N : ℝ) ^ (η / 2) :=
+    Real.one_le_rpow hNreal (by positivity)
+  have hRpow :
+      (N : ℝ) ^ (3 / 10 + η / 2) ≤
+        (N : ℝ) ^ (3 / 10 + η) := by
+    have heq :
+        (N : ℝ) ^ (3 / 10 + η) =
+          (N : ℝ) ^ (3 / 10 + η / 2) *
+            (N : ℝ) ^ (η / 2) := by
+      rw [← Real.rpow_add hNpos]
+      congr 1
+      ring
+    rw [heq]
+    calc
+      (N : ℝ) ^ (3 / 10 + η / 2) =
+          (N : ℝ) ^ (3 / 10 + η / 2) * 1 := by ring
+      _ ≤ (N : ℝ) ^ (3 / 10 + η / 2) *
+          (N : ℝ) ^ (η / 2) :=
+        mul_le_mul_of_nonneg_left hηpow (by positivity)
+  have hWorkFinal :
+      highBandFactorizationWork N Y (highBandFiniteBandCount N)
+        (9 * (Real.log (N : ℝ)) ^ 2) H
+        (fun m =>
+          C_machine * (m : ℝ) ^ (η / 6) +
+            highBandDivisorGenerationBitCostUpperBound m) ≤
+        C_work * (N : ℝ) ^ (3 / 10 + η) :=
+    hWork.trans
+      (mul_le_mul_of_nonneg_left hRpow hC_work)
+  have hTotalBound :
+      highBandFactorizationWork N Y (highBandFiniteBandCount N)
+        (9 * (Real.log (N : ℝ)) ^ 2) H
+        (fun m =>
+          C_machine * (m : ℝ) ^ (η / 6) +
+            highBandDivisorGenerationBitCostUpperBound m) +
+      ((highBandEtaSpectralDualCacheMultiQueryBitCost
+        (highBandFiniteBandCount N *
+          (highBandFactorizationPairSet N Y
+            (9 * (Real.log (N : ℝ)) ^ 2) H).card)
+        (highBandEtaSpectralGridSize N)
+        (highBandEtaSpectralPrimitiveCutoff N)
+        (highBandKernelDyadicNodeCount (N : ℝ))
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N)
+        (highBandEtaSpectralOutputBits N)
+        (highBandEtaSpectralScaleParameter N)
+        Cword Cwide highBandEtaSpectralWordWidthConstant : ℕ) : ℝ) ≤
+        C_total * (N : ℝ) ^ (3 / 10 + η) := by
+    calc
+      _ ≤ C_work * (N : ℝ) ^ (3 / 10 + η) +
+          C_cache * (N : ℝ) ^ (3 / 10 + η) :=
+        add_le_add hWorkFinal hCacheBound
+      _ = C_total * (N : ℝ) ^ (3 / 10 + η) := by
+        dsimp [C_total]
+        ring
+  exact ⟨error, hIdentity, hError, hWork, hTotalBound⟩
+
 end ThreeTen
 end DirichletDivisor
