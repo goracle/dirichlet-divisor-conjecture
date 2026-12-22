@@ -104,3 +104,6 @@ Lemma 5.5 parameters, the no-saddle regime, and translating the sum of explicit 
 `‖∫_a^b airyPhaseTerm‖ ≤ 2 b^j · 3/(2πλ)` (from `cubic_vdc_weighted`, `K1 = 1`). This covers the
 phase-derivative-bounded-below regime of (5.27) (including no real saddle); the mirror `φ' ≤ −λ` case and the
 sub-interval near a saddle remain to be assembled with `airy_saddle_total`.
+`airy_no_saddle_bound_two`: both signs (`φ' ≥ λ` or `φ' ≤ −λ`) and either sign of `φ''` (monotone `φ'`), same bound
+`2 b^j · 3/(2πλ)`. Interval pieces where `|φ'| ≥ λ` away from the saddle now close; next is splitting `[a,b]` at the saddle
+(`y0 ± δ`) into saddle part (`airy_saddle_total`) and two no-saddle tails.
