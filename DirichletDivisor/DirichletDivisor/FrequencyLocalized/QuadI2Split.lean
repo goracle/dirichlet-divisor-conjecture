@@ -107,5 +107,53 @@ theorem integral_pow_exp_split_real (κ W : ℝ) (s : ℕ) (hW : 0 ≤ W) :
       apply Continuous.intervalIntegrable
       fun_prop
 
+/-- Rescaling `x = t u` of a partial-cell moment. -/
+theorem integral_pow_exp_scale (κ t : ℝ) (k : ℕ) :
+    (∫ x in (0 : ℝ)..t, (x : ℂ) ^ k *
+        Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ))) =
+      (t : ℂ) ^ (k + 1) * ∫ u in (0 : ℝ)..1, (u : ℂ) ^ k *
+        Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (((κ * t : ℝ) : ℂ) * (u : ℂ))) := by
+  rcases eq_or_ne t 0 with rfl | ht
+  · simp
+  set f : ℝ → ℂ := fun x => (x : ℂ) ^ k *
+    Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ)) with hf
+  have h := intervalIntegral.integral_comp_mul_left f (a := 0) (b := 1) ht
+  simp only [mul_zero, mul_one] at h
+  have htc : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ht
+  have h2 : (∫ x in (0 : ℝ)..t, f x) = (t : ℂ) * ∫ u in (0 : ℝ)..1, f (t * u) := by
+    rw [h, Complex.real_smul]
+    field_simp
+  have h3 : ∀ u : ℝ, f (t * u) = (t : ℂ) ^ k * ((u : ℂ) ^ k *
+      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (((κ * t : ℝ) : ℂ) * (u : ℂ)))) := by
+    intro u
+    have e : 2 * (Real.pi : ℂ) * Complex.I * ((κ * (t * u) : ℝ) : ℂ) =
+        2 * (Real.pi : ℂ) * Complex.I * (((κ * t : ℝ) : ℂ) * (u : ℂ)) := by
+      push_cast; ring
+    simp only [hf]
+    rw [e]
+    push_cast
+    rw [mul_pow]
+    ring
+  rw [h2, intervalIntegral.integral_congr (fun u _ => h3 u),
+    intervalIntegral.integral_const_mul]
+  ring
+
+/-- Fractional cell `[0,t]`, `0 ≤ t ≤ 1`: polynomial approximation of the moment. -/
+theorem frac_cell_poly (κ ρ t : ℝ) (s N : ℕ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1)
+    (hκ : |κ| ≤ ρ) (hN : 4 * Real.pi * ρ ≤ (N : ℝ) + 1) :
+    ‖(∫ x in (0 : ℝ)..t, (x : ℂ) ^ s *
+          Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ))) -
+        (t : ℂ) ^ (s + 1) * ∑ m ∈ Finset.range N,
+          (2 * (Real.pi : ℂ) * Complex.I * ((κ * t : ℝ) : ℂ)) ^ m / (m.factorial : ℂ) *
+            (1 / ((s : ℂ) + m + 1))‖ ≤
+      t ^ (s + 1) * (2 * (2 * Real.pi * ρ) ^ N / (N.factorial : ℝ)) := by
+  rw [integral_pow_exp_scale, ← mul_sub, norm_mul, norm_pow, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_nonneg ht0]
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply cross_term_poly (κ * t) ρ s N _ hN
+  rw [abs_mul, abs_of_nonneg ht0]
+  calc |κ| * t ≤ |κ| * 1 := mul_le_mul_of_nonneg_left ht1 (abs_nonneg κ)
+    _ ≤ ρ := by linarith
+
 end ThreeTen
 end DirichletDivisor
