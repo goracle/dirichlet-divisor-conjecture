@@ -774,9 +774,9 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
       ∑ j ∈ Finset.range (highBandFiniteBandCount N),
         highBandColumnBandHarmonicSum N a H j
   let spectral : ℝ :=
-     highBandEtaSpectralCachedPairApproxSum N Y A H
-       (highBandEtaSpectralCanonicalKernelCachedTables N)
-   let smallBernoulli : ℝ :=
+    highBandEtaSpectralCachedPairApproxSum N Y A H
+      (highBandEtaSpectralCanonicalKernelCachedTables N)
+  let smallBernoulli : ℝ :=
     (-2 * Real.pi ^ 2) * (splineBernS 0 1 N (A - 1) : ℝ)
   let error : ℝ := largeHarmonic - spectral
   have hCachedSpectral :
