@@ -94,3 +94,7 @@ piece to evaluating `∫ u^i e(c u³ + η4' u² + η3' u + η0')`. Next: that ev
 `airy_saddle_exists`: `c≠0`, `η4²−3cη3>0` ⇒ real `y0`, `β=√(η4²−3cη3)>0` with `3c y0+η4=−β`, `η3'=0`.
 `airy_integral_saddle_form`: (5.27) integral over `[a,b]` = `e(η0')·Σ_i C(j,i) y0^{j−i} ∫_{a−y0}^{b−y0} saddleIntegrand i c β`.
 Next: feed this to `saddle_two_sided_error` (side conditions) and handle disc ≤ 0 (no real saddle).
+`airy_saddle_total`: the (5.27) integral over `[y0−K2, y0+K]` at a real saddle equals
+`e(η0')·Σ_i C(j,i) y0^{j−i}·[(−1)^i approx_i(−c,K2) + approx_i(c,K)]` up to `Σ_i |C(j,i) y0^{j−i}|·(err_i(−c,K2)+err_i(c,K))`
+(same hypotheses as `saddle_two_sided_error`, shared across `i`). Remaining: instantiate `R,K,T,T',n,nE` from the
+Lemma 5.5 parameters, the no-saddle regime, and translating the sum of explicit errors into `ε K⁻²`.

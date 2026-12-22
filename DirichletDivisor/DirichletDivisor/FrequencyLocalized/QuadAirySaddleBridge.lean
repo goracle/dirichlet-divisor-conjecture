@@ -110,5 +110,68 @@ theorem airy_integral_saddle_form (c η4 η3 η0 y0 β : ℝ) (hp : 3 * c * y0 +
   rw [airyPhaseTerm_integral_recentre]
   exact airy_saddle_bridge_integral c β _ _ _ y0 _ _ hp hq j
 
+/-- **Total evaluator for (5.27) at a real saddle.** The Airy integral over `[y0 - K2, y0 + K]`
+equals `e(η₀') Σ_i C(j,i) y0^{j-i}` times the explicit two-sided saddle approximations, up to
+`Σ_i |C(j,i) y0^{j-i}|` times the explicit error budgets of `saddle_two_sided_error`. -/
+theorem airy_saddle_total (c η4 η3 η0 y0 β : ℝ) (hp : 3 * c * y0 + η4 = -β)
+    (hq : 3 * c * y0 ^ 2 + 2 * η4 * y0 + η3 = 0) (j : ℕ)
+    (R K T T' : ℝ) (n nE : ℕ) (R2 K2 T2 T2' : ℝ) (n2 nE2 : ℕ)
+    (hKdef : K = R * (Real.sqrt 2 / 2)) (hK2def : K2 = R2 * (Real.sqrt 2 / 2))
+    (hn : 0 < n) (hnE : 0 < nE) (hn2 : 0 < n2) (hnE2 : 0 < nE2) (hβ : 0 < β)
+    (hR : 0 < R) (hcR : |c| * R ≤ β / 3) (hR2 : 0 < R2) (hcR2 : |c| * R2 ≤ β / 3)
+    (hT : 0 < T) (hTR : T ≤ R) (hz : 2 * Real.pi * |c| * T ^ 3 ≤ 1)
+    (hT' : 0 < T') (hT'K : T' ≤ K)
+    (hQ : 4 * Real.pi * β * T' ^ 2 + 2 * Real.pi * |c| * T' ^ 3 ≤ 1)
+    (hT2 : 0 < T2) (hT2R : T2 ≤ R2) (hz2 : 2 * Real.pi * |c| * T2 ^ 3 ≤ 1)
+    (hT2' : 0 < T2') (hT2'K : T2' ≤ K2)
+    (hQ2 : 4 * Real.pi * β * T2' ^ 2 + 2 * Real.pi * |c| * T2' ^ 3 ≤ 1) :
+    ‖(∫ y in (y0 - K2)..(y0 + K), airyPhaseTerm c η4 η3 η0 j y) -
+        Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+            ((c * y0 ^ 3 + η4 * y0 ^ 2 + η3 * y0 + η0 : ℝ) : ℂ)) *
+          ∑ i ∈ Finset.range (j + 1),
+            (((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i)) *
+              ((-1 : ℂ) ^ i * saddleTotalApprox i (-c) β K2 n2 nE2 +
+                saddleTotalApprox i c β K n nE)‖ ≤
+      ∑ i ∈ Finset.range (j + 1),
+        ‖(((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i))‖ *
+          (saddleTotalErr i (-c) β K2 R2 T2 T2' n2 nE2 + saddleTotalErr i c β K R T T' n nE) := by
+  rw [airy_integral_saddle_form c η4 η3 η0 y0 β hp hq j (y0 - K2) (y0 + K)]
+  have e1 : y0 - K2 - y0 = -K2 := by ring
+  have e2 : y0 + K - y0 = K := by ring
+  rw [e1, e2]
+  set E0 := Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+      ((c * y0 ^ 3 + η4 * y0 ^ 2 + η3 * y0 + η0 : ℝ) : ℂ)) with hE0
+  have hE : ‖E0‖ = 1 := by
+    have h : 2 * (Real.pi : ℂ) * Complex.I *
+        ((c * y0 ^ 3 + η4 * y0 ^ 2 + η3 * y0 + η0 : ℝ) : ℂ) =
+        ((2 * Real.pi * (c * y0 ^ 3 + η4 * y0 ^ 2 + η3 * y0 + η0) : ℝ) : ℂ) * Complex.I := by
+      push_cast
+      ring
+    rw [hE0, h, Complex.norm_exp_ofReal_mul_I]
+  have hdiff : E0 * (∑ i ∈ Finset.range (j + 1),
+        (((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i)) *
+          ∫ u in (-K2)..K, saddleIntegrand i c β (u : ℂ)) -
+      E0 * ∑ i ∈ Finset.range (j + 1),
+        (((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i)) *
+          ((-1 : ℂ) ^ i * saddleTotalApprox i (-c) β K2 n2 nE2 +
+            saddleTotalApprox i c β K n nE) =
+      E0 * ∑ i ∈ Finset.range (j + 1),
+        (((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i)) *
+          ((∫ u in (-K2)..K, saddleIntegrand i c β (u : ℂ)) -
+            ((-1 : ℂ) ^ i * saddleTotalApprox i (-c) β K2 n2 nE2 +
+              saddleTotalApprox i c β K n nE)) := by
+    rw [← mul_sub, ← Finset.sum_sub_distrib]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro i _
+    ring
+  rw [hdiff, norm_mul, hE, one_mul]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum ?_)
+  intro i _
+  rw [norm_mul]
+  refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
+  exact saddle_two_sided_error i c β R K T T' n nE R2 K2 T2 T2' n2 nE2 hKdef hK2def hn hnE hn2
+    hnE2 hβ hR hcR hR2 hcR2 hT hTR hz hT' hT'K hQ hT2 hT2R hz2 hT2' hT2'K hQ2
+
 end ThreeTen
 end DirichletDivisor
