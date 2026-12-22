@@ -180,5 +180,16 @@ theorem highBandEtaSpectralQueryWordOperations_le
     _ = 102 * B * S ^ 3 := by ring
 
 
+/-- Combine two Nat cost bounds while keeping the large cost expressions
+opaque to arithmetic automation. -/
+theorem highBandEtaSpectral_add_rearrange_le
+    (a t q x y z : ℕ) (h₁ : a + t ≤ x + y) (h₂ : q ≤ z) :
+    a + q + t ≤ x + z + y := by
+  calc
+    a + q + t = (a + t) + q := by ac_rfl
+    _ ≤ (x + y) + z := Nat.add_le_add h₁ h₂
+    _ = x + z + y := by ac_rfl
+
+
 end ThreeTen
 end DirichletDivisor
