@@ -314,9 +314,15 @@ theorem highBandEtaSpectralMultiQueryWordOperations_le_of_batch_bound
   calc
     _ ≤ (251 * B + 2006 * B ^ 2) * S ^ 5 +
         182 * (B * S ^ 2) * B * S ^ 3 :=
-      le_trans hmulti (Nat.add_le_add_left
-        (Nat.mul_le_mul_right (B * S ^ 3)
-          (Nat.mul_le_mul_left 182 hQ)) _)
+      le_trans hmulti (Nat.add_le_add_left (by
+        calc
+          182 * Q * B * S ^ 3 =
+              (182 * Q) * (B * S ^ 3) := by ring
+          _ ≤ (182 * (B * S ^ 2)) * (B * S ^ 3) :=
+            Nat.mul_le_mul_right (B * S ^ 3)
+              (Nat.mul_le_mul_left 182 hQ)
+          _ = 182 * (B * S ^ 2) * B * S ^ 3 := by ring
+      ) _)
     _ = (251 * B + 2188 * B ^ 2) * S ^ 5 := by ring
 
 
