@@ -241,7 +241,7 @@ theorem highBand_spectral_harmonic_and_minFac_tm2_rpow_certificate_of_balanced_w
   have hNwindow' : Nwindow ≤ (N : ℝ) :=
     le_trans (le_max_right Nbase Nwindow) hN
   have hwindow := hWindow N Y H hNwindow' hY hH
-  exact hWork N Y H hNbase' hY hH hHpoisson hwindow
+  exact hWork N Y H hNbase' hY1 hY hH hHpoisson hwindow
 
 end ThreeTen
 end DirichletDivisor
