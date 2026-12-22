@@ -66,3 +66,137 @@ theorem highBandEtaSpectralDyadicInteriorPairSumError_le_inv :
 
 end ThreeTen
 end DirichletDivisor
+
+
+/-- One band's finite once-per-product interior sum is exactly the
+product-fiber sum used by the harmonic Poisson decomposition. -/
+theorem highBand_spectral_band_interior_eq_product_fibers
+    (N Y : ℕ) (U H T : ℝ) :
+    (∑ p ∈ highBandBandInteriorPairSet N Y U H T,
+      highBandPairKernelContribution (N : ℝ) T p) =
+      (∑ m ∈ highBandFactorizationCalls N Y U H,
+        ∑ p ∈ (Finset.Icc 1 Y ×ˢ
+            Finset.Icc 1 (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1)).filter
+              (fun p : ℕ × ℕ => p.1 * p.2 = m),
+          (if |(N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)| <
+              (p.1 : ℝ) * U / T then
+            highBandPairKernelContribution (N : ℝ) T p else 0)) := by
+  rw [highBandBandInteriorPairSet, Finset.sum_filter]
+  exact highBand_band_interior_weighted_sum_eq_product_fibers
+    N Y U H T
+
+/-- The complete finite high-band harmonic sum is within 2/N of the
+dual-cached spectral floor-grid replacement of its once-per-product
+interior. One 1/N is the signed arithmetic-tail error; the other is the
+spectral interior replacement error. This is the first theorem that
+joins those two previously separate high-mode estimates. -/
+theorem highBand_spectral_harmonic_sum_error_le_two_inv :
+    ∃ N₀ : ℝ, 2 ≤ N₀ ∧
+      ∀ N Y : ℕ, ∀ H : ℝ,
+        N₀ ≤ (N : ℝ) →
+        1 ≤ Y →
+        Y ^ 30 ≤ N ^ 11 →
+        (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+        3 / 2 ≤ H →
+        (Y : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) / H < (N : ℝ) →
+      |(∑ a ∈ Finset.Icc 1 Y,
+          ∑ j ∈ Finset.range (highBandFiniteBandCount N),
+            highBandColumnBandHarmonicSum N a H j) -
+        (∑ j ∈ Finset.range (highBandFiniteBandCount N),
+          ∑ p ∈ highBandBandInteriorPairSet N Y
+              (9 * (Real.log (N : ℝ)) ^ 2) H
+              (H * (2 : ℝ) ^ (j + 1)),
+            highBandPairKernelApproxContribution (N : ℝ)
+              (H * (2 : ℝ) ^ (j + 1)) p
+              (highBandEtaSpectralKernelFloorGridValue N))| ≤
+        2 / (N : ℝ) := by
+  obtain ⟨Npair, hNpair, hpair⟩ :=
+    highBandEtaSpectralDyadicInteriorPairSumError_le_inv
+  obtain ⟨Nharm, hNharm, hharm⟩ :=
+    highBand_all_columns_harmonic_eq_product_fibers_error_le_inv
+  let N₀ : ℝ := max Npair Nharm
+  have hN₀ : 2 ≤ N₀ :=
+    le_trans hNpair (le_max_left Npair Nharm)
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N Y H hN hY1 hY hH hHpoisson hwindow
+  have hNpair' : Npair ≤ (N : ℝ) :=
+    le_trans (le_max_left Npair Nharm) hN
+  have hNharm' : Nharm ≤ (N : ℝ) :=
+    le_trans (le_max_right Npair Nharm) hN
+  have hpairBound := hpair N Y H hNpair' hY hH
+  obtain ⟨error, hdecomp, herror⟩ :=
+    hharm N Y (highBandFiniteBandCount N) H
+      hNharm' hY1 hY hH hHpoisson hwindow
+  have hfiber :
+      (∑ j ∈ Finset.range (highBandFiniteBandCount N),
+        ∑ m ∈ highBandFactorizationCalls
+            N Y (9 * (Real.log (N : ℝ)) ^ 2) H,
+          ∑ p ∈ (Finset.Icc 1 Y ×ˢ
+              Finset.Icc 1
+                (⌊(N : ℝ) +
+                  (Y : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) / H⌋₊ + 1)).filter
+                (fun p : ℕ × ℕ => p.1 * p.2 = m),
+            (if |(N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)| <
+                (p.1 : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) /
+                  (H * (2 : ℝ) ^ (j + 1)) then
+              highBandPairKernelContribution (N : ℝ)
+                (H * (2 : ℝ) ^ (j + 1)) p else 0)) =
+      (∑ j ∈ Finset.range (highBandFiniteBandCount N),
+        ∑ p ∈ highBandBandInteriorPairSet N Y
+            (9 * (Real.log (N : ℝ)) ^ 2) H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p) := by
+    apply Finset.sum_congr rfl
+    intro j hj
+    symm
+    exact highBand_spectral_band_interior_eq_product_fibers
+      N Y (9 * (Real.log (N : ℝ)) ^ 2) H
+      (H * (2 : ℝ) ^ (j + 1))
+  rw [hfiber] at hdecomp
+  calc
+    |(∑ a ∈ Finset.Icc 1 Y,
+        ∑ j ∈ Finset.range (highBandFiniteBandCount N),
+          highBandColumnBandHarmonicSum N a H j) -
+      (∑ j ∈ Finset.range (highBandFiniteBandCount N),
+        ∑ p ∈ highBandBandInteriorPairSet N Y
+            (9 * (Real.log (N : ℝ)) ^ 2) H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelApproxContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p
+            (highBandEtaSpectralKernelFloorGridValue N))|
+        = |error +
+          ((∑ j ∈ Finset.range (highBandFiniteBandCount N),
+              ∑ p ∈ highBandBandInteriorPairSet N Y
+                  (9 * (Real.log (N : ℝ)) ^ 2) H
+                  (H * (2 : ℝ) ^ (j + 1)),
+                highBandPairKernelContribution (N : ℝ)
+                  (H * (2 : ℝ) ^ (j + 1)) p) -
+            (∑ j ∈ Finset.range (highBandFiniteBandCount N),
+              ∑ p ∈ highBandBandInteriorPairSet N Y
+                  (9 * (Real.log (N : ℝ)) ^ 2) H
+                  (H * (2 : ℝ) ^ (j + 1)),
+                highBandPairKernelApproxContribution (N : ℝ)
+                  (H * (2 : ℝ) ^ (j + 1)) p
+                  (highBandEtaSpectralKernelFloorGridValue N)))| := by
+          rw [hdecomp]
+          congr 1
+          ring
+    _ ≤ |error| +
+        |(∑ j ∈ Finset.range (highBandFiniteBandCount N),
+            ∑ p ∈ highBandBandInteriorPairSet N Y
+                (9 * (Real.log (N : ℝ)) ^ 2) H
+                (H * (2 : ℝ) ^ (j + 1)),
+              highBandPairKernelContribution (N : ℝ)
+                (H * (2 : ℝ) ^ (j + 1)) p) -
+          (∑ j ∈ Finset.range (highBandFiniteBandCount N),
+            ∑ p ∈ highBandBandInteriorPairSet N Y
+                (9 * (Real.log (N : ℝ)) ^ 2) H
+                (H * (2 : ℝ) ^ (j + 1)),
+              highBandPairKernelApproxContribution (N : ℝ)
+                (H * (2 : ℝ) ^ (j + 1)) p
+                (highBandEtaSpectralKernelFloorGridValue N))| :=
+          abs_add _ _
+    _ ≤ 1 / (N : ℝ) + 1 / (N : ℝ) :=
+      add_le_add herror hpairBound
+    _ = 2 / (N : ℝ) := by ring
