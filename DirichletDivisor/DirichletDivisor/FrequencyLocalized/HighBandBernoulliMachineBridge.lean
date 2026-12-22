@@ -251,19 +251,29 @@ theorem highBandSmallColumnFullBands_eq_prefix_add_terminal
       simp
     simp [hinnerSum]
   have hJrepr : J = (J - 1) + 1 := by omega
+  have hzero :
+      (∑ j ∈ Finset.range (J - 1), tailAt j) = 0 := by
+    apply Finset.sum_eq_zero
+    intro j hj
+    have hjlt : j < J - 1 := Finset.mem_range.mp hj
+    have hjmem : j ∈ Finset.range J :=
+      Finset.mem_range.mpr (by omega)
+    have hjne : j ≠ J - 1 := by omega
+    exact htailZero j hjmem hjne
+  have hsumRange :
+      (∑ j ∈ Finset.range ((J - 1) + 1), tailAt j) =
+        (∑ j ∈ Finset.range (J - 1), tailAt j) + tailAt (J - 1) := by
+    exact Finset.sum_range_succ
   have htailSum :
       (∑ j ∈ Finset.range J, tailAt j) = tailAt (J - 1) := by
-    rw [hJrepr, Finset.sum_range_succ]
-    have hzero :
-        (∑ j ∈ Finset.range (J - 1), tailAt j) = 0 := by
-      apply Finset.sum_eq_zero
-      intro j hj
-      have hjlt : j < J - 1 := Finset.mem_range.mp hj
-      have hjmem : j ∈ Finset.range J :=
-        Finset.mem_range.mpr (by omega)
-      have hjne : j ≠ J - 1 := by omega
-      exact htailZero j hjmem hjne
-    rw [hzero, zero_add]
+    calc
+      (∑ j ∈ Finset.range J, tailAt j) =
+          ∑ j ∈ Finset.range ((J - 1) + 1), tailAt j := by
+            congr 1
+            omega
+      _ = (∑ j ∈ Finset.range (J - 1), tailAt j) +
+            tailAt (J - 1) := hsumRange
+      _ = tailAt (J - 1) := by rw [hzero, zero_add]
   have htopScale :
       H * (2 : ℝ) ^ ((J - 1) + 1) = H * (2 : ℝ) ^ J := by
     rw [show (J - 1) + 1 = J by omega]
@@ -455,7 +465,7 @@ theorem highBand_splineBernS_and_spectral_large_column_certificate
             error
           ∧ |error| ≤
               2 / (N : ℝ) +
-                (A - 1 : ℝ) ^ 2 /
+                ((A - 1 : ℕ) : ℝ) ^ 2 /
                   (⌊H * (2 : ℝ) ^ highBandFiniteBandCount N⌋₊ : ℝ) +
                 (A - 1 : ℝ) ^ 2 *
                   (2 / (H * (2 : ℝ) ^ highBandFiniteBandCount N)) ∧
