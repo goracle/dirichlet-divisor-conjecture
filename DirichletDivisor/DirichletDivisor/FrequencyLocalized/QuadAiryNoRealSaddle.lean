@@ -59,12 +59,44 @@ theorem airy_no_real_saddle_bound_cut (c η4 η3 η0 a b : ℝ) (j : ℕ) (ha : 
   have hsplit := intervalIntegral.integral_add_adjacent_intervals (hI a m) (hI m b)
   have h1 := airy_no_real_saddle_bound c η4 η3 η0 a m j ham ha hc hD (by
     rcases lt_or_gt_of_ne hc with hn | hp
-    · right; intro x hx; rw [hcurv]; nlinarith [hx.2]
-    · left; intro x hx; rw [hcurv]; nlinarith [hx.2])
+    · left
+      intro x hx
+      have hxm : x - m ≤ 0 := sub_nonpos.mpr hx.2
+      have hprod : 0 ≤ c * (x - m) :=
+        mul_nonneg_of_nonpos_of_nonpos (le_of_lt hn) hxm
+      have hsign : 0 ≤ 6 * c * (x - m) :=
+        mul_nonneg (by norm_num : 0 ≤ (6 : ℝ)) hprod
+      rw [hcurv]
+      exact hsign
+    · right
+      intro x hx
+      have hxm : x - m ≤ 0 := sub_nonpos.mpr hx.2
+      have hprod : c * (x - m) ≤ 0 :=
+        mul_nonpos_of_nonneg_of_nonpos (le_of_lt hp) hxm
+      have hsign : 6 * c * (x - m) ≤ 0 :=
+        mul_nonpos_of_nonneg_of_nonpos (by norm_num : 0 ≤ (6 : ℝ)) hprod
+      rw [hcurv]
+      exact hsign)
   have h2 := airy_no_real_saddle_bound c η4 η3 η0 m b j hmb (ha.trans ham) hc hD (by
     rcases lt_or_gt_of_ne hc with hn | hp
-    · left; intro x hx; rw [hcurv]; nlinarith [hx.1]
-    · right; intro x hx; rw [hcurv]; nlinarith [hx.1])
+    · right
+      intro x hx
+      have hxm : 0 ≤ x - m := sub_nonneg.mpr hx.1
+      have hprod : c * (x - m) ≤ 0 :=
+        mul_nonpos_of_nonpos_of_nonneg (le_of_lt hn) hxm
+      have hsign : 6 * c * (x - m) ≤ 0 :=
+        mul_nonpos_of_nonneg_of_nonpos (by norm_num : 0 ≤ (6 : ℝ)) hprod
+      rw [hcurv]
+      exact hsign
+    · left
+      intro x hx
+      have hxm : 0 ≤ x - m := sub_nonneg.mpr hx.1
+      have hprod : 0 ≤ c * (x - m) :=
+        mul_nonneg hp.le hxm
+      have hsign : 0 ≤ 6 * c * (x - m) :=
+        mul_nonneg (by norm_num : 0 ≤ (6 : ℝ)) hprod
+      rw [hcurv]
+      exact hsign)
   rw [← hsplit]
   exact (norm_add_le _ _).trans (add_le_add h1 h2)
 
