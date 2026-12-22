@@ -1173,8 +1173,12 @@ theorem highBand_reciprocal_fourier_partial_tail_small_columns_le
               Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ))))| ≤
       (A : ℝ) ^ 2 / (M : ℝ) := by
   have hcard : (Finset.Icc 1 A).card ≤ A := by
-    rw [Finset.card_Icc]
-    omega
+    have heq : Finset.Icc 1 A = (Finset.range A).image Nat.succ := by
+      ext a
+      simp [Finset.mem_Icc, Nat.lt_iff_add_one_le]
+    rw [heq, Finset.card_image_of_injective]
+    · simp
+    · exact Nat.succ_injective
   have hpoint (a : ℕ) (ha : a ∈ Finset.Icc 1 A) :
       |Real.pi ^ 2 * B2 (fr ((N : ℝ) / (a : ℝ))) -
         ∑ h ∈ Finset.Icc 1 M,
