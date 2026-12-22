@@ -692,6 +692,7 @@ theorem highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths_le_of_schedul
         (highBandEtaSpectralRationalPhase p0 k num den m) ≤
           2 * (2 : ℝ) ^ q := by
     simpa [highBandEtaSpectralRationalPhase,
+      highBandEtaSpectralRationalPhaseNumerator,
       highBandEtaSpectralRationalPhaseSquarePrefix, q, T, hqDef] using hphaseCoord
   have hfull :
       highBandEtaSpectralMachinPiRawBitLengths p0 ∧
