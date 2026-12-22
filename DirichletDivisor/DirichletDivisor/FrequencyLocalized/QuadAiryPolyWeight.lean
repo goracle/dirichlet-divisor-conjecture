@@ -275,5 +275,21 @@ theorem airyPhase_mul_linear (c η4 η3 η0 lam mu y : ℝ) :
   push_cast
   ring
 
+/-- Integrating a uniform pointwise approximation: if `‖f y - g y‖ ≤ E` on `[a,b]` and both are
+continuous there, then `‖∫ f - ∫ g‖ ≤ E (b - a)`. -/
+theorem norm_integral_sub_le_of_pointwise {f g : ℝ → ℂ} {a b E : ℝ} (hab : a ≤ b)
+    (hf : ContinuousOn f (Set.Icc a b)) (hg : ContinuousOn g (Set.Icc a b))
+    (h : ∀ y ∈ Set.Icc a b, ‖f y - g y‖ ≤ E) :
+    ‖(∫ y in a..b, f y) - ∫ y in a..b, g y‖ ≤ E * (b - a) := by
+  have hfi := hf.intervalIntegrable_of_Icc hab
+  have hgi := hg.intervalIntegrable_of_Icc hab
+  rw [← intervalIntegral.integral_sub hfi hgi]
+  have := intervalIntegral.norm_integral_le_of_norm_le_const (a := a) (b := b)
+    (f := fun y => f y - g y) (C := E) (by
+      intro y hy
+      rw [Set.uIoc_of_le hab] at hy
+      exact h y ⟨hy.1.le, hy.2⟩)
+  rwa [abs_of_nonneg (sub_nonneg.mpr hab)] at this
+
 end ThreeTen
 end DirichletDivisor
