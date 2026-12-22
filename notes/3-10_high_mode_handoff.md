@@ -94,7 +94,7 @@ certificate: complete under its stated premise.** Global low/middle/high
 assembly and the external low/middle evaluator implementation/cost gaps
 remain separate.
 
-Source commits `67a96e8` and `1209d4e` make cache reuse explicit in the
+Source commits `67a96e8`, `1209d4e`, and `7eefdb5` make cache reuse explicit in the
 final certificate: `highBandEtaSpectralCachedPairApproxSum` accepts one
 `HighBandEtaSpectralKernelCachedTables` argument outside both sums and
 uses that same table for every (column, band) frequency query. A theorem
@@ -103,6 +103,6 @@ proves exact equality with the previous scheduled pair sum, so the analytic
 expresses its approximation using this genuinely table-backed batch.
 
 **Current build state:** the previous revision at `c902e13` is user-confirmed
-green. The explicit shared-cache sum follow-up at `1209d4e` is committed but
+green. The explicit shared-cache sum follow-up at `7eefdb5` is committed but
 has not yet been compiled by the user. Do not call this latest revision
 build-green until confirmed.
