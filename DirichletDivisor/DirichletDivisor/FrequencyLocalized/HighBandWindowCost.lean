@@ -1801,7 +1801,10 @@ theorem highBand_restricted_columns_lattice_eq_pair_sum_add_arithmetic_tails
         (by
           have hpow : (1 : ℝ) ≤ (2 : ℝ) ^ (j + 1) :=
             one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)
-          nlinarith [hHpos, mul_le_mul_of_nonneg_left hpow hHpos])
+          have hHnonneg : 0 ≤ H := le_of_lt hHpos
+          have hpow' : 0 ≤ (2 : ℝ) ^ (j + 1) - 1 :=
+            sub_nonneg.mpr hpow
+          nlinarith [mul_nonneg hHnonneg hpow'])
         hwindow
   calc
     (∑ j ∈ Finset.range J,
