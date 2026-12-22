@@ -351,5 +351,45 @@ theorem quad_boundary_term_eq (α1 θ β x0 y : ℝ) (r : ℕ) :
     (((-(θ * x0) : ℝ) : ℂ) * (y : ℂ) + (((α1 * x0 - β * x0 ^ 2 : ℝ)) : ℂ))) = E
   ring
 
+/-- The boundary term `k_r(x0) ψ(x0)` of the `x`-expansion at `α := α1 - θ y`. -/
+noncomputable def quadBdy (α1 θ β x0 : ℝ) (r : ℕ) (y : ℝ) : ℂ :=
+  quadIbpK (α1 - θ * y) β (quadIbpH (α1 - θ * y) β) r x0 * quadPhase (α1 - θ * y) β (x0 : ℂ)
+
+/-- **Linearity over the finite expansion.**  The weighted `y`-integral of `S_R` splits into
+`Σ_{r<R} (-1)^r (∫ wt·bdy_w − ∫ wt·bdy_0)`, given integrability of each boundary term. -/
+theorem quad_S_integral_split (α1 θ β w a b : ℝ) (wt : ℝ → ℂ) (R : ℕ)
+    (hw : ∀ r ∈ Finset.range R, IntervalIntegrable (fun y => wt y * quadBdy α1 θ β w r y)
+      MeasureTheory.volume a b)
+    (h0 : ∀ r ∈ Finset.range R, IntervalIntegrable (fun y => wt y * quadBdy α1 θ β 0 r y)
+      MeasureTheory.volume a b) :
+    (∫ y in a..b, wt y * ∑ r ∈ Finset.range R, (-1 : ℂ) ^ r *
+          (quadIbpK (α1 - θ * y) β (quadIbpH (α1 - θ * y) β) r w *
+              quadPhase (α1 - θ * y) β (w : ℂ) -
+            quadIbpK (α1 - θ * y) β (quadIbpH (α1 - θ * y) β) r 0 *
+              quadPhase (α1 - θ * y) β ((0 : ℝ) : ℂ))) =
+      ∑ r ∈ Finset.range R, (-1 : ℂ) ^ r *
+        ((∫ y in a..b, wt y * quadBdy α1 θ β w r y) -
+          ∫ y in a..b, wt y * quadBdy α1 θ β 0 r y) := by
+  have hpt : ∀ y : ℝ, wt y * ∑ r ∈ Finset.range R, (-1 : ℂ) ^ r *
+          (quadIbpK (α1 - θ * y) β (quadIbpH (α1 - θ * y) β) r w *
+              quadPhase (α1 - θ * y) β (w : ℂ) -
+            quadIbpK (α1 - θ * y) β (quadIbpH (α1 - θ * y) β) r 0 *
+              quadPhase (α1 - θ * y) β ((0 : ℝ) : ℂ)) =
+      ∑ r ∈ Finset.range R, (-1 : ℂ) ^ r *
+        (wt y * quadBdy α1 θ β w r y - wt y * quadBdy α1 θ β 0 r y) := by
+    intro y
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro r _
+    unfold quadBdy
+    ring
+  simp_rw [hpt]
+  rw [intervalIntegral.integral_finset_sum]
+  · apply Finset.sum_congr rfl
+    intro r hr
+    rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_sub (hw r hr) (h0 r hr)]
+  · intro r hr
+    exact ((hw r hr).sub (h0 r hr)).const_mul _
+
 end ThreeTen
 end DirichletDivisor
