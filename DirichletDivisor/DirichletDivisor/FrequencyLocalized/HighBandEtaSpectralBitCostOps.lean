@@ -67,9 +67,12 @@ def highBandEtaSpectralCacheMaterializationOperations
 /-- Cached setup work for the eta sample table, the signed DFT
 coefficient/scalar tables, and all J rational-node Poisson weights. Each DFT
 summand charges one phase, one eta-table read, one rounded sample product,
-and one accumulator addition. Each node has 8L endpoint/anchor phases, 28L
-mode/lookup/index/accumulator operations, and 45 fixed arithmetic operations.
-The final term charges materialization of every stored cache entry. -/
+and one accumulator addition. The per-mode fixed +3 charge covers coefficient
+normalization and the fixed reciprocal/scaling operations used to construct
+the integration scalar under the word-operation convention. Each node has
+8L endpoint/anchor phases, 28L mode/lookup/index/accumulator operations, and
+45 fixed arithmetic operations. The final term charges materialization of
+every stored cache entry. -/
 def highBandEtaSpectralSetupWordOperations
     (M L J pArg p0 k q : ℕ) : ℕ :=
   M * (2 * highBandEtaSpectralBumpSampleWordOperations pArg q + 4) +
