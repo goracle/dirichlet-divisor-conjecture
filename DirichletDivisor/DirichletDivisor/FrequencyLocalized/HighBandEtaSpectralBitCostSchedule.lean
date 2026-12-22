@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCost
+public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCostDimension
 
 @[expose] public section
 
