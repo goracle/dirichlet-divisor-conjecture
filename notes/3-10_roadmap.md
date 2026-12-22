@@ -2059,3 +2059,35 @@ and no revised operation-count theorem has yet been proved. Next, compose
 the two cached tables in a cached trapezoid wrapper via the pointwise
 equality lemmas, then audit the full table-building call graph and charge
 the one-time Machin construction plus every remaining node/phase operation.
+
+
+## Cached-π signed trapezoid evaluator boundary (2026-12-21; build pending)
+
+Commit `cbd6b40` adds
+`highBandEtaSpectralKernelTrapezoidValueWithPi` to
+`HighBandEtaSpectralKernelBridge.lean`. This is the complete signed
+fixed-point trapezoid evaluator with one caller-supplied `piScaled`
+passed to every node's primitive weight and signed rational phase.
+The accompanying equality theorem proves that choosing
+`piScaled = piFx p0` recovers the existing legacy signed trapezoid
+expression exactly.
+
+This closes the cached-π API at the trapezoid-value boundary, but the
+analytic signed total-error theorem is still stated for the legacy
+expression. The equality theorem is the transport bridge: after build
+validation, a cached-form corollary can be obtained by rewriting the
+legacy theorem through this equality, without reproving any analytic
+estimate.
+
+The cost audit is now the main remaining work in this lane. The one-time
+Machin setup charge is explicitly bounded by `8*p0^2 + 10*p0 + 3`,
+but the old setup/query operation formulas have not yet been reconciled
+with the cached trapezoid evaluator. In particular, the reciprocal-square
+construction and final rounded node product are still separate per-node
+charges, and the signed phase table's cached phase arithmetic must be
+counted alongside the primitive's cached phase arithmetic. Do not modify
+the frozen generic bit-cost module or operational-width ledger until
+these costs have been itemized and bounded in a standalone module.
+
+Validation: this wrapper and its equality proof are source additions only;
+the user must run the full Lean build before they are treated as compiled.
