@@ -10,11 +10,11 @@ small-column evaluator.
 
 - High-band Poisson identity, kernel regularity/decay, Fourier bump-mass aliasing, generated trapezoid weights/phases.
 - Spatial window and arithmetic tail: `highBand_all_columns_arithmetic_tail_abs_le_inv`; all-column and restricted-column harmonic-to-once-per-product replacements have error at most (2/N).
-- Once-per-product arithmetic ledger and repeated-factorization TM2, conditional on the single external `Nat.minFac` subexponential-time premise.
+- Once-per-product arithmetic ledger and repeated-factorization TM2. The single-call `Nat.minFac` subexponential theorem is already proved in the companion `SubexponentialDeterministicFactoring` repository; only compatible import/port into this Lean 4.37 project remains.
 - Spectral primitive, precision schedule, DFT/Taylor/Machin tables, materialized cache tables, evaluator identity bridge, and cached word/bit-cost contracts with amortized multi-query setup.
 - **The small-column Bernoulli block is complete.** `highBand_splineBernS_zero_eq_real_B2` in `HighBandSplineFourierBridge.lean` is the exact (B_2(\{N/a\})) identity, while `highBand_middle_full_bernoulli_eval` gives the complete reciprocal-square Fourier evaluation. The finite-prefix/spline error estimates are also available, but they are not needed in the final high-mode split. Do not approximate the small columns with another truncated Fourier prefix.
 
-## 2. Current combined high-mode theorem (source-added; awaiting full build)
+## 2. Current combined high-mode theorem (user-build-green at c902e13; latest cache refactor build pending)
 
 File: `FrequencyLocalized/HighBandBernoulliMachineBridge.lean`, imported by
 `FrequencyLocalized.lean`.
@@ -32,7 +32,7 @@ It uses the correct exact split:
 
 The same theorem supplies:
 
-1. The actual repeated-factorization TM2 output witness, canonical decoded factor list, exact product, and timed-output envelope, conditional only on the external per-call `Nat.minFac` premise.
+1. The actual repeated-factorization TM2 output witness, canonical decoded factor list, exact product, and timed-output envelope, using the proved companion single-call `Nat.minFac` theorem once imported/ported into this project.
 2. The once-per-product factorization/divisor-generation work bound.
 3. The actual cache-query count (Q=J_{\rm band}\,|\mathrm{pairSet}|), proved bounded by the factorization-work ledger.
 4. The complete multi-query cache bit-cost statement: shared setup, both Machin constants, and the Taylor table are paid once; per-pair/per-band queries are charged linearly in (Q).
@@ -50,7 +50,7 @@ The high-mode theorem now has the exact small/large column split and its own ana
 ## 4. Working rules
 
 - Do not add more word/bit-cost refinements; use the existing certified cache contracts.
-- Keep the external `Nat.minFac` hypothesis explicit; do not copy its external proof.
+- Treat the companion `Nat.minFac` subexponential theorem as proved; the task is compatible integration, not reproving it. Preserve the explicit parameter only until the import/port is available.
 - Avoid expanding large schedule constants inside `omega` or broad simplification.
 - Claude owns `Quad*`, `QuadI2*`, and `Cubic*` evaluator files. Do not edit them.
 
@@ -65,11 +65,9 @@ at the combined theorem. Source commit `c902e13` now imports
 replaces the floor-grid `simp` proof with the exact dyadic table identity,
 and sets a 1,000,000 heartbeat budget for this file.
 
-**Current validation state:** the updated source is committed, but its
-post-fix `lake build` has not yet been reported. GitHub currently shows no
-push workflow run or commit status for `c902e13`. Do not mark the combined
-high-mode theorem build-green until the user reruns the full build. All
-low/mid evaluator ownership boundaries remain unchanged.
+**Validation:** the user has since confirmed the full build green at
+`c902e13`. The later explicit shared-cache refactor is still awaiting its
+next build. All low/mid evaluator ownership boundaries remain unchanged.
 
 
 ## 6. User-confirmed high-mode certificate and explicit shared-cache batch (2026-12-22)
