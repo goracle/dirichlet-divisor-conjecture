@@ -932,18 +932,6 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointWithPi_eq
     highBandEtaSpectralPositiveModeTermFixedPointWithPi_eq,
     highBandEtaSpectralNegativeModeTermFixedPointWithPi_eq]
 
-/-- The support-clamped cached primitive agrees with the legacy
-support-clamped evaluator for canonical Machin π. -/
-theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPi_eq
-    (r pArg p0 k L : ℕ) (num den : ℤ) :
-    highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPi
-      r pArg p0 k L (piFx p0) num den =
-    highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
-      r pArg p0 k L num den := by
-  simp [highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPi,
-    highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped,
-    highBandEtaSpectralPrimitiveFiniteSumFixedPointWithPi_eq]
-
 /-- The spectral primitive evaluator with exact support saturation:
 outside [-1,1] it uses the saturated primitive value, and inside it uses
 the rational-node finite Fourier table. -/
@@ -968,6 +956,18 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped_interior
         r pArg p0 k L num den := by
   simp [highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped,
     not_le_of_gt hlo, not_le_of_gt hhi]
+
+/-- The support-clamped cached primitive agrees with the legacy
+support-clamped evaluator for canonical Machin π. -/
+theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPi_eq
+    (r pArg p0 k L : ℕ) (num den : ℤ) :
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPi
+      r pArg p0 k L (piFx p0) num den =
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+      r pArg p0 k L num den := by
+  simp [highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPi,
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped,
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointWithPi_eq]
 
 
 
