@@ -2292,3 +2292,27 @@ consume the spectral pair-sum estimate explicitly.
 
 Validation: source and umbrella-import commits are awaiting the user's
 next full `lake build`.
+
+
+## Spectral interior plus signed-tail assembly (2026-12-22; build pending)
+
+Commit `395b8c5` extends `HighBandEtaSpectralPairBudget.lean` with
+`highBand_spectral_band_interior_eq_product_fibers` and
+`highBand_spectral_harmonic_sum_error_le_two_inv`.
+
+The first theorem identifies each band’s once-per-product interior sum
+with the exact product-fiber expression in the finite Poisson decomposition.
+The second then combines:
+- the existing `1/N) signed arithmetic-tail bound for the harmonic-to-interior
+  decomposition; and
+- the new `1/N) spectral interior replacement bound.
+
+It yields an explicit `2/N` bound between the complete finite high-band
+harmonic sum and the dual-cached spectral floor-grid approximation of its
+once-per-product interior. The theorem retains the balanced cutoff,
+harmonic-scale, Poisson-width, and common-window hypotheses explicitly.
+This is the first actual interior-plus-tail error assembly, rather than
+two independent precision lemmas. It still does not by itself close the
+separate small-column/middle-transition and final factorization-cost ledger.
+
+Validation: awaiting the user's full `lake build`.
