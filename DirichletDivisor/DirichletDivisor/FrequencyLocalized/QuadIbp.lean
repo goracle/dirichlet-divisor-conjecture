@@ -247,5 +247,27 @@ theorem quad_halfline_boundary_le (α β w δ : ℝ) (hw : 0 ≤ w) (hδ : 0 < �
       rw [norm_mul, norm_mul, quadPhase_real_norm, quadPhase_real_norm, mul_one, mul_one]
       linarith
 
+/-- Uniform lower bound on `|D|` over the I1 box: if `|α1| ≥ δ + Y + 2|β| w`, `|θ| ≤ 1`,
+`0 ≤ y ≤ Y`, `0 ≤ x ≤ w`, then `δ ≤ ‖(α1 - θ y) - 2 β x‖`. -/
+theorem quad_D_lower_box (α1 θ β y x Y w δ : ℝ) (hθ : |θ| ≤ 1) (hy0 : 0 ≤ y) (hyY : y ≤ Y)
+    (hx0 : 0 ≤ x) (hxw : x ≤ w) (hα : δ + Y + 2 * |β| * w ≤ |α1|) :
+    δ ≤ ‖((α1 - θ * y : ℝ) : ℂ) - 2 * (β : ℂ) * (x : ℂ)‖ := by
+  have hc : ((α1 - θ * y : ℝ) : ℂ) - 2 * (β : ℂ) * (x : ℂ) =
+      (((α1 - θ * y) - 2 * β * x : ℝ) : ℂ) := by push_cast; ring
+  rw [hc, Complex.norm_real, Real.norm_eq_abs]
+  have h1 : |θ * y| ≤ y := by
+    rw [abs_mul, abs_of_nonneg hy0]
+    exact mul_le_of_le_one_left hy0 hθ
+  have h2 : |2 * β * x| ≤ 2 * |β| * w := by
+    rw [abs_mul, abs_mul, abs_of_nonneg hx0, abs_of_pos (by norm_num : (0:ℝ) < 2)]
+    exact mul_le_mul_of_nonneg_left hxw (by positivity) |> fun h => by nlinarith [abs_nonneg β]
+  have h3 : |α1| - |θ * y| - |2 * β * x| ≤ |(α1 - θ * y) - 2 * β * x| := by
+    have := abs_sub_abs_le_abs_sub α1 (θ * y + 2 * β * x)
+    have h4 := abs_add_le (θ * y) (2 * β * x)
+    have : α1 - θ * y - 2 * β * x = α1 - (θ * y + 2 * β * x) := by ring
+    rw [this]
+    linarith [abs_sub_abs_le_abs_sub α1 (θ * y + 2 * β * x)]
+  linarith
+
 end ThreeTen
 end DirichletDivisor
