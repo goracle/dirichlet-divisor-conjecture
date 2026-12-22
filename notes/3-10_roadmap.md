@@ -2091,3 +2091,13 @@ these costs have been itemized and bounded in a standalone module.
 
 Validation: this wrapper and its equality proof are source additions only;
 the user must run the full Lean build before they are treated as compiled.
+
+
+Follow-up commit `e6c4fad` adds
+`highBandEtaSpectralKernelTrapezoidValueWithPi_error_of_legacy`.
+It is a generic error-transport lemma: any legacy signed trapezoid error
+bound transfers to the cached evaluator whenever the caller proves
+`piScaled = piFx p0`. This avoids duplicating the long analytic
+hypothesis list and keeps the analytic estimate independent of the
+evaluator's cache-passing convention. Both cached-trapezoid additions
+still await the next user build.
