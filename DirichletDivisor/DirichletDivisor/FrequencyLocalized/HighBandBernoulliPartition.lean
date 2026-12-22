@@ -116,5 +116,49 @@ theorem highBand_bernoulli_fourier_partition
     _ = (h : ℝ) ^ (-2 : ℝ) *
         Real.cos (2 * Real.pi * (h : ℝ) * x) := by rw [hpart]
 
+
+/-- The reciprocal-square majorant of the terminal band's finite
+overhang. The interval is deliberately expressed with a natural upper
+endpoint: the canonical terminal support endpoint is bounded by
+2 * M + 2 once its scale is at most M + 1. -/
+theorem highBand_terminal_overhang_coeff_sum_le
+    (M U : ℕ) (T : ℝ) (hT : 0 < T)
+    (hU : U ≤ 2 * M + 2) :
+    (∑ h ∈ Finset.Ioc M U,
+      highBandWeight T (h : ℝ)) ≤
+        (M + 2 : ℝ) * (M + 1 : ℝ) ^ (-2 : ℝ) := by
+  have hcard : (Finset.Ioc M U).card ≤ M + 2 := by
+    rw [Finset.card_Ioc]
+    omega
+  have hpoint :
+      ∀ h ∈ Finset.Ioc M U,
+        highBandWeight T (h : ℝ) ≤
+          (M + 1 : ℝ) ^ (-2 : ℝ) := by
+    intro h hh
+    have hhM : M + 1 ≤ h := by
+      have hmem := Finset.mem_Ioc.mp hh
+      omega
+    have hcast : (M + 1 : ℝ) ≤ (h : ℝ) := by
+      exact_mod_cast hhM
+    have hcoeff :=
+      (highBand_weight_nonneg_and_le_inv_sq T (h : ℝ) hT
+        (by positivity : 0 < (h : ℝ))).2
+    calc
+      highBandWeight T (h : ℝ) ≤ (h : ℝ) ^ (-2 : ℝ) := hcoeff
+      _ ≤ (M + 1 : ℝ) ^ (-2 : ℝ) :=
+        Real.rpow_le_rpow_of_exponent_nonpos
+          (by positivity) hcast (by norm_num)
+  calc
+    (∑ h ∈ Finset.Ioc M U, highBandWeight T (h : ℝ)) ≤
+        ∑ _h ∈ Finset.Ioc M U,
+          (M + 1 : ℝ) ^ (-2 : ℝ) :=
+      Finset.sum_le_sum hpoint
+    _ = ((Finset.Ioc M U).card : ℝ) *
+          (M + 1 : ℝ) ^ (-2 : ℝ) := by simp
+    _ ≤ (M + 2 : ℝ) * (M + 1 : ℝ) ^ (-2 : ℝ) := by
+      exact mul_le_mul_of_nonneg_right
+        (by exact_mod_cast hcard)
+        (by positivity)
+
 end ThreeTen
 end DirichletDivisor
