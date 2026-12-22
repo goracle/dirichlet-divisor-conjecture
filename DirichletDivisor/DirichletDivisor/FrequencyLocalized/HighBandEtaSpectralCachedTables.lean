@@ -61,33 +61,6 @@ theorem highBandEtaSpectralEtaSampleTable_size
       2 ^ (r + 1) := by
   simp [highBandEtaSpectralEtaSampleTable]
 
-/-- Positive DFT coefficient table length. -/
-theorem highBandEtaSpectralPositiveCoefficientTable_size
-    (r pArg p0 k L : ℕ) (piScaled : ℤ)
-    (gridInverse : GFx) (samples : Array GFx) :
-    (highBandEtaSpectralPositiveCoefficientTable
-      r pArg p0 k L piScaled gridInverse samples).size = L := by
-  simp [highBandEtaSpectralPositiveCoefficientTable]
-
-/-- Negative DFT coefficient table length. -/
-theorem highBandEtaSpectralNegativeCoefficientTable_size
-    (r pArg p0 k L : ℕ) (piScaled : ℤ)
-    (gridInverse : GFx) (samples : Array GFx) :
-    (highBandEtaSpectralNegativeCoefficientTable
-      r pArg p0 k L piScaled gridInverse samples).size = L := by
-  simp [highBandEtaSpectralNegativeCoefficientTable]
-
-/-- Positive integration-scalar table length. -/
-theorem highBandEtaSpectralPositiveScalarTable_size
-    (q L : ℕ) (piScaledQ : ℤ) :
-    (highBandEtaSpectralPositiveScalarTable q L piScaledQ).size = L := by
-  simp [highBandEtaSpectralPositiveScalarTable]
-
-/-- Negative integration-scalar table length. -/
-theorem highBandEtaSpectralNegativeScalarTable_size
-    (q L : ℕ) (piScaledQ : ℤ) :
-    (highBandEtaSpectralNegativeScalarTable q L piScaledQ).size = L := by
-  simp [highBandEtaSpectralNegativeScalarTable]
 
 /-- Every in-range eta-table lookup is the canonical fixed-point sample. -/
 theorem highBandEtaSpectralEtaSampleTable_getD
@@ -233,6 +206,34 @@ noncomputable def highBandEtaSpectralNegativeScalarTable
   Array.ofFn (fun j : Fin L =>
     highBandEtaSpectralNegativeModeScalarWithPi
       q (j.val + 1) piScaledQ)
+
+/-- Positive DFT coefficient table length. -/
+theorem highBandEtaSpectralPositiveCoefficientTable_size
+    (r pArg p0 k L : ℕ) (piScaled : ℤ)
+    (gridInverse : GFx) (samples : Array GFx) :
+    (highBandEtaSpectralPositiveCoefficientTable
+      r pArg p0 k L piScaled gridInverse samples).size = L := by
+  simp [highBandEtaSpectralPositiveCoefficientTable]
+
+/-- Negative DFT coefficient table length. -/
+theorem highBandEtaSpectralNegativeCoefficientTable_size
+    (r pArg p0 k L : ℕ) (piScaled : ℤ)
+    (gridInverse : GFx) (samples : Array GFx) :
+    (highBandEtaSpectralNegativeCoefficientTable
+      r pArg p0 k L piScaled gridInverse samples).size = L := by
+  simp [highBandEtaSpectralNegativeCoefficientTable]
+
+/-- Positive integration-scalar table length. -/
+theorem highBandEtaSpectralPositiveScalarTable_size
+    (q L : ℕ) (piScaledQ : ℤ) :
+    (highBandEtaSpectralPositiveScalarTable q L piScaledQ).size = L := by
+  simp [highBandEtaSpectralPositiveScalarTable]
+
+/-- Negative integration-scalar table length. -/
+theorem highBandEtaSpectralNegativeScalarTable_size
+    (q L : ℕ) (piScaledQ : ℤ) :
+    (highBandEtaSpectralNegativeScalarTable q L piScaledQ).size = L := by
+  simp [highBandEtaSpectralNegativeScalarTable]
 
 /-- Materialized reusable tables for one high-band spectral setup.
 
