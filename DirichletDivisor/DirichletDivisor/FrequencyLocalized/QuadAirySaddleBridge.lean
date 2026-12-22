@@ -79,5 +79,36 @@ theorem airy_saddle_bridge_integral (c β p q η0 y0 A B : ℝ) (hp : p = -β) (
       · intro i _
         exact ((hcont i).const_mul _).intervalIntegrable _ _
 
+/-- Real saddle of the cubic phase when the discriminant is positive: the root with
+`3 c y0 + η₄ = -β`, `β = √(η₄² - 3 c η₃) > 0`. -/
+theorem airy_saddle_exists (c η4 η3 : ℝ) (hc : c ≠ 0) (hD : 0 < η4 ^ 2 - 3 * c * η3) :
+    ∃ y0 β : ℝ, 0 < β ∧ β ^ 2 = η4 ^ 2 - 3 * c * η3 ∧ 3 * c * y0 + η4 = -β ∧
+      3 * c * y0 ^ 2 + 2 * η4 * y0 + η3 = 0 := by
+  set s := Real.sqrt (η4 ^ 2 - 3 * c * η3) with hsdef
+  have hspos : 0 < s := Real.sqrt_pos.2 hD
+  have hs : s ^ 2 = η4 ^ 2 - 3 * c * η3 := Real.sq_sqrt hD.le
+  have h3c : 3 * c ≠ 0 := mul_ne_zero (by norm_num) hc
+  have h : 3 * c * ((-η4 - s) / (3 * c)) = -η4 - s := by
+    field_simp
+  refine ⟨(-η4 - s) / (3 * c), s, hspos, hs, by linarith, ?_⟩
+  have key : 3 * c * (3 * c * ((-η4 - s) / (3 * c)) ^ 2 +
+      2 * η4 * ((-η4 - s) / (3 * c)) + η3) = 0 := by
+    linear_combination (3 * c * ((-η4 - s) / (3 * c)) + η4 - s) * h + hs
+  rcases mul_eq_zero.1 key with h0 | h0
+  · exact absurd h0 h3c
+  · exact h0
+
+/-- The (5.27) integral at a real saddle, as a finite sum of `saddleIntegrand` integrals. -/
+theorem airy_integral_saddle_form (c η4 η3 η0 y0 β : ℝ) (hp : 3 * c * y0 + η4 = -β)
+    (hq : 3 * c * y0 ^ 2 + 2 * η4 * y0 + η3 = 0) (j : ℕ) (a b : ℝ) :
+    (∫ y in a..b, airyPhaseTerm c η4 η3 η0 j y) =
+      Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+          ((c * y0 ^ 3 + η4 * y0 ^ 2 + η3 * y0 + η0 : ℝ) : ℂ)) *
+        ∑ i ∈ Finset.range (j + 1),
+          (((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i)) *
+            ∫ u in (a - y0)..(b - y0), saddleIntegrand i c β (u : ℂ) := by
+  rw [airyPhaseTerm_integral_recentre]
+  exact airy_saddle_bridge_integral c β _ _ _ y0 _ _ hp hq j
+
 end ThreeTen
 end DirichletDivisor

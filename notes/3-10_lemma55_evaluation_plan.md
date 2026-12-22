@@ -91,3 +91,6 @@ piece to evaluating `∫ u^i e(c u³ + η4' u² + η3' u + η0')`. Next: that ev
 `e(η0') Σ_{i≤j} C(j,i) y0^{j-i} ∫ saddleIntegrand i c β`, exactly the shape of `saddle_two_sided_error`
 (two-sided `[−K2, K]`). Remaining for the mid band: existence of `y0` (discriminant `η4² ≥ 3 c η3`, root choice with
 `3 c y0 + η4 < 0`), the `|c|R ≤ β/3`-type side conditions, and the no-saddle regime.
+`airy_saddle_exists`: `c≠0`, `η4²−3cη3>0` ⇒ real `y0`, `β=√(η4²−3cη3)>0` with `3c y0+η4=−β`, `η3'=0`.
+`airy_integral_saddle_form`: (5.27) integral over `[a,b]` = `e(η0')·Σ_i C(j,i) y0^{j−i} ∫_{a−y0}^{b−y0} saddleIntegrand i c β`.
+Next: feed this to `saddle_two_sided_error` (side conditions) and handle disc ≤ 0 (no real saddle).
