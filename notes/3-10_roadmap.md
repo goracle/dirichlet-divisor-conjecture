@@ -2488,3 +2488,14 @@ This removes the last redundant Poisson-scale side condition from the
 split-form interface. It does **not** estimate the explicit small-column
 remainder, prove the middle-transition coupling, or close the global error
 ledger. The source addition awaits the user's next full `lake build`.
+
+## 2026-12-22 — balanced high-band split window discharged internally
+
+The full-column split/TM2 certificate now derives its common-window condition from
+`highBand_common_window_radius_lt_self`, rather than requiring the caller to supply
+`Y·9(log N)^2/H < N`. Its eventual threshold combines the machine threshold, the
+analytic window threshold, and the elementary (H\ge 3/2) scale threshold. The resulting
+interface asks only for the balanced column bound (Y^{30}\le N^{11}) and harmonic scale
+(N^{1/15}\le H), in addition to the cutoff bounds. The proof still retains the exact
+small-column harmonic remainder and does not claim that this remainder has been evaluated.
+
