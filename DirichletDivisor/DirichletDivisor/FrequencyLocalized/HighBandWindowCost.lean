@@ -4068,5 +4068,136 @@ theorem highBand_all_columns_harmonic_sum_split
     omega
   rw [hdisj, Finset.sum_union hdisjoint]
 
+
+/-- The arithmetic omitted-tail estimate is stable under a lower
+column cutoff.  Unlike the signed full-range estimate, this is proved by
+majorizing every retained column by the nonnegative full-range envelope. -/
+theorem highBand_restricted_columns_arithmetic_tail_abs_le_inv :
+    ∃ N₀ : ℝ, 1 ≤ N₀ ∧
+      ∀ N Y A J : ℕ, ∀ H : ℝ,
+        N₀ ≤ (N : ℝ) → 1 ≤ Y → Y ^ 30 ≤ N ^ 11 →
+        (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+        |∑ j ∈ Finset.range J,
+          ∑ a ∈ (Finset.Icc 1 Y).filter (fun a => A ≤ a),
+            highBandColumnBandArithmeticTail
+              N a (9 * (Real.log (N : ℝ)) ^ 2) H j| ≤
+          1 / (N : ℝ) := by
+  obtain ⟨N₀, hN₀, hEnvelope⟩ :=
+    highBand_arithmetic_actual_columns_tail_le_inv
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N Y A J H hN hY1 hY hH
+  have hNreal : (1 : ℝ) ≤ (N : ℝ) := hN₀.trans hN
+  have hH1 : 1 ≤ H :=
+    (Real.one_le_rpow hNreal
+      (by norm_num : 0 ≤ (1 / 15 : ℝ))).trans hH
+  let E : ℕ → ℕ → ℝ := fun a j =>
+    ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
+      ((∑' n : ℕ,
+        if (a : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) /
+            (H * (2 : ℝ) ^ (j + 1)) ≤
+            |(N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| then
+          |highBandKernel
+            (((H * (2 : ℝ) ^ (j + 1)) / (a : ℝ)) *
+              ((N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)))|
+        else 0) +
+       (∑' n : ℕ,
+        if (a : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) /
+            (H * (2 : ℝ) ^ (j + 1)) ≤
+            |(N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| then
+          |highBandKernel
+            (((H * (2 : ℝ) ^ (j + 1)) / (a : ℝ)) *
+              ((N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))|
+        else 0))
+  have hEfull :
+      (∑ j ∈ Finset.range J, ∑ a ∈ Finset.Icc 1 Y, E a j) ≤
+        1 / (N : ℝ) := by
+    simpa [E] using hEnvelope N Y J H hN hY1 hY hH
+  have hE_nonneg : ∀ a ∈ Finset.Icc 1 Y, ∀ j, 0 ≤ E a j := by
+    intro a ha j
+    dsimp [E]
+    have ha0 : 0 ≤ (a : ℝ) := Nat.cast_nonneg _
+    have hden : 0 ≤ H * (2 : ℝ) ^ (j + 1) := by positivity
+    have hleft : 0 ≤ ∑' n : ℕ,
+        if (a : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) /
+            (H * (2 : ℝ) ^ (j + 1)) ≤
+            |(N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| then
+          |highBandKernel
+            (((H * (2 : ℝ) ^ (j + 1)) / (a : ℝ)) *
+              ((N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)))|
+        else 0 := tsum_nonneg (fun n => by split_ifs <;> positivity)
+    have hright : 0 ≤ ∑' n : ℕ,
+        if (a : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) /
+            (H * (2 : ℝ) ^ (j + 1)) ≤
+            |(N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| then
+          |highBandKernel
+            (((H * (2 : ℝ) ^ (j + 1)) / (a : ℝ)) *
+              ((N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℝ)))|
+        else 0 := tsum_nonneg (fun n => by split_ifs <;> positivity)
+    positivity
+  have hrestricted :
+      (∑ j ∈ Finset.range J,
+        ∑ a ∈ (Finset.Icc 1 Y).filter (fun a => A ≤ a), E a j) ≤
+      ∑ j ∈ Finset.range J, ∑ a ∈ Finset.Icc 1 Y, E a j := by
+    apply Finset.sum_le_sum
+    intro j hj
+    apply Finset.sum_le_sum_of_subset_of_nonneg
+    · exact Finset.filter_subset
+    · intro a ha hnot
+      exact hE_nonneg a ha j
+  have hcolumn :
+      ∀ j ∈ Finset.range J,
+        |∑ a ∈ (Finset.Icc 1 Y).filter (fun a => A ≤ a),
+          highBandColumnBandArithmeticTail
+            N a (9 * (Real.log (N : ℝ)) ^ 2) H j| ≤
+        ∑ a ∈ (Finset.Icc 1 Y).filter (fun a => A ≤ a), E a j := by
+    intro j hj
+    calc
+      |∑ a ∈ (Finset.Icc 1 Y).filter (fun a => A ≤ a),
+          highBandColumnBandArithmeticTail
+            N a (9 * (Real.log (N : ℝ)) ^ 2) H j|
+          ≤ ∑ a ∈ (Finset.Icc 1 Y).filter (fun a => A ≤ a),
+              |highBandColumnBandArithmeticTail
+                N a (9 * (Real.log (N : ℝ)) ^ 2) H j| :=
+            Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ a ∈ (Finset.Icc 1 Y).filter (fun a => A ≤ a), E a j := by
+        apply Finset.sum_le_sum
+        intro a ha
+        exact highBand_column_band_arithmetic_tail_abs_le
+          N a Y (9 * (Real.log (N : ℝ)) ^ 2) H j
+          (Finset.mem_filter.mp ha).1.1
+          (Finset.mem_filter.mp ha).1.2 hH1
+  calc
+    |∑ j ∈ Finset.range J,
+        ∑ a ∈ (Finset.Icc 1 Y).filter (fun a => A ≤ a),
+          highBandColumnBandArithmeticTail
+            N a (9 * (Real.log (N : ℝ)) ^ 2) H j|
+      ≤ ∑ j ∈ Finset.range J,
+          |∑ a ∈ (Finset.Icc 1 Y).filter (fun a => A ≤ a),
+            highBandColumnBandArithmeticTail
+              N a (9 * (Real.log (N : ℝ)) ^ 2) H j| :=
+        Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ j ∈ Finset.range J,
+          ∑ a ∈ (Finset.Icc 1 Y).filter (fun a => A ≤ a), E a j := by
+        apply Finset.sum_le_sum
+        intro j hj
+        exact hcolumn j hj
+    _ ≤ 1 / (N : ℝ) := hrestricted.trans hEfull
+
 end ThreeTen
 end DirichletDivisor
