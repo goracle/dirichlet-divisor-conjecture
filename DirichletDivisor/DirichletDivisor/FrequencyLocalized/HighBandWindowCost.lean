@@ -1089,12 +1089,7 @@ theorem highBand_restricted_band_ray_prefixes_eq_pair_sum
     ext i
     rcases i with ⟨a, s⟩
     simp [R, highBandBandInteriorRayIndexSet, Finset.mem_sigma]
-    intro ha1 haY
-    constructor
-    · rintro ⟨hs, hA⟩
-      exact ⟨hA, hs⟩
-    · rintro ⟨hA, hs⟩
-      exact ⟨hs, hA⟩
+    aesop
   rw [highBand_band_interior_pairSet_eq_ray_image
     N Y U H T hU hH hHT hwindow]
   rw [hfilter]
