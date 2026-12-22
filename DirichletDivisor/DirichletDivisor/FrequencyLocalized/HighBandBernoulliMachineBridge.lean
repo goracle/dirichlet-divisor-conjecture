@@ -1,10 +1,7 @@
-module
+import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralMachineCertificate
+import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCostCertified
+import DirichletDivisor.FrequencyLocalized.HighBandSplineFourierBridge
 
-public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralMachineCertificate
-public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCostCertified
-public import DirichletDivisor.FrequencyLocalized.HighBandSplineFourierBridge
-
-@[expose] public section
 
 set_option linter.style.whitespace false
 
