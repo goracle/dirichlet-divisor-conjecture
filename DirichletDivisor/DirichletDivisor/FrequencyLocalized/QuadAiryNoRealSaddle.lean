@@ -26,8 +26,15 @@ theorem airy_no_real_saddle_bound (c η4 η3 η0 a b : ℝ) (j : ℕ) (hab : a �
   · right
     intro x _
     have habs : |c| = -c := abs_of_neg hneg
-    rw [habs, div_le_iff₀ (by linarith)]
-    nlinarith [sq_nonneg (3 * c * x + η4), mul_pos_of_neg_of_neg hneg hneg]
+    have hden : 3 * c < 0 := by positivity
+    have htarget : -((3 * c * η3 - η4 ^ 2) / (3 * -c)) =
+        (3 * c * η3 - η4 ^ 2) / (3 * c) := by
+      rw [show 3 * -c = -(3 * c) by ring]
+      field_simp
+      <;> ring
+    rw [habs, htarget]
+    apply (le_div_iff_of_neg hden).2
+    nlinarith [sq_nonneg (3 * c * x + η4)]
   · left
     intro x _
     have habs : |c| = c := abs_of_pos hpos
