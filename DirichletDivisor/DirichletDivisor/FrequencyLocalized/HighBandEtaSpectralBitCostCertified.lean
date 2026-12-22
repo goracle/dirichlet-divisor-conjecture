@@ -57,12 +57,48 @@ theorem highBandEtaSpectralCertifiedSetupAndQueryBitCost_eventually
     highBandEtaSpectralKernelNodeWeightOperationalWidthLedger_eventually
   refine ⟨N₀, hN₀, ?_⟩
   intro N hN
+  let S := highBandEtaSpectralScaleParameter N
+  let B := highBandEtaSpectralDimensionConstant
+  have hS : 1 ≤ S := by
+    dsimp [S, highBandEtaSpectralScaleParameter]
+    omega
+  have hB : 1 ≤ B := by
+    dsimp [B, highBandEtaSpectralDimensionConstant]
+    omega
+  have hdim := highBandEtaSpectralScheduleDimensionBounds N (by omega)
+  have hprec := highBandEtaSpectralSchedulePrecisionBounds N
+  have hM : highBandEtaSpectralGridSize N ≤ B * S ^ 2 :=
+    hdim.2.1
+  have hL : highBandEtaSpectralPrimitiveCutoff N ≤ B * S ^ 2 :=
+    hdim.1
+  have hJ :
+      highBandKernelDyadicNodeCount (N : ℝ) ≤ B * S ^ 2 :=
+    hdim.2.2
+  have hpArg :
+      highBandEtaSpectralArgumentBits N ≤ 10 * S :=
+    hprec.1
+  have hp0 :
+      highBandEtaSpectralPiBits N ≤ 36 * S :=
+    hprec.2.1
+  have hk :
+      highBandEtaSpectralRangeBits N ≤ 28 * S :=
+    hprec.2.2.1
+  have hq :
+      highBandEtaSpectralOutputBits N ≤ 66 * S :=
+    hprec.2.2.2
   have hcost :=
-    highBandEtaSpectralScheduledSetupAndQueryBitCost_le_of_width
-      N Cword Cwide highBandEtaSpectralWordWidthConstant
-      (le_trans hN₀ hN)
+    highBandEtaSpectralSetupAndQueryBitCost_le_of_width
+      (highBandEtaSpectralGridSize N)
+      (highBandEtaSpectralPrimitiveCutoff N)
+      (highBandKernelDyadicNodeCount (N : ℝ))
+      (highBandEtaSpectralArgumentBits N)
+      (highBandEtaSpectralPiBits N)
+      (highBandEtaSpectralRangeBits N)
+      (highBandEtaSpectralOutputBits N)
+      S B Cword Cwide highBandEtaSpectralWordWidthConstant
+      hS hB hM hL hJ hpArg hp0 hk hq
+  dsimp [S, B] at hcost ⊢
   exact ⟨hledger N hN, hcost⟩
-
 
 end ThreeTen
 end DirichletDivisor
