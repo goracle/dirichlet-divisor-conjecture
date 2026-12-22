@@ -2412,3 +2412,20 @@ to combine it with the separately owned low/mid result and prove the
 remaining transition/small-column estimate. Keep the frozen generic
 bit-cost modules untouched, and do not resume operation-count audits until
 the proof assembly is complete.
+
+## High-band common-window hypothesis discharged (2026-12-22; build pending)
+
+Commit c23184d adds
+`highBand_spectral_harmonic_and_minFac_tm2_rpow_certificate_of_balanced_window`.
+It preserves the actual timed TM2 witness, decoded factorization/product
+identity, 2/N spectral replacement, and O(N^(3/10+eta)) once-per-product
+work bound, but removes the separate hypothesis
+`Y * 9(log N)^2/H < N`. The theorem obtains that condition internally
+from `highBand_common_window_radius_lt_self`, enlarging the eventual
+threshold once. The explicit `3/2 ≤ H` condition remains; this wrapper does
+not claim to discharge the independent Poisson-scale lower bound.
+
+This is a source-level interface tightening only and awaits the next full
+local `lake build`. The prior green validation applies to the preceding
+certificate, not this wrapper. No frozen bit-cost modules or operation
+audits were touched.
