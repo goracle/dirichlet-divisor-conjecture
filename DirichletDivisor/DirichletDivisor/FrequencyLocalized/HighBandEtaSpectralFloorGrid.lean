@@ -2261,9 +2261,9 @@ a lower bound on the first (column) coordinate.  The approximation is
 proved pointwise on the retained pair set, while the same full
 factorization-pair budget controls its cardinality. -/
 theorem highBandEtaSpectralDyadicInteriorPairSumError_le_inv_sq_of_column_lower_bound
-    (A : ℕ) :
+    :
     ∃ C N₀ : ℝ, 0 ≤ C ∧ 2 ≤ N₀ ∧
-      ∀ N Y : ℕ, ∀ H : ℝ,
+      ∀ N Y A : ℕ, ∀ H : ℝ,
         N₀ ≤ (N : ℝ) →
         Y ^ 30 ≤ N ^ 11 →
         (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
@@ -2294,7 +2294,7 @@ theorem highBandEtaSpectralDyadicInteriorPairSumError_le_inv_sq_of_column_lower_
     le_trans (le_trans (le_trans (by norm_num) hNkernel) (le_max_left _ _))
       (le_max_right _ _)
   refine ⟨C, N₀, hC, hN₀, ?_⟩
-  intro N Y H hN hY hH
+  intro N Y A H hN hY hH
   have hNfloor' : Nfloor ≤ (N : ℝ) :=
     le_trans (le_max_left _ _) hN
   have hNkernel' : Nkernel ≤ (N : ℝ) :=

@@ -215,9 +215,10 @@ theorem quadIbpK_norm_le (α β δ x : ℝ) (r : ℕ) (hδ : 0 < δ)
     ‖quadIbpK α β (quadIbpH α β) r x‖ ≤ ‖quadIbpC β r‖ / (2 * Real.pi * δ ^ (2 * r + 1)) := by
   have hpi := Real.pi_pos
   unfold quadIbpK quadIbpH
-  rw [norm_div, norm_div, norm_pow, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs,
-    abs_of_pos (by norm_num : (0:ℝ) < 2), Complex.norm_I, mul_one,
-    Real.norm_eq_abs, abs_of_pos hpi]
+  have h2 : ‖(2 : ℂ) * (Real.pi : ℂ)‖ = 2 * Real.pi := by
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hpi]
+    simp
+  rw [norm_div, norm_div, norm_pow, norm_mul, norm_mul, h2, Complex.norm_I, mul_one]
   have hpow : δ ^ (2 * r) ≤ ‖(α : ℂ) - 2 * (β : ℂ) * (x : ℂ)‖ ^ (2 * r) :=
     pow_le_pow_left₀ hδ.le hD _
   have hp1 : 0 < δ ^ (2 * r) := pow_pos hδ _

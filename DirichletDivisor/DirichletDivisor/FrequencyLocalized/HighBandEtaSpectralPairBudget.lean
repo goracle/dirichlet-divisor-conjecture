@@ -71,9 +71,9 @@ theorem highBandEtaSpectralDyadicInteriorPairSumError_le_inv :
 an eventual 1/N error bound.  This is the cutoff-compatible counterpart of
 the unrestricted dyadic pair budget. -/
 theorem highBandEtaSpectralDyadicInteriorPairSumError_le_inv_of_column_lower_bound
-    (A : ℕ) :
+    :
     ∃ N₀ : ℝ, 2 ≤ N₀ ∧
-      ∀ N Y : ℕ, ∀ H : ℝ,
+      ∀ N Y A : ℕ, ∀ H : ℝ,
         N₀ ≤ (N : ℝ) →
         Y ^ 30 ≤ N ^ 11 →
         (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
@@ -92,11 +92,11 @@ theorem highBandEtaSpectralDyadicInteriorPairSumError_le_inv_of_column_lower_bou
                 (highBandEtaSpectralKernelFloorGridValue N))| ≤
           1 / (N : ℝ) := by
   obtain ⟨C, Nerr, hC, hNerr, herr⟩ :=
-    highBandEtaSpectralDyadicInteriorPairSumError_le_inv_sq_of_column_lower_bound A
+    highBandEtaSpectralDyadicInteriorPairSumError_le_inv_sq_of_column_lower_bound
   let N₀ : ℝ := max Nerr (max C 2)
   have hN₀ : 2 ≤ N₀ := le_trans (le_max_right _ _) (le_max_right _ _)
   refine ⟨N₀, hN₀, ?_⟩
-  intro N Y H hN hY hH
+  intro N Y A H hN hY hH
   have hNerr' : Nerr ≤ (N : ℝ) :=
     le_trans (le_max_left Nerr (max C 2)) hN
   have hCmax : max C 2 ≤ (N : ℝ) :=
@@ -105,7 +105,7 @@ theorem highBandEtaSpectralDyadicInteriorPairSumError_le_inv_of_column_lower_bou
     le_trans (le_max_left C 2) hCmax
   have hNpos : 0 < (N : ℝ) :=
     lt_of_lt_of_le (by norm_num) (le_trans hN₀ hN)
-  have herror := herr N Y H hNerr' hY hH
+  have herror := herr N Y A H hNerr' hY hH
   have hratio :
       C / (N : ℝ) ^ 2 ≤ (N : ℝ) / (N : ℝ) ^ 2 :=
     div_le_div_of_nonneg_right hCN (sq_nonneg (N : ℝ))
@@ -177,7 +177,7 @@ theorem highBand_spectral_harmonic_sum_error_le_two_inv :
     le_trans (le_max_left Npair Nharm) hN
   have hNharm' : Nharm ≤ (N : ℝ) :=
     le_trans (le_max_right Npair Nharm) hN
-  have hpairBound := hpair N Y H hNpair' hY hH
+  have hpairBound := hpair N Y A H hNpair' hY hH
   obtain ⟨error, hdecomp, herror⟩ :=
     hharm N Y (highBandFiniteBandCount N) H
       hNharm' hY1 hY hH hHpoisson hwindow
@@ -356,7 +356,6 @@ theorem highBand_restricted_spectral_harmonic_sum_error_le_two_inv :
         2 / (N : ℝ) := by
   obtain ⟨Npair, hNpair, hpair⟩ :=
     highBandEtaSpectralDyadicInteriorPairSumError_le_inv_of_column_lower_bound
-      A
   obtain ⟨Nharm, hNharm, hharm⟩ :=
     highBand_restricted_columns_harmonic_eq_pair_sum_error_le_inv
   let N₀ : ℝ := max Npair Nharm
