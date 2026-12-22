@@ -185,7 +185,7 @@ theorem quad_bdy_integrable (c η4 η3 η0 α1 θ β x0 a b : ℝ) (j r : ℕ) (
 theorem quad_bdy_continuousOn (c η4 η3 η0 α1 θ β x0 a b : ℝ) (j r : ℕ) (hab : a ≤ b)
     (hne : ∀ y ∈ Set.Icc a b, (α1 - 2 * β * x0) - θ * y ≠ 0) :
     ContinuousOn
-      (fun y => ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) * quadBdy α1 θ β x0 r y)
+      (fun y : ℝ => ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) * quadBdy α1 θ β x0 r y)
       (Set.Icc a b) := by
   have hcne : ∀ y ∈ Set.Icc a b,
       (((α1 - 2 * β * x0 : ℝ) : ℂ) - (θ : ℂ) * (y : ℂ)) ≠ 0 := by
@@ -242,7 +242,7 @@ theorem quad_S_integrable (c η4 η3 η0 α1 θ β w a b : ℝ) (j R : ℕ) (hab
   simp_rw [hpt]
   refine ContinuousOn.intervalIntegrable ?_
   rw [Set.uIcc_of_le hab]
-  refine continuousOn_finset_sum _ (fun r _ => ?_)
+  refine continuousOn_finsetSum _ (fun r _ => ?_)
   exact continuousOn_const.mul
     ((quad_bdy_continuousOn c η4 η3 η0 α1 θ β w a b j r hab hnew).sub
       (quad_bdy_continuousOn c η4 η3 η0 α1 θ β 0 a b j r hab hne0))
