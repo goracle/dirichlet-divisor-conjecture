@@ -181,7 +181,7 @@ theorem highBandEtaSpectralSetupWordOperations_le
           16 * L + highBandEtaSpectralNodeFixedOverheadOperations) ≤
         (1448 * B ^ 2 + 45 * B) * S ^ 5 := by
     calc
-      _ ≤ (B * S ^ 2) * ((1448 * B + 34) * S ^ 3) :=
+      _ ≤ (B * S ^ 2) * ((1448 * B + 45) * S ^ 3) :=
         Nat.mul_le_mul hJ hinnerNode
       _ = (1448 * B ^ 2 + 45 * B) * S ^ 5 := by ring
   unfold highBandEtaSpectralSetupWordOperations
