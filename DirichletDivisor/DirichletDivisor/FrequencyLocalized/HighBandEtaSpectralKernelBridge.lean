@@ -809,6 +809,27 @@ def highBandEtaSpectralKernelNodePhaseSignedFixedPoint
   highBandEtaSpectralRationalPhase p0 k num
     (den * (2 : ℤ) ^ s) (-(2 * X))
 
+/-- Signed rational-node phase using a caller-supplied cached Machin
+approximation to π. -/
+def highBandEtaSpectralKernelNodePhaseSignedFixedPointWithPi
+    (p0 k Lphase s M j : ℕ) (X piScaled : ℤ) : GFx :=
+  let num : ℤ := highBandKernelGridNodeNumerator M j
+  let den : ℤ := highBandKernelGridNodeDenominator M
+  highBandEtaSpectralRationalPhaseWithPi p0 k piScaled num
+    (den * (2 : ℤ) ^ s) (-(2 * X))
+
+/-- The cached signed node phase agrees with the legacy evaluator for the
+canonical Machin approximation. -/
+theorem highBandEtaSpectralKernelNodePhaseSignedFixedPointWithPi_eq
+    (p0 k Lphase s M j : ℕ) (X : ℤ) :
+    highBandEtaSpectralKernelNodePhaseSignedFixedPointWithPi
+        p0 k Lphase s M j X (piFx p0) =
+      highBandEtaSpectralKernelNodePhaseSignedFixedPoint
+        p0 k Lphase s M j X := by
+  simp [highBandEtaSpectralKernelNodePhaseSignedFixedPointWithPi,
+    highBandEtaSpectralKernelNodePhaseSignedFixedPoint,
+    highBandEtaSpectralRationalPhaseWithPi_eq]
+
 /-- The signed rational-node phase has the same uniform error as the
 nonnegative-frequency phase, with the mode range expressed using |X|. -/
 theorem highBandEtaSpectralKernelNodePhaseSignedFixedPoint_error
