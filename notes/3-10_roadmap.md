@@ -3026,14 +3026,19 @@ with the bounded-batch corollary
 \[
  C_{\rm word}W^2(251B+2188B^2)S^7.
 \]
-These statements formalize the intended amortization when one materialized
-trapezoid cache is reused for many real-frequency queries. They do not
-introduce a distinct batch-evaluation data structure; they compose the
-already-proved single-query contract with one-time setup. The new theorem
-additions are source-committed and await the user's next full build.
+Additional theorems in `HighBandEtaSpectralBitCost.lean` combine this
+batch formula with the exceptional factorial-backed Taylor coefficient
+table. That table is charged once, independently of $Q$, yielding the full
+setup + batch + Taylor ledger in both the arbitrary-$Q$ and
+$Q\\le BS^2$ forms. These statements formalize the intended amortization
+when one materialized trapezoid cache is reused for many real-frequency
+queries. They do not introduce a distinct batch-evaluation data structure;
+they compose the already-proved single-query contract with one-time setup.
+The new theorem additions are source-committed and await the user's next
+full build.
 
 The high-mode cache evaluator path is now user-build-green at the preceding
 commit. Remaining high-mode analytic work is not discharged by this
 engineering/cost result: the lens-cap/high-residual omitted-subtree
 obligation remains open, as does the global conditional
-(N^{3/10+o(1)}) closure. Claude's low/mid evaluator ownership is unchanged.
+$N^{3/10+o(1)}$ closure. Claude's low/mid evaluator ownership is unchanged.
