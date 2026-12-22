@@ -41,5 +41,32 @@ theorem airy_no_real_saddle_bound (c η4 η3 η0 a b : ℝ) (j : ℕ) (hab : a �
     rw [habs, div_le_iff₀ (by linarith)]
     nlinarith [sq_nonneg (3 * c * x + η4)]
 
+/-- **Whole interval, disc < 0.** Cutting at the inflection point `m = -η4/(3c)` (`a ≤ m ≤ b`) gives
+two constant-curvature-sign pieces, each bounded by `airy_no_real_saddle_bound`. -/
+theorem airy_no_real_saddle_bound_cut (c η4 η3 η0 a b : ℝ) (j : ℕ) (ha : 0 ≤ a)
+    (hc : c ≠ 0) (hD : η4 ^ 2 < 3 * c * η3) (ham : a ≤ -η4 / (3 * c))
+    (hmb : -η4 / (3 * c) ≤ b) :
+    ‖∫ y in a..b, airyPhaseTerm c η4 η3 η0 j y‖ ≤
+      2 * (-η4 / (3 * c)) ^ j * (3 / (2 * Real.pi * ((3 * c * η3 - η4 ^ 2) / (3 * |c|)))) +
+      2 * b ^ j * (3 / (2 * Real.pi * ((3 * c * η3 - η4 ^ 2) / (3 * |c|)))) := by
+  set m := -η4 / (3 * c) with hm
+  have hη : η4 = -(3 * c * m) := by rw [hm]; field_simp
+  have hcurv : ∀ x : ℝ, 6 * c * x + 2 * η4 = 6 * c * (x - m) := fun x => by rw [hη]; ring
+  have hc1 := hc
+  have hcont := airyPhaseTerm_continuous c η4 η3 η0 j
+  have hI : ∀ x y : ℝ, IntervalIntegrable (airyPhaseTerm c η4 η3 η0 j) MeasureTheory.volume x y :=
+    fun x y => hcont.intervalIntegrable x y
+  have hsplit := intervalIntegral.integral_add_adjacent_intervals (hI a m) (hI m b)
+  have h1 := airy_no_real_saddle_bound c η4 η3 η0 a m j ham ha hc hD (by
+    rcases lt_or_gt_of_ne hc with hn | hp
+    · right; intro x hx; rw [hcurv]; nlinarith [hx.2]
+    · left; intro x hx; rw [hcurv]; nlinarith [hx.2])
+  have h2 := airy_no_real_saddle_bound c η4 η3 η0 m b j hmb (ha.trans ham) hc hD (by
+    rcases lt_or_gt_of_ne hc with hn | hp
+    · left; intro x hx; rw [hcurv]; nlinarith [hx.1]
+    · right; intro x hx; rw [hcurv]; nlinarith [hx.1])
+  rw [← hsplit]
+  exact (norm_add_le _ _).trans (add_le_add h1 h2)
+
 end ThreeTen
 end DirichletDivisor

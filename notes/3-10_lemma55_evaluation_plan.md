@@ -120,3 +120,4 @@ This is the full (5.27) evaluator when a real saddle exists; `U` must cover the 
 Remaining: parameter instantiation (`δ, U, T, T', n, nE`) to meet `ε K⁻²`; no-real-saddle regime; `β ≤ L` branch;
 Lemma 5.6 tail; end-to-end Theorem 2.2.
 `airy_no_real_saddle_bound` (QuadAiryNoRealSaddle): disc<0 (`η4² < 3cη3`) ⇒ |φ'| ≥ (3cη3−η4²)/(3|c|) globally, so on any interval with φ'' of constant sign (cut at the inflection −η4/(3c)) ‖∫‖ ≤ 2 b^j·3/(2π lam). Covers the no-saddle regime; disc=0 (double root) still open.
+`airy_no_real_saddle_bound_cut`: disc<0 whole-interval bound, cut at inflection m=−η4/(3c): sum of the two half bounds (b=m and b).
