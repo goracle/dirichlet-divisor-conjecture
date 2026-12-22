@@ -65,6 +65,55 @@ theorem highBandEtaSpectralDyadicInteriorPairSumError_le_inv :
     field_simp
   exact herror.trans (hratio.trans (le_of_eq hcancel))
 
+
+
+/-- The lower-column-restricted once-per-product interior replacement has
+an eventual 1/N error bound.  This is the cutoff-compatible counterpart of
+the unrestricted dyadic pair budget. -/
+theorem highBandEtaSpectralDyadicInteriorPairSumError_le_inv_of_column_lower_bound
+    (A : ℕ) :
+    ∃ N₀ : ℝ, 2 ≤ N₀ ∧
+      ∀ N Y : ℕ, ∀ H : ℝ,
+        N₀ ≤ (N : ℝ) →
+        Y ^ 30 ≤ N ^ 11 →
+        (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+        |(∑ j ∈ Finset.range (highBandFiniteBandCount N),
+            ∑ p ∈ (highBandBandInteriorPairSet N Y
+                (9 * (Real.log (N : ℝ)) ^ 2) H
+                (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
+              highBandPairKernelContribution (N : ℝ)
+                (H * (2 : ℝ) ^ (j + 1)) p) -
+          (∑ j ∈ Finset.range (highBandFiniteBandCount N),
+            ∑ p ∈ (highBandBandInteriorPairSet N Y
+                (9 * (Real.log (N : ℝ)) ^ 2) H
+                (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
+              highBandPairKernelApproxContribution (N : ℝ)
+                (H * (2 : ℝ) ^ (j + 1)) p
+                (highBandEtaSpectralKernelFloorGridValue N))| ≤
+          1 / (N : ℝ) := by
+  obtain ⟨C, Nerr, hC, hNerr, herr⟩ :=
+    highBandEtaSpectralDyadicInteriorPairSumError_le_inv_sq_of_column_lower_bound A
+  let N₀ : ℝ := max Nerr (max C 2)
+  have hN₀ : 2 ≤ N₀ := le_trans (le_max_right _ _) (le_max_right _ _)
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N Y H hN hY hH
+  have hNerr' : Nerr ≤ (N : ℝ) :=
+    le_trans (le_max_left Nerr (max C 2)) hN
+  have hCmax : max C 2 ≤ (N : ℝ) :=
+    le_trans (le_max_right Nerr (max C 2)) hN
+  have hCN : C ≤ (N : ℝ) :=
+    le_trans (le_max_left C 2) hCmax
+  have hNpos : 0 < (N : ℝ) :=
+    lt_of_lt_of_le (by norm_num) (le_trans hN₀ hN)
+  have herror := herr N Y H hNerr' hY hH
+  have hratio :
+      C / (N : ℝ) ^ 2 ≤ (N : ℝ) / (N : ℝ) ^ 2 :=
+    div_le_div_of_nonneg_right hCN (sq_nonneg (N : ℝ))
+  have hcancel :
+      (N : ℝ) / (N : ℝ) ^ 2 = 1 / (N : ℝ) := by
+    field_simp
+  exact herror.trans (hratio.trans (le_of_eq hcancel))
+
 end ThreeTen
 end DirichletDivisor
 
