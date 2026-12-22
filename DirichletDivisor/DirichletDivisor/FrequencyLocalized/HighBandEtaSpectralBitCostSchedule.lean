@@ -17,8 +17,8 @@ abbrev highBandEtaSpectralSetupQueryTotal
         highBandEtaSpectralWordBitCost Cword W S +
       (q + 5) *
         highBandEtaSpectralTaylorCoefficientBitCost Cwide q S ≤
-      Cword * W ^ 2 * (242 * B + 2003 * B ^ 2) * S ^ 7 +
-        181 * Cword * B * W ^ 2 * S ^ 5 +
+      Cword * W ^ 2 * (251 * B + 2006 * B ^ 2) * S ^ 7 +
+        182 * Cword * B * W ^ 2 * S ^ 5 +
         1775000000 * Cwide * S ^ 5
 
 /-- Compose the cached-setup/Taylor-table bound and the one-query bound.
