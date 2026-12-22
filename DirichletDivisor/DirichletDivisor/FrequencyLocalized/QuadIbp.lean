@@ -260,7 +260,7 @@ theorem quad_D_lower_box (α1 θ β y x Y w δ : ℝ) (hθ : |θ| ≤ 1) (hy0 : 
     exact mul_le_of_le_one_left hy0 hθ
   have h2 : |2 * β * x| ≤ 2 * |β| * w := by
     rw [abs_mul, abs_mul, abs_of_nonneg hx0, abs_of_pos (by norm_num : (0:ℝ) < 2)]
-    exact mul_le_mul_of_nonneg_left hxw (by positivity) |> fun h => by nlinarith [abs_nonneg β]
+    nlinarith [mul_le_mul_of_nonneg_left hxw (abs_nonneg β)]
   have h3 : |α1| - |θ * y| - |2 * β * x| ≤ |(α1 - θ * y) - 2 * β * x| := by
     have := abs_sub_abs_le_abs_sub α1 (θ * y + 2 * β * x)
     have h4 := abs_add_le (θ * y) (2 * β * x)
