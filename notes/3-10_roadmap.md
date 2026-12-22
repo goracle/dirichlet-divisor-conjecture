@@ -55,11 +55,20 @@
 > charge, not an assertion that factorial intermediates fit the ordinary
 > W*S word width. Commit 060cf1c adds this separation, and commit 1f3886d
 > packages it with the ordinary cached-setup theorem in
-> `highBandEtaSpectralSetupPlusTaylorTableBitCost_le_of_width`. These are
-> source-level additions only and await the user's local build. The remaining width task is now
-> narrower: prove a uniform O(S) bound for the non-Taylor evaluator
-> intermediates, then combine their cached setup/query charges with this
-> one-time O(S^5) coefficient-table construction.
+> `highBandEtaSpectralSetupPlusTaylorTableBitCost_le_of_width`. The user has now confirmed a green full repository build for the Taylor-table
+> split and the composed cached-setup cost theorem. The next source addition,
+> commit f72c757, introduces
+> `highBandEtaSpectralKernelNodeWeightOperationalWidthLedger` and its
+> eventual theorem. It packages the complete per-node raw arithmetic ledger
+> (including both endpoint phase tables and both complete finite-sum ledgers)
+> together with the explicit W*S storage-width theorem for the upper and lower
+> clamped primitive accumulators. This package is **awaiting the next local
+> build**. It deliberately does not pretend that every raw intermediate has
+> already been reduced to W*S bits: the factorial-backed Taylor intermediates
+> remain a separately charged O(S^2)-width table, while the remaining task is
+> to derive one uniform ordinary-width envelope for the non-Taylor internal
+> temporaries and the final node-weight accumulator, then instantiate the
+> setup/query cost bounds with the actual schedule constants.
 >
 > The common retained-band contract now derives uniform coefficient and
 > rational-phase errors from one parameter bundle. The explicit schedule
