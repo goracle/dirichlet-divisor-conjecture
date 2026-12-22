@@ -198,7 +198,7 @@ theorem quad_halfline_expansion (α β w δ : ℝ) (hw : 0 ≤ w) (hδ : 0 < δ)
         have hpowle : δ ^ (2 * R) ≤ ‖(α : ℂ) - 2 * (β : ℂ) * (x : ℂ)‖ ^ (2 * R) :=
           pow_le_pow_left₀ hδ.le (hD x hxI) _
         exact div_le_div_of_nonneg_left (norm_nonneg _) (pow_pos hδ _) hpowle)
-    rw [sub_zero] at this
+    rw [sub_zero, abs_of_nonneg hw] at this
     exact this
   have : (∫ x in (0 : ℝ)..w, quadPhase α β (x : ℂ)) -
       ∑ r ∈ Finset.range R, (-1 : ℂ) ^ r *
