@@ -84,3 +84,10 @@ the outer piece is the (5.27) Airy evaluation of the main-term integral on `[(α
 integral. Combined with `QuadAiryRecentre` (shift to the stationary-point-free base `y0`) this reduces the outer
 piece to evaluating `∫ u^i e(c u³ + η4' u² + η3' u + η0')`. Next: that evaluation (binomial expansion in `u`, then
 `saddle_total_error` / no-saddle bound).
+
+### QuadAirySaddleBridge (mid band)
+`airy_saddle_bridge_pt/_integral`: when the recentred quadratic coefficient is `p = -β` (β>0) and linear coefficient
+`q = 0` (i.e. `y0` is a real saddle of `c y³ + η4 y² + η3 y`), the recentred integral equals
+`e(η0') Σ_{i≤j} C(j,i) y0^{j-i} ∫ saddleIntegrand i c β`, exactly the shape of `saddle_two_sided_error`
+(two-sided `[−K2, K]`). Remaining for the mid band: existence of `y0` (discriminant `η4² ≥ 3 c η3`, root choice with
+`3 c y0 + η4 < 0`), the `|c|R ≤ β/3`-type side conditions, and the no-saddle regime.
