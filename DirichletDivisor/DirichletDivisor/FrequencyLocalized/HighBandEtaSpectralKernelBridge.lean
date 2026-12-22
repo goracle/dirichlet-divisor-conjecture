@@ -957,7 +957,7 @@ theorem highBandEtaSpectralKernelNodePhasesSignedWithPi_eq
 /-- The complete fixed-point trapezoid evaluator with one shared cached
 Machin approximation to π supplied to every node weight and signed phase. -/
 noncomputable def highBandEtaSpectralKernelTrapezoidValueWithPi
-    (r pArg p0 k L Lphase s M : ℕ) (X piScaled : ℤ) : GFx :=
+    (r pArg p0 k L Lphase s M : ℕ) (X piScaled : ℤ) : ℝ :=
   highBandKernelFixedPointTrapezoidValue
     (p0 + k + 2) M
     (fun j =>
