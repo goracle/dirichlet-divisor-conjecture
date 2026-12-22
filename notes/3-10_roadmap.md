@@ -2955,15 +2955,32 @@ trapezoid. The precision-`q` π cache remains caller-supplied and is used
 identically on both sides. The trapezoid bridge is proved only on
 `Finset.range M`, the entries actually consumed by the normalized finite mean.
 
-**Cost-ledger qualification:** the existing numerical word-operation
-coefficients have not yet been revised to explicitly charge all array
-materialization writes and every read in the new cache-backed path. Thus the
-cache/evaluator interface gap is now addressed at the source level, but the
-earlier `(242B+2003B^2)S^5` setup and `181BS^3` query figures should remain
-provisional until that memory-access pass is completed. Do not yet present
-them as a literal operation count for this new implementation.
+**Cost-ledger update:** the word-operation ledger now explicitly charges
+the concrete array access/materialization path. Each DFT summand includes an
+eta-sample array read; each new-frequency query includes a node-weight array
+read; and the setup includes
+`M + 4L + J + 3` cache-entry materializations (eta samples, signed DFT
+coefficients, signed integration scalars, node weights, and shared scalar
+entries). The per-mode fixed charge also accounts for coefficient
+normalization and the fixed reciprocal/scaling operations used to construct
+the integration scalar under the word-operation convention. Revised
+certificates and schedules are propagated through the cost files:
 
-This batch is source-added and awaits the user's local `lake build`; no build
-success is claimed. Claude's low/mid evaluator files were not touched. The
-lens-cap/high-residual omitted-subtree obligation remains open, so this is
-not a global `N^(3/10+o(1))` closure.
+- generic cached setup: `(251B+2006B^2)S^5) word operations;
+- one new frequency query: `182BS^3) word operations;
+- setup including the precision-p0 Machin cache:
+  `(11164B+2006B^2)S^5);
+- dual precision-p0 / precision-q Machin cache setup:
+  `(46675B+2006B^2)S^5).
+
+The schoolbook bit-cost bounds and the separate 1200S-bit width contract are
+updated consistently. These are still conditional word-operation bounds:
+the schoolbook reduction assumes the stated linear word-width contract, and
+the Machin constructions retain their separately charged precision budgets.
+The cache-table evaluator identity is source-formalized but both it and the
+revised cost cascade await the user's local `lake build`; no build success
+is claimed.
+
+Claude's low/mid evaluator files were not touched. The lens-cap/high-residual
+omitted-subtree obligation remains open, so this is not a global
+`N^(3/10+o(1))` closure.
