@@ -799,14 +799,17 @@ theorem highBand_middle_weight_nonneg_and_le_inv_sq
   have hp : 0 ≤ t ^ (-2 : ℝ) := by positivity
   constructor
   · exact mul_nonneg hv hp
-  · exact (mul_le_mul_of_nonneg_right hm hp)
+  · calc
+      highThetaCut (t / (2 * H)) * t ^ (-2 : ℝ) ≤
+          1 * t ^ (-2 : ℝ) := mul_le_mul_of_nonneg_right hm hp
+      _ = t ^ (-2 : ℝ) := by ring
 
 /-- Below the transition window, the middle term is exactly the
 unmodified reciprocal-square coefficient. The low-frequency core is
 therefore not a small error: it is the part that must be handled by the
 Bernoulli/spline evaluator. -/
 theorem highBand_middle_weight_eq_inv_sq_of_le
-    (H t : ℝ) (hH : 0 < H) (ht : 0 < t)
+    (H t : ℝ) (hH : 0 < H) (_ht : 0 < t)
     (hcut : t ≤ 4 * H / 3) :
     highBandMiddleWeight H t = t ^ (-2 : ℝ) := by
   unfold highBandMiddleWeight
