@@ -3081,6 +3081,12 @@ every positive slack \(\eta\), the combined factorization and cache-query
 bit cost is \(O(N^{3/10+\eta})\), conditional only on the existing external
 single-call Nat.minFac subexponential-time premise.
 
+The source also exposes `highBandEtaSpectralKernelFloorGridValueFromTables`:
+one shared materialized kernel cache is passed explicitly to each frequency
+query, and the canonical-table identity proves equality with the floor-grid
+value already used by the pair sum. This ties the multi-query cost to an
+actual reusable table-backed evaluator, not a rebuild-per-query wrapper.
+
 This replaces the immediately preceding finite-prefix/terminal-overhang
 attempt; that unnecessary intermediate construction has been removed.
 The new theorem and import are committed but **awaiting local lake build
