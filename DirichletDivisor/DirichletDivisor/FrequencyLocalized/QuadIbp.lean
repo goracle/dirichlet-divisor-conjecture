@@ -323,5 +323,30 @@ theorem quad_I1_expansion (α1 θ β w Y δ B a b : ℝ) (wt : ℝ → ℂ) (hθ
       (le_trans (norm_nonneg _) (hwt y hy'))
   · rw [abs_of_nonneg (sub_nonneg.mpr hab)]
 
+/-- A boundary term of the `x`-expansion at `α := α1 - θ y`, rewritten as an inverse power of the
+affine function `(α1 - 2 β x0) - θ y` of `y` times a linear phase in `y`:
+`k_r(x0) ψ(x0) = (c_r / 2πi) · (1/((α1-2βx0) - θ y))^(2r+1) · e(-θ x0 · y + (α1 x0 - β x0²))`.
+This is the form consumed by `airy_inv_power_eval` after `airyPhase_mul_linear`. -/
+theorem quad_boundary_term_eq (α1 θ β x0 y : ℝ) (r : ℕ) :
+    quadIbpK (α1 - θ * y) β (quadIbpH (α1 - θ * y) β) r x0 *
+        quadPhase (α1 - θ * y) β (x0 : ℂ) =
+      (quadIbpC β r / (2 * (Real.pi : ℂ) * Complex.I)) *
+        (1 / (((α1 - 2 * β * x0 : ℝ) : ℂ) - (θ : ℂ) * (y : ℂ))) ^ (2 * r + 1) *
+        Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+          (((-(θ * x0) : ℝ) : ℂ) * (y : ℂ) + (((α1 * x0 - β * x0 ^ 2 : ℝ)) : ℂ))) := by
+  have hD : ((α1 - θ * y : ℝ) : ℂ) - 2 * (β : ℂ) * (x0 : ℂ) =
+      ((α1 - 2 * β * x0 : ℝ) : ℂ) - (θ : ℂ) * (y : ℂ) := by push_cast; ring
+  have hE : quadPhase (α1 - θ * y) β (x0 : ℂ) =
+      Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+        (((-(θ * x0) : ℝ) : ℂ) * (y : ℂ) + (((α1 * x0 - β * x0 ^ 2 : ℝ)) : ℂ))) := by
+    unfold quadPhase
+    congr 1
+    push_cast
+    ring
+  rw [hE]
+  unfold quadIbpK quadIbpH
+  rw [hD]
+  ring
+
 end ThreeTen
 end DirichletDivisor
