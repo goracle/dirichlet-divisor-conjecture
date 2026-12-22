@@ -247,5 +247,26 @@ theorem airy_three_piece_asym (c η4 η3 η0 y0 s δ U1 U2 : ℝ) (j : ℕ) (hp 
     _ ≤ (‖A‖ + ‖B - S‖) + ‖C‖ := by gcongr; exact norm_add_le _ _
     _ ≤ _ := by linarith [hA, hC, hsaddle]
 
+/-- **Tail budget.** The first-derivative tail bound `2 b^j · 3/(2π s δ)` is at most `ε` as soon as
+`3 b^j ≤ π s δ ε`; this is the condition used to choose `δ` in the saddle assembly. -/
+theorem airy_tail_budget (b s δ ε : ℝ) (j : ℕ) (hb : 0 ≤ b) (hs : 0 < s) (hδ : 0 < δ)
+    (hε : 0 < ε) (h : 3 * b ^ j ≤ Real.pi * s * δ * ε) :
+    2 * b ^ j * (3 / (2 * Real.pi * (s * δ))) ≤ ε := by
+  have hpi := Real.pi_pos
+  have hd : 0 < 2 * Real.pi * (s * δ) := by positivity
+  have hb' : 0 ≤ b ^ j := pow_nonneg hb j
+  rw [← mul_div_assoc, div_le_iff₀ hd]
+  nlinarith [hb']
+
+/-- Same for the double-root tails `2 b^j · 3/(2π · 3|c|δ²)`. -/
+theorem airy_dr_tail_budget (b c δ ε : ℝ) (j : ℕ) (hb : 0 ≤ b) (hc : c ≠ 0) (hδ : 0 < δ)
+    (hε : 0 < ε) (h : b ^ j ≤ Real.pi * |c| * δ ^ 2 * ε) :
+    2 * b ^ j * (3 / (2 * Real.pi * (3 * |c| * δ ^ 2))) ≤ ε := by
+  have hpi := Real.pi_pos
+  have hcp : 0 < |c| := abs_pos.2 hc
+  have hd : 0 < 2 * Real.pi * (3 * |c| * δ ^ 2) := by positivity
+  rw [← mul_div_assoc, div_le_iff₀ hd]
+  nlinarith [pow_nonneg hb j]
+
 end ThreeTen
 end DirichletDivisor
