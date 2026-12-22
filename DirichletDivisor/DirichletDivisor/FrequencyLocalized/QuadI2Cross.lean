@@ -134,7 +134,7 @@ theorem quad_I2_y_eval (c η4 η3 η0 lam a b Y ρ : ℝ) (s N j : ℕ) (hab : a
       (1 / ((s : ℂ) + m + 1))) * airyPhaseTerm c η4 η3 η0 (j + m) y with hg
   have hgc : Continuous g := by
     rw [hg]
-    exact continuous_finset_sum _ (fun m _ =>
+    exact continuous_finsetSum _ (fun m _ =>
       continuous_const.mul (airyPhaseTerm_continuous c η4 η3 η0 (j + m)))
   have hjoint : Continuous (fun p : ℝ × ℝ => (p.2 : ℂ) ^ s *
       Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (((lam * p.1 : ℝ) : ℂ) * (p.2 : ℂ)))) := by
@@ -157,8 +157,7 @@ theorem quad_I2_y_eval (c η4 η3 η0 lam a b Y ρ : ℝ) (s N j : ℕ) (hab : a
       rw [hg, Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro m _
-      rw [hwt]
-      unfold airyPhaseTerm
+      rw [hwt, airyPhaseTerm_eq_pow_mul_phase]
       push_cast
       rw [mul_pow, pow_add]
       ring
@@ -175,8 +174,14 @@ theorem quad_I2_y_eval (c η4 η3 η0 lam a b Y ρ : ℝ) (s N j : ℕ) (hab : a
       ((2 * (Real.pi : ℂ) * Complex.I * (lam : ℂ)) ^ m / (m.factorial : ℂ) *
         (1 / ((s : ℂ) + m + 1))) * ∫ y in a..b, airyPhaseTerm c η4 η3 η0 (j + m) y := by
     rw [hg]
-    rw [intervalIntegral.integral_finsetSum (fun m _ =>
-      (continuous_const.mul (airyPhaseTerm_continuous c η4 η3 η0 (j + m))).intervalIntegrable _ _)]
+    beta_reduce
+    have hs := intervalIntegral.integral_finsetSum (μ := MeasureTheory.volume) (a := a) (b := b)
+      (s := Finset.range N)
+      (f := fun m y => ((2 * (Real.pi : ℂ) * Complex.I * (lam : ℂ)) ^ m / (m.factorial : ℂ) *
+        (1 / ((s : ℂ) + m + 1))) * airyPhaseTerm c η4 η3 η0 (j + m) y)
+      (fun m _ => (continuous_const.mul
+        (airyPhaseTerm_continuous c η4 η3 η0 (j + m))).intervalIntegrable _ _)
+    rw [hs]
     apply Finset.sum_congr rfl
     intro m _
     rw [intervalIntegral.integral_const_mul]
