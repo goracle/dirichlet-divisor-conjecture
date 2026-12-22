@@ -1,9 +1,11 @@
 import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralMachineCertificate
 import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCostCertified
 import DirichletDivisor.FrequencyLocalized.HighBandSplineFourierBridge
+import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralCachedTables
 
 
 set_option linter.style.whitespace false
+set_option maxHeartbeats 1000000
 
 namespace DirichletDivisor
 namespace ThreeTen
@@ -16,12 +18,10 @@ open HighBandBinaryQuotientTM2ControllerLift
 open HighBandBinaryQuotientPersistentLayout
 open HighBandBinaryQuotientTM2InitialInput
 
-/-- Dyadic high-band kernel value evaluated through the materialized
-spectral/DFT/node-weight cache. The two Machin constants are the canonical
-shared values at the phase and output precisions. -/
 /-- Dyadic high-band kernel query against a caller-supplied materialized
-cache. The table is an explicit input, so one table can be reused over the
-entire pair-band query batch. -/
+spectral/DFT/node-weight cache. Both Machin constants are stored at their
+canonical phase and output precisions. The table is an explicit input, so
+one setup can be reused over the entire pair-band query batch. -/
 noncomputable def highBandEtaSpectralKernelDyadicValueFromTables
     (N : ℕ) (tables : HighBandEtaSpectralKernelCachedTables)
     (X : ℤ) : ℝ :=
@@ -97,9 +97,11 @@ theorem highBandEtaSpectralKernelFloorGridValueFromTables_eq
           (piFx (highBandEtaSpectralPiBits N))
           (piFx (highBandEtaSpectralOutputBits N))) ξ =
       highBandEtaSpectralKernelFloorGridValue N ξ := by
-  simp [highBandEtaSpectralKernelFloorGridValueFromTables,
-    highBandEtaSpectralKernelFloorGridValue,
-    highBandEtaSpectralKernelDyadicValueFromTables_eq]
+  simpa only [highBandEtaSpectralKernelFloorGridValueFromTables,
+    highBandEtaSpectralKernelFloorGridValue] using
+    highBandEtaSpectralKernelDyadicValueFromTables_eq N
+      (highBandKernelFloorGridIndex
+        (2 ^ highBandEtaSpectralFrequencyBits N) ξ)
 
 /-- Actual schoolbook bit-operation count for one materialized dual-cache
 setup, Q real-frequency queries, the shared Taylor table, and both Machin
