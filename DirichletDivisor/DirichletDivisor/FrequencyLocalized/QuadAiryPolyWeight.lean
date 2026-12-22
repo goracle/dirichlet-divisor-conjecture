@@ -1,0 +1,61 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.QuadAiryDoubleRoot
+
+@[expose] public section
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+/-- The pure phase factor `e(c y³ + η4 y² + η3 y + η0)`. -/
+noncomputable def airyPhase (c η4 η3 η0 : ℝ) (y : ℝ) : ℂ :=
+  Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+    ((c : ℂ) * (y : ℂ) ^ 3 + (η4 : ℂ) * (y : ℂ) ^ 2 + (η3 : ℂ) * (y : ℂ) + (η0 : ℂ)))
+
+theorem airyPhase_norm (c η4 η3 η0 y : ℝ) : ‖airyPhase c η4 η3 η0 y‖ = 1 := by
+  unfold airyPhase
+  have h : 2 * (Real.pi : ℂ) * Complex.I *
+      ((c : ℂ) * (y : ℂ) ^ 3 + (η4 : ℂ) * (y : ℂ) ^ 2 + (η3 : ℂ) * (y : ℂ) + (η0 : ℂ)) =
+      ((2 * Real.pi * (c * y ^ 3 + η4 * y ^ 2 + η3 * y + η0) : ℝ) : ℂ) * Complex.I := by
+    push_cast; ring
+  rw [h, Complex.norm_exp_ofReal_mul_I]
+
+theorem airyPhaseTerm_eq_pow_mul_phase (c η4 η3 η0 : ℝ) (j : ℕ) (y : ℝ) :
+    airyPhaseTerm c η4 η3 η0 j y = (y : ℂ) ^ j * airyPhase c η4 η3 η0 y := rfl
+
+theorem airyPhase_continuous (c η4 η3 η0 : ℝ) : Continuous (airyPhase c η4 η3 η0) := by
+  unfold airyPhase; fun_prop
+
+/-- **Polynomial weight.** Integrating a polynomial weight `Σ_{u<m} coef_u y^u` against the phase is the
+corresponding combination of (5.27) integrals. This is the Taylor-reduction step of the `I1` branch. -/
+theorem airy_poly_weight_integral (c η4 η3 η0 a b : ℝ) (m : ℕ) (coef : ℕ → ℂ) :
+    (∫ y in a..b, (∑ u ∈ Finset.range m, coef u * (y : ℂ) ^ u) * airyPhase c η4 η3 η0 y) =
+      ∑ u ∈ Finset.range m, coef u * ∫ y in a..b, airyPhaseTerm c η4 η3 η0 u y := by
+  have hc : ∀ u, Continuous (airyPhaseTerm c η4 η3 η0 u) := airyPhaseTerm_continuous c η4 η3 η0
+  have h1 : ∀ y : ℝ, (∑ u ∈ Finset.range m, coef u * (y : ℂ) ^ u) * airyPhase c η4 η3 η0 y =
+      ∑ u ∈ Finset.range m, coef u * airyPhaseTerm c η4 η3 η0 u y := by
+    intro y
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl (fun u _ => ?_)
+    rw [airyPhaseTerm_eq_pow_mul_phase]; ring
+  simp_rw [h1]
+  rw [intervalIntegral.integral_finsetSum]
+  · refine Finset.sum_congr rfl (fun u _ => ?_)
+    rw [intervalIntegral.integral_const_mul]
+  · intro u _
+    exact ((hc u).const_mul (coef u)).intervalIntegrable _ _
+
+/-- **Remainder.** A weight bounded by `B` on `[a,b]` contributes at most `B (b-a)` against the phase. -/
+theorem airy_weight_remainder_bound (c η4 η3 η0 a b B : ℝ) (hab : a ≤ b) (R : ℝ → ℂ)
+    (hR : ∀ y ∈ Set.Icc a b, ‖R y‖ ≤ B) :
+    ‖∫ y in a..b, R y * airyPhase c η4 η3 η0 y‖ ≤ B * (b - a) := by
+  have h := intervalIntegral.norm_integral_le_of_norm_le_const (a := a) (b := b)
+    (f := fun y => R y * airyPhase c η4 η3 η0 y) (C := B) (by
+      intro y hy
+      rw [Set.uIoc_of_le hab] at hy
+      rw [norm_mul, airyPhase_norm, mul_one]
+      exact hR y ⟨hy.1.le, hy.2⟩)
+  rwa [abs_of_nonneg (sub_nonneg.2 hab)] at h
+
+end ThreeTen
+end DirichletDivisor
