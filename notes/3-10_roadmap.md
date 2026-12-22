@@ -2769,3 +2769,8 @@ small-column oscillations are controlled, but the middle/low evaluator and
 lens-cap/high-residual obligation remain open. Do not hand off to middle/low
 work as a completed high-mode package; the middle-transition evaluator is
 still a high-mode interface obligation.
+
+
+## 2026-12-22: quantitative middle-transition window
+
+Added `highBand_middle_transition_coeff_sum_le` and `highBand_middle_transition_cosine_small_columns_le` in `FrequencyLocalized/HighBandBernoulliPartition.lean` (commit `5d348d6`). For `H ≥ 1`, the transition window `(floor(4H/3), ceil(2H)]` has reciprocal-square majorant mass at most `27/(16H)`, giving a phase-uniform small-column contribution at most `27 A²/(16H)`. This isolates the transition interval as another `O(A²/H)` term. It does **not** evaluate the low-frequency plateau `h ≤ 4H/3`, where the middle weight is exactly `h⁻²`; that remaining core still requires the Bernoulli/spline evaluator. Source is committed but not yet locally build-validated.
