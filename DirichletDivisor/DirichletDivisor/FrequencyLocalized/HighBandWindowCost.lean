@@ -4427,13 +4427,19 @@ theorem highBand_restricted_columns_harmonic_eq_pair_sum_error_le_inv :
   have hdecomp :=
     highBand_restricted_columns_harmonic_eq_pair_sum_add_arithmetic_tails
       N Y A J H hA hAY hHpoisson hwindow
+  have hset :
+      Finset.Icc A Y =
+        (Finset.Icc 1 Y).filter (fun a => A ≤ a) := by
+    ext a
+    simp only [Finset.mem_Icc, Finset.mem_filter]
+    omega
   refine ⟨
     ∑ j ∈ Finset.range J,
       ∑ a ∈ Finset.Icc A Y,
         highBandColumnBandArithmeticTail
           N a (9 * (Real.log (N : ℝ)) ^ 2) H j,
     hdecomp, ?_⟩
-  simpa [Finset.sum_comm] using htailBound
+  simpa [hset] using htailBound
 
 end ThreeTen
 end DirichletDivisor
