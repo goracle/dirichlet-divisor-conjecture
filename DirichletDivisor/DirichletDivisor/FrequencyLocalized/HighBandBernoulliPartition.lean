@@ -379,7 +379,7 @@ theorem highBand_incutoff_coeff_sum_le
       apply mul_le_mul_of_nonneg_right _ (by positivity)
       exact (by exact_mod_cast hcard).trans hM
     _ = 9 / (4 * T) := by
-      have hT0 : T ≠ 0 := ne_of_gt hT
+      rw [Real.rpow_neg (by positivity : 0 ≤ 2 * T / 3), Real.rpow_two]
       field_simp
       <;> ring
 
@@ -517,7 +517,7 @@ theorem highBand_incutoff_cosine_small_columns_canonical_le
     A (⌊2 * T / 3⌋₊) (⌊T⌋₊) T x hT
   · have hf := Nat.lt_floor_add_one (2 * T / 3)
     linarith
-  · exact Nat.floor_le T
+  · exact Nat.floor_le (le_of_lt hT)
 
 /-- Exact finite geometric sum for the reciprocal dyadic scales. -/
 theorem highBand_reciprocal_dyadic_sum (J : ℕ) :
