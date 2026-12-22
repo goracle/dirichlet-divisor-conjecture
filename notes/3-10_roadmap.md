@@ -62,23 +62,28 @@
 > eventual theorem. It packages the complete per-node raw arithmetic ledger
 > (including both endpoint phase tables and both complete finite-sum ledgers)
 > together with the explicit W*S storage-width theorem for the upper and lower
-> clamped primitive accumulators. This package is **awaiting the next local
-> build**. The following commit, 2ddacf4, adds
-> `highBandEtaSpectralScheduledSetupAndQueryBitCost_le_of_width`. It
-> instantiates the generic setup and per-query operation counts at the
-> concrete grid-size, primitive-cutoff, outer-node, and precision schedules.
-> It includes the factorial-backed Taylor table once and gives an explicit
-> bound consisting of an O(S^7) cached-setup term plus two O(S^5) terms
-> (one query and one Taylor-table construction), with S=⌈log₂N⌉+1 and
-> absolute dimension constant B. The theorem remains conditional on the
-> ordinary W*S operand-width contract; it does not yet discharge that
-> contract for every non-Taylor internal temporary. Commit 2ddacf4 is
-> source-level and awaits the user's local build. It deliberately does not pretend that every raw intermediate has
-> already been reduced to W*S bits: the factorial-backed Taylor intermediates
-> remain a separately charged O(S^2)-width table, while the remaining task is
-> to derive one uniform ordinary-width envelope for the non-Taylor internal
-> temporaries and the final node-weight accumulator, then instantiate the
-> setup/query cost bounds with the actual schedule constants.
+> clamped primitive accumulators. The user has confirmed a green full build
+> through this ledger. Commit 2ddacf4 adds
+> `highBandEtaSpectralScheduledSetupAndQueryBitCost_le_of_width`, which
+> instantiates cached setup, one-query operation counts, and the one-time
+> factorial-backed Taylor table at the concrete grid-size, cutoff, outer-node,
+> and precision schedules. Its bound is an O(S^7) cached-setup term plus two
+> O(S^5) terms (one query and one Taylor-table construction), with
+> S=⌈log₂N⌉+1 and absolute dimension constant B. The user has now confirmed a
+> green full build through this scheduled cost theorem as well. Commit 9fb9f25
+> adds `highBandEtaSpectralCertifiedSetupAndQueryBitCost_eventually`, a
+> single eventual theorem that pairs the uniform per-node operational-width
+> ledger with the scheduled setup/query/Taylor schoolbook bit-cost bound,
+> instantiating W with the actual proved
+> `highBandEtaSpectralWordWidthConstant`. The ordinary-width contract is
+> therefore no longer a free parameter in this combined certificate. The
+> raw ledger still exposes factorial-backed Taylor intermediates at their
+> genuine O(S^2) width, charged separately; the next refinement is to audit
+> and tighten the remaining operation-level accounting (especially the
+> distinction between cached one-time setup and repeated per-node/query work),
+> rather than claiming an unproved uniform bound for every raw Taylor
+> intermediate. Commit 9fb9f25 is the latest source addition and awaits the
+> user's local build.
 >
 > The common retained-band contract now derives uniform coefficient and
 > rational-phase errors from one parameter bundle. The explicit schedule
