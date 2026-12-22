@@ -1,4 +1,5 @@
 import DirichletDivisor.FrequencyLocalized.HighBandBernoulliPartition
+import DirichletDivisor.ThreeTen.BernoulliReal
 import DirichletDivisor.HigherSplineMain
 
 set_option linter.style.whitespace false
