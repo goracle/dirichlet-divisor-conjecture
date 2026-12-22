@@ -19,6 +19,12 @@ namespace DirichletDivisor
 namespace ThreeTen
 
 open HighBandFactorizationMachineBridge
+open HighBandBinaryQuotientTM2TimedCorrectness
+open HighBandBinaryQuotientTM2AccumulatorCorrectness
+open HighBandBinaryQuotientTM2Lift
+open HighBandBinaryQuotientTM2ControllerLift
+open HighBandBinaryQuotientPersistentLayout
+open HighBandBinaryQuotientTM2InitialInput
 
 /-- The spectral interior approximation and the actual repeated-factorization
 TM2 certificate hold on the same balanced high-band window.
