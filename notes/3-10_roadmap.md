@@ -2040,3 +2040,22 @@ primitive work.
 Validation: the user confirmed the preceding Machin-cost module/import
 build green. Commit `3dfba1b` is a source-only addition and awaits a fresh
 Lean build. Do not claim the evaluator-to-cost certificate is complete.
+
+
+## Cached-π signed phase table (2026-12-21; build pending)
+
+Commits `922ee4c` and `ef8d4b8` add
+`highBandEtaSpectralKernelNodePhaseSignedFixedPointWithPi` and
+`highBandEtaSpectralKernelNodePhasesSignedWithPi`. The signed rational
+node phase now has the same explicit cached-π calling convention as the
+primitive weight table, with pointwise equality to the legacy phase when
+`piScaled = piFx p0`.
+
+The cached weight and signed-phase tables can therefore be constructed
+from one shared Machin integer, rather than independently invoking
+`piFx p0` at every node/phase. This is still an API/equality layer: the
+existing analytic trapezoid theorem remains phrased using legacy tables,
+and no revised operation-count theorem has yet been proved. Next, compose
+the two cached tables in a cached trapezoid wrapper via the pointwise
+equality lemmas, then audit the full table-building call graph and charge
+the one-time Machin construction plus every remaining node/phase operation.
