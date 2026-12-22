@@ -2380,3 +2380,35 @@ the balanced cutoff and frequency-scale hypotheses and does not claim the
 full DDC bound: the middle-transition/small-column and remaining global
 assembly obligations are still outstanding. This source update awaits the
 next full `lake build`.
+
+## Spectral high-band interior/TM2 certificate validated (2026-12-22)
+
+The user has now confirmed a full repository `lake build` green after the
+spectral interior-plus-tail assembly and the actual repeated-factorization
+TM2 integration. The validated chain includes:
+
+- `highBandEtaSpectralDyadicInteriorPairSumError_le_inv`: the dual-cached
+  floor-grid replacement of the once-per-product dyadic interior is bounded
+  by 1/N;
+- `highBand_spectral_harmonic_sum_error_le_two_inv`: the signed arithmetic
+  tail and spectral interior replacement combine to give a 2/N error for the
+  complete finite high-band harmonic sum;
+- `highBand_spectral_harmonic_and_minFac_tm2_certificate`: the same balanced
+  product window carries the genuine timed TM2 output, decoded canonical
+  factor list/product identity, and factorization/divisor-fiber work bound;
+- `highBand_spectral_harmonic_and_minFac_tm2_rpow_certificate`: for every
+  positive slack eta, the actual machine has a pointwise m^(eta/3) runtime
+  envelope and the once-per-product high-band work is O(N^(3/10+eta)).
+
+The PairBudget namespace repair and absolute-value triangle inequality repair
+were committed as 2c1538a, 6169215, and ec78984. The final build confirmation
+validates these source additions together with the preceding dual-cache
+quadrature/floor-grid path. This is a meaningful high-mode milestone, but it
+is **not** the full DDC theorem: the middle-transition/small-column term and
+its coupling to the low/mid evaluator remain outstanding. Those are not to be
+silently inferred from the high-mode 2/N estimate. The high-mode proof chain
+is now closed at the current balanced-window interface; next global work is
+to combine it with the separately owned low/mid result and prove the
+remaining transition/small-column estimate. Keep the frozen generic
+bit-cost modules untouched, and do not resume operation-count audits until
+the proof assembly is complete.
