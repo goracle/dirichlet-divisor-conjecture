@@ -337,5 +337,170 @@ theorem highBand_terminal_cosine_overhang_small_columns_le
   exact houter.trans
     (highBand_terminal_overhang_small_columns_canonical_le A T hT)
 
+
+/-- The in-cutoff portion of a high band has a reciprocal-scale bound.
+If the interval starts at or above 2T/3 and ends at or below T, then
+there are at most T terms, each bounded by (2T/3)^(-2). -/
+theorem highBand_incutoff_coeff_sum_le
+    (L M : ℕ) (T : ℝ) (hT : 0 < T)
+    (hL : 2 * T / 3 ≤ (L : ℝ) + 1)
+    (hM : (M : ℝ) ≤ T) :
+    (∑ h ∈ Finset.Ioc L M, highBandWeight T (h : ℝ)) ≤
+      9 / (4 * T) := by
+  have hcard : (Finset.Ioc L M).card ≤ M := by
+    rw [Nat.card_Ioc]
+    omega
+  have hpoint :
+      ∀ h ∈ Finset.Ioc L M,
+        highBandWeight T (h : ℝ) ≤ (2 * T / 3) ^ (-2 : ℝ) := by
+    intro h hh
+    have hLh : (L : ℝ) + 1 ≤ (h : ℝ) := by
+      have hn := Finset.mem_Ioc.mp hh
+      exact_mod_cast (show L + 1 ≤ h by omega)
+    have hfreq : 2 * T / 3 ≤ (h : ℝ) :=
+      le_trans hL hLh
+    have hhpos : 0 < (h : ℝ) := lt_of_lt_of_le (by positivity) hfreq
+    have hbase : 0 < 2 * T / 3 := by positivity
+    have hw :=
+      (highBand_weight_nonneg_and_le_inv_sq T (h : ℝ) hT hhpos).2
+    calc
+      highBandWeight T (h : ℝ) ≤ (h : ℝ) ^ (-2 : ℝ) := hw
+      _ ≤ (2 * T / 3) ^ (-2 : ℝ) := by
+        rw [Real.rpow_neg hhpos.le, Real.rpow_neg hbase.le,
+          Real.rpow_two, Real.rpow_two]
+        exact inv_anti₀ (by positivity)
+          (pow_le_pow_left₀ hbase.le hfreq 2)
+  calc
+    (∑ h ∈ Finset.Ioc L M, highBandWeight T (h : ℝ)) ≤
+      ∑ _h ∈ Finset.Ioc L M, (2 * T / 3) ^ (-2 : ℝ) :=
+      Finset.sum_le_sum hpoint
+    _ = ((Finset.Ioc L M).card : ℝ) * (2 * T / 3) ^ (-2 : ℝ) := by simp
+    _ ≤ (T : ℝ) * (2 * T / 3) ^ (-2 : ℝ) := by
+      apply mul_le_mul_of_nonneg_right _ (by positivity)
+      exact (by exact_mod_cast hcard).trans hM
+    _ = 9 / (4 * T) := by
+      have hT0 : T ≠ 0 := ne_of_gt hT
+      field_simp
+      <;> ring
+
+/-- The small-column in-cutoff cosine sum for one high band is
+O(A²/T), uniformly in the phase.  This is the complementary interval
+to the terminal overhang estimate: its frequencies lie in (L,M] with
+2T/3 ≤ L+1 and M ≤ T. -/
+theorem highBand_incutoff_cosine_small_columns_le
+    (A L M : ℕ) (T x : ℝ) (hT : 0 < T)
+    (hL : 2 * T / 3 ≤ (L : ℝ) + 1)
+    (hM : (M : ℝ) ≤ T) :
+    |∑ a ∈ Finset.Icc 1 A,
+      (a : ℝ) *
+        (∑ h ∈ Finset.Ioc L M,
+          highBandWeight T (h : ℝ) *
+            Real.cos (2 * Real.pi * (h : ℝ) * x))| ≤
+      (A : ℝ) ^ 2 * (9 / (4 * T)) := by
+  have hinner :
+      ∀ a ∈ Finset.Icc 1 A,
+        |∑ h ∈ Finset.Ioc L M,
+          highBandWeight T (h : ℝ) *
+            Real.cos (2 * Real.pi * (h : ℝ) * x)| ≤
+        ∑ h ∈ Finset.Ioc L M, highBandWeight T (h : ℝ) := by
+    intro a ha
+    calc
+      |∑ h ∈ Finset.Ioc L M,
+          highBandWeight T (h : ℝ) *
+            Real.cos (2 * Real.pi * (h : ℝ) * x)|
+        ≤ ∑ h ∈ Finset.Ioc L M,
+            |highBandWeight T (h : ℝ) *
+              Real.cos (2 * Real.pi * (h : ℝ) * x)| :=
+          Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ h ∈ Finset.Ioc L M, highBandWeight T (h : ℝ) := by
+        apply Finset.sum_le_sum
+        intro h hh
+        have hhpos : 0 < (h : ℝ) := by
+          have hh' := Finset.mem_Ioc.mp hh
+          exact lt_of_lt_of_le (by positivity)
+            (le_trans hL (by
+              have hn : L + 1 ≤ h := by omega
+              exact_mod_cast hn))
+        have hw :=
+          (highBand_weight_nonneg_and_le_inv_sq T (h : ℝ) hT hhpos).1
+        rw [abs_mul, abs_of_nonneg hw]
+        exact mul_le_of_le_one_right hw (Real.abs_cos_le_one _)
+  have houter :
+      |∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) *
+          (∑ h ∈ Finset.Ioc L M,
+            highBandWeight T (h : ℝ) *
+              Real.cos (2 * Real.pi * (h : ℝ) * x))| ≤
+      ∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) * (∑ h ∈ Finset.Ioc L M,
+          highBandWeight T (h : ℝ)) := by
+    calc
+      |∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) *
+          (∑ h ∈ Finset.Ioc L M,
+            highBandWeight T (h : ℝ) *
+              Real.cos (2 * Real.pi * (h : ℝ) * x))|
+        ≤ ∑ a ∈ Finset.Icc 1 A,
+            |(a : ℝ) *
+              (∑ h ∈ Finset.Ioc L M,
+                highBandWeight T (h : ℝ) *
+                  Real.cos (2 * Real.pi * (h : ℝ) * x))| :=
+          Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ a ∈ Finset.Icc 1 A,
+            (a : ℝ) * (∑ h ∈ Finset.Ioc L M,
+              highBandWeight T (h : ℝ)) := by
+        apply Finset.sum_le_sum
+        intro a ha
+        have ha0 : 0 ≤ (a : ℝ) := Nat.cast_nonneg _
+        rw [abs_mul, abs_of_nonneg ha0]
+        exact mul_le_mul_of_nonneg_left (hinner a ha) ha0
+  have hcoeff := highBand_incutoff_coeff_sum_le L M T hT hL hM
+  have hcard : (Finset.Icc 1 A).card ≤ A := by
+    rw [Nat.card_Icc]
+    omega
+  have hterm :
+      ∀ a ∈ Finset.Icc 1 A,
+        (a : ℝ) * (∑ h ∈ Finset.Ioc L M,
+          highBandWeight T (h : ℝ)) ≤
+        (A : ℝ) * (9 / (4 * T)) := by
+    intro a ha
+    have haA : (a : ℝ) ≤ (A : ℝ) := by
+      exact_mod_cast (Finset.mem_Icc.mp ha).2
+    have ha0 : 0 ≤ (a : ℝ) := Nat.cast_nonneg _
+    have hsum0 : 0 ≤ ∑ h ∈ Finset.Ioc L M,
+        highBandWeight T (h : ℝ) := by
+      apply Finset.sum_nonneg
+      intro h hh
+      have hhpos : 0 < (h : ℝ) := by
+        have hn : L + 1 ≤ h := by omega
+        exact lt_of_lt_of_le (by positivity)
+          (le_trans hL (by exact_mod_cast hn))
+      exact (highBand_weight_nonneg_and_le_inv_sq T (h : ℝ) hT hhpos).1
+    calc
+      (a : ℝ) * (∑ h ∈ Finset.Ioc L M,
+        highBandWeight T (h : ℝ)) ≤
+        (A : ℝ) * (∑ h ∈ Finset.Ioc L M,
+          highBandWeight T (h : ℝ)) :=
+        mul_le_mul_of_nonneg_right haA hsum0
+      _ ≤ (A : ℝ) * (9 / (4 * T)) :=
+        mul_le_mul_of_nonneg_left hcoeff (by positivity)
+  have hsum :
+      (∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) * (∑ h ∈ Finset.Ioc L M,
+          highBandWeight T (h : ℝ))) ≤
+      (A : ℝ) ^ 2 * (9 / (4 * T)) := by
+    calc
+      (∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) * (∑ h ∈ Finset.Ioc L M,
+          highBandWeight T (h : ℝ))) ≤
+        ∑ _a ∈ Finset.Icc 1 A, (A : ℝ) * (9 / (4 * T)) :=
+        Finset.sum_le_sum hterm
+      _ = ((Finset.Icc 1 A).card : ℝ) * ((A : ℝ) * (9 / (4 * T))) := by simp
+      _ ≤ (A : ℝ) * ((A : ℝ) * (9 / (4 * T))) := by
+        apply mul_le_mul_of_nonneg_right _ (by positivity)
+        exact_mod_cast hcard
+      _ = (A : ℝ) ^ 2 * (9 / (4 * T)) := by ring
+  exact houter.trans hsum
+
 end ThreeTen
 end DirichletDivisor
