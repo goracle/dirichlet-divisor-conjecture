@@ -4003,5 +4003,70 @@ theorem highBand_factorization_work_eventually_balanced_log_count_of_subexponent
     hN hY hH hCF hMinFac
 
 
+
+/-- Exact finite Poisson identity on an arbitrary column interval.
+This is the range-local form needed by the global assembly: the small
+columns can be handled by the exact Bernoulli evaluation, while the
+high-band harmonic/Poisson conversion is applied only on the complementary
+large-column interval. No estimate or truncation is hidden in this identity. -/
+theorem highBand_column_interval_finite_dyadic_poisson_identity
+    (N A Y J : ℕ) (H : ℝ)
+    (hA : 1 ≤ A) (hH : 3 / 2 ≤ H) :
+    (∑ a ∈ Finset.Icc A Y,
+      ∑ j ∈ Finset.range J,
+        highBandColumnBandHarmonicSum N a H j) =
+    ∑ j ∈ Finset.range J,
+      ∑ a ∈ Finset.Icc A Y,
+        highBandColumnBandLatticeSum N a H j := by
+  calc
+    (∑ a ∈ Finset.Icc A Y,
+      ∑ j ∈ Finset.range J,
+        highBandColumnBandHarmonicSum N a H j) =
+      ∑ a ∈ Finset.Icc A Y,
+        ∑ j ∈ Finset.range J,
+          highBandColumnBandLatticeSum N a H j := by
+            apply Finset.sum_congr rfl
+            intro a ha
+            apply Finset.sum_congr rfl
+            intro j hj
+            exact highBand_column_band_poisson_eq N a H j hH
+              (le_trans hA (Finset.mem_Icc.mp ha).1)
+    _ = ∑ j ∈ Finset.range J,
+          ∑ a ∈ Finset.Icc A Y,
+            highBandColumnBandLatticeSum N a H j := by
+          rw [Finset.sum_comm]
+
+/-- The all-column finite dyadic Poisson identity splits exactly at an
+arbitrary positive small-column cutoff. The small-column piece and the
+large-column piece are disjoint, and their sum is the original
+all-column harmonic contribution. -/
+theorem highBand_all_columns_harmonic_sum_split
+    (N X₀ Y J : ℕ) (H : ℝ)
+    (hX : 1 ≤ X₀) (hXY : X₀ ≤ Y) :
+    (∑ a ∈ Finset.Icc 1 Y,
+      ∑ j ∈ Finset.range J,
+        highBandColumnBandHarmonicSum N a H j) =
+      (∑ a ∈ Finset.Icc 1 (X₀ - 1),
+        ∑ j ∈ Finset.range J,
+          highBandColumnBandHarmonicSum N a H j) +
+      (∑ a ∈ Finset.Icc X₀ Y,
+        ∑ j ∈ Finset.range J,
+          highBandColumnBandHarmonicSum N a H j) := by
+  have hdisj :
+      Finset.Icc 1 Y =
+        Finset.Icc 1 (X₀ - 1) ∪ Finset.Icc X₀ Y := by
+    ext a
+    simp only [Finset.mem_Icc, Finset.mem_union]
+    omega
+  have hdisjoint :
+      Disjoint (Finset.Icc 1 (X₀ - 1))
+        (Finset.Icc X₀ Y) := by
+    apply Finset.disjoint_left.mpr
+    intro a ha hb
+    have h₁ := (Finset.mem_Icc.mp ha).2
+    have h₂ := (Finset.mem_Icc.mp hb).1
+    omega
+  rw [hdisj, Finset.sum_union hdisjoint]
+
 end ThreeTen
 end DirichletDivisor
