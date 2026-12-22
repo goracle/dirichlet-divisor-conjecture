@@ -82,14 +82,20 @@
 > and tighten the remaining operation-level accounting (especially the
 > distinction between cached one-time setup and repeated per-node/query work),
 > rather than claiming an unproved uniform bound for every raw Taylor
-> intermediate. The first attempt placed this final composition in the already-large
-> `HighBandEtaSpectralBitCost.lean`; the user's build then OOM'd while compiling
-> that module. In response, commit e79b947 removes the composition from the
-> core file, commit 01012fe places it in the separate
-> `HighBandEtaSpectralBitCostCertified.lean`, and commit 244dd8a imports that
-> module after the core bit-cost module. The core file is now back to its
-> pre-composition size; the split is intended to reduce peak elaboration memory
-> for that target. The new module/import split is awaiting a local build check.
+> intermediate. The first split was insufficient: after moving the final certificate theorem
+> out, the user still observed OOM while compiling
+> `HighBandEtaSpectralBitCost.lean`. Inspection showed that the scheduled
+> instantiation theorem `highBandEtaSpectralScheduledSetupAndQueryBitCost_le_of_width`
+> was still in that same core module. Commits 585b690 and d36387d now move that
+> theorem into the dedicated `HighBandEtaSpectralBitCostSchedule.lean` module;
+> the final broad `omega` call in its proof is replaced by associative/
+> commutative addition normalization. Commits 4ca7ffe and ca9dc32 update the
+> certified-module and umbrella import chain. The core file is now 117 lines
+> and contains only the generic word-cost and Taylor-table bounds. The schedule
+> module contains the concrete schedule instantiation, and the final
+> certificate remains in its own module. This second compilation-boundary
+> split is awaiting local build validation; do not mark the OOM resolved until
+> the user confirms that the full `lake build` passes.
 >
 > The common retained-band contract now derives uniform coefficient and
 > rational-phase errors from one parameter bundle. The explicit schedule
