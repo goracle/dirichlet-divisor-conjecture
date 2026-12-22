@@ -87,5 +87,32 @@ theorem inv_sub_theta_poly_remainder (α θ y : ℝ) (hα : α ≠ 0) (hay : α 
   rw [mul_pow]
   ring
 
+/-- **Remainder norm.** For `|θ| = 1` and `|y| ≤ |α|/2`, the geometric remainder is at most
+`2 (|y|/|α|)^m / |α|`. -/
+theorem inv_sub_theta_remainder_norm (α θ y : ℝ) (hα : α ≠ 0) (hθ : |θ| = 1)
+    (hy : |y| ≤ |α| / 2) (m : ℕ) :
+    ‖((θ : ℂ) * (y : ℂ)) ^ m / ((α : ℂ) ^ m * ((α : ℂ) - (θ : ℂ) * (y : ℂ)))‖ ≤
+      2 * (|y| / |α|) ^ m / |α| := by
+  have hap : 0 < |α| := abs_pos.2 hα
+  have hty : |θ * y| = |y| := by rw [abs_mul, hθ, one_mul]
+  have hlow : |α| / 2 ≤ |α - θ * y| := by
+    have h1 : |α| - |θ * y| ≤ |α - θ * y| := abs_sub_abs_le_abs_sub α (θ * y)
+    rw [hty] at h1
+    linarith
+  have hnum : ‖((θ : ℂ) * (y : ℂ)) ^ m‖ = |y| ^ m := by
+    rw [norm_pow, ← Complex.ofReal_mul, Complex.norm_real, Real.norm_eq_abs, hty]
+  have hden1 : ‖(α : ℂ) ^ m‖ = |α| ^ m := by
+    rw [norm_pow, Complex.norm_real, Real.norm_eq_abs]
+  have hden2 : ‖(α : ℂ) - (θ : ℂ) * (y : ℂ)‖ = |α - θ * y| := by
+    rw [← Complex.ofReal_mul, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+  rw [norm_div, norm_mul, hnum, hden1, hden2]
+  have hpow : 0 < |α| ^ m := pow_pos hap m
+  have hkey : |y| ^ m / (|α| ^ m * |α - θ * y|) ≤ |y| ^ m / (|α| ^ m * (|α| / 2)) :=
+    div_le_div_of_nonneg_left (pow_nonneg (abs_nonneg y) m) (by positivity)
+      (mul_le_mul_of_nonneg_left hlow hpow.le)
+  refine hkey.trans (le_of_eq ?_)
+  rw [div_pow]
+  field_simp
+
 end ThreeTen
 end DirichletDivisor
