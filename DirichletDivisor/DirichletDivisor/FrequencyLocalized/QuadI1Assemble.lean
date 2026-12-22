@@ -181,5 +181,71 @@ theorem quad_bdy_integrable (c η4 η3 η0 α1 θ β x0 a b : ℝ) (j r : ℕ) (
     (by fun_prop : Continuous fun y : ℝ => (y : ℂ) ^ j).mul (airyPhase_continuous c η4 η3 η0)
   exact h3.continuousOn.mul ((continuousOn_const.mul h1).mul h2.continuousOn)
 
+/-- Continuity of a weighted boundary term on `[a,b]` when the affine denominator does not vanish. -/
+theorem quad_bdy_continuousOn (c η4 η3 η0 α1 θ β x0 a b : ℝ) (j r : ℕ) (hab : a ≤ b)
+    (hne : ∀ y ∈ Set.Icc a b, (α1 - 2 * β * x0) - θ * y ≠ 0) :
+    ContinuousOn
+      (fun y => ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) * quadBdy α1 θ β x0 r y)
+      (Set.Icc a b) := by
+  have hcne : ∀ y ∈ Set.Icc a b,
+      (((α1 - 2 * β * x0 : ℝ) : ℂ) - (θ : ℂ) * (y : ℂ)) ≠ 0 := by
+    intro y hy h
+    apply hne y hy
+    exact_mod_cast h
+  have hfun : (fun y : ℝ => ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) * quadBdy α1 θ β x0 r y) =
+      fun y : ℝ => ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) *
+        (quadIbpC β r / (2 * (Real.pi : ℂ) * Complex.I) *
+          (1 / (((α1 - 2 * β * x0 : ℝ) : ℂ) - (θ : ℂ) * (y : ℂ))) ^ (2 * r + 1) *
+          Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+            ((((-(θ * x0) : ℝ)) : ℂ) * (y : ℂ) + (((α1 * x0 - β * x0 ^ 2 : ℝ)) : ℂ)))) := by
+    funext y
+    unfold quadBdy
+    rw [quad_boundary_term_eq]
+  rw [hfun]
+  have h1 : ContinuousOn (fun y : ℝ => (1 / (((α1 - 2 * β * x0 : ℝ) : ℂ) - (θ : ℂ) * (y : ℂ))) ^
+      (2 * r + 1)) (Set.Icc a b) :=
+    ContinuousOn.pow (ContinuousOn.div continuousOn_const (by fun_prop) hcne) _
+  have h2 : Continuous (fun y : ℝ => Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+      ((((-(θ * x0) : ℝ)) : ℂ) * (y : ℂ) + (((α1 * x0 - β * x0 ^ 2 : ℝ)) : ℂ)))) := by
+    fun_prop
+  have h3 : Continuous (fun y : ℝ => ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y)) :=
+    (by fun_prop : Continuous fun y : ℝ => (y : ℂ) ^ j).mul (airyPhase_continuous c η4 η3 η0)
+  exact h3.continuousOn.mul ((continuousOn_const.mul h1).mul h2.continuousOn)
+
+/-- Integrability of the whole weighted expansion `wt · S_R` (discharges `hi2` of `quad_I1_full`). -/
+theorem quad_S_integrable (c η4 η3 η0 α1 θ β w a b : ℝ) (j R : ℕ) (hab : a ≤ b)
+    (hnew : ∀ y ∈ Set.Icc a b, (α1 - 2 * β * w) - θ * y ≠ 0)
+    (hne0 : ∀ y ∈ Set.Icc a b, (α1 - 2 * β * 0) - θ * y ≠ 0) :
+    IntervalIntegrable
+      (fun y => ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) *
+        ∑ r ∈ Finset.range R, (-1 : ℂ) ^ r *
+          (quadIbpK (α1 - θ * y) β (quadIbpH (α1 - θ * y) β) r w *
+              quadPhase (α1 - θ * y) β (w : ℂ) -
+            quadIbpK (α1 - θ * y) β (quadIbpH (α1 - θ * y) β) r 0 *
+              quadPhase (α1 - θ * y) β ((0 : ℝ) : ℂ)))
+      MeasureTheory.volume a b := by
+  have hpt : ∀ y : ℝ, ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) *
+        ∑ r ∈ Finset.range R, (-1 : ℂ) ^ r *
+          (quadIbpK (α1 - θ * y) β (quadIbpH (α1 - θ * y) β) r w *
+              quadPhase (α1 - θ * y) β (w : ℂ) -
+            quadIbpK (α1 - θ * y) β (quadIbpH (α1 - θ * y) β) r 0 *
+              quadPhase (α1 - θ * y) β ((0 : ℝ) : ℂ)) =
+      ∑ r ∈ Finset.range R, (-1 : ℂ) ^ r *
+        (((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) * quadBdy α1 θ β w r y -
+          ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) * quadBdy α1 θ β 0 r y) := by
+    intro y
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro r _
+    unfold quadBdy
+    ring
+  simp_rw [hpt]
+  refine ContinuousOn.intervalIntegrable ?_
+  rw [Set.uIcc_of_le hab]
+  refine continuousOn_finset_sum _ (fun r _ => ?_)
+  exact continuousOn_const.mul
+    ((quad_bdy_continuousOn c η4 η3 η0 α1 θ β w a b j r hab hnew).sub
+      (quad_bdy_continuousOn c η4 η3 η0 α1 θ β 0 a b j r hab hne0))
+
 end ThreeTen
 end DirichletDivisor
