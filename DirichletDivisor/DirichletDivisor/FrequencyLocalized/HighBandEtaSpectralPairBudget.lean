@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralFloorGrid
+public import DirichletDivisor.FrequencyLocalized.HighBandWindowCost
 
 @[expose] public section
 
@@ -200,3 +201,63 @@ theorem highBand_spectral_harmonic_sum_error_le_two_inv :
     _ ≤ 1 / (N : ℝ) + 1 / (N : ℝ) :=
       add_le_add herror hpairBound
     _ = 2 / (N : ℝ) := by ring
+
+
+/-- Joint high-mode certificate: the harmonic-to-spectral replacement has
+error at most 2/N, while the deterministic once-per-product factorization
+and divisor-fiber work is bounded by the existing balanced-window ledger.
+This packages the analytic and arithmetic obligations over the same call
+set, so a downstream total-cost theorem cannot silently use different
+windows for approximation and factorization. -/
+theorem highBand_spectral_harmonic_and_factorization_certificate
+    (factorCost : ℕ → ℝ) :
+    ∃ N₀ : ℝ, 2 ≤ N₀ ∧
+      ∀ N Y : ℕ, ∀ H F D : ℝ,
+        N₀ ≤ (N : ℝ) →
+        1 ≤ Y →
+        Y ^ 30 ≤ N ^ 11 →
+        (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+        3 / 2 ≤ H →
+        (Y : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) / H < (N : ℝ) →
+        0 ≤ F →
+        0 ≤ D →
+        (∀ m ∈ highBandFactorizationCalls
+            N Y (9 * (Real.log (N : ℝ)) ^ 2) H, factorCost m ≤ F) →
+        (∀ m ∈ highBandFactorizationCalls
+            N Y (9 * (Real.log (N : ℝ)) ^ 2) H,
+          (dYX Y
+            (⌊(N : ℝ) + (Y : ℝ) *
+              (9 * (Real.log (N : ℝ)) ^ 2) / H⌋₊ + 1) m : ℝ) ≤ D) →
+        |(∑ a ∈ Finset.Icc 1 Y,
+            ∑ j ∈ Finset.range (highBandFiniteBandCount N),
+              highBandColumnBandHarmonicSum N a H j) -
+          (∑ j ∈ Finset.range (highBandFiniteBandCount N),
+            ∑ p ∈ highBandBandInteriorPairSet N Y
+                (9 * (Real.log (N : ℝ)) ^ 2) H
+                (H * (2 : ℝ) ^ (j + 1)),
+              highBandPairKernelApproxContribution (N : ℝ)
+                (H * (2 : ℝ) ^ (j + 1)) p
+                (highBandEtaSpectralKernelFloorGridValue N))| ≤
+          2 / (N : ℝ) ∧
+        highBandFactorizationWork N Y (highBandFiniteBandCount N)
+            (9 * (Real.log (N : ℝ)) ^ 2) H factorCost ≤
+          (N : ℝ) ^ (3 / 10 : ℝ) *
+            (18 * (Real.log (N : ℝ)) ^ 2 + 1) *
+              (F + ((highBandFiniteBandCount N : ℝ) + 1) * D) := by
+  obtain ⟨Nerr, hNerr, herr⟩ :=
+    highBand_spectral_harmonic_sum_error_le_two_inv
+  let N₀ : ℝ := max Nerr 2
+  have hN₀ : 2 ≤ N₀ := le_max_right Nerr 2
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N Y H F D hN hY1 hY hH hHpoisson hwindow hFnonneg hDnonneg hF hD
+  have hNerr' : Nerr ≤ (N : ℝ) :=
+    le_trans (le_max_left Nerr 2) hN
+  have hNreal : (2 : ℝ) ≤ (N : ℝ) :=
+    le_trans hN₀ hN
+  have hNnat : 2 ≤ N := by exact_mod_cast hNreal
+  have herror := herr N Y H hNerr' hY1 hY hH hHpoisson hwindow
+  have hwork :=
+    highBand_factorization_work_le_balanced
+      N Y (highBandFiniteBandCount N) H F D factorCost
+      hNnat hY hH hFnonneg hF hD hDnonneg
+  exact ⟨herror, hwork⟩
