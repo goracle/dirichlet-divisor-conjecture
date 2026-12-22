@@ -437,5 +437,21 @@ theorem airy_reflect_integral (c η4 η3 η0 α a b : ℝ) (j : ℕ) :
   rw [← airyPhase_affine c η4 η3 η0 α (-1) (α - y),
     show α - (α - y) = y by ring, show α + -1 * (α - y) = y by ring]
 
+/-- **Shift `v = α + y` for the Airy integral (I2 substitution, `θ = -1`).** -/
+theorem airy_shift_integral (c η4 η3 η0 α a b : ℝ) (j : ℕ) :
+    (∫ v in (α + a)..(α + b), ((v - α : ℝ) : ℂ) ^ j *
+        airyPhase (c * 1 ^ 3) (3 * c * (-α) * 1 ^ 2 + η4 * 1 ^ 2)
+          (3 * c * (-α) ^ 2 * 1 + 2 * η4 * (-α) * 1 + η3 * 1)
+          (c * (-α) ^ 3 + η4 * (-α) ^ 2 + η3 * (-α) + η0) v) =
+      ∫ y in a..b, (y : ℂ) ^ j * airyPhase c η4 η3 η0 y := by
+  rw [← intervalIntegral.integral_comp_add_left (fun v : ℝ => ((v - α : ℝ) : ℂ) ^ j *
+        airyPhase (c * 1 ^ 3) (3 * c * (-α) * 1 ^ 2 + η4 * 1 ^ 2)
+          (3 * c * (-α) ^ 2 * 1 + 2 * η4 * (-α) * 1 + η3 * 1)
+          (c * (-α) ^ 3 + η4 * (-α) ^ 2 + η3 * (-α) + η0) v) α]
+  refine intervalIntegral.integral_congr (fun y _ => ?_)
+  simp only
+  rw [← airyPhase_affine c η4 η3 η0 (-α) 1 (α + y),
+    show α + y - α = y by ring, show -α + 1 * (α + y) = y by ring]
+
 end ThreeTen
 end DirichletDivisor
