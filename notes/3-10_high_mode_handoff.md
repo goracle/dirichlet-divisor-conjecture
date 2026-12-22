@@ -37,6 +37,7 @@ The same theorem supplies:
 3. The actual cache-query count (Q=J_{\rm band}\,|\mathrm{pairSet}|), proved bounded by the factorization-work ledger.
 4. The complete multi-query cache bit-cost statement: shared setup, both Machin constants, and the Taylor table are paid once; per-pair/per-band queries are charged linearly in (Q).
 5. A combined factorization-plus-cache bit-time bound (O(N^{3/10+\eta})) for every positive slack (eta).
+6. A reusable table-input API: `highBandEtaSpectralKernelFloorGridValueFromTables` takes one materialized kernel cache plus a query frequency, and its canonical-table theorem proves exact equality with the floor-grid evaluator used in the pair sum. The cache can therefore be reused over the Q-query batch.
 
 There is no finite-prefix approximation of the small columns and no terminal-band overhang in this final theorem. Those were an unnecessary intermediate route and were removed.
 
