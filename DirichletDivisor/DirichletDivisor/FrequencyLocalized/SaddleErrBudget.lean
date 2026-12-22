@@ -58,5 +58,30 @@ theorem saddle_piece4_le (i : ℕ) (β K T' a : ℝ) (hβ : 0 < β) (hK : 0 < K)
       exact h)
   exact this
 
+theorem two_pow_le_factorial_succ (n : ℕ) : 2 ^ n ≤ (n + 1).factorial := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [pow_succ, Nat.factorial_succ (n + 1)]
+    nlinarith [Nat.zero_le n]
+
+theorem two_pow_le_two_mul_factorial_mul (n : ℕ) (hn : 0 < n) :
+    2 ^ n ≤ 2 * n.factorial * n := by
+  have h := two_pow_le_factorial_succ n
+  rw [Nat.factorial_succ] at h
+  nlinarith [Nat.factorial_pos n]
+
+/-- Factorial tail used by pieces 2 and 5: `(n+1)/(n! n) ≤ 2 (n+1)/2^n` for `n ≥ 1`. -/
+theorem factorial_tail_le (n : ℕ) (hn : 0 < n) :
+    ((n.succ : ℝ) * ((n.factorial : ℝ) * n)⁻¹) ≤ 2 * ((n : ℝ) + 1) / 2 ^ n := by
+  have hnpos : (0 : ℝ) < n := by exact_mod_cast hn
+  have hf : (0 : ℝ) < n.factorial := by exact_mod_cast Nat.factorial_pos n
+  have h := two_pow_le_two_mul_factorial_mul n hn
+  have h' : (2 : ℝ) ^ n ≤ 2 * n.factorial * n := by exact_mod_cast h
+  have hp : (0 : ℝ) < 2 ^ n := by positivity
+  have hs : ((n.succ : ℕ) : ℝ) = (n : ℝ) + 1 := by push_cast; ring
+  rw [hs, ← div_eq_mul_inv, div_le_div_iff₀ (by positivity) hp]
+  nlinarith [mul_pos hf hnpos]
+
 end ThreeTen
 end DirichletDivisor

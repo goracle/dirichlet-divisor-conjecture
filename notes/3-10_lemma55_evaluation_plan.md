@@ -128,3 +128,4 @@ QuadAiryDoubleRoot (disc=0, φ'=3c(y−m)², φ''=6c(y−m)): `airyPhaseTerm_nor
 `airy_tail_budget` (3 b^j ≤ π s δ ε ⇒ real-saddle tail ≤ ε) and `airy_dr_tail_budget` (b^j ≤ π|c|δ²ε ⇒ double-root tail ≤ ε) in QuadAiryTails: the conditions used to choose δ.
 `SaddleErrBudget`: `saddleTotalErr_le_of_pieces` (six pieces ≤ a1..a6, Σ ≤ ε ⇒ saddleTotalErr ≤ ε) and `exp_neg_le_of_neg_log_le`. Next: bound each piece (Gaussian tails by `T ≥ sqrt(log(..)/(πβ))`, factorial tails by `n` large) under the Lemma 5.5 ranges.
 `const_mul_exp_neg_le`, `saddle_piece1_le`, `saddle_piece4_le` (SaddleErrBudget): the two Gaussian-decay pieces ≤ a once the exponent ≥ −log(a/C). Pieces 2,3,5,6 (factorial / moment tails) still open.
+`factorial_tail_le` (SaddleErrBudget): `(n+1)/(n! n) ≤ 2(n+1)/2^n` for n ≥ 1, via `2^n ≤ (n+1)!`. Gives pieces 2 and 5 an exponentially small bound; need then `n ≥ log2(…)`.
