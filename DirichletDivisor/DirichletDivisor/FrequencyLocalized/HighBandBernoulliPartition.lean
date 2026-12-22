@@ -1022,5 +1022,87 @@ theorem highBand_middle_low_plateau_eq_bernoulli_partial
     rw [Real.rpow_neg (by positivity : (0 : ℝ) ≤ (h : ℝ)), Real.rpow_two]
     ring]
 
+
+/-- The middle transition and every active high band together have a
+uniform small-column bound.  This is the complete quantitative estimate
+for the non-plateau part of the finite Bernoulli partition; the low
+plateau is deliberately left as its Bernoulli main term. -/
+theorem highBand_middle_transition_and_high_bands_small_columns_le
+    (A J : ℕ) (H x : ℝ) (hH : 1 ≤ H) :
+    |(∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) *
+          (∑ h ∈ Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊),
+            highBandMiddleWeight H (h : ℝ) *
+              Real.cos (2 * Real.pi * (h : ℝ) * x))) +
+      ((∑ j ∈ Finset.range J,
+          ∑ a ∈ Finset.Icc 1 A,
+            (a : ℝ) *
+              (∑ h ∈ Finset.Ioc
+                (⌊2 * (H * (2 : ℝ) ^ (j + 1)) / 3⌋₊)
+                (⌊H * (2 : ℝ) ^ (j + 1)⌋₊),
+                highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+                  Real.cos (2 * Real.pi * (h : ℝ) * x))) +
+        (∑ j ∈ Finset.range J,
+          ∑ a ∈ Finset.Icc 1 A,
+            (a : ℝ) *
+              (∑ h ∈ Finset.Ioc
+                (⌊H * (2 : ℝ) ^ (j + 1)⌋₊)
+                (⌈2 * (H * (2 : ℝ) ^ (j + 1))⌉₊),
+                highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+                  Real.cos (2 * Real.pi * (h : ℝ) * x))))| ≤
+      (A : ℝ) ^ 2 * (95 / (16 * H)) := by
+  have htransition :=
+    highBand_middle_transition_cosine_small_columns_le A H x hH
+  have hhigh := highBand_all_high_bands_small_columns_le A J H x
+    (by positivity)
+  calc
+    |(∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) *
+          (∑ h ∈ Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊),
+            highBandMiddleWeight H (h : ℝ) *
+              Real.cos (2 * Real.pi * (h : ℝ) * x))) +
+      ((∑ j ∈ Finset.range J,
+          ∑ a ∈ Finset.Icc 1 A,
+            (a : ℝ) *
+              (∑ h ∈ Finset.Ioc
+                (⌊2 * (H * (2 : ℝ) ^ (j + 1)) / 3⌋₊)
+                (⌊H * (2 : ℝ) ^ (j + 1)⌋₊),
+                highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+                  Real.cos (2 * Real.pi * (h : ℝ) * x))) +
+        (∑ j ∈ Finset.range J,
+          ∑ a ∈ Finset.Icc 1 A,
+            (a : ℝ) *
+              (∑ h ∈ Finset.Ioc
+                (⌊H * (2 : ℝ) ^ (j + 1)⌋₊)
+                (⌈2 * (H * (2 : ℝ) ^ (j + 1))⌉₊),
+                highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+                  Real.cos (2 * Real.pi * (h : ℝ) * x))))|
+        ≤
+      |∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) *
+          (∑ h ∈ Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊),
+            highBandMiddleWeight H (h : ℝ) *
+              Real.cos (2 * Real.pi * (h : ℝ) * x))| +
+      |(∑ j ∈ Finset.range J,
+          ∑ a ∈ Finset.Icc 1 A,
+            (a : ℝ) *
+              (∑ h ∈ Finset.Ioc
+                (⌊2 * (H * (2 : ℝ) ^ (j + 1)) / 3⌋₊)
+                (⌊H * (2 : ℝ) ^ (j + 1)⌋₊),
+                highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+                  Real.cos (2 * Real.pi * (h : ℝ) * x))) +
+        (∑ j ∈ Finset.range J,
+          ∑ a ∈ Finset.Icc 1 A,
+            (a : ℝ) *
+              (∑ h ∈ Finset.Ioc
+                (⌊H * (2 : ℝ) ^ (j + 1)⌋₊)
+                (⌈2 * (H * (2 : ℝ) ^ (j + 1))⌉₊),
+                highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+                  Real.cos (2 * Real.pi * (h : ℝ) * x))))| := abs_add _ _
+    _ ≤ (A : ℝ) ^ 2 * (27 / (16 * H)) +
+        (A : ℝ) ^ 2 * (17 / (4 * H)) :=
+      add_le_add htransition hhigh
+    _ = (A : ℝ) ^ 2 * (95 / (16 * H)) := by ring
+
 end ThreeTen
 end DirichletDivisor
