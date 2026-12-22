@@ -2122,3 +2122,12 @@ Commits 8427b39 and 91c20c3 add highBandEtaSpectralCachedPiSetupCharge_le_scale 
 This is a useful absorption result, not yet a repaired end-to-end evaluator certificate: the legacy setup theorem still has its original per-node/per-phase coefficients, and the cached evaluator's remaining node arithmetic (reciprocal-square, endpoint aggregation, final node product) has not yet been itemized into a complete operation theorem. The signed node-phase table must also be counted consistently with the cached primitive phases. Do not claim that the existing (229*B + 1182*B^2)*S^5 theorem already includes this extra charge unless a combined theorem explicitly adds it.
 
 Validation: the user reported the repository green immediately before these two commits. The new scale-bound theorem is source-only and awaits the next local build. If it fails, repair this small module in isolation; do not reopen the frozen cost core.
+
+
+## Combined cached trapezoid operation-model certificate (2026-12-21; pending build)
+
+Commit e3b7a86 extends HighBandEtaSpectralBitCostPi.lean to import the existing generic operation ledger and adds highBandEtaSpectralCachedTrapezoidSetupOperations plus highBandEtaSpectralCachedTrapezoidSetupOperations_le. It combines three already-established bounds: (1) primitive-weight table setup, at most (229*B + 1182*B^2)*S^5; (2) one signed node-phase table for the requested frequency, at most 102*B*S^3; and (3) one literal cached Machin construction, at most 10731*S^2. Under B,S >= 1, the latter two are absorbed to obtain the explicit total bound (11062*B + 1182*B^2)*S^5.
+
+Scope is intentionally precise: this is a combined theorem in the existing abstract recursive-power/word-operation convention. It does not certify Lean kernel reduction, arbitrary-precision bit complexity, or a hardware implementation. It also relies on the existing phase and node-weight operation formulas; a separate evaluator-call-graph audit is still needed before treating those formulas as a fully literal instruction count. In particular, the current model's +32 per node and the phase primitive's +8 allowance should be checked against each underlying helper's exact arithmetic tree. Do not feed this coefficient into the operational-width theorem until that audit is complete.
+
+Validation: commit e3b7a86 is source-only and awaits the user's next full lake build. The frozen HighBandEtaSpectralBitCost.lean and HighBandEtaSpectralBitCostDimension.lean remain untouched.
