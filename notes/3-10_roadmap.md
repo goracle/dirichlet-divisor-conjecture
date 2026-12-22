@@ -2614,3 +2614,26 @@ terminal band's *out-of-cutoff* coefficients. It does not estimate the
 in-cutoff Bernoulli/transition sum, nor does it by itself close the
 small-column evaluator. The source update awaits the next full local
 `lake build`.
+
+
+## Canonical terminal cosine leakage inserted into the small-column ledger (2026-12-22; build pending)
+
+Commit `30dbc23` adds
+`highBand_terminal_cosine_overhang_small_columns_le`. This restores
+the actual oscillatory factor to the endpoint-level leakage estimate:
+uniformly in the phase (x),
+[
+left|sum_{ale A}a
+ sum_{lfloor Tfloor<hlelceil2Tceil}
+ w_T(h)cos(2pi hx)ight|
+ le A^2(lfloor Tfloor+2)(lfloor Tfloor+1)^{-2}.
+]
+The proof uses the positivity of the band weights and (|cos|le1),
+with no cancellation assumption. This means the terminal support
+overhang is now bounded in the same oscillatory form that appears in
+the small-column Poisson sum.
+
+The estimate is still only the *out-of-cutoff terminal-band overhang*.
+The in-cutoff contribution is not bounded by this argument, and the
+middle-transition/Bernoulli evaluator and lens-cap residual remain open.
+The new source awaits the next full local `lake build`.
