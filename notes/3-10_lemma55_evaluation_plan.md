@@ -126,3 +126,4 @@ QuadAiryDoubleRoot (disc=0, φ'=3c(y−m)², φ''=6c(y−m)): `airyPhaseTerm_nor
 `QuadOuterReflect`: `outer_reflect_pos/neg`, the substitution y ↦ α1 − θy (θ=±1) for the I2 branch. Next for I2: cross-term Taylor after the substitution.
 `airy_three_piece_asym`: as `airy_three_piece` but with independent reaches `U1` (left, `5|c|U1 ≤ s`, `0 ≤ y0−U1`) and `U2` (right, `3|c|U2 ≤ s`), so an off-centre saddle in `[0,D]` is covered with `y0−U1=0`, `y0+U2=D`.
 `airy_tail_budget` (3 b^j ≤ π s δ ε ⇒ real-saddle tail ≤ ε) and `airy_dr_tail_budget` (b^j ≤ π|c|δ²ε ⇒ double-root tail ≤ ε) in QuadAiryTails: the conditions used to choose δ.
+`SaddleErrBudget`: `saddleTotalErr_le_of_pieces` (six pieces ≤ a1..a6, Σ ≤ ε ⇒ saddleTotalErr ≤ ε) and `exp_neg_le_of_neg_log_le`. Next: bound each piece (Gaussian tails by `T ≥ sqrt(log(..)/(πβ))`, factorial tails by `n` large) under the Lemma 5.5 ranges.
