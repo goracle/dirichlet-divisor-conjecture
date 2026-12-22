@@ -2805,3 +2805,22 @@ this error estimate.  The remaining small-column task is to connect that
 Bernoulli main term to the existing higher-spline evaluator with matching
 cutoffs and weights.  This does not discharge the lens-cap/high-residual
 obligation or establish the global (3/10) bound.
+
+
+## 2026-12-22: exact infinite Bernoulli evaluation for the small-column block
+
+Added `highBand_middle_full_bernoulli_eval` in
+`FrequencyLocalized/HighBandBernoulliPartition.lean` (commit
+`fca4814`). For every finite column cutoff (A) and integer (N), the
+complete reciprocal-square Fourier series on the small columns is exactly
+[
+\sum_{a\le A}a\sum_{h\ge1}\frac{\cos(2\pi hN/a)}{h^2}
+=\pi^2\sum_{a\le A}a B_2(\{N/a\}).
+]
+This uses the existing `B2_fr_hasSum` identity and identifies the precise
+Bernoulli block that the higher-spline reciprocal evaluator must match.
+It is an infinite-series identity; it does **not** yet bound the difference
+between the finite plateau (h\le M\) and this full series. The quantitative
+finite-tail estimate, matching-cutoff bridge to the spline evaluator, and
+lens-cap/high-residual obligation remain open. The source change awaits the
+user's local build confirmation.
