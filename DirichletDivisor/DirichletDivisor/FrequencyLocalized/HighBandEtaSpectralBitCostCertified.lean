@@ -10,6 +10,7 @@ set_option linter.style.whitespace false
 namespace DirichletDivisor
 namespace ThreeTen
 
+set_option maxRecDepth 16384 in
 /-- End-to-end scheduled certificate: uniformly over every generated
 trapezoid node, the raw arithmetic ledger and endpoint storage-width bounds
 hold, while the cached setup, one-query evaluator, and exceptional Taylor
