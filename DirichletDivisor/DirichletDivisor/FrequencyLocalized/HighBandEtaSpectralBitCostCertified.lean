@@ -97,7 +97,6 @@ theorem highBandEtaSpectralCertifiedSetupAndQueryBitCost_eventually
       (highBandEtaSpectralOutputBits N)
       S B Cword Cwide highBandEtaSpectralWordWidthConstant
       hS hB hM hL hJ hpArg hp0 hk hq
-  dsimp [S, B] at hcost ⊢
   exact ⟨hledger N hN, hcost⟩
 
 end ThreeTen
