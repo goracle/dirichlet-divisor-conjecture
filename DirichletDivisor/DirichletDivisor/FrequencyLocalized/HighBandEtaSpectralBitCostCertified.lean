@@ -119,6 +119,39 @@ theorem highBandEtaSpectralDualCachedPiRawBitLengthsAndWidth_le
   · omega
 
 
+/-- Pure bookkeeping, generic in every parameter: the dual-cache total is the
+base setup/query total plus the two Machin constructions. Stated over free
+variables so that no schedule constant is ever unfolded. -/
+theorem highBandEtaSpectralDualCacheTotal_of_base
+    (M L J pArg p0 k q S B Cword Cwide W : ℕ)
+    (hbase : highBandEtaSpectralSetupQueryTotal M L J pArg p0 k q S B Cword Cwide W)
+    (hPi :
+      (highBandEtaSpectralPiConstructionOperations p0 +
+        highBandEtaSpectralPiConstructionOperations q) *
+        highBandEtaSpectralWordBitCost Cword 1200 S ≤
+        66588480000 * Cword * S ^ 7) :
+    highBandEtaSpectralDualCacheSetupQueryBitCostTotal
+      M L J pArg p0 k q S B Cword Cwide W := by
+  unfold highBandEtaSpectralSetupQueryTotal at hbase
+  unfold highBandEtaSpectralDualCacheSetupQueryBitCostTotal
+  exact Nat.add_le_add hbase hPi
+
+/-- The two Machin constructions cost at most `66588480000 * Cword * S^7`,
+generic in the two operation counts. -/
+theorem highBandEtaSpectralDualPiCost_le
+    (P Q S Cword : ℕ) (hS : 1 ≤ S) (hPQ : P + Q ≤ 46242 * S ^ 2) :
+    (P + Q) * highBandEtaSpectralWordBitCost Cword 1200 S ≤
+      66588480000 * Cword * S ^ 7 := by
+  have hS47 : S ^ 4 ≤ S ^ 7 :=
+    Nat.pow_le_pow_right (by omega : 0 < S) (by omega)
+  unfold highBandEtaSpectralWordBitCost
+  calc
+    _ ≤ (46242 * S ^ 2) * (Cword * (1200 * S) ^ 2) :=
+      Nat.mul_le_mul_right _ hPQ
+    _ = 66588480000 * Cword * S ^ 4 := by ring
+    _ ≤ 66588480000 * Cword * S ^ 7 :=
+      Nat.mul_le_mul_left (66588480000 * Cword) hS47
+
 /-- Concrete scheduled bit-cost certificate for the fully dual-cached
 high-band trapezoid. In addition to the previously certified evaluator
 costs, this charges both Machin constructions, at p0 for endpoint phases
@@ -138,68 +171,22 @@ theorem highBandEtaSpectralCertifiedDualCachedCost
       Cword Cwide highBandEtaSpectralWordWidthConstant := by
   obtain ⟨hS, _hB, _hM, _hL, _hJ, _hpArg, hp0, _hk, hq⟩ :=
     highBandEtaSpectralCertifiedParamBounds N hN
-  have hbase :=
-    highBandEtaSpectralCertifiedCost N hN Cword Cwide
-  generalize hSg : highBandEtaSpectralScaleParameter N = S at hS hp0 hq hbase ⊢
-  change
-    highBandEtaSpectralSetupWordOperations
-        (highBandEtaSpectralGridSize N)
-        (highBandEtaSpectralPrimitiveCutoff N)
-        (highBandKernelDyadicNodeCount (N : ℝ))
-        (highBandEtaSpectralArgumentBits N)
-        (highBandEtaSpectralPiBits N)
-        (highBandEtaSpectralRangeBits N)
-        (highBandEtaSpectralOutputBits N) *
-      highBandEtaSpectralWordBitCost Cword
-        highBandEtaSpectralWordWidthConstant S +
-    highBandEtaSpectralQueryWordOperations
-        (highBandKernelDyadicNodeCount (N : ℝ))
-        (highBandEtaSpectralPiBits N)
-        (highBandEtaSpectralRangeBits N) *
-      highBandEtaSpectralWordBitCost Cword
-        highBandEtaSpectralWordWidthConstant S +
-    (highBandEtaSpectralOutputBits N + 5) *
-      highBandEtaSpectralTaylorCoefficientBitCost
-        Cwide (highBandEtaSpectralOutputBits N) S ≤
-    Cword * highBandEtaSpectralWordWidthConstant ^ 2 *
-        (229 * highBandEtaSpectralDimensionConstant +
-          1182 * highBandEtaSpectralDimensionConstant ^ 2) * S ^ 7 +
-      102 * Cword * highBandEtaSpectralDimensionConstant *
-        highBandEtaSpectralWordWidthConstant ^ 2 * S ^ 5 +
-      1775000000 * Cwide * S ^ 5 at hbase
-  generalize highBandEtaSpectralDimensionConstant = B at hbase ⊢
-  generalize highBandEtaSpectralWordWidthConstant = W at hbase ⊢
   have hPiOps :=
     highBandEtaSpectralDualCachedPiSetupCharge_le_scale
       (highBandEtaSpectralPiBits N)
-      (highBandEtaSpectralOutputBits N) S hS hp0 hq
+      (highBandEtaSpectralOutputBits N)
+      (highBandEtaSpectralScaleParameter N) hS hp0 hq
   have hPiOps' :
       highBandEtaSpectralPiConstructionOperations
           (highBandEtaSpectralPiBits N) +
         highBandEtaSpectralPiConstructionOperations
           (highBandEtaSpectralOutputBits N) ≤
-        46242 * S ^ 2 := by
+        46242 * (highBandEtaSpectralScaleParameter N) ^ 2 := by
     simpa [highBandEtaSpectralDualCachedPiSetupCharge,
       highBandEtaSpectralCachedPiSetupCharge] using hPiOps
-  have hS47 : S ^ 4 ≤ S ^ 7 :=
-    Nat.pow_le_pow_right (by omega : 0 < S) (by omega)
-  have hPiCost :
-      (highBandEtaSpectralPiConstructionOperations
-          (highBandEtaSpectralPiBits N) +
-        highBandEtaSpectralPiConstructionOperations
-          (highBandEtaSpectralOutputBits N)) *
-        highBandEtaSpectralWordBitCost Cword 1200 S ≤
-        66588480000 * Cword * S ^ 7 := by
-    unfold highBandEtaSpectralWordBitCost
-    calc
-      _ ≤ (46242 * S ^ 2) * (Cword * (1200 * S) ^ 2) :=
-        Nat.mul_le_mul_right _ hPiOps'
-      _ = 66588480000 * Cword * S ^ 4 := by ring
-      _ ≤ 66588480000 * Cword * S ^ 7 :=
-        Nat.mul_le_mul_left (66588480000 * Cword) hS47
-  unfold highBandEtaSpectralDualCacheSetupQueryBitCostTotal
-  exact Nat.add_le_add hbase hPiCost
-
+  exact highBandEtaSpectralDualCacheTotal_of_base _ _ _ _ _ _ _ _ _ _ _ _
+    (highBandEtaSpectralCertifiedCost N hN Cword Cwide)
+    (highBandEtaSpectralDualPiCost_le _ _ _ Cword hS hPiOps')
 
 /-- End-to-end dual-cache schoolbook certificate: at every generated
 outer node the primitive arithmetic/storage ledger holds, while the bit
