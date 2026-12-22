@@ -159,5 +159,122 @@ theorem highBandEtaSpectralCachedTrapezoidSetupOperations_le
       Nat.add_le_add (Nat.add_le_add hsetup hquery') hpi'
     _ = (11062 * B + 1182 * B ^ 2) * S ^ 5 := by ring
 
+/-- One-time construction of the integration-precision Machin cache.
+The integration scalar uses piFx q, with q bounded by 66S; its
+construction is separate from the phase cache at precision p0. -/
+theorem highBandEtaSpectralPiConstructionOperations_le_66_scale
+    (P S : ℕ) (hS : 1 ≤ S) (hP : P ≤ 66 * S) :
+    highBandEtaSpectralPiConstructionOperations P ≤ 35511 * S ^ 2 := by
+  have h := highBandEtaSpectralPiConstructionOperations_le P
+  have hP2 : P ^ 2 ≤ (66 * S) ^ 2 :=
+    Nat.pow_le_pow_left hP 2
+  have hpoly :
+      8 * P ^ 2 + 10 * P + 3 ≤
+        8 * (66 * S) ^ 2 + 10 * (66 * S) + 3 := by
+    exact Nat.add_le_add
+      (Nat.add_le_add
+        (Nat.mul_le_mul_left 8 hP2)
+        (Nat.mul_le_mul_left 10 hP))
+      le_rfl
+  have hS2 : 1 ≤ S ^ 2 := Nat.one_le_pow 2 S hS
+  have hSleS2 : S ≤ S ^ 2 := by
+    calc
+      S = 1 * S := by omega
+      _ ≤ S * S := Nat.mul_le_mul_right S hS
+      _ = S ^ 2 := by ring
+  calc
+    highBandEtaSpectralPiConstructionOperations P
+        ≤ 8 * P ^ 2 + 10 * P + 3 := h
+    _ ≤ 8 * (66 * S) ^ 2 + 10 * (66 * S) + 3 := hpoly
+    _ = 34848 * S ^ 2 + 660 * S + 3 := by ring
+    _ ≤ 34848 * S ^ 2 + 660 * S ^ 2 + 3 * S ^ 2 := by
+      exact Nat.add_le_add
+        (Nat.add_le_add le_rfl (Nat.mul_le_mul_left 660 hSleS2))
+        (Nat.mul_le_mul_left 3 hS2)
+    _ = 35511 * S ^ 2 := by ring
+
+
+/-- The actual dual-cache setup constructs both shared Machin integers:
+piFx p0 for rational phase evaluation and piFx q for the integrated
+Fourier-mode reciprocal. -/
+def highBandEtaSpectralDualCachedPiSetupCharge
+    (p0 q : ℕ) : ℕ :=
+  highBandEtaSpectralCachedPiSetupCharge p0 +
+    highBandEtaSpectralPiConstructionOperations q
+
+/-- Under the scheduled precision bounds p0≤36S and q≤66S, the two
+precision-specific Machin constructions together cost at most 46242S²
+word operations. -/
+theorem highBandEtaSpectralDualCachedPiSetupCharge_le_scale
+    (p0 q S : ℕ) (hS : 1 ≤ S)
+    (hp0 : p0 ≤ 36 * S) (hq : q ≤ 66 * S) :
+    highBandEtaSpectralDualCachedPiSetupCharge p0 q ≤ 46242 * S ^ 2 := by
+  have hp0Cost :=
+    highBandEtaSpectralCachedPiSetupCharge_le_scale p0 S hS hp0
+  have hqCost :=
+    highBandEtaSpectralPiConstructionOperations_le_66_scale q S hS hq
+  unfold highBandEtaSpectralDualCachedPiSetupCharge
+  calc
+    highBandEtaSpectralCachedPiSetupCharge p0 +
+        highBandEtaSpectralPiConstructionOperations q
+        ≤ 10731 * S ^ 2 + 35511 * S ^ 2 :=
+      Nat.add_le_add hp0Cost hqCost
+    _ = 46242 * S ^ 2 := by ring
+
+
+/-- Operation count for the fully dual-cached trapezoid setup. It includes
+the DFT/weight setup, one requested-frequency query, and both shared Machin
+constructions, at p0 and q respectively. -/
+def highBandEtaSpectralDualCachedTrapezoidSetupOperations
+    (M L J pArg p0 k q : ℕ) : ℕ :=
+  highBandEtaSpectralCachedTrapezoidSetupOperations M L J pArg p0 k q +
+    highBandEtaSpectralPiConstructionOperations q
+
+/-- The fully dual-cached setup is still polylogarithmic. The second
+Machin cache contributes at most 35511 B S⁵ after absorbing its S²
+construction bound into the existing dimension envelope. -/
+theorem highBandEtaSpectralDualCachedTrapezoidSetupOperations_le
+    (M L J pArg p0 k q S B : ℕ)
+    (hS : 1 ≤ S) (hB : 1 ≤ B)
+    (hM : M ≤ B * S ^ 2) (hL : L ≤ B * S ^ 2)
+    (hJ : J ≤ B * S ^ 2)
+    (hpArg : pArg ≤ 10 * S) (hp0 : p0 ≤ 36 * S)
+    (hk : k ≤ 28 * S) (hq : q ≤ 66 * S) :
+    highBandEtaSpectralDualCachedTrapezoidSetupOperations
+        M L J pArg p0 k q ≤
+      (46573 * B + 1182 * B ^ 2) * S ^ 5 := by
+  have hbase :=
+    highBandEtaSpectralCachedTrapezoidSetupOperations_le
+      M L J pArg p0 k q S B
+      hS hB hM hL hJ hpArg hp0 hk hq
+  have hqCost :=
+    highBandEtaSpectralPiConstructionOperations_le_66_scale q S hS hq
+  have hS25 : S ^ 2 ≤ S ^ 5 :=
+    Nat.pow_le_pow_right (by omega : 0 < S) (by omega)
+  have hqCost' :
+      highBandEtaSpectralPiConstructionOperations q ≤
+        35511 * B * S ^ 5 := by
+    calc
+      highBandEtaSpectralPiConstructionOperations q ≤
+          35511 * S ^ 2 := hqCost
+      _ ≤ 35511 * B * S ^ 2 := by
+        calc
+          35511 * S ^ 2 = 1 * (35511 * S ^ 2) := by ring
+          _ ≤ B * (35511 * S ^ 2) :=
+            Nat.mul_le_mul_right (35511 * S ^ 2) hB
+          _ = 35511 * B * S ^ 2 := by ring
+      _ ≤ 35511 * B * S ^ 5 :=
+        Nat.mul_le_mul_left (35511 * B) hS25
+  unfold highBandEtaSpectralDualCachedTrapezoidSetupOperations
+  calc
+    highBandEtaSpectralCachedTrapezoidSetupOperations
+        M L J pArg p0 k q +
+      highBandEtaSpectralPiConstructionOperations q
+        ≤ (11062 * B + 1182 * B ^ 2) * S ^ 5 +
+          35511 * B * S ^ 5 :=
+      Nat.add_le_add hbase hqCost'
+    _ = (46573 * B + 1182 * B ^ 2) * S ^ 5 := by ring
+
+
 end ThreeTen
 end DirichletDivisor
