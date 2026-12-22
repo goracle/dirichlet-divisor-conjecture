@@ -416,6 +416,59 @@ theorem highBandEtaSpectralDualCacheMultiQueryBitCost_rpow_envelope
 
 
 
+/-- Scale threshold: beyond `(3/2)^15`, `N ≥ 8` and `(3/2) ≤ N^(1/15)`. -/
+theorem highBand_scale_threshold :
+    ∃ Nscale : ℝ, 2 ≤ Nscale ∧ ∀ N : ℕ, Nscale ≤ (N : ℝ) →
+      8 ≤ N ∧ (3 / 2 : ℝ) ≤ (N : ℝ) ^ (1 / 15 : ℝ) := by
+  refine ⟨(3 / 2 : ℝ) ^ 15, by norm_num, ?_⟩
+  intro N hN
+  have h8 : (8 : ℝ) ≤ (3 / 2 : ℝ) ^ 15 := by norm_num
+  refine ⟨by exact_mod_cast (le_trans h8 hN), ?_⟩
+  have hroot0 :
+      ((3 / 2 : ℝ) ^ 15) ^ (1 / 15 : ℝ) ≤ (N : ℝ) ^ (1 / 15 : ℝ) :=
+    Real.rpow_le_rpow (by positivity) hN (by norm_num)
+  have hrootEq :
+      ((3 / 2 : ℝ) ^ 15) ^ (1 / 15 : ℝ) = (3 / 2 : ℝ) := by
+    rw [← Real.rpow_natCast (3 / 2 : ℝ) 15,
+      ← Real.rpow_mul (by norm_num : 0 ≤ (3 / 2 : ℝ))]
+    norm_num
+  rw [← hrootEq]
+  exact hroot0
+
+/-- Half-slack exponent comparison, over free variables. -/
+theorem highBand_rpow_half_slack_le (N η : ℝ) (hN : 1 ≤ N) (hη : 0 < η) :
+    N ^ (3 / 10 + η / 2) ≤ N ^ (3 / 10 + η) :=
+  Real.rpow_le_rpow_of_exponent_le hN (by linarith)
+
+/-- The dual-cache ledger inequality at the certified parameters for `N`,
+for an arbitrary query count `Q`. -/
+theorem highBand_dual_cache_total_at_N (N Q Cword Cwide : ℕ) (hN8 : 8 ≤ N) :
+    highBandEtaSpectralDualCacheMultiQueryBitCostTotal Q
+      (highBandEtaSpectralGridSize N)
+      (highBandEtaSpectralPrimitiveCutoff N)
+      (highBandKernelDyadicNodeCount (N : ℝ))
+      (highBandEtaSpectralArgumentBits N)
+      (highBandEtaSpectralPiBits N)
+      (highBandEtaSpectralRangeBits N)
+      (highBandEtaSpectralOutputBits N)
+      (highBandEtaSpectralScaleParameter N)
+      highBandEtaSpectralDimensionConstant Cword Cwide
+      highBandEtaSpectralWordWidthConstant := by
+  obtain ⟨hS, hB, hM, hL, hJ, hpArg, hp0, hk, hq⟩ :=
+    highBandEtaSpectralCertifiedParamBounds N hN8
+  exact highBandEtaSpectralDualCacheMultiQueryBitCost_le_of_width
+    Q (highBandEtaSpectralGridSize N)
+    (highBandEtaSpectralPrimitiveCutoff N)
+    (highBandKernelDyadicNodeCount (N : ℝ))
+    (highBandEtaSpectralArgumentBits N)
+    (highBandEtaSpectralPiBits N)
+    (highBandEtaSpectralRangeBits N)
+    (highBandEtaSpectralOutputBits N)
+    (highBandEtaSpectralScaleParameter N)
+    highBandEtaSpectralDimensionConstant Cword Cwide
+    highBandEtaSpectralWordWidthConstant
+    hS hB hM hL hJ hpArg hp0 hk hq
+
 /-- Exact small-column Bernoulli term plus the restricted large-column
 high-band spectral evaluator. Small columns are not approximated by a finite
 Fourier prefix: their complete B2({N/a}) contribution is evaluated exactly
@@ -506,10 +559,10 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
       M hTime (η / 2) hηhalf
   obtain ⟨Nwindow, hNwindow, hWindow⟩ :=
     highBand_common_window_radius_lt_self
-  let Nscale : ℝ := (3 / 2 : ℝ) ^ 15
+  obtain ⟨Nscale, hNs2, hNscale⟩ := highBand_scale_threshold
   let N₀ : ℝ := max Nbase (max Nwindow Nscale)
   have hN₀ : 2 ≤ N₀ := by
-    have hbase : (2 : ℝ) ≤ Nscale := by norm_num [Nscale]
+    have hbase : (2 : ℝ) ≤ Nscale := hNs2
     have hscaleMax : Nscale ≤ max Nwindow Nscale := le_max_right _ _
     have hMax : max Nwindow Nscale ≤ max Nbase (max Nwindow Nscale) :=
       le_max_right _ _
@@ -538,24 +591,9 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
       (le_trans (le_max_right Nwindow Nscale)
         (le_max_right Nbase (max Nwindow Nscale))) hN
   have hwindow := hWindow N Y H hNwindow' hYpow hH
-  have hN8 : 8 ≤ N := by
-    have h8 : (8 : ℝ) ≤ Nscale := by norm_num [Nscale]
-    exact_mod_cast (le_trans h8 hNscale')
+  obtain ⟨hN8, hHscale⟩ := hNscale N hNscale'
   have hNreal : 1 ≤ (N : ℝ) := by
     exact_mod_cast (show 1 ≤ N by omega)
-  have hHscale :
-      (3 / 2 : ℝ) ≤ (N : ℝ) ^ (1 / 15 : ℝ) := by
-    have hroot0 :
-        Nscale ^ (1 / 15 : ℝ) ≤ (N : ℝ) ^ (1 / 15 : ℝ) :=
-      Real.rpow_le_rpow (by positivity) hNscale' (by norm_num)
-    have hrootEq :
-        Nscale ^ (1 / 15 : ℝ) = (3 / 2 : ℝ) := by
-      dsimp [Nscale]
-      rw [← Real.rpow_natCast (3 / 2 : ℝ) 15,
-        ← Real.rpow_mul (by norm_num : 0 ≤ (3 / 2 : ℝ))]
-      norm_num
-    rw [← hrootEq]
-    exact hroot0
   have hHpoisson : (3 / 2 : ℝ) ≤ H := hHscale.trans hH
   obtain ⟨hRestrictedError, hWork⟩ :=
     hRestricted N Y A H hNbase' hY hYpow hA hAY hH hHpoisson hwindow
@@ -598,38 +636,11 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
             (9 * (Real.log (N : ℝ)) ^ 2) H).card : ℕ) : ℝ) ≤
         C_work * (N : ℝ) ^ (3 / 10 + η / 2) :=
     hQueryCount.trans hWork
-  obtain ⟨hS, hB, hM, hL, hJ, hpArg, hp0, hk, hq⟩ :=
-    highBandEtaSpectralCertifiedParamBounds N hN8
-  have hCache :
-      highBandEtaSpectralDualCacheMultiQueryBitCostTotal
-        (highBandFiniteBandCount N *
-          (highBandFactorizationPairSet N Y
-            (9 * (Real.log (N : ℝ)) ^ 2) H).card)
-        (highBandEtaSpectralGridSize N)
-        (highBandEtaSpectralPrimitiveCutoff N)
-        (highBandKernelDyadicNodeCount (N : ℝ))
-        (highBandEtaSpectralArgumentBits N)
-        (highBandEtaSpectralPiBits N)
-        (highBandEtaSpectralRangeBits N)
-        (highBandEtaSpectralOutputBits N)
-        (highBandEtaSpectralScaleParameter N)
-        highBandEtaSpectralDimensionConstant Cword Cwide
-        highBandEtaSpectralWordWidthConstant := by
-    exact highBandEtaSpectralDualCacheMultiQueryBitCost_le_of_width
+  have hCache :=
+    highBand_dual_cache_total_at_N N
       (highBandFiniteBandCount N *
         (highBandFactorizationPairSet N Y
-          (9 * (Real.log (N : ℝ)) ^ 2) H).card)
-      (highBandEtaSpectralGridSize N)
-      (highBandEtaSpectralPrimitiveCutoff N)
-      (highBandKernelDyadicNodeCount (N : ℝ))
-      (highBandEtaSpectralArgumentBits N)
-      (highBandEtaSpectralPiBits N)
-      (highBandEtaSpectralRangeBits N)
-      (highBandEtaSpectralOutputBits N)
-      (highBandEtaSpectralScaleParameter N)
-      highBandEtaSpectralDimensionConstant Cword Cwide
-      highBandEtaSpectralWordWidthConstant
-      hS hB hM hL hJ hpArg hp0 hk hq
+          (9 * (Real.log (N : ℝ)) ^ 2) H).card) Cword Cwide hN8
   have hCacheBound :=
     hCacheEnvelope N
       (highBandFiniteBandCount N *
@@ -645,24 +656,8 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
       hN8 hQbound hCache
   have hRpow :
       (N : ℝ) ^ (3 / 10 + η / 2) ≤
-        (N : ℝ) ^ (3 / 10 + η) := by
-    have hNpos : 0 < (N : ℝ) := lt_of_lt_of_le zero_lt_one hNreal
-    have hhalf : 1 ≤ (N : ℝ) ^ (η / 2) :=
-      Real.one_le_rpow hNreal (by positivity)
-    have hcombine :
-        (N : ℝ) ^ (3 / 10 + η) =
-          (N : ℝ) ^ (3 / 10 + η / 2) *
-            (N : ℝ) ^ (η / 2) := by
-      rw [← Real.rpow_add hNpos]
-      congr 1
-      ring
-    rw [hcombine]
-    calc
-      (N : ℝ) ^ (3 / 10 + η / 2) =
-          (N : ℝ) ^ (3 / 10 + η / 2) * 1 := by ring
-      _ ≤ (N : ℝ) ^ (3 / 10 + η / 2) *
-          (N : ℝ) ^ (η / 2) :=
-        mul_le_mul_of_nonneg_left hhalf (by positivity)
+        (N : ℝ) ^ (3 / 10 + η) :=
+    highBand_rpow_half_slack_le (N : ℝ) η hNreal hη
   have hWorkFinal :
       highBandFactorizationWork N Y (highBandFiniteBandCount N)
         (9 * (Real.log (N : ℝ)) ^ 2) H
