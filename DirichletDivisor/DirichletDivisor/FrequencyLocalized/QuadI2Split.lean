@@ -43,8 +43,7 @@ theorem integral_pow_exp_split (κ : ℝ) (s N : ℕ) :
     simp only [hf]
     have e : ((κ * (x + n) : ℝ) : ℂ) = ((κ * x : ℝ) : ℂ) + ((κ * n : ℝ) : ℂ) := by
       push_cast; ring
-    rw [e, mul_add, Complex.exp_add, Complex.ofReal_add, add_pow,
-      Finset.sum_mul]
+    rw [e, mul_add, Complex.exp_add, Complex.ofReal_add, add_pow]
     apply Finset.sum_congr rfl
     intro k hk
     ring
