@@ -273,7 +273,7 @@ theorem highBandEtaSpectralDualCachedTrapezoidSetupOperations_le
         ≤ (11141 * B + 1991 * B ^ 2) * S ^ 5 +
           35511 * B * S ^ 5 :=
       Nat.add_le_add hbase hqCost'
-    _ = (46573 * B + 1182 * B ^ 2) * S ^ 5 := by ring
+    _ = (46652 * B + 1991 * B ^ 2) * S ^ 5 := by ring
 
 
 end ThreeTen
