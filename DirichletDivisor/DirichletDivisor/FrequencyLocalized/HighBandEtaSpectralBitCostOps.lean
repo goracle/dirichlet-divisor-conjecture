@@ -67,7 +67,8 @@ def highBandEtaSpectralSetupWordOperations
     (2 * L + 1) *
       (M * (highBandEtaSpectralPhaseWordOperations p0 k + 2) + 3) +
     J * (8 * L * highBandEtaSpectralPhaseWordOperations p0 k +
-      28 * L + highBandEtaSpectralNodeFixedOverheadOperations)
+      highBandEtaSpectralNodeModeAndAccumulatorOperations L +
+      highBandEtaSpectralNodeFixedOverheadOperations)
 
 /-- After setup tables are cached, one new real frequency costs J outer
 phase evaluations and J rounded node products/accumulations. -/
@@ -147,7 +148,8 @@ theorem highBandEtaSpectralSetupWordOperations_le
       _ = (543 * B ^ 2 + 9 * B) * S ^ 5 := by ring
   have hinnerNode :
       8 * L * highBandEtaSpectralPhaseWordOperations p0 k +
-          16 * L + highBandEtaSpectralNodeFixedOverheadOperations ≤
+          highBandEtaSpectralNodeModeAndAccumulatorOperations L +
+          highBandEtaSpectralNodeFixedOverheadOperations ≤
         (1460 * B + 45) * S ^ 3 := by
     have hphaseProduct :
         8 * L * highBandEtaSpectralPhaseWordOperations p0 k ≤
@@ -158,20 +160,23 @@ theorem highBandEtaSpectralSetupWordOperations_le
             (le_of_le_of_eq (Nat.mul_le_mul_left 8 hL) (by ring)) hphase
         _ = 1432 * B * S ^ 3 := by ring
     have hLterm :
-        28 * L ≤ 28 * B * S ^ 3 := by
+        highBandEtaSpectralNodeModeAndAccumulatorOperations L ≤
+          28 * B * S ^ 3 := by
       calc
-        28 * L ≤ 28 * B * S ^ 2 :=
+        _ ≤ 28 * L :=
+          highBandEtaSpectralNodeModeAndAccumulatorOperations_le L
+        _ ≤ 28 * B * S ^ 2 :=
           le_of_le_of_eq (Nat.mul_le_mul_left 28 hL) (by ring)
-        _ ≤ 16 * B * S ^ 3 := by
+        _ ≤ 28 * B * S ^ 3 := by
           have hpow : S ^ 2 ≤ S ^ 3 :=
             Nat.pow_le_pow_right (by omega : 0 < S) (by omega)
-          exact Nat.mul_le_mul_left (16 * B) hpow
+          exact Nat.mul_le_mul_left (28 * B) hpow
     have hconst :
         highBandEtaSpectralNodeFixedOverheadOperations ≤ 45 * S ^ 3 := by
       rw [highBandEtaSpectralNodeFixedOverheadOperations_eq]
       exact Nat.mul_le_mul_left 45 hS3
     calc
-      _ ≤ 1432 * B * S ^ 3 + 16 * B * S ^ 3 +
+      _ ≤ 1432 * B * S ^ 3 + 28 * B * S ^ 3 +
           highBandEtaSpectralNodeFixedOverheadOperations :=
         Nat.add_le_add (Nat.add_le_add hphaseProduct hLterm) le_rfl
       _ ≤ 1432 * B * S ^ 3 + 16 * B * S ^ 3 + 45 * S ^ 3 :=
@@ -179,7 +184,8 @@ theorem highBandEtaSpectralSetupWordOperations_le
       _ = (1460 * B + 45) * S ^ 3 := by ring
   have hterm3 :
       J * (8 * L * highBandEtaSpectralPhaseWordOperations p0 k +
-          28 * L + highBandEtaSpectralNodeFixedOverheadOperations) ≤
+          highBandEtaSpectralNodeModeAndAccumulatorOperations L +
+          highBandEtaSpectralNodeFixedOverheadOperations) ≤
         (1460 * B ^ 2 + 45 * B) * S ^ 5 := by
     calc
       _ ≤ (B * S ^ 2) * ((1460 * B + 45) * S ^ 3) :=
