@@ -209,5 +209,42 @@ theorem quad_halfline_expansion (α β w δ : ℝ) (hw : 0 ≤ w) (hδ : 0 < δ)
   rw [this]
   exact hrem
 
+/-- Size of the weights `k_r = c_r / (2πi D^(2r+1))` when `|D| ≥ δ`. -/
+theorem quadIbpK_norm_le (α β δ x : ℝ) (r : ℕ) (hδ : 0 < δ)
+    (hD : δ ≤ ‖(α : ℂ) - 2 * (β : ℂ) * (x : ℂ)‖) :
+    ‖quadIbpK α β (quadIbpH α β) r x‖ ≤ ‖quadIbpC β r‖ / (2 * Real.pi * δ ^ (2 * r + 1)) := by
+  have hpi := Real.pi_pos
+  unfold quadIbpK quadIbpH
+  rw [norm_div, norm_div, norm_pow, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_pos (by norm_num : (0:ℝ) < 2), Complex.norm_I, mul_one,
+    Real.norm_eq_abs, abs_of_pos hpi]
+  have hpow : δ ^ (2 * r) ≤ ‖(α : ℂ) - 2 * (β : ℂ) * (x : ℂ)‖ ^ (2 * r) :=
+    pow_le_pow_left₀ hδ.le hD _
+  have hp1 : 0 < δ ^ (2 * r) := pow_pos hδ _
+  have hp2 : 0 < ‖(α : ℂ) - 2 * (β : ℂ) * (x : ℂ)‖ ^ (2 * r) := lt_of_lt_of_le hp1 hpow
+  have hnd : 0 < ‖(α : ℂ) - 2 * (β : ℂ) * (x : ℂ)‖ := lt_of_lt_of_le hδ hD
+  rw [div_div, show δ ^ (2 * r + 1) = δ ^ (2 * r) * δ by ring]
+  rw [div_le_div_iff₀ (by positivity) (by positivity)]
+  have h3 : δ ^ (2 * r) * δ ≤ ‖(α : ℂ) - 2 * (β : ℂ) * (x : ℂ)‖ ^ (2 * r) *
+      ‖(α : ℂ) - 2 * (β : ℂ) * (x : ℂ)‖ := mul_le_mul hpow hD hδ.le hp2.le
+  have hc := norm_nonneg (quadIbpC β r)
+  nlinarith [mul_le_mul_of_nonneg_left h3 (mul_nonneg hc (by positivity : (0:ℝ) ≤ 2 * Real.pi))]
+
+/-- **Fully explicit finite expansion.** Under `|D| ≥ δ` on `[0,w]`,
+`‖∫₀ʷ ψ − Σ_{r<R} (−1)^r [k_r ψ]₀ʷ‖ ≤ ‖c_R‖ w / δ^(2R)` and each boundary bracket has norm at most
+`2 ‖c_r‖ / (2π δ^(2r+1))`. -/
+theorem quad_halfline_boundary_le (α β w δ : ℝ) (hw : 0 ≤ w) (hδ : 0 < δ)
+    (hD : ∀ x ∈ Set.Icc (0 : ℝ) w, δ ≤ ‖(α : ℂ) - 2 * (β : ℂ) * (x : ℂ)‖) (r : ℕ) :
+    ‖quadIbpK α β (quadIbpH α β) r w * quadPhase α β (w : ℂ) -
+        quadIbpK α β (quadIbpH α β) r 0 * quadPhase α β ((0 : ℝ) : ℂ)‖ ≤
+      2 * (‖quadIbpC β r‖ / (2 * Real.pi * δ ^ (2 * r + 1))) := by
+  have h1 := quadIbpK_norm_le α β δ w r hδ (hD w ⟨hw, le_rfl⟩)
+  have h2 := quadIbpK_norm_le α β δ 0 r hδ (hD 0 ⟨le_rfl, hw⟩)
+  calc _ ≤ ‖quadIbpK α β (quadIbpH α β) r w * quadPhase α β (w : ℂ)‖ +
+          ‖quadIbpK α β (quadIbpH α β) r 0 * quadPhase α β ((0 : ℝ) : ℂ)‖ := norm_sub_le _ _
+    _ ≤ _ := by
+      rw [norm_mul, norm_mul, quadPhase_real_norm, quadPhase_real_norm, mul_one, mul_one]
+      linarith
+
 end ThreeTen
 end DirichletDivisor
