@@ -84,11 +84,17 @@ shared Machin constructions. Their raw temporary widths are budgeted at
 1200S bits, independently of the ordinary W*S primitive-storage width. -/
 abbrev highBandEtaSpectralDualCacheSetupQueryBitCostTotal
     (M L J pArg p0 k q S B Cword Cwide W : ℕ) : Prop :=
-  highBandEtaSpectralSetupQueryTotal
-      M L J pArg p0 k q S B Cword Cwide W ∧
+  highBandEtaSpectralSetupWordOperations M L J pArg p0 k q *
+      highBandEtaSpectralWordBitCost Cword W S +
+    highBandEtaSpectralQueryWordOperations J p0 k *
+      highBandEtaSpectralWordBitCost Cword W S +
+    (q + 5) * highBandEtaSpectralTaylorCoefficientBitCost Cwide q S +
     (highBandEtaSpectralPiConstructionOperations p0 +
       highBandEtaSpectralPiConstructionOperations q) *
         highBandEtaSpectralWordBitCost Cword 1200 S ≤
+    Cword * W ^ 2 * (229 * B + 1182 * B ^ 2) * S ^ 7 +
+      102 * Cword * B * W ^ 2 * S ^ 5 +
+      1775000000 * Cwide * S ^ 5 +
       66588480000 * Cword * S ^ 7
 
 /-- The two actual precision-specific Machin computations have complete
@@ -131,10 +137,36 @@ theorem highBandEtaSpectralCertifiedDualCachedCost
       highBandEtaSpectralDimensionConstant
       Cword Cwide highBandEtaSpectralWordWidthConstant := by
   let S := highBandEtaSpectralScaleParameter N
-  obtain ⟨hS, hB, hM, hL, hJ, hpArg, hp0, hk, hq⟩ :=
+  obtain ⟨hS, _hB, _hM, _hL, _hJ, _hpArg, hp0, _hk, hq⟩ :=
     highBandEtaSpectralCertifiedParamBounds N hN
   have hbase :=
     highBandEtaSpectralCertifiedCost N hN Cword Cwide
+  change
+    highBandEtaSpectralSetupWordOperations
+        (highBandEtaSpectralGridSize N)
+        (highBandEtaSpectralPrimitiveCutoff N)
+        (highBandKernelDyadicNodeCount (N : ℝ))
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N)
+        (highBandEtaSpectralOutputBits N) *
+      highBandEtaSpectralWordBitCost Cword
+        highBandEtaSpectralWordWidthConstant S +
+    highBandEtaSpectralQueryWordOperations
+        (highBandKernelDyadicNodeCount (N : ℝ))
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N) *
+      highBandEtaSpectralWordBitCost Cword
+        highBandEtaSpectralWordWidthConstant S +
+    (highBandEtaSpectralOutputBits N + 5) *
+      highBandEtaSpectralTaylorCoefficientBitCost
+        Cwide (highBandEtaSpectralOutputBits N) S ≤
+    Cword * highBandEtaSpectralWordWidthConstant ^ 2 *
+        (229 * highBandEtaSpectralDimensionConstant +
+          1182 * highBandEtaSpectralDimensionConstant ^ 2) * S ^ 7 +
+      102 * Cword * highBandEtaSpectralDimensionConstant *
+        highBandEtaSpectralWordWidthConstant ^ 2 * S ^ 5 +
+      1775000000 * Cwide * S ^ 5 at hbase
   have hPiOps :=
     highBandEtaSpectralDualCachedPiSetupCharge_le_scale
       (highBandEtaSpectralPiBits N)
@@ -163,7 +195,8 @@ theorem highBandEtaSpectralCertifiedDualCachedCost
       _ = 66588480000 * Cword * S ^ 4 := by ring
       _ ≤ 66588480000 * Cword * S ^ 7 :=
         Nat.mul_le_mul_left (66588480000 * Cword) hS47
-  exact ⟨hbase, hPiCost⟩
+  unfold highBandEtaSpectralDualCacheSetupQueryBitCostTotal
+  exact Nat.add_le_add hbase hPiCost
 
 
 /-- End-to-end dual-cache schoolbook certificate: at every generated
