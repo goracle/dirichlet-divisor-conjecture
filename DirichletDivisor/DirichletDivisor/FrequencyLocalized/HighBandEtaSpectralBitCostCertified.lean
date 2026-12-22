@@ -92,8 +92,8 @@ abbrev highBandEtaSpectralDualCacheSetupQueryBitCostTotal
     (highBandEtaSpectralPiConstructionOperations p0 +
       highBandEtaSpectralPiConstructionOperations q) *
         highBandEtaSpectralWordBitCost Cword 1200 S ≤
-    Cword * W ^ 2 * (229 * B + 1182 * B ^ 2) * S ^ 7 +
-      102 * Cword * B * W ^ 2 * S ^ 5 +
+    Cword * W ^ 2 * (242 * B + 1991 * B ^ 2) * S ^ 7 +
+      181 * Cword * B * W ^ 2 * S ^ 5 +
       1775000000 * Cwide * S ^ 5 +
       66588480000 * Cword * S ^ 7
 
