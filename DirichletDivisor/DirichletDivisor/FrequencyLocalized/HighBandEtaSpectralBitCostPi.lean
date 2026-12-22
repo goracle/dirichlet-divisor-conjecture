@@ -122,7 +122,7 @@ theorem highBandEtaSpectralCachedTrapezoidSetupOperations_le
     (hk : k ≤ 28 * S) (hq : q ≤ 66 * S) :
     highBandEtaSpectralCachedTrapezoidSetupOperations
         M L J pArg p0 k q ≤
-      (11154 * B + 1991 * B ^ 2) * S ^ 5 := by
+      (11154 * B + 2003 * B ^ 2) * S ^ 5 := by
   have hsetup :=
     highBandEtaSpectralSetupWordOperations_le
       M L J pArg p0 k q S B hS hB hM hL hJ hpArg hp0 hk hq
@@ -154,10 +154,10 @@ theorem highBandEtaSpectralCachedTrapezoidSetupOperations_le
         Nat.mul_le_mul_left (10731 * B) hS25
   unfold highBandEtaSpectralCachedTrapezoidSetupOperations
   calc
-    _ ≤ (242 * B + 1991 * B ^ 2) * S ^ 5 +
+    _ ≤ (242 * B + 2003 * B ^ 2) * S ^ 5 +
         181 * B * S ^ 5 + 10731 * B * S ^ 5 :=
       Nat.add_le_add (Nat.add_le_add hsetup hquery') hpi'
-    _ = (11154 * B + 1991 * B ^ 2) * S ^ 5 := by ring
+    _ = (11154 * B + 2003 * B ^ 2) * S ^ 5 := by ring
 
 /-- One-time construction of the integration-precision Machin cache.
 The integration scalar uses piFx q, with q bounded by 66S; its
@@ -242,7 +242,7 @@ theorem highBandEtaSpectralDualCachedTrapezoidSetupOperations_le
     (hk : k ≤ 28 * S) (hq : q ≤ 66 * S) :
     highBandEtaSpectralDualCachedTrapezoidSetupOperations
         M L J pArg p0 k q ≤
-      (46665 * B + 1991 * B ^ 2) * S ^ 5 := by
+      (46665 * B + 2003 * B ^ 2) * S ^ 5 := by
   have hbase :=
     highBandEtaSpectralCachedTrapezoidSetupOperations_le
       M L J pArg p0 k q S B
@@ -270,10 +270,10 @@ theorem highBandEtaSpectralDualCachedTrapezoidSetupOperations_le
     highBandEtaSpectralCachedTrapezoidSetupOperations
         M L J pArg p0 k q +
       highBandEtaSpectralPiConstructionOperations q
-        ≤ (11154 * B + 1991 * B ^ 2) * S ^ 5 +
+        ≤ (11154 * B + 2003 * B ^ 2) * S ^ 5 +
           35511 * B * S ^ 5 :=
       Nat.add_le_add hbase hqCost'
-    _ = (46665 * B + 1991 * B ^ 2) * S ^ 5 := by ring
+    _ = (46665 * B + 2003 * B ^ 2) * S ^ 5 := by ring
 
 
 end ThreeTen
