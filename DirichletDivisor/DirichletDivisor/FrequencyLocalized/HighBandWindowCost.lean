@@ -1104,88 +1104,6 @@ theorem highBand_restricted_band_ray_prefixes_eq_pair_sum
     hU hH hHT hwindow).symm
 
 
-/-- The restricted-column lattice sum splits into the same restricted
-once-per-product interior and the signed arithmetic tails. This is the
-dyadic-band aggregate needed to combine the restricted Poisson identity
-with the cutoff-stable tail and spectral budgets. -/
-theorem highBand_restricted_columns_lattice_eq_pair_sum_add_arithmetic_tails
-    (N Y A J : ℕ) (U H : ℝ)
-    (hU : 0 ≤ U) (hH : 3 / 2 ≤ H)
-    (hwindow : (Y : ℝ) * U / H < (N : ℝ)) :
-    (∑ j ∈ Finset.range J,
-      ∑ a ∈ (Finset.Icc 1 Y).filter (fun a => A ≤ a),
-        highBandColumnBandLatticeSum N a H j) =
-      (∑ j ∈ Finset.range J,
-        ∑ p ∈ (highBandBandInteriorPairSet N Y U H
-            (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
-          highBandPairKernelContribution (N : ℝ)
-            (H * (2 : ℝ) ^ (j + 1)) p) +
-      (∑ j ∈ Finset.range J,
-        ∑ a ∈ (Finset.Icc 1 Y).filter (fun a => A ≤ a),
-          highBandColumnBandArithmeticTail N a U H j) := by
-  classical
-  let S := (Finset.Icc 1 Y).filter (fun a => A ≤ a)
-  let P : ℕ → ℕ → ℝ := fun a j =>
-    (∑ n ∈ Finset.range
-        ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
-          highBandColumnFraction N a⌉₊,
-        ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
-          highBandKernel
-            ((H * (2 : ℝ) ^ (j + 1)) *
-              (highBandColumnFraction N a + (n : ℝ)))) +
-    (∑ n ∈ Finset.range
-        ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
-          (1 - highBandColumnFraction N a)⌉₊,
-        ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
-          highBandKernel
-            ((H * (2 : ℝ) ^ (j + 1)) *
-              (1 - highBandColumnFraction N a + (n : ℝ))))
-  have hHpos : 0 < H := by linarith
-  have hcolumn :
-      (∑ j ∈ Finset.range J,
-        ∑ a ∈ S, highBandColumnBandLatticeSum N a H j) =
-      ∑ j ∈ Finset.range J,
-        ∑ a ∈ S,
-          (P a j + highBandColumnBandArithmeticTail N a U H j) := by
-    apply Finset.sum_congr rfl
-    intro j hj
-    apply Finset.sum_congr rfl
-    intro a ha
-    exact highBand_column_band_lattice_eq_prefixes_add_arithmetic_tail
-      N a U H j (Finset.mem_Icc.mp (Finset.mem_filter.mp ha).1).1 hU hH
-  have hprefix :
-      (∑ j ∈ Finset.range J, ∑ a ∈ S, P a j) =
-      ∑ j ∈ Finset.range J,
-        ∑ p ∈ (highBandBandInteriorPairSet N Y U H
-            (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
-          highBandPairKernelContribution (N : ℝ)
-            (H * (2 : ℝ) ^ (j + 1)) p := by
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro j hj
-    simpa [S, P] using
-      highBand_restricted_band_ray_prefixes_eq_pair_sum
-        N Y A U H (H * (2 : ℝ) ^ (j + 1))
-        hU hHpos
-        (by
-          have hpow : (1 : ℝ) ≤ (2 : ℝ) ^ (j + 1) :=
-            one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)
-          nlinarith [hHpos, mul_le_mul_of_nonneg_left hpow hHpos])
-        hwindow
-  calc
-    (∑ j ∈ Finset.range J,
-      ∑ a ∈ S, highBandColumnBandLatticeSum N a H j) =
-      ∑ j ∈ Finset.range J,
-        ∑ a ∈ S,
-          (P a j + highBandColumnBandArithmeticTail N a U H j) := hcolumn
-    _ =
-      (∑ j ∈ Finset.range J, ∑ a ∈ S, P a j) +
-      (∑ j ∈ Finset.range J,
-        ∑ a ∈ S, highBandColumnBandArithmeticTail N a U H j) := by
-      simp_rw [Finset.sum_add_distrib]
-    _ = _ := by rw [hprefix]
-
-
 /-- Aggregate the one-band factorization identity over all active dyadic
 bands. The same product-call set is used for every j; only the local band
 cutoff and Poisson kernel scale change with j. -/
@@ -1816,6 +1734,87 @@ theorem highBand_column_band_lattice_eq_prefixes_add_arithmetic_tail
           rw [← highBand_column_floor_right_kernel_eq N a n T ha]
         rw [← Finset.mul_sum, hLsplit, ← Finset.mul_sum, hRsplit]
         ring
+
+
+/-- The restricted-column lattice sum splits into the same restricted
+once-per-product interior and the signed arithmetic tails. This is the
+dyadic-band aggregate needed to combine the restricted Poisson identity
+with the cutoff-stable tail and spectral budgets. -/
+theorem highBand_restricted_columns_lattice_eq_pair_sum_add_arithmetic_tails
+    (N Y A J : ℕ) (U H : ℝ)
+    (hU : 0 ≤ U) (hH : 3 / 2 ≤ H)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ)) :
+    (∑ j ∈ Finset.range J,
+      ∑ a ∈ (Finset.Icc 1 Y).filter (fun a => A ≤ a),
+        highBandColumnBandLatticeSum N a H j) =
+      (∑ j ∈ Finset.range J,
+        ∑ p ∈ (highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
+          highBandPairKernelContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p) +
+      (∑ j ∈ Finset.range J,
+        ∑ a ∈ (Finset.Icc 1 Y).filter (fun a => A ≤ a),
+          highBandColumnBandArithmeticTail N a U H j) := by
+  classical
+  let S := (Finset.Icc 1 Y).filter (fun a => A ≤ a)
+  let P : ℕ → ℕ → ℝ := fun a j =>
+    (∑ n ∈ Finset.range
+        ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
+          highBandColumnFraction N a⌉₊,
+        ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
+          highBandKernel
+            ((H * (2 : ℝ) ^ (j + 1)) *
+              (highBandColumnFraction N a + (n : ℝ)))) +
+    (∑ n ∈ Finset.range
+        ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
+          (1 - highBandColumnFraction N a)⌉₊,
+        ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
+          highBandKernel
+            ((H * (2 : ℝ) ^ (j + 1)) *
+              (1 - highBandColumnFraction N a + (n : ℝ))))
+  have hHpos : 0 < H := by linarith
+  have hcolumn :
+      (∑ j ∈ Finset.range J,
+        ∑ a ∈ S, highBandColumnBandLatticeSum N a H j) =
+      ∑ j ∈ Finset.range J,
+        ∑ a ∈ S,
+          (P a j + highBandColumnBandArithmeticTail N a U H j) := by
+    apply Finset.sum_congr rfl
+    intro j hj
+    apply Finset.sum_congr rfl
+    intro a ha
+    exact highBand_column_band_lattice_eq_prefixes_add_arithmetic_tail
+      N a U H j (Finset.mem_Icc.mp (Finset.mem_filter.mp ha).1).1 hU hH
+  have hprefix :
+      (∑ j ∈ Finset.range J, ∑ a ∈ S, P a j) =
+      ∑ j ∈ Finset.range J,
+        ∑ p ∈ (highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
+          highBandPairKernelContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p := by
+    apply Finset.sum_congr rfl
+    intro j hj
+    simpa [S, P] using
+      highBand_restricted_band_ray_prefixes_eq_pair_sum
+        N Y A U H (H * (2 : ℝ) ^ (j + 1))
+        hU hHpos
+        (by
+          have hpow : (1 : ℝ) ≤ (2 : ℝ) ^ (j + 1) :=
+            one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)
+          nlinarith [hHpos, mul_le_mul_of_nonneg_left hpow hHpos])
+        hwindow
+  calc
+    (∑ j ∈ Finset.range J,
+      ∑ a ∈ S, highBandColumnBandLatticeSum N a H j) =
+      ∑ j ∈ Finset.range J,
+        ∑ a ∈ S,
+          (P a j + highBandColumnBandArithmeticTail N a U H j) := hcolumn
+    _ =
+      (∑ j ∈ Finset.range J, ∑ a ∈ S, P a j) +
+      (∑ j ∈ Finset.range J,
+        ∑ a ∈ S, highBandColumnBandArithmeticTail N a U H j) := by
+      simp_rw [Finset.sum_add_distrib]
+    _ = _ := by rw [hprefix]
 
 /-- Summed over all columns and active dyadic bands, the full bilateral
 lattice is exactly the shared once-per-product interior factorization sum
