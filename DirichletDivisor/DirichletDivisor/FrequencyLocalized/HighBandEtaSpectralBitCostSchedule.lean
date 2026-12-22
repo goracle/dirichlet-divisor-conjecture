@@ -54,25 +54,25 @@ theorem highBandEtaSpectralScheduledSetupAndQueryBitCost_le_of_width
     omega
   have hdim := highBandEtaSpectralScheduleDimensionBounds N (by omega)
   have hprec := highBandEtaSpectralSchedulePrecisionBounds N
-  have hM : highBandEtaSpectralGridSize N ≤ B * S ^ 2 := by
-    simpa [S, B] using hdim.2.1
-  have hL : highBandEtaSpectralPrimitiveCutoff N ≤ B * S ^ 2 := by
-    simpa [S, B] using hdim.1
+  have hM : highBandEtaSpectralGridSize N ≤ B * S ^ 2 :=
+    hdim.2.1
+  have hL : highBandEtaSpectralPrimitiveCutoff N ≤ B * S ^ 2 :=
+    hdim.1
   have hJ :
-      highBandKernelDyadicNodeCount (N : ℝ) ≤ B * S ^ 2 := by
-    simpa [S, B] using hdim.2.2
+      highBandKernelDyadicNodeCount (N : ℝ) ≤ B * S ^ 2 :=
+    hdim.2.2
   have hpArg :
-      highBandEtaSpectralArgumentBits N ≤ 10 * S := by
-    simpa [S] using hprec.1
+      highBandEtaSpectralArgumentBits N ≤ 10 * S :=
+    hprec.1
   have hp0 :
-      highBandEtaSpectralPiBits N ≤ 36 * S := by
-    simpa [S] using hprec.2.1
+      highBandEtaSpectralPiBits N ≤ 36 * S :=
+    hprec.2.1
   have hk :
-      highBandEtaSpectralRangeBits N ≤ 28 * S := by
-    simpa [S] using hprec.2.2.1
+      highBandEtaSpectralRangeBits N ≤ 28 * S :=
+    hprec.2.2.1
   have hq :
-      highBandEtaSpectralOutputBits N ≤ 66 * S := by
-    simpa [S] using hprec.2.2.2
+      highBandEtaSpectralOutputBits N ≤ 66 * S :=
+    hprec.2.2.2
   have hsetup :=
     highBandEtaSpectralSetupPlusTaylorTableBitCost_le_of_width
       (highBandEtaSpectralGridSize N)
