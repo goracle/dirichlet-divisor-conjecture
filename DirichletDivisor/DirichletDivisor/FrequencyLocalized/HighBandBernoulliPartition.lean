@@ -502,5 +502,66 @@ theorem highBand_incutoff_cosine_small_columns_le
       _ = (A : ℝ) ^ 2 * (9 / (4 * T)) := by ring
   exact houter.trans hsum
 
+
+/-- Canonical in-cutoff estimate for the actual support interval
+[ floor(2T/3), floor(T) ]. -/
+theorem highBand_incutoff_cosine_small_columns_canonical_le
+    (A : ℕ) (T x : ℝ) (hT : 0 < T) :
+    |∑ a ∈ Finset.Icc 1 A,
+      (a : ℝ) *
+        (∑ h ∈ Finset.Ioc (⌊2 * T / 3⌋₊) (⌊T⌋₊),
+          highBandWeight T (h : ℝ) *
+            Real.cos (2 * Real.pi * (h : ℝ) * x))| ≤
+      (A : ℝ) ^ 2 * (9 / (4 * T)) := by
+  apply highBand_incutoff_cosine_small_columns_le
+    A (⌊2 * T / 3⌋₊) (⌊T⌋₊) T x hT
+  · have hf := Nat.lt_floor_add_one (2 * T / 3)
+    linarith
+  · exact Nat.floor_le T
+
+/-- Exact finite geometric sum for the reciprocal dyadic scales. -/
+theorem highBand_reciprocal_dyadic_sum (J : ℕ) :
+    (∑ j ∈ Finset.range J, 1 / (2 : ℝ) ^ (j + 1)) =
+      1 - 1 / (2 : ℝ) ^ J := by
+  induction J with
+  | zero => simp
+  | succ J ih =>
+    rw [Finset.sum_range_succ, ih]
+    have hpow : (2 : ℝ) ^ (J + 1) = (2 : ℝ) ^ J * 2 := by
+      rw [pow_succ]
+    rw [hpow]
+    have hden : (2 : ℝ) ^ J ≠ 0 := by positivity
+    field_simp
+    <;> ring
+
+/-- Summing the in-cutoff small-column envelopes over every active
+dyadic high band costs at most 9 A²/(4H).  This is independent of the
+number of bands and removes the logarithmic loss from a termwise bound. -/
+theorem highBand_incutoff_dyadic_small_columns_le
+    (A J : ℕ) (H : ℝ) (hH : 0 < H) :
+    (∑ j ∈ Finset.range J,
+      (A : ℝ) ^ 2 * (9 / (4 * (H * (2 : ℝ) ^ (j + 1))))) ≤
+      (A : ℝ) ^ 2 * (9 / (4 * H)) := by
+  have hgeom := highBand_reciprocal_dyadic_sum J
+  have hgeom_le :
+      (∑ j ∈ Finset.range J, 1 / (2 : ℝ) ^ (j + 1)) ≤ 1 := by
+    rw [hgeom]
+    have hp : 0 < (2 : ℝ) ^ J := by positivity
+    have hrec : 0 < 1 / (2 : ℝ) ^ J := by positivity
+    linarith
+  have hfactor :
+      (∑ j ∈ Finset.range J,
+        (A : ℝ) ^ 2 * (9 / (4 * (H * (2 : ℝ) ^ (j + 1))))) =
+      ((A : ℝ) ^ 2 * (9 / (4 * H))) *
+        (∑ j ∈ Finset.range J, 1 / (2 : ℝ) ^ (j + 1)) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j hj
+    have hpow : (2 : ℝ) ^ (j + 1) ≠ 0 := by positivity
+    field_simp
+    <;> ring
+  rw [hfactor]
+  exact mul_le_mul_of_nonneg_left hgeom_le (by positivity)
+
 end ThreeTen
 end DirichletDivisor
