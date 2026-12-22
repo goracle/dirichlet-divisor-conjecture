@@ -1077,3 +1077,27 @@ one final empty-stack handoff. These use the real persistent-controller step
 lemmas lifted into the fixed quotient/minFac table. The module is imported by
 the umbrella file, but remains build-pending until the next user-confirmed
 full build.
+
+
+## 2026-12-22 correction: the subexponential theorem is already proved
+
+The single-call Nat.minFac subexponential result is **not an open mathematical conjecture or an unproved premise**. The companion repository
+https://github.com/IsaacRudich/SubexponentialDeterministicFactoring
+contains the fully proved theorem `Factoring.subexponentialRate`:
+
+```lean
+theorem subexponentialRate :
+    ∃ M : FactoringMachine, ∀ k : ℕ, 1 ≤ k → ∃ C : ℕ,
+      FactorsWithin M (fun n => C * 2 ^ (n / k))
+```
+
+`Solution.lean` proves this by `Factoring.Aux.subexponentialRate`, whose construction is in
+`FactoringAux/UniMain.lean`: `subexp_of_poly UniReq uniC_cost uniReq_exp`. The companion README reports that the proof checks using only `propext`, `Classical.choice`, and `Quot.sound`, with no `sorry` in the proof files. The intentionally unproved `sorry` is only in the separate Challenge statement file.
+
+This is exactly the single-call theorem needed here: one fixed finite-alphabet binary TM2 computes `Nat.minFac` in time `C_k 2^(n/k)` for every `k ≥ 1`. Its `FactoringMachine` is the same Mathlib type as the local `HighBandMinFacMachine.machine`, and its `FactorsWithin` result supplies both finite alphabets and the local `HighBandSubexponentialBitTime` property.
+
+**What remains is integration, not proving subexponential factoring again.** The companion project is on Lean/Mathlib v4.35.0; this project is on Lean v4.37.0 with Mathlib commit `b19a33db3379b26e9dd8e640ee93c4f0548fca0a`. The companion proof has not yet been added to this project's Lake dependency graph or ported to this toolchain. Once available compatibly, the conversion is direct: choose its existential machine, package its finite-alphabet proof as `HighBandMinFacMachine`, and project each `FactorsWithin` bound to obtain `HighBandSubexponentialBitTime`.
+
+Crucially, the companion repository proves only one `Nat.minFac` call; its README explicitly leaves repeated full factorization unformalized. This repository supplies that missing repeated-call/full-factorization TM2 wrapper, including termination, decoded output, product correctness, and timed composition. The two formal developments therefore cover complementary halves of the factoring construction.
+
+Do not describe the subexponential theorem as unproved. Describe the local high-band theorem as awaiting a compatible import/port of an already-proved companion theorem.
