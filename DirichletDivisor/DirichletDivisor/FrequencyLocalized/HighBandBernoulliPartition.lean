@@ -161,5 +161,71 @@ theorem highBand_terminal_overhang_coeff_sum_le
         (by exact_mod_cast hcard)
         (by positivity)
 
+
+/-- Summing the terminal overhang over the small-column range costs at
+most the square of the column cutoff times the reciprocal-square tail.
+This deliberately uses the coarse bound a ≤ A rather than introducing a
+closed-form triangular-number identity. -/
+theorem highBand_terminal_overhang_small_columns_le
+    (A M U : ℕ) (T : ℝ) (hT : 0 < T)
+    (hU : U ≤ 2 * M + 2) :
+    (∑ a ∈ Finset.Icc 1 A,
+      (a : ℝ) * (∑ h ∈ Finset.Ioc M U,
+        highBandWeight T (h : ℝ))) ≤
+      (A : ℝ) ^ 2 * ((M + 2 : ℝ) * (M + 1 : ℝ) ^ (-2 : ℝ)) := by
+  have htail := highBand_terminal_overhang_coeff_sum_le M U T hT hU
+  have hcard : (Finset.Icc 1 A).card ≤ A := by
+    rw [Nat.card_Icc]
+    omega
+  have hterm :
+      ∀ a ∈ Finset.Icc 1 A,
+        (a : ℝ) * (∑ h ∈ Finset.Ioc M U,
+          highBandWeight T (h : ℝ)) ≤
+        (A : ℝ) *
+          ((M + 2 : ℝ) * (M + 1 : ℝ) ^ (-2 : ℝ)) := by
+    intro a ha
+    have haA : (a : ℝ) ≤ (A : ℝ) := by
+      exact_mod_cast (Finset.mem_Icc.mp ha).2
+    have ha0 : 0 ≤ (a : ℝ) := Nat.cast_nonneg _
+    have htail0 :
+        0 ≤ (∑ h ∈ Finset.Ioc M U,
+          highBandWeight T (h : ℝ)) := by
+      apply Finset.sum_nonneg
+      intro h hh
+      exact (highBand_weight_nonneg_and_le_inv_sq T (h : ℝ) hT
+        (by
+          have hm : M + 1 ≤ h := by
+            have hm' := Finset.mem_Ioc.mp hh
+            omega
+          exact_mod_cast (show 0 < M + 1 by omega) |>.trans_le
+            (Nat.cast_le.mpr hm))).1
+    calc
+      (a : ℝ) * (∑ h ∈ Finset.Ioc M U,
+          highBandWeight T (h : ℝ)) ≤
+        (A : ℝ) * (∑ h ∈ Finset.Ioc M U,
+          highBandWeight T (h : ℝ)) :=
+        mul_le_mul_of_nonneg_right haA htail0
+      _ ≤ (A : ℝ) *
+          ((M + 2 : ℝ) * (M + 1 : ℝ) ^ (-2 : ℝ)) :=
+        mul_le_mul_of_nonneg_left htail (by positivity)
+  calc
+    (∑ a ∈ Finset.Icc 1 A,
+      (a : ℝ) * (∑ h ∈ Finset.Ioc M U,
+        highBandWeight T (h : ℝ))) ≤
+      ∑ _a ∈ Finset.Icc 1 A,
+        (A : ℝ) *
+          ((M + 2 : ℝ) * (M + 1 : ℝ) ^ (-2 : ℝ)) :=
+      Finset.sum_le_sum hterm
+    _ = ((Finset.Icc 1 A).card : ℝ) *
+        ((A : ℝ) *
+          ((M + 2 : ℝ) * (M + 1 : ℝ) ^ (-2 : ℝ))) := by simp
+    _ ≤ (A : ℝ) *
+        ((A : ℝ) *
+          ((M + 2 : ℝ) * (M + 1 : ℝ) ^ (-2 : ℝ))) := by
+      exact mul_le_mul_of_nonneg_right
+        (by exact_mod_cast hcard) (by positivity)
+    _ = (A : ℝ) ^ 2 *
+        ((M + 2 : ℝ) * (M + 1 : ℝ) ^ (-2 : ℝ)) := by ring
+
 end ThreeTen
 end DirichletDivisor
