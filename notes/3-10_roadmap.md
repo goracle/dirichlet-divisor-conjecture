@@ -2359,3 +2359,24 @@ algorithmic premise remains the explicit external single-call
 integration and is **awaiting the user's next full `lake build`**; do not
 mark it validated yet. It still does not include the separately owned
 low/mid contribution or establish the complete (N^{3/10+o(1)}) theorem.
+
+## Asymptotic spectral/minFac certificate added (2026-12-22; build pending)
+
+After the user-confirmed green build of the explicit joint spectral/TM2
+certificate, `HighBandEtaSpectralMachineCertificate.lean` now also states
+`highBand_spectral_harmonic_and_minFac_tm2_rpow_certificate`. For every
+positive slack \\(\\eta\\), it packages:
+- the existing \\(2/N\\) harmonic-to-dual-cached-spectral replacement;
+- a genuine repeated-factor TM2 output witness with decoded canonical
+  factor sequence and exact product identity, with a pointwise
+  \\(m^{\\eta/3}\\) runtime envelope; and
+- the once-per-product factorization/divisor-generation work bound
+  \\(O(N^{3/10+\\eta})\\).
+
+The machine-output constant and the aggregate work-ledger machine constant
+are kept separately quantified; no unjustified identification of two
+independently obtained existential constants is made. The theorem retains
+the balanced cutoff and frequency-scale hypotheses and does not claim the
+full DDC bound: the middle-transition/small-column and remaining global
+assembly obligations are still outstanding. This source update awaits the
+next full `lake build`.
