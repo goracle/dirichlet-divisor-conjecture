@@ -84,5 +84,30 @@ theorem highBandEtaSpectralTaylorCoefficientTableBitCost_le
       simp [highBandEtaSpectralTaylorCoefficientBitCost]
       ring
 
+
+/-- Cached setup with the exceptional Taylor table charged separately.
+The first summand uses the ordinary linear-width W*S word contract; the
+second uses the genuine quadratic-width factorial ledger. -/
+theorem highBandEtaSpectralSetupPlusTaylorTableBitCost_le_of_width
+    (M L J pArg p0 k q S B Cword W Cwide : ℕ)
+    (hS : 1 ≤ S) (hB : 1 ≤ B)
+    (hM : M ≤ B * S ^ 2) (hL : L ≤ B * S ^ 2)
+    (hJ : J ≤ B * S ^ 2)
+    (hpArg : pArg ≤ 10 * S) (hp0 : p0 ≤ 36 * S)
+    (hk : k ≤ 28 * S) (hq : q ≤ 66 * S) :
+    highBandEtaSpectralSetupWordOperations M L J pArg p0 k q *
+        highBandEtaSpectralWordBitCost Cword W S +
+      (q + 5) * highBandEtaSpectralTaylorCoefficientBitCost Cwide q S ≤
+      Cword * W ^ 2 * (229 * B + 1182 * B ^ 2) * S ^ 7 +
+        1775000000 * Cwide * S ^ 5 := by
+  have hregular :=
+    highBandEtaSpectralSetupBitCost_le_of_width
+      M L J pArg p0 k q S B Cword W
+      hS hB hM hL hJ hpArg hp0 hk hq
+  have hTaylor :=
+    highBandEtaSpectralTaylorCoefficientTableBitCost_le
+      q S Cwide hS hq
+  exact Nat.add_le_add hregular hTaylor
+
 end ThreeTen
 end DirichletDivisor
