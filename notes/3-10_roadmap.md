@@ -2843,3 +2843,10 @@ finite-prefix estimate; it awaits local build confirmation. The next step
 is to sum this error over the weighted columns and match the Bernoulli
 block to the higher-spline reciprocal evaluator. The lens-cap/high-residual
 obligation remains open.
+
+
+**Correction, commit `4899023`:** the Mathlib dependency does not provide
+the `Real.tsum_one_div_pow_le` name used in the first draft. Replaced it
+with a local telescoping proof of the shifted reciprocal-square tail,
+using `Real.tsum_le_of_sum_range_le`. The resulting Fourier-tail theorem
+still awaits local build confirmation.
