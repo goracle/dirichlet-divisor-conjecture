@@ -284,5 +284,44 @@ theorem quad_halfline_expansion_box (α1 θ β w Y y δ : ℝ) (hθ : |θ| ≤ 1
   quad_halfline_expansion (α1 - θ * y) β w δ hw hδ
     (fun x hx => quad_D_lower_box α1 θ β y x Y w δ hθ hy0 hyY hx.1 hx.2 hα) R
 
+/-- **I1 `y`-integral of the `x`-expansion.**  Weighted by any `wt` with `‖wt y‖ ≤ B` on `[a,b]`
+(for the Lemma 5.5 weight `y^j e(c y^3)`, `B = Y^j`), the inner integral may be replaced by its
+finite expansion `S_R` at total cost `B · (‖c_R‖ w / δ^(2R)) · (b - a)`.  Integrability of the two
+`y`-integrands is taken as a hypothesis. -/
+theorem quad_I1_expansion (α1 θ β w Y δ B a b : ℝ) (wt : ℝ → ℂ) (hθ : |θ| ≤ 1)
+    (hab : a ≤ b) (ha : 0 ≤ a) (hbY : b ≤ Y) (hw : 0 ≤ w) (hδ : 0 < δ)
+    (hα : δ + Y + 2 * |β| * w ≤ |α1|) (R : ℕ)
+    (hwt : ∀ y ∈ Set.Icc a b, ‖wt y‖ ≤ B)
+    (hi1 : IntervalIntegrable
+      (fun y => wt y * ∫ x in (0 : ℝ)..w, quadPhase (α1 - θ * y) β (x : ℂ))
+      MeasureTheory.volume a b)
+    (hi2 : IntervalIntegrable
+      (fun y => wt y * ∑ r ∈ Finset.range R, (-1 : ℂ) ^ r *
+          (quadIbpK (α1 - θ * y) β (quadIbpH (α1 - θ * y) β) r w *
+              quadPhase (α1 - θ * y) β (w : ℂ) -
+            quadIbpK (α1 - θ * y) β (quadIbpH (α1 - θ * y) β) r 0 *
+              quadPhase (α1 - θ * y) β ((0 : ℝ) : ℂ)))
+      MeasureTheory.volume a b) :
+    ‖(∫ y in a..b, wt y * ∫ x in (0 : ℝ)..w, quadPhase (α1 - θ * y) β (x : ℂ)) -
+        ∫ y in a..b, wt y * ∑ r ∈ Finset.range R, (-1 : ℂ) ^ r *
+          (quadIbpK (α1 - θ * y) β (quadIbpH (α1 - θ * y) β) r w *
+              quadPhase (α1 - θ * y) β (w : ℂ) -
+            quadIbpK (α1 - θ * y) β (quadIbpH (α1 - θ * y) β) r 0 *
+              quadPhase (α1 - θ * y) β ((0 : ℝ) : ℂ))‖ ≤
+      B * (‖quadIbpC β R‖ / δ ^ (2 * R) * w) * (b - a) := by
+  rw [← intervalIntegral.integral_sub hi1 hi2]
+  have := intervalIntegral.norm_integral_le_of_norm_le_const (a := a) (b := b)
+    (C := B * (‖quadIbpC β R‖ / δ ^ (2 * R) * w)) (by
+      intro y hy
+      rw [Set.uIoc_of_le hab] at hy
+      have hy' : y ∈ Set.Icc a b := ⟨hy.1.le, hy.2⟩
+      have hexp := quad_halfline_expansion_box α1 θ β w Y y δ hθ (le_trans ha hy'.1)
+        (le_trans hy'.2 hbY) hw hδ hα R
+      rw [← mul_sub, norm_mul]
+      exact mul_le_mul (hwt y hy') hexp (norm_nonneg _)
+        (le_trans (norm_nonneg _) (hwt y hy')))
+  rw [abs_of_nonneg (sub_nonneg.mpr hab)] at this
+  exact this
+
 end ThreeTen
 end DirichletDivisor
