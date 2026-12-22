@@ -176,22 +176,10 @@ theorem highBand_splineBernS_fourier_prefix_le
   have htail :=
     highBand_reciprocal_fourier_partial_tail_small_columns_le A M N hM
   rw [← Finset.sum_sub_distrib]
-  have hsum :
-      (∑ a ∈ Finset.Icc 1 A,
-        ((a : ℝ) * (Real.pi ^ 2 * B2 (fr ((N : ℝ) / (a : ℝ)))) -
-          (a : ℝ) * ∑ h ∈ Finset.Icc 1 M,
-            1 / (h : ℝ) ^ 2 *
-              Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ))))) =
-      ∑ a ∈ Finset.Icc 1 A,
-        (a : ℝ) *
-          (Real.pi ^ 2 * B2 (fr ((N : ℝ) / (a : ℝ))) -
-            ∑ h ∈ Finset.Icc 1 M,
-              1 / (h : ℝ) ^ 2 *
-                Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ))))) := by
-    apply Finset.sum_congr rfl
-    intro a ha
-    ring
-  rw [hsum]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro a ha
+  rw [← mul_sub]
   exact htail
 
 
