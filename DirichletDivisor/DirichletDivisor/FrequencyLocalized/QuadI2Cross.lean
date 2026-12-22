@@ -82,7 +82,10 @@ theorem cross_term_poly (κ ρ : ℝ) (s N : ℕ) (hκ : |κ| ≤ ρ)
     fun_prop
   have hcsum : Continuous (fun x : ℝ => ∑ m ∈ Finset.range N,
       z ^ m / (m.factorial : ℂ) * (x : ℂ) ^ (s + m)) :=
-    continuous_finset_sum _ (fun m _ => hcont m)
+    by
+      apply continuous_finset_sum
+      intro m hm
+      exact hcont m
   rw [hI, ← h2, ← intervalIntegral.integral_sub (hcexp.intervalIntegrable _ _)
     (hcsum.intervalIntegrable _ _)]
   have hr : 2 * (2 * Real.pi * ρ) ≤ (N : ℝ) + 1 := by linarith
