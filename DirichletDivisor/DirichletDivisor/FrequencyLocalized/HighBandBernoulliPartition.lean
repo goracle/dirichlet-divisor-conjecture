@@ -1087,7 +1087,9 @@ private theorem highBand_tsum_inv_sq_tail_le (c : ℝ) (hc : 0 < c) :
               ≤ (1 / c - 1 / (c + (n : ℝ))) +
                   (1 / (c + (n : ℝ)) - 1 / (c + (n : ℝ) + 1)) :=
                 add_le_add ih hstep
-          _ = 1 / c - 1 / (c + (n : ℝ) + 1) := by ring
+          _ = 1 / c - 1 / (c + ((n + 1 : ℕ) : ℝ)) := by
+            rw [Nat.cast_succ]
+            ring
   apply Real.tsum_le_of_sum_range_le (fun _ => by positivity)
   intro n
   exact (hpartial n).trans
@@ -1117,8 +1119,7 @@ theorem highBand_reciprocal_fourier_partial_tail_le
   have hmajor : Summable (fun n : ℕ =>
       1 / ((n + M + 1 : ℕ) : ℝ) ^ 2) := by
     exact (summable_nat_add_iff (M + 1)).2
-      (by simpa using
-        ((Real.summable_one_div_nat_pow (p := 2)).mpr (by norm_num)))
+      (Real.summable_one_div_nat_pow (p := 2) (by norm_num))
   have hterm : ∀ n : ℕ,
       ‖f (n + (M + 1))‖ ≤
         1 / ((n + M + 1 : ℕ) : ℝ) ^ 2 := by
