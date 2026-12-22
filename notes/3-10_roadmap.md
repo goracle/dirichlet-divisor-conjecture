@@ -1783,3 +1783,23 @@ unavailable `set_option linter.style.whitespace false` line is removed.
 No cost theorem, numerical coefficient, or analytic import was added. This
 is a source-level correction only; the Schedule target still needs a fresh
 local build.
+
+## Spectral certified-wrapper recursion-depth repair (2026-12-21)
+
+The user reports that the lightweight
+HighBandEtaSpectralBitCostSchedule target now compiles far enough for the next target,
+HighBandEtaSpectralBitCostCertified, which fails at its final proof closure
+with maximum recursion depth. The cause is the concluding
+`dsimp [S, B] at hcost ⊢`: it eagerly unfolds the local scale and dimension
+aliases throughout the large concrete cost expression. That normalization
+is unnecessary because the local aliases are definitionally equal to their
+underlying expressions.
+
+Commit `1e4ef1f90922aa8f8af34f3f762dc3d2fdc6eb6d` removes that global
+`dsimp` and closes directly with
+`exact ⟨hledger N hN, hcost⟩`. This retains the opaque arithmetic bound
+from the lightweight Schedule theorem and avoids unfolding the large cost
+expressions. This is a source-level fix, not yet build-verified. Next
+validation is the Certified target, followed by the full build. If direct
+definitional equality does not close the target, refine only the final
+conversion boundary; do not restore whole-expression `dsimp`.
