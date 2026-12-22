@@ -2997,3 +2997,43 @@ fixed-point evaluators when both the p0 and q Machin values are canonical.
 This closes the intended extensionality bridge at the evaluator boundary;
 it does not close the lens-cap analytic obligation. The additional source
 theorems also await the user's local build.
+
+
+## 2026-12-22: cached evaluator build confirmation and multi-query amortization
+
+The user confirmed that the full local `lake build` is green after commit
+`b4cc4fc`. This validates the materialized cache-table construction,
+positive/negative coefficient lookups, cached primitive/node/trapezoid
+identity bridges, and the previously added cache-aware word/bit-cost
+cascade as one compiling source state.
+
+Added a reusable multi-frequency cost composition to
+`HighBandEtaSpectralBitCostOps.lean` and
+`HighBandEtaSpectralBitCost.lean`. The setup is charged exactly once;
+for an arbitrary batch of (Q) frequencies the word-operation envelope is
+\[
+  (251B+2006B^2)S^5 + 182QB S^3,
+\]
+and under (Q\le BS^2) this simplifies to
+\[
+  (251B+2188B^2)S^5.
+\]
+The matching schoolbook bit-cost theorem retains the explicit (Q)-term:
+\[
+ C_{\rm word}W^2\big((251B+2006B^2)S^7+182QB S^5\big),
+\]
+with the bounded-batch corollary
+\[
+ C_{\rm word}W^2(251B+2188B^2)S^7.
+\]
+These statements formalize the intended amortization when one materialized
+trapezoid cache is reused for many real-frequency queries. They do not
+introduce a distinct batch-evaluation data structure; they compose the
+already-proved single-query contract with one-time setup. The new theorem
+additions are source-committed and await the user's next full build.
+
+The high-mode cache evaluator path is now user-build-green at the preceding
+commit. Remaining high-mode analytic work is not discharged by this
+engineering/cost result: the lens-cap/high-residual omitted-subtree
+obligation remains open, as does the global conditional
+(N^{3/10+o(1)}) closure. Claude's low/mid evaluator ownership is unchanged.
