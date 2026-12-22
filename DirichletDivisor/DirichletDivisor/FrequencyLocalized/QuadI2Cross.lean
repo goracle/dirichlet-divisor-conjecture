@@ -110,5 +110,78 @@ theorem cross_term_poly (κ ρ : ℝ) (s N : ℕ) (hκ : |κ| ≤ ρ)
         _ = _ := one_mul _)
   simpa using hb
 
+/-- **I2 `y`-integral.**  With the weight `y^j e(φ(y))` and a cross-term phase `e(λ y x)`,
+`|λ y| ≤ ρ` on `[a,b]`, the weighted double integral equals a finite combination of the (5.27)
+integrals `∫ airyPhaseTerm (j+m)` up to `Y^j · 2(2πρ)^N/N! · (b-a)`. -/
+theorem quad_I2_y_eval (c η4 η3 η0 lam a b Y ρ : ℝ) (s N j : ℕ) (hab : a ≤ b)
+    (hY0 : 0 ≤ Y) (hY : ∀ y ∈ Set.Icc a b, |y| ≤ Y) (hρ : ∀ y ∈ Set.Icc a b, |lam * y| ≤ ρ)
+    (hN : 4 * Real.pi * ρ ≤ (N : ℝ) + 1) :
+    ‖(∫ y in a..b, ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) *
+          ∫ x in (0 : ℝ)..1, (x : ℂ) ^ s *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (((lam * y : ℝ) : ℂ) * (x : ℂ)))) -
+        ∑ m ∈ Finset.range N,
+          ((2 * (Real.pi : ℂ) * Complex.I * (lam : ℂ)) ^ m / (m.factorial : ℂ) *
+              (1 / ((s : ℂ) + m + 1))) *
+            ∫ y in a..b, airyPhaseTerm c η4 η3 η0 (j + m) y‖ ≤
+      (Y ^ j * (2 * (2 * Real.pi * ρ) ^ N / (N.factorial : ℝ))) * (b - a) := by
+  set wt : ℝ → ℂ := fun y => (y : ℂ) ^ j * airyPhase c η4 η3 η0 y with hwt
+  have hwtc : Continuous wt := by
+    rw [hwt]
+    exact (by fun_prop : Continuous fun y : ℝ => (y : ℂ) ^ j).mul
+      (airyPhase_continuous c η4 η3 η0)
+  set g : ℝ → ℂ := fun y => ∑ m ∈ Finset.range N,
+    ((2 * (Real.pi : ℂ) * Complex.I * (lam : ℂ)) ^ m / (m.factorial : ℂ) *
+      (1 / ((s : ℂ) + m + 1))) * airyPhaseTerm c η4 η3 η0 (j + m) y with hg
+  have hgc : Continuous g := by
+    rw [hg]
+    exact continuous_finset_sum _ (fun m _ =>
+      continuous_const.mul (airyPhaseTerm_continuous c η4 η3 η0 (j + m)))
+  have hjoint : Continuous (fun p : ℝ × ℝ => (p.2 : ℂ) ^ s *
+      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (((lam * p.1 : ℝ) : ℂ) * (p.2 : ℂ)))) := by
+    fun_prop
+  have hpar : Continuous (fun y : ℝ => ∫ x in (0 : ℝ)..1, (x : ℂ) ^ s *
+      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (((lam * y : ℝ) : ℂ) * (x : ℂ)))) :=
+    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous
+      (f := fun y x => (x : ℂ) ^ s *
+        Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (((lam * y : ℝ) : ℂ) * (x : ℂ))))
+      hjoint continuous_const
+  have hpt : ∀ y ∈ Set.Icc a b,
+      ‖wt y * (∫ x in (0 : ℝ)..1, (x : ℂ) ^ s *
+          Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (((lam * y : ℝ) : ℂ) * (x : ℂ)))) - g y‖ ≤
+        Y ^ j * (2 * (2 * Real.pi * ρ) ^ N / (N.factorial : ℝ)) := by
+    intro y hy
+    have hcross := cross_term_poly (lam * y) ρ s N (hρ y hy) hN
+    have hgy : g y = wt y * ∑ m ∈ Finset.range N,
+        (2 * (Real.pi : ℂ) * Complex.I * ((lam * y : ℝ) : ℂ)) ^ m / (m.factorial : ℂ) *
+          (1 / ((s : ℂ) + m + 1)) := by
+      rw [hg, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro m _
+      rw [hwt]
+      unfold airyPhaseTerm
+      push_cast
+      rw [mul_pow, pow_add]
+      ring
+    rw [hgy, ← mul_sub, norm_mul]
+    have hwn : ‖wt y‖ ≤ Y ^ j := by
+      rw [hwt, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, airyPhase_norm, mul_one]
+      exact pow_le_pow_left₀ (abs_nonneg y) (hY y hy) j
+    exact mul_le_mul hwn hcross (norm_nonneg _) (pow_nonneg hY0 j)
+  have h1 := norm_integral_sub_le_of_pointwise (f := fun y => wt y * ∫ x in (0 : ℝ)..1,
+      (x : ℂ) ^ s * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+        (((lam * y : ℝ) : ℂ) * (x : ℂ)))) (g := g) hab
+    (hwtc.mul hpar).continuousOn hgc.continuousOn hpt
+  have h2 : (∫ y in a..b, g y) = ∑ m ∈ Finset.range N,
+      ((2 * (Real.pi : ℂ) * Complex.I * (lam : ℂ)) ^ m / (m.factorial : ℂ) *
+        (1 / ((s : ℂ) + m + 1))) * ∫ y in a..b, airyPhaseTerm c η4 η3 η0 (j + m) y := by
+    rw [hg]
+    rw [intervalIntegral.integral_finsetSum (fun m _ =>
+      (continuous_const.mul (airyPhaseTerm_continuous c η4 η3 η0 (j + m))).intervalIntegrable _ _)]
+    apply Finset.sum_congr rfl
+    intro m _
+    rw [intervalIntegral.integral_const_mul]
+  rw [h2] at h1
+  exact h1
+
 end ThreeTen
 end DirichletDivisor
