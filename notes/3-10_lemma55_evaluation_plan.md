@@ -107,3 +107,10 @@ sub-interval near a saddle remain to be assembled with `airy_saddle_total`.
 `airy_no_saddle_bound_two`: both signs (`φ' ≥ λ` or `φ' ≤ −λ`) and either sign of `φ''` (monotone `φ'`), same bound
 `2 b^j · 3/(2πλ)`. Interval pieces where `|φ'| ≥ λ` away from the saddle now close; next is splitting `[a,b]` at the saddle
 (`y0 ± δ`) into saddle part (`airy_saddle_total`) and two no-saddle tails.
+
+### QuadAiryTails (mid band)
+At a real saddle `y0` (`3c y0+η4=−s`, `s>0`): `φ'(y)=(y−y0)(3c(y−y0)−2s)`, `φ''(y)=6c(y−y0)−2s`
+(`airy_phase_deriv_factor/curv_factor`). `airy_tail_right/left`: for `δ ≤ |y−y0| ≤ U` with `3|c|U ≤ s` the tail integral over
+`[y0+δ, y0+U]` (resp. `[y0−U, y0−δ]`) has norm `≤ 2 b^j · 3/(2π s δ)` (`b` = far endpoint resp. near-saddle endpoint
+`y0−δ` for the left tail, which is the right monotone-weight bound). Next: assemble
+`[y0−U, y0+U] = left tail + saddle part `[y0−δ, y0+δ]` + right tail`.
