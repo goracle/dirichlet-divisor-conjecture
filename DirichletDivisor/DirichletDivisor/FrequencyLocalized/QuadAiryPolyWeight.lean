@@ -281,8 +281,8 @@ theorem norm_integral_sub_le_of_pointwise {f g : ℝ → ℂ} {a b E : ℝ} (hab
     (hf : ContinuousOn f (Set.Icc a b)) (hg : ContinuousOn g (Set.Icc a b))
     (h : ∀ y ∈ Set.Icc a b, ‖f y - g y‖ ≤ E) :
     ‖(∫ y in a..b, f y) - ∫ y in a..b, g y‖ ≤ E * (b - a) := by
-  have hfi := hf.intervalIntegrable_of_Icc hab
-  have hgi := hg.intervalIntegrable_of_Icc hab
+  have hfi : IntervalIntegrable f MeasureTheory.volume a b := hf.intervalIntegrable_of_Icc hab
+  have hgi : IntervalIntegrable g MeasureTheory.volume a b := hg.intervalIntegrable_of_Icc hab
   rw [← intervalIntegral.integral_sub hfi hgi]
   have := intervalIntegral.norm_integral_le_of_norm_le_const (a := a) (b := b)
     (f := fun y => f y - g y) (C := E) (by
