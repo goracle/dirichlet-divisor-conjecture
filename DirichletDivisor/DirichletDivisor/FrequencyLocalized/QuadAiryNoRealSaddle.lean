@@ -26,7 +26,7 @@ theorem airy_no_real_saddle_bound (c η4 η3 η0 a b : ℝ) (j : ℕ) (hab : a �
   · right
     intro x _
     have habs : |c| = -c := abs_of_neg hneg
-    have hden : 3 * c < 0 := by positivity
+    have hden : 3 * c < 0 := mul_neg_of_pos_of_neg (by norm_num : 0 < (3 : ℝ)) hneg
     have htarget : -((3 * c * η3 - η4 ^ 2) / (3 * -c)) =
         (3 * c * η3 - η4 ^ 2) / (3 * c) := by
       rw [show 3 * -c = -(3 * c) by ring]
