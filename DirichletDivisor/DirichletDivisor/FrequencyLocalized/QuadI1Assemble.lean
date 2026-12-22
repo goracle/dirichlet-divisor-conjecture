@@ -303,5 +303,71 @@ theorem quad_I1_full' (c η4 η3 η0 α1 θ β w Y δ a b : ℝ) (j R m : ℕ) (
     (fun r _ => quad_bdy_integrable c η4 η3 η0 α1 θ β w a b j r hab (hne w hw le_rfl))
     (fun r _ => quad_bdy_integrable c η4 η3 η0 α1 θ β 0 a b j r hab (hne 0 le_rfl hw))
 
+/-- `m`-independent constant of the Taylor error of one boundary term. -/
+noncomputable def quadI1TermK (β α1 Y x0 : ℝ) (j r : ℕ) : ℝ :=
+  ‖quadIbpC β r / (2 * (Real.pi : ℂ) * Complex.I)‖ *
+    (Y ^ j * (((2 * r + 1 : ℕ) : ℝ) * (4 / |α1 - 2 * β * x0|) ^ (2 * r + 1 - 1) *
+      (2 / |α1 - 2 * β * x0|)))
+
+theorem quadI1TermK_nonneg (β α1 Y x0 : ℝ) (j r : ℕ) (hY0 : 0 ≤ Y) :
+    0 ≤ quadI1TermK β α1 Y x0 j r := by
+  unfold quadI1TermK
+  positivity
+
+/-- The Taylor error of a boundary term is `K · 2^{-m}` once `Y ≤ |α1 - 2βx0|/2`. -/
+theorem quadI1TermErr_le (β α1 Y x0 : ℝ) (j m r : ℕ) (hY0 : 0 ≤ Y) (hα : α1 - 2 * β * x0 ≠ 0)
+    (hY : Y ≤ |α1 - 2 * β * x0| / 2) :
+    quadI1TermErr β α1 Y x0 j m r ≤ quadI1TermK β α1 Y x0 j r * (1 / 2) ^ m := by
+  have hap : 0 < |α1 - 2 * β * x0| := abs_pos.2 hα
+  have hratio : Y / |α1 - 2 * β * x0| ≤ 1 / 2 := by
+    rw [div_le_iff₀ hap]; linarith
+  have hpow : (Y / |α1 - 2 * β * x0|) ^ m ≤ (1 / 2) ^ m :=
+    pow_le_pow_left₀ (by positivity) hratio m
+  unfold quadI1TermErr quadI1TermK
+  have e : ‖quadIbpC β r / (2 * (Real.pi : ℂ) * Complex.I)‖ *
+      (Y ^ j * (((2 * r + 1 : ℕ) : ℝ) * (4 / |α1 - 2 * β * x0|) ^ (2 * r + 1 - 1) *
+        (2 * (Y / |α1 - 2 * β * x0|) ^ m / |α1 - 2 * β * x0|))) =
+      (‖quadIbpC β r / (2 * (Real.pi : ℂ) * Complex.I)‖ *
+        (Y ^ j * (((2 * r + 1 : ℕ) : ℝ) * (4 / |α1 - 2 * β * x0|) ^ (2 * r + 1 - 1) *
+          (2 / |α1 - 2 * β * x0|)))) * (Y / |α1 - 2 * β * x0|) ^ m := by ring
+  rw [e]
+  exact mul_le_mul_of_nonneg_left hpow (by positivity)
+
+/-- **Choice of the Taylor order `m`.**  For any `ε > 0` there is `m` making the total Taylor
+error of the `2R` boundary terms at most `ε`. -/
+theorem exists_taylor_order (β α1 Y w : ℝ) (j R : ℕ) (a b ε : ℝ) (hε : 0 < ε) (hab : a ≤ b)
+    (hY0 : 0 ≤ Y) (hαw : α1 - 2 * β * w ≠ 0) (hYw : Y ≤ |α1 - 2 * β * w| / 2)
+    (hα0 : α1 - 2 * β * 0 ≠ 0) (hY0' : Y ≤ |α1 - 2 * β * 0| / 2) :
+    ∃ m : ℕ, ∑ r ∈ Finset.range R,
+      (quadI1TermErr β α1 Y w j m r + quadI1TermErr β α1 Y 0 j m r) * (b - a) ≤ ε := by
+  set Kt : ℝ := ∑ r ∈ Finset.range R,
+    (quadI1TermK β α1 Y w j r + quadI1TermK β α1 Y 0 j r) * (b - a) with hKt
+  have hKt0 : 0 ≤ Kt := by
+    rw [hKt]
+    refine Finset.sum_nonneg (fun r _ => ?_)
+    exact mul_nonneg (add_nonneg (quadI1TermK_nonneg _ _ _ _ _ _ hY0)
+      (quadI1TermK_nonneg _ _ _ _ _ _ hY0)) (sub_nonneg.mpr hab)
+  obtain ⟨m, hm⟩ := exists_pow_lt_of_lt_one (by positivity : 0 < ε / (Kt + 1))
+    (by norm_num : (1 / 2 : ℝ) < 1)
+  refine ⟨m, ?_⟩
+  have hle : ∑ r ∈ Finset.range R,
+      (quadI1TermErr β α1 Y w j m r + quadI1TermErr β α1 Y 0 j m r) * (b - a) ≤
+      Kt * (1 / 2) ^ m := by
+    rw [hKt, Finset.sum_mul]
+    refine Finset.sum_le_sum (fun r _ => ?_)
+    have h1 := quadI1TermErr_le β α1 Y w j m r hY0 hαw hYw
+    have h2 := quadI1TermErr_le β α1 Y 0 j m r hY0 hα0 hY0'
+    have hba : 0 ≤ b - a := sub_nonneg.mpr hab
+    calc (quadI1TermErr β α1 Y w j m r + quadI1TermErr β α1 Y 0 j m r) * (b - a)
+        ≤ (quadI1TermK β α1 Y w j r * (1 / 2) ^ m + quadI1TermK β α1 Y 0 j r * (1 / 2) ^ m) *
+            (b - a) := mul_le_mul_of_nonneg_right (add_le_add h1 h2) hba
+      _ = (quadI1TermK β α1 Y w j r + quadI1TermK β α1 Y 0 j r) * (b - a) * (1 / 2) ^ m := by ring
+  refine hle.trans ?_
+  have hpos : 0 < Kt + 1 := by linarith
+  have h3 : (1 / 2 : ℝ) ^ m * (Kt + 1) < ε := by
+    have := mul_lt_mul_of_pos_right hm hpos
+    rwa [div_mul_cancel₀ _ hpos.ne'] at this
+  nlinarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) m]
+
 end ThreeTen
 end DirichletDivisor
