@@ -119,6 +119,7 @@ theorem highBandEtaSpectralDualCachedPiRawBitLengthsAndWidth_le
   · omega
 
 
+set_option maxRecDepth 100000 in
 /-- Concrete scheduled bit-cost certificate for the fully dual-cached
 high-band trapezoid. In addition to the previously certified evaluator
 costs, this charges both Machin constructions, at p0 for endpoint phases
