@@ -600,12 +600,12 @@ theorem highBand_splineBernS_and_spectral_large_column_certificate
 setup, Q real-frequency queries, its one-time Taylor table, and both Machin
 constant constructions. -/
 def highBandEtaSpectralDualCacheMultiQueryBitCost
-    (Q M L J pArg p0 k q S Cword W : ℕ) : ℕ :=
+    (Q M L J pArg p0 k q S Cword Cwide W : ℕ) : ℕ :=
   highBandEtaSpectralMultiQueryWordOperations
       Q M L J pArg p0 k q *
     highBandEtaSpectralWordBitCost Cword W S +
   (q + 5) * highBandEtaSpectralTaylorCoefficientBitCost
-    (1) q S +
+    Cwide q S +
   (highBandEtaSpectralPiConstructionOperations p0 +
     highBandEtaSpectralPiConstructionOperations q) *
       highBandEtaSpectralWordBitCost Cword 1200 S
@@ -615,13 +615,8 @@ Machin-pi caches. The setup is paid once; only the node evaluation cost is
 multiplied by Q. -/
 def highBandEtaSpectralDualCacheMultiQueryBitCostTotal
     (Q M L J pArg p0 k q S B Cword Cwide W : ℕ) : Prop :=
-  highBandEtaSpectralMultiQueryWordOperations
-      Q M L J pArg p0 k q *
-    highBandEtaSpectralWordBitCost Cword W S +
-  (q + 5) * highBandEtaSpectralTaylorCoefficientBitCost Cwide q S +
-  (highBandEtaSpectralPiConstructionOperations p0 +
-    highBandEtaSpectralPiConstructionOperations q) *
-      highBandEtaSpectralWordBitCost Cword 1200 S ≤
+  highBandEtaSpectralDualCacheMultiQueryBitCost
+      Q M L J pArg p0 k q S Cword Cwide W ≤
     Cword * W ^ 2 *
       ((251 * B + 2006 * B ^ 2) * S ^ 7 +
         182 * Q * B * S ^ 5) +
