@@ -1199,7 +1199,7 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
       M hTime (η / 2) hηhalf Cword Cwide
   obtain ⟨C_cache, hC_cache, hCacheEnvelope⟩ :=
     highBandEtaSpectralDualCacheMultiQueryBitCost_rpow_envelope
-      (η / 2) C_work hηhalf hC_work Cword Cwide
+      η C_work hη hC_work Cword Cwide
       highBandEtaSpectralDimensionConstant
   let C_total : ℝ := C_work + C_cache
   have hC_total : 0 ≤ C_total := by
