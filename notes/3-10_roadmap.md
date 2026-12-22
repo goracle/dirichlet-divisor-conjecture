@@ -3037,8 +3037,44 @@ they compose the already-proved single-query contract with one-time setup.
 The new theorem additions are source-committed and await the user's next
 full build.
 
-The high-mode cache evaluator path is now user-build-green at the preceding
-commit. Remaining high-mode analytic work is not discharged by this
-engineering/cost result: the lens-cap/high-residual omitted-subtree
-obligation remains open, as does the global conditional
-$N^{3/10+o(1)}$ closure. Claude's low/mid evaluator ownership is unchanged.
+The materialized high-mode cache evaluator and its amortized word/bit
+cost contracts were user-build-green at the preceding checkpoint.
+
+## 2026-12-22: Bernoulli/spline and cached high-mode certificate composition
+(source-added; awaiting the next full local build)
+
+The existing small-column Bernoulli/spline analysis is complete and is not
+an open evaluator task. In particular,
+`highBand_splineBernS_spectral_prefix_le` in
+`HighBandSplineFourierBridge.lean` already identifies the finite
+Bernoulli/Fourier prefix with the middle-plus-high-band prefix, with error
+`A^2/M). The middle (B_2) main term and reciprocal-square Fourier tail
+are established in `HighBandBernoulliPartition.lean`. Do not duplicate
+these proofs.
+
+`FrequencyLocalized/HighBandBernoulliMachineBridge.lean` adds the
+finite-prefix/full-Poisson-support reconciliation. Every nonterminal band
+vanishes above the shared cutoff (M=\lfloor H2^J\rfloor); only the
+terminal dyadic band contributes an overhang. Its phase-varying small-column
+bound uses the actual per-column phase (N/a) and costs at most
+(2A^2/(H2^J)).
+
+The new
+`highBand_splineBernS_and_spectral_large_column_bit_cost_certificate`
+composes that completed Bernoulli block with the existing dual-cached
+large-column replacement and the actual repeated-factorization TM2. One
+statement now exposes the value identity, error bound
+[
+2/N + A^2/M + 2A^2/(H2^J),
+]
+the timed/correct TM2 factorization witness, the once-per-product
+factorization/divisor-generation work bound, the actual number
+(Q=J_{\rm band}|\mathrm{pairSet}|) of pair-band cache queries, and the
+multi-query cache bit-cost ledger. The query-count lemma proves that (Q)
+is bounded by the same work ledger; cache setup, both Machin constants,
+and the Taylor table are each charged once.
+
+These source additions and the new import are committed but **awaiting
+local `lake build` validation**. They do not claim the global low/mid/high
+assembly. Claude's ownership of the `Quad*`, `QuadI2*`, and `Cubic*`
+low/middle evaluator files is unchanged.
