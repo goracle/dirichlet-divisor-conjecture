@@ -935,6 +935,25 @@ noncomputable def highBandEtaSpectralKernelNodePhasesSigned
   fun j => highBandEtaSpectralKernelNodePhaseSignedFixedPoint
     p0 k Lphase s M j X
 
+/-- Generated signed-frequency phase table using one shared cached π
+approximation. -/
+noncomputable def highBandEtaSpectralKernelNodePhasesSignedWithPi
+    (p0 k Lphase s M : ℕ) (X piScaled : ℤ) : ℕ → GFx :=
+  fun j => highBandEtaSpectralKernelNodePhaseSignedFixedPointWithPi
+    p0 k Lphase s M j X piScaled
+
+/-- The cached signed phase table is pointwise equal to the legacy table
+for the canonical Machin approximation. -/
+theorem highBandEtaSpectralKernelNodePhasesSignedWithPi_eq
+    (p0 k Lphase s M : ℕ) (X : ℤ) :
+    highBandEtaSpectralKernelNodePhasesSignedWithPi
+        p0 k Lphase s M X (piFx p0) =
+      highBandEtaSpectralKernelNodePhasesSigned
+        p0 k Lphase s M X := by
+  funext j
+  exact highBandEtaSpectralKernelNodePhaseSignedFixedPointWithPi_eq
+    p0 k Lphase s M j X
+
 /-- End-to-end trapezoid certificate with the signed-frequency spectral
 phase table. -/
 theorem highBandEtaSpectralKernelTrapezoidSigned_total_error :
