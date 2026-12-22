@@ -78,5 +78,134 @@ theorem highBandEtaSpectralCertifiedSetupAndQueryBitCost_eventually
   exact ⟨N₀, hN₀, fun N hN =>
     ⟨hledger N hN, highBandEtaSpectralCertifiedCost N (by omega) Cword Cwide⟩⟩
 
+/-- The dual-cache cost contract keeps the existing DFT, phase-table,
+primitive-table, and factorial-backed Taylor charges, then adds the two
+shared Machin constructions. Their raw temporary widths are budgeted at
+1200S bits, independently of the ordinary W*S primitive-storage width. -/
+abbrev highBandEtaSpectralDualCacheSetupQueryBitCostTotal
+    (M L J pArg p0 k q S B Cword Cwide W : ℕ) : Prop :=
+  highBandEtaSpectralSetupQueryTotal
+      M L J pArg p0 k q S B Cword Cwide W ∧
+    (highBandEtaSpectralPiConstructionOperations p0 +
+      highBandEtaSpectralPiConstructionOperations q) *
+        highBandEtaSpectralWordBitCost Cword 1200 S ≤
+      66588480000 * Cword * S ^ 7
+
+/-- The two actual precision-specific Machin computations have complete
+raw integer ledgers. Every per-term temporary is bounded by 18P+10 bits,
+and the final accumulators by 2P+6; both ceilings fit within 1200S bits
+under p0≤36S and q≤66S. -/
+theorem highBandEtaSpectralDualCachedPiRawBitLengthsAndWidth_le
+    (N : ℕ) (hN : 8 ≤ N) :
+    highBandEtaSpectralMachinPiRawBitLengths
+        (highBandEtaSpectralPiBits N) ∧
+    highBandEtaSpectralMachinPiRawBitLengths
+        (highBandEtaSpectralOutputBits N) ∧
+    18 * highBandEtaSpectralPiBits N + 10 ≤
+      1200 * highBandEtaSpectralScaleParameter N ∧
+    18 * highBandEtaSpectralOutputBits N + 10 ≤
+      1200 * highBandEtaSpectralScaleParameter N := by
+  obtain ⟨hS, _hB, _hM, _hL, _hJ, _hpArg, hp0, _hk, hq⟩ :=
+    highBandEtaSpectralCertifiedParamBounds N hN
+  refine ⟨highBandEtaSpectralMachinPiRawBitLengths_le _,
+    highBandEtaSpectralMachinPiRawBitLengths_le _, ?_, ?_⟩
+  · omega
+  · omega
+
+
+/-- Concrete scheduled bit-cost certificate for the fully dual-cached
+high-band trapezoid. In addition to the previously certified evaluator
+costs, this charges both Machin constructions, at p0 for endpoint phases
+and q=p0+k+2 for the integrated-mode reciprocal. -/
+theorem highBandEtaSpectralCertifiedDualCachedCost
+    (N : ℕ) (hN : 8 ≤ N) (Cword Cwide : ℕ) :
+    highBandEtaSpectralDualCacheSetupQueryBitCostTotal
+      (highBandEtaSpectralGridSize N)
+      (highBandEtaSpectralPrimitiveCutoff N)
+      (highBandKernelDyadicNodeCount (N : ℝ))
+      (highBandEtaSpectralArgumentBits N)
+      (highBandEtaSpectralPiBits N)
+      (highBandEtaSpectralRangeBits N)
+      (highBandEtaSpectralOutputBits N)
+      (highBandEtaSpectralScaleParameter N)
+      highBandEtaSpectralDimensionConstant
+      Cword Cwide highBandEtaSpectralWordWidthConstant := by
+  let S := highBandEtaSpectralScaleParameter N
+  obtain ⟨hS, hB, hM, hL, hJ, hpArg, hp0, hk, hq⟩ :=
+    highBandEtaSpectralCertifiedParamBounds N hN
+  have hbase :=
+    highBandEtaSpectralCertifiedCost N hN Cword Cwide
+  have hPiOps :=
+    highBandEtaSpectralDualCachedPiSetupCharge_le_scale
+      (highBandEtaSpectralPiBits N)
+      (highBandEtaSpectralOutputBits N) S hS hp0 hq
+  have hPiOps' :
+      highBandEtaSpectralPiConstructionOperations
+          (highBandEtaSpectralPiBits N) +
+        highBandEtaSpectralPiConstructionOperations
+          (highBandEtaSpectralOutputBits N) ≤
+        46242 * S ^ 2 := by
+    simpa [highBandEtaSpectralDualCachedPiSetupCharge,
+      highBandEtaSpectralCachedPiSetupCharge] using hPiOps
+  have hS47 : S ^ 4 ≤ S ^ 7 :=
+    Nat.pow_le_pow_right (by omega : 0 < S) (by omega)
+  have hPiCost :
+      (highBandEtaSpectralPiConstructionOperations
+          (highBandEtaSpectralPiBits N) +
+        highBandEtaSpectralPiConstructionOperations
+          (highBandEtaSpectralOutputBits N)) *
+        highBandEtaSpectralWordBitCost Cword 1200 S ≤
+        66588480000 * Cword * S ^ 7 := by
+    unfold highBandEtaSpectralWordBitCost
+    calc
+      _ ≤ (46242 * S ^ 2) * (Cword * (1200 * S) ^ 2) :=
+        Nat.mul_le_mul_right _ hPiOps'
+      _ = 66588480000 * Cword * S ^ 4 := by ring
+      _ ≤ 66588480000 * Cword * S ^ 7 :=
+        Nat.mul_le_mul_left (66588480000 * Cword) hS47
+  exact ⟨hbase, hPiCost⟩
+
+
+/-- End-to-end dual-cache schoolbook certificate: at every generated
+outer node the primitive arithmetic/storage ledger holds, while the bit
+cost includes the DFT/query/Taylor work and both actual shared Machin
+caches. The separate raw-width clauses certify that both caches fit the
+1200S-bit arithmetic width used in the cost charge. -/
+theorem highBandEtaSpectralDualCachedSetupAndQueryBitCost_eventually
+    (Cword Cwide : ℕ) :
+    ∃ N₀ : ℕ, 1024 ≤ N₀ ∧
+      ∀ N : ℕ, N₀ ≤ N →
+        (∀ j, j < highBandKernelDyadicNodeCount (N : ℝ) →
+          highBandEtaSpectralKernelNodeWeightOperationalWidthLedger N j) ∧
+        highBandEtaSpectralDualCacheSetupQueryBitCostTotal
+          (highBandEtaSpectralGridSize N)
+          (highBandEtaSpectralPrimitiveCutoff N)
+          (highBandKernelDyadicNodeCount (N : ℝ))
+          (highBandEtaSpectralArgumentBits N)
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N)
+          (highBandEtaSpectralOutputBits N)
+          (highBandEtaSpectralScaleParameter N)
+          highBandEtaSpectralDimensionConstant
+          Cword Cwide highBandEtaSpectralWordWidthConstant ∧
+        highBandEtaSpectralMachinPiRawBitLengths
+          (highBandEtaSpectralPiBits N) ∧
+        highBandEtaSpectralMachinPiRawBitLengths
+          (highBandEtaSpectralOutputBits N) ∧
+        18 * highBandEtaSpectralPiBits N + 10 ≤
+          1200 * highBandEtaSpectralScaleParameter N ∧
+        18 * highBandEtaSpectralOutputBits N + 10 ≤
+          1200 * highBandEtaSpectralScaleParameter N := by
+  obtain ⟨N₀, hN₀, hledger⟩ :=
+    highBandEtaSpectralKernelNodeWeightOperationalWidthLedger_eventually
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N hN
+  have hcost :=
+    highBandEtaSpectralCertifiedDualCachedCost N (by omega) Cword Cwide
+  have hpi :=
+    highBandEtaSpectralDualCachedPiRawBitLengthsAndWidth_le N (by omega)
+  exact ⟨hledger N hN, hcost, hpi.1, hpi.2.1, hpi.2.2.1, hpi.2.2.2⟩
+
+
 end ThreeTen
 end DirichletDivisor
