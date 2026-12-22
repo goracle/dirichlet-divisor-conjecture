@@ -171,6 +171,60 @@ theorem highBandEtaSpectralSetupPlusTaylorTableBitCost_le_of_width
 
 
 
+/-- Full schoolbook bit-cost ledger for one cached setup, Q frequency
+queries, and the separately charged factorial-backed Taylor table. The
+exceptional table is constructed once and is not multiplied by Q. -/
+theorem highBandEtaSpectralMultiQueryPlusTaylorTableBitCost_le_of_width
+    (Q M L J pArg p0 k q S B Cword W Cwide : ℕ)
+    (hS : 1 ≤ S) (hB : 1 ≤ B)
+    (hM : M ≤ B * S ^ 2) (hL : L ≤ B * S ^ 2)
+    (hJ : J ≤ B * S ^ 2)
+    (hpArg : pArg ≤ 10 * S) (hp0 : p0 ≤ 36 * S)
+    (hk : k ≤ 28 * S) (hq : q ≤ 66 * S) :
+    highBandEtaSpectralMultiQueryWordOperations
+        Q M L J pArg p0 k q *
+      highBandEtaSpectralWordBitCost Cword W S +
+      (q + 5) * highBandEtaSpectralTaylorCoefficientBitCost
+        Cwide q S ≤
+      Cword * W ^ 2 *
+        ((251 * B + 2006 * B ^ 2) * S ^ 7 +
+          182 * Q * B * S ^ 5) +
+        1775000000 * Cwide * S ^ 5 := by
+  have hmulti :=
+    highBandEtaSpectralMultiQueryBitCost_le_of_width
+      Q M L J pArg p0 k q S B Cword W
+      hS hB hM hL hJ hpArg hp0 hk hq
+  have hTaylor :=
+    highBandEtaSpectralTaylorCoefficientTableBitCost_le
+      q S Cwide hS hq
+  exact Nat.add_le_add hmulti hTaylor
+
+/-- Bounded-batch specialization of the complete multi-query ledger,
+including the one-time Taylor coefficient table. -/
+theorem highBandEtaSpectralMultiQueryPlusTaylorTableBitCost_le_of_batch_bound
+    (Q M L J pArg p0 k q S B Cword W Cwide : ℕ)
+    (hS : 1 ≤ S) (hB : 1 ≤ B)
+    (hM : M ≤ B * S ^ 2) (hL : L ≤ B * S ^ 2)
+    (hJ : J ≤ B * S ^ 2) (hQ : Q ≤ B * S ^ 2)
+    (hpArg : pArg ≤ 10 * S) (hp0 : p0 ≤ 36 * S)
+    (hk : k ≤ 28 * S) (hq : q ≤ 66 * S) :
+    highBandEtaSpectralMultiQueryWordOperations
+        Q M L J pArg p0 k q *
+      highBandEtaSpectralWordBitCost Cword W S +
+      (q + 5) * highBandEtaSpectralTaylorCoefficientBitCost
+        Cwide q S ≤
+      Cword * W ^ 2 * (251 * B + 2188 * B ^ 2) * S ^ 7 +
+        1775000000 * Cwide * S ^ 5 := by
+  have hmulti :=
+    highBandEtaSpectralMultiQueryBitCost_le_of_batch_bound
+      Q M L J pArg p0 k q S B Cword W
+      hS hB hM hL hJ hQ hpArg hp0 hk hq
+  have hTaylor :=
+    highBandEtaSpectralTaylorCoefficientTableBitCost_le
+      q S Cwide hS hq
+  exact Nat.add_le_add hmulti hTaylor
+
+
 
 end ThreeTen
 end DirichletDivisor
