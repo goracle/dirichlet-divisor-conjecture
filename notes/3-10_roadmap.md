@@ -2542,3 +2542,25 @@ step is to sum that tail over the terminal support interval and then over
 the small columns, with the chosen cutoff and (A,Y,H) scales. The new
 source awaits a full local `lake build`; this does not yet close the
 small-column evaluator.
+
+
+## Terminal overhang finite-sum majorant added (2026-12-22; build pending)
+
+Commit 1c13cdf adds
+`highBand_terminal_overhang_coeff_sum_le` to
+`HighBandBernoulliPartition.lean`. For any finite overhang interval
+`M < h ≤ U ≤ 2M+2), it bounds the sum of terminal-band coefficients by
+`(M+2)(M+1)^{-2}), using the pointwise `0 ≤ highBandWeight ≤ h^{-2})
+bound and the exact cardinality of the natural interval. This is the
+finite-tail estimate needed to turn terminal-band support leakage into a
+uniform reciprocal-scale error.
+
+The lemma is currently stated for coefficient weights only: the cosine
+factor is handled later by absolute values, and the outer column factor
+still has to be summed over the small-column range. The next step is to
+instantiate (U=lceil 2H2^Jceil), (M=lfloor H2^Jfloor), prove the
+endpoint inequalities from floor/ceiling, and then assemble the
+column-weighted error. This does not yet close the small-column evaluator.
+
+Validation: source commit 1c13cdf is awaiting the user's full local
+`lake build`.
