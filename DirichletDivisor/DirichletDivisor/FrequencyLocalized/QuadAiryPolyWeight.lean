@@ -57,5 +57,35 @@ theorem airy_weight_remainder_bound (c η4 η3 η0 a b B : ℝ) (hab : a ≤ b) 
       exact hR y ⟨hy.1.le, hy.2⟩)
   rwa [abs_of_nonneg (sub_nonneg.2 hab)] at h
 
+/-- **Exact geometric Taylor expansion** of `1/(a - z)` about `z = 0` with explicit remainder:
+`1/(a-z) = Σ_{u<m} z^u / a^(u+1) + z^m / (a^m (a-z))`. -/
+theorem inv_sub_geom_remainder {K : Type*} [Field K] (a z : K) (ha : a ≠ 0) (haz : a - z ≠ 0)
+    (m : ℕ) :
+    1 / (a - z) = (∑ u ∈ Finset.range m, z ^ u / a ^ (u + 1)) + z ^ m / (a ^ m * (a - z)) := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [Finset.sum_range_succ]
+    have e : z ^ m / (a ^ m * (a - z)) =
+        z ^ m / a ^ (m + 1) + z ^ (m + 1) / (a ^ (m + 1) * (a - z)) := by
+      field_simp
+      ring
+    calc 1 / (a - z) = (∑ u ∈ Finset.range m, z ^ u / a ^ (u + 1)) + z ^ m / (a ^ m * (a - z)) := ih
+      _ = _ := by rw [e]; ring
+
+/-- Taylor weight for `(α - θ y)^{-1}`, `θ = ±1` handled by `z = θ y`: the polynomial part has
+coefficients `θ^u / α^(u+1)` and the remainder is `(θ y)^m / (α^m (α - θ y))`. -/
+theorem inv_sub_theta_poly_remainder (α θ y : ℝ) (hα : α ≠ 0) (hay : α - θ * y ≠ 0) (m : ℕ) :
+    (1 : ℂ) / ((α : ℂ) - (θ : ℂ) * (y : ℂ)) =
+      (∑ u ∈ Finset.range m, ((θ : ℂ) ^ u / (α : ℂ) ^ (u + 1)) * (y : ℂ) ^ u) +
+        ((θ : ℂ) * (y : ℂ)) ^ m / ((α : ℂ) ^ m * ((α : ℂ) - (θ : ℂ) * (y : ℂ))) := by
+  have ha : (α : ℂ) ≠ 0 := by exact_mod_cast hα
+  have haz : (α : ℂ) - (θ : ℂ) * (y : ℂ) ≠ 0 := by exact_mod_cast hay
+  rw [inv_sub_geom_remainder (α : ℂ) ((θ : ℂ) * (y : ℂ)) ha haz m]
+  congr 1
+  refine Finset.sum_congr rfl (fun u _ => ?_)
+  rw [mul_pow]
+  ring
+
 end ThreeTen
 end DirichletDivisor
