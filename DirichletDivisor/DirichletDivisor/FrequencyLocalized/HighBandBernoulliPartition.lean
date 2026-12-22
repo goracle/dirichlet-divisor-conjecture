@@ -1529,7 +1529,7 @@ theorem highBand_splineBernS_fourier_prefix_le
       _ = ∑ a ∈ Finset.Icc 1 A,
             (a : ℝ) *
               (Real.pi ^ 2 * B2 (fr ((N : ℝ) / (a : ℝ)))) := by
-        rw [← Finset.mul_sum]
+        rw [Finset.mul_sum]
         apply Finset.sum_congr rfl
         intro a ha
         ring
