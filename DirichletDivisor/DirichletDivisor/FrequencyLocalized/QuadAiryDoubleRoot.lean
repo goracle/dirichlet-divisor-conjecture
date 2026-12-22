@@ -81,5 +81,39 @@ theorem airy_dr_tail_left (c η4 η3 η0 m δ a : ℝ) (j : ℕ) (hc : c ≠ 0)
     · left; intro x hx; rw [hd]; nlinarith [hx.2]
     · right; intro x hx; rw [hd]; nlinarith [hx.2]
 
+/-- **Double root, whole interval.** Left tail + trivial middle `[m-δ, m+δ]` + right tail. -/
+theorem airy_dr_three_piece (c η4 η3 η0 m δ a b : ℝ) (j : ℕ) (hc : c ≠ 0)
+    (hη4 : η4 = -(3 * c * m)) (hη3 : η3 = 3 * c * m ^ 2) (hδ : 0 < δ)
+    (ha : 0 ≤ a) (ham : a ≤ m - δ) (hmb : m + δ ≤ b) :
+    ‖∫ y in a..b, airyPhaseTerm c η4 η3 η0 j y‖ ≤
+      2 * (m - δ) ^ j * (3 / (2 * Real.pi * (3 * |c| * δ ^ 2))) +
+      (m + δ) ^ j * (2 * δ) +
+      2 * b ^ j * (3 / (2 * Real.pi * (3 * |c| * δ ^ 2))) := by
+  have hcont := airyPhaseTerm_continuous c η4 η3 η0 j
+  have hI : ∀ x y : ℝ, IntervalIntegrable (airyPhaseTerm c η4 η3 η0 j) MeasureTheory.volume x y :=
+    fun x y => hcont.intervalIntegrable x y
+  have s1 := intervalIntegral.integral_add_adjacent_intervals (hI a (m - δ)) (hI (m - δ) (m + δ))
+  have s2 := intervalIntegral.integral_add_adjacent_intervals (hI a (m + δ)) (hI (m + δ) b)
+  have hm0 : 0 ≤ m - δ := ha.trans ham
+  have hA := airy_dr_tail_left c η4 η3 η0 m δ a j hc hη4 hη3 hδ ham ha
+  have hM := airy_trivial_bound c η4 η3 η0 (m - δ) (m + δ) j (by linarith) hm0
+  have hC := airy_dr_tail_right c η4 η3 η0 m δ b j hc hη4 hη3 hδ hmb (by linarith)
+  have htot : (∫ y in a..b, airyPhaseTerm c η4 η3 η0 j y) =
+      (∫ y in a..(m - δ), airyPhaseTerm c η4 η3 η0 j y) +
+      (∫ y in (m - δ)..(m + δ), airyPhaseTerm c η4 η3 η0 j y) +
+      (∫ y in (m + δ)..b, airyPhaseTerm c η4 η3 η0 j y) := by
+    rw [← s2, ← s1]
+  rw [htot]
+  have hw : (m + δ) - (m - δ) = 2 * δ := by ring
+  rw [hw] at hM
+  calc _ ≤ ‖∫ y in a..(m - δ), airyPhaseTerm c η4 η3 η0 j y +
+            ∫ y in (m - δ)..(m + δ), airyPhaseTerm c η4 η3 η0 j y‖ +
+          ‖∫ y in (m + δ)..b, airyPhaseTerm c η4 η3 η0 j y‖ := norm_add_le _ _
+    _ ≤ (‖∫ y in a..(m - δ), airyPhaseTerm c η4 η3 η0 j y‖ +
+          ‖∫ y in (m - δ)..(m + δ), airyPhaseTerm c η4 η3 η0 j y‖) +
+          ‖∫ y in (m + δ)..b, airyPhaseTerm c η4 η3 η0 j y‖ := by
+        gcongr; exact norm_add_le _ _
+    _ ≤ _ := by linarith
+
 end ThreeTen
 end DirichletDivisor
