@@ -23,7 +23,7 @@ theorem highBand_splineBernS_zero_eq_mod_remainder
   have hc1 : higherSplineCoeff 1 1 = 0 := by
     norm_num [higherSplineCoeff]
   unfold splineBernS splineDen
-  simp [hc0, hc1, higherSplineCoeff]
+  norm_num [Finset.sum_range_succ, higherSplineCoeff]
 
 
 end ThreeTen
