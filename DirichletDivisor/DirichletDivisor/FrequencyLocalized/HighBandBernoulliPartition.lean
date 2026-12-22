@@ -829,5 +829,151 @@ theorem highBand_middle_weight_eq_zero_of_ge
     linarith
   rw [highThetaCut_eq_zero _ harg, zero_mul]
 
+
+/-- The middle-transition coefficients occupy only
+(floor(4H/3), ceil(2H)]. For H≥1, reciprocal-square domination gives
+O(1/H) total coefficient mass. -/
+theorem highBand_middle_transition_coeff_sum_le
+    (H : ℝ) (hH : 1 ≤ H) :
+    (∑ h ∈ Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊),
+      highBandMiddleWeight H (h : ℝ)) ≤ 27 / (16 * H) := by
+  have hcard : (Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊)).card ≤
+      ⌈2 * H⌉₊ := by
+    rw [Nat.card_Ioc]
+    omega
+  have hpoint :
+      ∀ h ∈ Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊),
+        highBandMiddleWeight H (h : ℝ) ≤ (4 * H / 3) ^ (-2 : ℝ) := by
+    intro h hh
+    have hfreq : 4 * H / 3 ≤ (h : ℝ) := by
+      have hfloor : 4 * H / 3 < (⌊4 * H / 3⌋₊ : ℝ) + 1 :=
+        Nat.lt_floor_add_one _
+      have hnat : ⌊4 * H / 3⌋₊ + 1 ≤ h := by
+        have hm := Finset.mem_Ioc.mp hh
+        omega
+      have hcast : (⌊4 * H / 3⌋₊ : ℝ) + 1 ≤ (h : ℝ) := by exact_mod_cast hnat
+      linarith
+    have hhpos : 0 < (h : ℝ) := lt_of_lt_of_le (by positivity) hfreq
+    have hbase : 0 < 4 * H / 3 := by positivity
+    have hw := (highBand_middle_weight_nonneg_and_le_inv_sq H (h : ℝ)
+      (by linarith) hhpos).2
+    calc
+      highBandMiddleWeight H (h : ℝ) ≤ (h : ℝ) ^ (-2 : ℝ) := hw
+      _ ≤ (4 * H / 3) ^ (-2 : ℝ) := by
+        rw [Real.rpow_neg hhpos.le, Real.rpow_neg hbase.le,
+          Real.rpow_two, Real.rpow_two]
+        exact inv_anti₀ (by positivity)
+          (pow_le_pow_left₀ hbase.le hfreq 2)
+  have hceil : (⌈2 * H⌉₊ : ℝ) ≤ 2 * H + 1 := by
+    exact_mod_cast Nat.ceil_le_add_one (2 * H)
+  calc
+    (∑ h ∈ Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊),
+      highBandMiddleWeight H (h : ℝ))
+      ≤ ∑ _h ∈ Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊),
+          (4 * H / 3) ^ (-2 : ℝ) := Finset.sum_le_sum hpoint
+    _ = ((Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊)).card : ℝ) *
+          (4 * H / 3) ^ (-2 : ℝ) := by simp
+    _ ≤ (3 * H) * (4 * H / 3) ^ (-2 : ℝ) := by
+      have hc : ((Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊)).card : ℝ) ≤ 3 * H := by
+        calc
+          _ ≤ (⌈2 * H⌉₊ : ℝ) := by exact_mod_cast hcard
+          _ ≤ 2 * H + 1 := hceil
+          _ ≤ 3 * H := by linarith
+      exact mul_le_mul_of_nonneg_right hc (by positivity)
+    _ = 27 / (16 * H) := by
+      rw [Real.rpow_neg (by positivity : 0 ≤ 4 * H / 3), Real.rpow_two]
+      field_simp
+      <;> ring
+
+/-- The transition interval's small-column cosine contribution is
+O(A²/H), uniformly in phase. -/
+theorem highBand_middle_transition_cosine_small_columns_le
+    (A : ℕ) (H x : ℝ) (hH : 1 ≤ H) :
+    |∑ a ∈ Finset.Icc 1 A,
+      (a : ℝ) *
+        (∑ h ∈ Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊),
+          highBandMiddleWeight H (h : ℝ) *
+            Real.cos (2 * Real.pi * (h : ℝ) * x))| ≤
+      (A : ℝ) ^ 2 * (27 / (16 * H)) := by
+  have hinner :
+      ∀ a ∈ Finset.Icc 1 A,
+        |∑ h ∈ Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊),
+          highBandMiddleWeight H (h : ℝ) *
+            Real.cos (2 * Real.pi * (h : ℝ) * x)| ≤
+        ∑ h ∈ Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊),
+          highBandMiddleWeight H (h : ℝ) := by
+    intro a ha
+    calc
+      |∑ h ∈ Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊),
+          highBandMiddleWeight H (h : ℝ) *
+            Real.cos (2 * Real.pi * (h : ℝ) * x)|
+        ≤ ∑ h ∈ Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊),
+            |highBandMiddleWeight H (h : ℝ) *
+              Real.cos (2 * Real.pi * (h : ℝ) * x)| :=
+          Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ h ∈ Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊),
+            highBandMiddleWeight H (h : ℝ) := by
+        apply Finset.sum_le_sum
+        intro h hh
+        have hfreq : 4 * H / 3 ≤ (h : ℝ) := by
+          have hfloor : 4 * H / 3 < (⌊4 * H / 3⌋₊ : ℝ) + 1 :=
+            Nat.lt_floor_add_one _
+          have hnat : ⌊4 * H / 3⌋₊ + 1 ≤ h := by
+            have hm := Finset.mem_Ioc.mp hh
+            omega
+          have hcast : (⌊4 * H / 3⌋₊ : ℝ) + 1 ≤ (h : ℝ) := by exact_mod_cast hnat
+          linarith
+        have hhpos : 0 < (h : ℝ) := lt_of_lt_of_le (by positivity) hfreq
+        have hw := (highBand_middle_weight_nonneg_and_le_inv_sq H (h : ℝ)
+          (by linarith) hhpos).1
+        rw [abs_mul, abs_of_nonneg hw]
+        exact mul_le_of_le_one_right hw (abs_cos_le_one _)
+  have houter :
+      |∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) *
+          (∑ h ∈ Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊),
+            highBandMiddleWeight H (h : ℝ) *
+              Real.cos (2 * Real.pi * (h : ℝ) * x))| ≤
+        (∑ a ∈ Finset.Icc 1 A, (a : ℝ)) *
+          (∑ h ∈ Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊),
+            highBandMiddleWeight H (h : ℝ)) := by
+    calc
+      _ ≤ ∑ a ∈ Finset.Icc 1 A,
+          |(a : ℝ) *
+            (∑ h ∈ Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊),
+              highBandMiddleWeight H (h : ℝ) *
+                Real.cos (2 * Real.pi * (h : ℝ) * x))| :=
+          Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ a ∈ Finset.Icc 1 A,
+          (a : ℝ) *
+            (∑ h ∈ Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊),
+              highBandMiddleWeight H (h : ℝ)) := by
+        apply Finset.sum_le_sum
+        intro a ha
+        rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _)]
+        exact mul_le_mul_of_nonneg_left (hinner a ha) (Nat.cast_nonneg _)
+      _ = _ := by rw [Finset.sum_mul]
+  have hA : (∑ a ∈ Finset.Icc 1 A, (a : ℝ)) ≤ (A : ℝ) ^ 2 := by
+    calc
+      (∑ a ∈ Finset.Icc 1 A, (a : ℝ)) ≤
+          ∑ _a ∈ Finset.Icc 1 A, (A : ℝ) := by
+        apply Finset.sum_le_sum
+        intro a ha
+        exact_mod_cast (Finset.mem_Icc.mp ha).2
+      _ = ((Finset.Icc 1 A).card : ℝ) * A := by simp
+      _ ≤ (A : ℝ) * A := by
+        have hc : (Finset.Icc 1 A).card ≤ A := by
+          rw [Nat.card_Icc]
+          omega
+        exact mul_le_mul_of_nonneg_right (by exact_mod_cast hc) (by positivity)
+      _ = (A : ℝ) ^ 2 := by ring
+  calc
+    _ ≤ (∑ a ∈ Finset.Icc 1 A, (a : ℝ)) *
+        (∑ h ∈ Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊),
+          highBandMiddleWeight H (h : ℝ)) := houter
+    _ ≤ (A : ℝ) ^ 2 * (27 / (16 * H)) := by
+      exact mul_le_mul hA (highBand_middle_transition_coeff_sum_le H hH)
+        (by positivity) (by positivity)
+
 end ThreeTen
 end DirichletDivisor
