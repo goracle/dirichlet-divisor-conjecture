@@ -1766,3 +1766,20 @@ commits are source-level changes only; the user must run the module build
 before this OOM can be considered resolved. Next validation:
 `lake build DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCostSchedule`,
 then the Certified target, then full `lake build`.
+
+
+## Lightweight spectral schedule notation repair (2026-12-21)
+
+The user tested the import-graph refactor and reported that the now-minimal
+Schedule module lacked the Mathlib notation/linter environment previously
+provided transitively by the analytic Parameters import. In particular,
+`ℕ` was no longer elaborating as the same `Nat` type used by the cost
+definitions, producing cascading missing-instance and type-mismatch errors;
+the Mathlib whitespace-linter option was also not registered.
+
+Commit `cff478f` repairs the lightweight module without restoring the
+heavy import: its generic theorem now uses core `Nat` explicitly, and the
+unavailable `set_option linter.style.whitespace false` line is removed.
+No cost theorem, numerical coefficient, or analytic import was added. This
+is a source-level correction only; the Schedule target still needs a fresh
+local build.
