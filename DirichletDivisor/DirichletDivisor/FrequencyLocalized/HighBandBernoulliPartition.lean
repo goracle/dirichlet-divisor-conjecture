@@ -1023,6 +1023,34 @@ theorem highBand_middle_low_plateau_eq_bernoulli_partial
     ring]
 
 
+/-- The complete reciprocal-square Fourier series on each small column
+is exactly the Bernoulli main term.  This is the infinite-series evaluation
+underlying the finite low-frequency plateau; a quantitative finite-tail
+estimate is still a separate obligation. -/
+theorem highBand_middle_full_bernoulli_eval
+    (A N : ℕ) :
+    (∑ a ∈ Finset.Icc 1 A,
+      (a : ℝ) * ∑' h : ℕ,
+        1 / (h : ℝ) ^ 2 *
+          Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ)))) =
+      Real.pi ^ 2 * ∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) * B2 (fr ((N : ℝ) / (a : ℝ))) := by
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro a ha
+  have ha0 : 0 < (a : ℝ) := by
+    exact_mod_cast (Finset.mem_Icc.mp ha).1
+  have hFourier := B2_fr_hasSum
+    ((N : ℝ) / (a : ℝ))
+    (div_nonneg (Nat.cast_nonneg N) (le_of_lt ha0))
+  calc
+    (a : ℝ) * ∑' h : ℕ,
+        1 / (h : ℝ) ^ 2 *
+          Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ)))
+        = (a : ℝ) * (Real.pi ^ 2 * B2 (fr ((N : ℝ) / (a : ℝ)))) := by
+            rw [hFourier.tsum_eq]
+    _ = Real.pi ^ 2 * ((a : ℝ) * B2 (fr ((N : ℝ) / (a : ℝ)))) := by ring
+
 /-- The middle transition and every active high band together have a
 uniform small-column bound.  This is the complete quantitative estimate
 for the non-plateau part of the finite Bernoulli partition; the low
