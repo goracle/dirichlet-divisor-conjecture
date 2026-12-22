@@ -235,8 +235,11 @@ theorem highBand_terminal_canonical_endpoints_le
     (⌈2 * T⌉₊ : ℕ) ≤ 2 * ⌊T⌋₊ + 2 := by
   have hfloor : T < (⌊T⌋₊ : ℝ) + 1 := Nat.lt_floor_add_one T
   have hdouble : 2 * T ≤ (2 * (⌊T⌋₊ : ℝ) + 2) := by linarith
-  have hceil := Nat.ceil_le.mpr hdouble
-  exact hceil
+  have hdouble' :
+      2 * T ≤ ((2 * ⌊T⌋₊ + 2 : ℕ) : ℝ) := by
+    push_cast
+    exact hdouble
+  exact Nat.ceil_le.mpr hdouble'
 
 /-- Canonical terminal-band leakage bound, with no free endpoint
 parameters: the support interval is precisely the Poisson interval
@@ -296,6 +299,7 @@ theorem highBand_terminal_cosine_overhang_small_columns_le
             |highBandWeight T (h : ℝ)| *
                 |Real.cos (2 * Real.pi * (h : ℝ) * x)| ≤
               highBandWeight T (h : ℝ) * 1 := by
+                rw [abs_of_nonneg hw.1]
                 exact mul_le_mul_of_nonneg_left
                   (Real.abs_cos_le_one _) hw.1
             _ = highBandWeight T (h : ℝ) := by ring
