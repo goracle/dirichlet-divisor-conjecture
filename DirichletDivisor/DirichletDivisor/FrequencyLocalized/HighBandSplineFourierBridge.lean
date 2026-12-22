@@ -27,6 +27,7 @@ theorem highBand_bernoulli2_eval_rat (x : ℚ) :
     (Polynomial.bernoulli 2).eval x = x ^ 2 - x + 1 / 6 := by
   norm_num [Polynomial.bernoulli_def, bernoulli_zero, bernoulli_one,
     bernoulli_two, Finset.sum_range_succ]
+  ring
 
 /-- The fractional part of a natural quotient is its Euclidean
 remainder divided by the divisor. -/
@@ -74,22 +75,22 @@ theorem highBand_nat_div_fr_eq_mod (N a : ℕ) (ha : 0 < a) :
 /-- Rational Bernoulli evaluation at the remainder is the real
 periodic Bernoulli function after casting to ℝ. -/
 theorem highBand_bernoulli2_mod_eval (N a : ℕ) (ha : 0 < a) :
-    ((Polynomial.bernoulli 2).eval
-      ((((N % a : ℕ) : ℚ) / (a : ℚ))) : ℝ) =
+    (((Polynomial.bernoulli 2).eval
+      ((((N % a : ℕ) : ℚ) / (a : ℚ)) : ℚ) : ℚ) : ℝ) =
       B2 (fr ((N : ℝ) / (a : ℝ))) := by
   let q : ℚ := ((N % a : ℕ) : ℚ) / (a : ℚ)
   have hpoly := highBand_bernoulli2_eval_rat q
   have hpolyR :
-      ((Polynomial.bernoulli 2).eval q : ℝ) =
+      (((Polynomial.bernoulli 2).eval q : ℚ) : ℝ) =
         (q : ℝ) ^ 2 - (q : ℝ) + 1 / 6 := by
-    rw [hpoly]
-    norm_num
+    exact_mod_cast hpoly
   have hqR :
       (q : ℝ) = ((N % a : ℕ) : ℝ) / (a : ℝ) := by
     dsimp [q]
-    norm_cast
+    push_cast
+    rfl
   rw [highBand_nat_div_fr_eq_mod N a ha]
-  change ((Polynomial.bernoulli 2).eval q : ℝ) =
+  change (((Polynomial.bernoulli 2).eval q : ℚ) : ℝ) =
     (((N % a : ℕ) : ℝ) / (a : ℝ)) ^ 2 -
       ((N % a : ℕ) : ℝ) / (a : ℝ) + 1 / 6
   rw [hpolyR, hqR]
@@ -106,8 +107,8 @@ theorem highBand_splineBernS_zero_eq_real_B2 (A N : ℕ) :
       (algebraMap ℚ ℝ)
         (∑ a ∈ Finset.Icc 1 A,
           (a : ℚ) *
-            (Polynomial.bernoulli 2).eval
-              ((((N % a : ℕ) : ℚ) / (a : ℚ)))) =
+            ((Polynomial.bernoulli 2).eval
+              ((((N % a : ℕ) : ℚ) / (a : ℚ)) : ℚ) : ℚ)) =
       ∑ a ∈ Finset.Icc 1 A,
         (a : ℝ) * B2 (fr ((N : ℝ) / (a : ℝ))) := by
     rw [map_sum]
@@ -121,8 +122,8 @@ theorem highBand_splineBernS_zero_eq_real_B2 (A N : ℕ) :
       (-(1 / 2 : ℚ) *
         ∑ a ∈ Finset.Icc 1 A,
           (a : ℚ) *
-            (Polynomial.bernoulli 2).eval
-              ((((N % a : ℕ) : ℚ) / (a : ℚ)))) =
+            ((Polynomial.bernoulli 2).eval
+              ((((N % a : ℕ) : ℚ) / (a : ℚ)) : ℚ) : ℚ)) =
     -(1 / 2 : ℝ) *
       ∑ a ∈ Finset.Icc 1 A,
         (a : ℝ) * B2 (fr ((N : ℝ) / (a : ℝ)))
