@@ -226,5 +226,31 @@ theorem highBand_terminal_overhang_small_columns_le
     _ = (A : ℝ) ^ 2 *
         ((M + 2 : ℝ) * (M + 1 : ℝ) ^ (-2 : ℝ)) := by ring
 
+
+/-- The canonical integer support endpoints at terminal scale T satisfy
+the overhang cardinality hypothesis.  This is the floor/ceiling bridge:
+T < floor(T)+1, hence ceil(2T) ≤ 2 floor(T)+2. -/
+theorem highBand_terminal_canonical_endpoints_le
+    (T : ℝ) :
+    (⌈2 * T⌉₊ : ℕ) ≤ 2 * ⌊T⌋₊ + 2 := by
+  have hfloor : T < (⌊T⌋₊ : ℝ) + 1 := Nat.lt_floor_add_one T
+  have hdouble : 2 * T ≤ (2 * (⌊T⌋₊ : ℝ) + 2) := by linarith
+  have hceil := Nat.ceil_le.mpr hdouble
+  exact hceil
+
+/-- Canonical terminal-band leakage bound, with no free endpoint
+parameters: the support interval is precisely the Poisson interval
+[ floor(T), ceil(2T) ]. -/
+theorem highBand_terminal_overhang_small_columns_canonical_le
+    (A : ℕ) (T : ℝ) (hT : 0 < T) :
+    (∑ a ∈ Finset.Icc 1 A,
+      (a : ℝ) * (∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
+        highBandWeight T (h : ℝ))) ≤
+      (A : ℝ) ^ 2 *
+        ((⌊T⌋₊ + 2 : ℝ) * (⌊T⌋₊ + 1 : ℝ) ^ (-2 : ℝ)) := by
+  exact highBand_terminal_overhang_small_columns_le
+    A (⌊T⌋₊) (⌈2 * T⌉₊) T hT
+    (highBand_terminal_canonical_endpoints_le T)
+
 end ThreeTen
 end DirichletDivisor
