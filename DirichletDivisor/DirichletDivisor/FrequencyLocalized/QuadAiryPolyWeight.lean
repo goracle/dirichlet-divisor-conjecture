@@ -181,7 +181,7 @@ theorem poly_weight_pow (m : ℕ) (coef : ℕ → ℂ) (r : ℕ) :
   have h1 := Polynomial.eval_eq_sum_range (p := p ^ r) y
   rw [Polynomial.eval_pow] at h1
   have h2 : p.eval y = ∑ u ∈ Finset.range m, coef u * y ^ u := by
-    rw [hp, Polynomial.eval_finset_sum]
+    rw [hp]
     simp
   rw [h2] at h1
   exact h1
