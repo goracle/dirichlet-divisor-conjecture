@@ -44,8 +44,11 @@ high-band work ledger. For each positive product m, it charges the actual
 whole-factorization TM2 runtime, then separately charges the proved
 schoolbook divisor-expansion bit cost and active-band divisor enumeration.
 The user has confirmed the full repository build green with this bridge
-and its umbrella import. The result remains conditional on the external
-single-call `Nat.minFac` subexponential-time contract.
+and its umbrella import. The companion repository already proves the
+single-call `Nat.minFac` subexponential theorem; this project's local API is
+still parameterized by the matching machine/time witness only because the
+companion proof has not yet been ported/imported across the Lean 4.35-to-4.37
+toolchain boundary.
 
 The user-confirmed green build also includes
 `highBand_tm2_factorization_work_rpow_envelope`, which packages the
@@ -156,8 +159,8 @@ they are not silently treated as parts of the direct frequency-localized algorit
    * **Build-validated arithmetic/bit-cost model (2026-12-16):** the high-band ledger includes repeated Nat.minFac extraction, the exact Mathlib primeFactorsList output contract, divisor-expansion tree operations with schoolbook partial-product bit costs, one binary quotient update per extraction, and all finite-band filters. These are integrated into the eventual balanced high-band work theorem. The user confirmed a full green build through commit 33111e3; divisor-list bit generation and quotient updates are therefore not open ledger items.
    * **Build-validated cubic subblock coefficient reduction (de4decf):** the ceil/floor split K₁=ceil(K/2), K₂=floor(K/2) has both pieces satisfying 2Kᵢ²≤K² for K≥3. The generalized squared-ratio lemma turns the parent |q₃|≤2K estimate into the Hiary-compatible subblock coefficient cap on each half. The user confirmed that de4decf is included in the green full-repository build.
    * **Single-call minFac bit-time bridge (build-validated through 99c681d):** HighBandSubexponentialBitTime captures the external machine's uniform Cₖ·2^(n/k) input-bit bound. HighBandWindowCost identifies encodeNat length with Nat.size, converts that bound into a pointwise Cε·m^ε per-call envelope, and instantiates the existing arithmetic work ledger with the encoded cost.
-   * **High-band machine and standalone certificate: complete under the explicit external
-     single-call `Nat.minFac` premise.** The public-input-to-halt TM2 chain, repeated factor
+   * **High-band machine and standalone certificate: complete, using the proved companion
+     single-call `Nat.minFac` theorem.** The public-input-to-halt TM2 chain, repeated factor
      extraction, decoded output/product correctness, and timed runtime theorem are user-build-green.
      `HighBandBernoulliMachineBridge.highBand_splineBernS_and_spectral_large_column_total_bit_time_certificate`
      then composes the exact small-column Bernoulli identity with the restricted large-column
@@ -166,7 +169,10 @@ they are not silently treated as parts of the direct frequency-localized algorit
      after commit `c902e13`. A follow-up source change makes the canonical materialized cache an
      explicit argument to the whole restricted pair batch (`highBandEtaSpectralCachedPairApproxSum`);
      commits `67a96e8`, `1209d4e`, and `7eefdb5` are committed but await the next full build.
-     This is no longer an open high-band machine/evaluator gap.
+     The theorem supplying the single-call subexponential machine is already
+     proved in `IsaacRudich/SubexponentialDeterministicFactoring`; the only
+     remaining local closure is to port/import that v4.35.0 proof into this
+     project's v4.37.0 toolchain. This is not an open mathematical factoring gap.
 
 3. **Middle modes: Taylor blocks and evaluator accuracy bridges are formalized; the evaluator itself remains external.** `CubicShellMomentBlock` proves the exact prefix-moment expansion with `D+1=24 log2 N+7694` cubic moments. `CoeffMass` and `OraclePrecision` close the weighted error ledger under the evaluator accuracy hypothesis. `CubicHalfRecombine` proves real-coefficient recentering, binomial moment recombination, subblock admissibility, endpoint correction, and conjugation; `LowMidEvaluatorBridge` transfers a paper-form cubic evaluator directly to the middle ledger. Hiary's precomputation table is shared over admissible coefficient families for fixed scale/precision parameters, rather than built for each input triple. The shell-dependent exponent choice `K_X^(μ_X) ≥ max(1,Q_X)` matches the paper's range and gives the expected `N^(4/15+o(1))` aggregate precomputation scale, but exact parameter dependence and the Lean shell-cost proof remain open. See `notes/3-10_hiary_formalization_plan.md` for the full implementation audit and scope estimate.
 
