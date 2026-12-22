@@ -59,8 +59,11 @@ theorem highBandEtaSpectralPiConstructionOperations_le (P : ℕ) :
 /-- The cached-π phase API pays the Machin construction once per setup.
 This theorem isolates that one-time charge independently of the phase
 and node-operation ledger. -/
+def highBandEtaSpectralCachedPiSetupCharge (P : ℕ) : ℕ :=
+  highBandEtaSpectralPiConstructionOperations P
+
 theorem highBandEtaSpectralCachedPiSetupCharge_le (P : ℕ) :
-    highBandEtaSpectralPiConstructionOperations P ≤
+    highBandEtaSpectralCachedPiSetupCharge P ≤
       8 * P ^ 2 + 10 * P + 3 :=
   highBandEtaSpectralPiConstructionOperations_le P
 
