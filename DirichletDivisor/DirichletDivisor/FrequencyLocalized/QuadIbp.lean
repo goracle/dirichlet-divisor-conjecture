@@ -105,5 +105,43 @@ theorem quad_ibp_iter (α β w : ℝ) (hw : 0 ≤ w) (h : ℕ → ℝ → ℂ)
     rw [ih, Finset.sum_range_succ, quad_ibp_step α β w hw h R hD (hder R) (hcont (R + 1))]
     ring
 
+/-- Coefficients of the iterated expansion of `∫ ψ`: `c₀ = 1`, `c_{r+1} = c_r (2r+1)(2β)/(2πi)`. -/
+noncomputable def quadIbpC (β : ℝ) : ℕ → ℂ
+  | 0 => 1
+  | (r + 1) => quadIbpC β r * ((2 * (r : ℂ) + 1) * (2 * (β : ℂ))) /
+      (2 * (Real.pi : ℂ) * Complex.I)
+
+/-- The weight sequence `h_r = c_r / D^(2r)` for the inner `x`-integral (`h₀ = 1`). -/
+noncomputable def quadIbpH (α β : ℝ) (r : ℕ) (x : ℝ) : ℂ :=
+  quadIbpC β r / ((α : ℂ) - 2 * (β : ℂ) * (x : ℂ)) ^ (2 * r)
+
+theorem quadIbpH_zero (α β : ℝ) (x : ℝ) : quadIbpH α β 0 x = 1 := by
+  simp [quadIbpH, quadIbpC]
+
+/-- `k_r' = h_{r+1}` for the weight sequence, wherever `D ≠ 0`. -/
+theorem quadIbpK_hasDerivAt (α β : ℝ) (r : ℕ) (x : ℝ)
+    (hD : (α : ℂ) - 2 * (β : ℂ) * (x : ℂ) ≠ 0) :
+    HasDerivAt (quadIbpK α β (quadIbpH α β) r) (quadIbpH α β (r + 1) x) x := by
+  have hpi : (2 * (Real.pi : ℂ) * Complex.I) ≠ 0 := by simp [Real.pi_ne_zero]
+  have hDx : HasDerivAt (fun t : ℝ => (α : ℂ) - 2 * (β : ℂ) * (t : ℂ)) (-(2 * (β : ℂ))) x := by
+    have h1 : HasDerivAt (fun t : ℝ => (t : ℂ)) 1 x := (hasDerivAt_id (x : ℂ)).comp_ofReal
+    have := (h1.const_mul (2 * (β : ℂ))).const_sub (α : ℂ)
+    simpa using this
+  have hpow := hDx.pow (2 * r + 1)
+  have hne : ((α : ℂ) - 2 * (β : ℂ) * (x : ℂ)) ^ (2 * r + 1) ≠ 0 := pow_ne_zero _ hD
+  have hinv := (hpow.inv hne).const_mul (quadIbpC β r / (2 * (Real.pi : ℂ) * Complex.I))
+  have hfun : quadIbpK α β (quadIbpH α β) r = fun t : ℝ =>
+      (quadIbpC β r / (2 * (Real.pi : ℂ) * Complex.I)) *
+        (((α : ℂ) - 2 * (β : ℂ) * (t : ℂ)) ^ (2 * r + 1))⁻¹ := by
+    funext t
+    simp only [quadIbpK, quadIbpH, div_eq_mul_inv, mul_inv, pow_succ]
+    ring
+  rw [hfun]
+  convert hinv using 1
+  simp only [quadIbpH, quadIbpC]
+  push_cast
+  field_simp
+  ring
+
 end ThreeTen
 end DirichletDivisor
