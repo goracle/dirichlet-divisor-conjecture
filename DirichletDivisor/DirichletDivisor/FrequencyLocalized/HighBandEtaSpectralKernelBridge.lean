@@ -19,6 +19,25 @@ noncomputable def highBandEtaSpectralPrimitiveRealFixedPoint
   ⟨(highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
       r pArg p0 k L num den).re, 0⟩
 
+/-- Real-part projection of the primitive using a shared cached
+Machin approximation to π. -/
+noncomputable def highBandEtaSpectralPrimitiveRealFixedPointWithPi
+    (r pArg p0 k L : ℕ) (piScaled num den : ℤ) : GFx :=
+  ⟨(highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPi
+      r pArg p0 k L piScaled num den).re, 0⟩
+
+/-- The cached real primitive agrees with the legacy real primitive for
+the canonical Machin approximation. -/
+theorem highBandEtaSpectralPrimitiveRealFixedPointWithPi_eq
+    (r pArg p0 k L : ℕ) (num den : ℤ) :
+    highBandEtaSpectralPrimitiveRealFixedPointWithPi
+      r pArg p0 k L (piFx p0) num den =
+    highBandEtaSpectralPrimitiveRealFixedPoint
+      r pArg p0 k L num den := by
+  simp [highBandEtaSpectralPrimitiveRealFixedPointWithPi,
+    highBandEtaSpectralPrimitiveRealFixedPoint,
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPi_eq]
+
 /-- The real-part projection represents the real-valued primitive table
 from the previous module exactly. -/
 theorem val_highBandEtaSpectralPrimitiveRealFixedPoint
@@ -133,6 +152,32 @@ noncomputable def highBandEtaSpectralKernelNodeWeightFixedPoint
     r pArg p0 k L (3 * num - 5 * den) den
   GFx.mulR q (GFx.sub upper lower)
     (highBandEtaSpectralReciprocalSquareFixedPoint q num den)
+
+/-- Kernel-node weight using one cached Machin π value shared by
+both endpoint primitive evaluations. -/
+noncomputable def highBandEtaSpectralKernelNodeWeightFixedPointWithPi
+    (r pArg p0 k L M j : ℕ) (piScaled : ℤ) : GFx :=
+  let q : ℕ := p0 + k + 2
+  let num : ℤ := highBandKernelGridNodeNumerator M j
+  let den : ℤ := highBandKernelGridNodeDenominator M
+  let upper := highBandEtaSpectralPrimitiveRealFixedPointWithPi
+    r pArg p0 k L piScaled (6 * num - 5 * den) den
+  let lower := highBandEtaSpectralPrimitiveRealFixedPointWithPi
+    r pArg p0 k L piScaled (3 * num - 5 * den) den
+  GFx.mulR q (GFx.sub upper lower)
+    (highBandEtaSpectralReciprocalSquareFixedPoint q num den)
+
+/-- The cached node-weight evaluator agrees with the legacy evaluator
+when both receive the same canonical Machin approximation. -/
+theorem highBandEtaSpectralKernelNodeWeightFixedPointWithPi_eq
+    (r pArg p0 k L M j : ℕ) :
+    highBandEtaSpectralKernelNodeWeightFixedPointWithPi
+      r pArg p0 k L M j (piFx p0) =
+    highBandEtaSpectralKernelNodeWeightFixedPoint
+      r pArg p0 k L M j := by
+  simp [highBandEtaSpectralKernelNodeWeightFixedPointWithPi,
+    highBandEtaSpectralKernelNodeWeightFixedPoint,
+    highBandEtaSpectralPrimitiveRealFixedPointWithPi_eq]
 
 /-- Exact value of the real-part fixed-point weight before its final
 rounded multiplication. -/
