@@ -1176,8 +1176,7 @@ theorem highBand_reciprocal_fourier_partial_tail_small_columns_le
     have hsub : Finset.Icc 1 A ⊆ Finset.range (A + 1) := by
       intro a ha
       simp only [Finset.mem_Icc] at ha
-      simp only [Finset.mem_range]
-      omega
+      exact Finset.mem_range.mpr (by omega)
     exact (Finset.card_le_card hsub).trans (by simp)
   have hpoint (a : ℕ) (ha : a ∈ Finset.Icc 1 A) :
       |Real.pi ^ 2 * B2 (fr ((N : ℝ) / (a : ℝ))) -
@@ -1190,7 +1189,7 @@ theorem highBand_reciprocal_fourier_partial_tail_small_columns_le
     · have ha0 : 0 < a := by
         have := (Finset.mem_Icc.mp ha).1
         omega
-      positivity
+      exact div_nonneg (Nat.cast_nonneg N) (le_of_lt (by exact_mod_cast ha0))
   have hterm (a : ℕ) (ha : a ∈ Finset.Icc 1 A) :
       |(a : ℝ) *
         (Real.pi ^ 2 * B2 (fr ((N : ℝ) / (a : ℝ))) -
