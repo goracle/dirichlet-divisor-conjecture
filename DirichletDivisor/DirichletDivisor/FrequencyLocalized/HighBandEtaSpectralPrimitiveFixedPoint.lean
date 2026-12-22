@@ -517,6 +517,43 @@ noncomputable def highBandEtaSpectralNegativeModeScalar
   GFx.mulR q ⟨0, (2 : ℤ) ^ q⟩
     (highBandEtaSpectralInversePiMode q m)
 
+/-- The π-mode denominator with a caller-supplied cached Machin value
+at the same precision as the reciprocal. -/
+def highBandEtaSpectralPiModeDenominatorWithPi
+    (q m : ℕ) (piScaledQ : ℤ) : GFx :=
+  ⟨(m : ℤ) * piScaledQ, 0⟩
+
+/-- Reciprocal of the π-mode denominator using the shared precision-q π cache. -/
+noncomputable def highBandEtaSpectralInversePiModeWithPi
+    (q m : ℕ) (piScaledQ : ℤ) : GFx :=
+  GFx.recip q (highBandEtaSpectralPiModeDenominatorWithPi q m piScaledQ)
+
+/-- Positive integrated-mode scalar using the shared precision-q π cache. -/
+noncomputable def highBandEtaSpectralPositiveModeScalarWithPi
+    (q m : ℕ) (piScaledQ : ℤ) : GFx :=
+  GFx.mulR q ⟨0, -((2 : ℤ) ^ q)⟩
+    (highBandEtaSpectralInversePiModeWithPi q m piScaledQ)
+
+/-- Negative integrated-mode scalar using the shared precision-q π cache. -/
+noncomputable def highBandEtaSpectralNegativeModeScalarWithPi
+    (q m : ℕ) (piScaledQ : ℤ) : GFx :=
+  GFx.mulR q ⟨0, (2 : ℤ) ^ q⟩
+    (highBandEtaSpectralInversePiModeWithPi q m piScaledQ)
+
+/-- The precision-q cached reciprocal and scalar recover the legacy
+evaluators when supplied with piFx q. -/
+theorem highBandEtaSpectralPositiveModeScalarWithPi_eq
+    (q m : ℕ) :
+    highBandEtaSpectralPositiveModeScalarWithPi q m (piFx q) =
+      highBandEtaSpectralPositiveModeScalar q m := by
+  rfl
+
+theorem highBandEtaSpectralNegativeModeScalarWithPi_eq
+    (q m : ℕ) :
+    highBandEtaSpectralNegativeModeScalarWithPi q m (piFx q) =
+      highBandEtaSpectralNegativeModeScalar q m := by
+  rfl
+
 /-- The exact fixed-point representation of -i at scale q. -/
 theorem val_fixedPoint_negI (q : ℕ) :
     val q ⟨0, -((2 : ℤ) ^ q)⟩ = -Complex.I := by
@@ -866,6 +903,122 @@ noncomputable def highBandEtaSpectralNegativeModeTermFixedPointWithPi
     highBandEtaSpectralRationalPhaseWithPi p0 k piScaled (-den) den (m : ℤ)
   GFx.mulR q (GFx.mulR q coeff scalar)
     (GFx.sub phaseX phaseStart)
+
+/-- Positive-frequency primitive mode with separate shared π caches:
+the phase cache is at precision p0, while the reciprocal-mode cache is at
+precision q = p0 + k + 2. -/
+noncomputable def highBandEtaSpectralPositiveModeTermFixedPointWithPis
+    (r pArg p0 k m : ℕ) (piScaled piScaledQ num den : ℤ) : GFx :=
+  let q := p0 + k + 2
+  let coeff := highBandEtaSpectralFixedPointDFTCoefficient
+    r pArg p0 k (m : ℤ)
+  let scalar := highBandEtaSpectralPositiveModeScalarWithPi q m piScaledQ
+  let phaseX :=
+    highBandEtaSpectralRationalPhaseWithPi p0 k piScaled num den (-(m : ℤ))
+  let phaseStart :=
+    highBandEtaSpectralRationalPhaseWithPi p0 k piScaled (-den) den (-(m : ℤ))
+  GFx.mulR q (GFx.mulR q coeff scalar)
+    (GFx.sub phaseX phaseStart)
+
+/-- Negative-frequency primitive mode with separate shared π caches. -/
+noncomputable def highBandEtaSpectralNegativeModeTermFixedPointWithPis
+    (r pArg p0 k m : ℕ) (piScaled piScaledQ num den : ℤ) : GFx :=
+  let q := p0 + k + 2
+  let coeff := highBandEtaSpectralFixedPointDFTCoefficient
+    r pArg p0 k (-(m : ℤ))
+  let scalar := highBandEtaSpectralNegativeModeScalarWithPi q m piScaledQ
+  let phaseX :=
+    highBandEtaSpectralRationalPhaseWithPi p0 k piScaled num den (m : ℤ)
+  let phaseStart :=
+    highBandEtaSpectralRationalPhaseWithPi p0 k piScaled (-den) den (m : ℤ)
+  GFx.mulR q (GFx.mulR q coeff scalar)
+    (GFx.sub phaseX phaseStart)
+
+/-- Finite symmetric primitive with both precision-specific π caches shared
+by every nonzero mode. -/
+noncomputable def highBandEtaSpectralPrimitiveFiniteSumFixedPointWithPis
+    (r pArg p0 k L : ℕ) (piScaled piScaledQ num den : ℤ) : GFx :=
+  let q := p0 + k + 2
+  let zeroTerm :=
+    highBandEtaSpectralZeroModeTermFixedPoint r pArg p0 k num den
+  let positiveTerms :=
+    highBandEtaSpectralFixedPointTermSum q L
+      (fun j =>
+        highBandEtaSpectralPositiveModeTermFixedPointWithPis
+          r pArg p0 k (j + 1) piScaled piScaledQ num den)
+  let negativeTerms :=
+    highBandEtaSpectralFixedPointTermSum q L
+      (fun j =>
+        highBandEtaSpectralNegativeModeTermFixedPointWithPis
+          r pArg p0 k (j + 1) piScaled piScaledQ num den)
+  GFx.add zeroTerm (GFx.add positiveTerms negativeTerms)
+
+/-- Support-clamped finite primitive with both shared π caches. -/
+noncomputable def highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPis
+    (r pArg p0 k L : ℕ) (piScaled piScaledQ num den : ℤ) : GFx :=
+  if num ≤ -den then GFx.gzero
+  else if den ≤ num then
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointWithPis
+      r pArg p0 k L piScaled piScaledQ den den
+  else
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointWithPis
+      r pArg p0 k L piScaled piScaledQ num den
+
+/-- Both-cache positive mode recovers the legacy evaluator for the canonical
+precision-p0 and precision-q Machin values. -/
+theorem highBandEtaSpectralPositiveModeTermFixedPointWithPis_eq
+    (r pArg p0 k m : ℕ) (num den : ℤ) :
+    highBandEtaSpectralPositiveModeTermFixedPointWithPis
+      r pArg p0 k m (piFx p0) (piFx (p0 + k + 2)) num den =
+    highBandEtaSpectralPositiveModeTermFixedPoint
+      r pArg p0 k m num den := by
+  simp [highBandEtaSpectralPositiveModeTermFixedPointWithPis,
+    highBandEtaSpectralPositiveModeTermFixedPoint,
+    highBandEtaSpectralPositiveModeScalarWithPi,
+    highBandEtaSpectralInversePiModeWithPi,
+    highBandEtaSpectralPiModeDenominatorWithPi,
+    highBandEtaSpectralInversePiMode,
+    highBandEtaSpectralPiModeDenominator,
+    highBandEtaSpectralRationalPhaseWithPi_eq]
+
+/-- Both-cache negative mode recovers the legacy evaluator. -/
+theorem highBandEtaSpectralNegativeModeTermFixedPointWithPis_eq
+    (r pArg p0 k m : ℕ) (num den : ℤ) :
+    highBandEtaSpectralNegativeModeTermFixedPointWithPis
+      r pArg p0 k m (piFx p0) (piFx (p0 + k + 2)) num den =
+    highBandEtaSpectralNegativeModeTermFixedPoint
+      r pArg p0 k m num den := by
+  simp [highBandEtaSpectralNegativeModeTermFixedPointWithPis,
+    highBandEtaSpectralNegativeModeTermFixedPoint,
+    highBandEtaSpectralNegativeModeScalarWithPi,
+    highBandEtaSpectralInversePiModeWithPi,
+    highBandEtaSpectralPiModeDenominatorWithPi,
+    highBandEtaSpectralInversePiMode,
+    highBandEtaSpectralPiModeDenominator,
+    highBandEtaSpectralRationalPhaseWithPi_eq]
+
+/-- Both-cache finite primitive recovers the legacy finite primitive. -/
+theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointWithPis_eq
+    (r pArg p0 k L : ℕ) (num den : ℤ) :
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointWithPis
+      r pArg p0 k L (piFx p0) (piFx (p0 + k + 2)) num den =
+    highBandEtaSpectralPrimitiveFiniteSumFixedPoint
+      r pArg p0 k L num den := by
+  simp [highBandEtaSpectralPrimitiveFiniteSumFixedPointWithPis,
+    highBandEtaSpectralPrimitiveFiniteSumFixedPoint,
+    highBandEtaSpectralPositiveModeTermFixedPointWithPis_eq,
+    highBandEtaSpectralNegativeModeTermFixedPointWithPis_eq]
+
+/-- Both-cache clamped primitive recovers the legacy clamped primitive. -/
+theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPis_eq
+    (r pArg p0 k L : ℕ) (num den : ℤ) :
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPis
+      r pArg p0 k L (piFx p0) (piFx (p0 + k + 2)) num den =
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+      r pArg p0 k L num den := by
+  simp [highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPis,
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped,
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointWithPis_eq]
 
 /-- Finite symmetric primitive with the cached π shared by every
 positive- and negative-frequency phase call. -/
