@@ -158,16 +158,28 @@ theorem highBand_splineBernS_fourier_prefix_le
         ∑ a ∈ Finset.Icc 1 A,
           (a : ℝ) *
             (Real.pi ^ 2 * B2 (fr ((N : ℝ) / (a : ℝ)))) := by
-    rw [hspline]
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro a ha
-    ring
+    calc
+      (-2 * Real.pi ^ 2) * (splineBernS 0 1 N A : ℝ) =
+          Real.pi ^ 2 *
+            ∑ a ∈ Finset.Icc 1 A,
+              (a : ℝ) * B2 (fr ((N : ℝ) / (a : ℝ))) := by
+                rw [hspline]
+                ring
+      _ = ∑ a ∈ Finset.Icc 1 A,
+            (a : ℝ) *
+              (Real.pi ^ 2 * B2 (fr ((N : ℝ) / (a : ℝ)))) := by
+                rw [Finset.mul_sum]
+                apply Finset.sum_congr rfl
+                intro a ha
+                ring
   rw [hscale]
   have htail :=
     highBand_reciprocal_fourier_partial_tail_small_columns_le A M N hM
-  rw [← Finset.sum_sub_distrib]
-  exact htail
+  convert htail using 1
+  congr 1
+  apply Finset.sum_congr rfl
+  intro a ha
+  ring
 
 
 end ThreeTen
