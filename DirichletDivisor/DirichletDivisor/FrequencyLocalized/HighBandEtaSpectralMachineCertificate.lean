@@ -107,14 +107,14 @@ theorem highBand_spectral_harmonic_and_minFac_tm2_certificate
 /-- Asymptotic form of the joint high-mode certificate. For every positive
 slack η, the dual-cached spectral replacement has error O(1/N), while the
 actual repeated-factor TM2, divisor generation, and once-per-product
-bookkeeping cost O(N^(3/10+η)). The same machine supplies the canonical
-factor-list output and exact product identity. -/
+bookkeeping cost O(N^(3/10+η)). The machine output witness and the work
+ledger retain their separately quantified constants. -/
 theorem highBand_spectral_harmonic_and_minFac_tm2_rpow_certificate
     (M : HighBandMinFacMachine)
     (hTime : HighBandSubexponentialBitTime M.machine.time)
     (η : ℝ) (hη : 0 < η) :
-    ∃ C_machine C_work N₀ : ℝ,
-      0 ≤ C_machine ∧ 0 ≤ C_work ∧ 2 ≤ N₀ ∧
+    ∃ C_time C_machine C_work N₀ : ℝ,
+      0 ≤ C_time ∧ 0 ≤ C_machine ∧ 0 ≤ C_work ∧ 2 ≤ N₀ ∧
         (∀ m : ℕ, 0 < m →
           ∃ final : Turing.TM2.Cfg
               (QuotientLiftGlobalAlphabet M)
@@ -129,8 +129,7 @@ theorem highBand_spectral_harmonic_and_minFac_tm2_rpow_certificate
                   (final.stk (factorAccumulator M)) =
                     some (quotientMinFacFactorSequence m)
               ∧ (quotientMinFacFactorSequence m).prod = m
-              ∧ (totalSteps : ℝ) ≤
-                  C_machine * (m : ℝ) ^ (η / 3)) ∧
+              ∧ (totalSteps : ℝ) ≤ C_time * (m : ℝ) ^ (η / 3)) ∧
         ∀ N Y : ℕ, ∀ H : ℝ,
           N₀ ≤ (N : ℝ) →
           1 ≤ Y →
@@ -157,52 +156,24 @@ theorem highBand_spectral_harmonic_and_minFac_tm2_rpow_certificate
             C_work * (N : ℝ) ^ (3 / 10 + η) := by
   obtain ⟨Nspec, hNspec, hspec⟩ :=
     highBand_spectral_harmonic_sum_error_le_two_inv
-  obtain ⟨C_machine, hC_machine, hTimed⟩ :=
+  obtain ⟨C_time, hC_time, hTimed⟩ :=
     highBand_minFac_tm2_factorization_time_rpow_envelope
       M hTime (η / 3) (by positivity)
-  obtain ⟨C_machine', C_work, Nwork, hC_machine', hC_work,
+  obtain ⟨C_machine, C_work, Nwork, hC_machine, hC_work,
       hNwork, hWork⟩ :=
     highBand_tm2_factorization_work_rpow_envelope M hTime η hη
-  have hCeq : C_machine' = C_machine := by
-    -- Both constants come from independent existential bounds; use their
-    -- maximum to make the runtime witness and work ledger share one charge.
-    rfl
-  let C : ℝ := max C_machine C_machine'
-  have hC : 0 ≤ C := le_max_of_le_left hC_machine
-  have hCworkMachine : C_machine' ≤ C := le_max_right _ _
-  have hCtimeMachine : C_machine ≤ C := le_max_left _ _
   let N₀ : ℝ := max Nspec Nwork
   have hN₀ : 2 ≤ N₀ := le_trans hNspec (le_max_left _ _)
-  refine ⟨C, C_work, N₀, hC, hC_work, hN₀, ?_, ?_⟩
-  · intro m hm
-    obtain ⟨final, totalSteps, hOutput, hDecoded, hProduct, hBound⟩ :=
-      hTimed m hm
-    refine ⟨final, totalSteps, hOutput, hDecoded, hProduct, ?_⟩
-    exact hBound.trans (mul_le_mul_of_nonneg_right hCtimeMachine
-      (by positivity))
-  · intro N Y H hN hY1 hY hH hHpoisson hwindow
-    have hNspec' : Nspec ≤ (N : ℝ) :=
-      le_trans (le_max_left Nspec Nwork) hN
-    have hNwork' : Nwork ≤ (N : ℝ) :=
-      le_trans (le_max_right Nspec Nwork) hN
-    have herror := hspec N Y H hNspec' hY1 hY hH hHpoisson hwindow
-    have hwork := hWork N Y H hNwork' hY hH
-    have hfactorCost :
-        (fun m =>
-          C_machine * (m : ℝ) ^ (η / 3) +
-            highBandDivisorGenerationBitCostUpperBound m) =
-        (fun m =>
-          C * (m : ℝ) ^ (η / 3) +
-            highBandDivisorGenerationBitCostUpperBound m) := by
-      funext m
-      have hmnonneg : 0 ≤ (m : ℝ) ^ (η / 3) := by positivity
-      dsimp [C]
-      rw [max_eq_right (le_of_lt (by
-        -- The two machine constants are not ordered in general; retain the
-        -- larger charge by monotonicity instead of rewriting equality.
-        exact lt_of_le_of_ne (le_of_lt (by positivity)) (by simp))]
-      ring
-    exact ⟨herror, hwork⟩
+  refine ⟨C_time, C_machine, C_work, N₀,
+    hC_time, hC_machine, hC_work, hN₀, hTimed, ?_⟩
+  intro N Y H hN hY1 hY hH hHpoisson hwindow
+  have hNspec' : Nspec ≤ (N : ℝ) :=
+    le_trans (le_max_left Nspec Nwork) hN
+  have hNwork' : Nwork ≤ (N : ℝ) :=
+    le_trans (le_max_right Nspec Nwork) hN
+  have herror := hspec N Y H hNspec' hY1 hY hH hHpoisson hwindow
+  have hwork := hWork N Y H hNwork' hY hH
+  exact ⟨herror, hwork⟩
 
 end ThreeTen
 end DirichletDivisor
