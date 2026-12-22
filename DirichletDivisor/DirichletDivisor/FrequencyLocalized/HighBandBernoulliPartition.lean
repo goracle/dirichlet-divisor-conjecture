@@ -252,5 +252,86 @@ theorem highBand_terminal_overhang_small_columns_canonical_le
     A (⌊T⌋₊) (⌈2 * T⌉₊) T hT
     (highBand_terminal_canonical_endpoints_le T)
 
+
+/-- The canonical terminal overhang remains small after restoring the
+actual cosine phase.  The estimate is uniform in the phase x and uses
+only |cos|≤1, so it can be inserted directly into the small-column
+oscillatory ledger. -/
+theorem highBand_terminal_cosine_overhang_small_columns_le
+    (A : ℕ) (T x : ℝ) (hT : 0 < T) :
+    |∑ a ∈ Finset.Icc 1 A,
+      (a : ℝ) *
+        (∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
+          highBandWeight T (h : ℝ) *
+            Real.cos (2 * Real.pi * (h : ℝ) * x))| ≤
+      (A : ℝ) ^ 2 *
+        ((⌊T⌋₊ + 2 : ℝ) * (⌊T⌋₊ + 1 : ℝ) ^ (-2 : ℝ)) := by
+  have hinner :
+      ∀ a ∈ Finset.Icc 1 A,
+        |∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
+          highBandWeight T (h : ℝ) *
+            Real.cos (2 * Real.pi * (h : ℝ) * x)| ≤
+        ∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
+          highBandWeight T (h : ℝ) := by
+    intro a ha
+    calc
+      |∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
+          highBandWeight T (h : ℝ) *
+            Real.cos (2 * Real.pi * (h : ℝ) * x)|
+        ≤ ∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
+            |highBandWeight T (h : ℝ) *
+              Real.cos (2 * Real.pi * (h : ℝ) * x)| :=
+          Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
+            highBandWeight T (h : ℝ) := by
+          apply Finset.sum_le_sum
+          intro h hh
+          have hhpos : 0 < (h : ℝ) := by
+            exact_mod_cast (show 0 < h by
+              have hh' := Finset.mem_Ioc.mp hh
+              omega)
+          have hw := highBand_weight_nonneg_and_le_inv_sq T (h : ℝ) hT hhpos
+          rw [abs_mul]
+          calc
+            |highBandWeight T (h : ℝ)| *
+                |Real.cos (2 * Real.pi * (h : ℝ) * x)| ≤
+              highBandWeight T (h : ℝ) * 1 := by
+                exact mul_le_mul_of_nonneg_left
+                  (Real.abs_cos_le_one _) hw.1
+            _ = highBandWeight T (h : ℝ) := by ring
+  have houter :
+      |∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) *
+          (∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
+            highBandWeight T (h : ℝ) *
+              Real.cos (2 * Real.pi * (h : ℝ) * x))| ≤
+      ∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) *
+          (∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
+            highBandWeight T (h : ℝ)) := by
+    calc
+      |∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) *
+          (∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
+            highBandWeight T (h : ℝ) *
+              Real.cos (2 * Real.pi * (h : ℝ) * x))|
+        ≤ ∑ a ∈ Finset.Icc 1 A,
+            |(a : ℝ) *
+              (∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
+                highBandWeight T (h : ℝ) *
+                  Real.cos (2 * Real.pi * (h : ℝ) * x))| :=
+          Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ a ∈ Finset.Icc 1 A,
+            (a : ℝ) *
+              (∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
+                highBandWeight T (h : ℝ)) := by
+          apply Finset.sum_le_sum
+          intro a ha
+          have ha0 : 0 ≤ (a : ℝ) := Nat.cast_nonneg _
+          rw [abs_mul, abs_of_nonneg ha0]
+          exact mul_le_mul_of_nonneg_left (hinner a ha) ha0
+  exact houter.trans
+    (highBand_terminal_overhang_small_columns_canonical_le A T hT)
+
 end ThreeTen
 end DirichletDivisor
