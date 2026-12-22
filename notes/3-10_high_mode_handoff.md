@@ -1,49 +1,44 @@
-# High-mode handoff for GPT (written 2026-12-22 by Claude; read this before the roadmap)
+# High-mode handoff (updated 2026-12-22)
 
-Purpose: the roadmap is ~3000 lines of append-only history and repeatedly says "the lens-cap/high-residual
-obligation remains open". This note is a short, current statement of what high modes still need. It is
-derived from the roadmap, `3-10_lens_cap_attack.md`, `3-10_lens_direct_poisson.md` and recent git history.
-Where I could not verify something it says so.
+Purpose: current high-mode source-of-truth for GPT and Claude. The active path is the three-regime frequency decomposition under `FrequencyLocalized`. Do not reopen retired approaches or duplicate completed low-plateau work.
 
-## 1. What is finished (user-build-green per the roadmap) -- do not redo
-* High-band Poisson identity, kernel regularity/decay, Fourier bump-mass aliasing, generated trapezoid weights/phases.
-* Spatial window and tail: interior window `|N-ab|<aU/T` has `O(YU/H)=N^(3/10+o(1))` integers; omitted tail <= 1/N
-  (`highBand_all_columns_arithmetic_tail_abs_le_inv`); pair-sum replacement error O(N^-2).
-* Once-per-product arithmetic ledger and repeated-factorization TM2, **conditional on the single external
-  `Nat.minFac` premise** (keep it a hypothesis; do not try to prove it).
-* Spectral primitive, certified parameter schedule, DFT/Taylor/Machin tables, word/bit-cost ledgers with cache I/O,
-  amortized multi-frequency batch cost, materialized-cache evaluator bridge.
+## 1. Finished and user-build-green baseline -- do not redo
 
-## 2. In flight (source in repo, build not yet confirmed)
-* `HighBandSplineFourierBridge.lean`: finite Bernoulli Fourier prefix <-> higher-spline evaluator. Its final theorem
-  bounds `|-2*pi^2*splineBernS 0 1 N A - lowAt-sum| <= A^2/M + A^2*(45/(8H))`. Claude fixed ~20 build errors in it on
-  2026-12-22; the user was rebuilding. Finish/confirm this and stop touching it.
+- High-band Poisson identity, kernel regularity/decay, Fourier bump-mass aliasing, generated trapezoid weights/phases.
+- Spatial window and signed arithmetic tail: `highBand_all_columns_arithmetic_tail_abs_le_inv`; full harmonic sum to once-per-product interior replacement has error at most (2/N).
+- Once-per-product arithmetic ledger and repeated-factorization TM2, conditional on the one external single-call `Nat.minFac` subexponential premise.
+- Spectral primitive, certified parameter schedule, DFT/Taylor/Machin tables, word/bit ledgers, materialized cache evaluator bridge, and amortized multi-query word/bit-cost contracts.
+- **Bernoulli/small-column block is complete.** `HighBandBernoulliPartition.lean` and `HighBandSplineFourierBridge.lean` provide the exact (B_2) main term, finite reciprocal-square Fourier tail, phase-varying small-column estimates, and `highBand_splineBernS_spectral_prefix_le`. This is not an open evaluator task. Do not re-derive it.
 
-## 3. What is actually still open for high modes (my reading)
-1. **Single high-mode certificate theorem.** One statement, with no hypotheses other than the minFac premise, of the form
-   "for N >= N0: (high-mode value) = (evaluator output) + error, |error| <= c/N, and evaluator time <= N^(3/10+o(1))",
-   assembling: interior window sum + tail (<= 1/N) + trapezoid/pair replacement + cached-table evaluator + factoring TM2.
-   I could not find such a combined statement; each piece exists separately. This is the interface the global
-   theorem needs. **This is the most valuable next step for GPT.**
-2. **Bernoulli/low-plateau block** (the "small-column + Bernoulli main term" part): after item 2 above, state that
-   block's value and cost as a clean lemma the global assembly can cite.
-3. Global assembly (shared with Claude's low/mid work): error budget <= 1/N across small columns, low, mid, high and the
-   Sladkey forest, and total time N^(3/10+o(1)). Not started; needs the interfaces from items 1-2 first.
+The user reported the complete repository build green before the new bridge commits below. That validation does not automatically cover source changes made after that report.
 
-## 4. The "lens-cap / high-residual omitted-subtree obligation" -- needs a decision from Claire, not more Lean
-* `3-10_lens_cap_attack.md` is marked SUPERSEDED: the product cap it tried to prove is **false**.
-* `3-10_lens_direct_poisson.md` concludes the lens route is a wall at 9/28 and "3/10 needs a new idea on the dual side".
-* Yet the roadmap still ends many entries with "the lens-cap/high-residual obligation remains open", which makes
-  GPT think there is a lemma to prove. I could not find a statement of it in the 3/10 frequency-split pipeline
-  (low / Hiary-middle / high bands). **Question for Claire:** does the 3/10 pipeline still depend on any lens/Farey-tree
-  obligation, or does the frequency-split architecture replace it? Until answered, GPT should NOT try to formalize it.
+## 2. New high-mode composition added; awaiting the next full build
 
-## 5. Working rules that would have saved a lot of rebuilds
-* Stop adding further bit-cost/word-cost refinements; the cost model is already certified. Diminishing returns.
-* Do not put heavy numeric-constant arithmetic in one big theorem (`S^7`, `B^2` with schedule constants unfold -> max
-  recursion / OOM kill, exit 137). State the combination as a lemma over free variables, then instantiate it.
-* `prefix` is a Lean keyword; `not_mem_Ioc` and `Finset.sum_Icc_eq_sum_range` do not exist; `Real.tsum_one_div_pow_le`
-  does not exist (use the telescoping proof already in `highBand_reciprocal_fourier_partial_tail_le`).
-* Do not state a lemma in a docstring-only way: two consecutive `/-- -/` blocks are a parse error.
-* Claude owns the low/mid evaluator files (`Quad*`, `QuadI2*`, `Cubic*`); do not edit them. Claude patches build errors in
-  GPT's files when the user pastes them, so pull before editing and expect rebase conflicts in shared files.
+`FrequencyLocalized/HighBandBernoulliMachineBridge.lean` is now imported by `FrequencyLocalized.lean`. It contains:
+
+1. Exact finite-prefix/full-support reconciliation. All lower dyadic bands vanish above the common cutoff; only the last band contributes an overhang.
+2. A phase-varying terminal-overhang estimate using the actual phase (N/a) separately on each column.
+3. `highBand_splineBernS_and_spectral_large_column_bit_cost_certificate`, which composes the existing spline/Bernoulli prefix with the dual-cached large-column spectral replacement and repeated-factorization TM2.
+4. A query-count theorem showing that (J_{\rm band}\,|\text{pairSet}|) is bounded by the existing `highBandFactorizationWork) ledger.
+5. A multi-query dual-cache bit-cost theorem charging setup, both Machin constants, and the Taylor table once, while charging each actual pair-band query separately.
+6. `highBand_splineBernS_and_spectral_large_column_bit_cost_certificate`, the combined certificate exposing the value identity, full error bound, actual TM2 witness, arithmetic/factorization work, pair-band query count, and multi-query cached bit-cost statement.
+
+All additions in this section are source-committed but **not yet validated by a local Lake build**. The immediately useful checkpoint is a full repository `lake build`; patch compiler diagnostics in the new bridge only, and do not edit Claude-owned `Quad*`, `QuadI2*`, or `Cubic*` evaluator files.
+
+## 3. Remaining high-mode integration boundary
+
+The combined certificate gives:
+
+- analytic error (2/N + (A-1)^2/M + 2(A-1)^2/(H2^J));
+- repeated-factorization/divisor-generation work (O(N^{3/10+\eta})) under the external `Nat.minFac` premise;
+- an explicit (Q=J_{\rm band}|\text{pairSet}|) bound by that same work;
+- a schoolbook bit-cost bound for one shared dual cache plus all (Q) queries.
+
+The bit ledger is now tied to the *actual batch cardinality*, not to a fictitious single-query call. The final global theorem still needs to combine this package with the already-owned low/middle evaluators, small-column boundary conventions, and the Sladkey forest, then close the overall (1/N) error and (N^{3/10+o(1)}) runtime budget.
+
+## 4. Working rules
+
+- Do not add more word/bit-cost refinements. Reuse the certified cache contracts and the new multi-query composition.
+- Keep the external `Nat.minFac) premise explicit; do not try to reproduce its external proof.
+- Avoid expanding large schedule constants inside `omega` or broad simplification. State arithmetic over generic variables, then instantiate.
+- Claude owns `Quad*`, `QuadI2*`, and `Cubic*` files. Pull before editing shared files.
