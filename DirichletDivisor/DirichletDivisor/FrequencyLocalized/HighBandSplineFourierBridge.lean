@@ -340,7 +340,7 @@ theorem highBand_finite_coeff_sum_le_canonical_windows
       highBandWeight T (h : ℝ) = 0 := by
     have hout' : h ≤ L ∨ U < h := by
       simp only [Finset.mem_Ioc, not_and_or, not_lt] at hout
-      exact hout
+      exact hout.imp_right not_le.mp
     rcases hout' with hlow | hhigh
     · have hcast : (h : ℝ) ≤ (L : ℝ) := by exact_mod_cast hlow
       have hL : (L : ℝ) ≤ 2 * T / 3 := by
@@ -462,7 +462,7 @@ theorem highBand_middle_finite_transition_coeff_sum_le
       (if L < h then highBandMiddleWeight H (h : ℝ) else 0) = 0 := by
     have hout' : h ≤ L ∨ U < h := by
       simp only [Finset.mem_Ioc, not_and_or, not_lt] at hout
-      exact hout
+      exact hout.imp_right not_le.mp
     rcases hout' with hlow | hhigh
     · simp [not_lt_of_ge hlow]
     · have hcast : (U : ℝ) ≤ (h : ℝ) := by exact_mod_cast hhigh.le
@@ -523,8 +523,7 @@ theorem highBand_middle_finite_transition_coeff_sum_le
         · simp only [hq, if_false]
           exact hnonneg h hh
   have hcoeff := highBand_middle_transition_coeff_sum_le H hH
-  rw [← hremove]
-  exact hqle.trans hcoeff
+  exact hremove.trans_le (hqle.trans hcoeff)
 
 
 /-- Across all dyadic bands, the coefficient mass in a finite harmonic
@@ -1577,7 +1576,7 @@ theorem highBand_splineBernS_low_plateau_fourier_replacement_le
             highBandMiddleWeight H (h : ℝ) *
               Real.cos (2 * Real.pi * (h : ℝ) * phase a)) := by
                 dsimp [middleAt]
-                rw [← hunion, Finset.sum_union hdisj]
+                rw [hunion, Finset.sum_union hdisj]
       _ = lowAt a + transitionAt a := by
         dsimp [lowAt, transitionAt]
         rw [highBand_middle_low_plateau_eq_bernoulli_partial
@@ -1606,6 +1605,13 @@ theorem highBand_splineBernS_low_plateau_fourier_replacement_le
   have hbandsBound :=
     highBand_finite_prefix_all_bands_phase_varying_small_columns_le
       A M J H phase hH
+  have hbandsEq : bands = ∑ j ∈ Finset.range J, ∑ a ∈ Finset.Icc 1 A,
+      (a : ℝ) * ∑ h ∈ Finset.Icc 1 M,
+        highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+          Real.cos (2 * Real.pi * (h : ℝ) * phase a) := by
+    dsimp [bands, bandsAt, S]
+    simp_rw [Finset.mul_sum]
+    exact Finset.sum_comm
   have hprefixError :
       |prefixSum - low| ≤
         (A : ℝ) ^ 2 * (45 / (8 * H)) := by
@@ -1617,7 +1623,7 @@ theorem highBand_splineBernS_low_plateau_fourier_replacement_le
       _ ≤ |transition| + |bands| := abs_add_le _ _
       _ ≤ (A : ℝ) ^ 2 * (9 / (8 * H)) +
           (A : ℝ) ^ 2 * (9 / (2 * H)) :=
-        add_le_add htransitionBound hbandsBound
+        add_le_add htransitionBound (by rw [hbandsEq]; exact hbandsBound)
       _ = (A : ℝ) ^ 2 * (45 / (8 * H)) := by ring
   have hFourierBound :
       |(-2 * Real.pi ^ 2) * (splineBernS 0 1 N A : ℝ) - prefixSum| ≤
