@@ -1377,3 +1377,178 @@ theorem highBand_splineBernS_zero_eq_mod_remainder
 
 end ThreeTen
 end DirichletDivisor
+
+
+
+/-- For a natural quotient, the real fractional part is exactly the
+remainder divided by the divisor.  The proof pins down the real floor
+from the Euclidean division inequalities, so no floor-cast API lemma is
+needed. -/
+theorem highBand_nat_div_fr_eq_mod (N a : ℕ) (ha : 0 < a) :
+    fr ((N : ℝ) / (a : ℝ)) =
+      ((N % a : ℕ) : ℝ) / (a : ℝ) := by
+  have haR : 0 < (a : ℝ) := by exact_mod_cast ha
+  have hdivmod :
+      (N : ℝ) =
+        (a : ℝ) * ((N / a : ℕ) : ℝ) + ((N % a : ℕ) : ℝ) := by
+    exact_mod_cast (Nat.div_add_mod N a).symm
+  have hrem : ((N % a : ℕ) : ℝ) < (a : ℝ) := by
+    exact_mod_cast (Nat.mod_lt N ha)
+  let x : ℝ := (N : ℝ) / (a : ℝ)
+  have hqle : ((N / a : ℕ) : ℝ) ≤ x := by
+    dsimp [x]
+    apply (le_div_iff₀ haR).2
+    nlinarith [hdivmod]
+  have hlt : x < ((N / a : ℕ) : ℝ) + 1 := by
+    dsimp [x]
+    apply (div_lt_iff₀ haR).2
+    nlinarith [hdivmod, hrem]
+  have hfloor : ⌊x⌋₊ = N / a := by
+    apply Nat.le_antisymm
+    · by_contra h
+      have hnat : N / a + 1 ≤ ⌊x⌋₊ := by omega
+      have hcast : ((N / a : ℕ) : ℝ) + 1 ≤ (⌊x⌋₊ : ℝ) := by
+        exact_mod_cast hnat
+      have hfloor_le : (⌊x⌋₊ : ℝ) ≤ x :=
+        Nat.floor_le (by dsimp [x]; positivity)
+      linarith
+    · by_contra h
+      have hnat : ⌊x⌋₊ + 1 ≤ N / a := by omega
+      have hcast : (⌊x⌋₊ : ℝ) + 1 ≤ ((N / a : ℕ) : ℝ) := by
+        exact_mod_cast hnat
+      have hfloor_lt : x < (⌊x⌋₊ : ℝ) + 1 :=
+        Nat.lt_floor_add_one x
+      linarith
+  change x - (⌊x⌋₊ : ℝ) = ((N % a : ℕ) : ℝ) / (a : ℝ)
+  rw [hfloor]
+  dsimp [x]
+  field_simp [haR.ne']
+  nlinarith [hdivmod]
+
+/-- The degree-two rational Bernoulli polynomial is x² - x + 1/6. -/
+theorem highBand_bernoulli2_eval_rat (x : ℚ) :
+    (Polynomial.bernoulli 2).eval x = x ^ 2 - x + 1 / 6 := by
+  rw [bernoulli_eval_expand 2 x]
+  norm_num [Finset.sum_range_succ, bernoulli_zero, bernoulli_one,
+    bernoulli_two] <;> ring
+
+/-- Evaluation of the rational Bernoulli polynomial at the Euclidean
+remainder agrees with the real periodic Bernoulli function. -/
+theorem highBand_bernoulli2_mod_eval (N a : ℕ) (ha : 0 < a) :
+    ((Polynomial.bernoulli 2).eval
+      ((((N % a : ℕ) : ℚ) / (a : ℚ))) : ℝ) =
+      B2 (fr ((N : ℝ) / (a : ℝ))) := by
+  let q : ℚ := ((N % a : ℕ) : ℚ) / (a : ℚ)
+  have hpoly := highBand_bernoulli2_eval_rat q
+  have hpolyR :
+      ((Polynomial.bernoulli 2).eval q : ℝ) =
+        (q : ℝ) ^ 2 - (q : ℝ) + 1 / 6 := by
+    exact_mod_cast hpoly
+  have hqR :
+      (q : ℝ) = ((N % a : ℕ) : ℝ) / (a : ℝ) := by
+    dsimp [q]
+    norm_cast
+  have hfrac := highBand_nat_div_fr_eq_mod N a ha
+  rw [hfrac]
+  unfold B2
+  rw [← hqR, hpolyR]
+
+/-- The first higher-spline Bernoulli remainder is exactly
+-1/2 times the real weighted B₂({N/a}) sum. -/
+theorem highBand_splineBernS_zero_eq_real_B2 (A N : ℕ) :
+    (splineBernS 0 1 N A : ℝ) =
+      -(1 / 2 : ℝ) *
+        ∑ a ∈ Finset.Icc 1 A,
+          (a : ℝ) * B2 (fr ((N : ℝ) / (a : ℝ))) := by
+  have hsum :
+      (algebraMap ℚ ℝ)
+        (∑ a ∈ Finset.Icc 1 A,
+          (a : ℚ) *
+            (Polynomial.bernoulli 2).eval
+              ((((N % a : ℕ) : ℚ) / (a : ℚ)))) =
+      ∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) * B2 (fr ((N : ℝ) / (a : ℝ))) := by
+    rw [map_sum]
+    apply Finset.sum_congr rfl
+    intro a ha
+    have ha0 : 0 < a := by
+      have := Finset.mem_Icc.mp ha
+      omega
+    change
+      (algebraMap ℚ ℝ)
+        ((a : ℚ) *
+          (Polynomial.bernoulli 2).eval
+            ((((N % a : ℕ) : ℚ) / (a : ℚ)))) =
+        (a : ℝ) * B2 (fr ((N : ℝ) / (a : ℝ)))
+    rw [map_mul, map_natCast, highBand_bernoulli2_mod_eval N a ha0]
+  rw [highBand_splineBernS_zero_eq_mod_remainder]
+  change
+    (algebraMap ℚ ℝ)
+      (-(1 / 2 : ℚ) *
+        ∑ a ∈ Finset.Icc 1 A,
+          (a : ℚ) *
+            (Polynomial.bernoulli 2).eval
+              ((((N % a : ℕ) : ℚ) / (a : ℚ)))) =
+      -(1 / 2 : ℝ) *
+        ∑ a ∈ Finset.Icc 1 A,
+          (a : ℝ) * B2 (fr ((N : ℝ) / (a : ℝ)))
+  have hhalf : (algebraMap ℚ ℝ) (-(1 / 2 : ℚ)) =
+      -(1 / 2 : ℝ) := by
+    norm_num
+  rw [map_mul, hhalf, map_sum, hsum]
+
+/-- The finite reciprocal-square prefix approximates the first
+higher-spline remainder with the same A²/M error as the Bernoulli
+Fourier tail. This is the actual spline-to-Fourier evaluator bridge. -/
+theorem highBand_splineBernS_fourier_prefix_le
+    (A M N : ℕ) (hM : 1 ≤ M) :
+    |(-2 * Real.pi ^ 2) * (splineBernS 0 1 N A : ℝ) -
+      ∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) *
+          (∑ h ∈ Finset.Icc 1 M,
+            1 / (h : ℝ) ^ 2 *
+              Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ))))| ≤
+      (A : ℝ) ^ 2 / (M : ℝ) := by
+  have hspline := highBand_splineBernS_zero_eq_real_B2 A N
+  have htail :=
+    highBand_reciprocal_fourier_partial_tail_small_columns_le A M N hM
+  have hscale :
+      (-2 * Real.pi ^ 2) * (splineBernS 0 1 N A : ℝ) =
+        ∑ a ∈ Finset.Icc 1 A,
+          (a : ℝ) *
+            (Real.pi ^ 2 * B2 (fr ((N : ℝ) / (a : ℝ)))) := by
+    rw [hspline]
+    calc
+      (-2 * Real.pi ^ 2) *
+          (-(1 / 2 : ℝ) *
+            ∑ a ∈ Finset.Icc 1 A,
+              (a : ℝ) * B2 (fr ((N : ℝ) / (a : ℝ)))) =
+          Real.pi ^ 2 *
+            (∑ a ∈ Finset.Icc 1 A,
+              (a : ℝ) * B2 (fr ((N : ℝ) / (a : ℝ)))) := by ring
+      _ = ∑ a ∈ Finset.Icc 1 A,
+            (a : ℝ) *
+              (Real.pi ^ 2 * B2 (fr ((N : ℝ) / (a : ℝ)))) := by
+        rw [← Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro a ha
+        ring
+  have hidentity :
+      (-2 * Real.pi ^ 2) * (splineBernS 0 1 N A : ℝ) -
+        ∑ a ∈ Finset.Icc 1 A,
+          (a : ℝ) *
+            (∑ h ∈ Finset.Icc 1 M,
+              1 / (h : ℝ) ^ 2 *
+                Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ)))) =
+      ∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) *
+          (Real.pi ^ 2 * B2 (fr ((N : ℝ) / (a : ℝ))) -
+            ∑ h ∈ Finset.Icc 1 M,
+              1 / (h : ℝ) ^ 2 *
+                Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ)))) := by
+    rw [hscale, ← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro a ha
+    ring
+  rw [hidentity]
+  exact htail
