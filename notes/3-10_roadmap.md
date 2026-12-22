@@ -1821,3 +1821,47 @@ the `hcost` type syntactically match the concrete target, avoiding both
 global simplification and expensive definitional-equality normalization.
 The generic Schedule module remains separate; the frozen cost core is
 unchanged. Await a new Certified-target build before assessing the effect.
+
+## Spectral bit-cost certificate: evaluator-operation audit (2026-12-21; build-green baseline)
+
+The user has confirmed a full repository build green after the lightweight
+schedule/certified-wrapper separation and the concrete-parameter boundary
+repair. This validates the current formal statements, but it does not by
+itself validate that the abstract operation-count formulas dominate every
+operation in the evaluator definitions. The next task is therefore a
+source-to-cost audit before using the resulting polylogarithmic bound as an
+end-to-end implementation runtime.
+
+Initial audit finding: `highBandEtaSpectralRationalPhase` calls
+`highBandEtaSpectralRationalPhaseNumerator`, which calls `piFx p0` directly.
+`piFx` is defined by two `atanInvFx` sums, and each `atanInvFx` term contains
+`m ^ (2*k+1)`, an integer denominator product, an integer division, and a
+finite-sum accumulation. The current abstract phase count
+`highBandEtaSpectralPhaseWordOperations p0 k = p0 + 2*k + 8` documents the
+phase numerator reduction, exponential Horner work and repeated squarings,
+but does not visibly expose the two Machin-series computations or the
+per-term power/quotient work. Since the phase function syntactically
+recomputes `piFx p0`, this cannot be silently treated as a cached π table
+without changing the evaluator interface or explicitly proving a cache
+equivalence.
+
+The node-weight source has a useful structural match to the existing
+count: it evaluates two primitive endpoints; each endpoint has L positive
+and L negative modes; each mode evaluates two rational phases and performs
+two rounded products plus a phase subtraction. This accounts for the
+`8*L*phaseCost + 12*L` part of the node setup formula. The remaining
+reciprocal-square, endpoint offsets, zero modes, final node product and
+accumulator operations must be itemized against their actual definitions
+before accepting the `+32` overhead as a complete allowance.
+
+Do not patch the existing cost formulas by guessing a larger coefficient.
+Preferred next route: (1) inspect the exact `atanInvFx`, `expIpow4`,
+`squareN`, reciprocal-square and node-sample definitions; (2) choose either
+a cached Machin π value passed into rational phases, or a conservative
+per-phase Machin charge with a proved implementation-level power/division
+count; (3) prove a small standalone operation-count lemma in a new
+lightweight module; and (4) only then update the global setup/query
+coefficients. Keep `HighBandEtaSpectralBitCost.lean` frozen and avoid
+reopening the large operational-width ledger while doing this audit.
+Current status: build green for the existing certificate; evaluator-to-cost
+completeness is an open audit obligation, not a claimed theorem.
