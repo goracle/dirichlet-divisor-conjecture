@@ -376,12 +376,13 @@ theorem highBand_incutoff_coeff_sum_le
       Finset.sum_le_sum hpoint
     _ = ((Finset.Ioc L M).card : ℝ) * (2 * T / 3) ^ (-2 : ℝ) := by simp
     _ ≤ (T : ℝ) * (2 * T / 3) ^ (-2 : ℝ) := by
-      apply mul_le_mul_of_nonneg_right _ (by positivity)
-      exact (by exact_mod_cast hcard).trans hM
+      have hc : ((Finset.Ioc L M).card : ℝ) ≤ (M : ℝ) := by exact_mod_cast hcard
+      exact mul_le_mul_of_nonneg_right (hc.trans hM) (by positivity)
     _ = 9 / (4 * T) := by
-      rw [Real.rpow_neg (by positivity : 0 ≤ 2 * T / 3), Real.rpow_two]
+      have hT0 : T ≠ 0 := hT.ne'
+      rw [Real.rpow_neg (by positivity : 0 ≤ 2 * T / 3), Real.rpow_two,
+        show (2 * T / 3) ^ 2 = 4 * T ^ 2 / 9 by ring, inv_div]
       field_simp
-      <;> ring
 
 /-- The small-column in-cutoff cosine sum for one high band is
 O(A²/T), uniformly in the phase.  This is the complementary interval
@@ -472,7 +473,7 @@ theorem highBand_incutoff_cosine_small_columns_le
       apply Finset.sum_nonneg
       intro h hh
       have hhpos : 0 < (h : ℝ) := by
-        have hn : L + 1 ≤ h := by omega
+        have hn : L + 1 ≤ h := (Finset.mem_Ioc.mp hh).1
         exact lt_of_lt_of_le (by positivity)
           (le_trans hL (by exact_mod_cast hn))
       exact (highBand_weight_nonneg_and_le_inv_sq T (h : ℝ) hT hhpos).1
