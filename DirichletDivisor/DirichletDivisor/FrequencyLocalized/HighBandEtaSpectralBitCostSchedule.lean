@@ -1,7 +1,6 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCost
-public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCostParameters
 
 @[expose] public section
 
@@ -10,89 +9,34 @@ set_option linter.style.whitespace false
 namespace DirichletDivisor
 namespace ThreeTen
 
-/-- Instantiate the cached setup, one-query evaluator, and one-time
-factorial-backed Taylor table at the actual high-band schedule. The only
-remaining analytic input is the ordinary W*S operand-width contract encoded
-by the supplied W; the schedule dimensions and precision parameters are no
-longer free variables. -/
-theorem highBandEtaSpectralScheduledSetupAndQueryBitCost_le_of_width
-    (N Cword Cwide W : ℕ) (hN : 1024 ≤ N) :
-    highBandEtaSpectralSetupWordOperations
-        (highBandEtaSpectralGridSize N)
-        (highBandEtaSpectralPrimitiveCutoff N)
-        (highBandKernelDyadicNodeCount (N : ℝ))
-        (highBandEtaSpectralArgumentBits N)
-        (highBandEtaSpectralPiBits N)
-        (highBandEtaSpectralRangeBits N)
-        (highBandEtaSpectralOutputBits N) *
-      highBandEtaSpectralWordBitCost Cword W
-        (highBandEtaSpectralScaleParameter N) +
-    highBandEtaSpectralQueryWordOperations
-        (highBandKernelDyadicNodeCount (N : ℝ))
-        (highBandEtaSpectralPiBits N)
-        (highBandEtaSpectralRangeBits N) *
-      highBandEtaSpectralWordBitCost Cword W
-        (highBandEtaSpectralScaleParameter N) +
-    (highBandEtaSpectralOutputBits N + 5) *
-      highBandEtaSpectralTaylorCoefficientBitCost Cwide
-        (highBandEtaSpectralOutputBits N)
-        (highBandEtaSpectralScaleParameter N) ≤
-      Cword * W ^ 2 *
-        (229 * highBandEtaSpectralDimensionConstant +
-          1182 * highBandEtaSpectralDimensionConstant ^ 2) *
-        highBandEtaSpectralScaleParameter N ^ 7 +
-      102 * Cword * highBandEtaSpectralDimensionConstant * W ^ 2 *
-        highBandEtaSpectralScaleParameter N ^ 5 +
-      1775000000 * Cwide *
-        highBandEtaSpectralScaleParameter N ^ 5 := by
-  let S := highBandEtaSpectralScaleParameter N
-  let B := highBandEtaSpectralDimensionConstant
-  have hS : 1 ≤ S := by
-    dsimp [S, highBandEtaSpectralScaleParameter]
-    omega
-  have hB : 1 ≤ B := by
-    dsimp [B, highBandEtaSpectralDimensionConstant]
-    omega
-  have hdim := highBandEtaSpectralScheduleDimensionBounds N (by omega)
-  have hprec := highBandEtaSpectralSchedulePrecisionBounds N
-  have hM : highBandEtaSpectralGridSize N ≤ B * S ^ 2 :=
-    hdim.2.1
-  have hL : highBandEtaSpectralPrimitiveCutoff N ≤ B * S ^ 2 :=
-    hdim.1
-  have hJ :
-      highBandKernelDyadicNodeCount (N : ℝ) ≤ B * S ^ 2 :=
-    hdim.2.2
-  have hpArg :
-      highBandEtaSpectralArgumentBits N ≤ 10 * S :=
-    hprec.1
-  have hp0 :
-      highBandEtaSpectralPiBits N ≤ 36 * S :=
-    hprec.2.1
-  have hk :
-      highBandEtaSpectralRangeBits N ≤ 28 * S :=
-    hprec.2.2.1
-  have hq :
-      highBandEtaSpectralOutputBits N ≤ 66 * S :=
-    hprec.2.2.2
+/-- Compose the cached-setup/Taylor-table bound and the one-query bound.
+This interface is deliberately generic in the schedule values: the
+lightweight cost module should not import the analytic evaluator merely to
+instantiate seven natural-number parameters. -/
+theorem highBandEtaSpectralSetupAndQueryBitCost_le_of_width
+    (M L J pArg p0 k q S B Cword Cwide W : ℕ)
+    (hS : 1 ≤ S) (hB : 1 ≤ B)
+    (hM : M ≤ B * S ^ 2) (hL : L ≤ B * S ^ 2)
+    (hJ : J ≤ B * S ^ 2)
+    (hpArg : pArg ≤ 10 * S) (hp0 : p0 ≤ 36 * S)
+    (hk : k ≤ 28 * S) (hq : q ≤ 66 * S) :
+    highBandEtaSpectralSetupWordOperations M L J pArg p0 k q *
+        highBandEtaSpectralWordBitCost Cword W S +
+      highBandEtaSpectralQueryWordOperations J p0 k *
+        highBandEtaSpectralWordBitCost Cword W S +
+      (q + 5) *
+        highBandEtaSpectralTaylorCoefficientBitCost Cwide q S ≤
+      Cword * W ^ 2 * (229 * B + 1182 * B ^ 2) * S ^ 7 +
+        102 * Cword * B * W ^ 2 * S ^ 5 +
+        1775000000 * Cwide * S ^ 5 := by
   have hsetup :=
     highBandEtaSpectralSetupPlusTaylorTableBitCost_le_of_width
-      (highBandEtaSpectralGridSize N)
-      (highBandEtaSpectralPrimitiveCutoff N)
-      (highBandKernelDyadicNodeCount (N : ℝ))
-      (highBandEtaSpectralArgumentBits N)
-      (highBandEtaSpectralPiBits N)
-      (highBandEtaSpectralRangeBits N)
-      (highBandEtaSpectralOutputBits N)
-      S B Cword W Cwide hS hB hM hL hJ hpArg hp0 hk hq
+      M L J pArg p0 k q S B Cword W Cwide
+      hS hB hM hL hJ hpArg hp0 hk hq
   have hquery :=
     highBandEtaSpectralQueryBitCost_le_of_width
-      (highBandKernelDyadicNodeCount (N : ℝ))
-      (highBandEtaSpectralPiBits N)
-      (highBandEtaSpectralRangeBits N)
-      S B Cword W hS hB hJ hp0 hk
+      J p0 k S B Cword W hS hB hJ hp0 hk
   exact highBandEtaSpectral_add_rearrange_le _ _ _ _ _ _ hsetup hquery
-
-
 
 end ThreeTen
 end DirichletDivisor
