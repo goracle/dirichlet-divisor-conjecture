@@ -2590,3 +2590,27 @@ against the actual small-column budget. This does not evaluate the
 in-cutoff Bernoulli/transition contribution.
 
 Validation: commits 448cc81 and b10ffe2 await a full local `lake build`.
+
+
+## Canonical terminal-band endpoints proved (2026-12-22; build pending)
+
+Commit `561a7c2` adds two endpoint-level results to
+`HighBandBernoulliPartition.lean`:
+
+- `highBand_terminal_canonical_endpoints_le` proves
+  `ceil(2T) ≤ 2 floor(T)+2` directly from the natural floor/ceiling
+  inequalities;
+- `highBand_terminal_overhang_small_columns_canonical_le` instantiates
+  the previously generic small-column overhang estimate at the actual
+  Poisson support endpoints `floor(T)` and `ceil(2T)`.
+
+Thus the terminal-band support leakage no longer carries arbitrary
+natural endpoints: it is bounded by
+[
+ A^2(lfloor Tfloor+2)(lfloor Tfloor+1)^{-2}.
+]
+This is a genuine endpoint reconciliation, but it only bounds the
+terminal band's *out-of-cutoff* coefficients. It does not estimate the
+in-cutoff Bernoulli/transition sum, nor does it by itself close the
+small-column evaluator. The source update awaits the next full local
+`lake build`.
