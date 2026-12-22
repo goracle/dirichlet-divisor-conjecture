@@ -1244,6 +1244,24 @@ private theorem highBand_finite_prefix_middle_transition_coeff_sum_le
 
 /-- The finite middle-transition contribution is uniformly bounded even
 when each divisor column has its own phase. -/
+/-- The crude but convenient quadratic bound for the sum of the
+positive column weights. -/
+private theorem highBand_small_column_weight_sum_le_sq (A : ℕ) :
+    (∑ a ∈ Finset.Icc 1 A, (a : ℝ)) ≤ (A : ℝ) ^ 2 := by
+  have hcard : (Finset.Icc 1 A).card ≤ A := by
+    rw [Nat.card_Icc]
+    omega
+  calc
+    (∑ a ∈ Finset.Icc 1 A, (a : ℝ)) ≤
+        ∑ _a ∈ Finset.Icc 1 A, (A : ℝ) := by
+          apply Finset.sum_le_sum
+          intro a ha
+          exact_mod_cast (Finset.mem_Icc.mp ha).2
+    _ = ((Finset.Icc 1 A).card : ℝ) * (A : ℝ) := by simp
+    _ ≤ (A : ℝ) * (A : ℝ) :=
+      mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (by positivity)
+    _ = (A : ℝ) ^ 2 := by ring
+
 theorem highBand_finite_prefix_middle_transition_phase_varying_small_columns_le
     (A M : ℕ) (H : ℝ) (phase : ℕ → ℝ)
     (hH : 3 / 2 ≤ H) :
