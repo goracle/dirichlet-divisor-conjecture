@@ -1118,9 +1118,8 @@ theorem highBand_reciprocal_fourier_partial_tail_le
         ∑ h ∈ Finset.Icc 1 M, f h := hfin M
   have hmajor : Summable (fun n : ℕ =>
       1 / ((n + M + 1 : ℕ) : ℝ) ^ 2) := by
-    have hp : 1 < (2 : ℝ) := by norm_num
-    have hbase : Summable (fun n : ℕ => 1 / (n : ℝ) ^ (2 : ℝ)) :=
-      (Real.summable_one_div_nat_pow (p := (2 : ℝ))).2 hp
+    have hbase : Summable (fun n : ℕ => 1 / (n : ℝ) ^ 2) :=
+      (Real.summable_one_div_nat_pow (p := 2)).2 (by norm_num)
     exact (summable_nat_add_iff (M + 1)).2 hbase
   have hterm : ∀ n : ℕ,
       ‖f (n + (M + 1))‖ ≤
