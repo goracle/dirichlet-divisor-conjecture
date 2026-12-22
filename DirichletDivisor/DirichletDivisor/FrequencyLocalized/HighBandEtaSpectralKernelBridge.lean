@@ -650,6 +650,24 @@ noncomputable def highBandEtaSpectralKernelNodeWeights
   fun j => highBandEtaSpectralKernelNodeWeightFixedPoint
     r pArg p0 k L M j
 
+/-- Tables generated from the spectral primitive for every trapezoid node,
+with one caller-supplied Machin approximation to π shared by all nodes. -/
+noncomputable def highBandEtaSpectralKernelNodeWeightsWithPi
+    (r pArg p0 k L M : ℕ) (piScaled : ℤ) : ℕ → GFx :=
+  fun j => highBandEtaSpectralKernelNodeWeightFixedPointWithPi
+    r pArg p0 k L M j piScaled
+
+/-- The cached node table agrees pointwise with the legacy table when its
+shared π argument is the canonical Machin approximation. -/
+theorem highBandEtaSpectralKernelNodeWeightsWithPi_eq
+    (r pArg p0 k L M : ℕ) :
+    highBandEtaSpectralKernelNodeWeightsWithPi
+        r pArg p0 k L M (piFx p0) =
+      highBandEtaSpectralKernelNodeWeights r pArg p0 k L M := by
+  funext j
+  exact highBandEtaSpectralKernelNodeWeightFixedPointWithPi_eq
+    r pArg p0 k L M j
+
 /-- Tables generated from the rational-node spectral character for every
 trapezoid node, at the dyadic frequency X/2^s. -/
 noncomputable def highBandEtaSpectralKernelNodePhases
