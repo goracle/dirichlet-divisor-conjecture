@@ -2625,7 +2625,8 @@ theorem highBandEtaSpectralRationalPhaseNumeratorRawBitLengths_le
     calc
       _ ≤ |((-(piFx p0) * m * num : ℤ) : ℝ)| /
             (den : ℝ) + 1 := by
-        simpa [highBandEtaSpectralRationalPhaseNumerator] using hround
+        simpa [highBandEtaSpectralRationalPhaseNumerator,
+          highBandEtaSpectralRationalPhaseNumeratorWithPi] using hround
       _ ≤ |((-(piFx p0) * m * num : ℤ) : ℝ)| + 1 := by
         have hdiv := div_le_self
           (abs_nonneg (((-(piFx p0) * m * num : ℤ) : ℝ))) hdenReal
@@ -2875,7 +2876,8 @@ theorem highBandEtaSpectralRationalPhaseNumeratorRawBitLengthsOfScales_le
     calc
       _ ≤ |((-(piFx p0) * m * num : ℤ) : ℝ)| /
             (den : ℝ) + 1 := by
-        simpa [highBandEtaSpectralRationalPhaseNumerator] using hround
+        simpa [highBandEtaSpectralRationalPhaseNumerator,
+          highBandEtaSpectralRationalPhaseNumeratorWithPi] using hround
       _ ≤ |((-(piFx p0) * m * num : ℤ) : ℝ)| + 1 := by
         have hdiv := div_le_self
           (abs_nonneg (((-(piFx p0) * m * num : ℤ) : ℝ))) hdenReal
@@ -3005,7 +3007,8 @@ theorem highBandEtaSpectralRationalPhaseNumeratorRawBitLengthsOfIndependentScale
     calc
       _ ≤ |((-(piFx p0) * m * num : ℤ) : ℝ)| /
             (den : ℝ) + 1 := by
-        simpa [highBandEtaSpectralRationalPhaseNumerator] using hround
+        simpa [highBandEtaSpectralRationalPhaseNumerator,
+          highBandEtaSpectralRationalPhaseNumeratorWithPi] using hround
       _ ≤ |((-(piFx p0) * m * num : ℤ) : ℝ)| + 1 := by
         have hdiv := div_le_self
           (abs_nonneg (((-(piFx p0) * m * num : ℤ) : ℝ))) hdenReal
