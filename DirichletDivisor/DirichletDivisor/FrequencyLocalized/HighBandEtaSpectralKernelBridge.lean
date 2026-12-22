@@ -954,6 +954,56 @@ theorem highBandEtaSpectralKernelNodePhasesSignedWithPi_eq
   exact highBandEtaSpectralKernelNodePhaseSignedFixedPointWithPi_eq
     p0 k Lphase s M j X
 
+/-- The complete fixed-point trapezoid evaluator with one shared cached
+Machin approximation to π supplied to every node weight and signed phase. -/
+noncomputable def highBandEtaSpectralKernelTrapezoidValueWithPi
+    (r pArg p0 k L Lphase s M : ℕ) (X piScaled : ℤ) : GFx :=
+  highBandKernelFixedPointTrapezoidValue
+    (p0 + k + 2) M
+    (fun j =>
+      highBandKernelFixedPointSample
+        (p0 + k + 2)
+        (highBandEtaSpectralKernelNodeWeightFixedPointWithPi
+          r pArg p0 k L M j piScaled)
+        (highBandEtaSpectralKernelNodePhaseSignedFixedPointWithPi
+          p0 k Lphase s M j X piScaled))
+
+/-- Supplying the canonical Machin approximation to the cached trapezoid
+evaluator recovers the legacy signed-frequency trapezoid exactly. -/
+theorem highBandEtaSpectralKernelTrapezoidValueWithPi_eq
+    (r pArg p0 k L Lphase s M : ℕ) (X : ℤ) :
+    highBandEtaSpectralKernelTrapezoidValueWithPi
+        r pArg p0 k L Lphase s M X (piFx p0) =
+      highBandKernelFixedPointTrapezoidValue
+        (p0 + k + 2) M
+        (fun j =>
+          highBandKernelFixedPointSample
+            (p0 + k + 2)
+            (highBandEtaSpectralKernelNodeWeightFixedPoint
+              r pArg p0 k L M j)
+            (highBandEtaSpectralKernelNodePhaseSignedFixedPoint
+              p0 k Lphase s M j X)) := by
+  unfold highBandEtaSpectralKernelTrapezoidValueWithPi
+  have htable :
+      (fun j =>
+        highBandKernelFixedPointSample
+          (p0 + k + 2)
+          (highBandEtaSpectralKernelNodeWeightFixedPointWithPi
+            r pArg p0 k L M j (piFx p0))
+          (highBandEtaSpectralKernelNodePhaseSignedFixedPointWithPi
+            p0 k Lphase s M j X (piFx p0))) =
+      (fun j =>
+        highBandKernelFixedPointSample
+          (p0 + k + 2)
+          (highBandEtaSpectralKernelNodeWeightFixedPoint
+            r pArg p0 k L M j)
+          (highBandEtaSpectralKernelNodePhaseSignedFixedPoint
+            p0 k Lphase s M j X)) := by
+    funext j
+    simp [highBandEtaSpectralKernelNodeWeightFixedPointWithPi_eq,
+      highBandEtaSpectralKernelNodePhaseSignedFixedPointWithPi_eq]
+  rw [htable]
+
 /-- End-to-end trapezoid certificate with the signed-frequency spectral
 phase table. -/
 theorem highBandEtaSpectralKernelTrapezoidSigned_total_error :
