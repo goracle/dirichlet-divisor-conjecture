@@ -63,7 +63,7 @@ theorem quad_ibp (α β w : ℝ) (hw : 0 ≤ w) (k k' : ℝ → ℂ)
     exact (hDc.continuousOn.mul hkc).mul hψc.continuousOn
   have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt hF (hi1.add hi2)
   rw [intervalIntegral.integral_add hi1 hi2] at hFTC
-  linear_combination -hFTC
+  linear_combination hFTC
 
 end ThreeTen
 end DirichletDivisor
