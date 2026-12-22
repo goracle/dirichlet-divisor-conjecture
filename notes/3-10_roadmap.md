@@ -2256,3 +2256,17 @@ cache, and transports the already-proved scheduled analytic error estimate
 through the exact evaluator identity. The numerical bound and threshold are
 unchanged. This moves the scheduled high-mode error statement onto the
 fully dual-cached evaluator; it is not a new cost claim.
+
+
+**The floor-grid kernel table now uses the dual-cached evaluator (2026-12-22; build pending):**
+Commit `a515fb6` changes `highBandEtaSpectralKernelDyadicValue` in
+`HighBandEtaSpectralFloorGrid.lean` to call
+`highBandEtaSpectralKernelTrapezoidValueWithPis` with the scheduled
+precision-`p0` and precision-`q` Machin values. Its dyadic error theorem
+now invokes `highBandEtaSpectralKernelTrapezoidScheduledErrorWithPis`.
+The existing floor-grid, uniform kernel error, global (O(N^{-3})) bound,
+and once-per-product dyadic interior pair-sum theorem are downstream of this
+single table definition, so they now concern the dual-cached evaluator
+without changing their numerical estimates or pair budget. Next, continue
+from the global pair-sum replacement into the final high-band/factoring
+assembly. This is proof integration, not an operation-count audit.
