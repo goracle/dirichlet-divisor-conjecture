@@ -93,5 +93,48 @@ theorem quadOuter_linear_split_negθ_budget (α β θ c K : ℝ) (j : ℕ) (hβ 
   unfold quadOuterSideRate at h1 h2 hR ⊢
   linarith [h1, h2]
 
+/-- For `g² ≥ β` the side rate is at most `1/g`. -/
+theorem quadOuterSideRate_le_inv (β g : ℝ) (hβ : 0 < β) (hg : 0 < g) (hgβ : β ≤ g ^ 2) :
+    quadOuterSideRate β g ≤ 1 / g := by
+  have hpi := Real.pi_gt_three
+  have hpipos : 0 < Real.pi := Real.pi_pos
+  have e : 2 * (1 / (4 * Real.pi * β) ^ 2) / (g / (2 * β)) ^ 3 =
+      β / (Real.pi ^ 2 * g ^ 3) := by
+    field_simp
+    ring
+  have hπ2 : 9 ≤ Real.pi ^ 2 := by nlinarith
+  have h1 : β / (Real.pi ^ 2 * g ^ 3) ≤ 1 / (3 * g) := by
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    have a1 : β * g ≤ g ^ 2 * g := mul_le_mul_of_nonneg_right hgβ hg.le
+    have a2 : 9 * g ^ 3 ≤ Real.pi ^ 2 * g ^ 3 :=
+      mul_le_mul_of_nonneg_right hπ2 (by positivity)
+    nlinarith
+  have h2 : 1 / (2 * Real.pi * g) ≤ 1 / (3 * g) := by
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith
+  have h3 : 1 / (3 * g) + 1 / (3 * g) ≤ 1 / g := by
+    rw [div_add_div_same, div_le_div_iff₀ (by positivity) hg]
+    nlinarith
+  unfold quadOuterSideRate
+  rw [e]
+  linarith
+
+/-- Simplified budget once `g² ≥ β`: a `1/g` term and a `g` term. -/
+theorem quadOuter_budget_le_simple (β θ K g : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
+    (hg : 0 < g) (hgβ : β ≤ g ^ 2) :
+    2 * (K ^ j * quadOuterSideRate β g) * K +
+        K ^ j * (4 / Real.sqrt β) * (2 * g / |θ|) ≤
+      2 * K ^ j * K / g + 8 * K ^ j * g / (Real.sqrt β * |θ|) := by
+  have hrate := quadOuterSideRate_le_inv β g hβ hg hgβ
+  have h : K ^ j * quadOuterSideRate β g ≤ K ^ j * (1 / g) :=
+    mul_le_mul_of_nonneg_left hrate (pow_nonneg hK j)
+  have h2 : 2 * (K ^ j * quadOuterSideRate β g) * K ≤ 2 * (K ^ j * (1 / g)) * K :=
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h (by norm_num)) hK
+  have e1 : 2 * (K ^ j * (1 / g)) * K = 2 * K ^ j * K / g := by ring
+  have e2 : K ^ j * (4 / Real.sqrt β) * (2 * g / |θ|) =
+      8 * K ^ j * g / (Real.sqrt β * |θ|) := by ring
+  rw [e2]
+  linarith
+
 end ThreeTen
 end DirichletDivisor

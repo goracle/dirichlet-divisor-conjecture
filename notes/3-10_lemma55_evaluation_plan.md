@@ -69,3 +69,6 @@ New file (source-complete, pending user build): `QuadOuterLeading`. `quadOuter_l
 exact outer integral by the main-term integral on one side is at most
 `2·K^j·rate(β,g)·K + K^j·(4/√β)·(2g/|θ|)`, `rate(β,g)=2(4πβ)⁻²/(g/2β)³ + 1/(2πg)`
 (`quadOuterSideRate`). Next: choose `g` (balance `1/g` vs `g/|θ|`) to land under `ε K⁻²`.
+`quadOuterSideRate_le_inv`: for `g² ≥ β`, `rate ≤ 1/g` (rate = `β/(π²g³) + 1/(2πg)`).
+`quadOuter_budget_le_simple`: then total ≤ `2K^{j+1}/g + 8K^j g/(√β|θ|)`; balancing at
+`g² = K√β|θ|/4` gives `4K^{j+1}/g`. Next: instantiate `g`, check `g² ≥ β`, compare with `ε K⁻²`.
