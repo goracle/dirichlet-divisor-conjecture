@@ -1,8 +1,4 @@
-module
-
-public import DirichletDivisor.HigherSplineBernoulli
-
-@[expose] public section
+import DirichletDivisor.HigherSplineBernoulli
 
 set_option linter.style.whitespace false
 
