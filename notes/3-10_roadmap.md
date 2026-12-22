@@ -108,9 +108,14 @@
 > operational-width ledger. The core file is now 119 lines and contains only
 > the generic word-cost and Taylor-table bounds. The schedule module contains
 > the concrete schedule instantiation, and the final certificate remains in
-> its own module. This dependency split is awaiting local build validation;
-> do not mark the OOM resolved until the user confirms that the full
-> `lake build` passes.
+> its own module. The first local build after the split reported maximum recursion depth at
+> line 95 of the schedule module: the final AC-only `simpa` was recursively
+> normalizing the full cost expression. Commit e636224 replaces that broad
+> simplification with `omega`, which only needs to normalize the additive
+> rearrangement of the already-established inequalities. This is a narrow
+> proof-closure change; the module still awaits a fresh local build. Do not
+> mark the OOM resolved until the user confirms that the full `lake build`
+> passes.
 >
 > The common retained-band contract now derives uniform coefficient and
 > rational-phase errors from one parameter bundle. The explicit schedule
