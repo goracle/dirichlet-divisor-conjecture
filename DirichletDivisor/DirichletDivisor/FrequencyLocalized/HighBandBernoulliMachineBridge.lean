@@ -700,7 +700,7 @@ theorem highBand_spectral_query_count_le_factorization_work
         (J : ℝ) * (pairs.card : ℝ) := by
     norm_cast
   unfold highBandFactorizationWork
-  rw [← hcast]
+  rw [hcast]
   dsimp [calls, pairs, J]
   linarith
 
