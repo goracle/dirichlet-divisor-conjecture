@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.FixedPointPi
+public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCostOps
 
 @[expose] public section
 
@@ -95,6 +96,65 @@ theorem highBandEtaSpectralCachedPiSetupCharge_le_scale
         ≤ 8 * p0 ^ 2 + 10 * p0 + 3 := hpi
     _ ≤ 8 * (36 * S) ^ 2 + 10 * (36 * S) + 3 := hpoly
     _ ≤ 10731 * S ^ 2 := by nlinarith
+
+/-- Combined cached evaluator operation count: the primitive-weight
+setup table, one signed node-phase table for the requested frequency,
+and the one-time literal Machin construction. This is the complete
+high-level table-building count for the cached trapezoid API, under the
+existing word-operation conventions. -/
+def highBandEtaSpectralCachedTrapezoidSetupOperations
+    (M L J pArg p0 k q : ℕ) : ℕ :=
+  highBandEtaSpectralSetupWordOperations M L J pArg p0 k q +
+    highBandEtaSpectralQueryWordOperations J p0 k +
+    highBandEtaSpectralCachedPiSetupCharge p0
+
+/-- The cached signed trapezoid setup, including its signed phase table
+and one-time Machin construction, remains polylogarithmic. The coefficient
+is explicit: the legacy setup contributes (229*B + 1182*B^2) S^5,
+the signed phase table contributes at most 102*B*S^3, and cached pi at
+most 10731*S^2; both lower powers are absorbed using B,S >= 1. -/
+theorem highBandEtaSpectralCachedTrapezoidSetupOperations_le
+    (M L J pArg p0 k q S B : ℕ)
+    (hS : 1 ≤ S) (hB : 1 ≤ B)
+    (hM : M ≤ B * S ^ 2) (hL : L ≤ B * S ^ 2)
+    (hJ : J ≤ B * S ^ 2)
+    (hpArg : pArg ≤ 10 * S) (hp0 : p0 ≤ 36 * S)
+    (hk : k ≤ 28 * S) (hq : q ≤ 66 * S) :
+    highBandEtaSpectralCachedTrapezoidSetupOperations
+        M L J pArg p0 k q ≤
+      (11062 * B + 1182 * B ^ 2) * S ^ 5 := by
+  have hsetup :=
+    highBandEtaSpectralSetupWordOperations_le
+      M L J pArg p0 k q S B hS hB hM hL hJ hpArg hp0 hk hq
+  have hquery :=
+    highBandEtaSpectralQueryWordOperations_le
+      J p0 k S B hS hB hJ hp0 hk
+  have hpi :=
+    highBandEtaSpectralCachedPiSetupCharge_le_scale p0 S hS hp0
+  have hS35 : S ^ 3 ≤ S ^ 5 :=
+    Nat.pow_le_pow_right (by omega : 0 < S) (by omega)
+  have hS25 : S ^ 2 ≤ S ^ 5 :=
+    Nat.pow_le_pow_right (by omega : 0 < S) (by omega)
+  have hquery' : highBandEtaSpectralQueryWordOperations J p0 k ≤
+      102 * B * S ^ 5 := by
+    calc
+      _ ≤ 102 * B * S ^ 3 := hquery
+      _ ≤ 102 * B * S ^ 5 :=
+        Nat.mul_le_mul_left (102 * B) hS35
+  have hpi' : highBandEtaSpectralCachedPiSetupCharge p0 ≤
+      10731 * B * S ^ 5 := by
+    calc
+      _ ≤ 10731 * S ^ 2 := hpi
+      _ ≤ 10731 * B * S ^ 2 :=
+        Nat.mul_le_mul_right (10731 * S ^ 2) hB
+      _ ≤ 10731 * B * S ^ 5 :=
+        Nat.mul_le_mul_left (10731 * B) hS25
+  unfold highBandEtaSpectralCachedTrapezoidSetupOperations
+  calc
+    _ ≤ (229 * B + 1182 * B ^ 2) * S ^ 5 +
+        102 * B * S ^ 5 + 10731 * B * S ^ 5 :=
+      Nat.add_le_add (Nat.add_le_add hsetup hquery') hpi'
+    _ = (11062 * B + 1182 * B ^ 2) * S ^ 5 := by ring
 
 end ThreeTen
 end DirichletDivisor
