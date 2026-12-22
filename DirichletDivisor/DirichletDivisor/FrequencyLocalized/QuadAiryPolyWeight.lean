@@ -186,15 +186,12 @@ theorem poly_weight_pow (m : ℕ) (coef : ℕ → ℂ) (r : ℕ) :
   rw [h2] at h1
   exact h1
 
-/-- **Taylor reduction of `(α - θ y)^{-r}` (the `I1` branch weight).** On `[a,b]` with `|y| ≤ Y ≤ |α|/2`,
-`∫ (α-θy)^{-r} e(φ)` is a finite combination of (5.27) integrals up to
-`r (4/|α|)^(r-1) · 2 (Y/|α|)^m/|α| · (b-a)`. -/
-theorem airy_inv_power_eval (c η4 η3 η0 a b α θ Y : ℝ) (hab : a ≤ b) (hα : α ≠ 0) (hθ : |θ| = 1)
+/-- Pointwise polynomial (Taylor) approximation of `(1/(α-θy))^r` on `|y| ≤ Y ≤ |α|/2`. -/
+theorem inv_power_poly_approx (a b α θ Y : ℝ) (hα : α ≠ 0) (hθ : |θ| = 1)
     (hy : ∀ y ∈ Set.Icc a b, |y| ≤ Y) (hY0 : 0 ≤ Y) (hY : Y ≤ |α| / 2) (r m : ℕ) :
-    ∃ (m' : ℕ) (coef' : ℕ → ℂ),
-      ‖(∫ y in a..b, (1 / ((α : ℂ) - (θ : ℂ) * (y : ℂ))) ^ r * airyPhase c η4 η3 η0 y) -
-          ∑ u ∈ Finset.range m', coef' u * ∫ y in a..b, airyPhaseTerm c η4 η3 η0 u y‖ ≤
-        (r * (4 / |α|) ^ (r - 1) * (2 * (Y / |α|) ^ m / |α|)) * (b - a) := by
+    ∃ (m' : ℕ) (coef' : ℕ → ℂ), ∀ y ∈ Set.Icc a b,
+      ‖(1 / ((α : ℂ) - (θ : ℂ) * (y : ℂ))) ^ r - ∑ u ∈ Finset.range m', coef' u * (y : ℂ) ^ u‖ ≤
+        r * (4 / |α|) ^ (r - 1) * (2 * (Y / |α|) ^ m / |α|) := by
   have hap : 0 < |α| := abs_pos.2 hα
   obtain ⟨m', coef', hcoef⟩ := poly_weight_pow m (fun u => (θ : ℂ) ^ u / (α : ℂ) ^ (u + 1)) r
   refine ⟨m', coef', ?_⟩
@@ -210,59 +207,144 @@ theorem airy_inv_power_eval (c η4 η3 η0 a b α θ Y : ℝ) (hab : a ≤ b) (h
     have := hlow y hyI
     rw [h, abs_zero] at this
     linarith
-  have hcne : ∀ y ∈ Set.Icc a b, (α : ℂ) - (θ : ℂ) * (y : ℂ) ≠ 0 := by
+  intro y hyI
+  have hyY := hy y hyI
+  have hyα : |y| ≤ |α| / 2 := hyY.trans hY
+  have hexp := inv_sub_theta_poly_remainder α θ y hα (hne y hyI) m
+  have hrem := inv_sub_theta_remainder_norm α θ y hα hθ hyα m
+  have hpw : (∑ u ∈ Finset.range m, ((θ : ℂ) ^ u / (α : ℂ) ^ (u + 1)) * (y : ℂ) ^ u) ^ r =
+      ∑ u ∈ Finset.range m', coef' u * (y : ℂ) ^ u := hcoef (y : ℂ)
+  set P1 : ℂ := ∑ u ∈ Finset.range m, ((θ : ℂ) ^ u / (α : ℂ) ^ (u + 1)) * (y : ℂ) ^ u with hP1
+  set R1 : ℂ := ((θ : ℂ) * (y : ℂ)) ^ m / ((α : ℂ) ^ m * ((α : ℂ) - (θ : ℂ) * (y : ℂ))) with hR1
+  set g1 : ℂ := 1 / ((α : ℂ) - (θ : ℂ) * (y : ℂ)) with hg1def
+  have hratio : Y / |α| ≤ 1 / 2 := by
+    rw [div_le_iff₀ hap]; linarith
+  have hpowle : (Y / |α|) ^ m ≤ 1 :=
+    pow_le_one₀ (by positivity) (by linarith)
+  have hrem' : ‖R1‖ ≤ 2 * (Y / |α|) ^ m / |α| := by
+    refine hrem.trans ?_
+    have h1 : (|y| / |α|) ^ m ≤ (Y / |α|) ^ m :=
+      pow_le_pow_left₀ (by positivity) (div_le_div_of_nonneg_right hyY hap.le) m
+    have h2 : 2 * (|y| / |α|) ^ m ≤ 2 * (Y / |α|) ^ m := by linarith
+    exact div_le_div_of_nonneg_right h2 hap.le
+  have hR1le : ‖R1‖ ≤ 2 / |α| := by
+    refine hrem'.trans ?_
+    exact div_le_div_of_nonneg_right (by linarith) hap.le
+  have hg1le : ‖g1‖ ≤ 2 / |α| := by
+    have hden : |α| / 2 ≤ ‖(α : ℂ) - (θ : ℂ) * (y : ℂ)‖ := by
+      rw [← Complex.ofReal_mul, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+      exact hlow y hyI
+    rw [hg1def, norm_div, norm_one, div_le_div_iff₀ (by linarith) hap]
+    nlinarith
+  have hP1eq : g1 = P1 + R1 := hexp
+  have hP1le : ‖P1‖ ≤ 4 / |α| := by
+    have : P1 = g1 - R1 := by rw [hP1eq]; ring
+    calc ‖P1‖ = ‖g1 - R1‖ := by rw [this]
+      _ ≤ ‖g1‖ + ‖R1‖ := norm_sub_le _ _
+      _ ≤ 2 / |α| + 2 / |α| := add_le_add hg1le hR1le
+      _ = 4 / |α| := by ring
+  have hg1le' : ‖g1‖ ≤ 4 / |α| :=
+    hg1le.trans (div_le_div_of_nonneg_right (by norm_num) hap.le)
+  have hdiff : ‖g1 ^ r - P1 ^ r‖ ≤ r * (4 / |α|) ^ (r - 1) * ‖g1 - P1‖ :=
+    norm_pow_sub_pow_le' g1 P1 (4 / |α|) hg1le' hP1le r
+  have hg1P1 : g1 - P1 = R1 := by rw [hP1eq]; ring
+  rw [hg1P1] at hdiff
+  show ‖g1 ^ r - ∑ u ∈ Finset.range m', coef' u * (y : ℂ) ^ u‖ ≤ _
+  rw [← hpw]
+  refine hdiff.trans ?_
+  exact mul_le_mul_of_nonneg_left hrem' (by positivity)
+
+/-- **I1 Taylor reduction** of the `(α-θy)^{-r}` weight to (5.27) integrals. -/
+theorem airy_inv_power_eval (c η4 η3 η0 a b α θ Y : ℝ) (hab : a ≤ b) (hα : α ≠ 0) (hθ : |θ| = 1)
+    (hy : ∀ y ∈ Set.Icc a b, |y| ≤ Y) (hY0 : 0 ≤ Y) (hY : Y ≤ |α| / 2) (r m : ℕ) :
+    ∃ (m' : ℕ) (coef' : ℕ → ℂ),
+      ‖(∫ y in a..b, (1 / ((α : ℂ) - (θ : ℂ) * (y : ℂ))) ^ r * airyPhase c η4 η3 η0 y) -
+          ∑ u ∈ Finset.range m', coef' u * ∫ y in a..b, airyPhaseTerm c η4 η3 η0 u y‖ ≤
+        (r * (4 / |α|) ^ (r - 1) * (2 * (Y / |α|) ^ m / |α|)) * (b - a) := by
+  obtain ⟨m', coef', hbd⟩ := inv_power_poly_approx a b α θ Y hα hθ hy hY0 hY r m
+  refine ⟨m', coef', ?_⟩
+  have hlow : ∀ y ∈ Set.Icc a b, |α| / 2 ≤ |α - θ * y| := by
     intro y hyI
-    have := hne y hyI
-    exact_mod_cast this
-  refine airy_taylor_weight_eval c η4 η3 η0 a b _ hab m' coef'
-    (fun y => (1 / ((α : ℂ) - (θ : ℂ) * (y : ℂ))) ^ r) ?_ ?_
-  · exact ContinuousOn.pow (ContinuousOn.div continuousOn_const (by fun_prop) hcne) r
-  · intro y hyI
-    have hyY := hy y hyI
-    have hyα : |y| ≤ |α| / 2 := hyY.trans hY
-    have hexp := inv_sub_theta_poly_remainder α θ y hα (hne y hyI) m
-    have hrem := inv_sub_theta_remainder_norm α θ y hα hθ hyα m
-    have hpw : (∑ u ∈ Finset.range m, ((θ : ℂ) ^ u / (α : ℂ) ^ (u + 1)) * (y : ℂ) ^ u) ^ r =
-        ∑ u ∈ Finset.range m', coef' u * (y : ℂ) ^ u := hcoef (y : ℂ)
-    set P1 : ℂ := ∑ u ∈ Finset.range m, ((θ : ℂ) ^ u / (α : ℂ) ^ (u + 1)) * (y : ℂ) ^ u with hP1
-    set R1 : ℂ := ((θ : ℂ) * (y : ℂ)) ^ m / ((α : ℂ) ^ m * ((α : ℂ) - (θ : ℂ) * (y : ℂ))) with hR1
-    set g1 : ℂ := 1 / ((α : ℂ) - (θ : ℂ) * (y : ℂ)) with hg1def
-    have hratio : Y / |α| ≤ 1 / 2 := by
-      rw [div_le_iff₀ hap]; linarith
-    have hpowle : (Y / |α|) ^ m ≤ 1 :=
-      pow_le_one₀ (by positivity) (by linarith)
-    have hrem' : ‖R1‖ ≤ 2 * (Y / |α|) ^ m / |α| := by
-      refine hrem.trans ?_
-      have h1 : (|y| / |α|) ^ m ≤ (Y / |α|) ^ m :=
-        pow_le_pow_left₀ (by positivity) (div_le_div_of_nonneg_right hyY hap.le) m
-      have h2 : 2 * (|y| / |α|) ^ m ≤ 2 * (Y / |α|) ^ m := by linarith
-      exact div_le_div_of_nonneg_right h2 hap.le
-    have hR1le : ‖R1‖ ≤ 2 / |α| := by
-      refine hrem'.trans ?_
-      exact div_le_div_of_nonneg_right (by linarith) hap.le
-    have hg1le : ‖g1‖ ≤ 2 / |α| := by
-      have hden : |α| / 2 ≤ ‖(α : ℂ) - (θ : ℂ) * (y : ℂ)‖ := by
-        rw [← Complex.ofReal_mul, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
-        exact hlow y hyI
-      rw [hg1def, norm_div, norm_one, div_le_div_iff₀ (by linarith) hap]
-      nlinarith
-    have hP1eq : g1 = P1 + R1 := hexp
-    have hP1le : ‖P1‖ ≤ 4 / |α| := by
-      have : P1 = g1 - R1 := by rw [hP1eq]; ring
-      calc ‖P1‖ = ‖g1 - R1‖ := by rw [this]
-        _ ≤ ‖g1‖ + ‖R1‖ := norm_sub_le _ _
-        _ ≤ 2 / |α| + 2 / |α| := add_le_add hg1le hR1le
-        _ = 4 / |α| := by ring
-    have hg1le' : ‖g1‖ ≤ 4 / |α| :=
-      hg1le.trans (div_le_div_of_nonneg_right (by norm_num) hap.le)
-    have hdiff : ‖g1 ^ r - P1 ^ r‖ ≤ r * (4 / |α|) ^ (r - 1) * ‖g1 - P1‖ :=
-      norm_pow_sub_pow_le' g1 P1 (4 / |α|) hg1le' hP1le r
-    have hg1P1 : g1 - P1 = R1 := by rw [hP1eq]; ring
-    rw [hg1P1] at hdiff
-    show ‖g1 ^ r - ∑ u ∈ Finset.range m', coef' u * (y : ℂ) ^ u‖ ≤ _
-    rw [← hpw]
-    refine hdiff.trans ?_
-    exact mul_le_mul_of_nonneg_left hrem' (by positivity)
+    have hty : |θ * y| = |y| := by rw [abs_mul, hθ, one_mul]
+    have h1 : |α| - |θ * y| ≤ |α - θ * y| := abs_sub_abs_le_abs_sub α (θ * y)
+    have := hy y hyI
+    rw [hty] at h1
+    linarith
+  have hcne : ∀ y ∈ Set.Icc a b, (α : ℂ) - (θ : ℂ) * (y : ℂ) ≠ 0 := by
+    intro y hyI h
+    have h2 := hlow y hyI
+    have h3 : α - θ * y = 0 := by exact_mod_cast h
+    rw [h3, abs_zero] at h2
+    linarith
+  exact airy_taylor_weight_eval c η4 η3 η0 a b _ hab m' coef'
+    (fun y => (1 / ((α : ℂ) - (θ : ℂ) * (y : ℂ))) ^ r)
+    (ContinuousOn.pow (ContinuousOn.div continuousOn_const (by fun_prop) hcne) r) hbd
+
+/-- **I1 Taylor reduction with the `y^j` weight**: `∫ y^j (α-θy)^{-r} e(φ)` is a finite
+combination of the (5.27) integrals `∫ airyPhaseTerm (u+j)`. -/
+theorem airy_pow_inv_power_eval (c η4 η3 η0 a b α θ Y : ℝ) (hab : a ≤ b) (hα : α ≠ 0)
+    (hθ : |θ| = 1) (hy : ∀ y ∈ Set.Icc a b, |y| ≤ Y) (hY0 : 0 ≤ Y) (hY : Y ≤ |α| / 2)
+    (r m j : ℕ) :
+    ∃ (m' : ℕ) (coef' : ℕ → ℂ),
+      ‖(∫ y in a..b, (y : ℂ) ^ j * (1 / ((α : ℂ) - (θ : ℂ) * (y : ℂ))) ^ r *
+            airyPhase c η4 η3 η0 y) -
+          ∑ u ∈ Finset.range m', coef' u * ∫ y in a..b, airyPhaseTerm c η4 η3 η0 (u + j) y‖ ≤
+        (Y ^ j * (r * (4 / |α|) ^ (r - 1) * (2 * (Y / |α|) ^ m / |α|))) * (b - a) := by
+  obtain ⟨m', coef', hbd⟩ := inv_power_poly_approx a b α θ Y hα hθ hy hY0 hY r m
+  refine ⟨m', coef', ?_⟩
+  have hlow : ∀ y ∈ Set.Icc a b, |α| / 2 ≤ |α - θ * y| := by
+    intro y hyI
+    have hty : |θ * y| = |y| := by rw [abs_mul, hθ, one_mul]
+    have h1 : |α| - |θ * y| ≤ |α - θ * y| := abs_sub_abs_le_abs_sub α (θ * y)
+    have := hy y hyI
+    rw [hty] at h1
+    linarith
+  have hcne : ∀ y ∈ Set.Icc a b, (α : ℂ) - (θ : ℂ) * (y : ℂ) ≠ 0 := by
+    intro y hyI h
+    have h2 := hlow y hyI
+    have h3 : α - θ * y = 0 := by exact_mod_cast h
+    rw [h3, abs_zero] at h2
+    linarith
+  let coef'' : ℕ → ℂ := fun u => if j ≤ u then coef' (u - j) else 0
+  have hshiftgen : ∀ F : ℕ → ℂ, ∑ u ∈ Finset.range (j + m'), coef'' u * F u =
+      ∑ x ∈ Finset.range m', coef' x * F (x + j) := by
+    intro F
+    rw [Finset.sum_range_add]
+    have h0 : ∑ x ∈ Finset.range j, coef'' x * F x = 0 := by
+      apply Finset.sum_eq_zero
+      intro x hx
+      have : ¬ j ≤ x := by have := Finset.mem_range.mp hx; omega
+      simp [coef'', this]
+    rw [h0, zero_add]
+    apply Finset.sum_congr rfl
+    intro x _
+    have : j ≤ j + x := by omega
+    simp [coef'', this, add_comm]
+  have hshift : ∀ y : ℂ, ∑ u ∈ Finset.range (j + m'), coef'' u * y ^ u =
+      y ^ j * ∑ u ∈ Finset.range m', coef' u * y ^ u := by
+    intro y
+    rw [hshiftgen (fun u => y ^ u), Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro x _
+    ring
+  have hmain := airy_taylor_weight_eval c η4 η3 η0 a b
+    (Y ^ j * (r * (4 / |α|) ^ (r - 1) * (2 * (Y / |α|) ^ m / |α|))) hab (j + m') coef''
+    (fun y => (y : ℂ) ^ j * (1 / ((α : ℂ) - (θ : ℂ) * (y : ℂ))) ^ r)
+    (by
+      have h1 : ContinuousOn (fun y : ℝ => (1 / ((α : ℂ) - (θ : ℂ) * (y : ℂ))) ^ r)
+          (Set.Icc a b) :=
+        ContinuousOn.pow (ContinuousOn.div continuousOn_const (by fun_prop) hcne) r
+      exact (by fun_prop : Continuous fun y : ℝ => (y : ℂ) ^ j).continuousOn.mul h1)
+    (by
+      intro y hyI
+      show ‖(y : ℂ) ^ j * (1 / ((α : ℂ) - (θ : ℂ) * (y : ℂ))) ^ r -
+        ∑ u ∈ Finset.range (j + m'), coef'' u * (y : ℂ) ^ u‖ ≤ _
+      rw [hshift, ← mul_sub, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs]
+      exact mul_le_mul (pow_le_pow_left₀ (abs_nonneg y) (hy y hyI) j) (hbd y hyI)
+        (norm_nonneg _) (pow_nonneg hY0 j))
+  rw [hshiftgen (fun u => ∫ y in a..b, airyPhaseTerm c η4 η3 η0 u y)] at hmain
+  exact hmain
+
 
 /-- Absorbing a further linear phase `e(λ y + μ)` into the Airy phase. -/
 theorem airyPhase_mul_linear (c η4 η3 η0 lam mu y : ℝ) :
