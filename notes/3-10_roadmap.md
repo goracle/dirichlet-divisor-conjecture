@@ -2429,3 +2429,22 @@ This is a source-level interface tightening only and awaits the next full
 local `lake build`. The prior green validation applies to the preceding
 certificate, not this wrapper. No frozen bit-cost modules or operation
 audits were touched.
+
+## High-band Poisson scale discharged from the balanced window (2026-12-22; build pending)
+
+Commit `763ffc6` adds
+`highBand_spectral_harmonic_and_minFac_tm2_rpow_certificate_of_balanced_window_and_scale`.
+It composes the already-green common-radius wrapper with the elementary
+threshold implication
+`N ≥ (3/2)^15 ⇒ 3/2 ≤ N^(1/15) ≤ H`.
+Thus the caller now supplies only the balanced cutoff
+`Y^30 ≤ N^11` and the lower harmonic scale `N^(1/15) ≤ H`; both the
+common-window radius condition and the Poisson-scale condition are internal
+to the theorem. The result still carries the 2/N spectral replacement,
+actual repeated-factor TM2 output/factor correctness, and the
+O(N^(3/10+η)) once-per-product work bound.
+
+This is an interface simplification, not the missing global estimate. The
+middle-transition/small-column term and its coupling to the low/mid
+evaluator remain open. The source addition awaits the next full local
+`lake build`; no frozen bit-cost module or operation-count audit was touched.
