@@ -45,6 +45,20 @@
 > error, reciprocal/π error, and both endpoint phase errors; exact identities
 > match those products to the analytic Fourier antiderivative modes.
 >
+> The latest high-band bit-cost refinement separates the factorial-backed
+> Taylor coefficient table from the linear-width fixed-point word model.
+> `highBandEtaSpectralTaylorCoefficientBitCost` charges one coefficient
+> construction at its proved 5000*S^2-bit intermediate width, and
+> `highBandEtaSpectralTaylorCoefficientTableBitCost_le` proves that
+> constructing all q+5 coefficients once costs at most
+> 1,775,000,000*Cwide*S^5 when q≤66S. This is an explicit O(S^5) setup
+> charge, not an assertion that factorial intermediates fit the ordinary
+> W*S word width. Commit 060cf1c adds this separation. It is source-level
+> only and awaits the user's local build. The remaining width task is now
+> narrower: prove a uniform O(S) bound for the non-Taylor evaluator
+> intermediates, then combine their cached setup/query charges with this
+> one-time O(S^5) coefficient-table construction.
+>
 > The common retained-band contract now derives uniform coefficient and
 > rational-phase errors from one parameter bundle. The explicit schedule
 > uses `λ=Nat.clog 2 N`, `pArg=6λ`, `p0=30λ`, `k=8λ+12`, and
