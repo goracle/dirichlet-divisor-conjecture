@@ -612,5 +612,106 @@ theorem highBand_incutoff_all_bands_small_columns_le
     _ ≤ (A : ℝ) ^ 2 * (9 / (4 * H)) :=
       highBand_incutoff_dyadic_small_columns_le A J H hH
 
+
+/-- The floor-based terminal envelope is at most 2/T. -/
+theorem highBand_terminal_floor_envelope_le (T : ℝ) (hT : 0 < T) :
+    ((⌊T⌋₊ + 2 : ℝ) * (⌊T⌋₊ + 1 : ℝ) ^ (-2 : ℝ)) ≤
+      2 / T := by
+  have hm : (⌊T⌋₊ : ℝ) + 1 ≤ T + 1 := by
+    exact_mod_cast Nat.floor_le (le_of_lt hT)
+  have hTlt : T < (⌊T⌋₊ : ℝ) + 1 := Nat.lt_floor_add_one T
+  have hmpos : 0 < (⌊T⌋₊ : ℝ) + 1 := by positivity
+  have hratio :
+      ((⌊T⌋₊ : ℝ) + 2) ≤ 2 * ((⌊T⌋₊ : ℝ) + 1) := by
+    linarith
+  rw [Real.rpow_neg (by positivity : 0 ≤ (⌊T⌋₊ : ℝ) + 1),
+    Real.rpow_two]
+  have hleft :
+      ((⌊T⌋₊ : ℝ) + 2) * (((⌊T⌋₊ : ℝ) + 1) ^ 2)⁻¹ ≤
+        2 / ((⌊T⌋₊ : ℝ) + 1) := by
+    apply (div_le_div_iff₀ (by positivity) (by positivity)).2
+    nlinarith [sq_nonneg ((⌊T⌋₊ : ℝ) + 1)]
+  have hden : 1 / ((⌊T⌋₊ : ℝ) + 1) ≤ 1 / T :=
+    one_div_le_one_div_of_le hT (le_of_lt hTlt)
+  calc
+    ((⌊T⌋₊ : ℝ) + 2) * (((⌊T⌋₊ : ℝ) + 1) ^ 2)⁻¹
+      ≤ 2 / ((⌊T⌋₊ : ℝ) + 1) := hleft
+    _ ≤ 2 / T := by
+      exact mul_le_mul_of_nonneg_left hden (by norm_num)
+
+/-- The terminal overhang of a single band is O(A²/T), uniformly in
+its phase. -/
+theorem highBand_terminal_cosine_overhang_small_columns_le_inv_scale
+    (A : ℕ) (T x : ℝ) (hT : 0 < T) :
+    |∑ a ∈ Finset.Icc 1 A,
+      (a : ℝ) *
+        (∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
+          highBandWeight T (h : ℝ) *
+            Real.cos (2 * Real.pi * (h : ℝ) * x))| ≤
+      (A : ℝ) ^ 2 * (2 / T) := by
+  exact (highBand_terminal_cosine_overhang_small_columns_le A T x hT).trans
+    (mul_le_mul_of_nonneg_left
+      (highBand_terminal_floor_envelope_le T hT) (by positivity))
+
+/-- The terminal overhangs, summed over all active dyadic bands, cost
+at most A²/H. Together with the in-cutoff estimate this controls the
+complete high-band contribution to the small-column sum, apart from
+the separately retained middle transition. -/
+theorem highBand_terminal_overhang_all_bands_small_columns_le
+    (A J : ℕ) (H x : ℝ) (hH : 0 < H) :
+    |∑ j ∈ Finset.range J,
+      ∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) *
+          (∑ h ∈ Finset.Ioc
+            (⌊H * (2 : ℝ) ^ (j + 1)⌋₊)
+            (⌈2 * (H * (2 : ℝ) ^ (j + 1))⌉₊),
+            highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+              Real.cos (2 * Real.pi * (h : ℝ) * x))| ≤
+      (A : ℝ) ^ 2 * (1 / H) := by
+  calc
+    |∑ j ∈ Finset.range J,
+      ∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) *
+          (∑ h ∈ Finset.Ioc
+            (⌊H * (2 : ℝ) ^ (j + 1)⌋₊)
+            (⌈2 * (H * (2 : ℝ) ^ (j + 1))⌉₊),
+            highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+              Real.cos (2 * Real.pi * (h : ℝ) * x))|
+      ≤ ∑ j ∈ Finset.range J,
+          |∑ a ∈ Finset.Icc 1 A,
+            (a : ℝ) *
+              (∑ h ∈ Finset.Ioc
+                (⌊H * (2 : ℝ) ^ (j + 1)⌋₊)
+                (⌈2 * (H * (2 : ℝ) ^ (j + 1))⌉₊),
+                highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+                  Real.cos (2 * Real.pi * (h : ℝ) * x))| :=
+        Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ j ∈ Finset.range J,
+          (A : ℝ) ^ 2 *
+            (2 / (H * (2 : ℝ) ^ (j + 1))) := by
+        apply Finset.sum_le_sum
+        intro j hj
+        have hT : 0 < H * (2 : ℝ) ^ (j + 1) :=
+          mul_pos hH (by positivity)
+        exact highBand_terminal_cosine_overhang_small_columns_le_inv_scale
+          A (H * (2 : ℝ) ^ (j + 1)) x hT
+    _ = ((A : ℝ) ^ 2 * (1 / H)) *
+          (∑ j ∈ Finset.range J, 1 / (2 : ℝ) ^ (j + 1)) := by
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro j hj
+        have hpow : (2 : ℝ) ^ (j + 1) ≠ 0 := by positivity
+        field_simp
+        <;> ring
+    _ ≤ (A : ℝ) ^ 2 * (1 / H) := by
+        have hgeom := highBand_reciprocal_dyadic_sum J
+        have hgeom_le :
+            (∑ j ∈ Finset.range J, 1 / (2 : ℝ) ^ (j + 1)) ≤ 1 := by
+          rw [hgeom]
+          have hp : 0 < (2 : ℝ) ^ J := by positivity
+          have hrec : 0 < 1 / (2 : ℝ) ^ J := by positivity
+          linarith
+        exact mul_le_mul_of_nonneg_left hgeom_le (by positivity)
+
 end ThreeTen
 end DirichletDivisor
