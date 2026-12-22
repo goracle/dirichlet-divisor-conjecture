@@ -2701,3 +2701,38 @@ weight remains a separate low-frequency contribution, and the lens-cap
 residual is not discharged. This is not yet a complete small-column
 Bernoulli evaluator or a full high-mode completion. All source updates
 in this section await the user's full local `lake build`.
+
+
+## Terminal high-band overhang aggregated; complete high-band small-column bound (2026-12-22; build pending)
+
+Commits `e26bb64` and `09d3c9f` finish the dyadic aggregation of the
+terminal support overhang. The canonical floor envelope satisfies
+[
+(\lfloor T\rfloor+2)(\lfloor T\rfloor+1)^{-2}\le 2/T.
+]
+Consequently, the terminal overhang for one band is bounded by
+(2A^2/T), uniformly in its cosine phase. Summing over
+(T_j=H2^{j+1}) and using
+(sum_{j<J}2^{-(j+1)}\le1) gives a total terminal contribution
+at most (A^2/H).
+
+Together with the previously proved in-cutoff aggregate
+(9A^2/(4H)), theorem
+`highBand_all_high_bands_small_columns_le` now gives
+[
+\left|S_{\rm high,small}\right|
+\le \frac{13A^2}{4H},
+]
+where (S_{\rm high,small}) is the sum of both canonical pieces
+((\lfloor2T_j/3\rfloor,\lfloor T_j\rfloor]) and
+((\lfloor T_j\rfloor,\lceil2T_j\rceil]) over all active high
+bands and columns (a\le A). The bound is uniform in the phase and
+has no logarithmic dependence on (J).
+
+This closes the *high-band* small-column contribution by a direct
+absolute-value estimate. It does not close the full small-column
+Bernoulli evaluator: the middle-transition contribution remains
+separate, as does its connection to the original finite Bernoulli
+sum. The lens-cap/high-residual obligation and final global cost
+assembly also remain open. The new source proofs await a full local
+`lake build`.
