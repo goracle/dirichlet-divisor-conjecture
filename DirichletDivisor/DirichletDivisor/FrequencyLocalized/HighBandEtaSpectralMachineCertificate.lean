@@ -509,6 +509,7 @@ theorem highBand_split_spectral_harmonic_and_minFac_tm2_rpow_certificate_of_bala
           Y ^ 30 ≤ N ^ 11 →
           1 ≤ A → A ≤ Y →
           (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+          (Y : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) / H < (N : ℝ) →
           ∃ error : ℝ,
             (∑ a ∈ Finset.Icc 1 Y,
                 ∑ j ∈ Finset.range (highBandFiniteBandCount N),
