@@ -30,16 +30,16 @@ theorem highBandEtaSpectralSetupBitCost_le_of_width
     (hk : k ≤ 28 * S) (hq : q ≤ 66 * S) :
     highBandEtaSpectralSetupWordOperations M L J pArg p0 k q *
         highBandEtaSpectralWordBitCost Cword W S ≤
-      Cword * W ^ 2 * (242 * B + 1991 * B ^ 2) * S ^ 7 := by
+      Cword * W ^ 2 * (242 * B + 2003 * B ^ 2) * S ^ 7 := by
   have hops :=
     highBandEtaSpectralSetupWordOperations_le
       M L J pArg p0 k q S B hS hB hM hL hJ hpArg hp0 hk hq
   unfold highBandEtaSpectralWordBitCost
   calc
-    _ ≤ ((242 * B + 1991 * B ^ 2) * S ^ 5) *
+    _ ≤ ((242 * B + 2003 * B ^ 2) * S ^ 5) *
         (Cword * (W * S) ^ 2) :=
       Nat.mul_le_mul_right _ hops
-    _ = Cword * W ^ 2 * (242 * B + 1991 * B ^ 2) * S ^ 7 := by ring
+    _ = Cword * W ^ 2 * (242 * B + 2003 * B ^ 2) * S ^ 7 := by ring
 
 /-- Schoolbook bit complexity for one new frequency after setup. -/
 theorem highBandEtaSpectralQueryBitCost_le_of_width
@@ -100,7 +100,7 @@ theorem highBandEtaSpectralSetupPlusTaylorTableBitCost_le_of_width
     highBandEtaSpectralSetupWordOperations M L J pArg p0 k q *
         highBandEtaSpectralWordBitCost Cword W S +
       (q + 5) * highBandEtaSpectralTaylorCoefficientBitCost Cwide q S ≤
-      Cword * W ^ 2 * (242 * B + 1991 * B ^ 2) * S ^ 7 +
+      Cword * W ^ 2 * (242 * B + 2003 * B ^ 2) * S ^ 7 +
         1775000000 * Cwide * S ^ 5 := by
   have hregular :=
     highBandEtaSpectralSetupBitCost_le_of_width
