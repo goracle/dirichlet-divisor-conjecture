@@ -97,15 +97,20 @@
 > generic Nat arithmetic plus `ring`/`nlinarith`, but publicly imported the
 > 2,589-line `HighBandEtaSpectralBitCostDimension.lean`. Commit 2f78382
 > replaces that oversized import with direct `Mathlib.Tactic.Linarith` and
-> `Mathlib.Tactic.Ring` imports; cf98b25 gives the core its own ring import,
-> and d21055d makes the schedule module import the dimension ledger explicitly
-> where its schedule bounds are actually used. Thus the generic core no longer
-> transitively loads the large dimension/operational-width ledger. The core file is now 119 lines
-> and contains only the generic word-cost and Taylor-table bounds. The schedule
-> module contains the concrete schedule instantiation, and the final
-> certificate remains in its own module. This second compilation-boundary
-> split is awaiting local build validation; do not mark the OOM resolved until
-> the user confirms that the full `lake build` passes.
+> `Mathlib.Tactic.Ring` imports; cf98b25 gives the core its own ring import.
+> A further extraction isolates the 257-line schedule/parameter section in
+> `HighBandEtaSpectralBitCostParameters.lean` (commit 0d8a616). Commit 8bd0098
+> makes the 2,348-line operational-width ledger module import those parameters;
+> 5a55608 makes the scheduled-cost theorem import only the lightweight
+> parameter module, while 7b78858 adds the large ledger explicitly to the
+> final certified theorem, which is the only cost layer that needs it. Thus
+> neither the generic cost core nor the schedule theorem imports the
+> operational-width ledger. The core file is now 119 lines and contains only
+> the generic word-cost and Taylor-table bounds. The schedule module contains
+> the concrete schedule instantiation, and the final certificate remains in
+> its own module. This dependency split is awaiting local build validation;
+> do not mark the OOM resolved until the user confirms that the full
+> `lake build` passes.
 >
 > The common retained-band contract now derives uniform coefficient and
 > rational-phase errors from one parameter bundle. The explicit schedule
