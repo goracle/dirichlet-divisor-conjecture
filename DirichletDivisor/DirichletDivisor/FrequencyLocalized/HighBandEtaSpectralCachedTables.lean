@@ -61,6 +61,34 @@ theorem highBandEtaSpectralEtaSampleTable_size
       2 ^ (r + 1) := by
   simp [highBandEtaSpectralEtaSampleTable]
 
+/-- Positive DFT coefficient table length. -/
+theorem highBandEtaSpectralPositiveCoefficientTable_size
+    (r pArg p0 k L : ℕ) (piScaled : ℤ)
+    (gridInverse : GFx) (samples : Array GFx) :
+    (highBandEtaSpectralPositiveCoefficientTable
+      r pArg p0 k L piScaled gridInverse samples).size = L := by
+  simp [highBandEtaSpectralPositiveCoefficientTable]
+
+/-- Negative DFT coefficient table length. -/
+theorem highBandEtaSpectralNegativeCoefficientTable_size
+    (r pArg p0 k L : ℕ) (piScaled : ℤ)
+    (gridInverse : GFx) (samples : Array GFx) :
+    (highBandEtaSpectralNegativeCoefficientTable
+      r pArg p0 k L piScaled gridInverse samples).size = L := by
+  simp [highBandEtaSpectralNegativeCoefficientTable]
+
+/-- Positive integration-scalar table length. -/
+theorem highBandEtaSpectralPositiveScalarTable_size
+    (q L : ℕ) (piScaledQ : ℤ) :
+    (highBandEtaSpectralPositiveScalarTable q L piScaledQ).size = L := by
+  simp [highBandEtaSpectralPositiveScalarTable]
+
+/-- Negative integration-scalar table length. -/
+theorem highBandEtaSpectralNegativeScalarTable_size
+    (q L : ℕ) (piScaledQ : ℤ) :
+    (highBandEtaSpectralNegativeScalarTable q L piScaledQ).size = L := by
+  simp [highBandEtaSpectralNegativeScalarTable]
+
 /-- Every in-range eta-table lookup is the canonical fixed-point sample. -/
 theorem highBandEtaSpectralEtaSampleTable_getD
     (r pArg q j : ℕ) (hj : j < 2 ^ (r + 1)) :
@@ -513,6 +541,14 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointCached_eq
     simpa [tables] using
       highBandEtaSpectralBuildCachedTables_zeroCoefficient_eq
         r pArg p0 k L piScaled piScaledQ hpi
+  have hzeroTerm :
+      GFx.mulR (p0 + k + 2) tables.zeroCoefficient
+        (highBandEtaSpectralRationalOffsetFixedPoint
+          (p0 + k + 2) num den) =
+      highBandEtaSpectralZeroModeTermFixedPoint
+        r pArg p0 k num den := by
+    rw [hzero]
+    rfl
   have hpos :
       highBandEtaSpectralFixedPointTermSum (p0 + k + 2) L
         (fun j =>
@@ -566,7 +602,7 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointCached_eq
   unfold highBandEtaSpectralPrimitiveFiniteSumFixedPointCached
     highBandEtaSpectralPrimitiveFiniteSumFixedPointWithPis
   dsimp only
-  rw [hzero, hpos, hneg]
+  rw [hzeroTerm, hpos, hneg]
 
 /-- The cache-backed support clamp is identical to the dual-pi direct clamp
 for canonical precision-p0 phase data. -/
