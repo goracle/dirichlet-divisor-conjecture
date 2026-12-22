@@ -220,5 +220,182 @@ theorem highBand_splineBernS_fourier_prefix_le
     _ ≤ (A : ℝ) ^ 2 / (M : ℝ) := htail
 
 
+/-- The transition-plus-high-band estimate with a separate phase on each
+small column.  The common-phase estimate is applied at one column and then
+summed with the actual column weights.  This is the interface needed for
+the divisor phases x_a = N/a; replacing them by one common phase would be
+an invalid substitution. -/
+theorem highBand_middle_transition_and_high_bands_phase_varying_small_columns_le
+    (A J : ℕ) (H : ℝ) (phase : ℕ → ℝ) (hH : 1 ≤ H) :
+    |(∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) *
+          (∑ h ∈ Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊),
+            highBandMiddleWeight H (h : ℝ) *
+              Real.cos (2 * Real.pi * (h : ℝ) * phase a))) +
+      ((∑ j ∈ Finset.range J,
+          ∑ a ∈ Finset.Icc 1 A,
+            (a : ℝ) *
+              (∑ h ∈ Finset.Ioc
+                (⌊2 * (H * (2 : ℝ) ^ (j + 1)) / 3⌋₊)
+                (⌊H * (2 : ℝ) ^ (j + 1)⌋₊),
+                highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+                  Real.cos (2 * Real.pi * (h : ℝ) * phase a))) +
+        (∑ j ∈ Finset.range J,
+          ∑ a ∈ Finset.Icc 1 A,
+            (a : ℝ) *
+              (∑ h ∈ Finset.Ioc
+                (⌊H * (2 : ℝ) ^ (j + 1)⌋₊)
+                (⌈2 * (H * (2 : ℝ) ^ (j + 1))⌉₊),
+                highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+                  Real.cos (2 * Real.pi * (h : ℝ) * phase a))))| ≤
+      (A : ℝ) ^ 2 * (95 / (16 * H)) := by
+  let S := Finset.Icc 1 A
+  let middle : ℕ → ℝ := fun a =>
+    ∑ h ∈ Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊),
+      highBandMiddleWeight H (h : ℝ) *
+        Real.cos (2 * Real.pi * (h : ℝ) * phase a)
+  let bandIn : ℕ → ℕ → ℝ := fun a j =>
+    ∑ h ∈ Finset.Ioc
+      (⌊2 * (H * (2 : ℝ) ^ (j + 1)) / 3⌋₊)
+      (⌊H * (2 : ℝ) ^ (j + 1)⌋₊),
+      highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+        Real.cos (2 * Real.pi * (h : ℝ) * phase a)
+  let bandTail : ℕ → ℕ → ℝ := fun a j =>
+    ∑ h ∈ Finset.Ioc
+      (⌊H * (2 : ℝ) ^ (j + 1)⌋₊)
+      (⌈2 * (H * (2 : ℝ) ^ (j + 1))⌉₊),
+      highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+        Real.cos (2 * Real.pi * (h : ℝ) * phase a)
+  change
+    |(∑ a ∈ S, (a : ℝ) * middle a) +
+      ((∑ j ∈ Finset.range J,
+          ∑ a ∈ S, (a : ℝ) * bandIn a j) +
+        (∑ j ∈ Finset.range J,
+          ∑ a ∈ S, (a : ℝ) * bandTail a j))| ≤
+      (A : ℝ) ^ 2 * (95 / (16 * H))
+  have hsingle (a : ℕ) :
+      |middle a +
+        ((∑ j ∈ Finset.range J, bandIn a j) +
+          (∑ j ∈ Finset.range J, bandTail a j))| ≤
+        95 / (16 * H) := by
+    have h :=
+      highBand_middle_transition_and_high_bands_small_columns_le
+        1 J H (phase a) hH
+    simpa [middle, bandIn, bandTail] using h
+  have hIn :
+      (∑ j ∈ Finset.range J,
+        ∑ a ∈ S, (a : ℝ) * bandIn a j) =
+      ∑ a ∈ S, (a : ℝ) *
+        (∑ j ∈ Finset.range J, bandIn a j) := by
+    calc
+      (∑ j ∈ Finset.range J,
+        ∑ a ∈ S, (a : ℝ) * bandIn a j) =
+        ∑ a ∈ S,
+          ∑ j ∈ Finset.range J, (a : ℝ) * bandIn a j := by
+            rw [Finset.sum_comm]
+      _ = ∑ a ∈ S, (a : ℝ) *
+          (∑ j ∈ Finset.range J, bandIn a j) := by
+            apply Finset.sum_congr rfl
+            intro a ha
+            rw [Finset.mul_sum]
+  have hTail :
+      (∑ j ∈ Finset.range J,
+        ∑ a ∈ S, (a : ℝ) * bandTail a j) =
+      ∑ a ∈ S, (a : ℝ) *
+        (∑ j ∈ Finset.range J, bandTail a j) := by
+    calc
+      (∑ j ∈ Finset.range J,
+        ∑ a ∈ S, (a : ℝ) * bandTail a j) =
+        ∑ a ∈ S,
+          ∑ j ∈ Finset.range J, (a : ℝ) * bandTail a j := by
+            rw [Finset.sum_comm]
+      _ = ∑ a ∈ S, (a : ℝ) *
+          (∑ j ∈ Finset.range J, bandTail a j) := by
+            apply Finset.sum_congr rfl
+            intro a ha
+            rw [Finset.mul_sum]
+  have htails :
+      (∑ a ∈ S, (a : ℝ) * (∑ j ∈ Finset.range J, bandIn a j)) +
+        (∑ a ∈ S, (a : ℝ) * (∑ j ∈ Finset.range J, bandTail a j)) =
+      ∑ a ∈ S, (a : ℝ) *
+        ((∑ j ∈ Finset.range J, bandIn a j) +
+          (∑ j ∈ Finset.range J, bandTail a j)) := by
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro a ha
+    ring
+  have hcombine :
+      (∑ a ∈ S, (a : ℝ) * middle a) +
+        ((∑ a ∈ S, (a : ℝ) * (∑ j ∈ Finset.range J, bandIn a j)) +
+          (∑ a ∈ S, (a : ℝ) * (∑ j ∈ Finset.range J, bandTail a j))) =
+      ∑ a ∈ S, (a : ℝ) *
+        (middle a +
+          ((∑ j ∈ Finset.range J, bandIn a j) +
+            (∑ j ∈ Finset.range J, bandTail a j))) := by
+    calc
+      _ = (∑ a ∈ S, (a : ℝ) * middle a) +
+          (∑ a ∈ S, (a : ℝ) *
+            ((∑ j ∈ Finset.range J, bandIn a j) +
+              (∑ j ∈ Finset.range J, bandTail a j))) := by
+            rw [htails]
+      _ = ∑ a ∈ S,
+          ((a : ℝ) * middle a +
+            (a : ℝ) *
+              ((∑ j ∈ Finset.range J, bandIn a j) +
+                (∑ j ∈ Finset.range J, bandTail a j))) := by
+            rw [← Finset.sum_add_distrib]
+      _ = ∑ a ∈ S, (a : ℝ) *
+          (middle a +
+            ((∑ j ∈ Finset.range J, bandIn a j) +
+              (∑ j ∈ Finset.range J, bandTail a j))) := by
+            apply Finset.sum_congr rfl
+            intro a ha
+            ring
+  rw [hIn, hTail, hcombine]
+  have hcard : S.card ≤ A := by
+    dsimp [S]
+    rw [Nat.card_Icc]
+    omega
+  have hweight :
+      (∑ a ∈ S, (a : ℝ)) ≤ (A : ℝ) ^ 2 := by
+    calc
+      (∑ a ∈ S, (a : ℝ)) ≤
+          ∑ _a ∈ S, (A : ℝ) := by
+            apply Finset.sum_le_sum
+            intro a ha
+            exact_mod_cast (Finset.mem_Icc.mp ha).2
+      _ = (S.card : ℝ) * (A : ℝ) := by simp
+      _ ≤ (A : ℝ) * (A : ℝ) := by
+            exact mul_le_mul_of_nonneg_right
+              (by exact_mod_cast hcard) (by positivity)
+      _ = (A : ℝ) ^ 2 := by ring
+  have hterm (a : ℕ) (ha : a ∈ S) :
+      |(a : ℝ) *
+        (middle a +
+          ((∑ j ∈ Finset.range J, bandIn a j) +
+            (∑ j ∈ Finset.range J, bandTail a j))| ≤
+        (a : ℝ) * (95 / (16 * H)) := by
+    rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg a)]
+    exact mul_le_mul_of_nonneg_left (hsingle a)
+      (Nat.cast_nonneg a)
+  calc
+    |∑ a ∈ S, (a : ℝ) *
+        (middle a +
+          ((∑ j ∈ Finset.range J, bandIn a j) +
+            (∑ j ∈ Finset.range J, bandTail a j))|
+        ≤ ∑ a ∈ S,
+            |(a : ℝ) *
+              (middle a +
+                ((∑ j ∈ Finset.range J, bandIn a j) +
+                  (∑ j ∈ Finset.range J, bandTail a j))| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ a ∈ S, (a : ℝ) * (95 / (16 * H)) :=
+      Finset.sum_le_sum fun a ha => hterm a ha
+    _ = (∑ a ∈ S, (a : ℝ)) * (95 / (16 * H)) := by
+      rw [← Finset.sum_mul]
+    _ ≤ (A : ℝ) ^ 2 * (95 / (16 * H)) :=
+      mul_le_mul_of_nonneg_right hweight (by positivity)
+
+
 end ThreeTen
 end DirichletDivisor
