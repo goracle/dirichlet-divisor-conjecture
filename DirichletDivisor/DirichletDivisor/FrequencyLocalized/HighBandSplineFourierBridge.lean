@@ -482,10 +482,7 @@ theorem highBand_middle_finite_transition_coeff_sum_le
         by_cases hi : h ∈ Finset.Ioc L U
         · have hLh : L < h := (Finset.mem_Ioc.mp hi).1
           simp [hi, hLh]
-        · rw [if_neg hi, hzero h hh hi]
-          by_cases hlow : L < h
-          · simp [hlow]
-          · simp [hlow]
+        · simpa [hi] using hzero h hh hi
       _ = ∑ h ∈ Q, highBandMiddleWeight H (h : ℝ) := by
         rw [← Finset.sum_filter]
   have hqeq :
@@ -672,9 +669,23 @@ theorem highBand_splineBernS_low_plateau_prefix_le
         rw [← hlow a]
         rfl
   have hsingle (a : ℕ) : middle a + bands a = fourier a := by
-    simpa [middle, bands, fourier, phase] using
-      (highBand_bernoulli_fourier_partition M J H
-        ((N : ℝ) / (a : ℝ)) hHpos hcut)
+    calc
+      middle a + bands a =
+          ∑ h ∈ Finset.Icc 1 M,
+            (h : ℝ) ^ (-2 : ℝ) *
+              Real.cos (2 * Real.pi * (h : ℝ) * phase a) := by
+        simpa [middle, bands, phase] using
+          (highBand_bernoulli_fourier_partition M J H
+            (phase a) hHpos hcut)
+      _ = fourier a := by
+        dsimp [fourier]
+        apply Finset.sum_congr rfl
+        intro h hh
+        have hpos : 0 < (h : ℝ) := by
+          exact_mod_cast (show 0 < h by
+            have hm := Finset.mem_Icc.mp hh
+            omega)
+        rw [Real.rpow_neg hpos.le, Real.rpow_two]
   have hglobal :
       (∑ a ∈ Finset.Icc 1 A, (a : ℝ) * fourier a) =
         (∑ a ∈ Finset.Icc 1 A, (a : ℝ) * low a) +
