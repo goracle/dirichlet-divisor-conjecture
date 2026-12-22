@@ -921,7 +921,7 @@ theorem highBandDyadicInteriorPairSet_floorGridTable_error_of_column_lower_bound
   intro j hj p hp
   have hfreq := highBandBandInteriorPairSet_frequency_abs_le
     N Y U H (H * (2 : ℝ) ^ (j + 1))
-    (by positivity) hU (Finset.mem_filter.mp hp).1
+    (by positivity) hU hp
   exact highBandKernelFloorGridTable_error
     q hq U ε table hU hε hTable
     ((H * (2 : ℝ) ^ (j + 1) / (p.1 : ℝ)) *
