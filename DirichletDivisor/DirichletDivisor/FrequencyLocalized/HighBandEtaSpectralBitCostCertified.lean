@@ -167,6 +167,8 @@ theorem highBandEtaSpectralCertifiedDualCachedCost
       102 * Cword * highBandEtaSpectralDimensionConstant *
         highBandEtaSpectralWordWidthConstant ^ 2 * S ^ 5 +
       1775000000 * Cwide * S ^ 5 at hbase
+  generalize highBandEtaSpectralDimensionConstant = B at hbase ⊢
+  generalize highBandEtaSpectralWordWidthConstant = W at hbase ⊢
   have hPiOps :=
     highBandEtaSpectralDualCachedPiSetupCharge_le_scale
       (highBandEtaSpectralPiBits N)
