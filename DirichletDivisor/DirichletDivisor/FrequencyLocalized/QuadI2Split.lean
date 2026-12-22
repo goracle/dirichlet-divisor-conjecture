@@ -481,5 +481,40 @@ theorem airy_affine_weight_expand (c η4 η3 η0 p q a b : ℝ) (j : ℕ) :
   refine Finset.sum_congr rfl (fun i _ => ?_)
   rw [intervalIntegral.integral_const_mul]
 
+/-- **I2 glue term.**  A weight `y^j (p+qy)^m` against `airyPhase · e(λy+μ)` integrates to a
+finite combination of pure Airy moments `∫ airyPhaseTerm (j+i)` with the linear phase absorbed
+into `η3, η0` (`airyPhase_mul_linear`). -/
+theorem airy_shifted_poly_integral (c η4 η3 η0 lam mu p q a b : ℝ) (j m : ℕ) :
+    (∫ y in a..b, (y : ℂ) ^ j * (((p + q * y : ℝ) : ℂ) ^ m *
+        (airyPhase c η4 η3 η0 y *
+          Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((lam : ℂ) * (y : ℂ) + (mu : ℂ)))))) =
+      ∑ i ∈ Finset.range (m + 1),
+        ((m.choose i : ℂ) * (q : ℂ) ^ i * (p : ℂ) ^ (m - i)) *
+          ∫ y in a..b, airyPhaseTerm c η4 (η3 + lam) (η0 + mu) (j + i) y := by
+  have hp : ∀ y : ℝ, (y : ℂ) ^ j * (((p + q * y : ℝ) : ℂ) ^ m *
+        (airyPhase c η4 η3 η0 y *
+          Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((lam : ℂ) * (y : ℂ) + (mu : ℂ))))) =
+      ∑ i ∈ Finset.range (m + 1),
+        ((m.choose i : ℂ) * (q : ℂ) ^ i * (p : ℂ) ^ (m - i)) *
+          airyPhaseTerm c η4 (η3 + lam) (η0 + mu) (j + i) y := by
+    intro y
+    rw [airyPhase_mul_linear]
+    push_cast
+    rw [add_comm (p : ℂ) ((q : ℂ) * (y : ℂ)), add_pow, Finset.mul_sum, Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun i _ => ?_)
+    rw [airyPhaseTerm_eq_pow_mul_phase]
+    push_cast
+    ring
+  have hint : ∀ i ∈ Finset.range (m + 1), IntervalIntegrable (fun y : ℝ =>
+      ((m.choose i : ℂ) * (q : ℂ) ^ i * (p : ℂ) ^ (m - i)) *
+        airyPhaseTerm c η4 (η3 + lam) (η0 + mu) (j + i) y) MeasureTheory.volume a b := by
+    intro i _
+    exact (continuous_const.mul
+      (airyPhaseTerm_continuous c η4 (η3 + lam) (η0 + mu) (j + i))).intervalIntegrable _ _
+  rw [intervalIntegral.integral_congr (fun y _ => hp y),
+    intervalIntegral.integral_finsetSum hint]
+  refine Finset.sum_congr rfl (fun i _ => ?_)
+  rw [intervalIntegral.integral_const_mul]
+
 end ThreeTen
 end DirichletDivisor
