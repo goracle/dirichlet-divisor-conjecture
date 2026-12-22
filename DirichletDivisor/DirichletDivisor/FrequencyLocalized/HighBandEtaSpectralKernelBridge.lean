@@ -1151,5 +1151,100 @@ theorem highBandEtaSpectralKernelTrapezoidSigned_total_error :
     highBandEtaSpectralKernelNodeWeights,
     highBandEtaSpectralKernelNodePhasesSigned] using hgridNodes
 
+
+/-- Real-part projection of the primitive using both precision-specific
+cached Machin values: p0 for rational phases and q for inverse-π scalars. -/
+noncomputable def highBandEtaSpectralPrimitiveRealFixedPointWithPis
+    (r pArg p0 k L : ℕ) (piScaled piScaledQ num den : ℤ) : GFx :=
+  ⟨(highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPis
+      r pArg p0 k L piScaled piScaledQ num den).re, 0⟩
+
+/-- The two-cache real primitive agrees with the legacy evaluator at the
+canonical Machin values. -/
+theorem highBandEtaSpectralPrimitiveRealFixedPointWithPis_eq
+    (r pArg p0 k L : ℕ) (num den : ℤ) :
+    highBandEtaSpectralPrimitiveRealFixedPointWithPis
+      r pArg p0 k L (piFx p0) (piFx (p0 + k + 2)) num den =
+    highBandEtaSpectralPrimitiveRealFixedPoint
+      r pArg p0 k L num den := by
+  simp [highBandEtaSpectralPrimitiveRealFixedPointWithPis,
+    highBandEtaSpectralPrimitiveRealFixedPoint,
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPis_eq]
+
+/-- Kernel-node weight with both shared π caches. -/
+noncomputable def highBandEtaSpectralKernelNodeWeightFixedPointWithPis
+    (r pArg p0 k L M j : ℕ) (piScaled piScaledQ : ℤ) : GFx :=
+  let q : ℕ := p0 + k + 2
+  let num : ℤ := highBandKernelGridNodeNumerator M j
+  let den : ℤ := highBandKernelGridNodeDenominator M
+  let upper := highBandEtaSpectralPrimitiveRealFixedPointWithPis
+    r pArg p0 k L piScaled piScaledQ (6 * num - 5 * den) den
+  let lower := highBandEtaSpectralPrimitiveRealFixedPointWithPis
+    r pArg p0 k L piScaled piScaledQ (3 * num - 5 * den) den
+  GFx.mulR q (GFx.sub upper lower)
+    (highBandEtaSpectralReciprocalSquareFixedPoint q num den)
+
+/-- The dual-cache node weight agrees with the legacy node weight for
+canonical precision-p0 and precision-q Machin values. -/
+theorem highBandEtaSpectralKernelNodeWeightFixedPointWithPis_eq
+    (r pArg p0 k L M j : ℕ) :
+    highBandEtaSpectralKernelNodeWeightFixedPointWithPis
+      r pArg p0 k L M j (piFx p0) (piFx (p0 + k + 2)) =
+    highBandEtaSpectralKernelNodeWeightFixedPoint
+      r pArg p0 k L M j := by
+  simp [highBandEtaSpectralKernelNodeWeightFixedPointWithPis,
+    highBandEtaSpectralKernelNodeWeightFixedPoint,
+    highBandEtaSpectralPrimitiveRealFixedPointWithPis_eq]
+
+/-- Complete signed trapezoid evaluator with the two cached π values shared
+across every node and retained Fourier mode. -/
+noncomputable def highBandEtaSpectralKernelTrapezoidValueWithPis
+    (r pArg p0 k L Lphase s M : ℕ) (X piScaled piScaledQ : ℤ) : ℝ :=
+  highBandKernelFixedPointTrapezoidValue
+    (p0 + k + 2) M
+    (fun j =>
+      highBandKernelFixedPointSample
+        (p0 + k + 2)
+        (highBandEtaSpectralKernelNodeWeightFixedPointWithPis
+          r pArg p0 k L M j piScaled piScaledQ)
+        (highBandEtaSpectralKernelNodePhaseSignedFixedPointWithPi
+          p0 k Lphase s M j X piScaled))
+
+/-- Canonical dual-cache trapezoid is exactly the legacy signed trapezoid. -/
+theorem highBandEtaSpectralKernelTrapezoidValueWithPis_eq
+    (r pArg p0 k L Lphase s M : ℕ) (X : ℤ) :
+    highBandEtaSpectralKernelTrapezoidValueWithPis
+        r pArg p0 k L Lphase s M X
+        (piFx p0) (piFx (p0 + k + 2)) =
+      highBandKernelFixedPointTrapezoidValue
+        (p0 + k + 2) M
+        (fun j =>
+          highBandKernelFixedPointSample
+            (p0 + k + 2)
+            (highBandEtaSpectralKernelNodeWeightFixedPoint
+              r pArg p0 k L M j)
+            (highBandEtaSpectralKernelNodePhaseSignedFixedPoint
+              p0 k Lphase s M j X)) := by
+  unfold highBandEtaSpectralKernelTrapezoidValueWithPis
+  have htable :
+      (fun j =>
+        highBandKernelFixedPointSample
+          (p0 + k + 2)
+          (highBandEtaSpectralKernelNodeWeightFixedPointWithPis
+            r pArg p0 k L M j (piFx p0) (piFx (p0 + k + 2)))
+          (highBandEtaSpectralKernelNodePhaseSignedFixedPointWithPi
+            p0 k Lphase s M j X (piFx p0))) =
+      (fun j =>
+        highBandKernelFixedPointSample
+          (p0 + k + 2)
+          (highBandEtaSpectralKernelNodeWeightFixedPoint
+            r pArg p0 k L M j)
+          (highBandEtaSpectralKernelNodePhaseSignedFixedPoint
+            p0 k Lphase s M j X)) := by
+    funext j
+    simp [highBandEtaSpectralKernelNodeWeightFixedPointWithPis_eq,
+      highBandEtaSpectralKernelNodePhaseSignedFixedPointWithPi_eq]
+  rw [htable]
+
 end ThreeTen
 end DirichletDivisor
