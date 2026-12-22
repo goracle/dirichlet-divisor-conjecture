@@ -2779,3 +2779,29 @@ Added `highBand_middle_transition_coeff_sum_le` and `highBand_middle_transition_
 ## 2026-12-22: exact low-frequency plateau identification
 
 Added `highBand_middle_low_plateau_eq_reciprocal_sum` and `_eq_bernoulli_partial` in `FrequencyLocalized/HighBandBernoulliPartition.lean` (commit `5db6973`). Whenever `M ≤ 4H/3`, the middle-weight sum over `1 ≤ h ≤ M` is exactly the finite reciprocal-square cosine sum, hence exactly the canonical finite truncation of the B₂ Fourier series. This is an exact identity, not an asymptotic estimate. The imported `B2_fr_hasSum` evaluates the *infinite* series, but the finite truncation still needs a quantitative tail bound (or a stronger spline evaluator) before this closes the low-frequency contribution. No claim of a completed middle evaluator is made.
+
+## High-mode Bernoulli partition update (2026-12-22)
+
+The frequency-localized Bernoulli partition now has a single quantitative
+bound for its entire non-plateau small-column contribution.  The middle
+transition contributes at most
+\[
+  \frac{27 A^2}{16H},
+\]
+and all active high bands (including both their in-cutoff pieces and
+terminal overhangs) contribute at most
+\[
+  \frac{17 A^2}{4H}.
+\]
+The new theorem
+`highBand_middle_transition_and_high_bands_small_columns_le`
+combines these as
+\[
+  \frac{95 A^2}{16H}.
+\]
+The low-frequency plateau remains the exact finite reciprocal-square
+Fourier sum, hence the finite Bernoulli main term; it is not included in
+this error estimate.  The remaining small-column task is to connect that
+Bernoulli main term to the existing higher-spline evaluator with matching
+cutoffs and weights.  This does not discharge the lens-cap/high-residual
+obligation or establish the global (3/10) bound.
