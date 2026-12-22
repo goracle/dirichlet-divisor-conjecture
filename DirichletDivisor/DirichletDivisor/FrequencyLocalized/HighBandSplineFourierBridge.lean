@@ -382,7 +382,7 @@ theorem highBand_middle_transition_and_high_bands_phase_varying_small_columns_le
     |∑ a ∈ S, (a : ℝ) *
         (middle a +
           ((∑ j ∈ Finset.range J, bandIn a j) +
-            (∑ j ∈ Finset.range J, bandTail a j))|
+            (∑ j ∈ Finset.range J, bandTail a j)))|
         ≤ ∑ a ∈ S,
             |(a : ℝ) *
               (middle a +
