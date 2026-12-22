@@ -710,27 +710,25 @@ theorem highBandEtaSpectralDualCacheMultiQueryBitCost_le_polylog
       _ ≤ D * ((Q + 1) * S ^ 8) :=
         Nat.mul_le_mul_left D hScale
       _ = D * (Q + 1) * S ^ 8 := by ring
-  have hExpanded :
+  have hExpanded_le :
       highBandEtaSpectralMultiQueryWordOperations
           Q M L J pArg p0 k q *
         highBandEtaSpectralWordBitCost Cword W S +
       (q + 5) * highBandEtaSpectralTaylorCoefficientBitCost Cwide q S +
       (highBandEtaSpectralPiConstructionOperations p0 +
         highBandEtaSpectralPiConstructionOperations q) *
-          highBandEtaSpectralWordBitCost Cword 1200 S =
+          highBandEtaSpectralWordBitCost Cword 1200 S ≤
         A * S ^ 7 + Bq * Q * S ^ 5 + C * S ^ 5 + D * S ^ 7 := by
-    dsimp [A, Bq, C, D, highBandEtaSpectralDualCacheMultiQueryBitCostTotal]
-      at hCost ⊢
     calc
       _ ≤ Cword * W ^ 2 *
             ((251 * B + 2006 * B ^ 2) * S ^ 7 +
               182 * Q * B * S ^ 5) +
           1775000000 * Cwide * S ^ 5 +
           66588480000 * Cword * S ^ 7 := hCost
-      _ = _ := by ring
+      _ = _ := by dsimp [A, Bq, C, D]; ring
   calc
-    _ = A * S ^ 7 + Bq * Q * S ^ 5 + C * S ^ 5 + D * S ^ 7 :=
-      hExpanded
+    _ ≤ A * S ^ 7 + Bq * Q * S ^ 5 + C * S ^ 5 + D * S ^ 7 :=
+      hExpanded_le
     _ ≤ A * (Q + 1) * S ^ 8 + Bq * (Q + 1) * S ^ 8 +
         C * (Q + 1) * S ^ 8 + D * (Q + 1) * S ^ 8 :=
       add_le_add (add_le_add hA hB) (add_le_add hC hD)
