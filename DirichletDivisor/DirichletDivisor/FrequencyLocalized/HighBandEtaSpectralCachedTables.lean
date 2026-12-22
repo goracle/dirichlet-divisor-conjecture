@@ -252,14 +252,20 @@ theorem highBandEtaSpectralNegativeCoefficientTable_getD
         samples (-((j + 1 : ℕ) : ℤ)) := by
     simp only [Array.getD,
       highBandEtaSpectralNegativeCoefficientTable_size, dif_pos hj]
+    have hjArray :
+        j < (Array.ofFn (fun i : Fin L =>
+          highBandEtaSpectralFixedPointDFTCoefficientFromSamples
+            r pArg p0 k piScaled
+            (highBandEtaSpectralInverseGridScale (p0 + k + 2) r)
+            samples (-((i.val + 1 : ℕ) : ℤ)))).size := by
+      simpa using hj
     change
       (Array.ofFn (fun i : Fin L =>
         highBandEtaSpectralFixedPointDFTCoefficientFromSamples
           r pArg p0 k piScaled
           (highBandEtaSpectralInverseGridScale (p0 + k + 2) r)
-          samples (-((i.val + 1 : ℕ) : ℤ))))[j] = _
+          samples (-((i.val + 1 : ℕ) : ℤ))))[j]'hjArray = _
     rw [Array.getElem_ofFn]
-    rfl
   rw [hlookup]
   exact highBandEtaSpectralFixedPointDFTCoefficientFromSamples_eq
     r pArg p0 k piScaled samples
