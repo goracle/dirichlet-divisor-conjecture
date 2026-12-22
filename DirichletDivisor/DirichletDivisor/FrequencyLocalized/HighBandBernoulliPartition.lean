@@ -1173,11 +1173,8 @@ theorem highBand_reciprocal_fourier_partial_tail_small_columns_le
               Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ))))| ≤
       (A : ℝ) ^ 2 / (M : ℝ) := by
   have hcard : (Finset.Icc 1 A).card ≤ A := by
-    have hsub : Finset.Icc 1 A ⊆ Finset.range (A + 1) := by
-      intro a ha
-      rcases Finset.mem_Icc.mp ha with ⟨ha1, haA⟩
-      exact Finset.mem_range.mpr (by omega)
-    exact (Finset.card_le_card hsub).trans (by simp)
+    rw [Finset.card_Icc]
+    omega
   have hpoint (a : ℕ) (ha : a ∈ Finset.Icc 1 A) :
       |Real.pi ^ 2 * B2 (fr ((N : ℝ) / (a : ℝ))) -
         ∑ h ∈ Finset.Icc 1 M,
@@ -1198,10 +1195,21 @@ theorem highBand_reciprocal_fourier_partial_tail_small_columns_le
               Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ))))| ≤
         (A : ℝ) / (M : ℝ) := by
     rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg a)]
-    exact (mul_le_mul_of_nonneg_left (hpoint a ha) (Nat.cast_nonneg a)).trans
-      (div_le_div_of_nonneg_right
-        (show (a : ℝ) ≤ (A : ℝ) by exact_mod_cast (Finset.mem_Icc.mp ha).2)
-        (show 0 ≤ (M : ℝ) by positivity))
+    have hmul :
+        (a : ℝ) * (1 / (M : ℝ)) = (a : ℝ) / (M : ℝ) := by
+      ring
+    calc
+      (a : ℝ) * |Real.pi ^ 2 * B2 (fr ((N : ℝ) / (a : ℝ))) -
+          ∑ h ∈ Finset.Icc 1 M,
+            1 / (h : ℝ) ^ 2 *
+              Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ)))|
+          ≤ (a : ℝ) * (1 / (M : ℝ)) :=
+        mul_le_mul_of_nonneg_left (hpoint a ha) (Nat.cast_nonneg a)
+      _ = (a : ℝ) / (M : ℝ) := hmul
+      _ ≤ (A : ℝ) / (M : ℝ) :=
+        div_le_div_of_nonneg_right
+          (show (a : ℝ) ≤ (A : ℝ) by exact_mod_cast (Finset.mem_Icc.mp ha).2)
+          (show 0 ≤ (M : ℝ) by positivity)
   calc
     |∑ a ∈ Finset.Icc 1 A,
         (a : ℝ) *
