@@ -2285,7 +2285,7 @@ theorem highBandEtaSpectralDyadicInteriorPairSumError_le_inv_sq_of_column_lower_
     highBandEtaSpectralKernelFloorGridUniformError_explicit
   obtain ⟨Ckernel, Nkernel, hCkernel, hNkernel, hkernel⟩ :=
     highBandEtaSpectralKernelGlobalFloorGridError_le_inv_cube
-  obtain ⟨Npair, hNpair, hpair⟩ :=
+  obtain ⟨Cpair, Npair, hCpair, hNpair, hpair⟩ :=
     highBandDyadicPairBudget_le_self
   let C : ℝ := Ckernel
   let N₀ : ℝ := max Nfloor (max Nkernel Npair)
@@ -2361,7 +2361,7 @@ theorem highBandEtaSpectralDyadicInteriorPairSumError_le_inv_sq_of_column_lower_
             ((Y : ℝ) / H) * ε := hsum
     _ ≤ (N : ℝ) * ε :=
       mul_le_mul_of_nonneg_right hbudget hε
-    _ = C / (N : ℝ) ^ 2 := by
+    _ ≤ C / (N : ℝ) ^ 2 := by
       have hkernel' :
           highBandEtaSpectralKernelGlobalFloorGridError N ≤
             C / (N : ℝ) ^ 3 := by
