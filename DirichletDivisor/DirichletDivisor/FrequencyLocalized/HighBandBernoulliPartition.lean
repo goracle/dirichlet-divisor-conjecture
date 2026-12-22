@@ -192,13 +192,12 @@ theorem highBand_terminal_overhang_small_columns_le
           highBandWeight T (h : ℝ)) := by
       apply Finset.sum_nonneg
       intro h hh
-      exact (highBand_weight_nonneg_and_le_inv_sq T (h : ℝ) hT
-        (by
-          have hm : M + 1 ≤ h := by
-            have hm' := Finset.mem_Ioc.mp hh
-            omega
-          exact_mod_cast (show 0 < M + 1 by omega) |>.trans_le
-            (Nat.cast_le.mpr hm))).1
+      have hm : M + 1 ≤ h := by
+        have hm' := Finset.mem_Ioc.mp hh
+        omega
+      have hhpos : 0 < (h : ℝ) := by
+        exact_mod_cast (show 0 < h by omega)
+      exact (highBand_weight_nonneg_and_le_inv_sq T (h : ℝ) hT hhpos).1
     calc
       (a : ℝ) * (∑ h ∈ Finset.Ioc M U,
           highBandWeight T (h : ℝ)) ≤
