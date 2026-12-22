@@ -534,6 +534,8 @@ theorem highBandEtaSpectralDyadicInteriorPairSumError_le_inv_sq_of_column_lower_
                 (H * (2 : ℝ) ^ (j + 1)) p
                 (highBandEtaSpectralKernelFloorGridValue N))| ≤
           C / (N : ℝ) ^ 2 := by
+  obtain ⟨Nfloor, hNfloor, hfloor⟩ :=
+    highBandEtaSpectralKernelFloorGridUniformError_explicit
   obtain ⟨Ckernel, Nkernel, hCkernel, hNkernel, hkernel⟩ :=
     highBandEtaSpectralKernelGlobalFloorGridError_le_inv_cube
   obtain ⟨Npair, hNpair, hpair⟩ :=
@@ -545,9 +547,12 @@ theorem highBandEtaSpectralDyadicInteriorPairSumError_le_inv_sq_of_column_lower_
     le_trans (le_trans (by norm_num) hNkernel) (le_max_left _ _)
   refine ⟨C, N₀, hC, hN₀, ?_⟩
   intro N Y H hN hY hH
+  have hNfloor' : Nfloor ≤ (N : ℝ) :=
+    le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hN
   have hNkernel' : Nkernel ≤ (N : ℝ) :=
-    le_trans (le_max_left _ _) hN
+    le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hN
   have hNpair' : Npair ≤ (N : ℝ) :=
+    le_trans (le_max_right _ _) hN
     le_trans (le_max_right _ _) hN
   have hNpos : 0 < (N : ℝ) :=
     lt_of_lt_of_le (by norm_num) (le_trans hN₀ hN)
@@ -563,8 +568,8 @@ theorem highBandEtaSpectralDyadicInteriorPairSumError_le_inv_sq_of_column_lower_
       |highBandKernel ξ -
         highBandEtaSpectralKernelFloorGridValue N ξ| ≤ ε := by
     intro ξ hξ
-    have h := highBandEtaSpectralKernelFloorGridUniformError_explicit
-      N hNkernel' ξ (by simpa [U, highBandEtaSpectralFrequencyEnvelope] using hξ)
+    have h := hfloor N hNfloor' ξ
+      (by simpa [U, highBandEtaSpectralFrequencyEnvelope] using hξ)
     simpa [ε] using h
   have hsum :=
     highBandDyadicInteriorPairSet_fixedPointKernel_sum_error_of_column_lower_bound
