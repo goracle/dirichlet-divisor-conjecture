@@ -45,7 +45,8 @@ theorem integral_pow_exp_split (κ : ℝ) (s N : ℕ) :
       push_cast; ring
     rw [e, mul_add, Complex.exp_add, Complex.ofReal_add, add_pow, Finset.sum_mul,
       Finset.sum_mul]
-    refine Finset.sum_congr rfl (fun k _ => ?_)
+    apply Finset.sum_congr rfl
+    intro k hk
     ring
   rw [h1, intervalIntegral.integral_congr (fun x _ => hp x),
     intervalIntegral.integral_finsetSum]
