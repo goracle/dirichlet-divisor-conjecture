@@ -117,7 +117,7 @@ theorem highBandColumnBandHarmonicSum_eq_prefix_add_overhang
   have hsumSupport :
       (∑ h ∈ Finset.Icc 1 U, f h) =
         ∑ h ∈ Finset.Ioc lo hi, f h :=
-    Finset.sum_subset hsupport hzero
+    (Finset.sum_subset hsupport hzero).symm
   have hsplitSet :
       Finset.Icc 1 U = Finset.Icc 1 M ∪ Finset.Ioc M U := by
     ext h
@@ -142,7 +142,7 @@ theorem highBandColumnBandHarmonicSum_eq_prefix_add_overhang
       rw [hU]
     · have hhiM : hi ≤ M := by omega
       have hU : U = M := max_eq_left hhiM
-      rw [hU]
+      rw [hU, Finset.Ioc_eq_empty_of_le hhiM]
       simp
   have hsupportSum :
       (∑ h ∈ Finset.Ioc lo hi, f h) =
@@ -208,7 +208,7 @@ theorem highBandSmallColumnFullBands_eq_prefix_add_terminal
                   (highBandPoissonUpperIndex (H * (2 : ℝ) ^ (j + 1))),
                   highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
                     Real.cos (2 * Real.pi * (h : ℝ) *
-                      ((N : ℝ) / (a : ℝ)))) := by
+                      ((N : ℝ) / (a : ℝ))))) := by
             apply Finset.sum_congr rfl
             intro a ha
             exact highBandColumnBandHarmonicSum_eq_prefix_add_overhang
@@ -465,7 +465,7 @@ theorem highBand_splineBernS_and_spectral_large_column_certificate
               2 / (N : ℝ) +
                 ((A - 1 : ℕ) : ℝ) ^ 2 /
                   (⌊H * (2 : ℝ) ^ highBandFiniteBandCount N⌋₊ : ℝ) +
-                (A - 1 : ℝ) ^ 2 *
+                ((A - 1 : ℕ) : ℝ) ^ 2 *
                   (2 / (H * (2 : ℝ) ^ highBandFiniteBandCount N)) ∧
           highBandFactorizationWork N Y (highBandFiniteBandCount N)
             (9 * (Real.log (N : ℝ)) ^ 2) H
@@ -512,12 +512,13 @@ theorem highBand_splineBernS_and_spectral_large_column_certificate
     (Real.one_le_rpow hNreal (by norm_num : 0 ≤ (1 / 15 : ℝ))).trans hH
   have hHpos : 0 < H := lt_of_lt_of_le zero_lt_one hHone
   have hMpos : 1 ≤ Mprefix := by
-    have hpow : 1 ≤ (2 : ℝ) ^ J := by positivity
+    have hpow : 1 ≤ (2 : ℝ) ^ J := one_le_pow₀ (by norm_num)
     have hprod : 1 ≤ H * (2 : ℝ) ^ J :=
       calc
         1 ≤ H := hHone
+        _ = H * 1 := (mul_one H).symm
         _ ≤ H * (2 : ℝ) ^ J :=
-          mul_le_mul_of_nonneg_left hpow (by positivity)
+          mul_le_mul_of_nonneg_left hpow hHpos.le
     have hfloor : 0 < Mprefix := by
       dsimp [Mprefix]
       exact Nat.floor_pos.mpr (lt_of_lt_of_le zero_lt_one hprod)
@@ -569,7 +570,7 @@ theorem highBand_splineBernS_and_spectral_large_column_certificate
     dsimp [errorBern]
     calc
       |middle + bandsPrefix - spline| =
-          |spline - (middle + bandsPrefix)| := by congr 1 <;> ring
+          |spline - (middle + bandsPrefix)| := abs_sub_comm _ _
       _ ≤ (Asmall : ℝ) ^ 2 / (Mprefix : ℝ) := hBernoulli
   have herrorBound :
       |error| ≤
@@ -581,7 +582,7 @@ theorem highBand_splineBernS_and_spectral_large_column_certificate
       |errorMachine + tail + errorBern| ≤
           |errorMachine + tail| + |errorBern| := abs_add_le _ _
       _ ≤ (|errorMachine| + |tail|) + |errorBern| := by
-          exact add_le_add_right (abs_add_le errorMachine tail) _
+          exact add_le_add (abs_add_le errorMachine tail) le_rfl
       _ ≤ (2 / (N : ℝ) +
             (Asmall : ℝ) ^ 2 * (2 / (H * (2 : ℝ) ^ J))) +
             (Asmall : ℝ) ^ 2 / (Mprefix : ℝ) := by
@@ -740,7 +741,7 @@ theorem highBandEtaSpectralDualCacheMultiQueryBitCost_le_polylog
       hExpanded_le
     _ ≤ A * (Q + 1) * S ^ 8 + Bq * (Q + 1) * S ^ 8 +
         C * (Q + 1) * S ^ 8 + D * (Q + 1) * S ^ 8 :=
-      add_le_add (add_le_add hA hB) (add_le_add hC hD)
+      add_le_add (add_le_add (add_le_add hA hB) hC) hD
     _ = (A + Bq + C + D) * (Q + 1) * S ^ 8 := by ring
     _ = (Cword * W ^ 2 * (251 * B + 2006 * B ^ 2 + 182 * B) +
           1775000000 * Cwide + 66588480000 * Cword) *
@@ -791,7 +792,7 @@ theorem highBand_spectral_query_count_le_factorization_work
     intro m hm
     exact hcost m hm
   have hcard : 0 ≤ (pairs.card : ℝ) := by positivity
-  have hJ : (J : ℝ) ≤ (J : ℝ) + 1 := by positivity
+  have hJ : (J : ℝ) ≤ (J : ℝ) + 1 := by linarith
   have hpair :
       (J : ℝ) * (pairs.card : ℝ) ≤
         ((J : ℝ) + 1) * (pairs.card : ℝ) :=
@@ -895,16 +896,16 @@ theorem highBand_splineBernS_and_spectral_large_column_bit_cost_certificate
       M hTime η hη
   obtain ⟨Nwindow, hNwindow, hWindow⟩ :=
     highBand_common_window_radius_lt_self
-  let N₀ : ℝ := max Nbase Nwindow
+  let N₀ : ℝ := max (max Nbase Nwindow) 8
   have hN₀ : 2 ≤ N₀ :=
-    le_trans hNbase (le_max_left Nbase Nwindow)
+    le_trans (by norm_num : (2 : ℝ) ≤ 8) (le_max_right _ _)
   refine ⟨C_time, C_machine, C_work, N₀,
     hC_time, hC_machine, hC_work, hN₀, hTimed, ?_⟩
   intro N Y A H hN hY hYpow hA hAY hH
   have hNbase' : Nbase ≤ (N : ℝ) :=
-    le_trans (le_max_left Nbase Nwindow) hN
+    le_trans (le_trans (le_max_left Nbase Nwindow) (le_max_left _ 8)) hN
   have hNwindow' : Nwindow ≤ (N : ℝ) :=
-    le_trans (le_max_right Nbase Nwindow) hN
+    le_trans (le_trans (le_max_right Nbase Nwindow) (le_max_left _ 8)) hN
   obtain ⟨error, hIdentity, hError, hWork⟩ :=
     hBase N Y A H hNbase' hY hYpow hA hAY hH
   have hWindowBound := hWindow N Y H hNwindow' hYpow hH
@@ -912,9 +913,8 @@ theorem highBand_splineBernS_and_spectral_large_column_bit_cost_certificate
     highBand_spectral_query_count_le_factorization_work
       N Y H (η / 3) C_machine hWindowBound hC_machine
   have hN8 : 8 ≤ N := by
-    have hN2 : 2 ≤ N := by
-      exact_mod_cast (show (2 : ℝ) ≤ (N : ℝ) from le_trans hN₀ hN)
-    omega
+    have h8 : (8 : ℝ) ≤ (N : ℝ) := le_trans (le_max_right _ _) hN
+    exact_mod_cast h8
   obtain ⟨hS, hB, hM, hL, hJ, hpArg, hp0, hk, hq⟩ :=
     highBandEtaSpectralCertifiedParamBounds N hN8
   have hCache :=
