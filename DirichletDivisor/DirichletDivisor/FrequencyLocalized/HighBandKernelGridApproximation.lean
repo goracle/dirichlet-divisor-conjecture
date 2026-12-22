@@ -728,7 +728,7 @@ columns to `A ≤ a`; the full factorization set is retained as a uniform
 cardinality envelope. -/
 theorem highBandDyadicInteriorPairSet_approx_error_of_column_lower_bound
     (N Y A : ℕ) (U H ε : ℝ) (J : ℕ) (approx : ℝ → ℝ)
-    (hA : 1 ≤ A) (hH : 0 < H) (hε : 0 ≤ ε)
+    (hH : 0 < H) (hε : 0 ≤ ε)
     (hApprox : ∀ j ∈ Finset.range J,
       ∀ p ∈ highBandBandInteriorPairSet N Y U H
           (H * (2 : ℝ) ^ (j + 1)),
@@ -739,8 +739,8 @@ theorem highBandDyadicInteriorPairSet_approx_error_of_column_lower_bound
             ((H * (2 : ℝ) ^ (j + 1) / (p.1 : ℝ)) *
               ((N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)))| ≤ ε) :
     |(∑ j ∈ Finset.range J,
-        ∑ p ∈ highBandBandInteriorPairSet N Y U H
-            (H * (2 : ℝ) ^ (j + 1)),
+        ∑ p ∈ ((highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1)),
           highBandPairKernelContribution (N : ℝ)
             (H * (2 : ℝ) ^ (j + 1)) p) -
       (∑ j ∈ Finset.range J,
