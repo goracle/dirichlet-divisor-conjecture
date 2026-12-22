@@ -18,588 +18,6 @@ open HighBandBinaryQuotientTM2InitialInput
 
 /-- One column and one active band, restricted to the common finite prefix
 and carrying the actual phase N/a. -/
-noncomputable def highBandColumnPrefix (N a M : ℕ) (H : ℝ) (j : ℕ) : ℝ :=
-  (a : ℝ) *
-    (∑ h ∈ Finset.Icc 1 M,
-      highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
-        Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ))))
-
-/-- The middle-transition prefix over the small columns. -/
-noncomputable def highBandSmallColumnMiddlePrefix
-    (N A M : ℕ) (H : ℝ) : ℝ :=
-  ∑ a ∈ Finset.Icc 1 A,
-    (a : ℝ) *
-      (∑ h ∈ Finset.Icc 1 M,
-        highBandMiddleWeight H (h : ℝ) *
-          Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ))))
-
-/-- The finite-prefix high-band contribution over the small columns. -/
-noncomputable def highBandSmallColumnBandPrefix
-    (N A M : ℕ) (H : ℝ) : ℝ :=
-  ∑ j ∈ Finset.range (highBandFiniteBandCount N),
-    ∑ a ∈ Finset.Icc 1 A, highBandColumnPrefix N a M H j
-
-/-- The full-support high-band contribution over the small columns. -/
-noncomputable def highBandSmallColumnFullBands
-    (N A : ℕ) (H : ℝ) : ℝ :=
-  ∑ a ∈ Finset.Icc 1 A,
-    ∑ j ∈ Finset.range (highBandFiniteBandCount N),
-      highBandColumnBandHarmonicSum N a H j
-
-/-- The full-support high-band contribution over all columns. -/
-noncomputable def highBandAllColumnFullBands
-    (N Y : ℕ) (H : ℝ) : ℝ :=
-  ∑ a ∈ Finset.Icc 1 Y,
-    ∑ j ∈ Finset.range (highBandFiniteBandCount N),
-      highBandColumnBandHarmonicSum N a H j
-
-/-- The sole support overhang above the common prefix: the terminal band,
-whose scale is H·2^J with J=clog₂(N). -/
-noncomputable def highBandSmallColumnTerminalOverhang
-    (N A M : ℕ) (H : ℝ) : ℝ :=
-  ∑ a ∈ Finset.Icc 1 A,
-    (a : ℝ) *
-      (∑ h ∈ Finset.Ioc M
-        (highBandPoissonUpperIndex
-          (H * (2 : ℝ) ^ highBandFiniteBandCount N)),
-        highBandWeight
-          (H * (2 : ℝ) ^ highBandFiniteBandCount N) (h : ℝ) *
-          Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ))))
-
-/-- Exact one-band reconciliation: the canonical Poisson support is the
-common prefix plus the part above that prefix. Frequencies outside the
-canonical support vanish, so this is an identity, not an estimate. -/
-theorem highBandColumnBandHarmonicSum_eq_prefix_add_overhang
-    (N a M : ℕ) (H : ℝ) (j : ℕ)
-    (hH : 0 < H) :
-    highBandColumnBandHarmonicSum N a H j =
-      highBandColumnPrefix N a M H j +
-        (a : ℝ) *
-          (∑ h ∈ Finset.Ioc M
-            (highBandPoissonUpperIndex (H * (2 : ℝ) ^ (j + 1))),
-            highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
-              Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ)))) := by
-  let T : ℝ := H * (2 : ℝ) ^ (j + 1)
-  let lo : ℕ := highBandPoissonLowerIndex T
-  let hi : ℕ := highBandPoissonUpperIndex T
-  let U : ℕ := max M hi
-  let f : ℕ → ℝ := fun h =>
-    highBandWeight T (h : ℝ) *
-      Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ)))
-  have hT : 0 < T := by
-    dsimp [T]
-    positivity
-  have hloReal : (lo : ℝ) ≤ 2 * T / 3 :=
-    highBandPoissonLowerIndex_le T (le_of_lt hT)
-  have hhiReal : 2 * T ≤ (hi : ℝ) :=
-    le_highBandPoissonUpperIndex T
-  have hhiU : hi ≤ U := le_max_right M hi
-  have hsupport : Finset.Ioc lo hi ⊆ Finset.Icc 1 U := by
-    intro h hh
-    simp only [Finset.mem_Ioc, Finset.mem_Icc] at hh ⊢
-    constructor
-    · omega
-    · exact le_trans hh.2 hhiU
-  have hzero : ∀ h ∈ Finset.Icc 1 U, h ∉ Finset.Ioc lo hi → f h = 0 := by
-    intro h hh hnot
-    have hnot' : ¬ (lo < h ∧ h ≤ hi) := by
-      simpa only [Finset.mem_Ioc] using hnot
-    have hcases : h ≤ lo ∨ hi < h := by omega
-    rcases hcases with hle | hgt
-    · have hleReal : (h : ℝ) ≤ 2 * T / 3 :=
-        le_trans (Nat.cast_le.mpr hle) hloReal
-      have hzeroWeight := highBandWeight_zero_of_le T hT (h : ℝ) hleReal
-      simp [f, hzeroWeight]
-    · have hgtReal : 2 * T ≤ (h : ℝ) :=
-        le_trans hhiReal (Nat.cast_le.mpr (Nat.le_of_lt hgt))
-      have hzeroWeight := highBandWeight_zero_of_ge T hT (h : ℝ) hgtReal
-      simp [f, hzeroWeight]
-  have hsumSupport :
-      (∑ h ∈ Finset.Icc 1 U, f h) =
-        ∑ h ∈ Finset.Ioc lo hi, f h :=
-    (Finset.sum_subset hsupport hzero).symm
-  have hsplitSet :
-      Finset.Icc 1 U = Finset.Icc 1 M ∪ Finset.Ioc M U := by
-    ext h
-    simp only [Finset.mem_union, Finset.mem_Icc, Finset.mem_Ioc]
-    omega
-  have hdisj :
-      Disjoint (Finset.Icc 1 M) (Finset.Ioc M U) := by
-    apply Finset.disjoint_left.mpr
-    intro h hleft hright
-    simp only [Finset.mem_Icc, Finset.mem_Ioc] at hleft hright
-    omega
-  have hsplitSum :
-      (∑ h ∈ Finset.Icc 1 U, f h) =
-        (∑ h ∈ Finset.Icc 1 M, f h) +
-          ∑ h ∈ Finset.Ioc M U, f h := by
-    rw [hsplitSet, Finset.sum_union hdisj]
-  have htail :
-      (∑ h ∈ Finset.Ioc M U, f h) =
-        ∑ h ∈ Finset.Ioc M hi, f h := by
-    by_cases hMhi : M ≤ hi
-    · have hU : U = hi := max_eq_right hMhi
-      rw [hU]
-    · have hhiM : hi ≤ M := by omega
-      have hU : U = M := max_eq_left hhiM
-      rw [hU, Finset.Ioc_eq_empty_of_le hhiM]
-      simp
-  have hsupportSum :
-      (∑ h ∈ Finset.Ioc lo hi, f h) =
-        (∑ h ∈ Finset.Icc 1 M, f h) +
-          ∑ h ∈ Finset.Ioc M hi, f h := by
-    calc
-      (∑ h ∈ Finset.Ioc lo hi, f h) =
-          ∑ h ∈ Finset.Icc 1 U, f h := hsumSupport.symm
-      _ = (∑ h ∈ Finset.Icc 1 M, f h) +
-            ∑ h ∈ Finset.Ioc M U, f h := hsplitSum
-      _ = (∑ h ∈ Finset.Icc 1 M, f h) +
-            ∑ h ∈ Finset.Ioc M hi, f h := by rw [htail]
-  calc
-    highBandColumnBandHarmonicSum N a H j =
-        (a : ℝ) * (∑ h ∈ Finset.Ioc lo hi, f h) := by
-          simp [highBandColumnBandHarmonicSum, T, lo, hi, f]
-    _ = (a : ℝ) *
-          ((∑ h ∈ Finset.Icc 1 M, f h) +
-            ∑ h ∈ Finset.Ioc M hi, f h) :=
-          congrArg (fun x : ℝ => (a : ℝ) * x) hsupportSum
-    _ = (a : ℝ) * (∑ h ∈ Finset.Icc 1 M, f h) +
-          (a : ℝ) * (∑ h ∈ Finset.Ioc M hi, f h) := by ring
-    _ = highBandColumnPrefix N a M H j +
-          (a : ℝ) *
-            (∑ h ∈ Finset.Ioc M
-              (highBandPoissonUpperIndex (H * (2 : ℝ) ^ (j + 1))),
-              highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
-                Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ)))) := by
-          simp [highBandColumnPrefix, T, hi, f]
-
-/-- The small-column high-band sum differs from its common finite-prefix
-sum only by the terminal dyadic support overhang. Every earlier band is
-identically zero above the common cutoff. -/
-theorem highBandSmallColumnFullBands_eq_prefix_add_terminal
-    (N A : ℕ) (H : ℝ)
-    (hH : 0 < H) (hJ : 0 < highBandFiniteBandCount N) :
-    highBandSmallColumnFullBands N A H =
-      highBandSmallColumnBandPrefix N A
-        (⌊H * (2 : ℝ) ^ highBandFiniteBandCount N⌋₊) H +
-      highBandSmallColumnTerminalOverhang N A
-        (⌊H * (2 : ℝ) ^ highBandFiniteBandCount N⌋₊) H := by
-  let J : ℕ := highBandFiniteBandCount N
-  let M : ℕ := ⌊H * (2 : ℝ) ^ J⌋₊
-  let prefixAt (j : ℕ) : ℝ :=
-    ∑ a ∈ Finset.Icc 1 A, highBandColumnPrefix N a M H j
-  let tailAt (j : ℕ) : ℝ :=
-    ∑ a ∈ Finset.Icc 1 A,
-      (a : ℝ) *
-        (∑ h ∈ Finset.Ioc M
-          (highBandPoissonUpperIndex (H * (2 : ℝ) ^ (j + 1))),
-          highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
-            Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ))))
-  have hbandSplit : ∀ j ∈ Finset.range J,
-      (∑ a ∈ Finset.Icc 1 A, highBandColumnBandHarmonicSum N a H j) =
-        prefixAt j + tailAt j := by
-    intro j hj
-    calc
-      (∑ a ∈ Finset.Icc 1 A, highBandColumnBandHarmonicSum N a H j) =
-          ∑ a ∈ Finset.Icc 1 A,
-            (highBandColumnPrefix N a M H j +
-              (a : ℝ) *
-                (∑ h ∈ Finset.Ioc M
-                  (highBandPoissonUpperIndex (H * (2 : ℝ) ^ (j + 1))),
-                  highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
-                    Real.cos (2 * Real.pi * (h : ℝ) *
-                      ((N : ℝ) / (a : ℝ))))) := by
-            apply Finset.sum_congr rfl
-            intro a ha
-            exact highBandColumnBandHarmonicSum_eq_prefix_add_overhang
-              N a M H j hH
-      _ = prefixAt j + tailAt j := by
-            simp only [prefixAt, tailAt, Finset.sum_add_distrib]
-  have htailZero : ∀ j ∈ Finset.range J, j ≠ J - 1 → tailAt j = 0 := by
-    intro j hj hne
-    have hjlt : j + 1 < J := by
-      have := Finset.mem_range.mp hj
-      omega
-    have hinner :
-        ∀ h ∈ Finset.Ioc M
-          (highBandPoissonUpperIndex (H * (2 : ℝ) ^ (j + 1))),
-          highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) = 0 := by
-      intro h hh
-      have hgt : M < h := (Finset.mem_Ioc.mp hh).1
-      have hcut : H * (2 : ℝ) ^ J < (h : ℝ) := by
-        calc
-          H * (2 : ℝ) ^ J < (M : ℝ) + 1 := by
-            dsimp [M]
-            exact Nat.lt_floor_add_one (H * (2 : ℝ) ^ J)
-          _ ≤ (h : ℝ) := by
-            exact_mod_cast (Nat.succ_le_of_lt hgt)
-      exact highBand_lower_bands_vanish_above_cutoff
-        H hH J j hjlt h hcut
-    unfold tailAt
-    apply Finset.sum_eq_zero
-    intro a ha
-    have hinnerSum :
-        (∑ h ∈ Finset.Ioc M
-          (highBandPoissonUpperIndex (H * (2 : ℝ) ^ (j + 1))),
-          highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
-            Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ)))) = 0 := by
-      apply Finset.sum_eq_zero
-      intro h hh
-      rw [hinner h hh]
-      simp
-    simp [hinnerSum]
-  have hJ' : 0 < J := hJ
-  have hJrepr : J = (J - 1) + 1 := by omega
-  have hzero :
-      (∑ j ∈ Finset.range (J - 1), tailAt j) = 0 := by
-    apply Finset.sum_eq_zero
-    intro j hj
-    have hjlt : j < J - 1 := Finset.mem_range.mp hj
-    have hjmem : j ∈ Finset.range J :=
-      Finset.mem_range.mpr (by omega)
-    have hjne : j ≠ J - 1 := by omega
-    exact htailZero j hjmem hjne
-  have hsumRange :
-      (∑ j ∈ Finset.range ((J - 1) + 1), tailAt j) =
-        (∑ j ∈ Finset.range (J - 1), tailAt j) + tailAt (J - 1) := by
-    exact Finset.sum_range_succ (fun j => tailAt j) (J - 1)
-  have htailSum :
-      (∑ j ∈ Finset.range J, tailAt j) = tailAt (J - 1) := by
-    calc
-      (∑ j ∈ Finset.range J, tailAt j) =
-          ∑ j ∈ Finset.range ((J - 1) + 1), tailAt j := by
-            rw [Nat.sub_add_cancel hJ']
-      _ = (∑ j ∈ Finset.range (J - 1), tailAt j) +
-            tailAt (J - 1) := hsumRange
-      _ = tailAt (J - 1) := by rw [hzero, zero_add]
-  have htopScale :
-      H * (2 : ℝ) ^ ((J - 1) + 1) = H * (2 : ℝ) ^ J := by
-    rw [show (J - 1) + 1 = J by omega]
-  calc
-    highBandSmallColumnFullBands N A H =
-        ∑ j ∈ Finset.range J,
-          ∑ a ∈ Finset.Icc 1 A, highBandColumnBandHarmonicSum N a H j := by
-            simp only [highBandSmallColumnFullBands, J]
-            rw [Finset.sum_comm]
-    _ = ∑ j ∈ Finset.range J, (prefixAt j + tailAt j) := by
-          apply Finset.sum_congr rfl
-          intro j hj
-          exact hbandSplit j hj
-    _ = (∑ j ∈ Finset.range J, prefixAt j) +
-          ∑ j ∈ Finset.range J, tailAt j := Finset.sum_add_distrib
-    _ = (∑ j ∈ Finset.range J, prefixAt j) + tailAt (J - 1) := by
-          rw [htailSum]
-    _ = highBandSmallColumnBandPrefix N A M H +
-          highBandSmallColumnTerminalOverhang N A M H := by
-          simp [highBandSmallColumnBandPrefix,
-            highBandSmallColumnTerminalOverhang, J, M, prefixAt, tailAt,
-            htopScale]
-
-/-- The terminal overhang estimate with the actual separate phase N/a
-on each column. The proof takes absolute values before summing across
-columns, so it does not replace the divisor phases by one common phase. -/
-theorem highBand_terminal_overhang_phase_varying_small_columns_le
-    (A : ℕ) (T : ℝ) (phase : ℕ → ℝ) (hT : 0 < T) :
-    |∑ a ∈ Finset.Icc 1 A,
-      (a : ℝ) *
-        (∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
-          highBandWeight T (h : ℝ) *
-            Real.cos (2 * Real.pi * (h : ℝ) * phase a))| ≤
-      (A : ℝ) ^ 2 * (2 / T) := by
-  have hcolumn :
-      ∀ a ∈ Finset.Icc 1 A,
-        |(a : ℝ) *
-          (∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
-            highBandWeight T (h : ℝ) *
-              Real.cos (2 * Real.pi * (h : ℝ) * phase a))| ≤
-          (a : ℝ) *
-            (∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
-              highBandWeight T (h : ℝ)) := by
-    intro a ha
-    have hinner :
-        |∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
-          highBandWeight T (h : ℝ) *
-            Real.cos (2 * Real.pi * (h : ℝ) * phase a)| ≤
-          ∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
-            highBandWeight T (h : ℝ) := by
-      calc
-        |∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
-            highBandWeight T (h : ℝ) *
-              Real.cos (2 * Real.pi * (h : ℝ) * phase a)|
-          ≤ ∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
-              |highBandWeight T (h : ℝ) *
-                Real.cos (2 * Real.pi * (h : ℝ) * phase a)| :=
-            Finset.abs_sum_le_sum_abs _ _
-        _ ≤ ∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
-              highBandWeight T (h : ℝ) := by
-            apply Finset.sum_le_sum
-            intro h hh
-            have hhpos : 0 < (h : ℝ) := by
-              exact_mod_cast (show 0 < h by
-                have hh' := Finset.mem_Ioc.mp hh
-                omega)
-            have hw := highBand_weight_nonneg_and_le_inv_sq T (h : ℝ) hT hhpos
-            rw [abs_mul, abs_of_nonneg hw.1]
-            calc
-              highBandWeight T (h : ℝ) *
-                  |Real.cos (2 * Real.pi * (h : ℝ) * phase a)| ≤
-                highBandWeight T (h : ℝ) * 1 :=
-                  mul_le_mul_of_nonneg_left (Real.abs_cos_le_one _) hw.1
-              _ = highBandWeight T (h : ℝ) := by ring
-    rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg a)]
-    exact mul_le_mul_of_nonneg_left hinner (Nat.cast_nonneg a)
-  have hcard : (Finset.Icc 1 A).card ≤ A := by
-    rw [Nat.card_Icc]
-    omega
-  have hweight :
-      (∑ a ∈ Finset.Icc 1 A, (a : ℝ)) ≤ (A : ℝ) ^ 2 := by
-    calc
-      (∑ a ∈ Finset.Icc 1 A, (a : ℝ)) ≤
-          ∑ _a ∈ Finset.Icc 1 A, (A : ℝ) := by
-            apply Finset.sum_le_sum
-            intro a ha
-            exact_mod_cast (Finset.mem_Icc.mp ha).2
-      _ = ((Finset.Icc 1 A).card : ℝ) * (A : ℝ) := by simp
-      _ ≤ (A : ℝ) * (A : ℝ) := by
-            exact mul_le_mul_of_nonneg_right
-              (by exact_mod_cast hcard) (by positivity)
-      _ = (A : ℝ) ^ 2 := by ring
-  have hcoeff :
-      (∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
-        highBandWeight T (h : ℝ)) ≤ 2 / T := by
-    exact (highBand_terminal_overhang_coeff_sum_le
-      (⌊T⌋₊) (⌈2 * T⌉₊) T hT
-      (highBand_terminal_canonical_endpoints_le T)).trans
-      (highBand_terminal_floor_envelope_le T hT)
-  have hcoeffNonneg :
-      0 ≤ ∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
-        highBandWeight T (h : ℝ) := by
-    apply Finset.sum_nonneg
-    intro h hh
-    have hhpos : 0 < (h : ℝ) := by
-      exact_mod_cast (show 0 < h by
-        have hh' := Finset.mem_Ioc.mp hh
-        omega)
-    exact (highBand_weight_nonneg_and_le_inv_sq T (h : ℝ) hT hhpos).1
-  have hweightNonneg : 0 ≤ ∑ a ∈ Finset.Icc 1 A, (a : ℝ) := by
-    apply Finset.sum_nonneg
-    intro a ha
-    exact Nat.cast_nonneg a
-  calc
-    |∑ a ∈ Finset.Icc 1 A,
-        (a : ℝ) *
-          (∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
-            highBandWeight T (h : ℝ) *
-              Real.cos (2 * Real.pi * (h : ℝ) * phase a))|
-      ≤ ∑ a ∈ Finset.Icc 1 A,
-          |(a : ℝ) *
-            (∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
-              highBandWeight T (h : ℝ) *
-                Real.cos (2 * Real.pi * (h : ℝ) * phase a))| :=
-        Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ a ∈ Finset.Icc 1 A,
-          (a : ℝ) *
-            (∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
-              highBandWeight T (h : ℝ)) := Finset.sum_le_sum hcolumn
-    _ = (∑ a ∈ Finset.Icc 1 A, (a : ℝ)) *
-          (∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
-            highBandWeight T (h : ℝ)) := by
-              rw [← Finset.sum_mul]
-    _ ≤ (A : ℝ) ^ 2 * (2 / T) := by
-          calc
-            _ ≤ (A : ℝ) ^ 2 *
-                (∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
-                  highBandWeight T (h : ℝ)) :=
-              mul_le_mul_of_nonneg_right hweight hcoeffNonneg
-            _ ≤ (A : ℝ) ^ 2 * (2 / T) :=
-              mul_le_mul_of_nonneg_left hcoeff (by positivity)
-
-/-- Complete small-column plus large-column spectral certificate. The
-small-column Bernoulli/spline block is already evaluated by
-HighBandSplineFourierBridge; only the top-band finite-support overhang
-is charged here. The large columns use the dual-cached floor-grid evaluator
-and the actual repeated-factorization TM2. The only algorithmic premise is
-the external single-call subexponential Nat.minFac contract. -/
-theorem highBand_splineBernS_and_spectral_large_column_certificate
-    (M : HighBandMinFacMachine)
-    (hTime : HighBandSubexponentialBitTime M.machine.time)
-    (η : ℝ) (hη : 0 < η) :
-    ∃ C_time C_machine C_work N₀ : ℝ,
-      0 ≤ C_time ∧ 0 ≤ C_machine ∧ 0 ≤ C_work ∧ 2 ≤ N₀ ∧
-      (∀ m : ℕ, 0 < m →
-        ∃ final : Turing.TM2.Cfg
-            (QuotientLiftGlobalAlphabet M)
-            (QuotientLiftGlobalLabel M)
-            (QuotientLiftGlobalState M),
-          ∃ totalSteps : ℕ,
-            Nonempty (Turing.TM2OutputsInTime
-              (highBandMinFacQuotientFinTM2 M)
-              (highBandMinFacQuotientInput M m)
-              (some (final.stk (factorAccumulator M))) totalSteps)
-            ∧ quotientFactorAccumulatorDecode M
-                (final.stk (factorAccumulator M)) =
-                  some (quotientMinFacFactorSequence m)
-            ∧ (quotientMinFacFactorSequence m).prod = m
-            ∧ (totalSteps : ℝ) ≤ C_time * (m : ℝ) ^ (η / 3)) ∧
-      ∀ N Y A : ℕ, ∀ H : ℝ,
-        N₀ ≤ (N : ℝ) →
-        1 ≤ Y →
-        Y ^ 30 ≤ N ^ 11 →
-        1 ≤ A → A ≤ Y →
-        (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
-        ∃ error : ℝ,
-          highBandSmallColumnMiddlePrefix N (A - 1)
-              (⌊H * (2 : ℝ) ^ highBandFiniteBandCount N⌋₊) H +
-            highBandAllColumnFullBands N Y H =
-          (-2 * Real.pi ^ 2) *
-              (splineBernS 0 1 N (A - 1) : ℝ) +
-            (∑ j ∈ Finset.range (highBandFiniteBandCount N),
-              ∑ p ∈ (highBandBandInteriorPairSet N Y
-                  (9 * (Real.log (N : ℝ)) ^ 2) H
-                  (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
-                highBandPairKernelApproxContribution (N : ℝ)
-                  (H * (2 : ℝ) ^ (j + 1)) p
-                  (highBandEtaSpectralKernelFloorGridValue N)) +
-            error
-          ∧ |error| ≤
-              2 / (N : ℝ) +
-                ((A - 1 : ℕ) : ℝ) ^ 2 /
-                  (⌊H * (2 : ℝ) ^ highBandFiniteBandCount N⌋₊ : ℝ) +
-                ((A - 1 : ℕ) : ℝ) ^ 2 *
-                  (2 / (H * (2 : ℝ) ^ highBandFiniteBandCount N)) ∧
-          highBandFactorizationWork N Y (highBandFiniteBandCount N)
-            (9 * (Real.log (N : ℝ)) ^ 2) H
-            (fun m =>
-              C_machine * (m : ℝ) ^ (η / 3) +
-                highBandDivisorGenerationBitCostUpperBound m) ≤
-            C_work * (N : ℝ) ^ (3 / 10 + η) := by
-  obtain ⟨C_time, C_machine, C_work, N₀,
-      hC_time, hC_machine, hC_work, hN₀, hTimed, hMachine⟩ :=
-    highBand_split_spectral_harmonic_and_minFac_tm2_rpow_certificate_of_balanced_window_and_scale
-      M hTime η hη
-  refine ⟨C_time, C_machine, C_work, N₀,
-    hC_time, hC_machine, hC_work, hN₀, hTimed, ?_⟩
-  intro N Y A H hN hY hYpow hA hAY hH
-  obtain ⟨errorMachine, hMachineEq, hMachineError, hWork⟩ :=
-    hMachine N Y A H hN hY hYpow hA hAY hH
-  let J : ℕ := highBandFiniteBandCount N
-  let Mprefix : ℕ := ⌊H * (2 : ℝ) ^ J⌋₊
-  let Asmall : ℕ := A - 1
-  let middle := highBandSmallColumnMiddlePrefix N Asmall Mprefix H
-  let bandsPrefix := highBandSmallColumnBandPrefix N Asmall Mprefix H
-  let spline := (-2 * Real.pi ^ 2) * (splineBernS 0 1 N Asmall : ℝ)
-  let spectral :=
-    ∑ j ∈ Finset.range J,
-      ∑ p ∈ (highBandBandInteriorPairSet N Y
-          (9 * (Real.log (N : ℝ)) ^ 2) H
-          (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
-        highBandPairKernelApproxContribution (N : ℝ)
-          (H * (2 : ℝ) ^ (j + 1)) p
-          (highBandEtaSpectralKernelFloorGridValue N)
-  have hN2 : 2 ≤ N := by
-    exact_mod_cast (show (2 : ℝ) ≤ (N : ℝ) from le_trans hN₀ hN)
-  have hJpos : 0 < J := by
-    dsimp [J, highBandFiniteBandCount]
-    have hpow := Nat.le_pow_clog Nat.one_lt_two N
-    by_contra h
-    have hJzero : Nat.clog 2 N = 0 := by omega
-    rw [hJzero] at hpow
-    norm_num at hpow
-    omega
-  have hNreal : 1 ≤ (N : ℝ) := by
-    exact_mod_cast (show 1 ≤ N by omega)
-  have hHone : 1 ≤ H :=
-    (Real.one_le_rpow hNreal (by norm_num : 0 ≤ (1 / 15 : ℝ))).trans hH
-  have hHpos : 0 < H := lt_of_lt_of_le zero_lt_one hHone
-  have hMpos : 1 ≤ Mprefix := by
-    have hpow : 1 ≤ (2 : ℝ) ^ J := one_le_pow₀ (by norm_num)
-    have hprod : 1 ≤ H * (2 : ℝ) ^ J :=
-      calc
-        1 ≤ H := hHone
-        _ = H * 1 := (mul_one H).symm
-        _ ≤ H * (2 : ℝ) ^ J :=
-          mul_le_mul_of_nonneg_left hpow hHpos.le
-    have hfloor : 0 < Mprefix := by
-      dsimp [Mprefix]
-      exact Nat.floor_pos.mpr hprod
-    omega
-  have hcut : (Mprefix : ℝ) ≤ H * (2 : ℝ) ^ J := by
-    dsimp [Mprefix]
-    exact Nat.floor_le (by positivity)
-  let tail := highBandSmallColumnTerminalOverhang N Asmall Mprefix H
-  have hsmallSplit :
-      highBandSmallColumnFullBands N Asmall H =
-        bandsPrefix + tail := by
-    simpa [Asmall, bandsPrefix, tail, Mprefix, J,
-      highBandSmallColumnBandPrefix, highBandSmallColumnTerminalOverhang] using
-      (highBandSmallColumnFullBands_eq_prefix_add_terminal
-        N (A - 1) H hHpos hJpos)
-  have hBernoulli :
-      |spline - (middle + bandsPrefix)| ≤
-        (Asmall : ℝ) ^ 2 / (Mprefix : ℝ) := by
-    simpa [spline, middle, bandsPrefix, Asmall, Mprefix, J,
-      highBandSmallColumnMiddlePrefix, highBandSmallColumnBandPrefix,
-      highBandColumnPrefix] using
-      (highBand_splineBernS_spectral_prefix_le
-        (A - 1) Mprefix N (highBandFiniteBandCount N) H
-        hMpos hHpos hcut)
-  have hterminal :
-      |tail| ≤ (Asmall : ℝ) ^ 2 *
-        (2 / (H * (2 : ℝ) ^ J)) := by
-    simpa [tail, Asmall, Mprefix, J,
-      highBandSmallColumnTerminalOverhang, highBandPoissonUpperIndex] using
-      (highBand_terminal_overhang_phase_varying_small_columns_le
-        Asmall (H * (2 : ℝ) ^ highBandFiniteBandCount N)
-        (fun a => (N : ℝ) / (a : ℝ)) (by positivity))
-  have hMachineEq' :
-      highBandAllColumnFullBands N Y H =
-        highBandSmallColumnFullBands N Asmall H +
-          spectral + errorMachine := by
-    simpa [highBandAllColumnFullBands, highBandSmallColumnFullBands,
-      J, Asmall, spectral] using hMachineEq
-  let errorBern : ℝ := middle + bandsPrefix - spline
-  let error : ℝ := errorMachine + tail + errorBern
-  have hdecomp :
-      middle + highBandAllColumnFullBands N Y H =
-        spline + spectral + error := by
-    rw [hMachineEq', hsmallSplit]
-    dsimp [error, errorBern]
-    ring
-  have hBernoulliError :
-      |errorBern| ≤ (Asmall : ℝ) ^ 2 / (Mprefix : ℝ) := by
-    dsimp [errorBern]
-    calc
-      |middle + bandsPrefix - spline| =
-          |spline - (middle + bandsPrefix)| := abs_sub_comm _ _
-      _ ≤ (Asmall : ℝ) ^ 2 / (Mprefix : ℝ) := hBernoulli
-  have herrorBound :
-      |error| ≤
-        2 / (N : ℝ) +
-          (Asmall : ℝ) ^ 2 / (Mprefix : ℝ) +
-          (Asmall : ℝ) ^ 2 * (2 / (H * (2 : ℝ) ^ J)) := by
-    dsimp [error]
-    calc
-      |errorMachine + tail + errorBern| ≤
-          |errorMachine + tail| + |errorBern| := abs_add_le _ _
-      _ ≤ (|errorMachine| + |tail|) + |errorBern| := by
-          exact add_le_add (abs_add_le errorMachine tail) le_rfl
-      _ ≤ (2 / (N : ℝ) +
-            (Asmall : ℝ) ^ 2 * (2 / (H * (2 : ℝ) ^ J))) +
-            (Asmall : ℝ) ^ 2 / (Mprefix : ℝ) := by
-          exact add_le_add
-            (add_le_add hMachineError hterminal) hBernoulliError
-      _ = 2 / (N : ℝ) +
-            (Asmall : ℝ) ^ 2 / (Mprefix : ℝ) +
-            (Asmall : ℝ) ^ 2 * (2 / (H * (2 : ℝ) ^ J)) := by ring
-  refine ⟨error, hdecomp, ?_, ?_⟩
-  · simpa [Asmall, Mprefix, J] using herrorBound
-  · simpa [J] using hWork
-
-
-
-/-- Schoolbook bit-operation count for one materialized dual-cache
-setup, Q real-frequency queries, its one-time Taylor table, and both Machin
-constant constructions. -/
 def highBandEtaSpectralDualCacheMultiQueryBitCost
     (Q M L J pArg p0 k q S Cword Cwide W : ℕ) : ℕ :=
   highBandEtaSpectralMultiQueryWordOperations
@@ -816,131 +234,7 @@ work bound, and the *multi-query* schoolbook bit ledger for every pair-band
 evaluation. The cache setup and both Machin constants are charged once.
 The only algorithmic premise is the external single-call subexponential
 Nat.minFac contract. -/
-theorem highBand_splineBernS_and_spectral_large_column_bit_cost_certificate
-    (M : HighBandMinFacMachine)
-    (hTime : HighBandSubexponentialBitTime M.machine.time)
-    (η : ℝ) (hη : 0 < η) (Cword Cwide : ℕ) :
-    ∃ C_time C_machine C_work N₀ : ℝ,
-      0 ≤ C_time ∧ 0 ≤ C_machine ∧ 0 ≤ C_work ∧ 2 ≤ N₀ ∧
-      (∀ m : ℕ, 0 < m →
-        ∃ final : Turing.TM2.Cfg
-            (QuotientLiftGlobalAlphabet M)
-            (QuotientLiftGlobalLabel M)
-            (QuotientLiftGlobalState M),
-          ∃ totalSteps : ℕ,
-            Nonempty (Turing.TM2OutputsInTime
-              (highBandMinFacQuotientFinTM2 M)
-              (highBandMinFacQuotientInput M m)
-              (some (final.stk (factorAccumulator M))) totalSteps)
-            ∧ quotientFactorAccumulatorDecode M
-                (final.stk (factorAccumulator M)) =
-                  some (quotientMinFacFactorSequence m)
-            ∧ (quotientMinFacFactorSequence m).prod = m
-            ∧ (totalSteps : ℝ) ≤ C_time * (m : ℝ) ^ (η / 3)) ∧
-      ∀ N Y A : ℕ, ∀ H : ℝ,
-        N₀ ≤ (N : ℝ) →
-        1 ≤ Y →
-        Y ^ 30 ≤ N ^ 11 →
-        1 ≤ A → A ≤ Y →
-        (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
-        ∃ error : ℝ,
-          highBandSmallColumnMiddlePrefix N (A - 1)
-              (⌊H * (2 : ℝ) ^ highBandFiniteBandCount N⌋₊) H +
-            highBandAllColumnFullBands N Y H =
-          (-2 * Real.pi ^ 2) *
-              (splineBernS 0 1 N (A - 1) : ℝ) +
-            (∑ j ∈ Finset.range (highBandFiniteBandCount N),
-              ∑ p ∈ (highBandBandInteriorPairSet N Y
-                  (9 * (Real.log (N : ℝ)) ^ 2) H
-                  (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
-                highBandPairKernelApproxContribution (N : ℝ)
-                  (H * (2 : ℝ) ^ (j + 1)) p
-                  (highBandEtaSpectralKernelFloorGridValue N)) +
-            error
-          ∧ |error| ≤
-              2 / (N : ℝ) +
-                ((A - 1 : ℕ) : ℝ) ^ 2 /
-                  (⌊H * (2 : ℝ) ^ highBandFiniteBandCount N⌋₊ : ℝ) +
-                ((A - 1 : ℕ) : ℝ) ^ 2 *
-                  (2 / (H * (2 : ℝ) ^ highBandFiniteBandCount N)) ∧
-          highBandFactorizationWork N Y (highBandFiniteBandCount N)
-            (9 * (Real.log (N : ℝ)) ^ 2) H
-            (fun m =>
-              C_machine * (m : ℝ) ^ (η / 3) +
-                highBandDivisorGenerationBitCostUpperBound m) ≤
-            C_work * (N : ℝ) ^ (3 / 10 + η) ∧
-          ((highBandFiniteBandCount N *
-              (highBandFactorizationPairSet N Y
-                (9 * (Real.log (N : ℝ)) ^ 2) H).card : ℕ) : ℝ) ≤
-            highBandFactorizationWork N Y (highBandFiniteBandCount N)
-              (9 * (Real.log (N : ℝ)) ^ 2) H
-              (fun m =>
-                C_machine * (m : ℝ) ^ (η / 3) +
-                  highBandDivisorGenerationBitCostUpperBound m) ∧
-          highBandEtaSpectralDualCacheMultiQueryBitCostTotal
-            (highBandFiniteBandCount N *
-              (highBandFactorizationPairSet N Y
-                (9 * (Real.log (N : ℝ)) ^ 2) H).card)
-            (highBandEtaSpectralGridSize N)
-            (highBandEtaSpectralPrimitiveCutoff N)
-            (highBandKernelDyadicNodeCount (N : ℝ))
-            (highBandEtaSpectralArgumentBits N)
-            (highBandEtaSpectralPiBits N)
-            (highBandEtaSpectralRangeBits N)
-            (highBandEtaSpectralOutputBits N)
-            (highBandEtaSpectralScaleParameter N)
-            highBandEtaSpectralDimensionConstant
-            Cword Cwide highBandEtaSpectralWordWidthConstant := by
-  obtain ⟨C_time, C_machine, C_work, Nbase,
-      hC_time, hC_machine, hC_work, hNbase, hTimed, hBase⟩ :=
-    highBand_splineBernS_and_spectral_large_column_certificate
-      M hTime η hη
-  obtain ⟨Nwindow, hNwindow, hWindow⟩ :=
-    highBand_common_window_radius_lt_self
-  let N₀ : ℝ := max (max Nbase Nwindow) 8
-  have hN₀ : 2 ≤ N₀ :=
-    le_trans (by norm_num : (2 : ℝ) ≤ 8) (le_max_right _ _)
-  refine ⟨C_time, C_machine, C_work, N₀,
-    hC_time, hC_machine, hC_work, hN₀, hTimed, ?_⟩
-  intro N Y A H hN hY hYpow hA hAY hH
-  have hNbase' : Nbase ≤ (N : ℝ) :=
-    le_trans (le_trans (le_max_left Nbase Nwindow) (le_max_left _ 8)) hN
-  have hNwindow' : Nwindow ≤ (N : ℝ) :=
-    le_trans (le_trans (le_max_right Nbase Nwindow) (le_max_left _ 8)) hN
-  obtain ⟨error, hIdentity, hError, hWork⟩ :=
-    hBase N Y A H hNbase' hY hYpow hA hAY hH
-  have hWindowBound := hWindow N Y H hNwindow' hYpow hH
-  have hQueries :=
-    highBand_spectral_query_count_le_factorization_work
-      N Y H (η / 3) C_machine hWindowBound hC_machine
-  have hN8 : 8 ≤ N := by
-    have h8 : (8 : ℝ) ≤ (N : ℝ) := le_trans (le_max_right _ _) hN
-    exact_mod_cast h8
-  obtain ⟨hS, hB, hM, hL, hJ, hpArg, hp0, hk, hq⟩ :=
-    highBandEtaSpectralCertifiedParamBounds N hN8
-  have hCache :=
-    highBandEtaSpectralDualCacheMultiQueryBitCost_le_of_width
-      (highBandFiniteBandCount N *
-        (highBandFactorizationPairSet N Y
-          (9 * (Real.log (N : ℝ)) ^ 2) H).card)
-      (highBandEtaSpectralGridSize N)
-      (highBandEtaSpectralPrimitiveCutoff N)
-      (highBandKernelDyadicNodeCount (N : ℝ))
-      (highBandEtaSpectralArgumentBits N)
-      (highBandEtaSpectralPiBits N)
-      (highBandEtaSpectralRangeBits N)
-      (highBandEtaSpectralOutputBits N)
-      (highBandEtaSpectralScaleParameter N)
-      highBandEtaSpectralDimensionConstant
-      Cword Cwide highBandEtaSpectralWordWidthConstant
-      hS hB hM hL hJ hpArg hp0 hk hq
-  exact ⟨error, hIdentity, hError, hWork, hQueries, hCache⟩
 
-
-
-/-- The eighth power of the concrete spectral precision scale is
-subpolynomial. We retain an arbitrary positive exponent for the final
-bit-time absorption, rather than unfolding the schedule constants. -/
 theorem highBandEtaSpectralScaleParameter_pow8_rpow_envelope
     (ε : ℝ) (hε : 0 < ε) :
     ∃ Cscale : ℝ, 0 ≤ Cscale ∧
@@ -1129,6 +423,16 @@ spectral decomposition, the explicit error, the genuine repeated-factor
 TM2 witness, and a combined factorization-plus-cached-evaluator cost
 \(O(N^{3/10+\eta})\). The sole algorithmic premise is the external
 single-call subexponential Nat.minFac contract. -/
+
+
+/-- Exact small-column Bernoulli term plus the restricted large-column
+high-band spectral evaluator. Small columns are not approximated by a finite
+Fourier prefix: their complete B2({N/a}) contribution is evaluated exactly
+by splineBernS. The remaining large-column high-band harmonic sum is replaced
+by the dual-cached floor-grid evaluator with error at most 2/N. The combined
+factorization and cache-query bit cost is O(N^(3/10+eta)). The only
+algorithmic premise is the external single-call subexponential Nat.minFac
+contract. -/
 theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificate
     (M : HighBandMinFacMachine)
     (hTime : HighBandSubexponentialBitTime M.machine.time)
@@ -1158,11 +462,13 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
         1 ≤ A → A ≤ Y →
         (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
         ∃ error : ℝ,
-          highBandSmallColumnMiddlePrefix N (A - 1)
-              (⌊H * (2 : ℝ) ^ highBandFiniteBandCount N⌋₊) H +
-            highBandAllColumnFullBands N Y H =
-          (-2 * Real.pi ^ 2) *
-              (splineBernS 0 1 N (A - 1) : ℝ) +
+          ((-2 * Real.pi ^ 2) *
+              (splineBernS 0 1 N (A - 1) : ℝ)) +
+            (∑ a ∈ Finset.Icc A Y,
+              ∑ j ∈ Finset.range (highBandFiniteBandCount N),
+                highBandColumnBandHarmonicSum N a H j) =
+          ((-2 * Real.pi ^ 2) *
+              (splineBernS 0 1 N (A - 1) : ℝ)) +
             (∑ j ∈ Finset.range (highBandFiniteBandCount N),
               ∑ p ∈ (highBandBandInteriorPairSet N Y
                   (9 * (Real.log (N : ℝ)) ^ 2) H
@@ -1171,47 +477,56 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
                   (H * (2 : ℝ) ^ (j + 1)) p
                   (highBandEtaSpectralKernelFloorGridValue N)) +
             error
-          ∧ |error| ≤
-              2 / (N : ℝ) +
-                ((A - 1 : ℕ) : ℝ) ^ 2 /
-                  (⌊H * (2 : ℝ) ^ highBandFiniteBandCount N⌋₊ : ℝ) +
-                ((A - 1 : ℕ) : ℝ) ^ 2 *
-                  (2 / (H * (2 : ℝ) ^ highBandFiniteBandCount N)) ∧
-          highBandFactorizationWork N Y (highBandFiniteBandCount N)
-            (9 * (Real.log (N : ℝ)) ^ 2) H
-            (fun m =>
-              C_machine * (m : ℝ) ^ (η / 6) +
-                highBandDivisorGenerationBitCostUpperBound m) ≤
-            C_work * (N : ℝ) ^ (3 / 10 + η / 2) ∧
-          highBandFactorizationWork N Y (highBandFiniteBandCount N)
-            (9 * (Real.log (N : ℝ)) ^ 2) H
-            (fun m =>
-              C_machine * (m : ℝ) ^ (η / 6) +
-                highBandDivisorGenerationBitCostUpperBound m) +
-          ((highBandEtaSpectralDualCacheMultiQueryBitCost
-            (highBandFiniteBandCount N *
-              (highBandFactorizationPairSet N Y
-                (9 * (Real.log (N : ℝ)) ^ 2) H).card)
-            (highBandEtaSpectralGridSize N)
-            (highBandEtaSpectralPrimitiveCutoff N)
-            (highBandKernelDyadicNodeCount (N : ℝ))
-            (highBandEtaSpectralArgumentBits N)
-            (highBandEtaSpectralPiBits N)
-            (highBandEtaSpectralRangeBits N)
-            (highBandEtaSpectralOutputBits N)
-            (highBandEtaSpectralScaleParameter N)
-            Cword Cwide highBandEtaSpectralWordWidthConstant : ℕ) : ℝ) ≤
+          ∧ |error| ≤ 2 / (N : ℝ)
+          ∧ (-2 * Real.pi ^ 2) *
+              (splineBernS 0 1 N (A - 1) : ℝ) =
+            Real.pi ^ 2 *
+              (∑ a ∈ Finset.Icc 1 (A - 1),
+                (a : ℝ) * B2 (fr ((N : ℝ) / (a : ℝ))))
+          ∧ highBandFactorizationWork N Y (highBandFiniteBandCount N)
+              (9 * (Real.log (N : ℝ)) ^ 2) H
+              (fun m =>
+                C_machine * (m : ℝ) ^ (η / 6) +
+                  highBandDivisorGenerationBitCostUpperBound m) ≤
+            C_work * (N : ℝ) ^ (3 / 10 + η / 2)
+          ∧ highBandFactorizationWork N Y (highBandFiniteBandCount N)
+              (9 * (Real.log (N : ℝ)) ^ 2) H
+              (fun m =>
+                C_machine * (m : ℝ) ^ (η / 6) +
+                  highBandDivisorGenerationBitCostUpperBound m) +
+            ((highBandEtaSpectralDualCacheMultiQueryBitCost
+              (highBandFiniteBandCount N *
+                (highBandFactorizationPairSet N Y
+                  (9 * (Real.log (N : ℝ)) ^ 2) H).card)
+              (highBandEtaSpectralGridSize N)
+              (highBandEtaSpectralPrimitiveCutoff N)
+              (highBandKernelDyadicNodeCount (N : ℝ))
+              (highBandEtaSpectralArgumentBits N)
+              (highBandEtaSpectralPiBits N)
+              (highBandEtaSpectralRangeBits N)
+              (highBandEtaSpectralOutputBits N)
+              (highBandEtaSpectralScaleParameter N)
+              Cword Cwide highBandEtaSpectralWordWidthConstant : ℕ) : ℝ) ≤
             C_total * (N : ℝ) ^ (3 / 10 + η) := by
   have hηhalf : 0 < η / 2 := by positivity
-  obtain ⟨C_time, C_machine, C_work, N₀, hC_time, hC_machine,
-      hC_work, hN₀, hTimed, hFull⟩ :=
-    highBand_splineBernS_and_spectral_large_column_bit_cost_certificate
-      M hTime (η / 2) hηhalf Cword Cwide
+  obtain ⟨C_time, C_machine, C_work, Nbase,
+      hC_time, hC_machine, hC_work, hNbase, hTimed, hRestricted⟩ :=
+    highBand_restricted_spectral_harmonic_and_minFac_tm2_rpow_certificate
+      M hTime (η / 2) hηhalf
+  obtain ⟨Nwindow, hNwindow, hWindow⟩ :=
+    highBand_common_window_radius_lt_self
+  let Nscale : ℝ := (3 / 2 : ℝ) ^ 15
+  let N₀ : ℝ := max Nbase (max Nwindow Nscale)
+  have hN₀ : 2 ≤ N₀ := by
+    have hbase : (2 : ℝ) ≤ Nscale := by norm_num [Nscale]
+    have hscaleMax : Nscale ≤ max Nwindow Nscale := le_max_right _ _
+    have hMax : max Nwindow Nscale ≤ max Nbase (max Nwindow Nscale) :=
+      le_max_right _ _
+    exact le_trans hbase (le_trans hscaleMax hMax)
   obtain ⟨C_cache, hC_cache, hCacheEnvelope⟩ :=
     highBandEtaSpectralDualCacheMultiQueryBitCost_rpow_envelope
       η C_work hη hC_work Cword Cwide
       highBandEtaSpectralDimensionConstant
-      highBandEtaSpectralWordWidthConstant
   let C_total : ℝ := C_work + C_cache
   have hC_total : 0 ≤ C_total := by
     dsimp [C_total]
@@ -1220,16 +535,105 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
     hC_time, hC_machine, hC_work, hC_cache, hC_total, hN₀,
     hTimed, ?_⟩
   intro N Y A H hN hY hYpow hA hAY hH
-  obtain ⟨error, hIdentity, hError, hWork, hQueryCount, hCache⟩ :=
-    hFull N Y A H hN hY hYpow hA hAY hH
-  have hN2 : 2 ≤ N := by
-    exact_mod_cast (show (2 : ℝ) ≤ (N : ℝ) from le_trans hN₀ hN)
+  have hNbase' : Nbase ≤ (N : ℝ) :=
+    le_trans (le_max_left Nbase (max Nwindow Nscale)) hN
+  have hNwindow' : Nwindow ≤ (N : ℝ) :=
+    le_trans
+      (le_trans (le_max_left Nwindow Nscale)
+        (le_max_right Nbase (max Nwindow Nscale))) hN
+  have hNscale' : Nscale ≤ (N : ℝ) :=
+    le_trans
+      (le_trans (le_max_right Nwindow Nscale)
+        (le_max_right Nbase (max Nwindow Nscale))) hN
+  have hwindow := hWindow N Y H hNwindow' hYpow hH
+  have hN8 : 8 ≤ N := by
+    have h8 : (8 : ℝ) ≤ Nscale := by norm_num [Nscale]
+    exact_mod_cast (le_trans h8 hNscale')
+  have hN2 : 2 ≤ N := by omega
+  have hNreal : 1 ≤ (N : ℝ) := by
+    exact_mod_cast (show 1 ≤ N by omega)
+  have hHscale :
+      (3 / 2 : ℝ) ≤ (N : ℝ) ^ (1 / 15 : ℝ) := by
+    have hroot0 :
+        Nscale ^ (1 / 15 : ℝ) ≤ (N : ℝ) ^ (1 / 15 : ℝ) :=
+      Real.rpow_le_rpow (by positivity) hNscale' (by norm_num)
+    have hrootEq :
+        Nscale ^ (1 / 15 : ℝ) = (3 / 2 : ℝ) := by
+      dsimp [Nscale]
+      rw [← Real.rpow_natCast (3 / 2 : ℝ) 15,
+        ← Real.rpow_mul (by norm_num : 0 ≤ (3 / 2 : ℝ))]
+      norm_num
+    rw [← hrootEq]
+    exact hroot0
+  have hHpoisson : (3 / 2 : ℝ) ≤ H := hHscale.trans hH
+  obtain ⟨hRestrictedError, hWork⟩ :=
+    hRestricted N Y A H hNbase' hY hYpow hA hAY hH hHpoisson hwindow
+  let largeHarmonic : ℝ :=
+    ∑ a ∈ Finset.Icc A Y,
+      ∑ j ∈ Finset.range (highBandFiniteBandCount N),
+        highBandColumnBandHarmonicSum N a H j
+  let spectral : ℝ :=
+    ∑ j ∈ Finset.range (highBandFiniteBandCount N),
+      ∑ p ∈ (highBandBandInteriorPairSet N Y
+          (9 * (Real.log (N : ℝ)) ^ 2) H
+          (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
+        highBandPairKernelApproxContribution (N : ℝ)
+          (H * (2 : ℝ) ^ (j + 1)) p
+          (highBandEtaSpectralKernelFloorGridValue N)
+  let smallBernoulli : ℝ :=
+    (-2 * Real.pi ^ 2) * (splineBernS 0 1 N (A - 1) : ℝ)
+  let error : ℝ := largeHarmonic - spectral
+  have hError : |error| ≤ 2 / (N : ℝ) := by
+    simpa [error, largeHarmonic, spectral] using hRestrictedError
+  have hBernoulli :
+      smallBernoulli =
+        Real.pi ^ 2 *
+          (∑ a ∈ Finset.Icc 1 (A - 1),
+            (a : ℝ) * B2 (fr ((N : ℝ) / (a : ℝ)))) := by
+    dsimp [smallBernoulli]
+    rw [highBand_splineBernS_zero_eq_real_B2]
+    ring
+  have hQueryCount :=
+    highBand_spectral_query_count_le_factorization_work
+      N Y H (η / 2) C_machine hwindow hC_machine
   have hQbound :
       ((highBandFiniteBandCount N *
           (highBandFactorizationPairSet N Y
             (9 * (Real.log (N : ℝ)) ^ 2) H).card : ℕ) : ℝ) ≤
         C_work * (N : ℝ) ^ (3 / 10 + η / 2) :=
     hQueryCount.trans hWork
+  obtain ⟨hS, hB, hM, hL, hJ, hpArg, hp0, hk, hq⟩ :=
+    highBandEtaSpectralCertifiedParamBounds N hN8
+  have hCache :
+      highBandEtaSpectralDualCacheMultiQueryBitCostTotal
+        (highBandFiniteBandCount N *
+          (highBandFactorizationPairSet N Y
+            (9 * (Real.log (N : ℝ)) ^ 2) H).card)
+        (highBandEtaSpectralGridSize N)
+        (highBandEtaSpectralPrimitiveCutoff N)
+        (highBandKernelDyadicNodeCount (N : ℝ))
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N)
+        (highBandEtaSpectralOutputBits N)
+        (highBandEtaSpectralScaleParameter N)
+        highBandEtaSpectralDimensionConstant Cword Cwide
+        highBandEtaSpectralWordWidthConstant := by
+    exact highBandEtaSpectralDualCacheMultiQueryBitCost_le_of_width
+      (highBandFiniteBandCount N *
+        (highBandFactorizationPairSet N Y
+          (9 * (Real.log (N : ℝ)) ^ 2) H).card)
+      (highBandEtaSpectralGridSize N)
+      (highBandEtaSpectralPrimitiveCutoff N)
+      (highBandKernelDyadicNodeCount (N : ℝ))
+      (highBandEtaSpectralArgumentBits N)
+      (highBandEtaSpectralPiBits N)
+      (highBandEtaSpectralRangeBits N)
+      (highBandEtaSpectralOutputBits N)
+      (highBandEtaSpectralScaleParameter N)
+      highBandEtaSpectralDimensionConstant Cword Cwide
+      highBandEtaSpectralWordWidthConstant
+      hS hB hM hL hJ hpArg hp0 hk hq
   have hCacheBound :=
     hCacheEnvelope N
       (highBandFiniteBandCount N *
@@ -1242,29 +646,28 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
       (highBandEtaSpectralPiBits N)
       (highBandEtaSpectralRangeBits N)
       (highBandEtaSpectralOutputBits N)
-      hN2 hQbound hCache
-  have hNreal : 1 ≤ (N : ℝ) := by
-    exact_mod_cast (show 1 ≤ N by omega)
-  have hNpos : 0 < (N : ℝ) := lt_of_lt_of_le zero_lt_one hNreal
-  have hηpow : 1 ≤ (N : ℝ) ^ (η / 2) :=
-    Real.one_le_rpow hNreal (by positivity)
+      highBandEtaSpectralWordWidthConstant
+      hN8 hQbound hCache
   have hRpow :
       (N : ℝ) ^ (3 / 10 + η / 2) ≤
         (N : ℝ) ^ (3 / 10 + η) := by
-    have heq :
+    have hNpos : 0 < (N : ℝ) := lt_of_lt_of_le zero_lt_one hNreal
+    have hhalf : 1 ≤ (N : ℝ) ^ (η / 2) :=
+      Real.one_le_rpow hNreal (by positivity)
+    have hcombine :
         (N : ℝ) ^ (3 / 10 + η) =
           (N : ℝ) ^ (3 / 10 + η / 2) *
             (N : ℝ) ^ (η / 2) := by
       rw [← Real.rpow_add hNpos]
       congr 1
       ring
-    rw [heq]
+    rw [hcombine]
     calc
       (N : ℝ) ^ (3 / 10 + η / 2) =
           (N : ℝ) ^ (3 / 10 + η / 2) * 1 := by ring
       _ ≤ (N : ℝ) ^ (3 / 10 + η / 2) *
           (N : ℝ) ^ (η / 2) :=
-        mul_le_mul_of_nonneg_left hηpow (by positivity)
+        mul_le_mul_of_nonneg_left hhalf (by positivity)
   have hWorkFinal :
       highBandFactorizationWork N Y (highBandFiniteBandCount N)
         (9 * (Real.log (N : ℝ)) ^ 2) H
@@ -1272,8 +675,7 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
           C_machine * (m : ℝ) ^ (η / 6) +
             highBandDivisorGenerationBitCostUpperBound m) ≤
         C_work * (N : ℝ) ^ (3 / 10 + η) :=
-    hWork.trans
-      (mul_le_mul_of_nonneg_left hRpow hC_work)
+    hWork.trans (mul_le_mul_of_nonneg_left hRpow hC_work)
   have hTotalBound :
       highBandFactorizationWork N Y (highBandFiniteBandCount N)
         (9 * (Real.log (N : ℝ)) ^ 2) H
@@ -1301,7 +703,10 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
       _ = C_total * (N : ℝ) ^ (3 / 10 + η) := by
         dsimp [C_total]
         ring
-  exact ⟨error, hIdentity, hError, hWork, hTotalBound⟩
+  refine ⟨error, ?_, hError, hBernoulli, hWork, hTotalBound⟩
+  dsimp [smallBernoulli, largeHarmonic, spectral, error]
+  ring
+
 
 end ThreeTen
 end DirichletDivisor
