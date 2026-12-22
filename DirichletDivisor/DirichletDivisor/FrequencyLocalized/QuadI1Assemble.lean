@@ -146,5 +146,40 @@ theorem quad_I1_full (c η4 η3 η0 α1 θ β w Y δ a b : ℝ) (j R m : ℕ) (h
     ring
   linarith
 
+/-- Interval integrability of a weighted boundary term, from continuity once the affine
+denominator `(α1 - 2βx0) - θ y` does not vanish on `[a,b]`. Discharges `hiw`/`hi0` in
+`quad_I1_full`. -/
+theorem quad_bdy_integrable (c η4 η3 η0 α1 θ β x0 a b : ℝ) (j r : ℕ) (hab : a ≤ b)
+    (hne : ∀ y ∈ Set.Icc a b, (α1 - 2 * β * x0) - θ * y ≠ 0) :
+    IntervalIntegrable
+      (fun y => ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) * quadBdy α1 θ β x0 r y)
+      MeasureTheory.volume a b := by
+  have hcne : ∀ y ∈ Set.Icc a b,
+      (((α1 - 2 * β * x0 : ℝ) : ℂ) - (θ : ℂ) * (y : ℂ)) ≠ 0 := by
+    intro y hy h
+    apply hne y hy
+    exact_mod_cast h
+  have hfun : (fun y : ℝ => ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) * quadBdy α1 θ β x0 r y) =
+      fun y : ℝ => ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) *
+        (quadIbpC β r / (2 * (Real.pi : ℂ) * Complex.I) *
+          (1 / (((α1 - 2 * β * x0 : ℝ) : ℂ) - (θ : ℂ) * (y : ℂ))) ^ (2 * r + 1) *
+          Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+            ((((-(θ * x0) : ℝ)) : ℂ) * (y : ℂ) + (((α1 * x0 - β * x0 ^ 2 : ℝ)) : ℂ)))) := by
+    funext y
+    unfold quadBdy
+    rw [quad_boundary_term_eq]
+  rw [hfun]
+  refine ContinuousOn.intervalIntegrable ?_
+  rw [Set.uIcc_of_le hab]
+  have h1 : ContinuousOn (fun y : ℝ => (1 / (((α1 - 2 * β * x0 : ℝ) : ℂ) - (θ : ℂ) * (y : ℂ))) ^
+      (2 * r + 1)) (Set.Icc a b) :=
+    ContinuousOn.pow (ContinuousOn.div continuousOn_const (by fun_prop) hcne) _
+  have h2 : Continuous (fun y : ℝ => Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+      ((((-(θ * x0) : ℝ)) : ℂ) * (y : ℂ) + (((α1 * x0 - β * x0 ^ 2 : ℝ)) : ℂ)))) := by
+    fun_prop
+  have h3 : Continuous (fun y : ℝ => ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y)) :=
+    (by fun_prop : Continuous fun y : ℝ => (y : ℂ) ^ j).mul (airyPhase_continuous c η4 η3 η0)
+  exact h3.continuousOn.mul ((continuousOn_const.mul h1).mul h2.continuousOn)
+
 end ThreeTen
 end DirichletDivisor
