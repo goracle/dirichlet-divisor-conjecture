@@ -128,7 +128,7 @@ theorem highBand_terminal_overhang_coeff_sum_le
       highBandWeight T (h : ℝ)) ≤
         (M + 2 : ℝ) * (M + 1 : ℝ) ^ (-2 : ℝ) := by
   have hcard : (Finset.Ioc M U).card ≤ M + 2 := by
-    rw [Finset.card_Ioc]
+    rw [Nat.card_Ioc]
     omega
   have hpoint :
       ∀ h ∈ Finset.Ioc M U,
@@ -140,14 +140,15 @@ theorem highBand_terminal_overhang_coeff_sum_le
       omega
     have hcast : (M + 1 : ℝ) ≤ (h : ℝ) := by
       exact_mod_cast hhM
+    have hM0 : (0 : ℝ) < (M : ℝ) + 1 := by positivity
+    have hh0 : (0 : ℝ) < (h : ℝ) := lt_of_lt_of_le hM0 hcast
     have hcoeff :=
-      (highBand_weight_nonneg_and_le_inv_sq T (h : ℝ) hT
-        (by positivity : 0 < (h : ℝ))).2
+      (highBand_weight_nonneg_and_le_inv_sq T (h : ℝ) hT hh0).2
     calc
       highBandWeight T (h : ℝ) ≤ (h : ℝ) ^ (-2 : ℝ) := hcoeff
-      _ ≤ (M + 1 : ℝ) ^ (-2 : ℝ) :=
-        Real.rpow_le_rpow_of_exponent_nonpos
-          (by positivity) hcast (by norm_num)
+      _ ≤ (M + 1 : ℝ) ^ (-2 : ℝ) := by
+        rw [Real.rpow_neg hh0.le, Real.rpow_neg hM0.le, Real.rpow_two, Real.rpow_two]
+        exact inv_anti₀ (by positivity) (pow_le_pow_left₀ hM0.le hcast 2)
   calc
     (∑ h ∈ Finset.Ioc M U, highBandWeight T (h : ℝ)) ≤
         ∑ _h ∈ Finset.Ioc M U,
