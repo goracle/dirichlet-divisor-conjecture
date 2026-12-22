@@ -75,7 +75,7 @@ def highBandEtaSpectralQueryWordOperations
   J * (highBandEtaSpectralPhaseWordOperations p0 k + 2)
 
 /-- Under the dimension and precision contracts, cached setup takes at most
-(229B+1182B^2) s^5 fixed-point word operations. This is the explicit
+(242B+1991B^2) s^5 fixed-point word operations. This is the explicit
 polylogarithmic accounting behind the O(log^5 N) setup claim. -/
 theorem highBandEtaSpectralSetupWordOperations_le
     (M L J pArg p0 k q S B : ℕ)
@@ -85,7 +85,7 @@ theorem highBandEtaSpectralSetupWordOperations_le
     (hpArg : pArg ≤ 10 * S) (hp0 : p0 ≤ 36 * S)
     (hk : k ≤ 28 * S) (hq : q ≤ 66 * S) :
     highBandEtaSpectralSetupWordOperations M L J pArg p0 k q ≤
-      (229 * B + 1182 * B ^ 2) * S ^ 5 := by
+      (242 * B + 1991 * B ^ 2) * S ^ 5 := by
   have hS2 : 1 ≤ S ^ 2 := Nat.one_le_pow 2 S hS
   have hS3 : 1 ≤ S ^ 3 := Nat.one_le_pow 3 S hS
   have hS35 : S ^ 3 ≤ S ^ 5 :=
@@ -168,14 +168,14 @@ theorem highBandEtaSpectralSetupWordOperations_le
     have hconst :
         highBandEtaSpectralNodeFixedOverheadOperations ≤ 45 * S ^ 3 := by
       rw [highBandEtaSpectralNodeFixedOverheadOperations_eq]
-      exact Nat.mul_le_mul_left 34 hS3
+      exact Nat.mul_le_mul_left 45 hS3
     calc
       _ ≤ 1432 * B * S ^ 3 + 16 * B * S ^ 3 +
           highBandEtaSpectralNodeFixedOverheadOperations :=
         Nat.add_le_add (Nat.add_le_add hphaseProduct hLterm) le_rfl
-      _ ≤ 1432 * B * S ^ 3 + 16 * B * S ^ 3 + 34 * S ^ 3 :=
+      _ ≤ 1432 * B * S ^ 3 + 16 * B * S ^ 3 + 45 * S ^ 3 :=
         Nat.add_le_add_left hconst _
-      _ = (1448 * B + 34) * S ^ 3 := by ring
+      _ = (1448 * B + 45) * S ^ 3 := by ring
   have hterm3 :
       J * (8 * L * highBandEtaSpectralPhaseWordOperations p0 k +
           16 * L + highBandEtaSpectralNodeFixedOverheadOperations) ≤
@@ -188,7 +188,7 @@ theorem highBandEtaSpectralSetupWordOperations_le
   calc
     _ ≤ 188 * B * S ^ 5 +
         (543 * B ^ 2 + 9 * B) * S ^ 5 +
-        (1448 * B ^ 2 + 32 * B) * S ^ 5 :=
+        (1448 * B ^ 2 + 45 * B) * S ^ 5 :=
       Nat.add_le_add (Nat.add_le_add hterm1 hterm2) hterm3
     _ = (242 * B + 1991 * B ^ 2) * S ^ 5 := by ring
 
