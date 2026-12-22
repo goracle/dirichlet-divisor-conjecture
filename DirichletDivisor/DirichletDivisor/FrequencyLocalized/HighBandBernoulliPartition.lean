@@ -974,7 +974,7 @@ theorem highBand_middle_transition_cosine_small_columns_le
     _ ≤ (A : ℝ) ^ 2 * (27 / (16 * H)) := by
       exact mul_le_mul hA (highBand_middle_transition_coeff_sum_le H hH)
         (Finset.sum_nonneg (fun h hh =>
-          (highBand_middle_weight_nonneg_and_le_inv_sq H (h : ℝ) hH
+          (highBand_middle_weight_nonneg_and_le_inv_sq H (h : ℝ) (by linarith)
             (by
               have hm := (Finset.mem_Ioc.mp hh).1
               exact_mod_cast (by omega : 0 < h))).1))
