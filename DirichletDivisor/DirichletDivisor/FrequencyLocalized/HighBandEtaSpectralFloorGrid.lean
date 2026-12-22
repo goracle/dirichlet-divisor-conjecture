@@ -14,25 +14,18 @@ frequency X/2^s. This is the reusable kernel table before any real-frequency
 grid rounding. -/
 noncomputable def highBandEtaSpectralKernelDyadicValue
     (N : ℕ) (X : ℤ) : ℝ :=
-  highBandKernelFixedPointTrapezoidValue
-    (highBandEtaSpectralOutputBits N)
+  highBandEtaSpectralKernelTrapezoidValueWithPis
+    (highBandEtaSpectralGridExponent N)
+    (highBandEtaSpectralArgumentBits N)
+    (highBandEtaSpectralPiBits N)
+    (highBandEtaSpectralRangeBits N)
+    (highBandEtaSpectralPrimitiveCutoff N)
+    (highBandEtaSpectralPhaseModeCutoff N)
+    (highBandEtaSpectralFrequencyBits N)
     (highBandKernelDyadicNodeCount (N : ℝ))
-    (fun j =>
-      highBandKernelFixedPointSample
-        (highBandEtaSpectralOutputBits N)
-        (highBandEtaSpectralKernelNodeWeightFixedPoint
-          (highBandEtaSpectralGridExponent N)
-          (highBandEtaSpectralArgumentBits N)
-          (highBandEtaSpectralPiBits N)
-          (highBandEtaSpectralRangeBits N)
-          (highBandEtaSpectralPrimitiveCutoff N)
-          (highBandKernelDyadicNodeCount (N : ℝ)) j)
-        (highBandEtaSpectralKernelNodePhaseSignedFixedPoint
-          (highBandEtaSpectralPiBits N)
-          (highBandEtaSpectralRangeBits N)
-          (highBandEtaSpectralPhaseModeCutoff N)
-          (highBandEtaSpectralFrequencyBits N)
-          (highBandKernelDyadicNodeCount (N : ℝ)) j X))
+    X
+    (piFx (highBandEtaSpectralPiBits N))
+    (piFx (highBandEtaSpectralOutputBits N))
 
 /-- The scheduled fixed-point arithmetic remainder is independent of the
 frequency index. The frequency-dependent part of the error is only the
@@ -78,7 +71,7 @@ theorem highBandEtaSpectralKernelDyadicScheduledError :
                 2 ^ highBandEtaSpectralFrequencyBits N) +
             highBandEtaSpectralKernelArithmeticRemainder N := by
   obtain ⟨N₀, hN₀, hscheduled⟩ :=
-    highBandEtaSpectralKernelTrapezoidScheduledError
+    highBandEtaSpectralKernelTrapezoidScheduledErrorWithPis
   refine ⟨N₀, hN₀, ?_⟩
   intro N hN X hX
   have h := hscheduled N hN X hX
