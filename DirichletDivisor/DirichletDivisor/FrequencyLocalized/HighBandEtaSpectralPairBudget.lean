@@ -480,7 +480,7 @@ theorem highBand_all_columns_split_small_plus_spectral_error_le_two_inv :
       N X₀ Y (highBandFiniteBandCount N) H hX hXY]
     change small + large = small + spectral + error
     rw [hlarge]
-    simp [small]
+    ring
   · simpa [error, large, spectral] using hrestrictedBound
 
 end ThreeTen
