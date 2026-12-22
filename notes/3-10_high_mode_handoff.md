@@ -53,3 +53,20 @@ The high-mode theorem now has the exact small/large column split and its own ana
 - Keep the external `Nat.minFac` hypothesis explicit; do not copy its external proof.
 - Avoid expanding large schedule constants inside `omega` or broad simplification.
 - Claude owns `Quad*`, `QuadI2*`, and `Cubic*` evaluator files. Do not edit them.
+
+
+## 5. First bridge build feedback (2026-12-22)
+The user's first compile attempt on the combined bridge reported an
+unattached duplicate docstring, missing visibility of the materialized kernel
+cache declarations, a floor-grid proof that degraded to an unresolved
+placeholder after those missing identifiers, and a 200,000-heartbeat timeout
+at the combined theorem. Source commit `c902e13` now imports
+`HighBandEtaSpectralCachedTables` directly, removes the orphaned docstring,
+replaces the floor-grid `simp` proof with the exact dyadic table identity,
+and sets a 1,000,000 heartbeat budget for this file.
+
+**Current validation state:** the updated source is committed, but its
+post-fix `lake build` has not yet been reported. GitHub currently shows no
+push workflow run or commit status for `c902e13`. Do not mark the combined
+high-mode theorem build-green until the user reruns the full build. All
+low/mid evaluator ownership boundaries remain unchanged.
