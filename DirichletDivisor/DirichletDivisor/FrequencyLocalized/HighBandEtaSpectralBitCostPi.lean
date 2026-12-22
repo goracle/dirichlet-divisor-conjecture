@@ -64,5 +64,31 @@ theorem highBandEtaSpectralCachedPiSetupCharge_le (P : ℕ) :
       8 * P ^ 2 + 10 * P + 3 :=
   highBandEtaSpectralPiConstructionOperations_le P
 
+
+/-- Under the spectral precision contract p0 ≤ 36*S, the one-time
+literal Machin construction is at most 10731*S^2 word operations.
+This makes its quadratic-in-p0 charge explicit at the polylogarithmic
+setup scale, without changing the frozen per-node ledger. -/
+theorem highBandEtaSpectralCachedPiSetupCharge_le_scale
+    (p0 S : ℕ) (hS : 1 ≤ S) (hp0 : p0 ≤ 36 * S) :
+    highBandEtaSpectralCachedPiSetupCharge p0 ≤ 10731 * S ^ 2 := by
+  have hpi := highBandEtaSpectralCachedPiSetupCharge_le p0
+  have hS2 : 1 ≤ S ^ 2 := Nat.one_le_pow 2 S hS
+  have hp0sq : p0 ^ 2 ≤ (36 * S) ^ 2 := by
+    exact Nat.pow_le_pow_right (by omega : 0 < 2) hp0
+  have hpoly :
+      8 * p0 ^ 2 + 10 * p0 + 3 ≤
+        8 * (36 * S) ^ 2 + 10 * (36 * S) + 3 := by
+    exact Nat.add_le_add
+      (Nat.add_le_add
+        (Nat.mul_le_mul_left 8 hp0sq)
+        (Nat.mul_le_mul_left 10 hp0))
+      le_rfl
+  calc
+    highBandEtaSpectralCachedPiSetupCharge p0
+        ≤ 8 * p0 ^ 2 + 10 * p0 + 3 := hpi
+    _ ≤ 8 * (36 * S) ^ 2 + 10 * (36 * S) + 3 := hpoly
+    _ ≤ 10731 * S ^ 2 := by nlinarith
+
 end ThreeTen
 end DirichletDivisor
