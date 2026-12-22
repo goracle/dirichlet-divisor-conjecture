@@ -67,8 +67,7 @@ theorem pow_exp_shift_expand (κ d x : ℝ) (s : ℕ) :
             Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ))) := by
   have e : ((κ * (x + d) : ℝ) : ℂ) = ((κ * x : ℝ) : ℂ) + ((κ * d : ℝ) : ℂ) := by
     push_cast; ring
-  rw [e, mul_add, Complex.exp_add, Complex.ofReal_add, add_pow, Finset.sum_mul,
-    Finset.sum_mul]
+  rw [e, mul_add, Complex.exp_add, Complex.ofReal_add, add_pow, Finset.sum_mul]
   refine Finset.sum_congr rfl (fun k _ => ?_)
   ring
 
@@ -121,7 +120,7 @@ theorem integral_pow_exp_scale (κ t : ℝ) (k : ℕ) :
   simp only [mul_zero, mul_one] at h
   have htc : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ht
   have h2 : (∫ x in (0 : ℝ)..t, f x) = (t : ℂ) * ∫ u in (0 : ℝ)..1, f (t * u) := by
-    rw [h, Complex.real_smul]
+    rw [h, Complex.real_smul, Complex.ofReal_inv]
     field_simp
   have h3 : ∀ u : ℝ, f (t * u) = (t : ℂ) ^ k * ((u : ℂ) ^ k *
       Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (((κ * t : ℝ) : ℂ) * (u : ℂ)))) := by
