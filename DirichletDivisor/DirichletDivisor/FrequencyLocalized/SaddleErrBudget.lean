@@ -111,5 +111,48 @@ theorem saddle_piece6_le (i : ℕ) (c β K T' a' : ℝ) (nE : ℕ)
   (end_tail_sum_le (endRate c β K) T' (endPolyP i c β K nE) hr hT0 hT1).trans
     (const_mul_exp_neg_le _ _ _ hS ha h)
 
+/-- Piece 2 from `factorial_tail_le`. -/
+theorem saddle_piece2_le (i : ℕ) (T a : ℝ) (n : ℕ) (hn : 0 < n) (hT : 0 ≤ T)
+    (h : T ^ (i + 1) * (2 * ((n : ℝ) + 1) / 2 ^ n) ≤ a) :
+    T ^ (i + 1) * ((n.succ : ℝ) * ((n.factorial : ℝ) * n)⁻¹) ≤ a :=
+  (mul_le_mul_of_nonneg_left (factorial_tail_le n hn) (pow_nonneg hT _)).trans h
+
+/-- Piece 5 from `factorial_tail_le` and `Q ≤ 1`. -/
+theorem saddle_piece5_le (i : ℕ) (c β K T' a : ℝ) (nE : ℕ) (hnE : 0 < nE) (hβ : 0 < β)
+    (hK : 0 < K) (hT' : 0 ≤ T')
+    (hQ : 4 * Real.pi * β * T' ^ 2 + 2 * Real.pi * |c| * T' ^ 3 ≤ 1)
+    (h : (2 * K) ^ i * (2 * ((nE : ℝ) + 1) / 2 ^ nE) / (Real.pi * β * K) ≤ a) :
+    (2 * K) ^ i * ((4 * Real.pi * β * T' ^ 2 + 2 * Real.pi * |c| * T' ^ 3) ^ nE *
+        ((nE.succ : ℝ) * ((nE.factorial : ℝ) * nE)⁻¹)) / (Real.pi * β * K) ≤ a := by
+  have hpi := Real.pi_pos
+  have hd : 0 < Real.pi * β * K := by positivity
+  have hQ0 : 0 ≤ 4 * Real.pi * β * T' ^ 2 + 2 * Real.pi * |c| * T' ^ 3 := by positivity
+  have hQn : (4 * Real.pi * β * T' ^ 2 + 2 * Real.pi * |c| * T' ^ 3) ^ nE ≤ 1 :=
+    pow_le_one₀ hQ0 hQ
+  have hft : 0 ≤ ((nE.succ : ℝ) * ((nE.factorial : ℝ) * nE)⁻¹) := by positivity
+  have h1 : (4 * Real.pi * β * T' ^ 2 + 2 * Real.pi * |c| * T' ^ 3) ^ nE *
+        ((nE.succ : ℝ) * ((nE.factorial : ℝ) * nE)⁻¹) ≤ 2 * ((nE : ℝ) + 1) / 2 ^ nE :=
+    calc _ ≤ 1 * ((nE.succ : ℝ) * ((nE.factorial : ℝ) * nE)⁻¹) :=
+          mul_le_mul_of_nonneg_right hQn hft
+      _ ≤ _ := by rw [one_mul]; exact factorial_tail_le nE hnE
+  refine le_trans ?_ h
+  apply div_le_div_of_nonneg_right _ hd.le
+  exact mul_le_mul_of_nonneg_left h1 (pow_nonneg (by positivity) _)
+
+/-- **Combined budget.** If each of the six pieces is bounded by `ε/6` (pieces 2 and 5 in the
+closed forms of `saddle_piece2_le`/`saddle_piece5_le`), then `saddleTotalErr ≤ ε`. -/
+theorem saddleTotalErr_le_sixth (i : ℕ) (c β K R T T' : ℝ) (n nE : ℕ) (ε : ℝ)
+    (h1 : R ^ (i + 1) * Real.exp (-(Real.pi * β * T ^ 2)) ≤ ε / 6)
+    (h2 : T ^ (i + 1) * ((n.succ : ℝ) * ((n.factorial : ℝ) * n)⁻¹) ≤ ε / 6)
+    (h3 : ∑ m ∈ Finset.range n, ‖saddleMomentCoeff i c m‖ *
+        saddleTailBound (2 * Real.pi * β) T (i + 3 * m) ≤ ε / 6)
+    (h4 : (2 * K) ^ i * Real.exp (-(Real.pi * β * K * T')) / (Real.pi * β * K) ≤ ε / 6)
+    (h5 : (2 * K) ^ i * ((4 * Real.pi * β * T' ^ 2 + 2 * Real.pi * |c| * T' ^ 3) ^ nE *
+        ((nE.succ : ℝ) * ((nE.factorial : ℝ) * nE)⁻¹)) / (Real.pi * β * K) ≤ ε / 6)
+    (h6 : ∑ p ∈ Finset.range ((endPolyP i c β K nE).natDegree + 1),
+        ‖(endPolyP i c β K nE).coeff p‖ * endMomentTail (endRate c β K) T' p ≤ ε / 6) :
+    saddleTotalErr i c β K R T T' n nE ≤ ε :=
+  saddleTotalErr_le_of_pieces i c β K R T T' n nE _ _ _ _ _ _ ε h1 h2 h3 h4 h5 h6 (by linarith)
+
 end ThreeTen
 end DirichletDivisor
