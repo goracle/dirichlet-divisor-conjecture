@@ -224,6 +224,47 @@ theorem highBandEtaSpectralNegativeCoefficientTable_size
       r pArg p0 k L piScaled gridInverse samples).size = L := by
   simp [highBandEtaSpectralNegativeCoefficientTable]
 
+/-- An in-range lookup in the negative-frequency coefficient table is the
+coefficient generated from the corresponding signed mode. -/
+theorem highBandEtaSpectralNegativeCoefficientTable_getD
+    (r pArg p0 k L : ℕ) (piScaled : ℤ)
+    (samples : Array GFx)
+    (hpi : piScaled = piFx p0)
+    (hsample : ∀ i < 2 ^ (r + 1),
+      samples.getD i gzero =
+        highBandKernelFixedPointEtaGridSample
+          r pArg (p0 + k + 2) i)
+    (j : ℕ) (hj : j < L) :
+    (highBandEtaSpectralNegativeCoefficientTable
+      r pArg p0 k L piScaled
+      (highBandEtaSpectralInverseGridScale (p0 + k + 2) r)
+      samples).getD j gzero =
+      highBandEtaSpectralFixedPointDFTCoefficient
+        r pArg p0 k (-((j + 1 : ℕ) : ℤ)) := by
+  have hlookup :
+      (highBandEtaSpectralNegativeCoefficientTable
+        r pArg p0 k L piScaled
+        (highBandEtaSpectralInverseGridScale (p0 + k + 2) r)
+        samples).getD j gzero =
+      highBandEtaSpectralFixedPointDFTCoefficientFromSamples
+        r pArg p0 k piScaled
+        (highBandEtaSpectralInverseGridScale (p0 + k + 2) r)
+        samples (-((j + 1 : ℕ) : ℤ)) := by
+    simp only [Array.getD,
+      highBandEtaSpectralNegativeCoefficientTable_size, dif_pos hj]
+    change
+      (Array.ofFn (fun i : Fin L =>
+        highBandEtaSpectralFixedPointDFTCoefficientFromSamples
+          r pArg p0 k piScaled
+          (highBandEtaSpectralInverseGridScale (p0 + k + 2) r)
+          samples (-((i.val + 1 : ℕ) : ℤ))))[j] = _
+    rw [Array.getElem_ofFn]
+    rfl
+  rw [hlookup]
+  exact highBandEtaSpectralFixedPointDFTCoefficientFromSamples_eq
+    r pArg p0 k piScaled samples
+    (-((j + 1 : ℕ) : ℤ)) hpi hsample
+
 /-- Positive integration-scalar table length. -/
 theorem highBandEtaSpectralPositiveScalarTable_size
     (q L : ℕ) (piScaledQ : ℤ) :
@@ -354,18 +395,23 @@ theorem highBandEtaSpectralBuildCachedTables_negativeCoefficient_getD
         j gzero =
       highBandEtaSpectralFixedPointDFTCoefficient
         r pArg p0 k (-((j + 1 : ℕ) : ℤ)) := by
-  dsimp only [highBandEtaSpectralBuildCachedTables]
-  simp only [highBandEtaSpectralNegativeCoefficientTable,
-    Array.getD, Array.size_ofFn, Array.getElem_ofFn, hj]
-  exact
-    highBandEtaSpectralFixedPointDFTCoefficientFromSamples_eq
-      r pArg p0 k piScaled
-      (highBandEtaSpectralEtaSampleTable r pArg (p0 + k + 2))
-      (-((j + 1 : ℕ) : ℤ)) hpi
-      (by
-        intro i hi
-        exact highBandEtaSpectralEtaSampleTable_getD
-          r pArg (p0 + k + 2) i hi)
+  change
+    (highBandEtaSpectralNegativeCoefficientTable
+      r pArg p0 k L piScaled
+      (highBandEtaSpectralInverseGridScale (p0 + k + 2) r)
+      (highBandEtaSpectralEtaSampleTable r pArg (p0 + k + 2))).getD
+        j gzero =
+      highBandEtaSpectralFixedPointDFTCoefficient
+        r pArg p0 k (-((j + 1 : ℕ) : ℤ))
+  exact highBandEtaSpectralNegativeCoefficientTable_getD
+    r pArg p0 k L piScaled
+    (highBandEtaSpectralEtaSampleTable r pArg (p0 + k + 2))
+    hpi
+    (by
+      intro i hi
+      exact highBandEtaSpectralEtaSampleTable_getD
+        r pArg (p0 + k + 2) i hi)
+    j hj
 
 /-- Positive scalar lookup from the cache is the dual-pi fixed-point scalar. -/
 theorem highBandEtaSpectralBuildCachedTables_positiveScalar_getD
