@@ -2318,11 +2318,26 @@ theorem highBandEtaSpectralDyadicInteriorPairSumError_le_inv_sq_of_column_lower_
     have h := hfloor N hNfloor' ξ
       (by simpa [U, highBandEtaSpectralFrequencyEnvelope] using hξ)
     simpa [ε] using h
+  have hpairApprox :
+      ∀ j ∈ Finset.range (highBandFiniteBandCount N),
+        ∀ p ∈ highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1)),
+          |highBandKernel
+              ((H * (2 : ℝ) ^ (j + 1) / (p.1 : ℝ)) *
+                ((N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ))) -
+            highBandEtaSpectralKernelFloorGridValue N
+              ((H * (2 : ℝ) ^ (j + 1) / (p.1 : ℝ)) *
+                ((N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)))| ≤ ε := by
+    intro j hj p hp
+    apply happrox
+    exact highBandBandInteriorPairSet_frequency_abs_le
+      N Y U H (H * (2 : ℝ) ^ (j + 1))
+      (by positivity) hU hp
   have hsum :=
-    highBandDyadicInteriorPairSet_fixedPointKernel_sum_error_of_column_lower_bound
+    highBandDyadicInteriorPairSet_approx_error_of_column_lower_bound
       N Y A U H ε (highBandFiniteBandCount N)
       (highBandEtaSpectralKernelFloorGridValue N)
-      hHpos hU hε happrox
+      hHpos hε hpairApprox
   have hbudget :
       (highBandFiniteBandCount N : ℝ) *
         ((highBandFactorizationPairSet N Y U H).card : ℝ) *
