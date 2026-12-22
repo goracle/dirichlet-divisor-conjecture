@@ -17,7 +17,7 @@ abbrev highBandEtaSpectralSetupQueryTotal
         highBandEtaSpectralWordBitCost Cword W S +
       (q + 5) *
         highBandEtaSpectralTaylorCoefficientBitCost Cwide q S ≤
-      Cword * W ^ 2 * (229 * B + 1991 * B ^ 2) * S ^ 7 +
+      Cword * W ^ 2 * (231 * B + 1991 * B ^ 2) * S ^ 7 +
         181 * Cword * B * W ^ 2 * S ^ 5 +
         1775000000 * Cwide * S ^ 5
 
