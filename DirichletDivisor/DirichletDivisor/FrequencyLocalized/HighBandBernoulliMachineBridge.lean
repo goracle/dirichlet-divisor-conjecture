@@ -935,5 +935,181 @@ theorem highBand_splineBernS_and_spectral_large_column_bit_cost_certificate
       hS hB hM hL hJ hpArg hp0 hk hq
   exact ⟨error, hIdentity, hError, hWork, hQueries, hCache⟩
 
+
+
+/-- The eighth power of the concrete spectral precision scale is
+subpolynomial. We retain an arbitrary positive exponent for the final
+bit-time absorption, rather than unfolding the schedule constants. -/
+theorem highBandEtaSpectralScaleParameter_pow8_rpow_envelope
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ Cscale : ℝ, 0 ≤ Cscale ∧
+      ∀ N : ℕ, 2 ≤ N →
+        (highBandEtaSpectralScaleParameter N : ℝ) ^ 8 ≤
+          Cscale * (N : ℝ) ^ ε := by
+  let θ : ℝ := ε / 4
+  let c : ℝ := 3 / Real.log 2
+  obtain ⟨Clog, hClog, hLog⟩ :=
+    highBand_log_add_one_sq_rpow_envelope θ (by dsimp [θ]; positivity)
+  let Cscale : ℝ := (c ^ 2 * Clog) ^ 4
+  have hc : 0 < c := by
+    dsimp [c]
+    positivity
+  have hCscale : 0 ≤ Cscale := by
+    dsimp [Cscale]
+    positivity
+  refine ⟨Cscale, hCscale, ?_⟩
+  intro N hN
+  let S : ℕ := highBandEtaSpectralScaleParameter N
+  have hNreal : 1 ≤ (N : ℝ) := by
+    exact_mod_cast (show 1 ≤ N by omega)
+  have hNpos : 0 < (N : ℝ) := lt_of_lt_of_le zero_lt_one hNreal
+  have hJ := highBand_finite_band_count_add_one_le_log N hN
+  have hSdef :
+      (S : ℝ) = (highBandFiniteBandCount N : ℝ) + 1 := by
+    dsimp [S, highBandEtaSpectralScaleParameter,
+      highBandEtaSpectralLogBits, highBandFiniteBandCount]
+  have hSlog :
+      (S : ℝ) ≤ c * (Real.log (N : ℝ) + 1) := by
+    rw [hSdef]
+    calc
+      (highBandFiniteBandCount N : ℝ) + 1 ≤
+          c * Real.log (N : ℝ) := hJ
+      _ ≤ c * (Real.log (N : ℝ) + 1) :=
+        mul_le_mul_of_nonneg_left (by linarith)
+          (le_of_lt hc)
+  have hLog' : (Real.log (N : ℝ) + 1) ^ 2 ≤
+      Clog * (N : ℝ) ^ θ :=
+    hLog N (by omega)
+  have hSsquare :
+      (S : ℝ) ^ 2 ≤ c ^ 2 * Clog * (N : ℝ) ^ θ := by
+    have hpower :=
+      pow_le_pow_left₀ (Nat.cast_nonneg S) hSlog 2
+    calc
+      (S : ℝ) ^ 2 ≤
+          (c * (Real.log (N : ℝ) + 1)) ^ 2 := hpower
+      _ = c ^ 2 * (Real.log (N : ℝ) + 1) ^ 2 := by ring
+      _ ≤ c ^ 2 * (Clog * (N : ℝ) ^ θ) :=
+        mul_le_mul_of_nonneg_left hLog' (sq_nonneg c)
+      _ = c ^ 2 * Clog * (N : ℝ) ^ θ := by ring
+  have hpow :
+      ((N : ℝ) ^ θ) ^ 4 = (N : ℝ) ^ ε := by
+    calc
+      ((N : ℝ) ^ θ) ^ 4 =
+          (N : ℝ) ^ (θ * 4) :=
+        (Real.rpow_mul_natCast (Nat.cast_nonneg N) θ 4).symm
+      _ = (N : ℝ) ^ ε := by congr 1; dsimp [θ]; ring
+  have hS8 :
+      (S : ℝ) ^ 8 ≤ (c ^ 2 * Clog) ^ 4 * (N : ℝ) ^ ε := by
+    calc
+      (S : ℝ) ^ 8 = ((S : ℝ) ^ 2) ^ 4 := by ring
+      _ ≤ (c ^ 2 * Clog * (N : ℝ) ^ θ) ^ 4 :=
+        pow_le_pow_left₀ (by positivity) hSsquare 4
+      _ = (c ^ 2 * Clog) ^ 4 * ((N : ℝ) ^ θ) ^ 4 := by ring
+      _ = (c ^ 2 * Clog) ^ 4 * (N : ℝ) ^ ε := by rw [hpow]
+  simpa [Cscale] using hS8
+
+/-- If the actual number of spectral cache queries is at most
+\(C_q N^{3/10+\eta/2}\), then the dual-cache's complete schoolbook bit cost
+is \(O(N^{3/10+\eta})\). The only scale input is the already-certified
+\(S=\\lceil\\log_2N\\rceil+1\) schedule. -/
+theorem highBandEtaSpectralDualCacheMultiQueryBitCost_rpow_envelope
+    (η Cq : ℝ) (hη : 0 < η) (hCq : 0 ≤ Cq)
+    (Cword Cwide B : ℕ) :
+    ∃ Ccache : ℝ, 0 ≤ Ccache ∧
+      ∀ N Q M L J pArg p0 k q W : ℕ,
+        2 ≤ N →
+        (Q : ℝ) ≤ Cq * (N : ℝ) ^ (3 / 10 + η / 2) →
+        highBandEtaSpectralDualCacheMultiQueryBitCostTotal
+          Q M L J pArg p0 k q
+          (highBandEtaSpectralScaleParameter N) B Cword Cwide W →
+        ((highBandEtaSpectralDualCacheMultiQueryBitCost
+          Q M L J pArg p0 k q
+          (highBandEtaSpectralScaleParameter N) Cword Cwide W : ℕ) : ℝ) ≤
+          Ccache * (N : ℝ) ^ (3 / 10 + η) := by
+  obtain ⟨Cscale, hCscale, hScale⟩ :=
+    highBandEtaSpectralScaleParameter_pow8_rpow_envelope
+      (η / 2) (by positivity)
+  let K : ℕ :=
+    Cword * W ^ 2 * (251 * B + 2006 * B ^ 2 + 182 * B) +
+      1775000000 * Cwide + 66588480000 * Cword
+  let Ccache : ℝ :=
+    (K : ℝ) * (Cq + 1) * Cscale
+  have hCcache : 0 ≤ Ccache := by
+    dsimp [Ccache, K]
+    positivity
+  refine ⟨Ccache, hCcache, ?_⟩
+  intro N Q M L J pArg p0 k q W hN hQ hCost
+  have hS : 1 ≤ highBandEtaSpectralScaleParameter N := by
+    unfold highBandEtaSpectralScaleParameter
+    omega
+  have hpoly :=
+    highBandEtaSpectralDualCacheMultiQueryBitCost_le_polylog
+      Q M L J pArg p0 k q
+      (highBandEtaSpectralScaleParameter N) B Cword Cwide W hS hCost
+  have hpoly' :
+      highBandEtaSpectralDualCacheMultiQueryBitCost
+          Q M L J pArg p0 k q
+          (highBandEtaSpectralScaleParameter N) Cword Cwide W ≤
+        K * (Q + 1) * highBandEtaSpectralScaleParameter N ^ 8 := by
+    simpa [K] using hpoly
+  have hNreal : 1 ≤ (N : ℝ) := by
+    exact_mod_cast (show 1 ≤ N by omega)
+  have hNpow : 1 ≤ (N : ℝ) ^ (3 / 10 + η / 2) :=
+    Real.one_le_rpow hNreal (by positivity)
+  have hQplus :
+      ((Q + 1 : ℕ) : ℝ) ≤
+        (Cq + 1) * (N : ℝ) ^ (3 / 10 + η / 2) := by
+    calc
+      ((Q + 1 : ℕ) : ℝ) = (Q : ℝ) + 1 := by norm_num
+      _ ≤ Cq * (N : ℝ) ^ (3 / 10 + η / 2) + 1 :=
+        add_le_add hQ le_rfl
+      _ ≤ (Cq + 1) * (N : ℝ) ^ (3 / 10 + η / 2) := by
+        nlinarith [hCq, hNpow]
+  have hS8 := hScale N hN
+  have hCacheReal :
+      ((highBandEtaSpectralDualCacheMultiQueryBitCost
+        Q M L J pArg p0 k q
+        (highBandEtaSpectralScaleParameter N) Cword Cwide W : ℕ) : ℝ) ≤
+        (K : ℝ) * (Q + 1 : ℕ) *
+          (highBandEtaSpectralScaleParameter N : ℝ) ^ 8 := by
+    exact_mod_cast hpoly'
+  have hNpos : 0 < (N : ℝ) := lt_of_lt_of_le zero_lt_one hNreal
+  have hcombine :
+      (N : ℝ) ^ (3 / 10 + η / 2) *
+          (N : ℝ) ^ (η / 2) =
+        (N : ℝ) ^ (3 / 10 + η) := by
+    rw [← Real.rpow_add hNpos]
+    congr 1
+    ring
+  have hCacheBound :
+      ((highBandEtaSpectralDualCacheMultiQueryBitCost
+        Q M L J pArg p0 k q
+        (highBandEtaSpectralScaleParameter N) Cword Cwide W : ℕ) : ℝ) ≤
+        Ccache * (N : ℝ) ^ (3 / 10 + η) := by
+    calc
+      _ ≤ (K : ℝ) * (Q + 1 : ℕ) *
+          (highBandEtaSpectralScaleParameter N : ℝ) ^ 8 :=
+        hCacheReal
+      _ ≤ (K : ℝ) *
+            ((Cq + 1) * (N : ℝ) ^ (3 / 10 + η / 2)) *
+            (Cscale * (N : ℝ) ^ (η / 2)) := by
+        have hproduct :=
+          mul_le_mul hQplus hS8 (by positivity) (by positivity)
+        have hK : 0 ≤ (K : ℝ) := by positivity
+        calc
+          (K : ℝ) * (Q + 1 : ℕ) *
+              (highBandEtaSpectralScaleParameter N : ℝ) ^ 8
+            ≤ (K : ℝ) *
+                (((Cq + 1) * (N : ℝ) ^ (3 / 10 + η / 2)) *
+                  (Cscale * (N : ℝ) ^ (η / 2))) :=
+              mul_le_mul_of_nonneg_left hproduct hK
+          _ = _ := by ring
+      _ = Ccache * (N : ℝ) ^ (3 / 10 + η) := by
+        rw [hcombine]
+        dsimp [Ccache]
+        ring
+  exact hCacheBound
+
+
 end ThreeTen
 end DirichletDivisor
