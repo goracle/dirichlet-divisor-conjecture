@@ -1175,7 +1175,17 @@ theorem highBand_reciprocal_fourier_partial_tail_small_columns_le
   have hcard : (Finset.Icc 1 A).card ≤ A := by
     have heq : Finset.Icc 1 A = (Finset.range A).image Nat.succ := by
       ext a
-      simp [Finset.mem_Icc, Nat.lt_iff_add_one_le]
+      constructor
+      · intro ha
+        rcases Finset.mem_Icc.mp ha with ⟨ha1, haA⟩
+        refine Finset.mem_image.mpr ⟨a - 1, Finset.mem_range.mpr ?_, ?_⟩
+        · omega
+        · omega
+      · intro ha
+        rcases Finset.mem_image.mp ha with ⟨b, hb, hba⟩
+        subst a
+        simp only [Finset.mem_Icc]
+        omega
     rw [heq, Finset.card_image_of_injective]
     · simp
     · exact Nat.succ_injective
