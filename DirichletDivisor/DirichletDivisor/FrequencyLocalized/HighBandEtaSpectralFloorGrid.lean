@@ -485,7 +485,7 @@ theorem highBandEtaSpectralDyadicInteriorPairSumError :
       (highBandFiniteBandCount N : ℝ) *
         ((highBandFactorizationPairSet N Y U H).card : ℝ) *
           ((Y : ℝ) / H) ≤ (N : ℝ) := by
-    have h := hpair.2.2 N Y H hNpair' hY hH
+    have h := hpair N Y H hNpair' hY hH
     simpa [U] using h
   calc
     |(∑ j ∈ Finset.range (highBandFiniteBandCount N),
@@ -2342,7 +2342,7 @@ theorem highBandEtaSpectralDyadicInteriorPairSumError_le_inv_sq_of_column_lower_
       (highBandFiniteBandCount N : ℝ) *
         ((highBandFactorizationPairSet N Y U H).card : ℝ) *
           ((Y : ℝ) / H) ≤ (N : ℝ) := by
-    have h := hpair N Y H hNpair' hY hH
+    have h := hpair.2.2 N Y H hNpair' hY hH
     simpa [U] using h
   calc
     |(∑ j ∈ Finset.range (highBandFiniteBandCount N),
