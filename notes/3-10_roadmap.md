@@ -1738,3 +1738,31 @@ If it still OOMs, next isolate the scheduled theorem's imports and elaboration
 in a minimal module, then split its dimension/precision instantiation from
 the cost-bound composition. Do not increase recursion/heartbeat limits as
 a substitute for reducing elaboration pressure.
+
+
+## Spectral schedule import-graph reduction (2026-12-21)
+
+The user confirmed that the previous opaque-arithmetic-lemma change did not
+stop OOM in `HighBandEtaSpectralBitCostSchedule`. Inspection identified the
+remaining import edge: Schedule publicly imported
+`HighBandEtaSpectralBitCostParameters`, which imports
+`HighBandEtaSpectralBitCostPrimitive`, then DFT, Arithmetic, FloorGrid,
+and the 2,246-line `HighBandEtaSpectralParameterSchedule` with its analytic
+kernel/quadrature dependencies. None of that analytic evaluator machinery
+is needed to prove the abstract Nat cost composition.
+
+Commits `dc6b2d8` and `9d03b10` remove this dependency from the schedule
+module. Schedule now imports only the generic bit-cost module and states
+the setup/query/Taylor composition theorem in terms of explicit natural
+parameters plus their dimension/precision inequalities. The concrete
+schedule instantiation (dimension bounds, precision bounds, actual grid,
+cutoff, node count, and certified word-width constant) has moved into
+`HighBandEtaSpectralBitCostCertified`, which already imports the dimension
+ledger and its parameter/evaluator dependencies. This changes the import
+DAG at the OOM target rather than merely changing tactics.
+
+The frozen `HighBandEtaSpectralBitCost.lean` remains untouched. These
+commits are source-level changes only; the user must run the module build
+before this OOM can be considered resolved. Next validation:
+`lake build DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCostSchedule`,
+then the Certified target, then full `lake build`.
