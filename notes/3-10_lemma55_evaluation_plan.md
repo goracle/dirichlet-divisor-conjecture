@@ -179,3 +179,4 @@ leaves for I2 only the substitution `y ← α1−θy` (`QuadOuterReflect`) and t
 `QuadI2Split.airyPhase_affine`: airyPhase c η4 η3 η0 (p+qv) = airyPhase (cq³) (3cpq²+η4q²) (3cp²q+2η4pq+η3q) (cp³+η4p²+η3p+η0) v. Used for y ← α1−θy (p=α1/θ, q=−1/θ). Unbuilt.
 `QuadI2Split.airy_reflect_integral`: ∫_{α−b}^{α−a} (α−v)^j airyPhase' v dv = ∫_a^b y^j airyPhase y dy (θ=1 reflection with affine-transformed cubic coefficients). Unbuilt.
 `QuadI2Split.airy_shift_integral`: θ=−1 twin of `airy_reflect_integral` (v=α+y, p=−α, q=1). Unbuilt.
+`QuadI2Split.airy_affine_weight_expand`: ∫(p+qv)^j airyPhase = Σ_i C(j,i) q^i p^{j−i} ∫ airyPhaseTerm i. With `airy_reflect_integral`/`airy_shift_integral` turns the I2 y-weight into the airyPhaseTerm sums that `quad_I2_y_eval` expects. Unbuilt.

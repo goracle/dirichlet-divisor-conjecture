@@ -453,5 +453,33 @@ theorem airy_shift_integral (c η4 η3 η0 α a b : ℝ) (j : ℕ) :
   rw [← airyPhase_affine c η4 η3 η0 (-α) 1 (α + y),
     show α + y - α = y by ring, show -α + 1 * (α + y) = y by ring]
 
+/-- Binomial expansion of an affine weight against the Airy phase:
+`∫ (p+qv)^j airyPhase = Σ_i C(j,i) q^i p^(j-i) ∫ airyPhaseTerm i`. -/
+theorem airy_affine_weight_expand (c η4 η3 η0 p q a b : ℝ) (j : ℕ) :
+    (∫ v in a..b, ((p + q * v : ℝ) : ℂ) ^ j * airyPhase c η4 η3 η0 v) =
+      ∑ i ∈ Finset.range (j + 1),
+        ((j.choose i : ℂ) * (q : ℂ) ^ i * (p : ℂ) ^ (j - i)) *
+          ∫ v in a..b, airyPhaseTerm c η4 η3 η0 i v := by
+  have hp : ∀ v : ℝ, ((p + q * v : ℝ) : ℂ) ^ j * airyPhase c η4 η3 η0 v =
+      ∑ i ∈ Finset.range (j + 1),
+        ((j.choose i : ℂ) * (q : ℂ) ^ i * (p : ℂ) ^ (j - i)) *
+          airyPhaseTerm c η4 η3 η0 i v := by
+    intro v
+    push_cast
+    rw [add_comm (p : ℂ) ((q : ℂ) * (v : ℂ)), add_pow, Finset.sum_mul]
+    refine Finset.sum_congr rfl (fun i _ => ?_)
+    rw [airyPhaseTerm_eq_pow_mul_phase]
+    push_cast
+    ring
+  have hint : ∀ i ∈ Finset.range (j + 1), IntervalIntegrable (fun v : ℝ =>
+      ((j.choose i : ℂ) * (q : ℂ) ^ i * (p : ℂ) ^ (j - i)) *
+        airyPhaseTerm c η4 η3 η0 i v) MeasureTheory.volume a b := by
+    intro i _
+    exact (continuous_const.mul (airyPhaseTerm_continuous c η4 η3 η0 i)).intervalIntegrable _ _
+  rw [intervalIntegral.integral_congr (fun v _ => hp v),
+    intervalIntegral.integral_finsetSum hint]
+  refine Finset.sum_congr rfl (fun i _ => ?_)
+  rw [intervalIntegral.integral_const_mul]
+
 end ThreeTen
 end DirichletDivisor
