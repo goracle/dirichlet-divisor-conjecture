@@ -782,5 +782,49 @@ theorem highBand_all_high_bands_small_columns_le
       add_le_add hmid htail
     _ = (A : ℝ) ^ 2 * (17 / (4 * H)) := by ring
 
+
+/-- The middle-transition multiplier is between zero and one. Thus its
+coefficient is a positive subweight of the reciprocal-square Fourier
+coefficient; this is the basic domination needed for a separate
+transition-frequency ledger. -/
+theorem highBand_middle_weight_nonneg_and_le_inv_sq
+    (H t : ℝ) (hH : 0 < H) (ht : 0 < t) :
+    0 ≤ highBandMiddleWeight H t ∧
+      highBandMiddleWeight H t ≤ t ^ (-2 : ℝ) := by
+  unfold highBandMiddleWeight
+  have hv : 0 ≤ highThetaCut (t / (2 * H)) :=
+    thetaCut_nonneg (3 * (t / (2 * H)) - 1)
+  have hm : highThetaCut (t / (2 * H)) ≤ 1 :=
+    thetaCut_le_one (3 * (t / (2 * H)) - 1)
+  have hp : 0 ≤ t ^ (-2 : ℝ) := by positivity
+  constructor
+  · exact mul_nonneg hv hp
+  · exact (mul_le_mul_of_nonneg_right hm hp)
+
+/-- Below the transition window, the middle term is exactly the
+unmodified reciprocal-square coefficient. The low-frequency core is
+therefore not a small error: it is the part that must be handled by the
+Bernoulli/spline evaluator. -/
+theorem highBand_middle_weight_eq_inv_sq_of_le
+    (H t : ℝ) (hH : 0 < H) (ht : 0 < t)
+    (hcut : t ≤ 4 * H / 3) :
+    highBandMiddleWeight H t = t ^ (-2 : ℝ) := by
+  unfold highBandMiddleWeight
+  have harg : t / (2 * H) ≤ 2 / 3 := by
+    rw [div_le_iff₀ (by positivity : 0 < 2 * H)]
+    nlinarith
+  rw [highThetaCut_eq_one _ harg, one_mul]
+
+/-- The middle transition is supported in frequencies strictly below
+2H. This gives an exact finite support endpoint for its harmonic sum. -/
+theorem highBand_middle_weight_eq_zero_of_ge
+    (H t : ℝ) (hH : 0 < H) (hcut : 2 * H ≤ t) :
+    highBandMiddleWeight H t = 0 := by
+  unfold highBandMiddleWeight
+  have harg : 1 ≤ t / (2 * H) := by
+    rw [le_div_iff₀ (by positivity : 0 < 2 * H)]
+    linarith
+  rw [highThetaCut_eq_zero _ harg, zero_mul]
+
 end ThreeTen
 end DirichletDivisor
