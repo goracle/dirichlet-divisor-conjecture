@@ -478,10 +478,11 @@ theorem highBand_split_spectral_harmonic_and_minFac_tm2_rpow_certificate
 
 
 /-- Balanced-window-and-scale version of the full-column split certificate.
-The lower scale H ≥ N^(1/15) implies H ≥ 3/2 above the fixed threshold,
-so the caller receives the exact small/large column decomposition, the
-2/N spectral error, and the same TM2 factorization/work witness without
-a separate Poisson-scale side condition. -/
+The lower scale H ≥ N^(1/15) implies H ≥ 3/2 above a fixed threshold,
+and the common-window radius estimate is also derived internally for all
+sufficiently large N. Thus the caller receives the exact small/large column
+decomposition, the 2/N spectral error, and the same TM2 factorization/work
+witness without separate Poisson-scale or common-window side conditions. -/
 theorem highBand_split_spectral_harmonic_and_minFac_tm2_rpow_certificate_of_balanced_window_and_scale
     (M : HighBandMinFacMachine)
     (hTime : HighBandSubexponentialBitTime M.machine.time)
