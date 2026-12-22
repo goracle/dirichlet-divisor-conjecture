@@ -364,8 +364,15 @@ theorem quad_inner_taylor (κ β w : ℝ) (T : ℕ) (hw : 0 ≤ w)
       intro t _
       rw [← intervalIntegral.integral_const_mul]
       exact intervalIntegral.integral_congr (fun x _ => hf t x)
-    rw [Finset.sum_congr rfl h2, ← intervalIntegral.integral_finsetSum
-      (fun t _ => (hce.mul ((hcz.pow t).div_const _)).intervalIntegrable _ _)]
+    have hint : ∀ t ∈ Finset.range T, IntervalIntegrable (fun x : ℝ =>
+        Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ)) *
+          ((z x) ^ t / (t.factorial : ℂ))) MeasureTheory.volume 0 w := by
+      intro t _
+      have hc : Continuous (fun x : ℝ =>
+          Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((κ * x : ℝ) : ℂ)) *
+            ((z x) ^ t / (t.factorial : ℂ))) := hce.mul ((hcz.pow t).div_const _)
+      exact hc.intervalIntegrable _ _
+    rw [Finset.sum_congr rfl h2, ← intervalIntegral.integral_finsetSum hint]
     refine intervalIntegral.integral_congr (fun x _ => ?_)
     simp only
     rw [Finset.mul_sum]
