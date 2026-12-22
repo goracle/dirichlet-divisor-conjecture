@@ -16,8 +16,9 @@ open HighBandBinaryQuotientTM2ControllerLift
 open HighBandBinaryQuotientPersistentLayout
 open HighBandBinaryQuotientTM2InitialInput
 
-/-- One column and one active band, restricted to the common finite prefix
-and carrying the actual phase N/a. -/
+/-- Actual schoolbook bit-operation count for one materialized dual-cache
+setup, Q real-frequency queries, the shared Taylor table, and both Machin
+constant constructions. -/
 def highBandEtaSpectralDualCacheMultiQueryBitCost
     (Q M L J pArg p0 k q S Cword Cwide W : ℕ) : ℕ :=
   highBandEtaSpectralMultiQueryWordOperations
@@ -415,14 +416,6 @@ theorem highBandEtaSpectralDualCacheMultiQueryBitCost_rpow_envelope
 
 
 
-/-- Final high-mode certificate with one total bit-time envelope. For every
-positive slack eta, it returns the exact Bernoulli/spline plus large-column
-spectral decomposition, the explicit error, the genuine repeated-factor
-TM2 witness, and a combined factorization-plus-cached-evaluator cost
-\(O(N^{3/10+\eta})\). The sole algorithmic premise is the external
-single-call subexponential Nat.minFac contract. -/
-
-
 /-- Exact small-column Bernoulli term plus the restricted large-column
 high-band spectral evaluator. Small columns are not approximated by a finite
 Fourier prefix: their complete B2({N/a}) contribution is evaluated exactly
@@ -548,7 +541,6 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
   have hN8 : 8 ≤ N := by
     have h8 : (8 : ℝ) ≤ Nscale := by norm_num [Nscale]
     exact_mod_cast (le_trans h8 hNscale')
-  have hN2 : 2 ≤ N := by omega
   have hNreal : 1 ≤ (N : ℝ) := by
     exact_mod_cast (show 1 ≤ N by omega)
   have hHscale :
