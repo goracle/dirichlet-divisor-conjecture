@@ -2824,3 +2824,22 @@ between the finite plateau (h\le M\) and this full series. The quantitative
 finite-tail estimate, matching-cutoff bridge to the spline evaluator, and
 lens-cap/high-residual obligation remain open. The source change awaits the
 user's local build confirmation.
+
+
+## 2026-12-22: finite Bernoulli Fourier truncation tail
+
+Added `highBand_reciprocal_fourier_partial_tail_le` in
+`FrequencyLocalized/HighBandBernoulliPartition.lean` (commit
+`c121f26`). The intended bound is uniform in the phase:
+[
+\left|\pi^2 B_2(\{x\})-
+\sum_{1\le h\le M}\frac{\cos(2\pi h x)}{h^2}\right|
+\le \frac1M,\qquad x\ge0, M\ge1.
+]
+The proof splits the existing HasSum at (M+1), dominates the shifted
+cosine tail by the reciprocal-square tail, and applies the integral-test
+bound `Real.tsum_one_div_pow_le`. This is the missing quantitative
+finite-prefix estimate; it awaits local build confirmation. The next step
+is to sum this error over the weighted columns and match the Bernoulli
+block to the higher-spline reciprocal evaluator. The lens-cap/high-residual
+obligation remains open.
