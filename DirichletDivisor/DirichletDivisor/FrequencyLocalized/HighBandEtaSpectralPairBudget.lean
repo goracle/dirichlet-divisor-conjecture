@@ -69,6 +69,10 @@ end ThreeTen
 end DirichletDivisor
 
 
+namespace DirichletDivisor
+namespace ThreeTen
+
+
 /-- One band's finite once-per-product interior sum is exactly the
 product-fiber sum used by the harmonic Poisson decomposition. -/
 theorem highBand_spectral_band_interior_eq_product_fibers
@@ -261,3 +265,6 @@ theorem highBand_spectral_harmonic_and_factorization_certificate
       N Y (highBandFiniteBandCount N) H F D factorCost
       hNnat hY hH hFnonneg hF hD hDnonneg
   exact ⟨herror, hwork⟩
+
+end ThreeTen
+end DirichletDivisor
