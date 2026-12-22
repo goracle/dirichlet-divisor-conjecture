@@ -262,7 +262,7 @@ theorem highBandSmallColumnFullBands_eq_prefix_add_terminal
   have hsumRange :
       (∑ j ∈ Finset.range ((J - 1) + 1), tailAt j) =
         (∑ j ∈ Finset.range (J - 1), tailAt j) + tailAt (J - 1) := by
-    exact Finset.sum_range_succ
+    exact Finset.sum_range_succ (fun j => tailAt j) (J - 1)
   have htailSum :
       (∑ j ∈ Finset.range J, tailAt j) = tailAt (J - 1) := by
     calc
@@ -808,6 +808,7 @@ theorem highBand_spectral_query_count_le_factorization_work
 
 
 
+set_option maxHeartbeats 1600000 in
 /-- Complete high-mode package: exact Bernoulli/spline small columns,
 dual-cached spectral large columns, the signed Poisson-tail and finite-grid
 errors, the actual repeated-factor TM2 witness, the divisor/factorization
@@ -1051,7 +1052,8 @@ theorem highBandEtaSpectralDualCacheMultiQueryBitCost_rpow_envelope
           Q M L J pArg p0 k q
           (highBandEtaSpectralScaleParameter N) Cword Cwide W ≤
         K * (Q + 1) * highBandEtaSpectralScaleParameter N ^ 8 := by
-    simpa [K] using hpoly
+    unfold highBandEtaSpectralDualCacheMultiQueryBitCost
+    exact hpoly
   have hNreal : 1 ≤ (N : ℝ) := by
     exact_mod_cast (show 1 ≤ N by omega)
   have hNpow : 1 ≤ (N : ℝ) ^ (3 / 10 + η / 2) :=
@@ -1120,6 +1122,7 @@ theorem highBandEtaSpectralDualCacheMultiQueryBitCost_rpow_envelope
 
 
 
+set_option maxHeartbeats 1600000 in
 /-- Final high-mode certificate with one total bit-time envelope. For every
 positive slack eta, it returns the exact Bernoulli/spline plus large-column
 spectral decomposition, the explicit error, the genuine repeated-factor
