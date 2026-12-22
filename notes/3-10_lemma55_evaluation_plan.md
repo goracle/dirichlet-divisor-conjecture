@@ -119,3 +119,4 @@ At a real saddle `y0` (`3c y0+η4=−s`, `s>0`): `φ'(y)=(y−y0)(3c(y−y0)−2
 This is the full (5.27) evaluator when a real saddle exists; `U` must cover the integration range of the Lemma 5.5 `y`-integral.
 Remaining: parameter instantiation (`δ, U, T, T', n, nE`) to meet `ε K⁻²`; no-real-saddle regime; `β ≤ L` branch;
 Lemma 5.6 tail; end-to-end Theorem 2.2.
+`airy_no_real_saddle_bound` (QuadAiryNoRealSaddle): disc<0 (`η4² < 3cη3`) ⇒ |φ'| ≥ (3cη3−η4²)/(3|c|) globally, so on any interval with φ'' of constant sign (cut at the inflection −η4/(3c)) ‖∫‖ ≤ 2 b^j·3/(2π lam). Covers the no-saddle regime; disc=0 (double root) still open.
