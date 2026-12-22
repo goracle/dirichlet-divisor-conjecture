@@ -124,3 +124,4 @@ Lemma 5.6 tail; end-to-end Theorem 2.2.
 QuadAiryDoubleRoot (disc=0, φ'=3c(y−m)², φ''=6c(y−m)): `airyPhaseTerm_norm` (=|y|^j), `airy_trivial_bound` (≤ b^j(b−a)), `airy_dr_tail_right/left` (≤ 2 b^j·3/(2π·3|c|δ²) away from m by δ). Middle piece [m−δ,m+δ] by the trivial bound; optimise δ later.
 `airy_dr_three_piece`: disc=0 whole interval [a,b] ∋ m±δ: ≤ 2(m−δ)^j T + (m+δ)^j·2δ + 2 b^j T, T=3/(2π·3|c|δ²). All three discriminant regimes now have whole-interval evaluators.
 `QuadOuterReflect`: `outer_reflect_pos/neg`, the substitution y ↦ α1 − θy (θ=±1) for the I2 branch. Next for I2: cross-term Taylor after the substitution.
+`airy_three_piece_asym`: as `airy_three_piece` but with independent reaches `U1` (left, `5|c|U1 ≤ s`, `0 ≤ y0−U1`) and `U2` (right, `3|c|U2 ≤ s`), so an off-centre saddle in `[0,D]` is covered with `y0−U1=0`, `y0+U2=D`.
