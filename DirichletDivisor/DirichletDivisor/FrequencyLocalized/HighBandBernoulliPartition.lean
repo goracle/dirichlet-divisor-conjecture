@@ -563,5 +563,51 @@ theorem highBand_incutoff_dyadic_small_columns_le
   rw [hfactor]
   exact mul_le_mul_of_nonneg_left hgeom_le (by positivity)
 
+
+/-- The actual sum of all in-cutoff small-column high-band oscillations
+is bounded by 9A²/(4H), uniformly in the phase and independently of J.
+This combines the canonical per-band estimate with the exact geometric
+dyadic sum, before taking any middle-transition contribution. -/
+theorem highBand_incutoff_all_bands_small_columns_le
+    (A J : ℕ) (H x : ℝ) (hH : 0 < H) :
+    |∑ j ∈ Finset.range J,
+      ∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) *
+          (∑ h ∈ Finset.Ioc
+            (⌊2 * (H * (2 : ℝ) ^ (j + 1)) / 3⌋₊)
+            (⌊H * (2 : ℝ) ^ (j + 1)⌋₊),
+            highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+              Real.cos (2 * Real.pi * (h : ℝ) * x))| ≤
+      (A : ℝ) ^ 2 * (9 / (4 * H)) := by
+  calc
+    |∑ j ∈ Finset.range J,
+      ∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) *
+          (∑ h ∈ Finset.Ioc
+            (⌊2 * (H * (2 : ℝ) ^ (j + 1)) / 3⌋₊)
+            (⌊H * (2 : ℝ) ^ (j + 1)⌋₊),
+            highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+              Real.cos (2 * Real.pi * (h : ℝ) * x))|
+      ≤ ∑ j ∈ Finset.range J,
+          |∑ a ∈ Finset.Icc 1 A,
+            (a : ℝ) *
+              (∑ h ∈ Finset.Ioc
+                (⌊2 * (H * (2 : ℝ) ^ (j + 1)) / 3⌋₊)
+                (⌊H * (2 : ℝ) ^ (j + 1)⌋₊),
+                highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+                  Real.cos (2 * Real.pi * (h : ℝ) * x))| :=
+        Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ j ∈ Finset.range J,
+          (A : ℝ) ^ 2 *
+            (9 / (4 * (H * (2 : ℝ) ^ (j + 1)))) := by
+        apply Finset.sum_le_sum
+        intro j hj
+        have hT : 0 < H * (2 : ℝ) ^ (j + 1) :=
+          mul_pos hH (by positivity)
+        exact highBand_incutoff_cosine_small_columns_canonical_le
+          A (H * (2 : ℝ) ^ (j + 1)) x hT
+    _ ≤ (A : ℝ) ^ 2 * (9 / (4 * H)) :=
+      highBand_incutoff_dyadic_small_columns_le A J H hH
+
 end ThreeTen
 end DirichletDivisor
