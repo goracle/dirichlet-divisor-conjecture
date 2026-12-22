@@ -90,9 +90,7 @@ theorem highBandEtaSpectralScheduledSetupAndQueryBitCost_le_of_width
       (highBandEtaSpectralPiBits N)
       (highBandEtaSpectralRangeBits N)
       S B Cword W hS hB hJ hp0 hk
-  have hcombined := Nat.add_le_add hsetup hquery
-  dsimp [S, B] at hcombined ⊢
-  omega
+  exact highBandEtaSpectral_add_rearrange_le _ _ _ _ _ _ hsetup hquery
 
 
 
