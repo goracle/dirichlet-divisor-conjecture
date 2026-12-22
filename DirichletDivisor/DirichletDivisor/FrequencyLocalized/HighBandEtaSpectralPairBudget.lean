@@ -48,9 +48,11 @@ theorem highBandEtaSpectralDyadicInteriorPairSumError_le_inv :
   refine ⟨N₀, hN₀, ?_⟩
   intro N Y H hN hY hH
   have hNerr' : Nerr ≤ (N : ℝ) :=
-    le_trans (le_max_left _ _) hN
+    le_trans (le_max_left Nerr (max C 2)) hN
+  have hCmax : max C 2 ≤ (N : ℝ) :=
+    le_trans (le_max_right Nerr (max C 2)) hN
   have hCN : C ≤ (N : ℝ) :=
-    le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hN
+    le_trans (le_max_left C 2) hCmax
   have hNpos : 0 < (N : ℝ) :=
     lt_of_lt_of_le (by norm_num) (le_trans hN₀ hN)
   have herror := herr N Y H hNerr' hY hH
