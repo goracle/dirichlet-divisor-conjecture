@@ -556,6 +556,10 @@ theorem highBand_dual_cache_total_at_N (N Q Cword Cwide : ℕ) (hN8 : 8 ≤ N) :
     highBandEtaSpectralWordWidthConstant
     hS hB hM hL hJ hpArg hp0 hk hq
 
+/-- Linear bookkeeping over free variables: `s + L = s + S + (L - S)`. -/
+theorem highBand_add_sub_bookkeeping (s L S : ℝ) :
+    s + L = s + S + (L - S) := by ring
+
 /-- Exact small-column Bernoulli term plus the restricted large-column
 high-band spectral evaluator. Small columns are not approximated by a finite
 Fourier prefix: their complete B2({N/a}) contribution is evaluated exactly
@@ -700,7 +704,7 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
     (-2 * Real.pi ^ 2) * (splineBernS 0 1 N (A - 1) : ℝ)
   let error : ℝ := largeHarmonic - spectral
   have hError : |error| ≤ 2 / (N : ℝ) := by
-    simpa [error, largeHarmonic, spectral] using hRestrictedError
+    exact hRestrictedError
   have hBernoulli :
       smallBernoulli =
         Real.pi ^ 2 *
@@ -714,15 +718,13 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
   have hQueryCount0 :=
     highBand_spectral_query_count_le_factorization_work
       N Y H (η / 2) C_machine hwindow hC_machine
-  have hQueryCount := by
-    rw [hexp] at hQueryCount0
-    exact hQueryCount0
+  rw [hexp] at hQueryCount0
   have hQbound :
       ((highBandFiniteBandCount N *
           (highBandFactorizationPairSet N Y
             (9 * (Real.log (N : ℝ)) ^ 2) H).card : ℕ) : ℝ) ≤
         C_work * (N : ℝ) ^ (3 / 10 + η / 2) :=
-    hQueryCount.trans hWork
+    hQueryCount0.trans hWork
   have hCache :=
     highBand_dual_cache_total_at_N N
       (highBandFiniteBandCount N *
@@ -781,8 +783,7 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
         dsimp [C_total]
         ring
   refine ⟨error, ?_, hError, hBernoulli, hWork, hTotalBound⟩
-  dsimp [smallBernoulli, largeHarmonic, spectral, error]
-  ring
+  exact highBand_add_sub_bookkeeping _ _ _
 
 
 end ThreeTen
