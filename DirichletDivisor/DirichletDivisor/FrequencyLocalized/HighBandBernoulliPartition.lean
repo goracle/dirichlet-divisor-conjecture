@@ -1051,6 +1051,47 @@ theorem highBand_middle_full_bernoulli_eval
             rw [hFourier.tsum_eq]
     _ = Real.pi ^ 2 * ((a : ℝ) * B2 (fr ((N : ℝ) / (a : ℝ)))) := by ring
 
+/-- Integral-test tail for the reciprocal-square series, proved by
+the elementary telescoping majorant.
+ -/
+private theorem highBand_tsum_inv_sq_tail_le (c : ℝ) (hc : 0 < c) :
+    (∑' n : ℕ, 1 / (c + (n : ℝ) + 1) ^ 2) ≤ 1 / c := by
+  have hpartial : ∀ n : ℕ,
+      (∑ i ∈ Finset.range n, 1 / (c + (i : ℝ) + 1) ^ 2) ≤
+        1 / c - 1 / (c + (n : ℝ)) := by
+    intro n
+    induction n with
+    | zero =>
+        simp
+    | succ n ih =>
+        rw [Finset.sum_range_succ]
+        have hx : 0 < c + (n : ℝ) := by positivity
+        have hstep :
+            1 / (c + (n : ℝ) + 1) ^ 2 ≤
+              1 / (c + (n : ℝ)) - 1 / (c + (n : ℝ) + 1) := by
+          have hden :
+              (c + (n : ℝ)) * (c + (n : ℝ) + 1) ≤
+                (c + (n : ℝ) + 1) ^ 2 := by nlinarith
+          have hrecip := one_div_le_one_div_of_le
+            (mul_pos hx (by positivity)) hden
+          have heq :
+              1 / (c + (n : ℝ)) - 1 / (c + (n : ℝ) + 1) =
+                1 / ((c + (n : ℝ)) * (c + (n : ℝ) + 1)) := by
+            field_simp
+            <;> ring
+          rw [heq]
+          exact hrecip
+        calc
+          (∑ i ∈ Finset.range n, 1 / (c + (i : ℝ) + 1) ^ 2) +
+              1 / (c + (n : ℝ) + 1) ^ 2
+              ≤ (1 / c - 1 / (c + (n : ℝ))) +
+                  (1 / (c + (n : ℝ)) - 1 / (c + (n : ℝ) + 1)) :=
+                add_le_add ih hstep
+          _ = 1 / c - 1 / (c + (n : ℝ) + 1) := by ring
+  apply Real.tsum_le_of_sum_range_le (fun _ => by positivity)
+  intro n
+  exact (hpartial n).trans
+    (sub_le_self _ (by positivity : 0 ≤ 1 / (c + (n : ℝ))))
 /-- The finite reciprocal-square Fourier prefix approximates the
 Bernoulli value with the sharp integral-test tail `1/M`.
 The zero-frequency term is zero, so the natural-number tsum splits at M+1. -/
@@ -1096,9 +1137,9 @@ theorem highBand_reciprocal_fourier_partial_tail_le
   have htail :
       (∑' n : ℕ, 1 / ((n + M + 1 : ℕ) : ℝ) ^ 2) ≤
         1 / (M : ℝ) := by
-    simpa [add_assoc, add_comm, add_left_comm] using
-      (Real.tsum_one_div_pow_le (show 0 < (M : ℝ) by exact_mod_cast hM)
-        (k := 1) (by norm_num : 1 ≤ 1))
+    have h := highBand_tsum_inv_sq_tail_le (M : ℝ)
+      (show 0 < (M : ℝ) by exact_mod_cast hM)
+    simpa [Nat.cast_add, Nat.cast_one, add_assoc, add_comm, add_left_comm] using h
   have hsplit' :
       Real.pi ^ 2 * B2 (fr x) =
         (∑ h ∈ Finset.range (M + 1), f h) +
