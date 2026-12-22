@@ -391,5 +391,46 @@ theorem quad_S_integral_split (α1 θ β w a b : ℝ) (wt : ℝ → ℂ) (R : �
   · intro r hr
     exact ((hw r hr).sub (h0 r hr)).const_mul _
 
+/-- Norm recursion for the IBP weights: `‖c_{r+1}‖ = ‖c_r‖ (2r+1) |β| / π`. -/
+theorem quadIbpC_norm_succ (β : ℝ) (r : ℕ) :
+    ‖quadIbpC β (r + 1)‖ = ‖quadIbpC β r‖ * ((2 * r + 1) * |β| / Real.pi) := by
+  have hpi := Real.pi_pos
+  have h1 : ‖(2 * (r : ℂ) + 1) * (2 * (β : ℂ))‖ = (2 * r + 1) * (2 * |β|) := by
+    have : (2 * (r : ℂ) + 1) * (2 * (β : ℂ)) = (((2 * r + 1) * (2 * β) : ℝ) : ℂ) := by
+      push_cast; ring
+    rw [this, Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_mul,
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2 * r + 1), abs_two]
+  have h2 : ‖2 * (Real.pi : ℂ) * Complex.I‖ = 2 * Real.pi := by
+    rw [norm_mul, Complex.norm_I, mul_one]
+    have : (2 * (Real.pi : ℂ)) = ((2 * Real.pi : ℝ) : ℂ) := by push_cast; ring
+    rw [this, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity)]
+  rw [quadIbpC, norm_div, norm_mul, h1, h2]
+  field_simp
+
+/-- Growth of the IBP weights: `‖c_R‖ ≤ (2 R |β| / π)^R`. -/
+theorem quadIbpC_norm_le (β : ℝ) : ∀ R : ℕ, ‖quadIbpC β R‖ ≤ (2 * R * |β| / Real.pi) ^ R := by
+  have hpi := Real.pi_pos
+  intro R
+  induction R with
+  | zero => simp [quadIbpC]
+  | succ R ih =>
+    rw [quadIbpC_norm_succ]
+    have hb : 0 ≤ |β| := abs_nonneg β
+    have h1 : (2 * (R : ℝ) * |β| / Real.pi) ≤ 2 * ((R + 1 : ℕ) : ℝ) * |β| / Real.pi := by
+      push_cast
+      apply div_le_div_of_nonneg_right _ hpi.le
+      nlinarith
+    have h2 : (2 * (R : ℝ) + 1) * |β| / Real.pi ≤ 2 * ((R + 1 : ℕ) : ℝ) * |β| / Real.pi := by
+      push_cast
+      apply div_le_div_of_nonneg_right _ hpi.le
+      nlinarith
+    calc ‖quadIbpC β R‖ * ((2 * R + 1) * |β| / Real.pi)
+        ≤ (2 * (R : ℝ) * |β| / Real.pi) ^ R * (2 * ((R + 1 : ℕ) : ℝ) * |β| / Real.pi) :=
+          mul_le_mul ih h2 (by positivity) (by positivity)
+      _ ≤ (2 * ((R + 1 : ℕ) : ℝ) * |β| / Real.pi) ^ R *
+            (2 * ((R + 1 : ℕ) : ℝ) * |β| / Real.pi) :=
+          mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) h1 R) (by positivity)
+      _ = _ := by rw [pow_succ]
+
 end ThreeTen
 end DirichletDivisor
