@@ -975,5 +975,47 @@ theorem highBand_middle_transition_cosine_small_columns_le
       exact mul_le_mul hA (highBand_middle_transition_coeff_sum_le H hH)
         (by positivity) (by positivity)
 
+
+/-- On the low-frequency plateau, the middle multiplier is exactly one.
+Consequently its finite harmonic sum is the ordinary truncated
+reciprocal-square Fourier sum, with no transition approximation. -/
+theorem highBand_middle_low_plateau_eq_reciprocal_sum
+    (M : ℕ) (H : ℝ) (hH : 0 < H)
+    (hM : (M : ℝ) ≤ 4 * H / 3) (x : ℝ) :
+    (∑ h ∈ Finset.Icc 1 M,
+      highBandMiddleWeight H (h : ℝ) *
+        Real.cos (2 * Real.pi * (h : ℝ) * x)) =
+    ∑ h ∈ Finset.Icc 1 M,
+      (h : ℝ) ^ (-2 : ℝ) *
+        Real.cos (2 * Real.pi * (h : ℝ) * x) := by
+  apply Finset.sum_congr rfl
+  intro h hh
+  have hhpos : 0 < (h : ℝ) := by
+    have hn := Finset.mem_Icc.mp hh
+    exact_mod_cast (show 0 < h by omega)
+  have hhM : (h : ℝ) ≤ 4 * H / 3 := by
+    exact le_trans (Nat.cast_le.mpr (Finset.mem_Icc.mp hh).2) hM
+  rw [highBand_middle_weight_eq_inv_sq_of_le H (h : ℝ) hH hhpos hhM]
+
+/-- The low-frequency plateau is the finite truncation of the classical
+Bernoulli B₂ Fourier series. The infinite series is evaluated exactly by
+the imported Fourier identity; this lemma identifies the truncation used
+by the high-mode partition with its canonical reciprocal-square terms. -/
+theorem highBand_middle_low_plateau_eq_bernoulli_partial
+    (M : ℕ) (H : ℝ) (hH : 0 < H)
+    (hM : (M : ℝ) ≤ 4 * H / 3) (x : ℝ) :
+    (∑ h ∈ Finset.Icc 1 M,
+      highBandMiddleWeight H (h : ℝ) *
+        Real.cos (2 * Real.pi * (h : ℝ) * x)) =
+    ∑ h ∈ Finset.Icc 1 M,
+      1 / (h : ℝ) ^ 2 *
+        Real.cos (2 * Real.pi * (h : ℝ) * x) := by
+  rw [highBand_middle_low_plateau_eq_reciprocal_sum M H hH hM x]
+  apply Finset.sum_congr rfl
+  intro h hh
+  rw [show (h : ℝ) ^ (-2 : ℝ) = 1 / (h : ℝ) ^ 2 by
+    rw [Real.rpow_neg (by positivity : (0 : ℝ) ≤ (h : ℝ)), Real.rpow_two]
+    ring]
+
 end ThreeTen
 end DirichletDivisor
