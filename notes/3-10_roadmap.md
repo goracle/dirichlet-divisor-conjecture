@@ -1912,3 +1912,36 @@ polylogarithmic bit-cost theorem is a theorem about the declared abstract
 operation model, not yet a proved bound for the literal uncached evaluator.
 Keep the frozen core and large dimension ledger untouched during the API
 and operation-model audit.
+
+## Cached-π phase API landed (2026-12-21)
+
+Commit `d687199` adds an explicit cached-π phase interface in
+`HighBandEtaSpectralPrimitiveFixedPoint.lean`:
+
+- `highBandEtaSpectralRationalPhaseNumeratorWithPi piScaled ...` accepts
+  the already-computed scaled integer approximation to π.
+- `highBandEtaSpectralRationalPhaseWithPi p0 k piScaled ...` builds the
+  same range-reduced/repeated-squaring phase from that supplied value.
+- The legacy `...Numerator` and `...RationalPhase` are now thin wrappers
+  supplying `piFx p0`.
+- Two definitional-equality theorems certify that the cached API with
+  `piScaled = piFx p0` returns exactly the legacy numerator and phase.
+
+This is an interface-level refactor only. Existing primitive-mode and
+kernel-node constructors still call the legacy wrapper, so the cache has
+not yet been threaded through the full evaluator and the operation-count
+certificate has not yet been repaired.
+
+Further source audit: `atanInvFx P m n` is a sum over `range n`, and each
+summand syntactically recomputes `2^P` and `m^(2k+1)`, forms a denominator
+product, performs integer division, applies a sign power, multiplies, and
+contributes to the sum. A conservative literal evaluator count must not
+pretend this is linear in P: with recursive-power accounting, the repeated
+powers alone admit a quadratic-in-P upper bound. The next cost-model step
+is to state and prove a standalone upper bound for this one-time
+`piFx P` construction, then include it once in cached setup.
+
+Do not yet update the global setup coefficient: first establish the exact
+word-operation convention for integer powers/division and propagate the
+cached parameter through the primitive finite-sum and node-weight layer.
+Keep `HighBandEtaSpectralBitCost.lean` frozen.
