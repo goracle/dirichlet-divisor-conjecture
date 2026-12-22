@@ -346,7 +346,11 @@ theorem quad_boundary_term_eq (α1 θ β x0 y : ℝ) (r : ℕ) :
   rw [hE]
   unfold quadIbpK quadIbpH
   rw [hD]
-  ring
+  generalize (((α1 - 2 * β * x0 : ℝ) : ℂ) - (θ : ℂ) * (y : ℂ)) = D
+  generalize Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+    (((-(θ * x0) : ℝ) : ℂ) * (y : ℂ) + (((α1 * x0 - β * x0 ^ 2 : ℝ)) : ℂ))) = E
+  rw [div_div, one_div, inv_pow, pow_succ]
+  field_simp
 
 end ThreeTen
 end DirichletDivisor
