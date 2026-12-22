@@ -178,18 +178,16 @@ theorem highBand_splineBernS_fourier_prefix_le
   rw [← Finset.sum_sub_distrib]
   have hsum :
       (∑ a ∈ Finset.Icc 1 A,
-        ((a : ℝ) *
-            (Real.pi ^ 2 * B2 (fr ((N : ℝ) / (a : ℝ)))) -
-          (a : ℝ) *
-            (∑ h ∈ Finset.Icc 1 M,
-              1 / (h : ℝ) ^ 2 *
-                Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ))))) =
+        ((a : ℝ) * (Real.pi ^ 2 * B2 (fr ((N : ℝ) / (a : ℝ))) -
+          (a : ℝ) * ∑ h ∈ Finset.Icc 1 M,
+            1 / (h : ℝ) ^ 2 *
+              Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ))))) =
       ∑ a ∈ Finset.Icc 1 A,
         (a : ℝ) *
           (Real.pi ^ 2 * B2 (fr ((N : ℝ) / (a : ℝ))) -
             ∑ h ∈ Finset.Icc 1 M,
               1 / (h : ℝ) ^ 2 *
-                Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ)))) := by
+                Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ))))) := by
     apply Finset.sum_congr rfl
     intro a ha
     ring
