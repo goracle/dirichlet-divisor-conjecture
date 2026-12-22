@@ -1,44 +1,54 @@
-# High-mode handoff (updated 2026-12-22)
+# High-mode handoff (current source of truth, 2026-12-22)
 
-Purpose: current high-mode source-of-truth for GPT and Claude. The active path is the three-regime frequency decomposition under `FrequencyLocalized`. Do not reopen retired approaches or duplicate completed low-plateau work.
+The active architecture is the three-regime frequency decomposition under
+`DirichletDivisor.FrequencyLocalized`. This note supersedes stale high-mode
+snapshots in the append-only roadmap. Do not reopen the lens-cap/Farey-tree
+thread; that approach is retired. Do not duplicate the completed Bernoulli
+small-column evaluator.
 
-## 1. Finished and user-build-green baseline -- do not redo
+## 1. Completed and user-build-green baseline -- do not redo
 
 - High-band Poisson identity, kernel regularity/decay, Fourier bump-mass aliasing, generated trapezoid weights/phases.
-- Spatial window and signed arithmetic tail: `highBand_all_columns_arithmetic_tail_abs_le_inv`; full harmonic sum to once-per-product interior replacement has error at most (2/N).
-- Once-per-product arithmetic ledger and repeated-factorization TM2, conditional on the one external single-call `Nat.minFac` subexponential premise.
-- Spectral primitive, certified parameter schedule, DFT/Taylor/Machin tables, word/bit ledgers, materialized cache evaluator bridge, and amortized multi-query word/bit-cost contracts.
-- **Bernoulli/small-column block is complete.** `HighBandBernoulliPartition.lean` and `HighBandSplineFourierBridge.lean` provide the exact (B_2) main term, finite reciprocal-square Fourier tail, phase-varying small-column estimates, and `highBand_splineBernS_spectral_prefix_le`. This is not an open evaluator task. Do not re-derive it.
+- Spatial window and arithmetic tail: `highBand_all_columns_arithmetic_tail_abs_le_inv`; all-column and restricted-column harmonic-to-once-per-product replacements have error at most (2/N).
+- Once-per-product arithmetic ledger and repeated-factorization TM2, conditional on the single external `Nat.minFac` subexponential-time premise.
+- Spectral primitive, precision schedule, DFT/Taylor/Machin tables, materialized cache tables, evaluator identity bridge, and cached word/bit-cost contracts with amortized multi-query setup.
+- **The small-column Bernoulli block is complete.** `highBand_splineBernS_zero_eq_real_B2` in `HighBandSplineFourierBridge.lean` is the exact (B_2(\{N/a\})) identity, while `highBand_middle_full_bernoulli_eval` gives the complete reciprocal-square Fourier evaluation. The finite-prefix/spline error estimates are also available, but they are not needed in the final high-mode split. Do not approximate the small columns with another truncated Fourier prefix.
 
-The user reported the complete repository build green before the new bridge commits below. That validation does not automatically cover source changes made after that report.
+## 2. Current combined high-mode theorem (source-added; awaiting full build)
 
-## 2. New high-mode composition added; awaiting the next full build
+File: `FrequencyLocalized/HighBandBernoulliMachineBridge.lean`, imported by
+`FrequencyLocalized.lean`.
 
-`FrequencyLocalized/HighBandBernoulliMachineBridge.lean` is now imported by `FrequencyLocalized.lean`. It contains:
+The main theorem is
+`highBand_splineBernS_and_spectral_large_column_total_bit_time_certificate`.
+It uses the correct exact split:
 
-1. Exact finite-prefix/full-support reconciliation. All lower dyadic bands vanish above the common cutoff; only the last band contributes an overhang.
-2. A phase-varying terminal-overhang estimate using the actual phase (N/a) separately on each column.
-3. `highBand_splineBernS_and_spectral_large_column_bit_cost_certificate`, which composes the existing spline/Bernoulli prefix with the dual-cached large-column spectral replacement and repeated-factorization TM2.
-4. A query-count theorem showing that (J_{\rm band}\,|\text{pairSet}|) is bounded by the existing `highBandFactorizationWork) ledger.
-5. A multi-query dual-cache bit-cost theorem charging setup, both Machin constants, and the Taylor table once, while charging each actual pair-band query separately.
-6. `highBand_splineBernS_and_spectral_large_column_bit_cost_certificate`, the combined certificate exposing the value identity, full error bound, actual TM2 witness, arithmetic/factorization work, pair-band query count, and multi-query cached bit-cost statement.
+- Small columns (1\le a<A): exact spline/Bernoulli value
+  [
+  -2\pi^2\,\mathrm{splineBernS}(0,1,N,A-1)
+  =\pi^2\sum_{a=1}^{A-1}a B_2(\{N/a\}).
+  ]
+- Large columns (A\le a\le Y): restricted high-band harmonic sum replaced by the already-built dual-cached floor-grid product-pair sum, with error at most (2/N).
 
-All additions in this section are source-committed but **not yet validated by a local Lake build**. The immediately useful checkpoint is a full repository `lake build`; patch compiler diagnostics in the new bridge only, and do not edit Claude-owned `Quad*`, `QuadI2*`, or `Cubic*` evaluator files.
+The same theorem supplies:
 
-## 3. Remaining high-mode integration boundary
+1. The actual repeated-factorization TM2 output witness, canonical decoded factor list, exact product, and timed-output envelope, conditional only on the external per-call `Nat.minFac` premise.
+2. The once-per-product factorization/divisor-generation work bound.
+3. The actual cache-query count (Q=J_{\rm band}\,|\mathrm{pairSet}|), proved bounded by the factorization-work ledger.
+4. The complete multi-query cache bit-cost statement: shared setup, both Machin constants, and the Taylor table are paid once; per-pair/per-band queries are charged linearly in (Q).
+5. A combined factorization-plus-cache bit-time bound (O(N^{3/10+\eta})) for every positive slack (eta).
 
-The combined certificate gives:
+There is no finite-prefix approximation of the small columns and no terminal-band overhang in this final theorem. Those were an unnecessary intermediate route and were removed.
 
-- analytic error (2/N + (A-1)^2/M + 2(A-1)^2/(H2^J));
-- repeated-factorization/divisor-generation work (O(N^{3/10+\eta})) under the external `Nat.minFac` premise;
-- an explicit (Q=J_{\rm band}|\text{pairSet}|) bound by that same work;
-- a schoolbook bit-cost bound for one shared dual cache plus all (Q) queries.
+**Validation:** source is committed, but this theorem and its umbrella import still need a full local `lake build`. The user's earlier green build predates this source delta. GitHub currently reports no CI run/status for the new commits, so do not describe this bridge as compiled until the user confirms the build.
 
-The bit ledger is now tied to the *actual batch cardinality*, not to a fictitious single-query call. The final global theorem still needs to combine this package with the already-owned low/middle evaluators, small-column boundary conventions, and the Sladkey forest, then close the overall (1/N) error and (N^{3/10+o(1)}) runtime budget.
+## 3. Remaining interface boundary
+
+The high-mode theorem now has the exact small/large column split and its own analytic error/runtime statement. Global closure still requires Claude's low/middle evaluator outputs, the low-side Sladkey forest, and the small/large column boundary to be assembled into one full error and runtime theorem. That is a global three-regime assembly task, not a missing Bernoulli evaluator.
 
 ## 4. Working rules
 
-- Do not add more word/bit-cost refinements. Reuse the certified cache contracts and the new multi-query composition.
-- Keep the external `Nat.minFac) premise explicit; do not try to reproduce its external proof.
-- Avoid expanding large schedule constants inside `omega` or broad simplification. State arithmetic over generic variables, then instantiate.
-- Claude owns `Quad*`, `QuadI2*`, and `Cubic*` files. Pull before editing shared files.
+- Do not add more word/bit-cost refinements; use the existing certified cache contracts.
+- Keep the external `Nat.minFac` hypothesis explicit; do not copy its external proof.
+- Avoid expanding large schedule constants inside `omega` or broad simplification.
+- Claude owns `Quad*`, `QuadI2*`, and `Cubic*` evaluator files. Do not edit them.
