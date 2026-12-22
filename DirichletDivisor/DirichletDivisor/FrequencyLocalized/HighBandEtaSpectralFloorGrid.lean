@@ -509,108 +509,6 @@ theorem highBandEtaSpectralDyadicInteriorPairSumError :
 
 
 
-/-- The spectral floor-grid replacement remains O(N^-2) after imposing
-a lower bound on the first (column) coordinate.  The approximation is
-proved pointwise on the retained pair set, while the same full
-factorization-pair budget controls its cardinality. -/
-theorem highBandEtaSpectralDyadicInteriorPairSumError_le_inv_sq_of_column_lower_bound
-    (A : ℕ) :
-    ∃ C N₀ : ℝ, 0 ≤ C ∧ 2 ≤ N₀ ∧
-      ∀ N Y : ℕ, ∀ H : ℝ,
-        N₀ ≤ (N : ℝ) →
-        Y ^ 30 ≤ N ^ 11 →
-        (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
-        |(∑ j ∈ Finset.range (highBandFiniteBandCount N),
-            ∑ p ∈ (highBandBandInteriorPairSet N Y
-                (9 * (Real.log (N : ℝ)) ^ 2) H
-                (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
-              highBandPairKernelContribution (N : ℝ)
-                (H * (2 : ℝ) ^ (j + 1)) p) -
-          (∑ j ∈ Finset.range (highBandFiniteBandCount N),
-            ∑ p ∈ (highBandBandInteriorPairSet N Y
-                (9 * (Real.log (N : ℝ)) ^ 2) H
-                (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
-              highBandPairKernelApproxContribution (N : ℝ)
-                (H * (2 : ℝ) ^ (j + 1)) p
-                (highBandEtaSpectralKernelFloorGridValue N))| ≤
-          C / (N : ℝ) ^ 2 := by
-  obtain ⟨Nfloor, hNfloor, hfloor⟩ :=
-    highBandEtaSpectralKernelFloorGridUniformError_explicit
-  obtain ⟨Ckernel, Nkernel, hCkernel, hNkernel, hkernel⟩ :=
-    highBandEtaSpectralKernelGlobalFloorGridError_le_inv_cube
-  obtain ⟨Npair, hNpair, hpair⟩ :=
-    highBandDyadicPairBudget_le_self
-  let C : ℝ := Ckernel
-  let N₀ : ℝ := max Nfloor (max Nkernel Npair)
-  have hC : 0 ≤ C := by dsimp [C]; exact hCkernel
-  have hN₀ : 2 ≤ N₀ :=
-    le_trans (le_trans (le_trans (by norm_num) hNkernel) (le_max_left _ _))
-      (le_max_right _ _)
-  refine ⟨C, N₀, hC, hN₀, ?_⟩
-  intro N Y H hN hY hH
-  have hNfloor' : Nfloor ≤ (N : ℝ) :=
-    le_trans (le_max_left _ _) hN
-  have hNkernel' : Nkernel ≤ (N : ℝ) :=
-    le_trans (le_max_left _ _) (le_trans (le_max_right _ _) hN)
-  have hNpair' : Npair ≤ (N : ℝ) :=
-    le_trans (le_max_right _ _) (le_trans (le_max_right _ _) hN)
-  have hNpos : 0 < (N : ℝ) :=
-    lt_of_lt_of_le (by norm_num) (le_trans hN₀ hN)
-  have hHpos : 0 < H :=
-    lt_of_lt_of_le (Real.rpow_pos_of_pos hNpos _) hH
-  let U : ℝ := 9 * (Real.log (N : ℝ)) ^ 2
-  let ε : ℝ := highBandEtaSpectralKernelGlobalFloorGridError N
-  have hU : 0 ≤ U := by dsimp [U]; positivity
-  have hε : 0 ≤ ε := by
-    dsimp [ε]
-    exact highBandEtaSpectralKernelGlobalFloorGridError_nonneg N
-  have happrox : ∀ ξ : ℝ, |ξ| ≤ U →
-      |highBandKernel ξ -
-        highBandEtaSpectralKernelFloorGridValue N ξ| ≤ ε := by
-    intro ξ hξ
-    have h := hfloor N hNfloor' ξ
-      (by simpa [U, highBandEtaSpectralFrequencyEnvelope] using hξ)
-    simpa [ε] using h
-  have hsum :=
-    highBandDyadicInteriorPairSet_fixedPointKernel_sum_error_of_column_lower_bound
-      N Y A U H ε (highBandFiniteBandCount N)
-      (highBandEtaSpectralKernelFloorGridValue N)
-      hHpos hU hε happrox
-  have hbudget :
-      (highBandFiniteBandCount N : ℝ) *
-        ((highBandFactorizationPairSet N Y U H).card : ℝ) *
-          ((Y : ℝ) / H) ≤ (N : ℝ) := by
-    have h := hpair N Y H hNpair' hY hH
-    simpa [U] using h
-  calc
-    |(∑ j ∈ Finset.range (highBandFiniteBandCount N),
-        ∑ p ∈ (highBandBandInteriorPairSet N Y U H
-            (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
-          highBandPairKernelContribution (N : ℝ)
-            (H * (2 : ℝ) ^ (j + 1)) p) -
-      (∑ j ∈ Finset.range (highBandFiniteBandCount N),
-        ∑ p ∈ (highBandBandInteriorPairSet N Y U H
-            (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
-          highBandPairKernelApproxContribution (N : ℝ)
-            (H * (2 : ℝ) ^ (j + 1)) p
-            (highBandEtaSpectralKernelFloorGridValue N))|
-      ≤ (highBandFiniteBandCount N : ℝ) *
-          ((highBandFactorizationPairSet N Y U H).card : ℝ) *
-            ((Y : ℝ) / H) * ε := hsum
-    _ ≤ (N : ℝ) * ε :=
-      mul_le_mul_of_nonneg_right hbudget hε
-    _ = C / (N : ℝ) ^ 2 := by
-      have hkernel' :
-          highBandEtaSpectralKernelGlobalFloorGridError N ≤
-            C / (N : ℝ) ^ 3 := by
-        simpa [C] using hkernel N hNkernel'
-      calc
-        (N : ℝ) * ε ≤ (N : ℝ) * (C / (N : ℝ) ^ 3) :=
-          mul_le_mul_of_nonneg_left hkernel' hNpos.le
-        _ = C / (N : ℝ) ^ 2 := by field_simp
-
-
-
 /-- Exponential tails dominate reciprocal powers of N once their exponent
 dominates the corresponding multiple of log N. -/
 theorem highBandEtaSpectral_exp_neg_le_inv_pow
@@ -2357,6 +2255,106 @@ theorem highBandEtaSpectralKernelGlobalFloorGridError_le_inv_cube :
       ring
 
 
+
+/-- The spectral floor-grid replacement remains O(N^-2) after imposing
+a lower bound on the first (column) coordinate.  The approximation is
+proved pointwise on the retained pair set, while the same full
+factorization-pair budget controls its cardinality. -/
+theorem highBandEtaSpectralDyadicInteriorPairSumError_le_inv_sq_of_column_lower_bound
+    (A : ℕ) :
+    ∃ C N₀ : ℝ, 0 ≤ C ∧ 2 ≤ N₀ ∧
+      ∀ N Y : ℕ, ∀ H : ℝ,
+        N₀ ≤ (N : ℝ) →
+        Y ^ 30 ≤ N ^ 11 →
+        (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+        |(∑ j ∈ Finset.range (highBandFiniteBandCount N),
+            ∑ p ∈ (highBandBandInteriorPairSet N Y
+                (9 * (Real.log (N : ℝ)) ^ 2) H
+                (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
+              highBandPairKernelContribution (N : ℝ)
+                (H * (2 : ℝ) ^ (j + 1)) p) -
+          (∑ j ∈ Finset.range (highBandFiniteBandCount N),
+            ∑ p ∈ (highBandBandInteriorPairSet N Y
+                (9 * (Real.log (N : ℝ)) ^ 2) H
+                (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
+              highBandPairKernelApproxContribution (N : ℝ)
+                (H * (2 : ℝ) ^ (j + 1)) p
+                (highBandEtaSpectralKernelFloorGridValue N))| ≤
+          C / (N : ℝ) ^ 2 := by
+  obtain ⟨Nfloor, hNfloor, hfloor⟩ :=
+    highBandEtaSpectralKernelFloorGridUniformError_explicit
+  obtain ⟨Ckernel, Nkernel, hCkernel, hNkernel, hkernel⟩ :=
+    highBandEtaSpectralKernelGlobalFloorGridError_le_inv_cube
+  obtain ⟨Npair, hNpair, hpair⟩ :=
+    highBandDyadicPairBudget_le_self
+  let C : ℝ := Ckernel
+  let N₀ : ℝ := max Nfloor (max Nkernel Npair)
+  have hC : 0 ≤ C := by dsimp [C]; exact hCkernel
+  have hN₀ : 2 ≤ N₀ :=
+    le_trans (le_trans (le_trans (by norm_num) hNkernel) (le_max_left _ _))
+      (le_max_right _ _)
+  refine ⟨C, N₀, hC, hN₀, ?_⟩
+  intro N Y H hN hY hH
+  have hNfloor' : Nfloor ≤ (N : ℝ) :=
+    le_trans (le_max_left _ _) hN
+  have hNkernel' : Nkernel ≤ (N : ℝ) :=
+    le_trans (le_max_left _ _) (le_trans (le_max_right _ _) hN)
+  have hNpair' : Npair ≤ (N : ℝ) :=
+    le_trans (le_max_right _ _) (le_trans (le_max_right _ _) hN)
+  have hNpos : 0 < (N : ℝ) :=
+    lt_of_lt_of_le (by norm_num) (le_trans hN₀ hN)
+  have hHpos : 0 < H :=
+    lt_of_lt_of_le (Real.rpow_pos_of_pos hNpos _) hH
+  let U : ℝ := 9 * (Real.log (N : ℝ)) ^ 2
+  let ε : ℝ := highBandEtaSpectralKernelGlobalFloorGridError N
+  have hU : 0 ≤ U := by dsimp [U]; positivity
+  have hε : 0 ≤ ε := by
+    dsimp [ε]
+    exact highBandEtaSpectralKernelGlobalFloorGridError_nonneg N
+  have happrox : ∀ ξ : ℝ, |ξ| ≤ U →
+      |highBandKernel ξ -
+        highBandEtaSpectralKernelFloorGridValue N ξ| ≤ ε := by
+    intro ξ hξ
+    have h := hfloor N hNfloor' ξ
+      (by simpa [U, highBandEtaSpectralFrequencyEnvelope] using hξ)
+    simpa [ε] using h
+  have hsum :=
+    highBandDyadicInteriorPairSet_fixedPointKernel_sum_error_of_column_lower_bound
+      N Y A U H ε (highBandFiniteBandCount N)
+      (highBandEtaSpectralKernelFloorGridValue N)
+      hHpos hU hε happrox
+  have hbudget :
+      (highBandFiniteBandCount N : ℝ) *
+        ((highBandFactorizationPairSet N Y U H).card : ℝ) *
+          ((Y : ℝ) / H) ≤ (N : ℝ) := by
+    have h := hpair N Y H hNpair' hY hH
+    simpa [U] using h
+  calc
+    |(∑ j ∈ Finset.range (highBandFiniteBandCount N),
+        ∑ p ∈ (highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
+          highBandPairKernelContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p) -
+      (∑ j ∈ Finset.range (highBandFiniteBandCount N),
+        ∑ p ∈ (highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
+          highBandPairKernelApproxContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p
+            (highBandEtaSpectralKernelFloorGridValue N))|
+      ≤ (highBandFiniteBandCount N : ℝ) *
+          ((highBandFactorizationPairSet N Y U H).card : ℝ) *
+            ((Y : ℝ) / H) * ε := hsum
+    _ ≤ (N : ℝ) * ε :=
+      mul_le_mul_of_nonneg_right hbudget hε
+    _ = C / (N : ℝ) ^ 2 := by
+      have hkernel' :
+          highBandEtaSpectralKernelGlobalFloorGridError N ≤
+            C / (N : ℝ) ^ 3 := by
+        simpa [C] using hkernel N hNkernel'
+      calc
+        (N : ℝ) * ε ≤ (N : ℝ) * (C / (N : ℝ) ^ 3) :=
+          mul_le_mul_of_nonneg_left hkernel' hNpos.le
+        _ = C / (N : ℝ) ^ 2 := by field_simp
 
 /-- The complete dyadic-interior replacement by the generated spectral
 floor-grid evaluator is O(N^-2). This uses the shared once-per-product
