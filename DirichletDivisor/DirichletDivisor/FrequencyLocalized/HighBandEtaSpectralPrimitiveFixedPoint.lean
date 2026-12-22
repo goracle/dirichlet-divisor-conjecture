@@ -837,6 +837,113 @@ noncomputable def highBandEtaSpectralPrimitiveFiniteSumFixedPoint
           r pArg p0 k (j + 1) num den)
   GFx.add zeroTerm (GFx.add positiveTerms negativeTerms)
 
+/-- Positive-frequency mode using a caller-supplied cached Machin
+approximation to π. This is evaluator-identical to the legacy mode when
+piScaled = piFx p0, but allows a setup to share the π construction. -/
+noncomputable def highBandEtaSpectralPositiveModeTermFixedPointWithPi
+    (r pArg p0 k m : ℕ) (piScaled num den : ℤ) : GFx :=
+  let q := p0 + k + 2
+  let coeff := highBandEtaSpectralFixedPointDFTCoefficient
+    r pArg p0 k (m : ℤ)
+  let scalar := highBandEtaSpectralPositiveModeScalar q m
+  let phaseX :=
+    highBandEtaSpectralRationalPhaseWithPi p0 k piScaled num den (-(m : ℤ))
+  let phaseStart :=
+    highBandEtaSpectralRationalPhaseWithPi p0 k piScaled (-den) den (-(m : ℤ))
+  GFx.mulR q (GFx.mulR q coeff scalar)
+    (GFx.sub phaseX phaseStart)
+
+/-- Negative-frequency mode using the setup's cached scaled π. -/
+noncomputable def highBandEtaSpectralNegativeModeTermFixedPointWithPi
+    (r pArg p0 k m : ℕ) (piScaled num den : ℤ) : GFx :=
+  let q := p0 + k + 2
+  let coeff := highBandEtaSpectralFixedPointDFTCoefficient
+    r pArg p0 k (-(m : ℤ))
+  let scalar := highBandEtaSpectralNegativeModeScalar q m
+  let phaseX :=
+    highBandEtaSpectralRationalPhaseWithPi p0 k piScaled num den (m : ℤ)
+  let phaseStart :=
+    highBandEtaSpectralRationalPhaseWithPi p0 k piScaled (-den) den (m : ℤ)
+  GFx.mulR q (GFx.mulR q coeff scalar)
+    (GFx.sub phaseX phaseStart)
+
+/-- Finite symmetric primitive with the cached π shared by every
+positive- and negative-frequency phase call. -/
+noncomputable def highBandEtaSpectralPrimitiveFiniteSumFixedPointWithPi
+    (r pArg p0 k L : ℕ) (piScaled num den : ℤ) : GFx :=
+  let q := p0 + k + 2
+  let zeroTerm :=
+    highBandEtaSpectralZeroModeTermFixedPoint r pArg p0 k num den
+  let positiveTerms :=
+    highBandEtaSpectralFixedPointTermSum q L
+      (fun j =>
+        highBandEtaSpectralPositiveModeTermFixedPointWithPi
+          r pArg p0 k (j + 1) piScaled num den)
+  let negativeTerms :=
+    highBandEtaSpectralFixedPointTermSum q L
+      (fun j =>
+        highBandEtaSpectralNegativeModeTermFixedPointWithPi
+          r pArg p0 k (j + 1) piScaled num den)
+  GFx.add zeroTerm (GFx.add positiveTerms negativeTerms)
+
+/-- Support-clamped finite primitive with one shared cached π value. -/
+noncomputable def highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPi
+    (r pArg p0 k L : ℕ) (piScaled num den : ℤ) : GFx :=
+  if num ≤ -den then GFx.gzero
+  else if den ≤ num then
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointWithPi
+      r pArg p0 k L piScaled den den
+  else
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointWithPi
+      r pArg p0 k L piScaled num den
+
+/-- The cached positive mode agrees with the legacy mode for Machin π. -/
+theorem highBandEtaSpectralPositiveModeTermFixedPointWithPi_eq
+    (r pArg p0 k m : ℕ) (num den : ℤ) :
+    highBandEtaSpectralPositiveModeTermFixedPointWithPi
+      r pArg p0 k m (piFx p0) num den =
+    highBandEtaSpectralPositiveModeTermFixedPoint
+      r pArg p0 k m num den := by
+  simp [highBandEtaSpectralPositiveModeTermFixedPointWithPi,
+    highBandEtaSpectralPositiveModeTermFixedPoint,
+    highBandEtaSpectralRationalPhaseWithPi_eq]
+
+/-- The cached negative mode agrees with the legacy mode for Machin π. -/
+theorem highBandEtaSpectralNegativeModeTermFixedPointWithPi_eq
+    (r pArg p0 k m : ℕ) (num den : ℤ) :
+    highBandEtaSpectralNegativeModeTermFixedPointWithPi
+      r pArg p0 k m (piFx p0) num den =
+    highBandEtaSpectralNegativeModeTermFixedPoint
+      r pArg p0 k m num den := by
+  simp [highBandEtaSpectralNegativeModeTermFixedPointWithPi,
+    highBandEtaSpectralNegativeModeTermFixedPoint,
+    highBandEtaSpectralRationalPhaseWithPi_eq]
+
+/-- The cached finite primitive agrees with the legacy evaluator when
+supplied the canonical Machin approximation. -/
+theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointWithPi_eq
+    (r pArg p0 k L : ℕ) (num den : ℤ) :
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointWithPi
+      r pArg p0 k L (piFx p0) num den =
+    highBandEtaSpectralPrimitiveFiniteSumFixedPoint
+      r pArg p0 k L num den := by
+  simp [highBandEtaSpectralPrimitiveFiniteSumFixedPointWithPi,
+    highBandEtaSpectralPrimitiveFiniteSumFixedPoint,
+    highBandEtaSpectralPositiveModeTermFixedPointWithPi_eq,
+    highBandEtaSpectralNegativeModeTermFixedPointWithPi_eq]
+
+/-- The support-clamped cached primitive agrees with the legacy
+support-clamped evaluator for canonical Machin π. -/
+theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPi_eq
+    (r pArg p0 k L : ℕ) (num den : ℤ) :
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPi
+      r pArg p0 k L (piFx p0) num den =
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+      r pArg p0 k L num den := by
+  simp [highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPi,
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped,
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointWithPi_eq]
+
 /-- The spectral primitive evaluator with exact support saturation:
 outside [-1,1] it uses the saturated primitive value, and inside it uses
 the rational-node finite Fourier table. -/
