@@ -113,7 +113,7 @@ theorem quadOuterSideRate_le_inv (β g : ℝ) (hβ : 0 < β) (hg : 0 < g) (hgβ 
     rw [div_le_div_iff₀ (by positivity) (by positivity)]
     nlinarith
   have h3 : 1 / (3 * g) + 1 / (3 * g) ≤ 1 / g := by
-    rw [div_add_div_same, div_le_div_iff₀ (by positivity) hg]
+    rw [← add_div, div_le_div_iff₀ (by positivity) hg]
     nlinarith
   unfold quadOuterSideRate
   rw [e]
