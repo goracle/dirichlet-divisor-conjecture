@@ -1080,15 +1080,15 @@ theorem highBand_restricted_band_ray_prefixes_eq_pair_sum
   have hfilteredInj :
       Set.InjOn f (R.filter (fun i => A ≤ i.1)) := by
     intro x hx y hy hxy
-    exact hinj x (Finset.mem_filter.mp hx).1
-      y (Finset.mem_filter.mp hy).1 hxy
+    exact hinj (Finset.mem_filter.mp hx).1
+      (Finset.mem_filter.mp hy).1 hxy
   have hRfilter :
       R.filter (fun i => A ≤ i.1) =
         ((Finset.Icc 1 Y).filter (fun a => A ≤ a)).sigma
           (fun a => highBandColumnBandRayIndexSet N a U T) := by
     ext i
     rcases i with ⟨a, s⟩
-    simp [R, Finset.mem_sigma, and_assoc, and_left_comm, and_comm]
+    simp [R, highBandBandInteriorRayIndexSet, Finset.mem_sigma, and_assoc]
   rw [highBand_band_interior_pairSet_eq_ray_image
     N Y U H T hU hH hHT hwindow]
   rw [hfilter]
@@ -1096,11 +1096,11 @@ theorem highBand_restricted_band_ray_prefixes_eq_pair_sum
   rw [hRfilter, Finset.sum_sigma]
   apply Finset.sum_congr rfl
   intro a ha
-  exact highBand_column_band_ray_pair_sum_eq_prefixes
+  exact (highBand_column_band_ray_pair_sum_eq_prefixes
     N a Y U H T
     (Finset.mem_Icc.mp (Finset.mem_filter.mp ha).1).1
     (Finset.mem_Icc.mp (Finset.mem_filter.mp ha).1).2
-    hU hH hHT hwindow
+    hU hH hHT hwindow).symm
 
 
 /-- Aggregate the one-band factorization identity over all active dyadic
