@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralMachineCertificate
+public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCostCertified
 public import DirichletDivisor.FrequencyLocalized.HighBandSplineFourierBridge
 
 @[expose] public section
@@ -595,6 +596,114 @@ theorem highBand_splineBernS_and_spectral_large_column_certificate
   refine ⟨error, hdecomp, ?_, ?_⟩
   · simpa [Asmall, Mprefix, J] using herrorBound
   · simpa [J] using hWork
+
+
+
+/-- Shared setup, Q actual frequency queries, one Taylor table, and both
+Machin-pi caches. The setup is paid once; only the node evaluation cost is
+multiplied by Q. -/
+def highBandEtaSpectralDualCacheMultiQueryBitCostTotal
+    (Q M L J pArg p0 k q S B Cword Cwide W : ℕ) : Prop :=
+  highBandEtaSpectralMultiQueryWordOperations
+      Q M L J pArg p0 k q *
+    highBandEtaSpectralWordBitCost Cword W S +
+  (q + 5) * highBandEtaSpectralTaylorCoefficientBitCost Cwide q S +
+  (highBandEtaSpectralPiConstructionOperations p0 +
+    highBandEtaSpectralPiConstructionOperations q) *
+      highBandEtaSpectralWordBitCost Cword 1200 S ≤
+    Cword * W ^ 2 *
+      ((251 * B + 2006 * B ^ 2) * S ^ 7 +
+        182 * Q * B * S ^ 5) +
+    1775000000 * Cwide * S ^ 5 +
+    66588480000 * Cword * S ^ 7
+
+/-- Multi-query schoolbook bit-cost theorem for the materialized dual cache.
+The Machin constants and Taylor coefficient table are built once, not once
+per divisor pair and band. -/
+theorem highBandEtaSpectralDualCacheMultiQueryBitCost_le_of_width
+    (Q M L J pArg p0 k q S B Cword Cwide W : ℕ)
+    (hS : 1 ≤ S) (hB : 1 ≤ B)
+    (hM : M ≤ B * S ^ 2) (hL : L ≤ B * S ^ 2)
+    (hJ : J ≤ B * S ^ 2)
+    (hpArg : pArg ≤ 10 * S) (hp0 : p0 ≤ 36 * S)
+    (hk : k ≤ 28 * S) (hq : q ≤ 66 * S) :
+    highBandEtaSpectralDualCacheMultiQueryBitCostTotal
+      Q M L J pArg p0 k q S B Cword Cwide W := by
+  have hmulti :=
+    highBandEtaSpectralMultiQueryPlusTaylorTableBitCost_le_of_width
+      Q M L J pArg p0 k q S B Cword W Cwide
+      hS hB hM hL hJ hpArg hp0 hk hq
+  have hPiOps :
+      highBandEtaSpectralPiConstructionOperations p0 +
+        highBandEtaSpectralPiConstructionOperations q ≤
+          46242 * S ^ 2 := by
+    simpa [highBandEtaSpectralDualCachedPiSetupCharge,
+      highBandEtaSpectralCachedPiSetupCharge] using
+      highBandEtaSpectralDualCachedPiSetupCharge_le_scale
+        p0 q S hS hp0 hq
+  have hpi :=
+    highBandEtaSpectralDualPiCost_le
+      (highBandEtaSpectralPiConstructionOperations p0 +
+        highBandEtaSpectralPiConstructionOperations q)
+      1 S Cword hS (by simpa using hPiOps)
+  exact Nat.add_le_add hmulti hpi
+
+/-- The number of cached evaluator calls is the number of once-per-product
+pairs times the number of active dyadic bands. The high-band work ledger
+already pays for this: it includes (J+1) times the pair count, plus
+nonnegative factorization and divisor-generation costs. -/
+theorem highBand_spectral_query_count_le_factorization_work
+    (N Y : ℕ) (H η Cmachine : ℝ)
+    (hwindow : (Y : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) / H < (N : ℝ))
+    (hCmachine : 0 ≤ Cmachine) (hη : 0 ≤ η) :
+    ((highBandFiniteBandCount N *
+        (highBandFactorizationPairSet N Y
+          (9 * (Real.log (N : ℝ)) ^ 2) H).card : ℕ) : ℝ) ≤
+      highBandFactorizationWork N Y (highBandFiniteBandCount N)
+        (9 * (Real.log (N : ℝ)) ^ 2) H
+        (fun m =>
+          Cmachine * (m : ℝ) ^ (η / 3) +
+            highBandDivisorGenerationBitCostUpperBound m) := by
+  let calls := highBandFactorizationCalls N Y
+    (9 * (Real.log (N : ℝ)) ^ 2) H
+  let pairs := highBandFactorizationPairSet N Y
+    (9 * (Real.log (N : ℝ)) ^ 2) H
+  let J := highBandFiniteBandCount N
+  have hcost : ∀ m ∈ calls,
+      0 ≤ Cmachine * (m : ℝ) ^ (η / 3) +
+        highBandDivisorGenerationBitCostUpperBound m := by
+    intro m hm
+    have hmpos : 0 < m :=
+      (highBand_factorization_call_mem_interval N Y
+        (9 * (Real.log (N : ℝ)) ^ 2) H hm hwindow).1
+    have hdiv : 0 ≤ highBandDivisorGenerationBitCostUpperBound m := by
+      unfold highBandDivisorGenerationBitCostUpperBound
+        highBandDivisorGenerationCostUpperBound
+      positivity
+    exact add_nonneg
+      (mul_nonneg hCmachine
+        (Real.rpow_nonneg (Nat.cast_nonneg m) (η / 3))) hdiv
+  have hsum : 0 ≤ ∑ m ∈ calls,
+      (Cmachine * (m : ℝ) ^ (η / 3) +
+        highBandDivisorGenerationBitCostUpperBound m) := by
+    apply Finset.sum_nonneg
+    intro m hm
+    exact hcost m hm
+  have hcard : 0 ≤ (pairs.card : ℝ) := by positivity
+  have hJ : (J : ℝ) ≤ (J : ℝ) + 1 := by positivity
+  have hpair :
+      (J : ℝ) * (pairs.card : ℝ) ≤
+        ((J : ℝ) + 1) * (pairs.card : ℝ) :=
+    mul_le_mul_of_nonneg_right hJ hcard
+  have hcast :
+      ((J * pairs.card : ℕ) : ℝ) =
+        (J : ℝ) * (pairs.card : ℝ) := by
+    norm_cast
+  unfold highBandFactorizationWork
+  rw [← hcast]
+  dsimp [calls, pairs, J]
+  linarith
+
 
 end ThreeTen
 end DirichletDivisor
