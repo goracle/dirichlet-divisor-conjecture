@@ -535,18 +535,24 @@ theorem highBand_split_spectral_harmonic_and_minFac_tm2_rpow_certificate_of_bala
       hC_time, hC_machine, hC_work, hNbase, hTimed, hSplit⟩ :=
     highBand_split_spectral_harmonic_and_minFac_tm2_rpow_certificate
       M hTime η hη
-  let N₀ : ℝ := max Nbase ((3 / 2 : ℝ) ^ 15)
+  obtain ⟨Nwindow, hNwindow, hwindow⟩ :=
+    highBand_common_window_radius_lt_self
+  let N₀ : ℝ := max Nbase (max Nwindow ((3 / 2 : ℝ) ^ 15))
   have hN₀ : 2 ≤ N₀ := by
     dsimp [N₀]
-    exact le_trans (by norm_num : (2 : ℝ) ≤ (3 / 2 : ℝ) ^ 15)
-      (le_max_right Nbase ((3 / 2 : ℝ) ^ 15))
+    exact le_trans hNbase (le_max_left Nbase _)
   refine ⟨C_time, C_machine, C_work, N₀,
     hC_time, hC_machine, hC_work, hN₀, hTimed, ?_⟩
-  intro N Y A H hN hY1 hY hA hAY hH hwindow
+  intro N Y A H hN hY1 hY hA hAY hH
   have hNbase' : Nbase ≤ (N : ℝ) :=
-    le_trans (le_max_left Nbase ((3 / 2 : ℝ) ^ 15)) hN
+    le_trans (le_max_left Nbase _) hN
+  have hNwindow' : Nwindow ≤ (N : ℝ) :=
+    le_trans (le_max_left Nwindow ((3 / 2 : ℝ) ^ 15))
+      (le_trans (le_max_right Nbase _) hN)
   have hNlarge : (3 / 2 : ℝ) ^ 15 ≤ (N : ℝ) :=
-    le_trans (le_max_right Nbase ((3 / 2 : ℝ) ^ 15)) hN
+    le_trans (le_max_right Nwindow ((3 / 2 : ℝ) ^ 15))
+      (le_trans (le_max_right Nbase _) hN)
+  have hwindowN := hwindow N Y H hNwindow' hY hH
   have hroot0 :
       ((3 / 2 : ℝ) ^ 15) ^ (1 / 15 : ℝ) ≤
         (N : ℝ) ^ (1 / 15 : ℝ) :=
@@ -560,7 +566,7 @@ theorem highBand_split_spectral_harmonic_and_minFac_tm2_rpow_certificate_of_bala
     rw [← hrootEq]
     exact hroot0
   have hHpoisson : (3 / 2 : ℝ) ≤ H := le_trans hscale hH
-  exact hSplit N Y A H hNbase' hY1 hY hA hAY hH hHpoisson hwindow
+  exact hSplit N Y A H hNbase' hY1 hY hA hAY hH hHpoisson hwindowN
 
 
 end ThreeTen
