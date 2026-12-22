@@ -453,7 +453,9 @@ theorem highBandEtaSpectralRationalPhase_error
       squareN q k (expIwide (p0 + k)
         (highBandEtaSpectralRationalPhaseNumeratorWithPi
           (piFx p0) num den m))
-    simp [q, T, highBandEtaSpectralRationalPhaseNumerator]
+    simp [q, T, highBandEtaSpectralRationalPhaseWithPi,
+      highBandEtaSpectralRationalPhaseNumerator,
+      highBandEtaSpectralRationalPhaseNumeratorWithPi]
   rw [hdef]
   calc
     ‖val q (squareN q k (expIwide (p0 + k) T)) -
