@@ -141,7 +141,8 @@ theorem highBandEtaSpectralFixedPointDFTSumFromSamples_eq
       highBandEtaSpectralFixedPointDFTSum r pArg p0 k m := by
   unfold highBandEtaSpectralFixedPointDFTSumFromSamples
     highBandEtaSpectralFixedPointDFTSum
-  ext
+  rw [GFx.mk.injEq]
+  constructor
   · apply Finset.sum_congr rfl
     intro j hj
     rw [hsample j (Finset.mem_range.mp hj), hpi]
@@ -334,8 +335,8 @@ theorem highBandEtaSpectralBuildCachedTables_positiveCoefficient_getD
       highBandEtaSpectralFixedPointDFTCoefficient
         r pArg p0 k ((j + 1 : ℕ) : ℤ) := by
   dsimp [highBandEtaSpectralBuildCachedTables]
-  simp only [highBandEtaSpectralPositiveCoefficientTable,
-    Array.getD, hj]
+  simp [highBandEtaSpectralPositiveCoefficientTable,
+    Array.getD, Array.size_ofFn, hj]
   apply highBandEtaSpectralFixedPointDFTCoefficientFromSamples_eq
     r pArg p0 k piScaled _ ((j + 1 : ℕ) : ℤ) hpi
   intro i hi
@@ -354,8 +355,8 @@ theorem highBandEtaSpectralBuildCachedTables_negativeCoefficient_getD
       highBandEtaSpectralFixedPointDFTCoefficient
         r pArg p0 k (-((j + 1 : ℕ) : ℤ)) := by
   dsimp [highBandEtaSpectralBuildCachedTables]
-  simp only [highBandEtaSpectralNegativeCoefficientTable,
-    Array.getD, hj]
+  simp [highBandEtaSpectralNegativeCoefficientTable,
+    Array.getD, Array.size_ofFn, hj]
   apply highBandEtaSpectralFixedPointDFTCoefficientFromSamples_eq
     r pArg p0 k piScaled _ (-((j + 1 : ℕ) : ℤ)) hpi
   intro i hi
