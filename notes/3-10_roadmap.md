@@ -2008,3 +2008,35 @@ also still need to be reconciled with the now-explicit cached-π calling
 convention. Do not silently add this quadratic charge to the old setup
 coefficient until the per-node evaluator is refactored to receive one shared
 `piScaled` value and its other arithmetic operations are itemized.
+
+
+## Cached-π node-table boundary (2026-12-21; build pending)
+
+Commit `3dfba1b` adds `highBandEtaSpectralKernelNodeWeightsWithPi`
+to `HighBandEtaSpectralKernelBridge.lean`. It maps every trapezoid node
+through the cached-π node-weight evaluator, so one supplied `piScaled`
+is shared across all node weights and both primitive endpoints inside
+each node. The pointwise table equality theorem proves that choosing
+`piScaled = piFx p0` recovers the existing legacy node table exactly.
+
+This closes the reusable node-table API boundary, but it does **not** yet
+make the analytic trapezoid certificate consume the cached table: the
+existing error theorem and trapezoid composition still refer to the legacy
+table. The equality theorem provides the rewrite bridge; the next step is
+to add a cached-table trapezoid wrapper (or rewrite the existing composition
+through the equality) and then align the operation ledger with the actual
+cached evaluator.
+
+The Machin charge remains a separate theorem
+`highBandEtaSpectralCachedPiSetupCharge_le`, bounded by
+`8 p0^2 + 10 p0 + 3`. It has not yet been added to the old setup
+coefficient. Before changing that coefficient, the remaining per-node
+overhead must be itemized, especially the reciprocal-square construction
+and final rounded node product. The existing signed node-phase evaluator
+also still uses the legacy rational-phase API; it is a separate phase table
+and must be audited independently rather than silently counted as cached
+primitive work.
+
+Validation: the user confirmed the preceding Machin-cost module/import
+build green. Commit `3dfba1b` is a source-only addition and awaits a fresh
+Lean build. Do not claim the evaluator-to-cost certificate is complete.
