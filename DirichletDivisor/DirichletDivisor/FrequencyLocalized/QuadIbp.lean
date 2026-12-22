@@ -151,5 +151,62 @@ theorem quadIbpK_hasDerivAt (α β : ℝ) (r : ℕ) (x : ℝ)
   rw [← pow_mul, hexp, pow_add]
   ring
 
+theorem quadPhase_real_norm (α β x : ℝ) : ‖quadPhase α β (x : ℂ)‖ = 1 := by
+  unfold quadPhase
+  have h : 2 * (Real.pi : ℂ) * Complex.I * ((α : ℂ) * (x : ℂ) - (β : ℂ) * (x : ℂ) ^ 2) =
+      ((2 * Real.pi * (α * x - β * x ^ 2) : ℝ) : ℂ) * Complex.I := by push_cast; ring
+  rw [h, Complex.norm_exp_ofReal_mul_I]
+
+/-- **Expansion of the finite half-line integral.** If `|D| ≥ δ > 0` on `[0,w]`, then
+`∫₀ʷ ψ = Σ_{r<R} (−1)^r [k_r ψ]₀ʷ` up to an error `‖c_R‖ w / δ^(2R)`, with `D = α − 2βx`,
+`k_r = c_r/(2πi D^(2r+1))`. Letting `R` grow gives the (5.26) expansion in odd powers of `1/D`. -/
+theorem quad_halfline_expansion (α β w δ : ℝ) (hw : 0 ≤ w) (hδ : 0 < δ)
+    (hD : ∀ x ∈ Set.Icc (0 : ℝ) w, δ ≤ ‖(α : ℂ) - 2 * (β : ℂ) * (x : ℂ)‖) (R : ℕ) :
+    ‖(∫ x in (0 : ℝ)..w, quadPhase α β (x : ℂ)) -
+        ∑ r ∈ Finset.range R, (-1 : ℂ) ^ r *
+          (quadIbpK α β (quadIbpH α β) r w * quadPhase α β (w : ℂ) -
+            quadIbpK α β (quadIbpH α β) r 0 * quadPhase α β ((0 : ℝ) : ℂ))‖ ≤
+      ‖quadIbpC β R‖ / δ ^ (2 * R) * w := by
+  have hne : ∀ x ∈ Set.Icc (0 : ℝ) w, (α : ℂ) - 2 * (β : ℂ) * (x : ℂ) ≠ 0 := by
+    intro x hx h
+    have := hD x hx
+    rw [h, norm_zero] at this
+    linarith
+  have hcont : ∀ r, ContinuousOn (quadIbpH α β r) (Set.Icc (0 : ℝ) w) := by
+    intro r
+    unfold quadIbpH
+    refine ContinuousOn.div continuousOn_const ?_ (fun x hx => pow_ne_zero _ (hne x hx))
+    fun_prop
+  have hit := quad_ibp_iter α β w hw (quadIbpH α β) hne
+    (fun r x hx => quadIbpK_hasDerivAt α β r x (hne x hx)) hcont R
+  have h0 : (∫ x in (0 : ℝ)..w, quadIbpH α β 0 x * quadPhase α β (x : ℂ)) =
+      ∫ x in (0 : ℝ)..w, quadPhase α β (x : ℂ) := by
+    simp only [quadIbpH_zero, one_mul]
+  rw [h0] at hit
+  have hrem : ‖(-1 : ℂ) ^ R * ∫ x in (0 : ℝ)..w, quadIbpH α β R x * quadPhase α β (x : ℂ)‖ ≤
+      ‖quadIbpC β R‖ / δ ^ (2 * R) * w := by
+    rw [norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul]
+    have := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := w)
+      (f := fun x => quadIbpH α β R x * quadPhase α β (x : ℂ))
+      (C := ‖quadIbpC β R‖ / δ ^ (2 * R)) (by
+        intro x hx
+        rw [Set.uIoc_of_le hw] at hx
+        have hxI : x ∈ Set.Icc (0 : ℝ) w := ⟨hx.1.le, hx.2⟩
+        rw [norm_mul, quadPhase_real_norm, mul_one]
+        unfold quadIbpH
+        rw [norm_div, norm_pow]
+        have hpowle : δ ^ (2 * R) ≤ ‖(α : ℂ) - 2 * (β : ℂ) * (x : ℂ)‖ ^ (2 * R) :=
+          pow_le_pow_left₀ hδ.le (hD x hxI) _
+        exact div_le_div_of_nonneg_left (norm_nonneg _) (pow_pos hδ _) hpowle)
+    rwa [abs_of_nonneg (by simpa using hw)] at this
+  have : (∫ x in (0 : ℝ)..w, quadPhase α β (x : ℂ)) -
+      ∑ r ∈ Finset.range R, (-1 : ℂ) ^ r *
+        (quadIbpK α β (quadIbpH α β) r w * quadPhase α β (w : ℂ) -
+          quadIbpK α β (quadIbpH α β) r 0 * quadPhase α β ((0 : ℝ) : ℂ)) =
+      (-1 : ℂ) ^ R * ∫ x in (0 : ℝ)..w, quadIbpH α β R x * quadPhase α β (x : ℂ) := by
+    rw [hit]; ring
+  rw [this]
+  exact hrem
+
 end ThreeTen
 end DirichletDivisor
