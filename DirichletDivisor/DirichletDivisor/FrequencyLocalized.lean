@@ -302,6 +302,7 @@ import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2RestartItera
 import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2Halting
 import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2AccumulatorCorrectness
 import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralMachineCertificate
+import DirichletDivisor.FrequencyLocalized.HighBandBernoulliMachineBridge
 
 /-!
 # Frequency-localized divisor-sum method
