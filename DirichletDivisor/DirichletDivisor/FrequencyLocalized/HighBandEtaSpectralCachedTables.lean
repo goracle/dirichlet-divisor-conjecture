@@ -356,7 +356,7 @@ theorem highBandEtaSpectralBuildCachedTables_negativeCoefficient_getD
         r pArg p0 k (-((j + 1 : ℕ) : ℤ)) := by
   dsimp only [highBandEtaSpectralBuildCachedTables]
   simp only [highBandEtaSpectralNegativeCoefficientTable,
-    Array.getD, Array.size_ofFn, hj]
+    Array.getD, Array.size_ofFn, Array.getElem_ofFn, hj]
   exact
     highBandEtaSpectralFixedPointDFTCoefficientFromSamples_eq
       r pArg p0 k piScaled
