@@ -260,11 +260,9 @@ theorem moment_poly_W (κ ρ W : ℝ) (s N : ℕ) (hW : 0 ≤ W) (hκ : |κ| ≤
         _ = (n + 1 : ℝ) ^ s * E := by
             rw [← Finset.sum_mul]
             congr 1
-            have := binom_sum_eq s 1 (n : ℝ)
-            rw [add_comm] at this
-            rw [this]
+            rw [add_comm (n : ℝ) 1, ← binom_sum_eq s 1 (n : ℝ)]
             refine Finset.sum_congr rfl (fun k _ => ?_)
-            ring
+            simp
         _ ≤ (W + 1) ^ s * E := by
             apply mul_le_mul_of_nonneg_right _ hE0
             exact pow_le_pow_left₀ (by positivity) (by linarith) s
