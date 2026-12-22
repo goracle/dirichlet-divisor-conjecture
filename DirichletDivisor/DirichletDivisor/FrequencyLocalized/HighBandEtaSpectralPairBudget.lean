@@ -201,7 +201,7 @@ theorem highBand_spectral_harmonic_sum_error_le_two_inv :
               highBandPairKernelApproxContribution (N : ℝ)
                 (H * (2 : ℝ) ^ (j + 1)) p
                 (highBandEtaSpectralKernelFloorGridValue N))| :=
-          exact abs_add error
+          abs_add_le error
             ((∑ j ∈ Finset.range (highBandFiniteBandCount N),
                 ∑ p ∈ highBandBandInteriorPairSet N Y
                     (9 * (Real.log (N : ℝ)) ^ 2) H
