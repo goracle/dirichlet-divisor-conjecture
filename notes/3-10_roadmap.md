@@ -2448,3 +2448,25 @@ This is an interface simplification, not the missing global estimate. The
 middle-transition/small-column term and its coupling to the low/mid
 evaluator remain open. The source addition awaits the next full local
 `lake build`; no frozen bit-cost module or operation-count audit was touched.
+
+## Column-interval form of the high-band Poisson bridge (2026-12-22; build pending)
+
+After the user confirmed the balanced-window-and-scale certificate
+(`763ffc6`) build-green, commit `2e5201a` adds two range-local interfaces
+to `HighBandWindowCost.lean`:
+
+- `highBand_column_interval_finite_dyadic_poisson_identity` converts the
+  high-band harmonic sum to its arithmetic bilateral-lattice sum on any
+  interval `A ≤ a ≤ Y), rather than only the full interval `1 ≤ a ≤ Y`;
+- `highBand_all_columns_harmonic_sum_split` gives the exact disjoint
+  decomposition at `X₀): columns `1 ≤ a < X₀` plus columns
+  `X₀ ≤ a ≤ Y`.
+
+This is the algebraic range reconciliation needed before combining the
+small-column Bernoulli evaluator with the large-column frequency regimes.
+It does **not** yet give the restricted-interval 2/N spectral replacement:
+the existing pair-budget and signed-tail estimates are still stated for
+the full `1 ≤ a ≤ Y` range. The next proof task is to transfer those
+nonnegative error budgets to the restricted pair set (and retain the
+once-per-product factorization accounting), then combine with the
+middle-transition estimate. The new source awaits a full `lake build`.
