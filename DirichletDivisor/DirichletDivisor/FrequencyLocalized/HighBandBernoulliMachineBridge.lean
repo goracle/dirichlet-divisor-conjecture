@@ -648,6 +648,8 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
       hC_time, hC_machine, hC_work, hNbase, hTimed, hRestricted⟩ :=
     highBand_restricted_spectral_harmonic_and_minFac_tm2_rpow_certificate
       M hTime (η / 2) hηhalf
+  have hexp : η / 2 / 3 = η / 6 := by ring
+  simp only [hexp] at hTimed
   obtain ⟨Nwindow, hNwindow, hWindow⟩ :=
     highBand_common_window_radius_lt_self
   obtain ⟨Nscale, hNs2, hNscale⟩ := highBand_scale_threshold
@@ -713,7 +715,6 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
     dsimp [smallBernoulli]
     rw [highBand_splineBernS_zero_eq_real_B2]
     ring
-  have hexp : η / 2 / 3 = η / 6 := by ring
   try rw [hexp] at hWork
   have hQueryCount0 :=
     highBand_spectral_query_count_le_factorization_work
