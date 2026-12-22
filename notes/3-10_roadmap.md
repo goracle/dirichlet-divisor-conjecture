@@ -45,7 +45,18 @@
 > error, reciprocal/π error, and both endpoint phase errors; exact identities
 > match those products to the analytic Fourier antiderivative modes.
 >
-> The latest high-band bit-cost refinement separates the factorial-backed
+> The Bernoulli small-column evaluator now has a finite-prefix tail
+bound. After the user-confirmed green build for the pointwise reciprocal-square
+Fourier tail theorem, commit d418a92 adds
+`highBand_reciprocal_fourier_partial_tail_small_columns_le`: summing the
+pointwise 1/M Fourier-tail estimate with column weights a≤A gives an
+aggregate error at most A²/M for the weighted Bernoulli small-column block.
+This source addition awaits the user's next local full-build confirmation.
+It closes the quantitative finite-tail step, but does not yet identify the
+finite Bernoulli prefix with the higher-spline evaluator or discharge the
+lens-cap obligation.
+
+The latest high-band bit-cost refinement separates the factorial-backed
 > Taylor coefficient table from the linear-width fixed-point word model.
 > `highBandEtaSpectralTaylorCoefficientBitCost` charges one coefficient
 > construction at its proved 5000*S^2-bit intermediate width, and
