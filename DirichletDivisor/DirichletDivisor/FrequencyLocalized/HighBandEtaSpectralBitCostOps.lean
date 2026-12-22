@@ -59,7 +59,7 @@ theorem highBandEtaSpectralNodeModeAndAccumulatorOperations_le
 /-- Cached setup work for the eta sample table, the signed DFT
 coefficient/scalar tables, and all J rational-node Poisson weights. Each DFT
 sample charges one phase, one rounded sample product, and one accumulator
-addition. Each node has 8L endpoint/anchor phases, 16L mode/accumulator
+addition. Each node has 8L endpoint/anchor phases, 28L mode/lookup/accumulator
 operations, and 45 fixed operations for its node/endpoint setup. -/
 def highBandEtaSpectralSetupWordOperations
     (M L J pArg p0 k q : ℕ) : ℕ :=
@@ -67,7 +67,7 @@ def highBandEtaSpectralSetupWordOperations
     (2 * L + 1) *
       (M * (highBandEtaSpectralPhaseWordOperations p0 k + 2) + 3) +
     J * (8 * L * highBandEtaSpectralPhaseWordOperations p0 k +
-      16 * L + highBandEtaSpectralNodeFixedOverheadOperations)
+      28 * L + highBandEtaSpectralNodeFixedOverheadOperations)
 
 /-- After setup tables are cached, one new real frequency costs J outer
 phase evaluations and J rounded node products/accumulations. -/
@@ -76,7 +76,7 @@ def highBandEtaSpectralQueryWordOperations
   J * (highBandEtaSpectralPhaseWordOperations p0 k + 2)
 
 /-- Under the dimension and precision contracts, cached setup takes at most
-(242B+1991B^2) s^5 fixed-point word operations. This is the explicit
+(242B+2003B^2) s^5 fixed-point word operations. This is the explicit
 polylogarithmic accounting behind the O(log^5 N) setup claim. -/
 theorem highBandEtaSpectralSetupWordOperations_le
     (M L J pArg p0 k q S B : ℕ)
@@ -176,22 +176,22 @@ theorem highBandEtaSpectralSetupWordOperations_le
         Nat.add_le_add (Nat.add_le_add hphaseProduct hLterm) le_rfl
       _ ≤ 1432 * B * S ^ 3 + 16 * B * S ^ 3 + 45 * S ^ 3 :=
         Nat.add_le_add_left hconst _
-      _ = (1448 * B + 45) * S ^ 3 := by ring
+      _ = (1460 * B + 45) * S ^ 3 := by ring
   have hterm3 :
       J * (8 * L * highBandEtaSpectralPhaseWordOperations p0 k +
           28 * L + highBandEtaSpectralNodeFixedOverheadOperations) ≤
         (1460 * B ^ 2 + 45 * B) * S ^ 5 := by
     calc
-      _ ≤ (B * S ^ 2) * ((1448 * B + 45) * S ^ 3) :=
+      _ ≤ (B * S ^ 2) * ((1460 * B + 45) * S ^ 3) :=
         Nat.mul_le_mul hJ hinnerNode
-      _ = (1448 * B ^ 2 + 45 * B) * S ^ 5 := by ring
+      _ = (1460 * B ^ 2 + 45 * B) * S ^ 5 := by ring
   unfold highBandEtaSpectralSetupWordOperations
   calc
     _ ≤ 188 * B * S ^ 5 +
         (543 * B ^ 2 + 9 * B) * S ^ 5 +
-        (1448 * B ^ 2 + 45 * B) * S ^ 5 :=
+        (1460 * B ^ 2 + 45 * B) * S ^ 5 :=
       Nat.add_le_add (Nat.add_le_add hterm1 hterm2) hterm3
-    _ = (242 * B + 1991 * B ^ 2) * S ^ 5 := by ring
+    _ = (242 * B + 2003 * B ^ 2) * S ^ 5 := by ring
 
 /-- Per-query word-operation cost after the reusable spectral tables have
 been constructed. -/
