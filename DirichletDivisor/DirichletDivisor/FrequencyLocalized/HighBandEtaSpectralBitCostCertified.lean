@@ -136,11 +136,11 @@ theorem highBandEtaSpectralCertifiedDualCachedCost
       (highBandEtaSpectralScaleParameter N)
       highBandEtaSpectralDimensionConstant
       Cword Cwide highBandEtaSpectralWordWidthConstant := by
-  set S := highBandEtaSpectralScaleParameter N with hSdef
   obtain ⟨hS, _hB, _hM, _hL, _hJ, _hpArg, hp0, _hk, hq⟩ :=
     highBandEtaSpectralCertifiedParamBounds N hN
   have hbase :=
     highBandEtaSpectralCertifiedCost N hN Cword Cwide
+  generalize hSg : highBandEtaSpectralScaleParameter N = S at hS hp0 hq hbase ⊢
   change
     highBandEtaSpectralSetupWordOperations
         (highBandEtaSpectralGridSize N)
@@ -196,10 +196,7 @@ theorem highBandEtaSpectralCertifiedDualCachedCost
       _ ≤ 66588480000 * Cword * S ^ 7 :=
         Nat.mul_le_mul_left (66588480000 * Cword) hS47
   unfold highBandEtaSpectralDualCacheSetupQueryBitCostTotal
-  have hsum := Nat.add_le_add hbase hPiCost
-  refine le_of_eq_of_le ?_ (le_of_le_of_eq hsum ?_)
-  · ring
-  · ring
+  exact Nat.add_le_add hbase hPiCost
 
 
 /-- End-to-end dual-cache schoolbook certificate: at every generated
