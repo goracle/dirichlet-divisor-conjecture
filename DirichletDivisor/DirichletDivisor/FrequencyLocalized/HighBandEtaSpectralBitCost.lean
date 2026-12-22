@@ -1,5 +1,7 @@
 module
 
+import Mathlib.Tactic.Ring
+
 public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCostOps
 
 @[expose] public section
