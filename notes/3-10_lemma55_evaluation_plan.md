@@ -77,3 +77,10 @@ budget terms are equal, total `4K^{j+1}/g`. Next: turn `4K^{j+1}/g ≤ ε K⁻²
 `quadOuter_budget_final`: hypotheses `4√β ≤ K|θ|` and `64 K^{2j+6} ≤ ε² K √β |θ|` give an admissible `g`
 (`g² ≥ β`) with two-term budget `≤ ε/K²`. This closes the outer-split error accounting; what remains for
 the outer piece is the (5.27) Airy evaluation of the main-term integral on `[(α+g)/θ, d]` (resp. `[a, (α-g)/θ]`).
+
+### QuadOuterMainTerm (mid band)
+`quadOuter_mainTerm_pt/_integral`: the main-term integrand of the outer split equals
+`2·F∞·airyPhaseTerm c (θ²/4β) (−αθ/2β) (α²/4β) j y`, so the main term is `2 F∞ ∫ airyPhaseTerm` — the (5.27)
+integral. Combined with `QuadAiryRecentre` (shift to the stationary-point-free base `y0`) this reduces the outer
+piece to evaluating `∫ u^i e(c u³ + η4' u² + η3' u + η0')`. Next: that evaluation (binomial expansion in `u`, then
+`saddle_total_error` / no-saddle bound).
