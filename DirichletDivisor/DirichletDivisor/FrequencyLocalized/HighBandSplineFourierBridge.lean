@@ -220,6 +220,110 @@ theorem highBand_splineBernS_fourier_prefix_le
     _ ≤ (A : ℝ) ^ 2 / (M : ℝ) := htail
 
 
+/-- The finite Bernoulli Fourier prefix is resolved exactly into the
+middle evaluator and the dyadic high-band evaluators, with the actual
+column-dependent divisor phases. The only approximation error is the
+reciprocal-square Fourier tail A²/M. -/
+theorem highBand_splineBernS_spectral_prefix_le
+    (A M N J : ℕ) (H : ℝ)
+    (hM : 1 ≤ M) (hH : 0 < H)
+    (hcut : (M : ℝ) ≤ H * 2 ^ J) :
+    |(-2 * Real.pi ^ 2) * (splineBernS 0 1 N A : ℝ) -
+      ((∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) *
+          (∑ h ∈ Finset.Icc 1 M,
+            highBandMiddleWeight H (h : ℝ) *
+              Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ))))) +
+       (∑ j ∈ Finset.range J,
+         ∑ a ∈ Finset.Icc 1 A,
+           (a : ℝ) *
+             (∑ h ∈ Finset.Icc 1 M,
+               highBandWeight (H * 2 ^ (j + 1)) (h : ℝ) *
+                 Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ))))))| ≤
+      (A : ℝ) ^ 2 / (M : ℝ) := by
+  let middle : ℕ → ℝ := fun a =>
+    ∑ h ∈ Finset.Icc 1 M,
+      highBandMiddleWeight H (h : ℝ) *
+        Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ)))
+  let bands : ℕ → ℝ := fun a =>
+    ∑ j ∈ Finset.range J,
+      ∑ h ∈ Finset.Icc 1 M,
+        highBandWeight (H * 2 ^ (j + 1)) (h : ℝ) *
+          Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ)))
+  let fourier : ℕ → ℝ := fun a =>
+    ∑ h ∈ Finset.Icc 1 M,
+      1 / (h : ℝ) ^ 2 *
+        Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ)))
+  have hsingle (a : ℕ) : middle a + bands a = fourier a := by
+    simpa [middle, bands, fourier] using
+      (highBand_bernoulli_fourier_partition M J H
+        ((N : ℝ) / (a : ℝ)) hH hcut)
+  have hswap :
+      (∑ a ∈ Finset.Icc 1 A, (a : ℝ) * bands a) =
+        ∑ j ∈ Finset.range J,
+          ∑ a ∈ Finset.Icc 1 A,
+            (a : ℝ) *
+              (∑ h ∈ Finset.Icc 1 M,
+                highBandWeight (H * 2 ^ (j + 1)) (h : ℝ) *
+                  Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ)))) := by
+    dsimp [bands]
+    calc
+      (∑ a ∈ Finset.Icc 1 A,
+          (a : ℝ) *
+            ∑ j ∈ Finset.range J,
+              ∑ h ∈ Finset.Icc 1 M,
+                highBandWeight (H * 2 ^ (j + 1)) (h : ℝ) *
+                  Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ)))) =
+        ∑ a ∈ Finset.Icc 1 A,
+          ∑ j ∈ Finset.range J,
+            (a : ℝ) *
+              ∑ h ∈ Finset.Icc 1 M,
+                highBandWeight (H * 2 ^ (j + 1)) (h : ℝ) *
+                  Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ))) := by
+            apply Finset.sum_congr rfl
+            intro a ha
+            rw [Finset.mul_sum]
+      _ = ∑ j ∈ Finset.range J,
+          ∑ a ∈ Finset.Icc 1 A,
+            (a : ℝ) *
+              ∑ h ∈ Finset.Icc 1 M,
+                highBandWeight (H * 2 ^ (j + 1)) (h : ℝ) *
+                  Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ))) := by
+            rw [Finset.sum_comm]
+  have hdecomp :
+      (∑ a ∈ Finset.Icc 1 A, (a : ℝ) * middle a) +
+        (∑ j ∈ Finset.range J,
+          ∑ a ∈ Finset.Icc 1 A,
+            (a : ℝ) *
+              (∑ h ∈ Finset.Icc 1 M,
+                highBandWeight (H * 2 ^ (j + 1)) (h : ℝ) *
+                  Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ))))) =
+      ∑ a ∈ Finset.Icc 1 A, (a : ℝ) * fourier a := by
+    rw [← hswap, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro a ha
+    rw [hsingle a]
+  have hprefix :
+      |(-2 * Real.pi ^ 2) * (splineBernS 0 1 N A : ℝ) -
+        ∑ a ∈ Finset.Icc 1 A, (a : ℝ) * fourier a| ≤
+        (A : ℝ) ^ 2 / (M : ℝ) := by
+    simpa [fourier] using
+      (highBand_splineBernS_fourier_prefix_le A M N hM)
+  calc
+    |(-2 * Real.pi ^ 2) * (splineBernS 0 1 N A : ℝ) -
+        ((∑ a ∈ Finset.Icc 1 A, (a : ℝ) * middle a) +
+         (∑ j ∈ Finset.range J,
+           ∑ a ∈ Finset.Icc 1 A,
+             (a : ℝ) *
+               (∑ h ∈ Finset.Icc 1 M,
+                 highBandWeight (H * 2 ^ (j + 1)) (h : ℝ) *
+                   Real.cos (2 * Real.pi * (h : ℝ) * ((N : ℝ) / (a : ℝ))))))| =
+      |(-2 * Real.pi ^ 2) * (splineBernS 0 1 N A : ℝ) -
+        ∑ a ∈ Finset.Icc 1 A, (a : ℝ) * fourier a| := by
+          rw [hdecomp]
+    _ ≤ (A : ℝ) ^ 2 / (M : ℝ) := hprefix
+
+
 /-- The transition-plus-high-band estimate with a separate phase on each
 small column.  The common-phase estimate is applied at one column and then
 summed with the actual column weights.  This is the interface needed for
