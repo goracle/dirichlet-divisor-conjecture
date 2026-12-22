@@ -1210,10 +1210,10 @@ theorem highBand_reciprocal_fourier_partial_tail_small_columns_le
           ≤ (a : ℝ) * (1 / (M : ℝ)) :=
         mul_le_mul_of_nonneg_left (hpoint a ha) (Nat.cast_nonneg a)
       _ = (a : ℝ) / (M : ℝ) := hmul
-      _ ≤ (A : ℝ) / (M : ℝ) :=
-        div_le_div_of_nonneg_right
-          (show (a : ℝ) ≤ (A : ℝ) by exact_mod_cast (Finset.mem_Icc.mp ha).2)
-          (show 0 ≤ (M : ℝ) by positivity)
+      _ ≤ (A : ℝ) / (M : ℝ) := by
+        apply div_le_div_of_nonneg_right
+        · exact_mod_cast (Finset.mem_Icc.mp ha).2
+        · positivity
   calc
     |∑ a ∈ Finset.Icc 1 A,
         (a : ℝ) *
