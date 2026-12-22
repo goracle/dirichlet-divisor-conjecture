@@ -19,8 +19,12 @@ open HighBandBinaryQuotientTM2InitialInput
 /-- Dyadic high-band kernel value evaluated through the materialized
 spectral/DFT/node-weight cache. The two Machin constants are the canonical
 shared values at the phase and output precisions. -/
-noncomputable def highBandEtaSpectralKernelDyadicValueCached
-    (N : ℕ) (X : ℤ) : ℝ :=
+/-- Dyadic high-band kernel query against a caller-supplied materialized
+cache. The table is an explicit input, so one table can be reused over the
+entire pair-band query batch. -/
+noncomputable def highBandEtaSpectralKernelDyadicValueFromTables
+    (N : ℕ) (tables : HighBandEtaSpectralKernelCachedTables)
+    (X : ℤ) : ℝ :=
   highBandEtaSpectralKernelTrapezoidValueCached
     (highBandEtaSpectralGridExponent N)
     (highBandEtaSpectralArgumentBits N)
@@ -30,31 +34,32 @@ noncomputable def highBandEtaSpectralKernelDyadicValueCached
     (highBandEtaSpectralPhaseModeCutoff N)
     (highBandEtaSpectralFrequencyBits N)
     (highBandKernelDyadicNodeCount (N : ℝ))
-    X (piFx (highBandEtaSpectralPiBits N))
-    (highBandEtaSpectralBuildKernelCachedTables
-      (highBandEtaSpectralGridExponent N)
-      (highBandEtaSpectralArgumentBits N)
-      (highBandEtaSpectralPiBits N)
-      (highBandEtaSpectralRangeBits N)
-      (highBandEtaSpectralPrimitiveCutoff N)
-      (highBandKernelDyadicNodeCount (N : ℝ))
-      (piFx (highBandEtaSpectralPiBits N))
-      (piFx
-        (highBandEtaSpectralPiBits N +
-          highBandEtaSpectralRangeBits N + 2))
+    X (piFx (highBandEtaSpectralPiBits N)) tables
 
-/-- The materialized dyadic evaluator is exactly the direct scheduled
-dyadic evaluator used in the pair-sum definition. This is an equality, not
-an approximation: the latter is simply the observable value of the cached
-table-backed query. -/
-theorem highBandEtaSpectralKernelDyadicValueCached_eq
+/-- With the canonical once-built table, the table-backed dyadic query is
+exactly the direct scheduled dyadic evaluator. -/
+theorem highBandEtaSpectralKernelDyadicValueFromTables_eq
     (N : ℕ) (X : ℤ) :
-    highBandEtaSpectralKernelDyadicValueCached N X =
+    highBandEtaSpectralKernelDyadicValueFromTables N
+        (highBandEtaSpectralBuildKernelCachedTables
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N)
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N)
+          (highBandEtaSpectralPrimitiveCutoff N)
+          (highBandKernelDyadicNodeCount (N : ℝ))
+          (piFx (highBandEtaSpectralPiBits N))
+          (piFx (highBandEtaSpectralOutputBits N))) X =
       highBandEtaSpectralKernelDyadicValue N X := by
-  simpa [highBandEtaSpectralKernelDyadicValueCached,
+  have hq :
+      highBandEtaSpectralOutputBits N =
+        highBandEtaSpectralPiBits N +
+          highBandEtaSpectralRangeBits N + 2 := by
+    rfl
+  rw [hq]
+  simpa [highBandEtaSpectralKernelDyadicValueFromTables,
     highBandEtaSpectralKernelDyadicValue,
-    highBandEtaSpectralOutputBits, highBandEtaSpectralPiBits,
-    highBandEtaSpectralRangeBits] using
+    highBandEtaSpectralOutputBits] using
     (highBandEtaSpectralKernelTrapezoidValueCached_eq
       (highBandEtaSpectralGridExponent N)
       (highBandEtaSpectralArgumentBits N)
@@ -69,22 +74,32 @@ theorem highBandEtaSpectralKernelDyadicValueCached_eq
         (highBandEtaSpectralPiBits N +
           highBandEtaSpectralRangeBits N + 2)) rfl)
 
-/-- The cached floor-grid value is precisely the value used by the
-high-band pair sum, at its signed lower dyadic frequency. -/
-noncomputable def highBandEtaSpectralKernelFloorGridValueCached
-    (N : ℕ) (ξ : ℝ) : ℝ :=
-  highBandEtaSpectralKernelDyadicValueCached N
+/-- Floor-grid query against a caller-supplied materialized cache. -/
+noncomputable def highBandEtaSpectralKernelFloorGridValueFromTables
+    (N : ℕ) (tables : HighBandEtaSpectralKernelCachedTables)
+    (ξ : ℝ) : ℝ :=
+  highBandEtaSpectralKernelDyadicValueFromTables N tables
     (highBandKernelFloorGridIndex
       (2 ^ highBandEtaSpectralFrequencyBits N) ξ)
 
-/-- Exact cached-to-floor-grid extensionality for every real frequency. -/
-theorem highBandEtaSpectralKernelFloorGridValueCached_eq
+/-- Exact agreement between the reusable table-backed floor-grid query
+and the canonical floor-grid value used in the high-band pair sum. -/
+theorem highBandEtaSpectralKernelFloorGridValueFromTables_eq
     (N : ℕ) (ξ : ℝ) :
-    highBandEtaSpectralKernelFloorGridValueCached N ξ =
+    highBandEtaSpectralKernelFloorGridValueFromTables N
+        (highBandEtaSpectralBuildKernelCachedTables
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N)
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N)
+          (highBandEtaSpectralPrimitiveCutoff N)
+          (highBandKernelDyadicNodeCount (N : ℝ))
+          (piFx (highBandEtaSpectralPiBits N))
+          (piFx (highBandEtaSpectralOutputBits N))) ξ =
       highBandEtaSpectralKernelFloorGridValue N ξ := by
-  simp [highBandEtaSpectralKernelFloorGridValueCached,
+  simp [highBandEtaSpectralKernelFloorGridValueFromTables,
     highBandEtaSpectralKernelFloorGridValue,
-    highBandEtaSpectralKernelDyadicValueCached_eq]
+    highBandEtaSpectralKernelDyadicValueFromTables_eq]
 
 /-- Actual schoolbook bit-operation count for one materialized dual-cache
 setup, Q real-frequency queries, the shared Taylor table, and both Machin
