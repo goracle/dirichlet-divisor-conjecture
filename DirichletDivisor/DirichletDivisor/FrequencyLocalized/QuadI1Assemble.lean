@@ -265,5 +265,43 @@ theorem quad_inner_integrable (c η4 η3 η0 α1 θ β w a b : ℝ) (j : ℕ) (h
     (by fun_prop : Continuous fun y : ℝ => (y : ℂ) ^ j).mul (airyPhase_continuous c η4 η3 η0)
   exact (h3.mul hpar).intervalIntegrable _ _
 
+/-- The affine denominator `(α1 - 2βx0) - θ y` stays away from zero on the I1 box. -/
+theorem quad_denom_ne_zero (α1 θ β x0 y Y w δ : ℝ) (hθ : |θ| ≤ 1) (hy0 : 0 ≤ y) (hyY : y ≤ Y)
+    (hx0 : 0 ≤ x0) (hxw : x0 ≤ w) (hδ : 0 < δ) (hα : δ + Y + 2 * |β| * w ≤ |α1|) :
+    (α1 - 2 * β * x0) - θ * y ≠ 0 := by
+  intro h
+  have hb := quad_D_lower_box α1 θ β y x0 Y w δ hθ hy0 hyY hx0 hxw hα
+  have hc : ((α1 - θ * y : ℝ) : ℂ) - 2 * (β : ℂ) * (x0 : ℂ) =
+      (((α1 - 2 * β * x0) - θ * y : ℝ) : ℂ) := by push_cast; ring
+  rw [hc, h] at hb
+  simp at hb
+  linarith
+
+/-- **Full I1 reduction, integrability discharged.** Same as `quad_I1_full`, with the four
+integrability hypotheses removed. -/
+theorem quad_I1_full' (c η4 η3 η0 α1 θ β w Y δ a b : ℝ) (j R m : ℕ) (hθ : |θ| = 1)
+    (hab : a ≤ b) (ha : 0 ≤ a) (hbY : b ≤ Y) (hw : 0 ≤ w) (hδ : 0 < δ)
+    (hα : δ + Y + 2 * |β| * w ≤ |α1|)
+    (hαw : α1 - 2 * β * w ≠ 0) (hYw : Y ≤ |α1 - 2 * β * w| / 2)
+    (hα0 : α1 - 2 * β * 0 ≠ 0) (hY0' : Y ≤ |α1 - 2 * β * 0| / 2)
+    (hyb : ∀ y ∈ Set.Icc a b, |y| ≤ Y) (hY0 : 0 ≤ Y) :
+    ∃ (mw m0 : ℕ → ℕ) (cw c0 : ℕ → ℕ → ℂ),
+      ‖(∫ y in a..b, ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) *
+            ∫ x in (0 : ℝ)..w, quadPhase (α1 - θ * y) β (x : ℂ)) -
+          ∑ r ∈ Finset.range R, (-1 : ℂ) ^ r *
+            (quadI1Approx c η4 η3 η0 α1 θ β w a b j r (mw r) (cw r) -
+              quadI1Approx c η4 η3 η0 α1 θ β 0 a b j r (m0 r) (c0 r))‖ ≤
+        Y ^ j * (‖quadIbpC β R‖ / δ ^ (2 * R) * w) * (b - a) +
+          ∑ r ∈ Finset.range R,
+            (quadI1TermErr β α1 Y w j m r + quadI1TermErr β α1 Y 0 j m r) * (b - a) := by
+  have hne : ∀ x0 : ℝ, 0 ≤ x0 → x0 ≤ w → ∀ y ∈ Set.Icc a b, (α1 - 2 * β * x0) - θ * y ≠ 0 :=
+    fun x0 h0 h1 y hy => quad_denom_ne_zero α1 θ β x0 y Y w δ (le_of_eq hθ) (le_trans ha hy.1)
+      (le_trans hy.2 hbY) h0 h1 hδ hα
+  exact quad_I1_full c η4 η3 η0 α1 θ β w Y δ a b j R m hθ hab ha hbY hw hδ hα hαw hYw hα0 hY0' hyb
+    hY0 (quad_inner_integrable c η4 η3 η0 α1 θ β w a b j hab)
+    (quad_S_integrable c η4 η3 η0 α1 θ β w a b j R hab (hne w hw le_rfl) (hne 0 le_rfl hw))
+    (fun r _ => quad_bdy_integrable c η4 η3 η0 α1 θ β w a b j r hab (hne w hw le_rfl))
+    (fun r _ => quad_bdy_integrable c η4 η3 η0 α1 θ β 0 a b j r hab (hne 0 le_rfl hw))
+
 end ThreeTen
 end DirichletDivisor
