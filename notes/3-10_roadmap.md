@@ -2111,3 +2111,14 @@ The latest user build exposed two independent issues.
 - `highBandEtaSpectralKernelTrapezoidValueWithPi`: the underlying `highBandKernelFixedPointTrapezoidValue` returns `ℝ`, not `GFx`. Commit `fd9ab17` corrects the cached wrapper's codomain to `ℝ`; this also resolves the downstream `HSub ℝ GFx` mismatch in the error-transport theorem.
 
 Both are source-level repairs and await a full user build. The earlier cached-trapezoid commits remain in place.
+
+
+## Cached Machin setup charge at the polylogarithmic scale (2026-12-21; pending build)
+
+After the user confirmed the Airy cut and cached trapezoid codomain repairs build green, the cached-π cost lane was advanced without touching the frozen HighBandEtaSpectralBitCost.lean or the large dimension ledger.
+
+Commits 8427b39 and 91c20c3 add highBandEtaSpectralCachedPiSetupCharge_le_scale to HighBandEtaSpectralBitCostPi.lean. From the existing literal Machin construction estimate 8*p0^2 + 10*p0 + 3 and the certified precision contract p0 ≤ 36*S, the new theorem proves a one-time setup charge of at most 10731*S^2 recursive-power/word operations. The proof keeps the quadratic dependence explicit and uses only the existing scale contract.
+
+This is a useful absorption result, not yet a repaired end-to-end evaluator certificate: the legacy setup theorem still has its original per-node/per-phase coefficients, and the cached evaluator's remaining node arithmetic (reciprocal-square, endpoint aggregation, final node product) has not yet been itemized into a complete operation theorem. The signed node-phase table must also be counted consistently with the cached primitive phases. Do not claim that the existing (229*B + 1182*B^2)*S^5 theorem already includes this extra charge unless a combined theorem explicitly adds it.
+
+Validation: the user reported the repository green immediately before these two commits. The new scale-bound theorem is source-only and awaits the next local build. If it fails, repair this small module in isolation; do not reopen the frozen cost core.
