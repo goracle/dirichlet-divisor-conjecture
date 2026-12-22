@@ -65,5 +65,45 @@ theorem quad_ibp (α β w : ℝ) (hw : 0 ≤ w) (k k' : ℝ → ℂ)
   rw [intervalIntegral.integral_add hi1 hi2] at hFTC
   linear_combination hFTC
 
+/-- The antiderivative-weight `k_r = h_r / (2πi D)` with `D(x) = α − 2βx`. -/
+noncomputable def quadIbpK (α β : ℝ) (h : ℕ → ℝ → ℂ) (r : ℕ) (x : ℝ) : ℂ :=
+  h r x / (2 * (Real.pi : ℂ) * Complex.I * ((α : ℂ) - 2 * (β : ℂ) * (x : ℂ)))
+
+/-- **One integration-by-parts step.** `∫ h_r ψ = k_r(w)ψ(w) − k_r(0)ψ(0) − ∫ h_{r+1} ψ`. -/
+theorem quad_ibp_step (α β w : ℝ) (hw : 0 ≤ w) (h : ℕ → ℝ → ℂ) (r : ℕ)
+    (hD : ∀ x ∈ Set.Icc (0 : ℝ) w, (α : ℂ) - 2 * (β : ℂ) * (x : ℂ) ≠ 0)
+    (hder : ∀ x ∈ Set.Icc (0 : ℝ) w, HasDerivAt (quadIbpK α β h r) (h (r + 1) x) x)
+    (hcont : ContinuousOn (h (r + 1)) (Set.Icc (0 : ℝ) w)) :
+    (∫ x in (0 : ℝ)..w, h r x * quadPhase α β (x : ℂ)) =
+      quadIbpK α β h r w * quadPhase α β (w : ℂ) -
+        quadIbpK α β h r 0 * quadPhase α β ((0 : ℝ) : ℂ) -
+        ∫ x in (0 : ℝ)..w, h (r + 1) x * quadPhase α β (x : ℂ) := by
+  have hI := quad_ibp α β w hw (quadIbpK α β h r) (h (r + 1)) hder hcont
+  rw [← hI]
+  rw [intervalIntegral.integral_of_le hw, intervalIntegral.integral_of_le hw]
+  refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioc (fun x hx => ?_)
+  have hx' : x ∈ Set.Icc (0 : ℝ) w := ⟨hx.1.le, hx.2⟩
+  have hne := hD x hx'
+  have hpi : (2 * (Real.pi : ℂ) * Complex.I) ≠ 0 := by
+    simp [Real.pi_ne_zero]
+  simp only [quadIbpK]
+  field_simp
+
+/-- **Iterated integration by parts.** `∫ h₀ψ = Σ_{r<R} (−1)^r [k_rψ]₀ʷ + (−1)^R ∫ h_R ψ`. -/
+theorem quad_ibp_iter (α β w : ℝ) (hw : 0 ≤ w) (h : ℕ → ℝ → ℂ)
+    (hD : ∀ x ∈ Set.Icc (0 : ℝ) w, (α : ℂ) - 2 * (β : ℂ) * (x : ℂ) ≠ 0)
+    (hder : ∀ r, ∀ x ∈ Set.Icc (0 : ℝ) w, HasDerivAt (quadIbpK α β h r) (h (r + 1) x) x)
+    (hcont : ∀ r, ContinuousOn (h r) (Set.Icc (0 : ℝ) w)) (R : ℕ) :
+    (∫ x in (0 : ℝ)..w, h 0 x * quadPhase α β (x : ℂ)) =
+      (∑ r ∈ Finset.range R, (-1 : ℂ) ^ r *
+        (quadIbpK α β h r w * quadPhase α β (w : ℂ) -
+          quadIbpK α β h r 0 * quadPhase α β ((0 : ℝ) : ℂ))) +
+      (-1 : ℂ) ^ R * ∫ x in (0 : ℝ)..w, h R x * quadPhase α β (x : ℂ) := by
+  induction R with
+  | zero => simp
+  | succ R ih =>
+    rw [ih, Finset.sum_range_succ, quad_ibp_step α β w hw h R hD (hder R) (hcont (R + 1))]
+    ring
+
 end ThreeTen
 end DirichletDivisor
