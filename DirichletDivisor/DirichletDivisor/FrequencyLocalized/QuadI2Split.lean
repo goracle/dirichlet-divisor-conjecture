@@ -500,7 +500,7 @@ theorem airy_shifted_poly_integral (c η4 η3 η0 lam mu p q a b : ℝ) (j m : �
     intro y
     rw [airyPhase_mul_linear]
     push_cast
-    rw [add_comm (p : ℂ) ((q : ℂ) * (y : ℂ)), add_pow, Finset.mul_sum, Finset.mul_sum]
+    rw [add_comm (p : ℂ) ((q : ℂ) * (y : ℂ)), add_pow, Finset.sum_mul, Finset.mul_sum]
     refine Finset.sum_congr rfl (fun i _ => ?_)
     rw [airyPhaseTerm_eq_pow_mul_phase]
     push_cast
