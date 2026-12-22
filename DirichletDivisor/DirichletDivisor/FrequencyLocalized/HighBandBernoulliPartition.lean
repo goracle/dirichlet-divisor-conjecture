@@ -562,7 +562,9 @@ theorem highBand_incutoff_dyadic_small_columns_le
     field_simp
     <;> ring
   rw [hfactor]
-  exact mul_le_mul_of_nonneg_left hgeom_le (by positivity)
+  have hK : 0 ≤ (A : ℝ) ^ 2 * (9 / (4 * H)) := by positivity
+  have h := mul_le_mul_of_nonneg_left hgeom_le hK
+  rwa [mul_one] at h
 
 
 /-- The actual sum of all in-cutoff small-column high-band oscillations
