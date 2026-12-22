@@ -141,9 +141,15 @@ theorem quadIbpK_hasDerivAt (α β : ℝ) (r : ℕ) (x : ℝ)
   simp only [quadIbpH, quadIbpC]
   push_cast
   field_simp
-  simp only [Function.pow_apply]
-  rw [← pow_mul, ← pow_add]
-  congr 1 <;> omega
+  change
+    quadIbpC β r * (2 * (r : ℂ) + 1) * (β : ℂ) *
+        (((α : ℂ) - 2 * (β : ℂ) * (x : ℂ)) ^ (2 * r + 1)) ^ 2 =
+      quadIbpC β r * (2 * (r : ℂ) + 1) * (β : ℂ) *
+        ((α : ℂ) - 2 * (β : ℂ) * (x : ℂ)) ^ (2 * (r + 1)) *
+          ((α : ℂ) - 2 * (β : ℂ) * (x : ℂ)) ^ (2 * r)
+  have hexp : (2 * r + 1) * 2 = 2 * (r + 1) + 2 * r := by omega
+  rw [← pow_mul, hexp, pow_add]
+  ring
 
 end ThreeTen
 end DirichletDivisor
