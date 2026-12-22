@@ -1803,3 +1803,21 @@ expressions. This is a source-level fix, not yet build-verified. Next
 validation is the Certified target, followed by the full build. If direct
 definitional equality does not close the target, refine only the final
 conversion boundary; do not restore whole-expression `dsimp`.
+
+## Spectral certified-wrapper OOM follow-up (2026-12-21)
+
+After removing the global `dsimp [S, B]` in the certified wrapper, the user
+reports that `HighBandEtaSpectralBitCostCertified` is now OS-terminated
+during compilation rather than producing a recursion-depth diagnostic.
+The remaining proof boundary still used local `let S` and `let B` aliases
+whose unfolding must be checked against the fully concrete theorem goal.
+
+Commit `84c937560e8af2b9e194bf110b92316ef02d4e9f` removes those aliases
+from the entire certified cost-bound derivation. Dimension and precision
+hypotheses, the generic theorem application, and the resulting `hcost`
+now use `highBandEtaSpectralScaleParameter N` and
+`highBandEtaSpectralDimensionConstant` directly. This is intended to make
+the `hcost` type syntactically match the concrete target, avoiding both
+global simplification and expensive definitional-equality normalization.
+The generic Schedule module remains separate; the frozen cost core is
+unchanged. Await a new Certified-target build before assessing the effect.
