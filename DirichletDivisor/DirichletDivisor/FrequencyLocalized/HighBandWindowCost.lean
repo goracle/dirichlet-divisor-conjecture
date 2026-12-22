@@ -1034,6 +1034,75 @@ theorem highBand_band_ray_prefixes_eq_product_fibers
       highBand_band_interior_weighted_sum_eq_product_fibers N Y U H T
 
 
+
+/-- The ray-prefix/product-pair identity is stable under a lower
+column cutoff.  The cutoff is transported through the ray-to-pair map by
+its first coordinate, so no contribution from a discarded column is
+reintroduced by product-fiber regrouping. -/
+theorem highBand_restricted_band_ray_prefixes_eq_pair_sum
+    (N Y : ℕ) (A : ℕ) (U H T : ℝ)
+    (hU : 0 ≤ U) (hH : 0 < H) (hHT : H ≤ T)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ)) :
+    (∑ a ∈ (Finset.Icc 1 Y).filter (fun a => A ≤ a),
+      ((∑ n ∈ Finset.range
+          ⌈U / T - highBandColumnFraction N a⌉₊,
+          ((a : ℝ) / T) *
+            highBandKernel (T * (highBandColumnFraction N a + (n : ℝ)))) +
+       (∑ n ∈ Finset.range
+          ⌈U / T - (1 - highBandColumnFraction N a)⌉₊,
+          ((a : ℝ) / T) *
+            highBandKernel (T * (1 - highBandColumnFraction N a + (n : ℝ)))))) =
+      ∑ p ∈ (highBandBandInteriorPairSet N Y U H T).filter
+          (fun p => A ≤ p.1),
+        highBandPairKernelContribution (N : ℝ) T p := by
+  classical
+  let R := highBandBandInteriorRayIndexSet N Y U T
+  let f := highBandBandRayIndexToPair N
+  have hinj : Set.InjOn f R :=
+    highBand_band_ray_index_to_pair_injOn N Y U H T
+      hU hH hHT hwindow
+  have hfilter :
+      (R.image f).filter (fun p : ℕ × ℕ => A ≤ p.1) =
+        (R.filter (fun i => A ≤ i.1)).image f := by
+    ext p
+    constructor
+    · intro hp
+      rcases Finset.mem_filter.mp hp with ⟨hpimage, hA⟩
+      rcases Finset.mem_image.mp hpimage with ⟨i, hi, rfl⟩
+      apply Finset.mem_image.mpr
+      refine ⟨i, Finset.mem_filter.mpr ⟨hi, ?_⟩, rfl⟩
+      exact hA
+    · intro hp
+      rcases Finset.mem_image.mp hp with ⟨i, hi, rfl⟩
+      rcases Finset.mem_filter.mp hi with ⟨hiR, hA⟩
+      exact Finset.mem_filter.mpr
+        ⟨Finset.mem_image.mpr ⟨i, hiR, rfl⟩, hA⟩
+  have hfilteredInj :
+      Set.InjOn f (R.filter (fun i => A ≤ i.1)) := by
+    intro x hx y hy hxy
+    exact hinj x (Finset.mem_filter.mp hx).1
+      y (Finset.mem_filter.mp hy).1 hxy
+  have hRfilter :
+      R.filter (fun i => A ≤ i.1) =
+        ((Finset.Icc 1 Y).filter (fun a => A ≤ a)).sigma
+          (fun a => highBandColumnBandRayIndexSet N a U T) := by
+    ext i
+    rcases i with ⟨a, s⟩
+    simp [R, Finset.mem_sigma, and_assoc, and_left_comm, and_comm]
+  rw [highBand_band_interior_pairSet_eq_ray_image
+    N Y U H T hU hH hHT hwindow]
+  rw [hfilter]
+  rw [Finset.sum_image hfilteredInj]
+  rw [hRfilter, Finset.sum_sigma]
+  apply Finset.sum_congr rfl
+  intro a ha
+  exact highBand_column_band_ray_pair_sum_eq_prefixes
+    N a Y U H T
+    (Finset.mem_Icc.mp (Finset.mem_filter.mp ha).1).1
+    (Finset.mem_Icc.mp (Finset.mem_filter.mp ha).1).2
+    hU hH hHT hwindow
+
+
 /-- Aggregate the one-band factorization identity over all active dyadic
 bands. The same product-call set is used for every j; only the local band
 cutoff and Poisson kernel scale change with j. -/
