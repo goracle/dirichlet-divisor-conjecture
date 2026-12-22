@@ -3412,6 +3412,10 @@ noncomputable def highBandEtaSpectralDimensionConstant : ℕ :=
     (highBandEtaSpectralFixedPointCutoffThreshold + 90000)
     (max (4 * K + 720000) 257)
 
+theorem highBandEtaSpectralDimensionConstant_ge :
+    257 ≤ highBandEtaSpectralDimensionConstant :=
+  le_trans (le_max_right _ _) (le_max_right _ _)
+
 /-- Complete raw-arithmetic ledger for a scheduled rational endpoint
 phase in the primitive evaluator. The endpoint numerator and denominator
 have the natural node scale, while the signed Fourier mode has the

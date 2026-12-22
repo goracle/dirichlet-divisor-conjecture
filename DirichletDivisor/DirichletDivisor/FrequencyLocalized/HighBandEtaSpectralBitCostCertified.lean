@@ -10,6 +10,45 @@ set_option linter.style.whitespace false
 namespace DirichletDivisor
 namespace ThreeTen
 
+/-- Parameter bounds feeding the generic setup-and-query cost theorem. -/
+theorem highBandEtaSpectralCertifiedParamBounds (N : ℕ) (hN : 8 ≤ N) :
+    1 ≤ highBandEtaSpectralScaleParameter N ∧
+    1 ≤ highBandEtaSpectralDimensionConstant ∧
+    highBandEtaSpectralGridSize N ≤
+      highBandEtaSpectralDimensionConstant * highBandEtaSpectralScaleParameter N ^ 2 ∧
+    highBandEtaSpectralPrimitiveCutoff N ≤
+      highBandEtaSpectralDimensionConstant * highBandEtaSpectralScaleParameter N ^ 2 ∧
+    highBandKernelDyadicNodeCount (N : ℝ) ≤
+      highBandEtaSpectralDimensionConstant * highBandEtaSpectralScaleParameter N ^ 2 ∧
+    highBandEtaSpectralArgumentBits N ≤ 10 * highBandEtaSpectralScaleParameter N ∧
+    highBandEtaSpectralPiBits N ≤ 36 * highBandEtaSpectralScaleParameter N ∧
+    highBandEtaSpectralRangeBits N ≤ 28 * highBandEtaSpectralScaleParameter N ∧
+    highBandEtaSpectralOutputBits N ≤ 66 * highBandEtaSpectralScaleParameter N := by
+  have hdim := highBandEtaSpectralScheduleDimensionBounds N (by omega)
+  have hprec := highBandEtaSpectralSchedulePrecisionBounds N
+  refine ⟨?_, ?_, hdim.2.1, hdim.1, hdim.2.2, hprec.1, hprec.2.1, hprec.2.2.1, hprec.2.2.2⟩
+  · unfold highBandEtaSpectralScaleParameter
+    omega
+  · exact le_trans (by norm_num) highBandEtaSpectralDimensionConstant_ge
+
+/-- The setup-and-query bit-cost bound at the concrete schedule values. -/
+theorem highBandEtaSpectralCertifiedCost (N : ℕ) (hN : 8 ≤ N) (Cword Cwide : ℕ) :
+    highBandEtaSpectralSetupQueryTotal
+      (highBandEtaSpectralGridSize N)
+      (highBandEtaSpectralPrimitiveCutoff N)
+      (highBandKernelDyadicNodeCount (N : ℝ))
+      (highBandEtaSpectralArgumentBits N)
+      (highBandEtaSpectralPiBits N)
+      (highBandEtaSpectralRangeBits N)
+      (highBandEtaSpectralOutputBits N)
+      (highBandEtaSpectralScaleParameter N)
+      highBandEtaSpectralDimensionConstant
+      Cword Cwide highBandEtaSpectralWordWidthConstant := by
+  obtain ⟨hS, hB, hM, hL, hJ, hpArg, hp0, hk, hq⟩ :=
+    highBandEtaSpectralCertifiedParamBounds N hN
+  exact highBandEtaSpectralSetupAndQueryBitCost_le_of_width _ _ _ _ _ _ _ _ _ _ _ _
+    hS hB hM hL hJ hpArg hp0 hk hq
+
 /-- End-to-end scheduled certificate: uniformly over every generated
 trapezoid node, the raw arithmetic ledger and endpoint storage-width bounds
 hold, while the cached setup, one-query evaluator, and exceptional Taylor
@@ -35,61 +74,8 @@ theorem highBandEtaSpectralCertifiedSetupAndQueryBitCost_eventually
           Cword Cwide highBandEtaSpectralWordWidthConstant := by
   obtain ⟨N₀, hN₀, hledger⟩ :=
     highBandEtaSpectralKernelNodeWeightOperationalWidthLedger_eventually
-  refine ⟨N₀, hN₀, ?_⟩
-  intro N hN
-  have hS : 1 ≤ highBandEtaSpectralScaleParameter N := by
-    dsimp [highBandEtaSpectralScaleParameter]
-    omega
-  have hB : 1 ≤ highBandEtaSpectralDimensionConstant := by
-    dsimp [highBandEtaSpectralDimensionConstant]
-    omega
-  have hdim := highBandEtaSpectralScheduleDimensionBounds N (by omega)
-  have hprec := highBandEtaSpectralSchedulePrecisionBounds N
-  have hM :
-      highBandEtaSpectralGridSize N ≤
-        highBandEtaSpectralDimensionConstant *
-          highBandEtaSpectralScaleParameter N ^ 2 :=
-    hdim.2.1
-  have hL :
-      highBandEtaSpectralPrimitiveCutoff N ≤
-        highBandEtaSpectralDimensionConstant *
-          highBandEtaSpectralScaleParameter N ^ 2 :=
-    hdim.1
-  have hJ :
-      highBandKernelDyadicNodeCount (N : ℝ) ≤
-        highBandEtaSpectralDimensionConstant *
-          highBandEtaSpectralScaleParameter N ^ 2 :=
-    hdim.2.2
-  have hpArg :
-      highBandEtaSpectralArgumentBits N ≤
-        10 * highBandEtaSpectralScaleParameter N :=
-    hprec.1
-  have hp0 :
-      highBandEtaSpectralPiBits N ≤
-        36 * highBandEtaSpectralScaleParameter N :=
-    hprec.2.1
-  have hk :
-      highBandEtaSpectralRangeBits N ≤
-        28 * highBandEtaSpectralScaleParameter N :=
-    hprec.2.2.1
-  have hq :
-      highBandEtaSpectralOutputBits N ≤
-        66 * highBandEtaSpectralScaleParameter N :=
-    hprec.2.2.2
-  have hcost :=
-    highBandEtaSpectralSetupAndQueryBitCost_le_of_width
-      (highBandEtaSpectralGridSize N)
-      (highBandEtaSpectralPrimitiveCutoff N)
-      (highBandKernelDyadicNodeCount (N : ℝ))
-      (highBandEtaSpectralArgumentBits N)
-      (highBandEtaSpectralPiBits N)
-      (highBandEtaSpectralRangeBits N)
-      (highBandEtaSpectralOutputBits N)
-      (highBandEtaSpectralScaleParameter N)
-      highBandEtaSpectralDimensionConstant
-      Cword Cwide highBandEtaSpectralWordWidthConstant
-      hS hB hM hL hJ hpArg hp0 hk hq
-  exact ⟨hledger N hN, hcost⟩
+  exact ⟨N₀, hN₀, fun N hN =>
+    ⟨hledger N hN, highBandEtaSpectralCertifiedCost N (by omega) Cword Cwide⟩⟩
 
 end ThreeTen
 end DirichletDivisor
