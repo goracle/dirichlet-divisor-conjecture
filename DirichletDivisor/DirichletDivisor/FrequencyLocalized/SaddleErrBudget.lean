@@ -31,5 +31,32 @@ theorem exp_neg_le_of_neg_log_le (x η : ℝ) (hη : 0 < η) (h : -Real.log η �
   calc Real.exp (-x) ≤ Real.exp (Real.log η) := Real.exp_le_exp.2 (by linarith)
     _ = η := Real.exp_log hη
 
+/-- `C · exp(-x) ≤ a` once `x ≥ -log(a / C)` (for `0 < C`, `0 < a`). -/
+theorem const_mul_exp_neg_le (C a x : ℝ) (hC : 0 < C) (ha : 0 < a)
+    (h : -Real.log (a / C) ≤ x) : C * Real.exp (-x) ≤ a := by
+  have h1 := exp_neg_le_of_neg_log_le x (a / C) (div_pos ha hC) h
+  calc C * Real.exp (-x) ≤ C * (a / C) := mul_le_mul_of_nonneg_left h1 hC.le
+    _ = a := by field_simp
+
+/-- Piece 1 of the saddle budget (Gaussian cut at `T`). -/
+theorem saddle_piece1_le (i : ℕ) (β R T a : ℝ) (hR : 0 < R) (ha : 0 < a)
+    (h : -Real.log (a / R ^ (i + 1)) ≤ Real.pi * β * T ^ 2) :
+    R ^ (i + 1) * Real.exp (-(Real.pi * β * T ^ 2)) ≤ a :=
+  const_mul_exp_neg_le _ _ _ (pow_pos hR _) ha h
+
+/-- Piece 4 of the saddle budget (end-point decay at `T'`). -/
+theorem saddle_piece4_le (i : ℕ) (β K T' a : ℝ) (hβ : 0 < β) (hK : 0 < K) (ha : 0 < a)
+    (h : -Real.log (a * (Real.pi * β * K) / (2 * K) ^ i) ≤ Real.pi * β * K * T') :
+    (2 * K) ^ i * Real.exp (-(Real.pi * β * K * T')) / (Real.pi * β * K) ≤ a := by
+  have hpi := Real.pi_pos
+  have hd : 0 < Real.pi * β * K := by positivity
+  have hC : 0 < (2 * K) ^ i := pow_pos (by positivity) _
+  rw [div_le_iff₀ hd]
+  have := const_mul_exp_neg_le ((2 * K) ^ i) (a * (Real.pi * β * K)) (Real.pi * β * K * T') hC
+    (by positivity) (by
+      have e : a * (Real.pi * β * K) / (2 * K) ^ i = a * (Real.pi * β * K) / (2 * K) ^ i := rfl
+      exact h)
+  exact this
+
 end ThreeTen
 end DirichletDivisor
