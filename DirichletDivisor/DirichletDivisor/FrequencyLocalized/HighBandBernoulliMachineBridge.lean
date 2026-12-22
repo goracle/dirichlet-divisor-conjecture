@@ -103,6 +103,90 @@ theorem highBandEtaSpectralKernelFloorGridValueFromTables_eq
       (highBandKernelFloorGridIndex
         (2 ^ highBandEtaSpectralFrequencyBits N) ξ)
 
+
+/-- The canonical table bundle built once for every frequency query in a
+high-band batch. Both Machin constants, all DFT/scalar arrays, and every
+frequency-independent node weight are shared by the entire pair sum. -/
+noncomputable def highBandEtaSpectralCanonicalKernelCachedTables
+    (N : ℕ) : HighBandEtaSpectralKernelCachedTables :=
+  highBandEtaSpectralBuildKernelCachedTables
+    (highBandEtaSpectralGridExponent N)
+    (highBandEtaSpectralArgumentBits N)
+    (highBandEtaSpectralPiBits N)
+    (highBandEtaSpectralRangeBits N)
+    (highBandEtaSpectralPrimitiveCutoff N)
+    (highBandKernelDyadicNodeCount (N : ℝ))
+    (piFx (highBandEtaSpectralPiBits N))
+    (piFx (highBandEtaSpectralOutputBits N))
+
+/-- One divisor-pair contribution evaluated by reading the caller's shared
+kernel cache at the pair's signed frequency. -/
+noncomputable def highBandEtaSpectralPairKernelApproxContributionFromTables
+    (N : ℕ) (T : ℝ) (p : ℕ × ℕ)
+    (tables : HighBandEtaSpectralKernelCachedTables) : ℝ :=
+  highBandPairKernelApproxContribution (N : ℝ) T p
+    (highBandEtaSpectralKernelFloorGridValueFromTables N tables)
+
+/-- At the canonical cache, one table-backed pair query is exactly the
+existing scheduled floor-grid pair contribution. -/
+theorem highBandEtaSpectralPairKernelApproxContributionFromTables_eq
+    (N : ℕ) (T : ℝ) (p : ℕ × ℕ) :
+    highBandEtaSpectralPairKernelApproxContributionFromTables
+        N T p (highBandEtaSpectralCanonicalKernelCachedTables N) =
+      highBandPairKernelApproxContribution (N : ℝ) T p
+        (highBandEtaSpectralKernelFloorGridValue N) := by
+  unfold highBandEtaSpectralPairKernelApproxContributionFromTables
+  simp only [highBandPairKernelApproxContribution]
+  let ξ : ℝ :=
+    (T / (p.1 : ℝ)) *
+      ((N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ))
+  have hξ :
+      highBandEtaSpectralKernelFloorGridValueFromTables N
+          (highBandEtaSpectralCanonicalKernelCachedTables N) ξ =
+        highBandEtaSpectralKernelFloorGridValue N ξ := by
+    simpa [highBandEtaSpectralCanonicalKernelCachedTables] using
+      highBandEtaSpectralKernelFloorGridValueFromTables_eq N ξ
+  change ((p.1 : ℝ) / T) *
+      highBandEtaSpectralKernelFloorGridValueFromTables N
+        (highBandEtaSpectralCanonicalKernelCachedTables N) ξ =
+    ((p.1 : ℝ) / T) *
+      highBandEtaSpectralKernelFloorGridValue N ξ
+  rw [hξ]
+
+/-- The restricted high-band pair batch consumes one explicit cache object.
+The table argument is outside both sums, so setup is shared over every
+(column, band) query rather than rebuilt inside the summand. -/
+noncomputable def highBandEtaSpectralCachedPairApproxSum
+    (N Y A : ℕ) (H : ℝ)
+    (tables : HighBandEtaSpectralKernelCachedTables) : ℝ :=
+  ∑ j ∈ Finset.range (highBandFiniteBandCount N),
+    ∑ p ∈ (highBandBandInteriorPairSet N Y
+        (9 * (Real.log (N : ℝ)) ^ 2) H
+        (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
+      highBandEtaSpectralPairKernelApproxContributionFromTables
+        N (H * (2 : ℝ) ^ (j + 1)) p tables
+
+/-- The one-cache restricted pair batch is value-identical to the direct
+scheduled pair sum used in the analytic error estimate. -/
+theorem highBandEtaSpectralCachedPairApproxSum_eq_direct
+    (N Y A : ℕ) (H : ℝ) :
+    highBandEtaSpectralCachedPairApproxSum N Y A H
+        (highBandEtaSpectralCanonicalKernelCachedTables N) =
+      ∑ j ∈ Finset.range (highBandFiniteBandCount N),
+        ∑ p ∈ (highBandBandInteriorPairSet N Y
+            (9 * (Real.log (N : ℝ)) ^ 2) H
+            (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
+          highBandPairKernelApproxContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p
+            (highBandEtaSpectralKernelFloorGridValue N) := by
+  unfold highBandEtaSpectralCachedPairApproxSum
+  apply Finset.sum_congr rfl
+  intro j hj
+  apply Finset.sum_congr rfl
+  intro p hp
+  exact highBandEtaSpectralPairKernelApproxContributionFromTables_eq
+    N (H * (2 : ℝ) ^ (j + 1)) p
+
 /-- Actual schoolbook bit-operation count for one materialized dual-cache
 setup, Q real-frequency queries, the shared Taylor table, and both Machin
 constant constructions. -/
@@ -604,13 +688,8 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
                 highBandColumnBandHarmonicSum N a H j) =
           ((-2 * Real.pi ^ 2) *
               (splineBernS 0 1 N (A - 1) : ℝ)) +
-            (∑ j ∈ Finset.range (highBandFiniteBandCount N),
-              ∑ p ∈ (highBandBandInteriorPairSet N Y
-                  (9 * (Real.log (N : ℝ)) ^ 2) H
-                  (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
-                highBandPairKernelApproxContribution (N : ℝ)
-                  (H * (2 : ℝ) ^ (j + 1)) p
-                  (highBandEtaSpectralKernelFloorGridValue N)) +
+            highBandEtaSpectralCachedPairApproxSum N Y A H
+             (highBandEtaSpectralCanonicalKernelCachedTables N) +
             error
           ∧ |error| ≤ 2 / (N : ℝ)
           ∧ (-2 * Real.pi ^ 2) *
@@ -695,17 +774,25 @@ theorem highBand_splineBernS_and_spectral_large_column_total_bit_time_certificat
       ∑ j ∈ Finset.range (highBandFiniteBandCount N),
         highBandColumnBandHarmonicSum N a H j
   let spectral : ℝ :=
-    ∑ j ∈ Finset.range (highBandFiniteBandCount N),
-      ∑ p ∈ (highBandBandInteriorPairSet N Y
-          (9 * (Real.log (N : ℝ)) ^ 2) H
-          (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
-        highBandPairKernelApproxContribution (N : ℝ)
-          (H * (2 : ℝ) ^ (j + 1)) p
-          (highBandEtaSpectralKernelFloorGridValue N)
-  let smallBernoulli : ℝ :=
+     highBandEtaSpectralCachedPairApproxSum N Y A H
+       (highBandEtaSpectralCanonicalKernelCachedTables N)
+   let smallBernoulli : ℝ :=
     (-2 * Real.pi ^ 2) * (splineBernS 0 1 N (A - 1) : ℝ)
   let error : ℝ := largeHarmonic - spectral
+  have hCachedSpectral :
+      highBandEtaSpectralCachedPairApproxSum N Y A H
+          (highBandEtaSpectralCanonicalKernelCachedTables N) =
+        ∑ j ∈ Finset.range (highBandFiniteBandCount N),
+          ∑ p ∈ (highBandBandInteriorPairSet N Y
+              (9 * (Real.log (N : ℝ)) ^ 2) H
+              (H * (2 : ℝ) ^ (j + 1))).filter (fun p => A ≤ p.1),
+            highBandPairKernelApproxContribution (N : ℝ)
+              (H * (2 : ℝ) ^ (j + 1)) p
+              (highBandEtaSpectralKernelFloorGridValue N) :=
+    highBandEtaSpectralCachedPairApproxSum_eq_direct N Y A H
   have hError : |error| ≤ 2 / (N : ℝ) := by
+    dsimp [error, largeHarmonic, spectral]
+    rw [hCachedSpectral]
     exact hRestrictedError
   have hBernoulli :
       smallBernoulli =
