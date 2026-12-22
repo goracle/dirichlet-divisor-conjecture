@@ -88,7 +88,7 @@ def highBandEtaSpectralQueryWordOperations
   J * (highBandEtaSpectralPhaseWordOperations p0 k + 3)
 
 /-- Under the dimension and precision contracts, cached setup takes at most
-(242B+2003B^2) s^5 fixed-point word operations. This is the explicit
+(251B+2006B^2) s^5 fixed-point word operations. This is the explicit
 polylogarithmic accounting behind the O(log^5 N) setup claim. -/
 theorem highBandEtaSpectralSetupWordOperations_le
     (M L J pArg p0 k q S B : ℕ)
@@ -98,7 +98,7 @@ theorem highBandEtaSpectralSetupWordOperations_le
     (hpArg : pArg ≤ 10 * S) (hp0 : p0 ≤ 36 * S)
     (hk : k ≤ 28 * S) (hq : q ≤ 66 * S) :
     highBandEtaSpectralSetupWordOperations M L J pArg p0 k q ≤
-      (242 * B + 2003 * B ^ 2) * S ^ 5 := by
+      (251 * B + 2006 * B ^ 2) * S ^ 5 := by
   have hS2 : 1 ≤ S ^ 2 := Nat.one_le_pow 2 S hS
   have hS3 : 1 ≤ S ^ 3 := Nat.one_le_pow 3 S hS
   have hS35 : S ^ 3 ≤ S ^ 5 :=
