@@ -1098,7 +1098,30 @@ theorem highBand_middle_transition_and_high_bands_small_columns_le
                 (⌊H * (2 : ℝ) ^ (j + 1)⌋₊)
                 (⌈2 * (H * (2 : ℝ) ^ (j + 1))⌉₊),
                 highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
-                  Real.cos (2 * Real.pi * (h : ℝ) * x)))| := abs_add _ _
+                  Real.cos (2 * Real.pi * (h : ℝ) * x)))| := by
+      simpa only [Real.norm_eq_abs] using
+        (norm_add_le
+          (∑ a ∈ Finset.Icc 1 A,
+            (a : ℝ) *
+              (∑ h ∈ Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊),
+                highBandMiddleWeight H (h : ℝ) *
+                  Real.cos (2 * Real.pi * (h : ℝ) * x)))
+          ((∑ j ∈ Finset.range J,
+              ∑ a ∈ Finset.Icc 1 A,
+                (a : ℝ) *
+                  (∑ h ∈ Finset.Ioc
+                    (⌊2 * (H * (2 : ℝ) ^ (j + 1)) / 3⌋₊)
+                    (⌊H * (2 : ℝ) ^ (j + 1)⌋₊),
+                    highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+                      Real.cos (2 * Real.pi * (h : ℝ) * x))) +
+            (∑ j ∈ Finset.range J,
+              ∑ a ∈ Finset.Icc 1 A,
+                (a : ℝ) *
+                  (∑ h ∈ Finset.Ioc
+                    (⌊H * (2 : ℝ) ^ (j + 1)⌋₊)
+                    (⌈2 * (H * (2 : ℝ) ^ (j + 1))⌉₊),
+                    highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+                      Real.cos (2 * Real.pi * (h : ℝ) * x)))))
     _ ≤ (A : ℝ) ^ 2 * (27 / (16 * H)) +
         (A : ℝ) ^ 2 * (17 / (4 * H)) :=
       add_le_add htransition hhigh
