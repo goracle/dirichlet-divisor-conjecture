@@ -175,5 +175,73 @@ theorem highBand_spectral_harmonic_and_minFac_tm2_rpow_certificate
   have hwork := hWork N Y H hNwork' hY hH
   exact ⟨herror, hwork⟩
 
+
+/-- Balanced-window interface with the common-radius side condition
+discharged internally. The only remaining scale hypotheses are the column
+cutoff and lower harmonic scale; the radius estimate is supplied by
+highBand_common_window_radius_lt_self at a sufficiently large threshold. -/
+theorem highBand_spectral_harmonic_and_minFac_tm2_rpow_certificate_of_balanced_window
+    (M : HighBandMinFacMachine)
+    (hTime : HighBandSubexponentialBitTime M.machine.time)
+    (η : ℝ) (hη : 0 < η) :
+    ∃ C_time C_machine C_work N₀ : ℝ,
+      0 ≤ C_time ∧ 0 ≤ C_machine ∧ 0 ≤ C_work ∧ 2 ≤ N₀ ∧
+        (∀ m : ℕ, 0 < m →
+          ∃ final : Turing.TM2.Cfg
+              (QuotientLiftGlobalAlphabet M)
+              (QuotientLiftGlobalLabel M)
+              (QuotientLiftGlobalState M),
+            ∃ totalSteps : ℕ,
+              Nonempty (Turing.TM2OutputsInTime
+                (highBandMinFacQuotientFinTM2 M)
+                (highBandMinFacQuotientInput M m)
+                (some (final.stk (factorAccumulator M))) totalSteps)
+              ∧ quotientFactorAccumulatorDecode M
+                  (final.stk (factorAccumulator M)) =
+                    some (quotientMinFacFactorSequence m)
+              ∧ (quotientMinFacFactorSequence m).prod = m
+              ∧ (totalSteps : ℝ) ≤ C_time * (m : ℝ) ^ (η / 3)) ∧
+        ∀ N Y : ℕ, ∀ H : ℝ,
+          N₀ ≤ (N : ℝ) →
+          1 ≤ Y →
+          Y ^ 30 ≤ N ^ 11 →
+          (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+          3 / 2 ≤ H →
+          |(∑ a ∈ Finset.Icc 1 Y,
+              ∑ j ∈ Finset.range (highBandFiniteBandCount N),
+                highBandColumnBandHarmonicSum N a H j) -
+            (∑ j ∈ Finset.range (highBandFiniteBandCount N),
+              ∑ p ∈ highBandBandInteriorPairSet N Y
+                  (9 * (Real.log (N : ℝ)) ^ 2) H
+                  (H * (2 : ℝ) ^ (j + 1)),
+                highBandPairKernelApproxContribution (N : ℝ)
+                  (H * (2 : ℝ) ^ (j + 1)) p
+                  (highBandEtaSpectralKernelFloorGridValue N))| ≤
+            2 / (N : ℝ) ∧
+          highBandFactorizationWork N Y (highBandFiniteBandCount N)
+              (9 * (Real.log (N : ℝ)) ^ 2) H
+              (fun m =>
+                C_machine * (m : ℝ) ^ (η / 3) +
+                  highBandDivisorGenerationBitCostUpperBound m) ≤
+            C_work * (N : ℝ) ^ (3 / 10 + η) := by
+  obtain ⟨C_time, C_machine, C_work, Nbase,
+      hC_time, hC_machine, hC_work, hNbase, hTimed, hWork⟩ :=
+    highBand_spectral_harmonic_and_minFac_tm2_rpow_certificate
+      M hTime η hη
+  obtain ⟨Nwindow, hNwindow, hWindow⟩ :=
+    highBand_common_window_radius_lt_self
+  let N₀ : ℝ := max Nbase Nwindow
+  have hN₀ : 2 ≤ N₀ :=
+    le_trans hNbase (le_max_left Nbase Nwindow)
+  refine ⟨C_time, C_machine, C_work, N₀,
+    hC_time, hC_machine, hC_work, hN₀, hTimed, ?_⟩
+  intro N Y H hN hY1 hY hH hHpoisson
+  have hNbase' : Nbase ≤ (N : ℝ) :=
+    le_trans (le_max_left Nbase Nwindow) hN
+  have hNwindow' : Nwindow ≤ (N : ℝ) :=
+    le_trans (le_max_right Nbase Nwindow) hN
+  have hwindow := hWindow N Y H hNwindow' hY hH
+  exact hWork N Y H hNbase' hY hH hHpoisson hwindow
+
 end ThreeTen
 end DirichletDivisor
