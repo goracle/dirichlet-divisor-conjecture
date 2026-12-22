@@ -2244,3 +2244,15 @@ so the end-to-end high-mode numerical estimate refers to the actual
 two-cache evaluator rather than only its legacy definition. This is proof
 integration, not an operation-count audit. The new theorem awaits the user's
 next local build.
+
+
+**Scheduled dual-cache quadrature theorem added (2026-12-22; build pending):**
+Commit `dfa9377` adds
+`highBandEtaSpectralKernelTrapezoidScheduledErrorWithPis` to
+`HighBandEtaSpectralParameterSchedule.lean`. It instantiates the actual
+schedule with both cached Machin values, using the output precision
+`highBandEtaSpectralOutputBits N = p0+k+2` for the integrated-mode scalar
+cache, and transports the already-proved scheduled analytic error estimate
+through the exact evaluator identity. The numerical bound and threshold are
+unchanged. This moves the scheduled high-mode error statement onto the
+fully dual-cached evaluator; it is not a new cost claim.
