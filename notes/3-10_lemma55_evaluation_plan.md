@@ -63,3 +63,9 @@ New file (source-complete, pending user build): `QuadOuterLeading`. `quadOuter_l
 `QuadOuterLinearSplit` (pending build): `quadOuter_linear_split_posθ` / `_negθ` pick the split points `(α∓g)/θ` for `θ>0` / `θ<0` (`g₁=g₂=g`), so the middle piece is exactly `|α-θy| ≤ g` of length `2g/|θ|`. The outer integral over `[a,d]` equals `2F∞ ∫ y^j e(cy^3) e((α-θy)^2/4β)` over the pos-side sub-interval (`[a,(α-g)/θ]` resp. `[(α-g)/θ,d]`) up to explicit errors in `g`, `β`, `K`.
 
 `QuadAiryRecentre` (pending build): `airyPhaseTerm_integral_recentre` — exact change of variable `y = y0 + u` for the (5.27) integral, with `η4' = 3c y0 + η4`, `η3' = 3c y0² + 2η4 y0 + η3`, `η0' = c y0³ + η4 y0² + η3 y0 + η0`. At the stationary point (`η3' = 0`) the phase is `c u³ + η4' u²`, the shape of `saddleIntegrand` up to the `x`-contour sign/rotation (`-β u²` with `β>0` vs `+η4' u²`): that rotation step, and expanding `(y0+u)^j` binomially into the `u^i` moments, are the next items for the with-saddle branch of (5.27).
+
+### QuadOuterSplitBudget (mid band)
+`quadOuter_linear_split_{pos,neg}θ_budget`: with split points `(α∓g)/θ`, total error of replacing the
+exact outer integral by the main-term integral on one side is at most
+`2·K^j·rate(β,g)·K + K^j·(4/√β)·(2g/|θ|)`, `rate(β,g)=2(4πβ)⁻²/(g/2β)³ + 1/(2πg)`
+(`quadOuterSideRate`). Next: choose `g` (balance `1/g` vs `g/|θ|`) to land under `ε K⁻²`.
