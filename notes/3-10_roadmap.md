@@ -2984,3 +2984,16 @@ is claimed.
 Claude's low/mid evaluator files were not touched. The lens-cap/high-residual
 omitted-subtree obligation remains open, so this is not a global
 `N^(3/10+o(1))` closure.
+
+## 2026-12-22: canonical direct-evaluator bridge for materialized caches
+
+Follow-up source commit `5064da6` strengthens the cache theorem chain.
+The canonical positive/negative integration-scalar array lookups now reduce
+to the original legacy scalar definitions at precision q. More importantly,
+`highBandEtaSpectralPrimitiveRealFixedPointCached_eq_legacy` and
+`highBandEtaSpectralKernelTrapezoidValueCached_eq_legacy` identify the fully
+materialized cache-backed primitive and trapezoid directly with the original
+fixed-point evaluators when both the p0 and q Machin values are canonical.
+This closes the intended extensionality bridge at the evaluator boundary;
+it does not close the lens-cap analytic obligation. The additional source
+theorems also await the user's local build.
