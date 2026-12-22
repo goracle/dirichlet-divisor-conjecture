@@ -60,6 +60,64 @@ theorem highBandEtaSpectralQueryBitCost_le_of_width
     _ = 182 * Cword * B * W ^ 2 * S ^ 5 := by ring
 
 
+/-- Schoolbook bit complexity of one shared cache setup followed by Q
+frequency queries.  This keeps the query-count dependence explicit rather
+than silently treating a whole batch as one query. -/
+theorem highBandEtaSpectralMultiQueryBitCost_le_of_width
+    (Q M L J pArg p0 k q S B Cword W : ℕ)
+    (hS : 1 ≤ S) (hB : 1 ≤ B)
+    (hM : M ≤ B * S ^ 2) (hL : L ≤ B * S ^ 2)
+    (hJ : J ≤ B * S ^ 2)
+    (hpArg : pArg ≤ 10 * S) (hp0 : p0 ≤ 36 * S)
+    (hk : k ≤ 28 * S) (hq : q ≤ 66 * S) :
+    highBandEtaSpectralMultiQueryWordOperations
+        Q M L J pArg p0 k q *
+      highBandEtaSpectralWordBitCost Cword W S ≤
+      Cword * W ^ 2 *
+        ((251 * B + 2006 * B ^ 2) * S ^ 7 +
+          182 * Q * B * S ^ 5) := by
+  have hops :=
+    highBandEtaSpectralMultiQueryWordOperations_le
+      Q M L J pArg p0 k q S B hS hB
+      hM hL hJ hpArg hp0 hk hq
+  unfold highBandEtaSpectralWordBitCost
+  calc
+    _ ≤
+        ((251 * B + 2006 * B ^ 2) * S ^ 5 +
+          182 * Q * B * S ^ 3) *
+          (Cword * (W * S) ^ 2) :=
+      Nat.mul_le_mul_right _ hops
+    _ = Cword * W ^ 2 *
+        ((251 * B + 2006 * B ^ 2) * S ^ 7 +
+          182 * Q * B * S ^ 5) := by ring
+
+/-- If Q≤B*S^2, one shared setup plus the whole batch has the same
+polylogarithmic order as setup alone, with the query contribution absorbed
+into the quadratic B coefficient. -/
+theorem highBandEtaSpectralMultiQueryBitCost_le_of_batch_bound
+    (Q M L J pArg p0 k q S B Cword W : ℕ)
+    (hS : 1 ≤ S) (hB : 1 ≤ B)
+    (hM : M ≤ B * S ^ 2) (hL : L ≤ B * S ^ 2)
+    (hJ : J ≤ B * S ^ 2) (hQ : Q ≤ B * S ^ 2)
+    (hpArg : pArg ≤ 10 * S) (hp0 : p0 ≤ 36 * S)
+    (hk : k ≤ 28 * S) (hq : q ≤ 66 * S) :
+    highBandEtaSpectralMultiQueryWordOperations
+        Q M L J pArg p0 k q *
+      highBandEtaSpectralWordBitCost Cword W S ≤
+      Cword * W ^ 2 * (251 * B + 2188 * B ^ 2) * S ^ 7 := by
+  have hops :=
+    highBandEtaSpectralMultiQueryWordOperations_le_of_batch_bound
+      Q M L J pArg p0 k q S B hS hB
+      hM hL hJ hQ hpArg hp0 hk hq
+  unfold highBandEtaSpectralWordBitCost
+  calc
+    _ ≤
+        ((251 * B + 2188 * B ^ 2) * S ^ 5) *
+          (Cword * (W * S) ^ 2) :=
+      Nat.mul_le_mul_right _ hops
+    _ = Cword * W ^ 2 * (251 * B + 2188 * B ^ 2) * S ^ 7 := by ring
+
+
 /-- One factorial-backed Taylor-coefficient construction is charged
 separately from ordinary fixed-point word operations. Its intermediate
 integers have quadratic precision width (5000*S^2 bits), rather than the
