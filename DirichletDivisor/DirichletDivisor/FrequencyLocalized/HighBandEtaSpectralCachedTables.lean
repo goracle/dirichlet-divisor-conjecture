@@ -154,14 +154,15 @@ theorem highBandEtaSpectralFixedPointDFTSumFromSamples_eq
 when the shared phase cache is canonical and the array stores the canonical
 eta samples. -/
 theorem highBandEtaSpectralFixedPointDFTCoefficientFromSamples_eq
-    (r pArg p0 k : ℕ) (samples : Array GFx) (m : ℤ)
-    (hpi : piFx p0 = piFx p0)
+    (r pArg p0 k : ℕ) (piScaled : ℤ)
+    (samples : Array GFx) (m : ℤ)
+    (hpi : piScaled = piFx p0)
     (hsample : ∀ j < 2 ^ (r + 1),
       samples.getD j gzero =
         highBandKernelFixedPointEtaGridSample
           r pArg (p0 + k + 2) j) :
     highBandEtaSpectralFixedPointDFTCoefficientFromSamples
-        r pArg p0 k (piFx p0)
+        r pArg p0 k piScaled
         (highBandEtaSpectralInverseGridScale (p0 + k + 2) r)
         samples m =
       highBandEtaSpectralFixedPointDFTCoefficient
@@ -169,7 +170,7 @@ theorem highBandEtaSpectralFixedPointDFTCoefficientFromSamples_eq
   unfold highBandEtaSpectralFixedPointDFTCoefficientFromSamples
     highBandEtaSpectralFixedPointDFTCoefficient
   rw [highBandEtaSpectralFixedPointDFTSumFromSamples_eq
-    r pArg p0 k (piFx p0) samples m rfl hsample]
+    r pArg p0 k piScaled samples m hpi hsample]
 
 /-! ## Concrete table families -/
 
@@ -287,7 +288,7 @@ theorem highBandEtaSpectralBuildCachedTables_zeroCoefficient_eq
         r pArg p0 k 0 := by
   dsimp [highBandEtaSpectralBuildCachedTables]
   apply highBandEtaSpectralFixedPointDFTCoefficientFromSamples_eq
-    r pArg p0 k _ 0 hpi
+    r pArg p0 k piScaled _ 0 hpi
   intro j hj
   exact highBandEtaSpectralEtaSampleTable_getD
     r pArg (p0 + k + 2) j hj
@@ -307,7 +308,7 @@ theorem highBandEtaSpectralBuildCachedTables_positiveCoefficient_getD
   simp only [highBandEtaSpectralPositiveCoefficientTable,
     Array.getD, hj]
   apply highBandEtaSpectralFixedPointDFTCoefficientFromSamples_eq
-    r pArg p0 k _ ((j + 1 : ℕ) : ℤ) hpi
+    r pArg p0 k piScaled _ ((j + 1 : ℕ) : ℤ) hpi
   intro i hi
   exact highBandEtaSpectralBuildCachedTables_etaSamples_getD
     r pArg p0 k L piScaled piScaledQ i hi
@@ -327,7 +328,7 @@ theorem highBandEtaSpectralBuildCachedTables_negativeCoefficient_getD
   simp only [highBandEtaSpectralNegativeCoefficientTable,
     Array.getD, hj]
   apply highBandEtaSpectralFixedPointDFTCoefficientFromSamples_eq
-    r pArg p0 k _ (-((j + 1 : ℕ) : ℤ)) hpi
+    r pArg p0 k piScaled _ (-((j + 1 : ℕ) : ℤ)) hpi
   intro i hi
   exact highBandEtaSpectralBuildCachedTables_etaSamples_getD
     r pArg p0 k L piScaled piScaledQ i hi
