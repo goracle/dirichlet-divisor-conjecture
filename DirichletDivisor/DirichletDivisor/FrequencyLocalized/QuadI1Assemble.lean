@@ -369,5 +369,28 @@ theorem exists_taylor_order (β α1 Y w : ℝ) (j R : ℕ) (a b ε : ℝ) (hε :
     rwa [div_mul_cancel₀ _ hpos.ne'] at this
   nlinarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) m]
 
+/-- **I1 reduction to error `2ε`.**  For every `ε > 0` there are an expansion order `R` and a Taylor
+order `m` such that, for any admissible `δ` (`4R|β| ≤ πδ²` and the box bound), the weighted I1
+integral is a finite combination of (5.27) integrals up to `2ε`. -/
+theorem quad_I1_eps (c η4 η3 η0 α1 θ β w Y a b ε : ℝ) (j : ℕ) (hθ : |θ| = 1)
+    (hab : a ≤ b) (ha : 0 ≤ a) (hbY : b ≤ Y) (hw : 0 ≤ w) (hε : 0 < ε)
+    (hαw : α1 - 2 * β * w ≠ 0) (hYw : Y ≤ |α1 - 2 * β * w| / 2)
+    (hα0 : α1 - 2 * β * 0 ≠ 0) (hY0' : Y ≤ |α1 - 2 * β * 0| / 2)
+    (hyb : ∀ y ∈ Set.Icc a b, |y| ≤ Y) (hY0 : 0 ≤ Y) :
+    ∃ R m : ℕ, ∀ δ : ℝ, 0 < δ → 4 * (R : ℝ) * |β| ≤ Real.pi * δ ^ 2 →
+      δ + Y + 2 * |β| * w ≤ |α1| →
+      ∃ (mw m0 : ℕ → ℕ) (cw c0 : ℕ → ℕ → ℂ),
+        ‖(∫ y in a..b, ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) *
+              ∫ x in (0 : ℝ)..w, quadPhase (α1 - θ * y) β (x : ℂ)) -
+            ∑ r ∈ Finset.range R, (-1 : ℂ) ^ r *
+              (quadI1Approx c η4 η3 η0 α1 θ β w a b j r (mw r) (cw r) -
+                quadI1Approx c η4 η3 η0 α1 θ β 0 a b j r (m0 r) (c0 r))‖ ≤ 2 * ε := by
+  obtain ⟨R, hR⟩ := exists_expansion_order β Y w a b ε hε hY0 hw hab (j := j)
+  obtain ⟨m, hm⟩ := exists_taylor_order β α1 Y w j R a b ε hε hab hY0 hαw hYw hα0 hY0'
+  refine ⟨R, m, fun δ hδ hδR hbox => ?_⟩
+  obtain ⟨mw, m0, cw, c0, h⟩ := quad_I1_full' c η4 η3 η0 α1 θ β w Y δ a b j R m hθ hab ha hbY hw
+    hδ hbox hαw hYw hα0 hY0' hyb hY0
+  exact ⟨mw, m0, cw, c0, by linarith [hR δ hδ hδR]⟩
+
 end ThreeTen
 end DirichletDivisor
