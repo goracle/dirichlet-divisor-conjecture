@@ -2457,5 +2457,134 @@ theorem highBandEtaSpectralKernelNodeWeightTotalRawBitLengths_eventually :
   exact ⟨hnode N hN₁' j hj, hprimitive N hN₂' j hj⟩
 
 
+
+/-- The node-level evaluator package combines the complete raw-stage
+certificate with the actual W*S storage-width bound for both clamped
+primitive endpoint accumulators. This is the interface needed by the
+schoolbook cost layer: the exceptional factorial-backed Taylor table remains
+visible in the raw ledger and is charged separately. -/
+abbrev highBandEtaSpectralKernelNodeWeightOperationalWidthLedger
+    (N j : ℕ) : Prop :=
+  let M := highBandKernelDyadicNodeCount (N : ℝ)
+  let n := highBandKernelGridNodeNumerator M j
+  let d := highBandKernelGridNodeDenominator M
+  let u := 6 * n - 5 * d
+  let l := 3 * n - 5 * d
+  highBandEtaSpectralKernelNodeWeightTotalRawBitLengths N j ∧
+  highBandEtaSpectralSignedIntegerBitLength
+      (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N)
+        (highBandEtaSpectralPrimitiveCutoff N) u d).re ≤
+    highBandEtaSpectralWordWidthConstant *
+      highBandEtaSpectralScaleParameter N ∧
+  highBandEtaSpectralSignedIntegerBitLength
+      (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N)
+        (highBandEtaSpectralPrimitiveCutoff N) u d).im ≤
+    highBandEtaSpectralWordWidthConstant *
+      highBandEtaSpectralScaleParameter N ∧
+  highBandEtaSpectralSignedIntegerBitLength
+      (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N)
+        (highBandEtaSpectralPrimitiveCutoff N) l d).re ≤
+    highBandEtaSpectralWordWidthConstant *
+      highBandEtaSpectralScaleParameter N ∧
+  highBandEtaSpectralSignedIntegerBitLength
+      (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N)
+        (highBandEtaSpectralPrimitiveCutoff N) l d).im ≤
+    highBandEtaSpectralWordWidthConstant *
+      highBandEtaSpectralScaleParameter N
+
+/-- Uniformly at every generated trapezoid node, the full raw arithmetic
+ledger and both endpoint accumulator storage widths hold together. This
+does not collapse the factorial-backed Taylor intermediates into the
+ordinary W*S word contract; those remain separately charged by the
+Taylor-table bit-cost theorem. -/
+theorem highBandEtaSpectralKernelNodeWeightOperationalWidthLedger_eventually :
+    ∃ N₀ : ℕ, 1024 ≤ N₀ ∧
+      ∀ N : ℕ, N₀ ≤ N →
+        ∀ j, j < highBandKernelDyadicNodeCount (N : ℝ) →
+          highBandEtaSpectralKernelNodeWeightOperationalWidthLedger N j := by
+  obtain ⟨Nraw, hNraw, hraw⟩ :=
+    highBandEtaSpectralKernelNodeWeightTotalRawBitLengths_eventually
+  obtain ⟨Nwidth, hNwidth, hwidth⟩ :=
+    highBandEtaSpectralPrimitiveWordWidth_eventually
+  let N₀ := max Nraw Nwidth
+  have hN₀ : 1024 ≤ N₀ := by
+    dsimp [N₀]
+    exact le_trans hNraw (le_max_left _ _)
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N hN j hj
+  have hNraw' : Nraw ≤ N :=
+    le_trans (le_max_left _ _) hN
+  have hNwidth' : Nwidth ≤ N :=
+    le_trans (le_max_right _ _) hN
+  have hnode :=
+    highBandEtaSpectralKernelNodeIntegerMagnitudeBounds_le_of_schedule
+      N j (by omega) hj
+  rcases hnode with ⟨_hM, _hnpos, hdpos, _hnBound, _hdBound⟩
+  let M := highBandKernelDyadicNodeCount (N : ℝ)
+  let n := highBandKernelGridNodeNumerator M j
+  let d := highBandKernelGridNodeDenominator M
+  let u := 6 * n - 5 * d
+  let l := 3 * n - 5 * d
+  let eu := highBandEtaSpectralClampedPrimitiveNumerator u d
+  let el := highBandEtaSpectralClampedPrimitiveNumerator l d
+  have hu := hwidth N hNwidth' eu d hdpos
+  have hl := hwidth N hNwidth' el d hdpos
+  change
+    highBandEtaSpectralKernelNodeWeightTotalRawBitLengths N j ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N)
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N)
+          (highBandEtaSpectralPrimitiveCutoff N) u d).re ≤
+      highBandEtaSpectralWordWidthConstant *
+        highBandEtaSpectralScaleParameter N ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N)
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N)
+          (highBandEtaSpectralPrimitiveCutoff N) u d).im ≤
+      highBandEtaSpectralWordWidthConstant *
+        highBandEtaSpectralScaleParameter N ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N)
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N)
+          (highBandEtaSpectralPrimitiveCutoff N) l d).re ≤
+      highBandEtaSpectralWordWidthConstant *
+        highBandEtaSpectralScaleParameter N ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N)
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N)
+          (highBandEtaSpectralPrimitiveCutoff N) l d).im ≤
+      highBandEtaSpectralWordWidthConstant *
+        highBandEtaSpectralScaleParameter N
+  exact ⟨hraw N hNraw' j hj, hu.1, hu.2, hl.1, hl.2⟩
+
+
 end ThreeTen
 end DirichletDivisor
