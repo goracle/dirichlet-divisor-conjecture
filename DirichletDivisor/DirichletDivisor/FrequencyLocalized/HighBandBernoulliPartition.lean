@@ -58,7 +58,7 @@ theorem highBand_lower_bands_vanish_above_cutoff
     have hexp : j + 1 + 1 ≤ J := by omega
     calc
       (2 : ℝ) ^ (j + 1) * 2 = 2 ^ (j + 1 + 1) := by ring
-      _ ≤ 2 ^ J := by exact_mod_cast (Nat.pow_le_pow_right (by omega : 1 ≤ 2) hexp)
+      _ ≤ 2 ^ J := by exact_mod_cast (Nat.pow_le_pow_right (by omega : 0 < 2) hexp)
   have htop : 2 * (H * 2 ^ (j + 1)) ≤ H * 2 ^ J := by
     have hpow' := mul_le_mul_of_nonneg_left hpow (le_of_lt hH)
     nlinarith [hpow']
