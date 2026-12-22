@@ -974,6 +974,7 @@ theorem highBandEtaSpectralPositiveModeTermFixedPointWithPis_eq
       r pArg p0 k m num den := by
   simp [highBandEtaSpectralPositiveModeTermFixedPointWithPis,
     highBandEtaSpectralPositiveModeTermFixedPoint,
+    highBandEtaSpectralPositiveModeScalar,
     highBandEtaSpectralPositiveModeScalarWithPi,
     highBandEtaSpectralInversePiModeWithPi,
     highBandEtaSpectralPiModeDenominatorWithPi,
@@ -990,6 +991,7 @@ theorem highBandEtaSpectralNegativeModeTermFixedPointWithPis_eq
       r pArg p0 k m num den := by
   simp [highBandEtaSpectralNegativeModeTermFixedPointWithPis,
     highBandEtaSpectralNegativeModeTermFixedPoint,
+    highBandEtaSpectralNegativeModeScalar,
     highBandEtaSpectralNegativeModeScalarWithPi,
     highBandEtaSpectralInversePiModeWithPi,
     highBandEtaSpectralPiModeDenominatorWithPi,
@@ -1008,17 +1010,6 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointWithPis_eq
     highBandEtaSpectralPrimitiveFiniteSumFixedPoint,
     highBandEtaSpectralPositiveModeTermFixedPointWithPis_eq,
     highBandEtaSpectralNegativeModeTermFixedPointWithPis_eq]
-
-/-- Both-cache clamped primitive recovers the legacy clamped primitive. -/
-theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPis_eq
-    (r pArg p0 k L : ℕ) (num den : ℤ) :
-    highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPis
-      r pArg p0 k L (piFx p0) (piFx (p0 + k + 2)) num den =
-    highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
-      r pArg p0 k L num den := by
-  simp [highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPis,
-    highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped,
-    highBandEtaSpectralPrimitiveFiniteSumFixedPointWithPis_eq]
 
 /-- Finite symmetric primitive with the cached π shared by every
 positive- and negative-frequency phase call. -/
@@ -1109,6 +1100,17 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped_interior
         r pArg p0 k L num den := by
   simp [highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped,
     not_le_of_gt hlo, not_le_of_gt hhi]
+
+/-- Both-cache clamped primitive recovers the legacy clamped primitive. -/
+theorem highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPis_eq
+    (r pArg p0 k L : ℕ) (num den : ℤ) :
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPis
+      r pArg p0 k L (piFx p0) (piFx (p0 + k + 2)) num den =
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+      r pArg p0 k L num den := by
+  simp [highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedWithPis,
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped,
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointWithPis_eq]
 
 /-- The support-clamped cached primitive agrees with the legacy
 support-clamped evaluator for canonical Machin π. -/
