@@ -72,3 +72,5 @@ exact outer integral by the main-term integral on one side is at most
 `quadOuterSideRate_le_inv`: for `g² ≥ β`, `rate ≤ 1/g` (rate = `β/(π²g³) + 1/(2πg)`).
 `quadOuter_budget_le_simple`: then total ≤ `2K^{j+1}/g + 8K^j g/(√β|θ|)`; balancing at
 `g² = K√β|θ|/4` gives `4K^{j+1}/g`. Next: instantiate `g`, check `g² ≥ β`, compare with `ε K⁻²`.
+`quadOuter_budget_balanced`: if `4√β ≤ K|θ|`, `g = √(K√β|θ|/4)` satisfies `g² ≥ β` and the two
+budget terms are equal, total `4K^{j+1}/g`. Next: turn `4K^{j+1}/g ≤ ε K⁻²` into a condition on `K|θ|`, `β`.

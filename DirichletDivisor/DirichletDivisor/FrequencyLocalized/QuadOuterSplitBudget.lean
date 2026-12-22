@@ -136,5 +136,29 @@ theorem quadOuter_budget_le_simple (β θ K g : ℝ) (j : ℕ) (hβ : 0 < β) (h
   rw [e2]
   linarith
 
+/-- Balanced choice `g² = K √β |θ| / 4`: both budget terms equal `2 K^{j+1}/g`. -/
+theorem quadOuter_budget_balanced (β θ K : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 < K)
+    (hθ : θ ≠ 0) (h4 : 4 * Real.sqrt β ≤ K * |θ|) :
+    ∃ g : ℝ, 0 < g ∧ β ≤ g ^ 2 ∧ g ^ 2 = K * Real.sqrt β * |θ| / 4 ∧
+      2 * K ^ j * K / g + 8 * K ^ j * g / (Real.sqrt β * |θ|) = 4 * K ^ j * K / g := by
+  have hs : 0 < Real.sqrt β := Real.sqrt_pos.2 hβ
+  have ht : 0 < |θ| := abs_pos.2 hθ
+  have hG : 0 < K * Real.sqrt β * |θ| / 4 := by positivity
+  refine ⟨Real.sqrt (K * Real.sqrt β * |θ| / 4), Real.sqrt_pos.2 hG, ?_, ?_, ?_⟩
+  · rw [Real.sq_sqrt hG.le]
+    have hb : Real.sqrt β ^ 2 = β := Real.sq_sqrt hβ.le
+    have := mul_le_mul_of_nonneg_left h4 hs.le
+    nlinarith
+  · exact Real.sq_sqrt hG.le
+  · set g := Real.sqrt (K * Real.sqrt β * |θ| / 4) with hgdef
+    have hgpos : 0 < g := Real.sqrt_pos.2 hG
+    have hg2 : g ^ 2 = K * Real.sqrt β * |θ| / 4 := Real.sq_sqrt hG.le
+    have hst : Real.sqrt β * |θ| = 4 * g ^ 2 / K := by
+      rw [hg2]
+      field_simp
+    rw [hst]
+    field_simp
+    ring
+
 end ThreeTen
 end DirichletDivisor
