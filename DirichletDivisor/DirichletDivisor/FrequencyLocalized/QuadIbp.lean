@@ -384,7 +384,7 @@ theorem quad_S_integral_split (α1 θ β w a b : ℝ) (wt : ℝ → ℂ) (R : �
     unfold quadBdy
     ring
   simp_rw [hpt]
-  rw [intervalIntegral.integral_finset_sum]
+  rw [intervalIntegral.integral_finsetSum]
   · apply Finset.sum_congr rfl
     intro r hr
     rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_sub (hw r hr) (h0 r hr)]
