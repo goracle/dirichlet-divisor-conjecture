@@ -92,8 +92,15 @@
 > commutative addition normalization. Commit 22b41de further removes seven
 > unfold-heavy `simpa [S, B]` steps in favor of direct projections from the
 > already-proved schedule dimension/precision bounds. Commits 4ca7ffe and
-> ca9dc32 update the
-> certified-module and umbrella import chain. The core file is now 117 lines
+> ca9dc32 update the certified-module and umbrella import chain. A further
+> dependency audit found that `HighBandEtaSpectralBitCostOps.lean` used only
+> generic Nat arithmetic plus `ring`/`nlinarith`, but publicly imported the
+> 2,589-line `HighBandEtaSpectralBitCostDimension.lean`. Commit 2f78382
+> replaces that oversized import with direct `Mathlib.Tactic.Linarith` and
+> `Mathlib.Tactic.Ring` imports; cf98b25 gives the core its own ring import,
+> and d21055d makes the schedule module import the dimension ledger explicitly
+> where its schedule bounds are actually used. Thus the generic core no longer
+> transitively loads the large dimension/operational-width ledger. The core file is now 119 lines
 > and contains only the generic word-cost and Taylor-table bounds. The schedule
 > module contains the concrete schedule instantiation, and the final
 > certificate remains in its own module. This second compilation-boundary
