@@ -15,7 +15,6 @@ theorem mediant_sq_sub_four_D_H (N : Node) (u v : ℕ) :
     (N.tt u + N.ss v) ^ 2 - 4 * (N.F.D : ℤ) * N.H u v =
       ((((N.F.a1 + N.F.a2 : ℕ) : ℤ) * N.weightedX u v -
         ((N.F.b1 + N.F.b2 : ℕ) : ℤ) * N.weightedY u v) ^ 2) := by
-  have hdet := N.F.det
   have hcoords := N.weightedCoordinates_inverse u v
   have hsum :
       N.tt u + N.ss v =
@@ -65,7 +64,7 @@ theorem branchPoly_mediant_upper
       max (u4 + v4 + N.c1 + N.c2) (u4 + 1 + v5 + N.c1 + N.c2) := by
   have hp' := hp
   unfold branchPoly at hp'
-  simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp'
+  simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, and_assoc] at hp'
   rcases hp' with ⟨_, _, _, _, hpoly⟩
   rcases hpoly with ⟨_, hsum⟩ | ⟨_, _, hsum⟩
   · exact (show p.1 + p.2 + N.c1 + N.c2 ≤
@@ -104,7 +103,8 @@ theorem branchPoly_band_mediant_strip
   have hsumCast :
       ((p.1 + p.2 + N.c1 + N.c2 : ℕ) : ℤ) =
         N.tt p.1 + N.ss p.2 := by
-    simp [Node.tt, Node.ss]
+    simp only [Node.tt, Node.ss, Nat.cast_add]
+    ring
   have hsqNat :
       4 * N.F.D * n0 < (p.1 + p.2 + N.c1 + N.c2) ^ 2 := by
     have hsqZ' :
