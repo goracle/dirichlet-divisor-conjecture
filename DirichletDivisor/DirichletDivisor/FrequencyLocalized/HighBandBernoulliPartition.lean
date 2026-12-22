@@ -713,5 +713,71 @@ theorem highBand_terminal_overhang_all_bands_small_columns_le
           linarith
         exact mul_le_mul_of_nonneg_left hgeom_le (by positivity)
 
+
+/-- Complete high-band small-column estimate: the in-cutoff intervals
+and terminal overhangs together contribute at most 13A²/(4H), uniformly
+in the phase and independently of the number of dyadic bands. The
+middle-transition term is intentionally not included. -/
+theorem highBand_all_high_bands_small_columns_le
+    (A J : ℕ) (H x : ℝ) (hH : 0 < H) :
+    |(∑ j ∈ Finset.range J,
+        ∑ a ∈ Finset.Icc 1 A,
+          (a : ℝ) *
+            (∑ h ∈ Finset.Ioc
+              (⌊2 * (H * (2 : ℝ) ^ (j + 1)) / 3⌋₊)
+              (⌊H * (2 : ℝ) ^ (j + 1)⌋₊),
+              highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+                Real.cos (2 * Real.pi * (h : ℝ) * x))) +
+      (∑ j ∈ Finset.range J,
+        ∑ a ∈ Finset.Icc 1 A,
+          (a : ℝ) *
+            (∑ h ∈ Finset.Ioc
+              (⌊H * (2 : ℝ) ^ (j + 1)⌋₊)
+              (⌈2 * (H * (2 : ℝ) ^ (j + 1))⌉₊),
+              highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+                Real.cos (2 * Real.pi * (h : ℝ) * x)))| ≤
+      (A : ℝ) ^ 2 * (13 / (4 * H)) := by
+  have hmid := highBand_incutoff_all_bands_small_columns_le A J H x hH
+  have htail := highBand_terminal_overhang_all_bands_small_columns_le
+    A J H x hH
+  calc
+    |(∑ j ∈ Finset.range J,
+        ∑ a ∈ Finset.Icc 1 A,
+          (a : ℝ) *
+            (∑ h ∈ Finset.Ioc
+              (⌊2 * (H * (2 : ℝ) ^ (j + 1)) / 3⌋₊)
+              (⌊H * (2 : ℝ) ^ (j + 1)⌋₊),
+              highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+                Real.cos (2 * Real.pi * (h : ℝ) * x))) +
+      (∑ j ∈ Finset.range J,
+        ∑ a ∈ Finset.Icc 1 A,
+          (a : ℝ) *
+            (∑ h ∈ Finset.Ioc
+              (⌊H * (2 : ℝ) ^ (j + 1)⌋₊)
+              (⌈2 * (H * (2 : ℝ) ^ (j + 1))⌉₊),
+              highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+                Real.cos (2 * Real.pi * (h : ℝ) * x)))|
+      ≤
+      |∑ j ∈ Finset.range J,
+        ∑ a ∈ Finset.Icc 1 A,
+          (a : ℝ) *
+            (∑ h ∈ Finset.Ioc
+              (⌊2 * (H * (2 : ℝ) ^ (j + 1)) / 3⌋₊)
+              (⌊H * (2 : ℝ) ^ (j + 1)⌋₊),
+              highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+                Real.cos (2 * Real.pi * (h : ℝ) * x))| +
+      |∑ j ∈ Finset.range J,
+        ∑ a ∈ Finset.Icc 1 A,
+          (a : ℝ) *
+            (∑ h ∈ Finset.Ioc
+              (⌊H * (2 : ℝ) ^ (j + 1)⌋₊)
+              (⌈2 * (H * (2 : ℝ) ^ (j + 1))⌉₊),
+              highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+                Real.cos (2 * Real.pi * (h : ℝ) * x))| := abs_add _ _
+    _ ≤ (A : ℝ) ^ 2 * (9 / (4 * H)) +
+        (A : ℝ) ^ 2 * (1 / H) :=
+      add_le_add hmid htail
+    _ = (A : ℝ) ^ 2 * (13 / (4 * H)) := by ring
+
 end ThreeTen
 end DirichletDivisor
