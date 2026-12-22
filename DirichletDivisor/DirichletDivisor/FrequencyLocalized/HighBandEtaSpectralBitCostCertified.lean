@@ -196,7 +196,7 @@ theorem highBandEtaSpectralCertifiedDualCachedCost
       _ ≤ 66588480000 * Cword * S ^ 7 :=
         Nat.mul_le_mul_left (66588480000 * Cword) hS47
   unfold highBandEtaSpectralDualCacheSetupQueryBitCostTotal
-  exact Nat.add_le_add hbase hPiCost
+  linarith [hbase, hPiCost]
 
 
 /-- End-to-end dual-cache schoolbook certificate: at every generated
