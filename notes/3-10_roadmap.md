@@ -1977,3 +1977,34 @@ operation model and prove a conservative `piFx` construction bound; then
 the node setup count can charge one Machin build rather than eight per-mode
 phase calls. Keep `HighBandEtaSpectralBitCost.lean` frozen and avoid OOM-
 sensitive expansion of the dimension ledger.
+
+
+## Explicit Machin-π construction charge (2026-12-21; build pending)
+
+After the user confirmed the cached-π evaluator threading builds green, a
+separate lightweight module was added:
+
+- `FrequencyLocalized/HighBandEtaSpectralBitCostPi.lean`
+- `highBandEtaSpectralAtanInvTermOperations P k` charges each literal
+  `atanInvFx` summand for rebuilding `2^P`, the power
+  `m^(2k+1)`, the sign power `(-1)^k`, denominator construction,
+  integer division, signed-term multiplication, and accumulation.
+- Summing over `k < P` gives at most `P(4P+5)) operations per
+  arctangent partial sum.
+- The literal Machin expression has two such sums and three final integer
+  arithmetic operations, so the conservative bound is
+  `8P^2 + 10P + 3`.
+
+This intentionally models the current literal evaluator without assuming
+that `2^P` or powers are cached across summands. It is a quadratic bound,
+not a linear one. The module is imported by the certified layer, but the
+new file/import have not yet been compiled by the user.
+
+Important remaining distinction: this proves a bound in an explicitly
+declared recursive-power / word-operation model; it does not yet instrument
+Lean's kernel reduction or prove a machine-level bit complexity for
+arbitrary-precision integer division. The existing phase/node coefficients
+also still need to be reconciled with the now-explicit cached-π calling
+convention. Do not silently add this quadratic charge to the old setup
+coefficient until the per-node evaluator is refactored to receive one shared
+`piScaled` value and its other arithmetic operations are itemized.
