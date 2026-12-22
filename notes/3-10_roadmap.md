@@ -2341,3 +2341,21 @@ nor does it absorb the middle-transition/small-column contribution; those
 remain distinct proof obligations. No operation-count audit was added.
 
 Validation: awaiting the user's full `lake build`.
+
+## 2026-12-22 high-mode spectral/minFac integration (build pending)
+
+After the user-confirmed green build for the spectral harmonic/factorization
+certificate, the next integration module
+`HighBandEtaSpectralMachineCertificate.lean` was added and imported by the
+`FrequencyLocalized` umbrella. It joins the existing (2/N) harmonic-to-
+spectral interior replacement with
+`HighBandFactorizationMachineBridge.highBand_tm2_factorization_work_eventually_balanced_log_count`.
+Unlike the preceding abstract (F,D) certificate, the new theorem carries
+the actual repeated-factor TM2 output witness, decoded canonical factor
+sequence, exact product identity, and its subpower runtime envelope, together
+with the balanced once-per-product high-band work estimate. The only
+algorithmic premise remains the explicit external single-call
+`Nat.minFac` subexponential bit-time contract. This is a source-level
+integration and is **awaiting the user's next full `lake build`**; do not
+mark it validated yet. It still does not include the separately owned
+low/mid contribution or establish the complete (N^{3/10+o(1)}) theorem.
