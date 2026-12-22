@@ -2774,3 +2774,8 @@ still a high-mode interface obligation.
 ## 2026-12-22: quantitative middle-transition window
 
 Added `highBand_middle_transition_coeff_sum_le` and `highBand_middle_transition_cosine_small_columns_le` in `FrequencyLocalized/HighBandBernoulliPartition.lean` (commit `5d348d6`). For `H ≥ 1`, the transition window `(floor(4H/3), ceil(2H)]` has reciprocal-square majorant mass at most `27/(16H)`, giving a phase-uniform small-column contribution at most `27 A²/(16H)`. This isolates the transition interval as another `O(A²/H)` term. It does **not** evaluate the low-frequency plateau `h ≤ 4H/3`, where the middle weight is exactly `h⁻²`; that remaining core still requires the Bernoulli/spline evaluator. Source is committed but not yet locally build-validated.
+
+
+## 2026-12-22: exact low-frequency plateau identification
+
+Added `highBand_middle_low_plateau_eq_reciprocal_sum` and `_eq_bernoulli_partial` in `FrequencyLocalized/HighBandBernoulliPartition.lean` (commit `5db6973`). Whenever `M ≤ 4H/3`, the middle-weight sum over `1 ≤ h ≤ M` is exactly the finite reciprocal-square cosine sum, hence exactly the canonical finite truncation of the B₂ Fourier series. This is an exact identity, not an asymptotic estimate. The imported `B2_fr_hasSum` evaluates the *infinite* series, but the finite truncation still needs a quantitative tail bound (or a stronger spline evaluator) before this closes the low-frequency contribution. No claim of a completed middle evaluator is made.
