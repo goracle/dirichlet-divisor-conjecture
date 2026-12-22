@@ -388,6 +388,33 @@ theorem highBandEtaSpectralBuildCachedTables_negativeScalar_getD
     highBandEtaSpectralNegativeScalarTable,
     Array.getD, hj]
 
+/-- With the canonical precision-q Machin value, a positive scalar table
+lookup is exactly the legacy fixed-point integration scalar. -/
+theorem highBandEtaSpectralBuildCachedTables_positiveScalar_getD_legacy
+    (r pArg p0 k L : ℕ) (piScaled : ℤ)
+    (j : ℕ) (hj : j < L) :
+    (highBandEtaSpectralBuildCachedTables
+      r pArg p0 k L piScaled (piFx (p0 + k + 2))).positiveScalars.getD
+        j gzero =
+      highBandEtaSpectralPositiveModeScalar (p0 + k + 2) (j + 1) := by
+  rw [highBandEtaSpectralBuildCachedTables_positiveScalar_getD
+    r pArg p0 k L piScaled (piFx (p0 + k + 2)) j hj]
+  exact highBandEtaSpectralPositiveModeScalarWithPi_eq
+    (p0 + k + 2) (j + 1)
+
+/-- Negative-mode counterpart of the canonical scalar-table lookup. -/
+theorem highBandEtaSpectralBuildCachedTables_negativeScalar_getD_legacy
+    (r pArg p0 k L : ℕ) (piScaled : ℤ)
+    (j : ℕ) (hj : j < L) :
+    (highBandEtaSpectralBuildCachedTables
+      r pArg p0 k L piScaled (piFx (p0 + k + 2))).negativeScalars.getD
+        j gzero =
+      highBandEtaSpectralNegativeModeScalar (p0 + k + 2) (j + 1) := by
+  rw [highBandEtaSpectralBuildCachedTables_negativeScalar_getD
+    r pArg p0 k L piScaled (piFx (p0 + k + 2)) j hj]
+  exact highBandEtaSpectralNegativeModeScalarWithPi_eq
+    (p0 + k + 2) (j + 1)
+
 /-! ## Cached primitive evaluation -/
 
 /-- One positive primitive mode consuming precomputed coefficient and
@@ -639,6 +666,33 @@ theorem highBandEtaSpectralPrimitiveRealFixedPointCached_eq
     highBandEtaSpectralPrimitiveFiniteSumFixedPointCachedClamped_eq,
     hpi]
 
+/-- With both Machin caches canonical, the cache-backed real primitive is
+exactly the original fixed-point primitive (not merely the WithPis adapter). -/
+theorem highBandEtaSpectralPrimitiveRealFixedPointCached_eq_legacy
+    (r pArg p0 k L : ℕ) (num den : ℤ) :
+    highBandEtaSpectralPrimitiveRealFixedPointCached
+        r pArg p0 k L
+        (highBandEtaSpectralBuildCachedTables
+          r pArg p0 k L (piFx p0) (piFx (p0 + k + 2)))
+        (piFx p0) num den =
+      highBandEtaSpectralPrimitiveRealFixedPoint
+        r pArg p0 k L num den := by
+  calc
+    highBandEtaSpectralPrimitiveRealFixedPointCached
+        r pArg p0 k L
+        (highBandEtaSpectralBuildCachedTables
+          r pArg p0 k L (piFx p0) (piFx (p0 + k + 2)))
+        (piFx p0) num den =
+      highBandEtaSpectralPrimitiveRealFixedPointWithPis
+        r pArg p0 k L (piFx p0) (piFx (p0 + k + 2)) num den :=
+      highBandEtaSpectralPrimitiveRealFixedPointCached_eq
+        r pArg p0 k L (piFx p0) (piFx (p0 + k + 2))
+        num den rfl
+    _ = highBandEtaSpectralPrimitiveRealFixedPoint
+        r pArg p0 k L num den :=
+      highBandEtaSpectralPrimitiveRealFixedPointWithPis_eq
+        r pArg p0 k L num den
+
 /-! ## Cached node and trapezoid evaluators -/
 
 /-- One trapezoid-node kernel weight consuming the shared primitive tables. -/
@@ -780,6 +834,47 @@ theorem highBandEtaSpectralKernelTrapezoidValueCached_eq
   rw [highBandEtaSpectralBuildKernelCachedTables_nodeWeights_getD_eq
     r pArg p0 k L M piScaled piScaledQ hpi j
     (Finset.mem_range.mp hj)]
+
+/-- End-to-end identity with the original high-band trapezoid evaluator:
+materialized sample, DFT, scalar, and node-weight tables recover the direct
+canonical evaluator when both shared Machin caches are supplied canonically. -/
+theorem highBandEtaSpectralKernelTrapezoidValueCached_eq_legacy
+    (r pArg p0 k L Lphase s M : ℕ) (X : ℤ) :
+    highBandEtaSpectralKernelTrapezoidValueCached
+        r pArg p0 k L Lphase s M X (piFx p0)
+        (highBandEtaSpectralBuildKernelCachedTables
+          r pArg p0 k L M (piFx p0) (piFx (p0 + k + 2))) =
+      highBandKernelFixedPointTrapezoidValue
+        (p0 + k + 2) M
+        (fun j =>
+          highBandKernelFixedPointSample
+            (p0 + k + 2)
+            (highBandEtaSpectralKernelNodeWeightFixedPoint
+              r pArg p0 k L M j)
+            (highBandEtaSpectralKernelNodePhaseSignedFixedPoint
+              p0 k Lphase s M j X)) := by
+  calc
+    highBandEtaSpectralKernelTrapezoidValueCached
+        r pArg p0 k L Lphase s M X (piFx p0)
+        (highBandEtaSpectralBuildKernelCachedTables
+          r pArg p0 k L M (piFx p0) (piFx (p0 + k + 2))) =
+      highBandEtaSpectralKernelTrapezoidValueWithPis
+        r pArg p0 k L Lphase s M X
+        (piFx p0) (piFx (p0 + k + 2)) :=
+      highBandEtaSpectralKernelTrapezoidValueCached_eq
+        r pArg p0 k L Lphase s M X (piFx p0)
+        (piFx (p0 + k + 2)) rfl
+    _ = highBandKernelFixedPointTrapezoidValue
+        (p0 + k + 2) M
+        (fun j =>
+          highBandKernelFixedPointSample
+            (p0 + k + 2)
+            (highBandEtaSpectralKernelNodeWeightFixedPoint
+              r pArg p0 k L M j)
+            (highBandEtaSpectralKernelNodePhaseSignedFixedPoint
+              p0 k Lphase s M j X)) :=
+      highBandEtaSpectralKernelTrapezoidValueWithPis_eq
+        r pArg p0 k L Lphase s M X
 
 end ThreeTen
 end DirichletDivisor
