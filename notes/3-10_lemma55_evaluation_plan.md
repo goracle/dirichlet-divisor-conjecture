@@ -114,3 +114,8 @@ At a real saddle `y0` (`3c y0+η4=−s`, `s>0`): `φ'(y)=(y−y0)(3c(y−y0)−2
 `[y0+δ, y0+U]` (resp. `[y0−U, y0−δ]`) has norm `≤ 2 b^j · 3/(2π s δ)` (`b` = far endpoint resp. near-saddle endpoint
 `y0−δ` for the left tail, which is the right monotone-weight bound). Next: assemble
 `[y0−U, y0+U] = left tail + saddle part `[y0−δ, y0+δ]` + right tail`.
+`airy_three_piece`: on `[y0−U, y0+U]` with `5|c|U ≤ s`: integral = explicit saddle approximation on `[y0−δ,y0+δ]`
+(`K=K2=δ`, `R=R2=δ√2`) up to two first-derivative tails (`≤ 2 b^j·3/(2π s δ)` each) plus the saddle error budget.
+This is the full (5.27) evaluator when a real saddle exists; `U` must cover the integration range of the Lemma 5.5 `y`-integral.
+Remaining: parameter instantiation (`δ, U, T, T', n, nE`) to meet `ε K⁻²`; no-real-saddle regime; `β ≤ L` branch;
+Lemma 5.6 tail; end-to-end Theorem 2.2.
