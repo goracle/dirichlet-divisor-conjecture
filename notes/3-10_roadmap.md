@@ -2672,3 +2672,32 @@ to the terminal overhang estimate (O(A^2/T)). It does **not** evaluate
 the separate middle-transition weight (w_{\rm mid}(h)), whose support
 reaches the lowest harmonics, and it does not discharge the lens-cap
 residual. The source updates await a full local `lake build`.
+
+
+## All-band in-cutoff small-column oscillatory estimate assembled (2026-12-22; build pending)
+
+Commit `facc320` adds
+`highBand_incutoff_all_bands_small_columns_le`. It combines the
+canonical per-band estimate on
+((\lfloor2T_j/3\rfloor,\lfloor T_j\rfloor]), with
+(T_j=H2^{j+1}), and the exact finite geometric identity
+[
+\sum_{j<J}2^{-(j+1)}=1-2^{-J}.
+]
+The result is the actual oscillatory bound
+[
+\left|\sum_{j<J}\sum_{a\le A}a
+ \sum_{\lfloor2T_j/3\rfloor<h\le\lfloor T_j\rfloor}
+ w_{T_j}(h)\cos(2\pi hx)\right|
+ \le \frac{9A^2}{4H},
+]
+uniformly in the phase and with no logarithmic dependence on the
+number of dyadic bands. This closes the high-band *in-cutoff* small-column
+piece at the level of a direct absolute-value estimate.
+
+Still outstanding: the terminal overhang must be aggregated across
+dyadic bands using its scale-dependent cutoff, the middle-transition
+weight remains a separate low-frequency contribution, and the lens-cap
+residual is not discharged. This is not yet a complete small-column
+Bernoulli evaluator or a full high-mode completion. All source updates
+in this section await the user's full local `lake build`.
