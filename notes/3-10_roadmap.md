@@ -63,7 +63,17 @@
 > (including both endpoint phase tables and both complete finite-sum ledgers)
 > together with the explicit W*S storage-width theorem for the upper and lower
 > clamped primitive accumulators. This package is **awaiting the next local
-> build**. It deliberately does not pretend that every raw intermediate has
+> build**. The following commit, 2ddacf4, adds
+> `highBandEtaSpectralScheduledSetupAndQueryBitCost_le_of_width`. It
+> instantiates the generic setup and per-query operation counts at the
+> concrete grid-size, primitive-cutoff, outer-node, and precision schedules.
+> It includes the factorial-backed Taylor table once and gives an explicit
+> bound consisting of an O(S^7) cached-setup term plus two O(S^5) terms
+> (one query and one Taylor-table construction), with S=⌈log₂N⌉+1 and
+> absolute dimension constant B. The theorem remains conditional on the
+> ordinary W*S operand-width contract; it does not yet discharge that
+> contract for every non-Taylor internal temporary. Commit 2ddacf4 is
+> source-level and awaits the user's local build. It deliberately does not pretend that every raw intermediate has
 > already been reduced to W*S bits: the factorial-backed Taylor intermediates
 > remain a separately charged O(S^2)-width table, while the remaining task is
 > to derive one uniform ordinary-width envelope for the non-Taylor internal
