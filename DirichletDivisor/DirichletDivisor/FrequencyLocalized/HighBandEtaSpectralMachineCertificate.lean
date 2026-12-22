@@ -541,7 +541,7 @@ theorem highBand_split_spectral_harmonic_and_minFac_tm2_rpow_certificate_of_bala
       (le_max_right Nbase ((3 / 2 : ℝ) ^ 15))
   refine ⟨C_time, C_machine, C_work, N₀,
     hC_time, hC_machine, hC_work, hN₀, hTimed, ?_⟩
-  intro N Y A H hN hY1 hY hA hAY hH
+  intro N Y A H hN hY1 hY hA hAY hH hwindow
   have hNbase' : Nbase ≤ (N : ℝ) :=
     le_trans (le_max_left Nbase ((3 / 2 : ℝ) ^ 15)) hN
   have hNlarge : (3 / 2 : ℝ) ^ 15 ≤ (N : ℝ) :=
@@ -559,7 +559,7 @@ theorem highBand_split_spectral_harmonic_and_minFac_tm2_rpow_certificate_of_bala
     rw [← hrootEq]
     exact hroot0
   have hHpoisson : (3 / 2 : ℝ) ≤ H := le_trans hscale hH
-  exact hSplit N Y A H hNbase' hY1 hY hA hAY hH hHpoisson
+  exact hSplit N Y A H hNbase' hY1 hY hA hAY hH hHpoisson hwindow
 
 
 end ThreeTen
