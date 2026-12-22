@@ -373,5 +373,35 @@ theorem norm_integral_sub_le_of_pointwise {f g : ℝ → ℂ} {a b E : ℝ} (hab
       exact h y ⟨hy.1.le, hy.2⟩)
   rwa [abs_of_nonneg (sub_nonneg.mpr hab)] at this
 
+/-- **One boundary term of the I1 expansion, integrated in `y`.**  The integrand
+`y^j e(φ(y)) · C0 · (1/(α-θy))^r · e(λ y + μ)` integrates to `C0 · Σ coef' u ∫ airyPhaseTerm (u+j)`
+for the shifted phase `(η3+λ, η0+μ)`, up to `‖C0‖ · Y^j · (Taylor error) · (b-a)`. -/
+theorem airy_boundary_y_eval (c η4 η3 η0 lam mu a b α θ Y : ℝ) (C0 : ℂ) (hab : a ≤ b)
+    (hα : α ≠ 0) (hθ : |θ| = 1) (hy : ∀ y ∈ Set.Icc a b, |y| ≤ Y) (hY0 : 0 ≤ Y)
+    (hY : Y ≤ |α| / 2) (r m j : ℕ) :
+    ∃ (m' : ℕ) (coef' : ℕ → ℂ),
+      ‖(∫ y in a..b, ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) *
+            (C0 * (1 / ((α : ℂ) - (θ : ℂ) * (y : ℂ))) ^ r *
+              Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((lam : ℂ) * (y : ℂ) + (mu : ℂ))))) -
+          C0 * ∑ u ∈ Finset.range m',
+            coef' u * ∫ y in a..b, airyPhaseTerm c η4 (η3 + lam) (η0 + mu) (u + j) y‖ ≤
+        (‖C0‖ * (Y ^ j * (r * (4 / |α|) ^ (r - 1) * (2 * (Y / |α|) ^ m / |α|)))) * (b - a) := by
+  obtain ⟨m', coef', h⟩ := airy_pow_inv_power_eval c η4 (η3 + lam) (η0 + mu) a b α θ Y hab hα hθ
+    hy hY0 hY r m j
+  refine ⟨m', coef', ?_⟩
+  have hpt : ∀ y : ℝ, ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) *
+      (C0 * (1 / ((α : ℂ) - (θ : ℂ) * (y : ℂ))) ^ r *
+        Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((lam : ℂ) * (y : ℂ) + (mu : ℂ)))) =
+      C0 * ((y : ℂ) ^ j * (1 / ((α : ℂ) - (θ : ℂ) * (y : ℂ))) ^ r *
+        airyPhase c η4 (η3 + lam) (η0 + mu) y) := by
+    intro y
+    rw [← airyPhase_mul_linear c η4 η3 η0 lam mu y]
+    ring
+  simp_rw [hpt]
+  rw [intervalIntegral.integral_const_mul, ← mul_sub, norm_mul]
+  calc ‖C0‖ * _ ≤ ‖C0‖ * ((Y ^ j * (r * (4 / |α|) ^ (r - 1) * (2 * (Y / |α|) ^ m / |α|))) *
+        (b - a)) := mul_le_mul_of_nonneg_left h (norm_nonneg _)
+    _ = _ := by ring
+
 end ThreeTen
 end DirichletDivisor
