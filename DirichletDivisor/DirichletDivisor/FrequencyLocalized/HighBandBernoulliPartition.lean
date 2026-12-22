@@ -1098,7 +1098,7 @@ theorem highBand_middle_transition_and_high_bands_small_columns_le
                 (⌊H * (2 : ℝ) ^ (j + 1)⌋₊)
                 (⌈2 * (H * (2 : ℝ) ^ (j + 1))⌉₊),
                 highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
-                  Real.cos (2 * Real.pi * (h : ℝ) * x))))| := abs_add _ _
+                  Real.cos (2 * Real.pi * (h : ℝ) * x)))| := abs_add _ _
     _ ≤ (A : ℝ) ^ 2 * (27 / (16 * H)) +
         (A : ℝ) ^ 2 * (17 / (4 * H)) :=
       add_le_add htransition hhigh
