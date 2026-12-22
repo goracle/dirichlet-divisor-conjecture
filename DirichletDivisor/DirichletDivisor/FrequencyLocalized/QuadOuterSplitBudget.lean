@@ -160,5 +160,31 @@ theorem quadOuter_budget_balanced (β θ K : ℝ) (j : ℕ) (hβ : 0 < β) (hK :
     field_simp
     ring
 
+/-- Final budget: if `K|θ| ≥ 4√β` and `64 K^{2j+6} ≤ ε² K √β |θ|`, some admissible split width
+`g` (with `g² ≥ β`) makes the two-term budget at most `ε / K²`. -/
+theorem quadOuter_budget_final (β θ K ε : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 < K)
+    (hε : 0 < ε) (hθ : θ ≠ 0) (h4 : 4 * Real.sqrt β ≤ K * |θ|)
+    (hcond : 64 * K ^ (2 * j + 6) ≤ ε ^ 2 * (K * Real.sqrt β * |θ|)) :
+    ∃ g : ℝ, 0 < g ∧ β ≤ g ^ 2 ∧
+      2 * K ^ j * K / g + 8 * K ^ j * g / (Real.sqrt β * |θ|) ≤ ε / K ^ 2 := by
+  obtain ⟨g, hg, hgβ, hg2, hsum⟩ := quadOuter_budget_balanced β θ K j hβ hK hθ h4
+  refine ⟨g, hg, hgβ, ?_⟩
+  rw [hsum]
+  have hmain : 4 * K ^ (j + 3) ≤ ε * g := by
+    by_contra h
+    push Not at h
+    have hnn : 0 ≤ ε * g := by positivity
+    have h1 := mul_self_lt_mul_self hnn h
+    have e1 : (ε * g) * (ε * g) = ε ^ 2 * (K * Real.sqrt β * |θ| / 4) := by
+      rw [← hg2]
+      ring
+    have e2 : (4 * K ^ (j + 3)) * (4 * K ^ (j + 3)) = 16 * K ^ (2 * j + 6) := by ring
+    rw [e1, e2] at h1
+    nlinarith
+  rw [div_le_div_iff₀ hg (by positivity)]
+  have e3 : 4 * K ^ j * K * K ^ 2 = 4 * K ^ (j + 3) := by ring
+  rw [e3]
+  linarith
+
 end ThreeTen
 end DirichletDivisor

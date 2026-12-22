@@ -74,3 +74,6 @@ exact outer integral by the main-term integral on one side is at most
 `g² = K√β|θ|/4` gives `4K^{j+1}/g`. Next: instantiate `g`, check `g² ≥ β`, compare with `ε K⁻²`.
 `quadOuter_budget_balanced`: if `4√β ≤ K|θ|`, `g = √(K√β|θ|/4)` satisfies `g² ≥ β` and the two
 budget terms are equal, total `4K^{j+1}/g`. Next: turn `4K^{j+1}/g ≤ ε K⁻²` into a condition on `K|θ|`, `β`.
+`quadOuter_budget_final`: hypotheses `4√β ≤ K|θ|` and `64 K^{2j+6} ≤ ε² K √β |θ|` give an admissible `g`
+(`g² ≥ β`) with two-term budget `≤ ε/K²`. This closes the outer-split error accounting; what remains for
+the outer piece is the (5.27) Airy evaluation of the main-term integral on `[(α+g)/θ, d]` (resp. `[a, (α-g)/θ]`).
