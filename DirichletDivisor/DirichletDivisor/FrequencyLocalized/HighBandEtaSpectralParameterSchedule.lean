@@ -2294,7 +2294,15 @@ theorem highBandEtaSpectralKernelTrapezoidScheduledErrorWithPis :
   refine ⟨N₀, hN₀, ?_⟩
   intro N hN X hX
   have h := hlegacy N hN X hX
-  rw [highBandEtaSpectralKernelTrapezoidValueWithPis_eq]
+  have e := highBandEtaSpectralKernelTrapezoidValueWithPis_eq
+    (highBandEtaSpectralGridExponent N) (highBandEtaSpectralArgumentBits N)
+    (highBandEtaSpectralPiBits N) (highBandEtaSpectralRangeBits N)
+    (highBandEtaSpectralPrimitiveCutoff N) (highBandEtaSpectralPhaseModeCutoff N)
+    (highBandEtaSpectralFrequencyBits N) (highBandKernelDyadicNodeCount (N : ℝ)) X
+  have hq : highBandEtaSpectralOutputBits N =
+      highBandEtaSpectralPiBits N + highBandEtaSpectralRangeBits N + 2 := rfl
+  rw [hq] at h ⊢
+  rw [e]
   exact h
 
 
