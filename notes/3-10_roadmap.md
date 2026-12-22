@@ -2923,3 +2923,47 @@ lake build. The analytic 2/N high-band interior-plus-tail replacement
 and repeated-factorization TM2 certificate remain the previously
 user-build-green high-mode milestones; this re-audit does not change them.
 The lens-cap/high-residual omitted-subtree obligation remains open.
+
+## 2026-12-22 high-mode materialized cache path (source-added; build pending)
+
+Added `HighBandEtaSpectralCachedTables.lean` and imported it from
+`FrequencyLocalized.lean` (source commit `1c9a444`; import commit `a279c39`).
+This is the concrete implementation path that the preceding word-operation
+audit was missing.
+
+The base `HighBandEtaSpectralCachedTables` stores actual arrays, not function
+aliases: one shared bump-mass reciprocal; the complete eta-grid sample array;
+the shared inverse grid scale; the zero-mode coefficient; positive and
+negative DFT coefficient arrays; and positive and negative integration-scalar
+arrays. The builder captures the bump-mass reciprocal once for the eta table
+and uses the eta table plus the same phase-π cache to construct all signed
+coefficients. Array-size and in-range lookup lemmas record the table shapes
+and their agreement with the existing sample and coefficient evaluators.
+
+The second layer, `HighBandEtaSpectralKernelCachedTables`, adds a materialized
+array of the `M` frequency-independent rational-node weights. These are
+built once from the base spectral tables. The cached trapezoid query reads
+each stored node weight and computes only the frequency-dependent signed
+node phase and final sample product/accumulation; it no longer rebuilds the
+two endpoint primitives for every new frequency.
+
+The file includes evaluator-identity bridges: the cached finite primitive
+equals the existing dual-π `WithPis` primitive when the precision-`p0` phase
+cache is canonical; cached node weights then equal the existing node
+evaluator; and the fully materialized trapezoid equals the existing `WithPis`
+trapezoid. The precision-`q` π cache remains caller-supplied and is used
+identically on both sides. The trapezoid bridge is proved only on
+`Finset.range M`, the entries actually consumed by the normalized finite mean.
+
+**Cost-ledger qualification:** the existing numerical word-operation
+coefficients have not yet been revised to explicitly charge all array
+materialization writes and every read in the new cache-backed path. Thus the
+cache/evaluator interface gap is now addressed at the source level, but the
+earlier `(242B+2003B^2)S^5` setup and `181BS^3` query figures should remain
+provisional until that memory-access pass is completed. Do not yet present
+them as a literal operation count for this new implementation.
+
+This batch is source-added and awaits the user's local `lake build`; no build
+success is claimed. Claude's low/mid evaluator files were not touched. The
+lens-cap/high-residual omitted-subtree obligation remains open, so this is
+not a global `N^(3/10+o(1))` closure.
