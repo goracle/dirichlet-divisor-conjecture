@@ -648,6 +648,103 @@ theorem highBandEtaSpectralDualCacheMultiQueryBitCost_le_of_width
       S Cword hS hPiOps
   exact Nat.add_le_add hmulti hpi
 
+
+
+/-- A compact form of the dual-cache ledger: with S≥1, the complete
+multi-query bit cost is at most a fixed coefficient times (Q+1)S^8.
+This isolates the only Q-dependent factor for the final exponent assembly. -/
+theorem highBandEtaSpectralDualCacheMultiQueryBitCost_le_polylog
+    (Q M L J pArg p0 k q S B Cword Cwide W : ℕ)
+    (hS : 1 ≤ S)
+    (hCost : highBandEtaSpectralDualCacheMultiQueryBitCostTotal
+      Q M L J pArg p0 k q S B Cword Cwide W) :
+    highBandEtaSpectralMultiQueryWordOperations
+        Q M L J pArg p0 k q *
+      highBandEtaSpectralWordBitCost Cword W S +
+    (q + 5) * highBandEtaSpectralTaylorCoefficientBitCost Cwide q S +
+    (highBandEtaSpectralPiConstructionOperations p0 +
+      highBandEtaSpectralPiConstructionOperations q) *
+        highBandEtaSpectralWordBitCost Cword 1200 S ≤
+      (Cword * W ^ 2 * (251 * B + 2006 * B ^ 2 + 182 * B) +
+        1775000000 * Cwide + 66588480000 * Cword) *
+        (Q + 1) * S ^ 8 := by
+  have hSpos : 0 < S := by omega
+  have hS58 : S ^ 5 ≤ S ^ 8 :=
+    Nat.pow_le_pow_right hSpos (by omega)
+  have hS78 : S ^ 7 ≤ S ^ 8 :=
+    Nat.pow_le_pow_right hSpos (by omega)
+  have hQ : Q ≤ Q + 1 := by omega
+  have hQone : 1 ≤ Q + 1 := by omega
+  have hScale : S ^ 8 ≤ (Q + 1) * S ^ 8 := by
+    calc
+      S ^ 8 = 1 * S ^ 8 := by omega
+      _ ≤ (Q + 1) * S ^ 8 :=
+        Nat.mul_le_mul_right (S ^ 8) hQone
+  let A : ℕ := Cword * W ^ 2 * (251 * B + 2006 * B ^ 2)
+  let Bq : ℕ := 182 * Cword * B * W ^ 2
+  let C : ℕ := 1775000000 * Cwide
+  let D : ℕ := 66588480000 * Cword
+  have hA : A * S ^ 7 ≤ A * (Q + 1) * S ^ 8 := by
+    calc
+      A * S ^ 7 ≤ A * S ^ 8 :=
+        Nat.mul_le_mul_left A hS78
+      _ ≤ A * ((Q + 1) * S ^ 8) :=
+        Nat.mul_le_mul_left A hScale
+      _ = A * (Q + 1) * S ^ 8 := by ring
+  have hB : Bq * Q * S ^ 5 ≤ Bq * (Q + 1) * S ^ 8 := by
+    have hinner : Q * S ^ 5 ≤ (Q + 1) * S ^ 8 :=
+      Nat.mul_le_mul hQ hS58
+    calc
+      Bq * Q * S ^ 5 = Bq * (Q * S ^ 5) := by ring
+      _ ≤ Bq * ((Q + 1) * S ^ 8) :=
+        Nat.mul_le_mul_left Bq hinner
+      _ = Bq * (Q + 1) * S ^ 8 := by ring
+  have hC : C * S ^ 5 ≤ C * (Q + 1) * S ^ 8 := by
+    calc
+      C * S ^ 5 ≤ C * S ^ 8 :=
+        Nat.mul_le_mul_left C hS58
+      _ ≤ C * ((Q + 1) * S ^ 8) :=
+        Nat.mul_le_mul_left C hScale
+      _ = C * (Q + 1) * S ^ 8 := by ring
+  have hD : D * S ^ 7 ≤ D * (Q + 1) * S ^ 8 := by
+    calc
+      D * S ^ 7 ≤ D * S ^ 8 :=
+        Nat.mul_le_mul_left D hS78
+      _ ≤ D * ((Q + 1) * S ^ 8) :=
+        Nat.mul_le_mul_left D hScale
+      _ = D * (Q + 1) * S ^ 8 := by ring
+  have hExpanded :
+      highBandEtaSpectralMultiQueryWordOperations
+          Q M L J pArg p0 k q *
+        highBandEtaSpectralWordBitCost Cword W S +
+      (q + 5) * highBandEtaSpectralTaylorCoefficientBitCost Cwide q S +
+      (highBandEtaSpectralPiConstructionOperations p0 +
+        highBandEtaSpectralPiConstructionOperations q) *
+          highBandEtaSpectralWordBitCost Cword 1200 S =
+        A * S ^ 7 + Bq * Q * S ^ 5 + C * S ^ 5 + D * S ^ 7 := by
+    dsimp [A, Bq, C, D, highBandEtaSpectralDualCacheMultiQueryBitCostTotal]
+      at hCost ⊢
+    calc
+      _ ≤ Cword * W ^ 2 *
+            ((251 * B + 2006 * B ^ 2) * S ^ 7 +
+              182 * Q * B * S ^ 5) +
+          1775000000 * Cwide * S ^ 5 +
+          66588480000 * Cword * S ^ 7 := hCost
+      _ = _ := by ring
+  calc
+    _ = A * S ^ 7 + Bq * Q * S ^ 5 + C * S ^ 5 + D * S ^ 7 :=
+      hExpanded
+    _ ≤ A * (Q + 1) * S ^ 8 + Bq * (Q + 1) * S ^ 8 +
+        C * (Q + 1) * S ^ 8 + D * (Q + 1) * S ^ 8 :=
+      add_le_add (add_le_add hA hB) (add_le_add hC hD)
+    _ = (A + Bq + C + D) * (Q + 1) * S ^ 8 := by ring
+    _ = (Cword * W ^ 2 * (251 * B + 2006 * B ^ 2 + 182 * B) +
+          1775000000 * Cwide + 66588480000 * Cword) *
+          (Q + 1) * S ^ 8 := by
+      dsimp [A, Bq, C, D]
+      ring
+
+
 /-- The number of cached evaluator calls is the number of once-per-product
 pairs times the number of active dyadic bands. The high-band work ledger
 already pays for this: it includes (J+1) times the pair count, plus
