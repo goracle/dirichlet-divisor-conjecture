@@ -1183,9 +1183,9 @@ theorem highBand_reciprocal_fourier_partial_tail_small_columns_le
         · omega
       · intro ha
         rcases Finset.mem_image.mp ha with ⟨b, hb, hba⟩
-        subst a
-        simp only [Finset.mem_Icc]
-        omega
+        have hb' : b < A := Finset.mem_range.mp hb
+        rw [← hba]
+        exact Finset.mem_Icc.mpr ⟨by omega, Nat.succ_le_of_lt hb'⟩
     rw [heq, Finset.card_image_of_injective]
     · simp
     · exact Nat.succ_injective
