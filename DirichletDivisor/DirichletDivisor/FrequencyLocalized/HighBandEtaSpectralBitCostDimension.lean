@@ -2541,10 +2541,8 @@ theorem highBandEtaSpectralKernelNodeWeightOperationalWidthLedger_eventually :
   let d := highBandKernelGridNodeDenominator M
   let u := 6 * n - 5 * d
   let l := 3 * n - 5 * d
-  let eu := highBandEtaSpectralClampedPrimitiveNumerator u d
-  let el := highBandEtaSpectralClampedPrimitiveNumerator l d
-  have hu := hwidth N hNwidth' eu d hdpos
-  have hl := hwidth N hNwidth' el d hdpos
+  have hu := hwidth N hNwidth' u d hdpos
+  have hl := hwidth N hNwidth' l d hdpos
   change
     highBandEtaSpectralKernelNodeWeightTotalRawBitLengths N j ∧
     highBandEtaSpectralSignedIntegerBitLength

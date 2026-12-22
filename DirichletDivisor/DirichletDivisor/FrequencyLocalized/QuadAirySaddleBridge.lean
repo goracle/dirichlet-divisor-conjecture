@@ -71,7 +71,7 @@ theorem airy_saddle_bridge_integral (c β p q η0 y0 A B : ℝ) (hp : p = -β) (
             (((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i)) * saddleIntegrand i c β (u : ℂ) :=
       intervalIntegral.integral_congr (fun u _ => airy_saddle_bridge_pt c β p q η0 y0 hp hq j u)
     _ = _ := by
-      rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_finset_sum]
+      rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_finsetSum]
       · congr 1
         apply Finset.sum_congr rfl
         intro i _
