@@ -70,3 +70,39 @@ post-fix `lake build` has not yet been reported. GitHub currently shows no
 push workflow run or commit status for `c902e13`. Do not mark the combined
 high-mode theorem build-green until the user reruns the full build. All
 low/mid evaluator ownership boundaries remain unchanged.
+
+
+## 6. User-confirmed high-mode certificate and explicit shared-cache batch (2026-12-22)
+
+The user confirmed a full `lake build` green after commit `c902e13`.
+Therefore the standalone theorem
+`highBand_splineBernS_and_spectral_large_column_total_bit_time_certificate`
+is now build-validated. It is in range for all sufficiently large (N)
+((N\ge N_0)), (Y^{30}\le N^{11}), (1\le A\le Y), and
+(N^{1/15}\le H). It combines the exact small-column Bernoulli term with
+the restricted large-column high-band harmonic sum; the latter is replaced
+by the floor-grid spectral pair sum with error at most (2/N). It also
+returns the actual repeated-factorization TM2 witness/product correctness,
+the once-per-product work ledger, and the combined
+(O(N^{3/10+\eta})) bit-time envelope. The only algorithmic factoring
+premise remains the explicit external single-call `Nat.minFac)
+subexponential bit-time contract.
+
+The 95–98% estimate in the earlier roadmap referred to this high-band
+package, not the complete global (3/10) result. **High-mode standalone
+certificate: complete under its stated premise.** Global low/middle/high
+assembly and the external low/middle evaluator implementation/cost gaps
+remain separate.
+
+Source commits `67a96e8` and `1209d4e` make cache reuse explicit in the
+final certificate: `highBandEtaSpectralCachedPairApproxSum` accepts one
+`HighBandEtaSpectralKernelCachedTables` argument outside both sums and
+uses that same table for every (column, band) frequency query. A theorem
+proves exact equality with the previous scheduled pair sum, so the analytic
+(2/N) error proof is preserved. The main high-mode certificate now
+expresses its approximation using this genuinely table-backed batch.
+
+**Current build state:** the previous revision at `c902e13` is user-confirmed
+green. The explicit shared-cache sum follow-up at `1209d4e` is committed but
+has not yet been compiled by the user. Do not call this latest revision
+build-green until confirmed.
