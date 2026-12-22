@@ -258,6 +258,68 @@ theorem highBandEtaSpectralQueryWordOperations_le
     _ = 182 * B * S ^ 3 := by ring
 
 
+/-- Total word operations for one materialized setup followed by Q
+independent frequency queries.  The shared setup is charged once; each
+frequency then pays only the cached-query cost. -/
+def highBandEtaSpectralMultiQueryWordOperations
+    (Q M L J pArg p0 k q : ℕ) : ℕ :=
+  highBandEtaSpectralSetupWordOperations M L J pArg p0 k q +
+    Q * highBandEtaSpectralQueryWordOperations J p0 k
+
+/-- Amortized setup-plus-query envelope for an arbitrary number Q of
+frequencies.  The setup is paid once and the Q-dependent term remains
+linear in the batch size. -/
+theorem highBandEtaSpectralMultiQueryWordOperations_le
+    (Q M L J pArg p0 k q S B : ℕ)
+    (hS : 1 ≤ S) (hB : 1 ≤ B)
+    (hM : M ≤ B * S ^ 2) (hL : L ≤ B * S ^ 2)
+    (hJ : J ≤ B * S ^ 2)
+    (hpArg : pArg ≤ 10 * S) (hp0 : p0 ≤ 36 * S)
+    (hk : k ≤ 28 * S) (hq : q ≤ 66 * S) :
+    highBandEtaSpectralMultiQueryWordOperations
+      Q M L J pArg p0 k q ≤
+      (251 * B + 2006 * B ^ 2) * S ^ 5 +
+        182 * Q * B * S ^ 3 := by
+  have hsetup :=
+    highBandEtaSpectralSetupWordOperations_le
+      M L J pArg p0 k q S B hS hB
+      hM hL hJ hpArg hp0 hk hq
+  have hquery :=
+    highBandEtaSpectralQueryWordOperations_le
+      J p0 k S B hS hB hJ hp0 hk
+  unfold highBandEtaSpectralMultiQueryWordOperations
+  calc
+    _ ≤ (251 * B + 2006 * B ^ 2) * S ^ 5 +
+        Q * (182 * B * S ^ 3) :=
+      Nat.add_le_add hsetup (Nat.mul_le_mul_left Q hquery)
+    _ = (251 * B + 2006 * B ^ 2) * S ^ 5 +
+        182 * Q * B * S ^ 3 := by ring
+
+/-- If the batch contains at most B*S^2 frequencies, setup plus all
+queries remains within one O(B^2*S^5) word-operation envelope. -/
+theorem highBandEtaSpectralMultiQueryWordOperations_le_of_batch_bound
+    (Q M L J pArg p0 k q S B : ℕ)
+    (hS : 1 ≤ S) (hB : 1 ≤ B)
+    (hM : M ≤ B * S ^ 2) (hL : L ≤ B * S ^ 2)
+    (hJ : J ≤ B * S ^ 2) (hQ : Q ≤ B * S ^ 2)
+    (hpArg : pArg ≤ 10 * S) (hp0 : p0 ≤ 36 * S)
+    (hk : k ≤ 28 * S) (hq : q ≤ 66 * S) :
+    highBandEtaSpectralMultiQueryWordOperations
+      Q M L J pArg p0 k q ≤
+      (251 * B + 2188 * B ^ 2) * S ^ 5 := by
+  have hmulti :=
+    highBandEtaSpectralMultiQueryWordOperations_le
+      Q M L J pArg p0 k q S B hS hB
+      hM hL hJ hpArg hp0 hk hq
+  calc
+    _ ≤ (251 * B + 2006 * B ^ 2) * S ^ 5 +
+        182 * (B * S ^ 2) * B * S ^ 3 :=
+      le_trans hmulti (Nat.add_le_add_left
+        (Nat.mul_le_mul_right (B * S ^ 3)
+          (Nat.mul_le_mul_left 182 hQ)) _)
+    _ = (251 * B + 2188 * B ^ 2) * S ^ 5 := by ring
+
+
 /-- Combine two Nat cost bounds while keeping the large cost expressions
 opaque to arithmetic automation. -/
 theorem highBandEtaSpectral_add_rearrange_le
