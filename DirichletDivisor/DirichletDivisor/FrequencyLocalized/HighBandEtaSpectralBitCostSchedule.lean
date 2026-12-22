@@ -4,8 +4,6 @@ public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCost
 
 @[expose] public section
 
-set_option linter.style.whitespace false
-
 namespace DirichletDivisor
 namespace ThreeTen
 
@@ -14,7 +12,7 @@ This interface is deliberately generic in the schedule values: the
 lightweight cost module should not import the analytic evaluator merely to
 instantiate seven natural-number parameters. -/
 theorem highBandEtaSpectralSetupAndQueryBitCost_le_of_width
-    (M L J pArg p0 k q S B Cword Cwide W : ℕ)
+    (M L J pArg p0 k q S B Cword Cwide W : Nat)
     (hS : 1 ≤ S) (hB : 1 ≤ B)
     (hM : M ≤ B * S ^ 2) (hL : L ≤ B * S ^ 2)
     (hJ : J ≤ B * S ^ 2)
