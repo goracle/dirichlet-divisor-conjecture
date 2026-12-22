@@ -1105,27 +1105,31 @@ theorem highBand_reciprocal_fourier_partial_tail_le
     1 / (h : ℝ) ^ 2 * Real.cos (2 * Real.pi * (h : ℝ) * x)
   have hseries := B2_fr_hasSum x hx
   have hsplit := hseries.summable.sum_add_tsum_nat_add (M + 1)
+  have hfin : ∀ K : ℕ, (∑ h ∈ Finset.range (K + 1), f h) = ∑ h ∈ Finset.Icc 1 K, f h := by
+    intro K
+    induction K with
+    | zero => simp [f]
+    | succ K ih =>
+      rw [Finset.sum_range_succ, ih, Finset.sum_Icc_succ_top (by omega)]
   have hfinite :
       (∑ h ∈ Finset.range (M + 1), f h) =
-        ∑ h ∈ Finset.Icc 1 M, f h := by
-    rw [Finset.sum_Icc_eq_sum_range]
-    simp [f, Finset.sum_range_succ]
+        ∑ h ∈ Finset.Icc 1 M, f h := hfin M
   have hmajor : Summable (fun n : ℕ =>
       1 / ((n + M + 1 : ℕ) : ℝ) ^ 2) := by
     exact (summable_nat_add_iff (M + 1)).2
       (by simpa using
-        (Real.summable_one_div_nat_pow.mpr (by norm_num : 1 < (2 : ℝ))))
+        ((Real.summable_one_div_nat_pow (p := 2)).mpr (by norm_num)))
   have hterm : ∀ n : ℕ,
       ‖f (n + (M + 1))‖ ≤
         1 / ((n + M + 1 : ℕ) : ℝ) ^ 2 := by
     intro n
     unfold f
-    rw [Real.norm_eq_abs, abs_mul]
+    have e : n + (M + 1) = n + M + 1 := by omega
+    rw [e, Real.norm_eq_abs, abs_mul]
     have hp : 0 ≤ 1 / ((n + M + 1 : ℕ) : ℝ) ^ 2 := by positivity
     rw [abs_of_nonneg hp]
-    have hc : |Real.cos (2 * Real.pi * ((n + (M + 1) : ℕ) : ℝ) * x)| ≤ 1 :=
+    have hc : |Real.cos (2 * Real.pi * ((n + M + 1 : ℕ) : ℝ) * x)| ≤ 1 :=
       Real.abs_cos_le_one _
-    rw [show ((n + (M + 1) : ℕ) : ℝ) = ((n + M + 1 : ℕ) : ℝ) by omega]
     exact mul_le_of_le_one_right hp hc
   have hnormSummable : Summable (fun n : ℕ => ‖f (n + (M + 1))‖) :=
     hmajor.of_nonneg_of_le (fun _ => norm_nonneg _) hterm
@@ -1145,7 +1149,7 @@ theorem highBand_reciprocal_fourier_partial_tail_le
         (∑ h ∈ Finset.range (M + 1), f h) +
           ∑' n : ℕ, f (n + (M + 1)) := by
     rw [← hseries.tsum_eq]
-    exact hsplit
+    exact hsplit.symm
   rw [hfinite] at hsplit'
   have hdiff :
       Real.pi ^ 2 * B2 (fr x) -
