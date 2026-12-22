@@ -419,5 +419,47 @@ theorem highBand_restricted_spectral_harmonic_sum_error_le_two_inv :
       add_le_add herror hpairBound
     _ = 2 / (N : ℝ) := by ring
 
+
+/-- Exact small/large column reconciliation with the high-column spectral
+replacement. The columns below X₀ remain as an explicit small-column term;
+the complementary columns are replaced by the once-per-product spectral
+floor grid with an error bounded by 2/N. This is the handoff interface to
+the separate Bernoulli/small-column evaluator, with no transition term
+silently discarded. -/
+theorem highBand_all_columns_split_small_plus_spectral_error_le_two_inv :
+    ∃ N₀ : ℝ, 2 ≤ N₀ ∧
+      ∀ N Y X₀ : ℕ, ∀ H : ℝ,
+        N₀ ≤ (N : ℝ) →
+        1 ≤ Y → Y ^ 30 ≤ N ^ 11 →
+        1 ≤ X₀ → X₀ ≤ Y →
+        (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+        3 / 2 ≤ H →
+        (Y : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) / H < (N : ℝ) →
+      ∃ error : ℝ,
+        (∑ a ∈ Finset.Icc 1 Y,
+          ∑ j ∈ Finset.range (highBandFiniteBandCount N),
+            highBandColumnBandHarmonicSum N a H j) =
+        (∑ a ∈ Finset.Icc 1 (X₀ - 1),
+          ∑ j ∈ Finset.range (highBandFiniteBandCount N),
+            highBandColumnBandHarmonicSum N a H j) +
+        (∑ j ∈ Finset.range (highBandFiniteBandCount N),
+          ∑ p ∈ (highBandBandInteriorPairSet N Y
+              (9 * (Real.log (N : ℝ)) ^ 2) H
+              (H * (2 : ℝ) ^ (j + 1))).filter (fun p => X₀ ≤ p.1),
+            highBandPairKernelApproxContribution (N : ℝ)
+              (H * (2 : ℝ) ^ (j + 1)) p
+              (highBandEtaSpectralKernelFloorGridValue N)) + error ∧
+        |error| ≤ 2 / (N : ℝ) := by
+  obtain ⟨N₀, hN₀, hrestricted⟩ :=
+    highBand_restricted_spectral_harmonic_sum_error_le_two_inv
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N Y X₀ H hN hY1 hY hX hXY hH hHpoisson hwindow
+  obtain ⟨error, hlarge, herror⟩ :=
+    hrestricted N Y X₀ H hN hY1 hY hX hXY hH hHpoisson hwindow
+  refine ⟨error, ?_, herror⟩
+  rw [highBand_all_columns_harmonic_sum_split
+    N X₀ Y (highBandFiniteBandCount N) H hX hXY]
+  rw [hlarge]
+
 end ThreeTen
 end DirichletDivisor
