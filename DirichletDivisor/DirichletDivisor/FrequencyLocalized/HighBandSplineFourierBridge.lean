@@ -1055,10 +1055,9 @@ private theorem highBand_finite_prefix_band_coeff_sum_le
       calc
         S.card ≤ (Finset.Ioc L U).card := Finset.card_le_card hsubset
         _ = U - L := by rw [Nat.card_Ioc]
-    have hcardReal : (S.card : ℝ) ≤ (U - L : ℕ) := by
+    have hcardReal : (S.card : ℝ) ≤ ((U - L : ℕ) : ℝ) := by
       exact_mod_cast hcardNat
-    have hdiff : (U - L : ℕ) = (U : ℝ) - (L : ℝ) := by
-      exact_mod_cast (Nat.cast_sub hLU)
+    have hdiff : ((U - L : ℕ) : ℝ) = (U : ℝ) - (L : ℝ) := Nat.cast_sub hLU
     rw [hdiff] at hcardReal
     have hfloor_lower : 2 * T / 3 - 1 < (L : ℝ) := by linarith
     have hwidth : (U : ℝ) - (L : ℝ) ≤ 4 * T / 3 + 2 := by
@@ -1168,10 +1167,9 @@ private theorem highBand_finite_prefix_middle_transition_coeff_sum_le
       calc
         S.card ≤ (Finset.Ioc L U).card := Finset.card_le_card hsubset
         _ = U - L := by rw [Nat.card_Ioc]
-    have hcardReal : (S.card : ℝ) ≤ (U - L : ℕ) := by
+    have hcardReal : (S.card : ℝ) ≤ ((U - L : ℕ) : ℝ) := by
       exact_mod_cast hcardNat
-    have hdiff : (U - L : ℕ) = (U : ℝ) - (L : ℝ) := by
-      exact_mod_cast (Nat.cast_sub hLU)
+    have hdiff : ((U - L : ℕ) : ℝ) = (U : ℝ) - (L : ℝ) := Nat.cast_sub hLU
     rw [hdiff] at hcardReal
     have hfloor_lower : 4 * H / 3 - 1 < (L : ℝ) := by linarith
     have hwidth : (U : ℝ) - (L : ℝ) ≤ 2 * H / 3 + 2 := by
@@ -1242,8 +1240,6 @@ private theorem highBand_finite_prefix_middle_transition_coeff_sum_le
       <;> ring
 
 
-/-- The finite middle-transition contribution is uniformly bounded even
-when each divisor column has its own phase. -/
 /-- The crude but convenient quadratic bound for the sum of the
 positive column weights. -/
 private theorem highBand_small_column_weight_sum_le_sq (A : ℕ) :
