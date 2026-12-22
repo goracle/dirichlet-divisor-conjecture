@@ -20,6 +20,52 @@ finite-sum level, with no discarded transition frequencies.
 namespace DirichletDivisor
 namespace ThreeTen
 
+/-- The active high-band multiplier is bounded by one. This
+pointwise estimate controls the terminal dyadic band beyond a finite
+Bernoulli cutoff. -/
+theorem highBand_theta_multiplier_le_one (v : ℝ) :
+    highThetaBand v ≤ 1 := by
+  unfold highThetaBand highThetaCut
+  have hleft := thetaCut_le_one (3 * (v / 2) - 1)
+  have hright := thetaCut_nonneg (3 * v - 1)
+  linarith
+
+/-- Every positive-frequency high-band weight is nonnegative and at most
+the reciprocal-square coefficient. -/
+theorem highBand_weight_nonneg_and_le_inv_sq
+    (T t : ℝ) (hT : 0 < T) (ht : 0 < t) :
+    0 ≤ highBandWeight T t ∧
+      highBandWeight T t ≤ t ^ (-2 : ℝ) := by
+  unfold highBandWeight
+  have hv : 0 ≤ highThetaBand (t / T) :=
+    highThetaBand_nonneg (t / T) (le_of_lt (div_pos ht hT))
+  have hm : highThetaBand (t / T) ≤ 1 :=
+    highBand_theta_multiplier_le_one (t / T)
+  have hp : 0 ≤ t ^ (-2 : ℝ) := by positivity
+  constructor
+  · exact mul_nonneg hv hp
+  · exact mul_le_mul_of_nonneg_right hm hp
+
+/-- In a finite dyadic partition, every band except the terminal one
+vanishes strictly above the common cutoff H * 2^J. Thus the only
+frequency overhang of canonical per-band Poisson intervals is the top band. -/
+theorem highBand_lower_bands_vanish_above_cutoff
+    (H : ℝ) (hH : 0 < H) (J j : ℕ)
+    (hj : j + 1 < J) (h : ℕ)
+    (hcut : H * 2 ^ J < (h : ℝ)) :
+    highBandWeight (H * 2 ^ (j + 1)) (h : ℝ) = 0 := by
+  have hpow : (2 : ℝ) ^ (j + 1) * 2 ≤ (2 : ℝ) ^ J := by
+    have hexp : j + 1 + 1 ≤ J := by omega
+    calc
+      (2 : ℝ) ^ (j + 1) * 2 = 2 ^ (j + 1 + 1) := by ring
+      _ ≤ 2 ^ J := by exact_mod_cast (Nat.pow_le_pow_right (by omega : 1 ≤ 2) hexp)
+  have htop : 2 * (H * 2 ^ (j + 1)) ≤ H * 2 ^ J := by
+    have hpow' := mul_le_mul_of_nonneg_left hpow (le_of_lt hH)
+    nlinarith [hpow']
+  apply highBandWeight_zero_of_ge (H * 2 ^ (j + 1))
+    (by positivity) (h : ℝ)
+  linarith
+
 /-- On every finite harmonic interval covered by the dyadic schedule,
 the middle-transition and high-band cosine sums add exactly to the
 corresponding partial Bernoulli Fourier sum. This is the coefficient-level
