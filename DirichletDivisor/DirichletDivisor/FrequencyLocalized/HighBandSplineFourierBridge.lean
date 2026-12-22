@@ -324,6 +324,526 @@ theorem highBand_splineBernS_spectral_prefix_le
     _ ≤ (A : ℝ) ^ 2 / (M : ℝ) := hprefix
 
 
+/-- A finite prefix of one high-band coefficient is supported inside
+the canonical Poisson window. Splitting that window at floor(T) gives the
+in-cutoff interval and its terminal overhang. -/
+theorem highBand_finite_coeff_sum_le_canonical_windows
+    (M : ℕ) (T : ℝ) (hT : 0 < T) :
+    (∑ h ∈ Finset.Icc 1 M, highBandWeight T (h : ℝ)) ≤
+      (∑ h ∈ Finset.Ioc (⌊2 * T / 3⌋₊) (⌊T⌋₊),
+        highBandWeight T (h : ℝ)) +
+      (∑ h ∈ Finset.Ioc (⌊T⌋₊) (⌈2 * T⌉₊),
+        highBandWeight T (h : ℝ)) := by
+  let S := Finset.Icc 1 M
+  let L := ⌊2 * T / 3⌋₊
+  let C := ⌊T⌋₊
+  let U := ⌈2 * T⌉₊
+  let Q := S.filter (fun h => h ∈ Finset.Ioc L U)
+  have hzero (h : ℕ) (hh : h ∈ S) (hout : h ∉ Finset.Ioc L U) :
+      highBandWeight T (h : ℝ) = 0 := by
+    rcases not_mem_Ioc.mp hout with hlow | hhigh
+    · have hcast : (h : ℝ) ≤ (L : ℝ) := by exact_mod_cast hlow
+      have hL : (L : ℝ) ≤ 2 * T / 3 := by
+        dsimp [L]
+        exact Nat.floor_le (by positivity)
+      exact highBandWeight_zero_of_le T hT (h : ℝ) (hcast.trans hL)
+    · have hcast : (U : ℝ) ≤ (h : ℝ) := by exact_mod_cast hhigh
+      have hU : 2 * T ≤ (U : ℝ) := by
+        dsimp [U]
+        exact Nat.le_ceil _
+      exact highBandWeight_zero_of_ge T hT (h : ℝ) (hU.trans hcast)
+  have hremove :
+      (∑ h ∈ S, highBandWeight T (h : ℝ)) =
+        ∑ h ∈ Q, highBandWeight T (h : ℝ) := by
+    calc
+      (∑ h ∈ S, highBandWeight T (h : ℝ)) =
+          ∑ h ∈ S,
+            if h ∈ Finset.Ioc L U then highBandWeight T (h : ℝ) else 0 := by
+        apply Finset.sum_congr rfl
+        intro h hh
+        by_cases hi : h ∈ Finset.Ioc L U
+        · simp [hi]
+        · simp [hi, hzero h hh hi]
+      _ = ∑ h ∈ Q, highBandWeight T (h : ℝ) := by
+        rw [← Finset.sum_filter]
+  have hqeq :
+      (Finset.Ioc L U).filter (fun h => h ∈ Q) = Q := by
+    ext h
+    simp [Q, and_comm, and_left_comm, and_assoc]
+  have hnonneg :
+      ∀ h ∈ Finset.Ioc L U, 0 ≤ highBandWeight T (h : ℝ) := by
+    intro h hh
+    have hhpos : 0 < h := by
+      have hh' := Finset.mem_Ioc.mp hh
+      omega
+    have hpos : 0 < (h : ℝ) := by exact_mod_cast hhpos
+    exact (highBand_weight_nonneg_and_le_inv_sq T (h : ℝ) hT hpos).1
+  have hqle :
+      (∑ h ∈ Q, highBandWeight T (h : ℝ)) ≤
+        ∑ h ∈ Finset.Ioc L U, highBandWeight T (h : ℝ) := by
+    calc
+      (∑ h ∈ Q, highBandWeight T (h : ℝ)) =
+          ∑ h ∈ Finset.Ioc L U,
+            if h ∈ Q then highBandWeight T (h : ℝ) else 0 := by
+        rw [← hqeq, Finset.sum_filter]
+      _ ≤ ∑ h ∈ Finset.Ioc L U, highBandWeight T (h : ℝ) := by
+        apply Finset.sum_le_sum
+        intro h hh
+        by_cases hq : h ∈ Q
+        · simp [hq]
+        · simp only [hq, if_false]
+          exact hnonneg h hh
+  have hLC : L ≤ C := by
+    apply Nat.floor_mono
+    nlinarith [hT]
+  have hCcast : (C : ℝ) ≤ T := by
+    dsimp [C]
+    exact Nat.floor_le hT.le
+  have hUcast : 2 * T ≤ (U : ℝ) := by
+    dsimp [U]
+    exact Nat.le_ceil _
+  have hCU : C ≤ U := by
+    exact_mod_cast (le_trans hCcast (by linarith [hT, hUcast]))
+  have hsplit :
+      Finset.Ioc L U = Finset.Ioc L C ∪ Finset.Ioc C U := by
+    ext h
+    simp only [Finset.mem_Ioc, Finset.mem_union]
+    omega
+  have hdisj : Disjoint (Finset.Ioc L C) (Finset.Ioc C U) := by
+    refine Finset.disjoint_left.mpr ?_
+    intro h hleft hright
+    simp only [Finset.mem_Ioc] at hleft hright
+    omega
+  have hsplitSum :
+      (∑ h ∈ Finset.Ioc L U, highBandWeight T (h : ℝ)) =
+        (∑ h ∈ Finset.Ioc L C, highBandWeight T (h : ℝ)) +
+        (∑ h ∈ Finset.Ioc C U, highBandWeight T (h : ℝ)) := by
+    rw [hsplit, Finset.sum_union hdisj]
+  have hincutoff :=
+    highBand_incutoff_coeff_sum_le L C T hT
+      (by
+        have hf := Nat.lt_floor_add_one (2 * T / 3)
+        dsimp [L]
+        linarith)
+      hCcast
+  have hUbound : U ≤ 2 * C + 2 := by
+    dsimp [U, C]
+    exact highBand_terminal_canonical_endpoints_le T
+  have htail :=
+    highBand_terminal_overhang_coeff_sum_le C U T hT hUbound
+  have htail' :=
+    htail.trans (highBand_terminal_floor_envelope_le T hT)
+  calc
+    (∑ h ∈ S, highBandWeight T (h : ℝ))
+        = ∑ h ∈ Q, highBandWeight T (h : ℝ) := hremove
+    _ ≤ ∑ h ∈ Finset.Ioc L U, highBandWeight T (h : ℝ) := hqle
+    _ = (∑ h ∈ Finset.Ioc L C, highBandWeight T (h : ℝ)) +
+        (∑ h ∈ Finset.Ioc C U, highBandWeight T (h : ℝ)) := hsplitSum
+    _ ≤ 9 / (4 * T) + 2 / T := add_le_add hincutoff htail'
+    _ = 17 / (4 * T) := by ring
+
+
+/-- The non-plateau part of a finite middle-weight prefix is supported
+inside the transition interval. The low plateau is deliberately removed
+before applying this coefficient-mass estimate. -/
+theorem highBand_middle_finite_transition_coeff_sum_le
+    (M : ℕ) (H : ℝ) (hH : 1 ≤ H) :
+    (∑ h ∈ Finset.Icc 1 M,
+      if ⌊4 * H / 3⌋₊ < h then
+        highBandMiddleWeight H (h : ℝ) else 0) ≤
+      27 / (16 * H) := by
+  let S := Finset.Icc 1 M
+  let L := ⌊4 * H / 3⌋₊
+  let U := ⌈2 * H⌉₊
+  let Q := S.filter (fun h => h ∈ Finset.Ioc L U)
+  have hHpos : 0 < H := lt_of_lt_of_le zero_lt_one hH
+  have hzero (h : ℕ) (hh : h ∈ S) (hout : h ∉ Finset.Ioc L U) :
+      (if L < h then highBandMiddleWeight H (h : ℝ) else 0) = 0 := by
+    rcases not_mem_Ioc.mp hout with hlow | hhigh
+    · simp [not_lt_of_ge hlow]
+    · have hcast : (U : ℝ) ≤ (h : ℝ) := by exact_mod_cast hhigh
+      have hU : 2 * H ≤ (U : ℝ) := by
+        dsimp [U]
+        exact Nat.le_ceil _
+      have hcut : 2 * H ≤ (h : ℝ) := hU.trans hcast
+      simp [show L < h by omega,
+        highBand_middle_weight_eq_zero_of_ge H (h : ℝ) hHpos hcut]
+  have hremove :
+      (∑ h ∈ S,
+        if L < h then highBandMiddleWeight H (h : ℝ) else 0) =
+        ∑ h ∈ Q, highBandMiddleWeight H (h : ℝ) := by
+    calc
+      (∑ h ∈ S,
+        if L < h then highBandMiddleWeight H (h : ℝ) else 0) =
+          ∑ h ∈ S,
+            if h ∈ Finset.Ioc L U then highBandMiddleWeight H (h : ℝ) else 0 := by
+        apply Finset.sum_congr rfl
+        intro h hh
+        by_cases hi : h ∈ Finset.Ioc L U
+        · have hLh : L < h := (Finset.mem_Ioc.mp hi).1
+          simp [hi, hLh]
+        · rw [if_neg hi, hzero h hh hi]
+          by_cases hlow : L < h
+          · simp [hlow]
+          · simp [hlow]
+      _ = ∑ h ∈ Q, highBandMiddleWeight H (h : ℝ) := by
+        rw [← Finset.sum_filter]
+  have hqeq :
+      (Finset.Ioc L U).filter (fun h => h ∈ Q) = Q := by
+    ext h
+    simp [Q, and_comm, and_left_comm, and_assoc]
+  have hnonneg :
+      ∀ h ∈ Finset.Ioc L U, 0 ≤ highBandMiddleWeight H (h : ℝ) := by
+    intro h hh
+    have hhpos : 0 < h := by
+      have hh' := Finset.mem_Ioc.mp hh
+      omega
+    have hpos : 0 < (h : ℝ) := by exact_mod_cast hhpos
+    exact (highBand_middle_weight_nonneg_and_le_inv_sq H (h : ℝ)
+      hHpos hpos).1
+  have hqle :
+      (∑ h ∈ Q, highBandMiddleWeight H (h : ℝ)) ≤
+        ∑ h ∈ Finset.Ioc L U, highBandMiddleWeight H (h : ℝ) := by
+    calc
+      (∑ h ∈ Q, highBandMiddleWeight H (h : ℝ)) =
+          ∑ h ∈ Finset.Ioc L U,
+            if h ∈ Q then highBandMiddleWeight H (h : ℝ) else 0 := by
+        rw [← hqeq, Finset.sum_filter]
+      _ ≤ ∑ h ∈ Finset.Ioc L U, highBandMiddleWeight H (h : ℝ) := by
+        apply Finset.sum_le_sum
+        intro h hh
+        by_cases hq : h ∈ Q
+        · simp [hq]
+        · simp only [hq, if_false]
+          exact hnonneg h hh
+  have hcoeff := highBand_middle_transition_coeff_sum_le H hH
+  exact hremove ▸ hqle.trans hcoeff
+
+
+/-- Across all dyadic bands, the coefficient mass in a finite harmonic
+prefix is at most 17/(4H). This bound is independent of the cutoff M. -/
+theorem highBand_all_bands_finite_prefix_coeff_mass_le
+    (M J : ℕ) (H : ℝ) (hH : 1 ≤ H) :
+    (∑ j ∈ Finset.range J,
+      ∑ h ∈ Finset.Icc 1 M,
+        highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ)) ≤
+      17 / (4 * H) := by
+  have hHpos : 0 < H := lt_of_lt_of_le zero_lt_one hH
+  have hterm (j : ℕ) :
+      (∑ h ∈ Finset.Icc 1 M,
+        highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ)) ≤
+        17 / (4 * (H * (2 : ℝ) ^ (j + 1))) := by
+    exact highBand_finite_coeff_sum_le_canonical_windows M
+      (H * (2 : ℝ) ^ (j + 1)) (mul_pos hHpos (by positivity))
+  calc
+    (∑ j ∈ Finset.range J,
+      ∑ h ∈ Finset.Icc 1 M,
+        highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ))
+        ≤ ∑ j ∈ Finset.range J,
+          17 / (4 * (H * (2 : ℝ) ^ (j + 1))) :=
+      Finset.sum_le_sum (fun j hj => hterm j)
+    _ = (17 / (4 * H)) *
+        (∑ j ∈ Finset.range J, 1 / (2 : ℝ) ^ (j + 1)) := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro j hj
+      have hpow : (2 : ℝ) ^ (j + 1) ≠ 0 := by positivity
+      field_simp
+      <;> ring
+    _ ≤ 17 / (4 * H) := by
+      have hgeom := highBand_reciprocal_dyadic_sum J
+      have hgeom_le :
+          (∑ j ∈ Finset.range J, 1 / (2 : ℝ) ^ (j + 1)) ≤ 1 := by
+        rw [hgeom]
+        have hp : 0 < (2 : ℝ) ^ J := by positivity
+        have hr : 0 < 1 / (2 : ℝ) ^ J := by positivity
+        linarith
+      have hconst : 0 ≤ 17 / (4 * H) := by positivity
+      calc
+        (17 / (4 * H)) *
+            (∑ j ∈ Finset.range J, 1 / (2 : ℝ) ^ (j + 1))
+            ≤ (17 / (4 * H)) * 1 :=
+          mul_le_mul_of_nonneg_left hgeom_le hconst
+        _ = 17 / (4 * H) := by ring
+
+
+/-- The first non-plateau spectral correction to the finite Bernoulli
+prefix is uniformly small. The finite middle transition and every finite
+high-band prefix are controlled by their positive coefficient mass, so
+this remains valid even when the top Poisson window extends past M. -/
+theorem highBand_splineBernS_low_plateau_prefix_le
+    (A M N J : ℕ) (H : ℝ)
+    (hM : 1 ≤ M) (hH : 1 ≤ H)
+    (hcut : (M : ℝ) ≤ H * 2 ^ J) :
+    |(-2 * Real.pi ^ 2) * (splineBernS 0 1 N A : ℝ) -
+      (∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) *
+          (∑ h ∈ Finset.Icc 1 (min M ⌊4 * H / 3⌋₊),
+            1 / (h : ℝ) ^ 2 *
+              Real.cos (2 * Real.pi * (h : ℝ) *
+                ((N : ℝ) / (a : ℝ)))))| ≤
+      (A : ℝ) ^ 2 / (M : ℝ) +
+        (A : ℝ) ^ 2 * (95 / (16 * H)) := by
+  let L : ℕ := ⌊4 * H / 3⌋₊
+  let phase : ℕ → ℝ := fun a => (N : ℝ) / (a : ℝ)
+  let low : ℕ → ℝ := fun a =>
+    ∑ h ∈ Finset.Icc 1 (min M L),
+      1 / (h : ℝ) ^ 2 * Real.cos (2 * Real.pi * (h : ℝ) * phase a)
+  let middle : ℕ → ℝ := fun a =>
+    ∑ h ∈ Finset.Icc 1 M,
+      highBandMiddleWeight H (h : ℝ) *
+        Real.cos (2 * Real.pi * (h : ℝ) * phase a)
+  let middleTail : ℕ → ℝ := fun a =>
+    ∑ h ∈ Finset.Icc 1 M,
+      (if L < h then highBandMiddleWeight H (h : ℝ) else 0) *
+        Real.cos (2 * Real.pi * (h : ℝ) * phase a)
+  let bands : ℕ → ℝ := fun a =>
+    ∑ j ∈ Finset.range J,
+      ∑ h ∈ Finset.Icc 1 M,
+        highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+          Real.cos (2 * Real.pi * (h : ℝ) * phase a)
+  let fourier : ℕ → ℝ := fun a =>
+    ∑ h ∈ Finset.Icc 1 M,
+      1 / (h : ℝ) ^ 2 *
+        Real.cos (2 * Real.pi * (h : ℝ) * phase a)
+  have hHpos : 0 < H := lt_of_lt_of_le zero_lt_one hH
+  have hfloor :
+      (L : ℝ) ≤ 4 * H / 3 := by
+    dsimp [L]
+    exact Nat.floor_le (by positivity)
+  have hfilter :
+      (Finset.Icc 1 M).filter (fun h => h ≤ L) =
+        Finset.Icc 1 (min M L) := by
+    ext h
+    simp only [Finset.mem_filter, Finset.mem_Icc]
+    omega
+  have hlow (a : ℕ) :
+      low a =
+        ∑ h ∈ Finset.Icc 1 M,
+          (if h ≤ L then
+            1 / (h : ℝ) ^ 2 *
+              Real.cos (2 * Real.pi * (h : ℝ) * phase a)
+           else 0) := by
+    calc
+      low a =
+          ∑ h ∈ (Finset.Icc 1 M).filter (fun h => h ≤ L),
+            1 / (h : ℝ) ^ 2 *
+              Real.cos (2 * Real.pi * (h : ℝ) * phase a) := by
+        dsimp [low]
+        rw [hfilter]
+      _ = ∑ h ∈ Finset.Icc 1 M,
+            (if h ≤ L then
+              1 / (h : ℝ) ^ 2 *
+                Real.cos (2 * Real.pi * (h : ℝ) * phase a)
+             else 0) := by
+        rw [Finset.sum_filter]
+  have hmiddleSplit (a : ℕ) : middle a = low a + middleTail a := by
+    calc
+      middle a =
+          (∑ h ∈ Finset.Icc 1 M,
+            (if h ≤ L then
+              1 / (h : ℝ) ^ 2 *
+                Real.cos (2 * Real.pi * (h : ℝ) * phase a)
+             else 0)) +
+          (∑ h ∈ Finset.Icc 1 M,
+            (if L < h then highBandMiddleWeight H (h : ℝ) else 0) *
+              Real.cos (2 * Real.pi * (h : ℝ) * phase a)) := by
+        dsimp [middle, middleTail]
+        rw [← Finset.sum_add_distrib]
+        apply Finset.sum_congr rfl
+        intro h hh
+        by_cases hlow : h ≤ L
+        · have hpos : 0 < (h : ℝ) := by
+            exact_mod_cast (show 0 < h by
+              have hm := Finset.mem_Icc.mp hh
+              omega)
+          have hcutH : (h : ℝ) ≤ 4 * H / 3 := by
+            exact (by exact_mod_cast hlow).trans hfloor
+          have hinv :
+              (h : ℝ) ^ (-2 : ℝ) = 1 / (h : ℝ) ^ 2 := by
+            rw [Real.rpow_neg hpos.le, Real.rpow_two]
+          have hweight :=
+            highBand_middle_weight_eq_inv_sq_of_le H (h : ℝ)
+              hHpos hpos hcutH
+          simp [hlow, hweight, hinv]
+        · have hhigh : L < h := by omega
+          simp [hlow, hhigh]
+      _ = low a + middleTail a := by
+        rw [← hlow a]
+        rfl
+  have hsingle (a : ℕ) : middle a + bands a = fourier a := by
+    simpa [middle, bands, fourier, phase] using
+      (highBand_bernoulli_fourier_partition M J H
+        ((N : ℝ) / (a : ℝ)) hHpos hcut)
+  have hglobal :
+      (∑ a ∈ Finset.Icc 1 A, (a : ℝ) * fourier a) =
+        (∑ a ∈ Finset.Icc 1 A, (a : ℝ) * low a) +
+          (∑ a ∈ Finset.Icc 1 A,
+            (a : ℝ) * (middleTail a + bands a)) := by
+    calc
+      (∑ a ∈ Finset.Icc 1 A, (a : ℝ) * fourier a) =
+          ∑ a ∈ Finset.Icc 1 A, (a : ℝ) * (middle a + bands a) := by
+        apply Finset.sum_congr rfl
+        intro a ha
+        rw [← hsingle a]
+      _ = ∑ a ∈ Finset.Icc 1 A,
+            (a : ℝ) * (low a + (middleTail a + bands a)) := by
+        apply Finset.sum_congr rfl
+        intro a ha
+        rw [hmiddleSplit a]
+        ring
+      _ = (∑ a ∈ Finset.Icc 1 A, (a : ℝ) * low a) +
+          (∑ a ∈ Finset.Icc 1 A,
+            (a : ℝ) * (middleTail a + bands a)) := by
+        rw [← Finset.sum_add_distrib]
+  have hmiddleMass :
+      (∑ h ∈ Finset.Icc 1 M,
+        if L < h then highBandMiddleWeight H (h : ℝ) else 0) ≤
+        27 / (16 * H) := by
+    simpa [L] using
+      highBand_middle_finite_transition_coeff_sum_le M H hH
+  have hbandMass :
+      (∑ j ∈ Finset.range J,
+        ∑ h ∈ Finset.Icc 1 M,
+          highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ)) ≤
+        17 / (4 * H) :=
+    highBand_all_bands_finite_prefix_coeff_mass_le M J H hH
+  have hmiddleAbs (a : ℕ) : |middleTail a| ≤
+      27 / (16 * H) := by
+    calc
+      |middleTail a| ≤
+          ∑ h ∈ Finset.Icc 1 M,
+            |(if L < h then highBandMiddleWeight H (h : ℝ) else 0) *
+              Real.cos (2 * Real.pi * (h : ℝ) * phase a)| := by
+        exact Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ h ∈ Finset.Icc 1 M,
+            (if L < h then highBandMiddleWeight H (h : ℝ) else 0) := by
+        apply Finset.sum_le_sum
+        intro h hh
+        have hpos : 0 < (h : ℝ) := by
+          exact_mod_cast (show 0 < h by
+            have hm := Finset.mem_Icc.mp hh
+            omega)
+        have hcoef : 0 ≤
+            (if L < h then highBandMiddleWeight H (h : ℝ) else 0) := by
+          split_ifs
+          · exact (highBand_middle_weight_nonneg_and_le_inv_sq
+              H (h : ℝ) hHpos hpos).1
+          · positivity
+        rw [abs_mul, abs_of_nonneg hcoef]
+        exact mul_le_of_le_one_right hcoef (Real.abs_cos_le_one _)
+      _ ≤ 27 / (16 * H) := hmiddleMass
+  have hbandAbs (a : ℕ) : |bands a| ≤
+      17 / (4 * H) := by
+    calc
+      |bands a| ≤
+          ∑ j ∈ Finset.range J,
+            |∑ h ∈ Finset.Icc 1 M,
+              highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+                Real.cos (2 * Real.pi * (h : ℝ) * phase a)| := by
+        exact Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ j ∈ Finset.range J,
+            ∑ h ∈ Finset.Icc 1 M,
+              highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) := by
+        apply Finset.sum_le_sum
+        intro j hj
+        calc
+          |∑ h ∈ Finset.Icc 1 M,
+              highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+                Real.cos (2 * Real.pi * (h : ℝ) * phase a)|
+              ≤ ∑ h ∈ Finset.Icc 1 M,
+                |highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) *
+                  Real.cos (2 * Real.pi * (h : ℝ) * phase a)| :=
+            Finset.abs_sum_le_sum_abs _ _
+          _ ≤ ∑ h ∈ Finset.Icc 1 M,
+                highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) := by
+            apply Finset.sum_le_sum
+            intro h hh
+            have hpos : 0 < (h : ℝ) := by
+              exact_mod_cast (show 0 < h by
+                have hm := Finset.mem_Icc.mp hh
+                omega)
+            have hT : 0 < H * (2 : ℝ) ^ (j + 1) :=
+              mul_pos hHpos (by positivity)
+            have hcoef : 0 ≤
+                highBandWeight (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) :=
+              (highBand_weight_nonneg_and_le_inv_sq
+                (H * (2 : ℝ) ^ (j + 1)) (h : ℝ) hT hpos).1
+            rw [abs_mul, abs_of_nonneg hcoef]
+            exact mul_le_of_le_one_right hcoef (Real.abs_cos_le_one _)
+      _ ≤ 17 / (4 * H) := hbandMass
+  have hcolumn (a : ℕ) :
+      |middleTail a + bands a| ≤ 95 / (16 * H) := by
+    calc
+      |middleTail a + bands a| ≤
+          |middleTail a| + |bands a| := abs_add_le _ _
+      _ ≤ 27 / (16 * H) + 17 / (4 * H) :=
+        add_le_add (hmiddleAbs a) (hbandAbs a)
+      _ = 95 / (16 * H) := by ring
+  have hweight :
+      (∑ a ∈ Finset.Icc 1 A, (a : ℝ)) ≤ (A : ℝ) ^ 2 := by
+    calc
+      (∑ a ∈ Finset.Icc 1 A, (a : ℝ)) ≤
+          ∑ _a ∈ Finset.Icc 1 A, (A : ℝ) := by
+        apply Finset.sum_le_sum
+        intro a ha
+        exact_mod_cast (Finset.mem_Icc.mp ha).2
+      _ = ((Finset.Icc 1 A).card : ℝ) * (A : ℝ) := by simp
+      _ ≤ (A : ℝ) * (A : ℝ) := by
+        have hcard : (Finset.Icc 1 A).card ≤ A := by
+          rw [Nat.card_Icc]
+          omega
+        exact mul_le_mul_of_nonneg_right
+          (by exact_mod_cast hcard) (by positivity)
+      _ = (A : ℝ) ^ 2 := by ring
+  have hnonplateau :
+      |∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) * (middleTail a + bands a)| ≤
+        (A : ℝ) ^ 2 * (95 / (16 * H)) := by
+    calc
+      |∑ a ∈ Finset.Icc 1 A,
+        (a : ℝ) * (middleTail a + bands a)|
+          ≤ ∑ a ∈ Finset.Icc 1 A,
+            |(a : ℝ) * (middleTail a + bands a)| :=
+        Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ a ∈ Finset.Icc 1 A,
+            (a : ℝ) * (95 / (16 * H)) := by
+        apply Finset.sum_le_sum
+        intro a ha
+        rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg a)]
+        exact mul_le_mul_of_nonneg_left
+          (hcolumn a) (Nat.cast_nonneg a)
+      _ = (∑ a ∈ Finset.Icc 1 A, (a : ℝ)) *
+          (95 / (16 * H)) := by
+        rw [← Finset.sum_mul]
+      _ ≤ (A : ℝ) ^ 2 * (95 / (16 * H)) :=
+        mul_le_mul_of_nonneg_right hweight (by positivity)
+  have hprefix :
+      |(-2 * Real.pi ^ 2) * (splineBernS 0 1 N A : ℝ) -
+        ∑ a ∈ Finset.Icc 1 A, (a : ℝ) * fourier a| ≤
+        (A : ℝ) ^ 2 / (M : ℝ) := by
+    simpa [fourier, phase] using
+      highBand_splineBernS_fourier_prefix_le A M N hM
+  calc
+    |(-2 * Real.pi ^ 2) * (splineBernS 0 1 N A : ℝ) -
+        (∑ a ∈ Finset.Icc 1 A, (a : ℝ) * low a)| =
+      |((-2 * Real.pi ^ 2) * (splineBernS 0 1 N A : ℝ) -
+          ∑ a ∈ Finset.Icc 1 A, (a : ℝ) * fourier a) +
+        ∑ a ∈ Finset.Icc 1 A,
+          (a : ℝ) * (middleTail a + bands a)| := by
+            congr 1
+            rw [hglobal]
+            ring
+    _ ≤
+      |(-2 * Real.pi ^ 2) * (splineBernS 0 1 N A : ℝ) -
+          ∑ a ∈ Finset.Icc 1 A, (a : ℝ) * fourier a| +
+        |∑ a ∈ Finset.Icc 1 A,
+          (a : ℝ) * (middleTail a + bands a)| := abs_add_le _ _
+    _ ≤ (A : ℝ) ^ 2 / (M : ℝ) +
+        (A : ℝ) ^ 2 * (95 / (16 * H)) :=
+      add_le_add hprefix hnonplateau
+
+
 /-- The transition-plus-high-band estimate with a separate phase on each
 small column.  The common-phase estimate is applied at one column and then
 summed with the actual column weights.  This is the interface needed for
