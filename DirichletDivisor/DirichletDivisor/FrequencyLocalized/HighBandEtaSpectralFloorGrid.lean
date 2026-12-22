@@ -485,7 +485,7 @@ theorem highBandEtaSpectralDyadicInteriorPairSumError :
       (highBandFiniteBandCount N : ℝ) *
         ((highBandFactorizationPairSet N Y U H).card : ℝ) *
           ((Y : ℝ) / H) ≤ (N : ℝ) := by
-    have h := hpair N Y H hNpair' hY hH
+    have h := hpair.2.2 N Y H hNpair' hY hH
     simpa [U] using h
   calc
     |(∑ j ∈ Finset.range (highBandFiniteBandCount N),
@@ -2369,7 +2369,10 @@ theorem highBandEtaSpectralDyadicInteriorPairSumError_le_inv_sq_of_column_lower_
       calc
         (N : ℝ) * ε ≤ (N : ℝ) * (C / (N : ℝ) ^ 3) :=
           mul_le_mul_of_nonneg_left hkernel' hNpos.le
-        _ = C / (N : ℝ) ^ 2 := by field_simp
+        _ ≤ C / (N : ℝ) ^ 2 := by
+          calc
+            (N : ℝ) * (C / (N : ℝ) ^ 3) = C / (N : ℝ) ^ 2 := by field_simp
+            _ ≤ C / (N : ℝ) ^ 2 := le_rfl
 
 /-- The complete dyadic-interior replacement by the generated spectral
 floor-grid evaluator is O(N^-2). This uses the shared once-per-product
