@@ -596,6 +596,20 @@ theorem highBand_splineBernS_and_spectral_large_column_certificate
 
 
 
+/-- Schoolbook bit-operation count for one materialized dual-cache
+setup, Q real-frequency queries, its one-time Taylor table, and both Machin
+constant constructions. -/
+def highBandEtaSpectralDualCacheMultiQueryBitCost
+    (Q M L J pArg p0 k q S Cword W : ℕ) : ℕ :=
+  highBandEtaSpectralMultiQueryWordOperations
+      Q M L J pArg p0 k q *
+    highBandEtaSpectralWordBitCost Cword W S +
+  (q + 5) * highBandEtaSpectralTaylorCoefficientBitCost
+    (1) q S +
+  (highBandEtaSpectralPiConstructionOperations p0 +
+    highBandEtaSpectralPiConstructionOperations q) *
+      highBandEtaSpectralWordBitCost Cword 1200 S
+
 /-- Shared setup, Q actual frequency queries, one Taylor table, and both
 Machin-pi caches. The setup is paid once; only the node evaluation cost is
 multiplied by Q. -/
