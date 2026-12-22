@@ -114,5 +114,38 @@ theorem inv_sub_theta_remainder_norm (α θ y : ℝ) (hα : α ≠ 0) (hθ : |θ
   rw [div_pow]
   field_simp
 
+/-- **Generic Taylor-weight evaluation.** If a continuous weight `g` is within `B` of the polynomial
+`Σ_{u<m} coef_u y^u` on `[a,b]`, then `∫ g·e(φ)` equals `Σ coef_u ∫ airyPhaseTerm u` up to `B (b-a)`.
+Any Taylor expansion of the weight (any power `(α-θy)^{-r}`, via Mathlib's Taylor remainder) feeds this. -/
+theorem airy_taylor_weight_eval (c η4 η3 η0 a b B : ℝ) (hab : a ≤ b) (m : ℕ) (coef : ℕ → ℂ)
+    (g : ℝ → ℂ) (hg : ContinuousOn g (Set.Icc a b))
+    (hB : ∀ y ∈ Set.Icc a b, ‖g y - ∑ u ∈ Finset.range m, coef u * (y : ℂ) ^ u‖ ≤ B) :
+    ‖(∫ y in a..b, g y * airyPhase c η4 η3 η0 y) -
+        ∑ u ∈ Finset.range m, coef u * ∫ y in a..b, airyPhaseTerm c η4 η3 η0 u y‖ ≤
+      B * (b - a) := by
+  set P : ℝ → ℂ := fun y => ∑ u ∈ Finset.range m, coef u * (y : ℂ) ^ u with hP
+  have hPc : Continuous P := by
+    rw [hP]; fun_prop
+  have hphase := airyPhase_continuous c η4 η3 η0
+  have hgi : IntervalIntegrable (fun y => g y * airyPhase c η4 η3 η0 y) MeasureTheory.volume a b := by
+    refine ContinuousOn.intervalIntegrable ?_
+    rw [Set.uIcc_of_le hab]
+    exact hg.mul hphase.continuousOn
+  have hPi : IntervalIntegrable (fun y => P y * airyPhase c η4 η3 η0 y) MeasureTheory.volume a b :=
+    (hPc.mul hphase).intervalIntegrable _ _
+  have hsplit : (∫ y in a..b, g y * airyPhase c η4 η3 η0 y) =
+      (∫ y in a..b, P y * airyPhase c η4 η3 η0 y) +
+        ∫ y in a..b, (g y - P y) * airyPhase c η4 η3 η0 y := by
+    rw [← intervalIntegral.integral_add hPi (hgi.sub hPi)]
+    refine intervalIntegral.integral_congr (fun y _ => ?_)
+    simp only [sub_mul]; ring
+  have hpoly := airy_poly_weight_integral c η4 η3 η0 a b m coef
+  rw [hsplit]
+  have hrem := airy_weight_remainder_bound c η4 η3 η0 a b B hab (fun y => g y - P y) hB
+  have : (∫ y in a..b, P y * airyPhase c η4 η3 η0 y) =
+      ∑ u ∈ Finset.range m, coef u * ∫ y in a..b, airyPhaseTerm c η4 η3 η0 u y := hpoly
+  rw [this]
+  simpa using hrem
+
 end ThreeTen
 end DirichletDivisor
