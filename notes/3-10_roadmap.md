@@ -3137,7 +3137,7 @@ the standalone conditional high-mode certificate. It was never a statement
 that the *entire* (3/10) proof was 95–98% complete. The low/middle evaluator
 and final global assembly remain independent major work packages.
 
-A follow-up source change in commits `67a96e8` and `1209d4e` strengthens
+A follow-up source change in commits `67a96e8`, `1209d4e`, and `7eefdb5` strengthens
 the implementation interface: `highBandEtaSpectralCachedPairApproxSum`
 takes one materialized kernel-cache object outside both finite sums, so the
 whole pair batch reuses the same node-weight/DFT/scalar tables. The
