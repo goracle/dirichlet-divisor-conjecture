@@ -865,7 +865,7 @@ theorem highBand_middle_transition_coeff_sum_le
         exact inv_anti₀ (by positivity)
           (pow_le_pow_left₀ hbase.le hfreq 2)
   have hceil : (⌈2 * H⌉₊ : ℝ) ≤ 2 * H + 1 := by
-    exact_mod_cast Nat.ceil_le_add_one (2 * H)
+    exact (Nat.ceil_lt_add_one (by positivity : (0 : ℝ) ≤ 2 * H)).le
   calc
     (∑ h ∈ Finset.Ioc (⌊4 * H / 3⌋₊) (⌈2 * H⌉₊),
       highBandMiddleWeight H (h : ℝ))
@@ -927,7 +927,7 @@ theorem highBand_middle_transition_cosine_small_columns_le
         have hw := (highBand_middle_weight_nonneg_and_le_inv_sq H (h : ℝ)
           (by linarith) hhpos).1
         rw [abs_mul, abs_of_nonneg hw]
-        exact mul_le_of_le_one_right hw (abs_cos_le_one _)
+        exact mul_le_of_le_one_right hw (Real.abs_cos_le_one _)
   have houter :
       |∑ a ∈ Finset.Icc 1 A,
         (a : ℝ) *
@@ -973,7 +973,12 @@ theorem highBand_middle_transition_cosine_small_columns_le
           highBandMiddleWeight H (h : ℝ)) := houter
     _ ≤ (A : ℝ) ^ 2 * (27 / (16 * H)) := by
       exact mul_le_mul hA (highBand_middle_transition_coeff_sum_le H hH)
-        (by positivity) (by positivity)
+        (Finset.sum_nonneg (fun h hh =>
+          (highBand_middle_weight_nonneg_and_le_inv_sq H (h : ℝ) hH
+            (by
+              have hm := (Finset.mem_Ioc.mp hh).1
+              exact_mod_cast (by omega : 0 < h))).1))
+        (by positivity)
 
 
 /-- On the low-frequency plateau, the middle multiplier is exactly one.
