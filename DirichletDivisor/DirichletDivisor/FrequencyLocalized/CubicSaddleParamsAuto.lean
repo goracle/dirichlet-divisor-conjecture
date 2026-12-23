@@ -142,7 +142,8 @@ theorem satCapL_le_linear (i : ℕ) (c R ε : ℝ) (hε : 0 < ε) :
     linarith
 
 theorem saddleTotalErr_exists_cap (i : ℕ) (c β K V R ε : ℝ)
-    (hε : 0 < ε) (hβ1 : 1 ≤ β) (hK1 : 1 ≤ K) (hKV : K ≤ V) (hR : 0 < R)
+    (hε : 0 < ε) (hβ : 0 < β) (hb : 1 ≤ 2 * (2 * Real.pi * β)) (hK1 : 1 ≤ K)
+    (hpbK : 1 ≤ Real.pi * β * K) (hKV : K ≤ V) (hR : 0 < R)
     (hcK : |c| * K ≤ β / 3)
     (hTK : 1 / Real.sqrt (8 * Real.pi * β) ≤ K)
     (hB : 15 * β + ((i : ℝ) + 3 * satNV i V ε + 1) *
@@ -152,8 +153,7 @@ theorem saddleTotalErr_exists_cap (i : ℕ) (c β K V R ε : ℝ)
     ∃ U : ℝ, 1 ≤ U ∧ ∃ n nE : ℕ, 1 ≤ n ∧ 1 ≤ nE ∧
       saddleTotalErr i c β K R (Real.sqrt (satCapL i c R ε U / (Real.pi * β)))
         (1 / Real.sqrt (8 * Real.pi * β)) n nE ≤ ε := by
-  have hπ := Real.pi_gt_three
-  have hpb : 0 < Real.pi * β := by nlinarith
+  have hpb : 0 < Real.pi * β := mul_pos Real.pi_pos hβ
   obtain ⟨C0, hC0, hC⟩ := satCapL_le_linear i c R ε hε
   set U : ℝ := max 1 (C0 / (Real.pi * β)) with hUdef
   have hU1 : 1 ≤ U := le_max_left _ _
@@ -165,8 +165,51 @@ theorem saddleTotalErr_exists_cap (i : ℕ) (c β K V R ε : ℝ)
     refine le_trans (hC U hU1) ?_
     have := mul_le_mul_of_nonneg_right hCU (show (0 : ℝ) ≤ U by linarith)
     nlinarith
-  exact ⟨U, hU1, saddleTotalErr_le_cap_budget i c β K V R U ε hε hβ1 hK1 hKV hR hU1 hcK hTK
+  exact ⟨U, hU1, saddleTotalErr_le_cap_budget i c β K V R U ε hε hβ hb hK1 hpbK hKV hR hU1 hcK hTK
     hLU hB⟩
+
+/-- `πβK/√(8πβ) ≥ K/6` once `4πβ ≥ 1`. -/
+theorem saddle_rhs_ge (β K : ℝ) (hβ : 0 < β) (hb : 1 ≤ 2 * (2 * Real.pi * β)) (hK : 0 ≤ K) :
+    K / 6 ≤ Real.pi * β * K * (1 / Real.sqrt (8 * Real.pi * β)) := by
+  have h8 : 0 < 8 * Real.pi * β := by have := Real.pi_pos; positivity
+  have hs : 4 / 3 ≤ Real.sqrt (8 * Real.pi * β) := by
+    have h := Real.sqrt_le_sqrt (show ((4 : ℝ) / 3) ^ 2 ≤ 8 * Real.pi * β by nlinarith [hb])
+    rwa [Real.sqrt_sq (by norm_num)] at h
+  set s := Real.sqrt (8 * Real.pi * β) with hsdef
+  have hs0 : 0 < s := by linarith
+  have hs2 : s ^ 2 = 8 * Real.pi * β := Real.sq_sqrt h8.le
+  have e : Real.pi * β * K * (1 / s) = K * s / 8 := by
+    rw [show Real.pi * β = s ^ 2 / 8 by linarith]
+    field_simp
+    try ring
+  rw [e]
+  nlinarith
+
+/-- Simplified saddle bound: `β` in a window, `|c|K ≤ 1/100`, and one polylog budget
+`15 β₁ + Φ_V ≤ K/6`.  No separate hypotheses on `1/√(8πβ) ≤ K` or `|c|K ≤ β/3`. -/
+theorem saddleTotalErr_exists_cap_simple (i : ℕ) (c β β1 K V R ε : ℝ)
+    (hε : 0 < ε) (hβ : 0 < β) (hb : 1 ≤ 2 * (2 * Real.pi * β)) (hββ1 : β ≤ β1)
+    (hK1 : 1 ≤ K) (hpbK : 1 ≤ Real.pi * β * K) (hKV : K ≤ V) (hR : 0 < R)
+    (hc : |c| * K ≤ 1 / 100)
+    (hB : 15 * β1 + (((i : ℝ) + 3 * satNV i V ε + 1) *
+        Real.log ((i : ℝ) + 3 * satNV i V ε + 1) +
+      (i : ℝ) * Real.log (2 * V) + Real.log (6 / ε)) ≤ K / 6) :
+    ∃ U : ℝ, 1 ≤ U ∧ ∃ n nE : ℕ, 1 ≤ n ∧ 1 ≤ nE ∧
+      saddleTotalErr i c β K R (Real.sqrt (satCapL i c R ε U / (Real.pi * β)))
+        (1 / Real.sqrt (8 * Real.pi * β)) n nE ≤ ε := by
+  have h8 : 0 < 8 * Real.pi * β := by have := Real.pi_pos; positivity
+  have hs : 4 / 3 ≤ Real.sqrt (8 * Real.pi * β) := by
+    have h := Real.sqrt_le_sqrt (show ((4 : ℝ) / 3) ^ 2 ≤ 8 * Real.pi * β by nlinarith [hb])
+    rwa [Real.sqrt_sq (by norm_num)] at h
+  have hTK : 1 / Real.sqrt (8 * Real.pi * β) ≤ K := by
+    have hs0 : 0 < Real.sqrt (8 * Real.pi * β) := by linarith
+    rw [div_le_iff₀ hs0]
+    nlinarith
+  have hβ16 : 1 / 16 ≤ β := by
+    nlinarith [mul_le_mul_of_nonneg_right Real.pi_le_four hβ.le]
+  have hcK : |c| * K ≤ β / 3 := by linarith
+  have hrhs := saddle_rhs_ge β K hβ hb (by linarith)
+  exact saddleTotalErr_exists_cap i c β K V R ε hε hβ hb hK1 hpbK hKV hR hcK hTK (by linarith)
 
 end ThreeTen
 end DirichletDivisor

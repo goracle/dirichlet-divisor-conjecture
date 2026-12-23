@@ -47,7 +47,8 @@ theorem satNBound_mono (C C' ε : ℝ) (hε : 0 < ε) (hC : 0 < C) (hCC : C ≤ 
   linarith
 
 theorem saddleTotalErr_le_cap (i : ℕ) (c β K R U ε : ℝ)
-    (hε : 0 < ε) (hβ1 : 1 ≤ β) (hK1 : 1 ≤ K) (hR : 0 < R) (hU1 : 1 ≤ U)
+    (hε : 0 < ε) (hβ : 0 < β) (hb : 1 ≤ 2 * (2 * Real.pi * β)) (hK1 : 1 ≤ K)
+    (hpbK : 1 ≤ Real.pi * β * K) (hR : 0 < R) (hU1 : 1 ≤ U)
     (hcK : |c| * K ≤ β / 3)
     (hTK : 1 / Real.sqrt (8 * Real.pi * β) ≤ K)
     (hLU : satCapL i c R ε U ≤ Real.pi * β * U ^ 2)
@@ -60,11 +61,9 @@ theorem saddleTotalErr_le_cap (i : ℕ) (c β K R U ε : ℝ)
     ∃ n nE : ℕ, 1 ≤ n ∧ 1 ≤ nE ∧
       saddleTotalErr i c β K R (Real.sqrt (satCapL i c R ε U / (Real.pi * β)))
         (1 / Real.sqrt (8 * Real.pi * β)) n nE ≤ ε := by
-  have hπ := Real.pi_gt_three
-  have hβ : 0 < β := by linarith
+  have hπ := Real.pi_pos
   have hK : 0 < K := by linarith
-  have hu3 : 3 ≤ Real.pi * β := by nlinarith
-  have hpb : 0 < Real.pi * β := by linarith
+  have hpb : 0 < Real.pi * β := mul_pos hπ hβ
   set L := satCapL i c R ε U with hLdef
   have hL1 : 1 ≤ L := le_max_left _ _
   have hL : 0 < L := by linarith
@@ -83,7 +82,7 @@ theorem saddleTotalErr_le_cap (i : ℕ) (c β K R U ε : ℝ)
   have hTpos : 0 < T := Real.sqrt_pos.2 (div_pos hL hpb)
   have h8 : 0 < 8 * Real.pi * β := by positivity
   have h8s : 1 ≤ Real.sqrt (8 * Real.pi * β) := by
-    have h := Real.sqrt_le_sqrt (show (1 : ℝ) ≤ 8 * Real.pi * β by nlinarith)
+    have h := Real.sqrt_le_sqrt (show (1 : ℝ) ≤ 8 * Real.pi * β by nlinarith [hb])
     rwa [Real.sqrt_one] at h
   have hT'pos : 0 < T' := by
     have := Real.sqrt_pos.2 h8
@@ -94,9 +93,9 @@ theorem saddleTotalErr_le_cap (i : ℕ) (c β K R U ε : ℝ)
     refine ⟨by linarith, ?_⟩
     rw [div_le_iff₀ hpb]
     nlinarith
-  have hb : 1 ≤ 2 * (2 * Real.pi * β) := by nlinarith
   have hbT : 1 ≤ 2 * (2 * Real.pi * β) * T := by
     set u : ℝ := Real.pi * β with hu
+    have hu4 : 1 / 4 ≤ u := by nlinarith [hb, hu]
     have hus : u * T ^ 2 = L := hTsq
     have e : 2 * (2 * Real.pi * β) * T = 4 * (u * T) := by rw [hu]; ring
     rw [e]
@@ -108,9 +107,10 @@ theorem saddleTotalErr_le_cap (i : ℕ) (c β K R U ε : ℝ)
     have h3 : (u * T) ^ 2 = u * L := by
       calc (u * T) ^ 2 = u * (u * T ^ 2) := by ring
         _ = u * L := by rw [hus]
-    nlinarith
-  have hpbK : 1 ≤ Real.pi * β * K := by nlinarith
-  have h1 : 1 ≤ 2 * Real.pi * K * β := by nlinarith
+    have h4 : 1 / 4 ≤ u * L := by
+      nlinarith [mul_nonneg (show 0 ≤ u by linarith) (show 0 ≤ L - 1 by linarith)]
+    linarith
+  have h1 : 1 ≤ 2 * Real.pi * K * β := by nlinarith [hpbK]
   have hQ := saddle_Tprime_hQ c β K hβ hcK hTK
   have hA : Real.log (R ^ (i + 1) / (ε / 6)) ≤ Real.pi * β * T ^ 2 := by
     rw [hTsq]; exact hLA
