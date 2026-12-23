@@ -604,3 +604,10 @@ Remaining for Lemma 5.3: a single packaged `lemma53_explicit` with ledger. Lemma
 - `MidEvaluatorContract.lean`: family accuracy now only for Y ≤ N (a fixed approximate evaluator cannot meet midEvalEps N Y for all Y).
 - `MidEvaluatorOfPaper.lean`: `midEvaluatorFamily_of_paper` closes the contract from `PaperCubicAccuracy (G N) (midEvalEps N N / 2)` + polylog cost. Only the construction of G N (Lemmas 5.4–5.6, Phase II) remains.
 - Re-estimate: mid band about 65–70% done.
+
+## 2026-12-23 Lemma 5.5 / 5.6 structure (from arXiv 0711.5005) vs repo
+Lemma 5.5 target: (1/K1^j) ∫_0^{K1} y^j e(c y^3+η y) ∫_0^w e((α-θy)x - βx^2) dx dy to ±ν^κ K^-2 ε with poly(ν) ops, L = ⌈ν⌉.
+* β ≥ L (Gaussian-dominated): contour shifts x → ix, w+ix, rescale by sqrt(2β); O(ν^3) Airy-type integrals ∫ y^u e(cy^3+η4 y^2+η3 y) dy, saddle points as in §4.3.  Repo: CubicSaddle* (saddleTotalErr_le_closed_final: explicit conditions; CubicSaddleParamsPolylog: orders n,nE = O(log)). Not yet checked: the I_4/I_5/I_6/I_7 split of the y-range.
+* β ≤ L: x ← Lx, O(ν) unit pieces, Taylor degree O(ν) for e(-βx^2/L^2) (this is the near_partition_explicit_T machinery), then split y by |α1-θy| ≥ 2(s+1)L: direct x-integration (s+1 terms, O(ν^3) Airy integrals) vs change of variables.  Repo: near/far Lemma 5.3 explicit parameters; the y-split bookkeeping is open.
+Lemma 5.6 (incomplete Gamma tail): Cauchy shift of y-contour to rays e^{-πi/6}, K1 - iy truncated at L=⌈16ν⌉; x-contour rotated to e^{πi/4}; reduces to O(ν) quadratic exponential sums (Hiary §5 quadratic algorithm). Repo: not mapped; treat as open.
+Paper does not give an explicit Phase II output stage in the section read; the final assembly is our own (MidEvaluatorOfPaper).
