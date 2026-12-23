@@ -4598,3 +4598,56 @@ tables also remain.
 `MordellPiWordOperationCost.lean`, and
 `MordellPiWorkspaceBitWidth.lean` have not yet had local Lake validation.
 No completion percentage increase is recorded.
+
+
+## 2026-12-23 low-mode: rational E input constructor workspaces
+
+Added `MordellEInputWorkspaceBitWidth.lean` and registered it in the
+`FrequencyLocalized.lean` umbrella.
+
+The constructor layer now has explicit source-level workspace budgets.
+
+For the Watson branch, `mordellWatsonEInputWorkspaceBitBudget` is the
+maximum of:
+- the full literal Machin-pi workspace;
+- the raw `rdivG) workspace for `rhoRe);
+- the raw `rdivG) workspace for `ratInvRe);
+- the `sqrt2Fx) radicand and output workspace.
+
+The module instantiates the exact multiplication trees in the rho and
+reciprocal-rate numerators and denominators, including the squared factors
+and every intermediate product prefix.
+
+For the entire-series branch, `mordellEntireEInputWorkspaceBitBudget)
+covers:
+- the Machin-pi workspace;
+- the `wFxRat) rounded-division workspace;
+- both `sqrtRatFx) initial-word workspaces;
+- the integer products used to prepare the even and odd rational radicands.
+
+The square-root raw-workspace lemmas now also bound every intermediate
+`4^i) scale word for `i≤p) (and `i≤Q) for `sqrt2Fx), not only
+the final scale word.
+
+Finally, `mordellEFxEffectiveInputWorkspaceBitBudget) follows the same
+Nat/Bool selector as the actual E evaluator. Its maximum with the
+already-derived iterative-core workspace gives
+`mordellEFxEffectiveCoreAndInputWorkspaceBitBudget), and
+`mordellEFxEffectiveCoreAndInputSchoolbookBitCost_withWorkspace_le)
+substitutes this combined branch workspace into the schoolbook cost
+bound for the iterative E core plus all counted input constructors.
+
+**Remaining:** the operation ledger still excludes the selector's own
+cross-multiplications/comparison and the entire-series cutoff construction
+and arithmetic. The word-count-plus-`W^2) conversion uses the stated
+schoolbook primitive convention; the integer square-root and division
+primitive constants are absorbed in `Cword). The low-mode evaluator and
+remainder costs also still need to be aggregated over all half-line sample
+points and coefficient-table entries.
+
+**Validation state:** the module source and umbrella import are on `main).
+The user's latest reported green build validates through
+`MordellECoreWorkspace.lean); `MordellECoreWorkspaceCost.lean`,
+`MordellPiWordOperationCost.lean`, `MordellPiWorkspaceBitWidth.lean),
+and `MordellEInputWorkspaceBitWidth.lean) still require local Lake
+validation. No completion percentage increase is recorded.
