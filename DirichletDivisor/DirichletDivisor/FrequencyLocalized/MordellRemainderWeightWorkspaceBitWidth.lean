@@ -327,93 +327,140 @@ raw integer workspace. -/
 theorem mordellRemainderWeightStream_rawWorkspace_fits
     (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ)
     (hP : 10 ≤ P) (hvn : 0 < vn) :
-    ∀ j, j ≤ Jr,
-      let W := mordellRemainderWeightStreamWorkspaceBitBudget
-        p P Q vn vd Jr
-      let rateInv := ratInvFx p P Q vn vd
-      let factorialWord := mordellFactorialWord p j
-      let ratePower := mordellRateInvPowFx p rateInv (j + 1)
-      (mordellRapproxWeightFxRat p P Q vn vd j).re.natAbs < 2 ^ W ∧
-      (mordellRapproxWeightFxRat p P Q vn vd j).im.natAbs < 2 ^ W ∧
-      mordellGFxMulRWorkspaceBitBudget p
-        (mordellRemainderFactorialWordBitBudget p Jr)
-        (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr) ≤ W ∧
-      mordellGFxMulR_rawTemporaries_fits p factorialWord ratePower
-        (mordellRemainderFactorialWordBitBudget p Jr)
-        (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
-        (factorialWord.re.natAbs <
-          2 ^ mordellRemainderFactorialWordBitBudget p Jr)
-        (factorialWord.im.natAbs <
-          2 ^ mordellRemainderFactorialWordBitBudget p Jr)
-        (ratePower.re.natAbs <
-          2 ^ mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
-        (ratePower.im.natAbs <
-          2 ^ mordellRemainderRateInvChainBitBudget p P Q vn vd Jr) ∧
-      mordellGFxMulR_roundingTemporaries_fits p factorialWord ratePower
-        (mordellRemainderFactorialWordBitBudget p Jr)
-        (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
-        (factorialWord.re.natAbs <
-          2 ^ mordellRemainderFactorialWordBitBudget p Jr)
-        (factorialWord.im.natAbs <
-          2 ^ mordellRemainderFactorialWordBitBudget p Jr)
-        (ratePower.re.natAbs <
-          2 ^ mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
-        (ratePower.im.natAbs <
-          2 ^ mordellRemainderRateInvChainBitBudget p P Q vn vd Jr) := by
-  intro j hj
-  let W := mordellRemainderWeightStreamWorkspaceBitBudget
-    p P Q vn vd Jr
-  let rateInv : GFx := ratInvFx p P Q vn vd
-  let factorialWord : GFx := mordellFactorialWord p j
-  let ratePower : GFx := mordellRateInvPowFx p rateInv (j + 1)
-  let rateWidth := mordellRatInvNumeratorBitBudget p P Q vd
-  let chainWidth :=
-    mordellRemainderRateInvChainBitBudget p P Q vn vd Jr
-  let factorialWidth := mordellRemainderFactorialWordBitBudget p Jr
-  have hchain :=
+    let W := mordellRemainderWeightStreamWorkspaceBitBudget
+      p P Q vn vd Jr
+    mordellRemainderRateInvInputRawWorkspace_fits
+      p P Q vn vd hP hvn ∧
     mordellRemainderRateInvChain_rawWorkspace_fits
-      p P Q vn vd Jr hP hvn
-  have hpow : ratePower.re.natAbs < 2 ^ chainWidth ∧
-      ratePower.im.natAbs < 2 ^ chainWidth := by
-    have h := hchain.1 (j + 1) (by omega)
-    simpa [ratePower, chainWidth] using h
-  have hfactor :=
-    mordellRemainderFactorialWord_fits p Jr j hj
-  have hraw := mordellGFxMulR_rawTemporaries_fits p
-    factorialWord ratePower factorialWidth chainWidth
-    hfactor.1 hfactor.2 hpow.1 hpow.2
-  have hmul := mordellGFxMulR_fits p factorialWord ratePower
-    factorialWidth chainWidth hfactor.1 hfactor.2 hpow.1 hpow.2
-  have hWordRe :
-      (mordellFactorialRateWeightFx p rateInv j).re.natAbs <
-        2 ^ mordellGFxMulBitBudget factorialWidth chainWidth :=
-    hmul.1
-  have hWordIm :
-      (mordellFactorialRateWeightFx p rateInv j).im.natAbs <
-        2 ^ mordellGFxMulBitBudget factorialWidth chainWidth :=
-    hmul.2
-  have hOutRe : (mordellRapproxWeightFxRat p P Q vn vd j).re.natAbs <
-      2 ^ W := by
-    have hW : mordellGFxMulBitBudget factorialWidth chainWidth ≤ W := by
-      dsimp [W, mordellRemainderWeightStreamWorkspaceBitBudget]
-      omega
-    simpa [mordellRapproxWeightFxRat, rateInv] using
-      lt_of_lt_of_le hWordRe (mordellTwoPow_mono hW)
-  have hOutIm : (mordellRapproxWeightFxRat p P Q vn vd j).im.natAbs <
-      2 ^ W := by
-    have hW : mordellGFxMulBitBudget factorialWidth chainWidth ≤ W := by
-      dsimp [W, mordellRemainderWeightStreamWorkspaceBitBudget]
-      omega
-    simpa [mordellRapproxWeightFxRat, rateInv] using
-      lt_of_lt_of_le hWordIm (mordellTwoPow_mono hW)
-  have hMulW :
-      mordellGFxMulRWorkspaceBitBudget p factorialWidth chainWidth ≤ W := by
-    dsimp [W, mordellRemainderWeightStreamWorkspaceBitBudget]
+      p P Q vn vd Jr hP hvn ∧
+    (∀ j, j ≤ Jr →
+      (mordellFactorialWord p j).re.natAbs <
+          2 ^ mordellRemainderFactorialWordBitBudget p Jr ∧
+      (mordellFactorialWord p j).im.natAbs <
+          2 ^ mordellRemainderFactorialWordBitBudget p Jr) ∧
+    (mordellRemainderRateInvInputWorkspaceBitBudget p P Q vn vd ≤ W) ∧
+    (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr ≤ W) ∧
+    (mordellRemainderRateInvChainMulWorkspaceBitBudget
+      p P Q vn vd Jr ≤ W) ∧
+    (mordellRemainderFactorialWordBitBudget p Jr ≤ W) ∧
+    (mordellGFxMulRWorkspaceBitBudget p
+      (mordellRemainderFactorialWordBitBudget p Jr)
+      (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr) ≤ W) ∧
+    (∀ j, j ≤ Jr,
+      (mordellRapproxWeightFxRat p P Q vn vd j).re.natAbs < 2 ^ W ∧
+      (mordellRapproxWeightFxRat p P Q vn vd j).im.natAbs < 2 ^ W) ∧
+    (∀ j, j ≤ Jr,
+      mordellGFxMulR_rawTemporaries_fits p
+        (mordellFactorialWord p j)
+        (mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1))
+        (mordellRemainderFactorialWordBitBudget p Jr)
+        (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
+        ((mordellFactorialWord p j).re.natAbs <
+          2 ^ mordellRemainderFactorialWordBitBudget p Jr)
+        ((mordellFactorialWord p j).im.natAbs <
+          2 ^ mordellRemainderFactorialWordBitBudget p Jr)
+        ((mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1)).re.natAbs <
+          2 ^ mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
+        ((mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1)).im.natAbs <
+          2 ^ mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)) ∧
+    (∀ j, j ≤ Jr,
+      mordellGFxMulR_roundingTemporaries_fits p
+        (mordellFactorialWord p j)
+        (mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1))
+        (mordellRemainderFactorialWordBitBudget p Jr)
+        (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
+        ((mordellFactorialWord p j).re.natAbs <
+          2 ^ mordellRemainderFactorialWordBitBudget p Jr)
+        ((mordellFactorialWord p j).im.natAbs <
+          2 ^ mordellRemainderFactorialWordBitBudget p Jr)
+        ((mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1)).re.natAbs <
+          2 ^ mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
+        ((mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1)).im.natAbs <
+          2 ^ mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)) := by
+  let W := mordellRemainderWeightStreamWorkspaceBitBudget p P Q vn vd Jr
+  let rateInputW := mordellRemainderRateInvInputWorkspaceBitBudget p P Q vn vd
+  let chainW := mordellRemainderRateInvChainBitBudget p P Q vn vd Jr
+  let chainMulW :=
+    mordellRemainderRateInvChainMulWorkspaceBitBudget p P Q vn vd Jr
+  let factorialW := mordellRemainderFactorialWordBitBudget p Jr
+  let finalMulW := mordellGFxMulRWorkspaceBitBudget p factorialW chainW
+  have hInput :=
+    mordellRemainderRateInvInputRawWorkspace_fits p P Q vn vd hP hvn
+  have hchain :=
+    mordellRemainderRateInvChain_rawWorkspace_fits p P Q vn vd Jr hP hvn
+  have hfactor : ∀ j, j ≤ Jr,
+      (mordellFactorialWord p j).re.natAbs < 2 ^ factorialW ∧
+      (mordellFactorialWord p j).im.natAbs < 2 ^ factorialW := by
+    intro j hj
+    exact mordellRemainderFactorialWord_fits p Jr j hj
+  have hComponents : rateInputW ≤ W ∧ chainW ≤ W ∧
+      chainMulW ≤ W ∧ factorialW ≤ W ∧ finalMulW ≤ W := by
+    dsimp [W, mordellRemainderWeightStreamWorkspaceBitBudget,
+      rateInputW, chainW, chainMulW, factorialW, finalMulW]
     omega
-  have hround := mordellGFxMulR_roundingTemporaries_fits p
-    factorialWord ratePower factorialWidth chainWidth
-    hfactor.1 hfactor.2 hpow.1 hpow.2
-  exact ⟨hOutRe, hOutIm, hMulW, hraw, hround⟩
+  have hPow : ∀ j, j ≤ Jr,
+      (mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1)).re.natAbs <
+        2 ^ chainW ∧
+      (mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1)).im.natAbs <
+        2 ^ chainW := by
+    intro j hj
+    exact hchain.2.2 (j + 1) (by omega)
+  have hraw : ∀ j, j ≤ Jr,
+      mordellGFxMulR_rawTemporaries_fits p
+        (mordellFactorialWord p j)
+        (mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1))
+        factorialW chainW
+        (hfactor j (by assumption)).1
+        (hfactor j (by assumption)).2
+        (hPow j (by assumption)).1
+        (hPow j (by assumption)).2 := by
+    intro j hj
+    exact mordellGFxMulR_rawTemporaries_fits p
+      (mordellFactorialWord p j)
+      (mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1))
+      factorialW chainW
+      (hfactor j hj).1 (hfactor j hj).2
+      (hPow j hj).1 (hPow j hj).2
+  have hround : ∀ j, j ≤ Jr,
+      mordellGFxMulR_roundingTemporaries_fits p
+        (mordellFactorialWord p j)
+        (mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1))
+        factorialW chainW
+        (hfactor j (by assumption)).1
+        (hfactor j (by assumption)).2
+        (hPow j (by assumption)).1
+        (hPow j (by assumption)).2 := by
+    intro j hj
+    exact mordellGFxMulR_roundingTemporaries_fits p
+      (mordellFactorialWord p j)
+      (mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1))
+      factorialW chainW
+      (hfactor j hj).1 (hfactor j hj).2
+      (hPow j hj).1 (hPow j hj).2
+  have hOutput : ∀ j, j ≤ Jr,
+      (mordellRapproxWeightFxRat p P Q vn vd j).re.natAbs < 2 ^ W ∧
+      (mordellRapproxWeightFxRat p P Q vn vd j).im.natAbs < 2 ^ W := by
+    intro j hj
+    have hmul := mordellGFxMulR_fits p
+      (mordellFactorialWord p j)
+      (mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1))
+      factorialW chainW
+      (hfactor j hj).1 (hfactor j hj).2
+      (hPow j hj).1 (hPow j hj).2
+    have hre := hmul.1
+    have him := hmul.2
+    have hmulOutW : mordellGFxMulBitBudget factorialW chainW ≤ W := by
+      dsimp [W, mordellRemainderWeightStreamWorkspaceBitBudget,
+        factorialW, chainW]
+      omega
+    constructor
+    · simpa [mordellRapproxWeightFxRat, mordellFactorialRateWeightFx] using
+        lt_of_lt_of_le hre (mordellTwoPow_mono hmulOutW)
+    · simpa [mordellRapproxWeightFxRat, mordellFactorialRateWeightFx] using
+        lt_of_lt_of_le him (mordellTwoPow_mono hmulOutW)
+  exact ⟨hInput, hchain, hfactor, hComponents.1, hComponents.2.1,
+    hComponents.2.2.1, hComponents.2.2.2.1, hComponents.2.2.2.2,
+    hOutput, hraw, hround⟩
 
 end ThreeTen
 end DirichletDivisor
