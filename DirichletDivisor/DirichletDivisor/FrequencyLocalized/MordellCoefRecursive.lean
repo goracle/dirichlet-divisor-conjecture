@@ -68,7 +68,7 @@ theorem mordellCoefRecSeq_succ_head_eq (σ : ℝ) (n : ℕ)
       (∑ i ∈ Finset.range (n + 1),
         mordellHcoef (i + 1) * mordellCoef σ (n - i)) +
         mordellHcoef 0 * mordellCoef σ (n + 1) := by
-    simpa only [Nat.add_sub_add_right] using
+    simpa only [Nat.sub_zero] using
       (Finset.sum_range_succ'
         (fun i => mordellHcoef i * mordellCoef σ (n + 1 - i)) (n + 1))
   have hconv := mordellCoef_recursion σ (n + 1)
@@ -157,7 +157,8 @@ theorem mordellCoefRec_succ (σ : ℝ) (n : ℕ) :
   have hi' : i < n + 1 := Finset.mem_range.mp hi
   have hseq := mordellCoefRecSeq_eq σ n (n - i) (by omega)
   have hrec := mordellCoefRec_eq σ (n - i)
-  exact hseq.trans hrec.symm
+  exact congrArg (fun z : ℂ => mordellHcoef (i + 1) * z)
+    (hseq.trans hrec.symm)
 
 end ThreeTen
 end DirichletDivisor
