@@ -110,6 +110,7 @@ theorem entireFxRoundedProductCount_succ (K : ℕ) :
       entireFxRoundedProductCount K +
         chainFxRoundedProductCount K + chainFxRoundedProductCount K := by
   simp [entireFxRoundedProductCount, chainFxRoundedProductCount_eq]
+  omega
 
 /-- The entire-series rounded-product count is at most K squared. -/
 theorem entireFxRoundedProductCount_le (K : ℕ) :
@@ -229,7 +230,6 @@ theorem mordellRapproxWeightAndAccumRoundedProductCount_succ (Jr : ℕ) :
       mordellRapproxWeightAndAccumRoundedProductCount Jr + (Jr + 3) := by
   simp [mordellRapproxWeightAndAccumRoundedProductCount,
     mordellRapproxWeightRoundedProductCount]
-  omega
 
 /-- Weight generation and weighted accumulation through Jr costs at most
 Jr²+2Jr rounded products. -/
