@@ -67,7 +67,7 @@ theorem i2Lam_add (c η4 η3 η0 a b : ℝ) (j : ℕ) (g h : ℝ → ℂ)
 
 /-- `y ↦ e(r(p+qy)) (p+qy)^m`. -/
 noncomputable def i2TermFn (r p q : ℝ) (m : ℕ) (y : ℝ) : ℂ :=
-  Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((r * (p + q * y) : ℝ) : ℂ)) *
+  Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (((p + q * y) * r : ℝ) : ℂ)) *
     ((p + q * y : ℝ) : ℂ) ^ m
 
 theorem i2TermFn_continuous (r p q : ℝ) (m : ℕ) : Continuous (i2TermFn r p q m) := by
@@ -93,7 +93,7 @@ theorem i2Ay_eval (c η4 η3 η0 a b : ℝ) (j : ℕ) (r p q : ℝ) (m : ℕ) :
             (((r * q : ℝ) : ℂ) * (y : ℂ) + ((r * p : ℝ) : ℂ))))) := by
     intro y
     unfold i2Wt i2TermFn
-    have he : (2 * (Real.pi : ℂ) * Complex.I * ((r * (p + q * y) : ℝ) : ℂ)) =
+    have he : (2 * (Real.pi : ℂ) * Complex.I * (((p + q * y) * r : ℝ) : ℂ)) =
         2 * (Real.pi : ℂ) * Complex.I * (((r * q : ℝ) : ℂ) * (y : ℂ) + ((r * p : ℝ) : ℂ)) := by
       push_cast; ring
     rw [he]
@@ -126,7 +126,7 @@ theorem momentPoly_plain (κ : ℝ) (k N : ℕ) :
 
 /-- Whole-cell term function `(A e(rκ)) · momentPoly κ k N`. -/
 noncomputable def i2CellFn (A : ℂ) (r p q : ℝ) (k N : ℕ) (y : ℝ) : ℂ :=
-  (A * Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((r * (p + q * y) : ℝ) : ℂ))) *
+  (A * Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (((p + q * y) * r : ℝ) : ℂ))) *
     momentPoly (p + q * y) k N
 
 theorem i2CellFn_eq (A : ℂ) (r p q : ℝ) (k N : ℕ) :
@@ -157,7 +157,7 @@ theorem i2Lam_cell (c η4 η3 η0 a b : ℝ) (j : ℕ) (A : ℂ) (r p q : ℝ) (
 
 /-- Fractional-cell term function `(A e(rκ)) · (B · momentPoly (κ f) k N)`. -/
 noncomputable def i2FracFn (A B : ℂ) (r f p q : ℝ) (k N : ℕ) (y : ℝ) : ℂ :=
-  (A * Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((r * (p + q * y) : ℝ) : ℂ))) *
+  (A * Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (((p + q * y) * r : ℝ) : ℂ))) *
     (B * momentPoly ((p + q * y) * f) k N)
 
 theorem i2FracFn_eq (A B : ℂ) (r f p q : ℝ) (k N : ℕ) :
