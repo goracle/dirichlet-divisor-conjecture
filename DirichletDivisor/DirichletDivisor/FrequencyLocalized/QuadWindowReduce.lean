@@ -1,0 +1,138 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.QuadWindowExact
+public import DirichletDivisor.FrequencyLocalized.QuadOuterLin
+
+@[expose] public section
+
+set_option linter.style.whitespace false
+
+/-!
+# Lemma 5.5, `β ≥ L` regime: reduction to Airy integrals without contour rotation
+
+The exact window identity writes the outer integrand as
+`wt₀(y)·V(α-θy,β) - C·wt_η(y)·V(α'-θy,β)` with `α' = α-2βw`, `η = -θw`,
+`C = e(αw-βw²)`.  Each half-line term is handled by the (linear-phase) outer pipeline.
+-/
+
+open Complex MeasureTheory intervalIntegral Filter Topology
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+theorem quadWindow_phase_key (α θ β c w y : ℝ) :
+    Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((c : ℂ) * (y : ℂ) ^ 3 + ((0 : ℝ) : ℂ) * (y : ℂ))) *
+        Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (((α - θ * y) * w - β * w ^ 2 : ℝ) : ℂ)) =
+      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α * w - β * w ^ 2 : ℝ) : ℂ)) *
+        Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+          ((c : ℂ) * (y : ℂ) ^ 3 + ((-(θ * w) : ℝ) : ℂ) * (y : ℂ))) := by
+  rw [← Complex.exp_add, ← Complex.exp_add]
+  congr 1
+  push_cast
+  ring
+
+theorem quadWindow_integrand (α β θ c w : ℝ) (hβ : 0 < β) (j : ℕ) (y : ℝ) :
+    quadOuterTermLin 0 α β θ c w j y =
+      (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+          ((c : ℂ) * (y : ℂ) ^ 3 + ((0 : ℝ) : ℂ) * (y : ℂ)))) *
+        quadHalfLineValue (α - θ * y) β -
+      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α * w - β * w ^ 2 : ℝ) : ℂ)) *
+        ((((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+            ((c : ℂ) * (y : ℂ) ^ 3 + ((-(θ * w) : ℝ) : ℂ) * (y : ℂ)))) *
+          quadHalfLineValue ((α - 2 * β * w) - θ * y) β) := by
+  unfold quadOuterTermLin
+  rw [quad_window_exact (α - θ * y) β w hβ]
+  have h2 : α - θ * y - 2 * β * w = (α - 2 * β * w) - θ * y := by ring
+  rw [h2]
+  have key := quadWindow_phase_key α θ β c w y
+  linear_combination
+    (-(quadHalfLineValue ((α - 2 * β * w) - θ * y) β) * ((y : ℂ) ^ j)) * key
+
+theorem quadWindow_integrand_integrable (α β θ c w : ℝ) (j : ℕ) (a b : ℝ) :
+    IntervalIntegrable (fun y : ℝ => (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+          ((c : ℂ) * (y : ℂ) ^ 3 + ((0 : ℝ) : ℂ) * (y : ℂ)))) *
+        quadHalfLineValue (α - θ * y) β) MeasureTheory.volume a b := by
+  have hV : Continuous fun y : ℝ => quadHalfLineValue (α - θ * y) β :=
+    (quadHalfLineValue_continuous β).comp (by fun_prop)
+  have hfac : Continuous fun y : ℝ => ((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) *
+      Complex.I * ((c : ℂ) * (y : ℂ) ^ 3 + ((0 : ℝ) : ℂ) * (y : ℂ))) := by fun_prop
+  exact (hfac.mul hV).intervalIntegrable a b
+
+theorem quadWindow_integrand_integrable' (α β θ c η : ℝ) (j : ℕ) (a b : ℝ) :
+    IntervalIntegrable (fun y : ℝ => (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+          ((c : ℂ) * (y : ℂ) ^ 3 + ((η : ℝ) : ℂ) * (y : ℂ)))) *
+        quadHalfLineValue (α - θ * y) β) MeasureTheory.volume a b := by
+  have hV : Continuous fun y : ℝ => quadHalfLineValue (α - θ * y) β :=
+    (quadHalfLineValue_continuous β).comp (by fun_prop)
+  have hfac : Continuous fun y : ℝ => ((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) *
+      Complex.I * ((c : ℂ) * (y : ℂ) ^ 3 + ((η : ℝ) : ℂ) * (y : ℂ))) := by fun_prop
+  exact (hfac.mul hV).intervalIntegrable a b
+
+/-- Integral form of the window decomposition. -/
+theorem quadWindow_integral_split (α β θ c w : ℝ) (hβ : 0 < β) (j : ℕ) (a d : ℝ) :
+    (∫ y in a..d, quadOuterTermLin 0 α β θ c w j y) =
+      (∫ y in a..d, (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+          ((c : ℂ) * (y : ℂ) ^ 3 + ((0 : ℝ) : ℂ) * (y : ℂ)))) *
+        quadHalfLineValue (α - θ * y) β) -
+      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α * w - β * w ^ 2 : ℝ) : ℂ)) *
+        ∫ y in a..d, (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+            ((c : ℂ) * (y : ℂ) ^ 3 + ((-(θ * w) : ℝ) : ℂ) * (y : ℂ)))) *
+          quadHalfLineValue ((α - 2 * β * w) - θ * y) β := by
+  rw [intervalIntegral.integral_congr (fun y _ => quadWindow_integrand α β θ c w hβ j y),
+    intervalIntegral.integral_sub (quadWindow_integrand_integrable α β θ c w j a d),
+    intervalIntegral.integral_const_mul]
+  · exact ((quadWindow_integrand_integrable' (α - 2 * β * w) β θ c (-(θ * w)) j a d).const_mul _)
+  · exact (quadWindow_integrand_integrable' (α - 2 * β * w) β θ c (-(θ * w)) j a d).const_mul _
+
+/-- **Lemma 5.5 reduced form, `θ > 0`, no contour rotation.** -/
+theorem quadWindow_pos_reduce (α β θ c K w : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
+    (hθ : 0 < θ) (g1 g2 a d : ℝ) (hg1 : 0 < g1) (hg2 : 0 < g2) (ha : 0 ≤ a)
+    (hab1 : a ≤ (α - g1) / θ) (hbd1 : (α + g1) / θ ≤ d)
+    (hab2 : a ≤ ((α - 2 * β * w) - g2) / θ) (hbd2 : ((α - 2 * β * w) + g2) / θ ≤ d)
+    (hdK : d ≤ K) :
+    ‖(∫ y in a..d, quadOuterTermLin 0 α β θ c w j y) -
+        (2 * fresnelInf β *
+            ∫ y in a..(α - g1) / θ,
+              airyPhaseTerm c (θ ^ 2 / (4 * β)) ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j y -
+          Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α * w - β * w ^ 2 : ℝ) : ℂ)) *
+            (2 * fresnelInf β *
+              ∫ y in a..((α - 2 * β * w) - g2) / θ,
+                airyPhaseTerm c (θ ^ 2 / (4 * β))
+                  ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
+                  ((α - 2 * β * w) ^ 2 / (4 * β)) j y))‖ ≤
+      (2 * (K ^ j * quadOuterSideRate β g1) * K + K ^ j * (4 / Real.sqrt β) * (2 * g1 / |θ|)) +
+      (2 * (K ^ j * quadOuterSideRate β g2) * K + K ^ j * (4 / Real.sqrt β) * (2 * g2 / |θ|)) := by
+  have h1 := quadOuter_linear_split_posθ_budgetLin 0 α β θ c K j hβ hK hθ g1 a d hg1 ha hab1 hbd1 hdK
+  have h2 := quadOuter_linear_split_posθ_budgetLin (-(θ * w)) (α - 2 * β * w) β θ c K j hβ hK hθ
+    g2 a d hg2 ha hab2 hbd2 hdK
+  rw [quadOuter_mainTerm_integralLin 0 α β θ c hβ.ne' j a ((α - g1) / θ)] at h1
+  rw [quadOuter_mainTerm_integralLin (-(θ * w)) (α - 2 * β * w) β θ c hβ.ne' j a
+    (((α - 2 * β * w) - g2) / θ)] at h2
+  rw [quadWindow_integral_split α β θ c w hβ j a d]
+  set E := Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α * w - β * w ^ 2 : ℝ) : ℂ)) with hE
+  have hEn : ‖E‖ = 1 := by
+    have := lin_exp_norm (α * w - β * w ^ 2) 1
+    push_cast at this
+    simpa [hE] using this
+  set I1 := ∫ y in a..d, (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+          ((c : ℂ) * (y : ℂ) ^ 3 + ((0 : ℝ) : ℂ) * (y : ℂ)))) *
+        quadHalfLineValue (α - θ * y) β
+  set I2 := ∫ y in a..d, (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+            ((c : ℂ) * (y : ℂ) ^ 3 + ((-(θ * w) : ℝ) : ℂ) * (y : ℂ)))) *
+          quadHalfLineValue ((α - 2 * β * w) - θ * y) β
+  set M1 := 2 * fresnelInf β *
+            ∫ y in a..(α - g1) / θ,
+              airyPhaseTerm c (θ ^ 2 / (4 * β)) ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j y
+  set M2 := 2 * fresnelInf β *
+              ∫ y in a..((α - 2 * β * w) - g2) / θ,
+                airyPhaseTerm c (θ ^ 2 / (4 * β))
+                  ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
+                  ((α - 2 * β * w) ^ 2 / (4 * β)) j y
+  have hsplit : (I1 - E * I2) - (M1 - E * M2) = (I1 - M1) - E * (I2 - M2) := by ring
+  rw [hsplit]
+  refine (norm_sub_le _ _).trans ?_
+  rw [norm_mul, hEn, one_mul]
+  exact add_le_add h1 h2
+
+end ThreeTen
+end DirichletDivisor

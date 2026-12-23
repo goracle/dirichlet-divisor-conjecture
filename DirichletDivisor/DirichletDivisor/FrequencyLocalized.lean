@@ -138,6 +138,7 @@ import DirichletDivisor.FrequencyLocalized.QuadI2Final
 import DirichletDivisor.FrequencyLocalized.QuadI2Eps
 import DirichletDivisor.FrequencyLocalized.QuadWindowExact
 import DirichletDivisor.FrequencyLocalized.QuadOuterLin
+import DirichletDivisor.FrequencyLocalized.QuadWindowReduce
 import DirichletDivisor.FrequencyLocalized.QuadIbp
 import DirichletDivisor.FrequencyLocalized.FirstDerivativeTest
 import DirichletDivisor.FrequencyLocalized.SecondDerivativeTest
