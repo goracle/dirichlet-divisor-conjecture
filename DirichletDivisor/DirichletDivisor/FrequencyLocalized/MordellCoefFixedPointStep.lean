@@ -138,5 +138,30 @@ theorem mordellCoefRecStepFx_error
     _ ≤ δg + (n + 1 : ℝ) *
         (1 / 2 ^ p + δh * Bc + (Bh + δh) * δc) := add_le_add hg hsum
 
+
+/-- The fixed-point step error specialized to the actual recursive coefficients
+of the Mordell remainder. This is the numerical update needed for the
+coefficient at index n+1; the remaining inputs are approximations to the
+Gaussian/cosh coefficients and the already-computed coefficient table. -/
+theorem mordellCoefRecStepFx_error_for_mordell
+    (σ : ℝ) (p n : ℕ) (gHat : GFx) (hHat cHat : ℕ → GFx)
+    (δg δh δc Bh Bc : ℝ)
+    (hδh : 0 ≤ δh) (hBh : 0 ≤ Bh)
+    (hg : ‖GFx.val p gHat - mordellGaussCoef σ (n + 1)‖ ≤ δg)
+    (hh : ∀ i ≤ n,
+      ‖GFx.val p (hHat (i + 1)) - mordellHcoef (i + 1)‖ ≤ δh)
+    (hc : ∀ i ≤ n,
+      ‖GFx.val p (cHat (n - i)) - mordellCoefRec σ (n - i)‖ ≤ δc)
+    (hhnorm : ∀ i ≤ n, ‖mordellHcoef (i + 1)‖ ≤ Bh)
+    (hcnorm : ∀ i ≤ n, ‖mordellCoefRec σ (n - i)‖ ≤ Bc) :
+    ‖GFx.val p (mordellCoefRecStepFx p n gHat hHat cHat) -
+        mordellCoefRec σ (n + 1)‖ ≤
+      δg + (n + 1 : ℝ) *
+        (1 / 2 ^ p + δh * Bc + (Bh + δh) * δc) := by
+  rw [mordellCoefRec_succ]
+  exact mordellCoefRecStepFx_error p n gHat hHat cHat
+    (mordellGaussCoef σ (n + 1)) mordellHcoef (mordellCoefRec σ)
+    δg δh δc Bh Bc hδh hBh hg hh hc hhnorm hcnorm
+
 end ThreeTen
 end DirichletDivisor
