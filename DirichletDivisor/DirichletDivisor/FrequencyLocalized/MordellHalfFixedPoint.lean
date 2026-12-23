@@ -61,7 +61,8 @@ theorem mordellHalfExactRecursiveApprox_error
                 ((j.factorial : ℂ) / (mordellRate (u + K)) ^ (j + 1))) := by
     rw [hexp, hR]
     unfold mordellHalfExactRecursiveApprox
-    rw [RapproxRecursive_eq, Rapprox]
+    rw [RapproxRecursive_eq]
+    unfold Rapprox
     ring
   rw [hkey, norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul]
   simpa [RerrBd] using mordellRem_taylor σ hσ.le (u + K) hu Jr
@@ -92,9 +93,6 @@ theorem mordellHalfEffectiveFx_error_to_recursiveApprox
           (GFx.val p (eHat l) -
             mordellE σ (u + (2 * (l : ℝ) + 1) / 2)) := by
     rw [← Finset.sum_sub_distrib]
-    apply Finset.sum_congr rfl
-    intro l hl
-    ring
   have hdecomp :
       mordellHalfEffectiveFx p K eHat rHat -
           mordellHalfExactRecursiveApprox σ u K Jr =
