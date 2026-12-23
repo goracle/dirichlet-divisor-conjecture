@@ -3721,3 +3721,33 @@ contracts using the concrete Mordell boundary theorem and align the two
 boundary shifts with the centered interval required by the half-line
 expansion. Claude's middle-mode files and the validated high-mode chain
 remain untouched.
+
+
+## 2026-12-23 low-mode: exact integer shifts of the Mordell kernel
+
+The user confirmed the one-step fixed-point theta reduction error theorem
+builds green. The next boundary issue is now addressed at the analytic
+identity level in the new module `MordellKernelIntegerShift.lean`, which is
+registered in the umbrella.
+
+The boundary argument supplied by the theta recursion need not itself lie
+in the centered interval used by the paired half-line expansion. The existing
+Mordell step-1 equation gives
+`K(x+1) = G(x) - K(x)`, where
+`G(x)=2/sqrt(2τ) * unitPhase(-1/8-(x+1/2)^2/(4τ))`.
+The new theorem `mordellK_integerShift` iterates this equation exactly:
+[
+ K(v+b)=(-1)^bK(v)+
+   sum_{j<b}(-1)^{b-1-j}G(v+j).
+]
+This is proved for every natural shift length, not just the one or two shifts
+expected in the current normalized boundary range. In particular it supplies
+the exact correction needed to move a boundary kernel argument into
+`[-1/2,1/2]` before invoking the concrete paired half-line evaluator.
+
+**Validation state:** the new source and umbrella import are on `main`, and
+await local Lake validation. The next step is to give the Gaussian correction
+terms their own rational-phase fixed-point words, prove a centered rational
+representative for each actual boundary argument, and compose the shifted
+kernel word with the boundary evaluator. Claude's middle-mode files and the
+validated high-mode chain remain untouched.
