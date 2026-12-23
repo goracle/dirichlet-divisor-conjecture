@@ -460,6 +460,8 @@ theorem thetaGeometricPairFx_error
                     exactHalf.1 * exactHalf.1 := by
               rw [hindex, thetaSum_zero_odd, thetaSum_zero_double,
                 thetaGeomExactPhase_pow_double]
+              try rfl
+              try simp [exactHalf, thetaGeometricPairExact]
             have hep2 : 0 ≤ (thetaGeometricPairFxError γ p m).1 *
                 (2 + (thetaGeometricPairFxError γ p m).1) + 1 / 2 ^ p := by
               have hδ : (0 : ℝ) ≤ 1 / 2 ^ p := by positivity
