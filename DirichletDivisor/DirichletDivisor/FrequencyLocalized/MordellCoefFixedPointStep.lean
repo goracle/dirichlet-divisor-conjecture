@@ -93,7 +93,9 @@ theorem mordellCoefRecStepFx_error
             GFx.val p (hHat (i + 1)) * GFx.val p (cHat (n - i)) +
             (GFx.val p (hHat (i + 1)) * GFx.val p (cHat (n - i)) -
               h (i + 1) * c (n - i))‖ := by
-                simp [approxTerm, exactTerm]
+                dsimp [approxTerm, exactTerm]
+                congr 1
+                ring
       _ ≤ ‖GFx.val p (GFx.mulR p (hHat (i + 1)) (cHat (n - i))) -
             GFx.val p (hHat (i + 1)) * GFx.val p (cHat (n - i))‖ +
           ‖GFx.val p (hHat (i + 1)) * GFx.val p (cHat (n - i)) -
