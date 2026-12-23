@@ -464,8 +464,8 @@ theorem mordellWatsonEInputRawWorkspace_fits
     (p P Q sn sd vn vd : ℕ)
     (hP : 10 ≤ P) (hsd : 0 < sd) (hvn : 0 < vn) :
     mordellPiFx_and_partialSums_fit P ∧
-    mordellAtanInvFx_rawWorkspace_fits P 5 (by omega) ∧
-    mordellAtanInvFx_rawWorkspace_fits P 239 (by omega) ∧
+    mordellAtanInvFx_rawWorkspace_fits P 5 (by norm_num) (by omega) ∧
+    mordellAtanInvFx_rawWorkspace_fits P 239 (by norm_num) (by omega) ∧
     mordellRdivG_rawTemporaries_fits
       (2 ^ p * (sn : ℤ) * 2 ^ P * (vd : ℤ) ^ 2)
       (2 * (sd : ℤ) * piFx P * (vn : ℤ) ^ 2)
@@ -488,8 +488,8 @@ theorem mordellWatsonEInputRawWorkspace_fits
       (mordellRatInvDenominator_fits P Q (vn : ℤ)) ∧
     mordellSqrt2Fx_rawWorkspace_fits Q ∧
     mordellWatsonEInputProductTemporaries_fits p P Q sn sd vn vd := by
-  have hpiRaw5 := mordellAtanInvFx_rawWorkspace_fits P 5 (by omega)
-  have hpiRaw239 := mordellAtanInvFx_rawWorkspace_fits P 239 (by omega)
+  have hpiRaw5 := mordellAtanInvFx_rawWorkspace_fits P 5 (by norm_num) (by omega)
+  have hpiRaw239 := mordellAtanInvFx_rawWorkspace_fits P 239 (by norm_num) (by omega)
   have hpi := mordellPiFx_and_partialSums_fit P
   have hrhoDen : (0 : ℤ) <
       2 * (sd : ℤ) * piFx P * (vn : ℤ) ^ 2 := by
@@ -671,8 +671,8 @@ theorem mordellEntireEInputRawWorkspace_fits
     (p P vn vd sn sd : ℕ)
     (hvd : 0 < vd) (hsn : 0 < sn) :
     mordellPiFx_and_partialSums_fit P ∧
-    mordellAtanInvFx_rawWorkspace_fits P 5 (by omega) ∧
-    mordellAtanInvFx_rawWorkspace_fits P 239 (by omega) ∧
+    mordellAtanInvFx_rawWorkspace_fits P 5 (by norm_num) (by omega) ∧
+    mordellAtanInvFx_rawWorkspace_fits P 239 (by norm_num) (by omega) ∧
     mordellRdivG_rawTemporaries_fits
       (piFx P * ((vn : ℤ) ^ 2 * sd * 2 ^ p))
       (2 ^ P * ((vd : ℤ) ^ 2 * sn))
@@ -686,8 +686,8 @@ theorem mordellEntireEInputRawWorkspace_fits
       (2 * (vd * sn) ^ 2) ∧
     mordellEntireEInputProductTemporaries_fits p P vn vd sn sd ∧
     mordellEntireInitialRadicandProductTemps_fits p vn vd sn sd := by
-  have hpiRaw5 := mordellAtanInvFx_rawWorkspace_fits P 5 (by omega)
-  have hpiRaw239 := mordellAtanInvFx_rawWorkspace_fits P 239 (by omega)
+  have hpiRaw5 := mordellAtanInvFx_rawWorkspace_fits P 5 (by norm_num) (by omega)
+  have hpiRaw239 := mordellAtanInvFx_rawWorkspace_fits P 239 (by norm_num) (by omega)
   have hpi := mordellPiFx_and_partialSums_fit P
   have hwden : (0 : ℤ) <
       2 ^ P * ((vd : ℤ) ^ 2 * sn) := by positivity
