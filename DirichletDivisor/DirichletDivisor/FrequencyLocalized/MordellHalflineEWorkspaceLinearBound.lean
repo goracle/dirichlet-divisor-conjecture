@@ -88,8 +88,8 @@ def mordellHalflineEWorkspaceBaseOperandBitBudget
     mordellIntBitWidth (2 ^ p : ℤ) +
     mordellRatInvNumeratorBitBudget p P Q vd +
     mordellNatBitWidth N +
-    mordellWFxRatNumeratorBitBudget p P M sn +
-    mordellEntireStartBitBudget p M sn +
+    mordellWFxRatNumeratorBitBudget p P M sd +
+    mordellEntireStartBitBudget p M sd +
     mordellEntireRatioBitBudget p P M vd sn sd +
     mordellEntireRatioDenominatorBitBudget
       (mordellFalseSelectorEntireCutoffParameterBound N m) +
@@ -110,11 +110,11 @@ theorem mordellHalflineEWorkspaceBaseOperandBitBudget_pos
 /-- The complete Watson core workspace is bounded by a linear function
 of its N rounded-product steps, with the common base operand width. -/
 theorem mordellWatsonCoreWorkspaceBitBudget_le_linear
-    (p P Q N sn sd M vd : ℕ) :
+    (p P Q m N sn sd M vd : ℕ) :
     mordellWatsonCoreWorkspaceBitBudget p P Q N sn sd M vd ≤
       (N + 7) *
         (mordellHalflineEWorkspaceBaseOperandBitBudget
-          p P Q 0 N sn sd M vd + 1) := by
+          p P Q m N sn sd M vd + 1) := by
   let B := mordellHalflineEWorkspaceBaseOperandBitBudget
     p P Q 0 N sn sd M vd
   let X := B + 1
@@ -222,11 +222,11 @@ theorem mordellWatsonCoreWorkspaceBitBudget_le_linear
 multiplication, division, addition, and accumulation workspaces are
 bounded by a linear function of Kcut times the same base width. -/
 theorem mordellEntireCoreWorkspaceBitBudget_le_linear
-    (p P K M vd sn sd : ℕ) :
+    (p P Q m N K M vd sn sd : ℕ) :
     mordellEntireCoreWorkspaceBitBudget p P K M vd sn sd ≤
       (K + 7) *
         (mordellHalflineEWorkspaceBaseOperandBitBudget
-          p P 0 0 0 sn sd M vd + 1) := by
+          p P Q m N sn sd M vd + 1) := by
   let B := mordellHalflineEWorkspaceBaseOperandBitBudget
     p P 0 0 0 sn sd M vd
   let X := B + 1
@@ -376,7 +376,7 @@ theorem mordellHalflineEFullWorkspaceParameterEnvelope_le_linear
       le_trans hWatson h
   have hEntire :=
     mordellEntireCoreWorkspaceBitBudget_le_linear
-      p P K M vd sn sd
+      p P Q m N K M vd sn sd
   have hEntire' :
       mordellEntireCoreWorkspaceBitBudget p P K M vd sn sd ≤
         (K + 8) * X := by
