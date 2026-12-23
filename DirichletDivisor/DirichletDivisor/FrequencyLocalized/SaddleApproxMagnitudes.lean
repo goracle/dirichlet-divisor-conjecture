@@ -118,5 +118,73 @@ theorem tol_arith (n d τ B1 C1 B2 C2 : ℝ) (hn : 0 ≤ n) (hd : 0 ≤ d) (hτ0
   have := mul_le_mul_of_nonneg_left (add_le_add (add_le_add h1 h2) h3) hτ0
   linarith
 
+
+/-- The size factor `Q` of the rounded saddle evaluator: total error `≤ τ · Q` for tolerance `τ ≤ 1`. -/
+noncomputable def saddleRoundQ (i : ℕ) (c β K : ℝ) (n nE : ℕ) : ℝ :=
+  (n : ℝ) * (2 * (((i + 3 * n).factorial : ℕ) : ℝ) + Real.exp (2 * Real.pi * |c|) + 1) +
+    (((endPolyP i c β K nE).natDegree + 1 : ℕ) : ℝ) *
+      ((((((i + 3 * nE + 1).factorial : ℕ) : ℝ) *
+          ((K + 1) ^ i * Real.exp (2 * Real.pi * |β - 3 * c * K| + 2 * Real.pi * |c|))) + 1) *
+        ((((i + 3 * nE).factorial : ℕ) : ℝ) + 1)) +
+    (((endPolyP i c β K nE).natDegree + 1 : ℕ) : ℝ) *
+      ((((i + 3 * nE).factorial : ℕ) : ℝ) +
+        (((i + 3 * nE + 1).factorial : ℕ) : ℝ) *
+          ((K + 1) ^ i * Real.exp (2 * Real.pi * |β - 3 * c * K| + 2 * Real.pi * |c|)) + 1)
+
+/-- **Rounded saddle evaluator, error `≤ τ·Q`.** Any ingredients within `τ ≤ 1` of the exact ones
+give a rounded value within `τ · saddleRoundQ` of `saddleTotalApprox`. -/
+theorem saddleApprox_rounded_close (i : ℕ) (c β K : ℝ) (n nE : ℕ)
+    (x' y' z' w' : ℕ → ℂ) (ph' τ : ℝ) (ph'c : ℂ)
+    (hph : ph'c = ph')
+    (hβ : 0 < β) (hb1 : 1 ≤ 2 * (2 * Real.pi * β)) (hK : 0 ≤ K)
+    (hrate : 1 ≤ endRate c β K) (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1)
+    (hx : ∀ m < n, ‖x' m - saddleMomentCoeff i c m‖ ≤ τ)
+    (hy : ∀ m < n, ‖y' m - ((saddleFullMoment (2 * Real.pi * β) (i + 3 * m) : ℝ) : ℂ)‖ ≤ τ)
+    (hz : ∀ p < (endPolyP i c β K nE).natDegree + 1,
+      ‖z' p - (endPolyP i c β K nE).coeff p‖ ≤ τ)
+    (hw : ∀ p < (endPolyP i c β K nE).natDegree + 1,
+      ‖w' p - ((endMomentFull (endRate c β K) p : ℝ) : ℂ)‖ ≤ τ)
+    (hp : ‖ph'c - endPhase c β K‖ ≤ τ) :
+    ‖saddleApproxRounded ((endPolyP i c β K nE).natDegree + 1) n x' y' z' w' ph'c -
+        saddleTotalApprox i c β K n nE‖ ≤ τ * saddleRoundQ i c β K n nE := by
+  have hπ := Real.pi_pos
+  have hb : 0 < 2 * Real.pi * β := by positivity
+  have hdeg := endPolyP_natDegree_le i c β K nE
+  have hrt := saddleApprox_rounding_err i c β K n nE x' y' z' w' ph'c
+    (Real.exp (2 * Real.pi * |c|)) (2 * (((i + 3 * n).factorial : ℕ) : ℝ)) τ τ
+    ((((i + 3 * nE + 1).factorial : ℕ) : ℝ) *
+      ((K + 1) ^ i * Real.exp (2 * Real.pi * |β - 3 * c * K| + 2 * Real.pi * |c|)))
+    ((((i + 3 * nE).factorial : ℕ) : ℝ)) τ τ τ
+    (fun m _ => saddleMomentCoeff_norm_le i c m)
+    (fun m hm => by
+      refine (saddleFullMoment_cast_norm_le _ hb hb1 _).trans ?_
+      have : ((i + 3 * m).factorial : ℝ) ≤ ((i + 3 * n).factorial : ℝ) := by
+        exact_mod_cast Nat.factorial_le (by omega)
+      linarith)
+    hx hy
+    (fun p hp => endPolyP_coeff_norm_le i c β K nE hK p hp)
+    (fun p hp => by
+      obtain ⟨h0, _⟩ := endMomentFull_bounds (endRate c β K) hrate p
+      rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg h0]
+      refine (endMomentFull_bounds (endRate c β K) hrate p).2.trans ?_
+      exact_mod_cast Nat.factorial_le (by omega))
+    hz hw hp hτ0 hτ0 hτ0 hτ0 hτ0 (by positivity) (by positivity)
+  refine hrt.trans ?_
+  unfold saddleRoundQ
+  exact tol_arith _ _ τ _ _ _ _ (Nat.cast_nonneg _) (Nat.cast_nonneg _) hτ0 hτ1
+    (by positivity) (by positivity) (by positivity) (by positivity)
+
+/-- Tolerance choice: `τ = min 1 (ε/(Q+1))` satisfies `τ Q ≤ ε` and `1/τ ≤ max 1 ((Q+1)/ε)`. -/
+theorem round_tol_choice (Q ε : ℝ) (hQ : 0 ≤ Q) (hε : 0 < ε) :
+    ∃ τ : ℝ, 0 < τ ∧ τ ≤ 1 ∧ τ * Q ≤ ε ∧ 1 / τ ≤ max 1 ((Q + 1) / ε) := by
+  refine ⟨min 1 (ε / (Q + 1)), lt_min one_pos (by positivity), min_le_left _ _, ?_, ?_⟩
+  · have h1 : min 1 (ε / (Q + 1)) ≤ ε / (Q + 1) := min_le_right _ _
+    calc min 1 (ε / (Q + 1)) * Q ≤ ε / (Q + 1) * Q := mul_le_mul_of_nonneg_right h1 hQ
+      _ ≤ ε / (Q + 1) * (Q + 1) := mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+      _ = ε := by field_simp
+  · rcases le_total 1 (ε / (Q + 1)) with h | h
+    · rw [min_eq_left h]; simp
+    · rw [min_eq_right h, one_div_div]; exact le_max_right _ _
+
 end ThreeTen
 end DirichletDivisor
