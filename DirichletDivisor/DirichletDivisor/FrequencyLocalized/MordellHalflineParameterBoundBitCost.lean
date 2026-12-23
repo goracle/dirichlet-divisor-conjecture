@@ -50,7 +50,8 @@ theorem mordellHalfPositiveShiftNumerator_le_parameter
           (((2 * ell + 1) * ud : ℕ) : ℤ).natAbs :=
         Int.natAbs_add_le _ _
       _ = 2 * un.natAbs + (2 * ell + 1) * ud := by
-        simp [Int.natAbs_mul]
+        rw [Int.natAbs_natCast]
+        omega
   have hprod :
       (2 * ell + 1) * ud ≤ (2 * K + 1) * ud :=
     Nat.mul_le_mul_right ud (by omega)
@@ -72,7 +73,8 @@ theorem mordellHalfNegativeShiftNumerator_le_parameter
           (((2 * ell + 1) * ud : ℕ) : ℤ).natAbs :=
         Int.natAbs_add_le _ _
       _ = 2 * un.natAbs + (2 * ell + 1) * ud := by
-        simp [Int.natAbs_mul]
+        rw [Int.natAbs_natCast]
+        omega
   have hprod :
       (2 * ell + 1) * ud ≤ (2 * K + 1) * ud :=
     Nat.mul_le_mul_right ud (by omega)
