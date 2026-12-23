@@ -205,7 +205,7 @@ def mordellEntireStartBitBudget
 2*wFx, while the even numerator is wFx. -/
 def mordellEntireRatioBitBudget
     (p P vn vd sn sd : ℕ) : ℕ :=
-  mordellIntBitWidth (wFxRat p P vn vd sn sd) +
+  mordellWFxRatNumeratorBitBudget p P vn sd +
     mordellIntBitWidth (2 : ℤ)
 
 /-- Coordinate width of either entire-series chain after K products. -/
@@ -281,15 +281,15 @@ theorem mordellEntireFxProgram_fits
       (2 * (vd * sn) ^ 2) : ℤ)
   let O0 : GFx := ⟨-oWord, -oWord⟩
   let A := mordellEntireStartBitBudget p vn sd
-  let W := mordellIntBitWidth wFx
+  let W := mordellWFxRatNumeratorBitBudget p P vn sd
   let B := mordellEntireRatioBitBudget p P vn vd sn sd
   let chainWidth := mordellEntireChainBitBudget p P vn vd sn sd K
   let termWidth := chainWidth + 1
   let sumWidth := termWidth + mordellNatBitWidth K
   have hw : wFx.natAbs < 2 ^ W := by
-    exact mordellIntBitWidth_spec wFx
+    exact wFxRat_bitWidth_fits p P vn vd sn sd hvd hsn
   have hWle : W ≤ B := by
-    dsimp [B, mordellEntireRatioBitBudget]
+    dsimp [B, W, mordellEntireRatioBitBudget]
     omega
   have hEroot := mordellEntireE0InitialWord_fits p sn sd
   have hOroot := mordellEntireO0InitialWord_fits p vn vd sn sd
@@ -430,6 +430,7 @@ theorem mordellEntireFxProgram_fits
   constructor
   · simpa [mordellEntireProgramBitBudget, mordellEntireChainBitBudget,
       mordellEntireStartBitBudget, mordellEntireRatioBitBudget,
+      mordellWFxRatNumeratorBitBudget,
       sumWidth, termWidth, chainWidth, A, B, W, wFx, E0, O0, oWord] using hRe
   · simpa [mordellEntireProgramBitBudget, mordellEntireChainBitBudget,
       mordellEntireStartBitBudget, mordellEntireRatioBitBudget,
