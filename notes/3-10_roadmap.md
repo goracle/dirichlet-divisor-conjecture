@@ -4138,3 +4138,30 @@ new binary evaluator, its error recurrence, and the updated leaf contract
 have not yet been checked by the user's local Lake build. The centered
 half-line magnitude contract remains separate and is still the next
 non-geometric external obligation.
+
+## 2026-12-23 low-mode: close the centered paired-halfline magnitude contract
+
+Added `MordellCenteredHalflineMagnitude.lean` and registered it in the
+umbrella. For a centered real argument `|u| ≤ 1/2), the real linear
+exponential in the Mordell integrand is dominated by the growth of
+`cosh(πθy)` on the positive half-line. The proof establishes the uniform
+pointwise majorant
+`‖mordellG σ u y‖ ≤ 4 exp(-πσ y²)` for `y ≥ 0`.
+
+After integration this gives
+`‖mordellHalf σ u‖ ≤ 2/√σ`, and applying the same estimate to `-u`
+gives the paired bound
+`‖mordellHalf σ u + mordellHalf σ (-u)‖ ≤ 4/√σ`.
+
+The new module instantiates
+`ThetaCenteredHalflineMagnitudeOracle` with the explicit value
+`4/√(2τ)`. It also exposes
+`thetaEvalFixedPointConcreteClosed_error`, which uses both the concrete
+binary geometric leaf and the concrete centered-halfline oracle. Thus the
+recursive end-to-end error theorem no longer takes a caller-supplied
+half-line magnitude estimate.
+
+**Validation state:** source and umbrella import are on `main`, but this
+new integral majorant, oracle instantiation, and combined theorem have not
+yet been checked by the user's local Lake build. The geometric leaf changes
+also remain pending validation. No completion percentage is increased.
