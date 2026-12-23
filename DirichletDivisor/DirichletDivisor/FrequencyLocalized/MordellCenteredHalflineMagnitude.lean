@@ -491,5 +491,144 @@ theorem thetaEvalFixedPointConcreteBoundaryErrorBound_dual_le_cap
       q P Q C N Jr K S D 0 0 z τ hz hτ hτpos
       (mordellKernelBoundaryArg_zero_abs_le z τ hzHalf hτpos hτ4)
 
+
+/-- The fixed-point theta prefactor error with the rational lower bound
+for τ substituted for its analytic scale. -/
+noncomputable def thetaPrefactorFxTotalErrorBoundSqrtD
+    (q P D : ℕ) : ℝ :=
+  2 / 2 ^ (q + 2) +
+    (Real.sqrt (D : ℝ) + 1 / 2 ^ (q + 2)) *
+      thetaRationalPhaseError q P
+
+/-- Rationality of τ gives a uniform √D bound for the complete prefactor
+error at every recursive level. -/
+theorem thetaPrefactorFxTotalErrorBound_le_sqrtD
+    (q P D : ℕ) (τ : ℝ) (hτ : ThetaTauRat D τ) (hτpos : 0 < τ) :
+    thetaPrefactorFxTotalErrorBound q P τ ≤
+      thetaPrefactorFxTotalErrorBoundSqrtD q P D := by
+  have hroot : 0 < Real.sqrt (2 * τ) := Real.sqrt_pos.2 (by linarith)
+  have hD : (0 : ℝ) < D := by
+    obtain ⟨u, m, hm, hmD, _⟩ := hτ
+    exact_mod_cast (lt_of_lt_of_le hm hmD)
+  have hτlower := hτ.lower_bound hτpos
+  have hprod : 1 ≤ (D : ℝ) * (2 * τ) := by
+    rw [div_le_iff₀ (by positivity : (0 : ℝ) < 2 * (D : ℝ))] at hτlower
+    nlinarith
+  have hprodRoot :
+      1 ≤ Real.sqrt (D : ℝ) * Real.sqrt (2 * τ) := by
+    have h := Real.sqrt_le_sqrt hprod
+    simpa [Real.sqrt_mul (Nat.cast_nonneg D)] using h
+  have hrecip :
+      1 / Real.sqrt (2 * τ) ≤ Real.sqrt (D : ℝ) :=
+    (div_le_iff₀ hroot).2 hprodRoot
+  unfold thetaPrefactorFxTotalErrorBound
+    thetaPrefactorFxTotalErrorBoundSqrtD
+  have hphase : 0 ≤ thetaRationalPhaseError q P := by
+    unfold thetaRationalPhaseError
+    positivity
+  have hfactor :
+      0 ≤ thetaRationalPhaseError q P := hphase
+  exact add_le_add_left
+    (mul_le_mul_of_nonneg_right
+      (add_le_add_right hrecip _) hfactor) _
+
+/-- The Gaussian correction error is exactly twice the fixed-point
+prefactor error bound. -/
+theorem mordellKShiftGaussianFxErrorBound_eq_prefactor
+    (q P : ℕ) (τ : ℝ) :
+    mordellKShiftGaussianFxErrorBound q P τ =
+      2 * thetaPrefactorFxTotalErrorBound q P τ := by
+  unfold mordellKShiftGaussianFxErrorBound thetaPrefactorFxTotalErrorBound
+  ring
+
+/-- A Gaussian correction therefore has the uniform bound obtained by
+replacing 1/√(2τ) with √D. -/
+theorem mordellKShiftGaussianFxErrorBound_le_sqrtD
+    (q P D : ℕ) (τ : ℝ) (hτ : ThetaTauRat D τ) (hτpos : 0 < τ) :
+    mordellKShiftGaussianFxErrorBound q P τ ≤
+      2 * thetaPrefactorFxTotalErrorBoundSqrtD q P D := by
+  rw [mordellKShiftGaussianFxErrorBound_eq_prefactor]
+  exact mul_le_mul_of_nonneg_left
+    (thetaPrefactorFxTotalErrorBound_le_sqrtD q P D τ hτ hτpos)
+    (by norm_num)
+
+/-- Boundary error cap entirely in terms of the rational denominator D.
+The centered arithmetic error is preserved unchanged. -/
+noncomputable def thetaEvalFixedPointConcreteBoundaryErrorBoundSqrtDCap
+    (q P Q C N Jr K S D boundaryM boundaryN sn sd : ℕ)
+    (z τ : ℝ) (hz : ThetaZRat S z) (hτ : ThetaTauRat D τ) : ℝ :=
+  let R := mordellKernelBoundaryCenteredRep
+    S D boundaryM boundaryN z τ hz hτ
+  let εCenter := mordellKernelCenteredConcreteErrorBound
+    q P Q C N Jr K (2 * S * D) sn sd τ R
+    (4 / Real.sqrt (2 * τ))
+  let εPref := thetaPrefactorFxTotalErrorBoundSqrtD q P D
+  1 / 2 ^ (q + 2) +
+    (1 / 2) *
+      (1 / 2 ^ (q + 2) +
+        (1 + thetaRationalPhaseError q P) *
+          (εCenter + 4 * εPref) +
+        thetaRationalPhaseError q P * (8 * Real.sqrt (D : ℝ)))
+
+/-- The previous error cap is dominated by its denominator-only form. -/
+theorem thetaEvalFixedPointConcreteBoundaryErrorBoundCap_le_sqrtD
+    (q P Q C N Jr K S D boundaryM boundaryN sn sd : ℕ)
+    (z τ : ℝ) (hz : ThetaZRat S z) (hτ : ThetaTauRat D τ)
+    (hτpos : 0 < τ) :
+    thetaEvalFixedPointConcreteBoundaryErrorBoundCap
+        q P Q C N Jr K S D boundaryM boundaryN sn sd
+        z τ hz hτ hτpos ≤
+      thetaEvalFixedPointConcreteBoundaryErrorBoundSqrtDCap
+        q P Q C N Jr K S D boundaryM boundaryN sn sd z τ hz hτ := by
+  let R := mordellKernelBoundaryCenteredRep
+    S D boundaryM boundaryN z τ hz hτ
+  let εCenter := mordellKernelCenteredConcreteErrorBound
+    q P Q C N Jr K (2 * S * D) sn sd τ R
+    (4 / Real.sqrt (2 * τ))
+  let εPhase := thetaRationalPhaseError q P
+  let εPref := thetaPrefactorFxTotalErrorBound q P τ
+  let εPrefCap := thetaPrefactorFxTotalErrorBoundSqrtD q P D
+  have hPref := thetaPrefactorFxTotalErrorBound_le_sqrtD q P D τ hτ hτpos
+  have hShift := mordellKShiftGaussianFxErrorBound_le_sqrtD q P D τ hτ hτpos
+  have hMag :
+      8 / Real.sqrt (2 * τ) ≤ 8 * Real.sqrt (D : ℝ) := by
+    have hroot : 0 < Real.sqrt (2 * τ) :=
+      Real.sqrt_pos.2 (by linarith)
+    have hD : (0 : ℝ) < D := by
+      obtain ⟨u, m, hm, hmD, _⟩ := hτ
+      exact_mod_cast (lt_of_lt_of_le hm hmD)
+    have hτlower := hτ.lower_bound hτpos
+    have hprod : 1 ≤ (D : ℝ) * (2 * τ) := by
+      rw [div_le_iff₀ (by positivity : (0 : ℝ) < 2 * (D : ℝ))] at hτlower
+      nlinarith
+    have hprodRoot :
+        1 ≤ Real.sqrt (D : ℝ) * Real.sqrt (2 * τ) := by
+      have h := Real.sqrt_le_sqrt hprod
+      simpa [Real.sqrt_mul (Nat.cast_nonneg D)] using h
+    have hrecip :
+        1 / Real.sqrt (2 * τ) ≤ Real.sqrt (D : ℝ) :=
+      (div_le_iff₀ hroot).2 hprodRoot
+    calc
+      8 / Real.sqrt (2 * τ) = 8 * (1 / Real.sqrt (2 * τ)) := by ring
+      _ ≤ 8 * Real.sqrt (D : ℝ) :=
+        mul_le_mul_of_nonneg_left hrecip (by norm_num)
+  have hPhase0 : 0 ≤ εPhase := by
+    dsimp [εPhase, thetaRationalPhaseError]
+    positivity
+  have hFactor0 : 0 ≤ 1 + εPhase := by positivity
+  have hCap :
+      εCenter + 2 * mordellKShiftGaussianFxErrorBound q P τ
+        ≤ εCenter + 4 * εPrefCap := by
+    rw [mordellKShiftGaussianFxErrorBound_eq_prefactor]
+    exact add_le_add_left
+      (by nlinarith [hPref]) _
+  have hCap' :=
+    mul_le_mul_of_nonneg_left hCap hFactor0
+  have hMag' := mul_le_mul_of_nonneg_left hMag hPhase0
+  unfold thetaEvalFixedPointConcreteBoundaryErrorBoundCap
+    thetaEvalFixedPointConcreteBoundaryErrorBoundSqrtDCap
+  dsimp [R, εCenter, εPref, εPrefCap, εPhase]
+  nlinarith
+
 end ThreeTen
 end DirichletDivisor
