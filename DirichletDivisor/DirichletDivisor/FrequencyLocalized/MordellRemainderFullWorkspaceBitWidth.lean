@@ -321,6 +321,8 @@ theorem mordellRemainderConcreteWeightedSum_rawWorkspace_fits
         2 ^ Wsum := by
     simpa [mordellRapproxConcreteSumFx, mordellRapproxWeightedSumFx] using hFinal.2
   exact ⟨
+    hraw,
+    hround,
     mordellRemainderCoefficientInputs_rawWorkspace_fits
       p P sn sd Jr hsd,
     hRow,
@@ -331,9 +333,7 @@ theorem mordellRemainderConcreteWeightedSum_rawWorkspace_fits
     hWeightW,
     hMulW,
     hSumW,
-    hraw,
-    hround,
-    hprefix,
+    fun k hk => hprefix k hk,
     lt_of_lt_of_le hFinalRe (mordellTwoPow_mono hSumW),
     lt_of_lt_of_le hFinalIm (mordellTwoPow_mono hSumW)⟩
 
