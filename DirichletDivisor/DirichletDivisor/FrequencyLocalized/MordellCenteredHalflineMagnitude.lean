@@ -780,5 +780,38 @@ theorem thetaEvalFixedPointConcreteClosed_error_boundaryCap
     (Nat.log 2 n + 1) n S D z τ hz hτRat hτ4 hzHalf hτ0
   exact hClosed.trans hCap
 
+
+/-- Rational quadratic denominator D controls the inverse square-root scale:
+1/√(2τ) ≤ √D. -/
+theorem thetaTauRat_invSqrt_le_sqrtD
+    (D : ℕ) (τ : ℝ) (hτ : ThetaTauRat D τ) (hτpos : 0 < τ) :
+    1 / Real.sqrt (2 * τ) ≤ Real.sqrt (D : ℝ) := by
+  have hroot : 0 < Real.sqrt (2 * τ) := Real.sqrt_pos.2 (by linarith)
+  have hD : (0 : ℝ) < D := by
+    obtain ⟨u, m, hm, hmD, _⟩ := hτ
+    exact_mod_cast (lt_of_lt_of_le hm hmD)
+  have hτlower := hτ.lower_bound hτpos
+  have hprod : 1 ≤ (D : ℝ) * (2 * τ) := by
+    rw [div_le_iff₀ (by positivity : (0 : ℝ) < 2 * (D : ℝ))] at hτlower
+    nlinarith
+  have hprodRoot :
+      1 ≤ Real.sqrt (D : ℝ) * Real.sqrt (2 * τ) := by
+    have h := Real.sqrt_le_sqrt hprod
+    simpa [Real.sqrt_mul (Nat.cast_nonneg D)] using h
+  exact (div_le_iff₀ hroot).2 hprodRoot
+
+/-- Both multiplicative coefficients in the positive-τ theta error
+recurrence are bounded using only the denominator D. -/
+theorem thetaEvalFixedPointConcreteErrorAuxBoundaryCap_stepCoefficients_le_sqrtD
+    (q P D : ℕ) (τ : ℝ) (hτ : ThetaTauRat D τ) (hτpos : 0 < τ) :
+    (1 / Real.sqrt (2 * τ) +
+        thetaPrefactorFxTotalErrorBound q P τ ≤
+      Real.sqrt (D : ℝ) + thetaPrefactorFxTotalErrorBoundSqrtD q P D) ∧
+    thetaPrefactorFxTotalErrorBound q P τ ≤
+      thetaPrefactorFxTotalErrorBoundSqrtD q P D := by
+  have hroot := thetaTauRat_invSqrt_le_sqrtD D τ hτ hτpos
+  have hPref := thetaPrefactorFxTotalErrorBound_le_sqrtD q P D τ hτ hτpos
+  exact ⟨add_le_add hroot hPref, hPref⟩
+
 end ThreeTen
 end DirichletDivisor
