@@ -468,6 +468,95 @@ theorem mordellEntireEInputWorkspace_components_le
     le_trans (Nat.le_max_left _ _) (Nat.le_max_right _ _),
     le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _)⟩
 
+/-- The multiplication trees inside wFxRat and its initial square-root
+radicands are separately bounded. The four-factor chain covers the
+`vn^2 * sd * 2^p` numerator subtree and `vd^2 * sn * 2^P`
+denominator subtree; the two natural product bounds cover the O0
+rational radicand preparation. -/
+theorem mordellEntireEInputProductTemporaries_fits
+    (p P vn vd sn sd : ℕ) :
+    mordellIntMul4Chain_fits
+      (vn : ℤ) (vn : ℤ) (sd : ℤ) (2 ^ p : ℤ)
+      (mordellIntBitWidth (vn : ℤ))
+      (mordellIntBitWidth (vn : ℤ))
+      (mordellIntBitWidth (sd : ℤ))
+      (mordellIntBitWidth (2 ^ p : ℤ))
+      (mordellIntBitWidth_spec (vn : ℤ))
+      (mordellIntBitWidth_spec (vn : ℤ))
+      (mordellIntBitWidth_spec (sd : ℤ))
+      (mordellIntBitWidth_spec (2 ^ p : ℤ)) ∧
+    mordellIntMul4Chain_fits
+      (vd : ℤ) (vd : ℤ) (sn : ℤ) (2 ^ P : ℤ)
+      (mordellIntBitWidth (vd : ℤ))
+      (mordellIntBitWidth (vd : ℤ))
+      (mordellIntBitWidth (sn : ℤ))
+      (mordellIntBitWidth (2 ^ P : ℤ))
+      (mordellIntBitWidth_spec (vd : ℤ))
+      (mordellIntBitWidth_spec (vd : ℤ))
+      (mordellIntBitWidth_spec (sn : ℤ))
+      (mordellIntBitWidth_spec (2 ^ P : ℤ)) ∧
+    mordellWFxRatNumerator_fits p P vn sd ∧
+    mordellWFxRatDenominator_fits P vd sn ∧
+    mordellNatMul_fits vn sd
+      (mordellNatBitWidth vn) (mordellNatBitWidth sd)
+      (mordellNatBitWidth_spec vn) (mordellNatBitWidth_spec sd) ∧
+    mordellNatMul_fits vd sn
+      (mordellNatBitWidth vd) (mordellNatBitWidth sn)
+      (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn) ∧
+    mordellNatMul_fits (vd * sn) (vd * sn)
+      (mordellNatMulBitBudget
+        (mordellNatBitWidth vd) (mordellNatBitWidth sn))
+      (mordellNatMulBitBudget
+        (mordellNatBitWidth vd) (mordellNatBitWidth sn))
+      (by
+        exact mordellNatMul_fits vd sn
+          (mordellNatBitWidth vd) (mordellNatBitWidth sn)
+          (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn))
+      (by
+        exact mordellNatMul_fits vd sn
+          (mordellNatBitWidth vd) (mordellNatBitWidth sn)
+          (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn)) := by
+  exact ⟨
+    mordellIntMul4Chain_fits
+      (vn : ℤ) (vn : ℤ) (sd : ℤ) (2 ^ p : ℤ)
+      (mordellIntBitWidth (vn : ℤ))
+      (mordellIntBitWidth (vn : ℤ))
+      (mordellIntBitWidth (sd : ℤ))
+      (mordellIntBitWidth (2 ^ p : ℤ))
+      (mordellIntBitWidth_spec (vn : ℤ))
+      (mordellIntBitWidth_spec (vn : ℤ))
+      (mordellIntBitWidth_spec (sd : ℤ))
+      (mordellIntBitWidth_spec (2 ^ p : ℤ)),
+    mordellIntMul4Chain_fits
+      (vd : ℤ) (vd : ℤ) (sn : ℤ) (2 ^ P : ℤ)
+      (mordellIntBitWidth (vd : ℤ))
+      (mordellIntBitWidth (vd : ℤ))
+      (mordellIntBitWidth (sn : ℤ))
+      (mordellIntBitWidth (2 ^ P : ℤ))
+      (mordellIntBitWidth_spec (vd : ℤ))
+      (mordellIntBitWidth_spec (vd : ℤ))
+      (mordellIntBitWidth_spec (sn : ℤ))
+      (mordellIntBitWidth_spec (2 ^ P : ℤ)),
+    mordellWFxRatNumerator_fits p P vn sd,
+    mordellWFxRatDenominator_fits P vd sn,
+    mordellNatMul_fits vn sd
+      (mordellNatBitWidth vn) (mordellNatBitWidth sd)
+      (mordellNatBitWidth_spec vn) (mordellNatBitWidth_spec sd),
+    mordellNatMul_fits vd sn
+      (mordellNatBitWidth vd) (mordellNatBitWidth sn)
+      (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn),
+    mordellNatMul_fits (vd * sn) (vd * sn)
+      (mordellNatMulBitBudget
+        (mordellNatBitWidth vd) (mordellNatBitWidth sn))
+      (mordellNatMulBitBudget
+        (mordellNatBitWidth vd) (mordellNatBitWidth sn))
+      (mordellNatMul_fits vd sn
+        (mordellNatBitWidth vd) (mordellNatBitWidth sn)
+        (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn))
+      (mordellNatMul_fits vd sn
+        (mordellNatBitWidth vd) (mordellNatBitWidth sn)
+        (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn))⟩
+
 /-- The actual entire-series rational scale word, both rounded-division
 temporaries and both square-root constructors are bounded explicitly. -/
 theorem mordellEntireEInputRawWorkspace_fits
