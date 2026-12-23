@@ -3194,3 +3194,17 @@ Both modules are imported into `FrequencyLocalized.lean`. They are source additi
 the next user-run full build. This closes the algebraic specification gap for the remainder
 coefficients, but not their GFx implementation/error propagation or the final low-mode bit-cost
 certificate. Claude's `Quad*`, `QuadI2*`, and `Cubic*` middle-mode files were not modified.
+
+
+## 2026-12-22: fixed-point step for the recursive low-mode coefficients
+
+`MordellCoefFixedPointStep.lean` defines the fixed-point convolution update for the
+Mordell remainder coefficients using the existing GFx arithmetic. It proves a one-step
+error bound in terms of the errors in the Gaussian coefficient, cosh coefficients, and
+previous coefficient words, plus one (2^{-p}) rounding charge per product. A second theorem
+specializes the generic ledger to the exact recursive coefficients `mordellCoefRec`.
+
+This moves beyond a formal recurrence: the arithmetic shape of one coefficient update and its
+numerical error propagation are now explicit. Still open are the fixed-point constructors for
+the h/g inputs, a stored coefficient table across successive updates, the remainder-sum ledger,
+and full bit-cost integration. Source added and imported; awaiting local build validation.
