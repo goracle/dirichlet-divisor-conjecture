@@ -194,5 +194,177 @@ theorem mordellRemainderCoefficientTable_allEntries_fit
   exact mordellCoefFxTable_coordinateBitWidth_fits
     p G H Jr gHat hHat hg hh Jr le_rfl k hk
 
+
+/-! ## One workspace for the row's raw products and every sumFx prefix -/
+
+/-- The final table-entry width dominates all earlier stage budgets. -/
+theorem mordellRemainderCoefficientTableBitBudget_le
+    (G H n Jr : ℕ) (hn : n ≤ Jr) :
+    mordellRemainderCoefficientTableBitBudget G H n ≤
+      mordellRemainderCoefficientTableBitBudget G H Jr := by
+  induction Jr with
+  | zero =>
+      have hn0 : n = 0 := by omega
+      subst n
+      rfl
+  | succ Jr ih =>
+      by_cases h : n ≤ Jr
+      · exact le_trans (ih h)
+          (mordellRemainderCoefficientTableBitBudget_mono G H Jr)
+      · have hnEq : n = Jr + 1 := by omega
+        subst n
+        exact le_rfl
+
+/-- One raw multiplication-row workspace covers the four coordinate
+products, both bilinear numerators, doubled rounding numerators, dyadic
+bias and denominator for every convolution product in every row up to Jr. -/
+def mordellRemainderCoefficientMulWorkspaceBitBudget
+    (p G H Jr : ℕ) : ℕ :=
+  mordellGFxMulRWorkspaceBitBudget p H
+    (mordellRemainderCoefficientTableBitBudget G H Jr)
+
+/-- Uniform term width for all rounded products in the persistent
+coefficient-table convolution. -/
+def mordellRemainderCoefficientTermBitBudget
+    (G H Jr : ℕ) : ℕ :=
+  mordellGFxMulBitBudget H
+    (mordellRemainderCoefficientTableBitBudget G H Jr)
+
+/-- Uniform prefix-sum width for every convolution row and every
+intermediate sumFx accumulator within that row. -/
+def mordellRemainderCoefficientRowSumBitBudget
+    (G H Jr : ℕ) : ℕ :=
+  mordellRemainderCoefficientTermBitBudget G H Jr +
+    mordellNatBitWidth Jr
+
+/-- For a row n with n+1≤Jr, every rounded-product raw temporary and
+every partial sumFx accumulator has a common source-derived bound.
+For i>n, the natural subtraction n-i is zero; this is harmless and lets
+the same finite term stream certify every prefix of the row. -/
+theorem mordellCoefRecStepFx_rawWorkspace_fits
+    (p G H Jr n : ℕ) (gHat hHat : ℕ → GFx)
+    (hg : ∀ j, j ≤ Jr,
+      (gHat j).re.natAbs < 2 ^ G ∧
+      (gHat j).im.natAbs < 2 ^ G)
+    (hh : ∀ j, j ≤ Jr,
+      (hHat j).re.natAbs < 2 ^ H ∧
+      (hHat j).im.natAbs < 2 ^ H)
+    (hn : n + 1 ≤ Jr) :
+    let C := mordellRemainderCoefficientTableBitBudget G H n
+    let Cmax := mordellRemainderCoefficientTableBitBudget G H Jr
+    let oldTable := mordellCoefFxTable p gHat hHat n
+    let terms := fun i => GFx.mulR p (hHat (i + 1)) (oldTable (n - i))
+    (∀ i < Jr,
+      mordellGFxMulR_rawTemporaries_fits p
+        (hHat (i + 1)) (oldTable (n - i)) H Cmax
+        (hh (i + 1) (by omega)).1
+        (hh (i + 1) (by omega)).2
+        (mordellCoefFxTable_coordinateBitWidth_fits
+          p G H Jr gHat hHat hg hh n (by omega) (n - i) (by omega)).1
+        (mordellCoefFxTable_coordinateBitWidth_fits
+          p G H Jr gHat hHat hg hh n (by omega) (n - i) (by omega)).2) ∧
+    (∀ k, k ≤ n + 1 →
+      (GFx.sumFx terms k).re.natAbs <
+        2 ^ mordellRemainderCoefficientRowSumBitBudget G H Jr ∧
+      (GFx.sumFx terms k).im.natAbs <
+        2 ^ mordellRemainderCoefficientRowSumBitBudget G H Jr) := by
+  dsimp
+  let C := mordellRemainderCoefficientTableBitBudget G H n
+  let Cmax := mordellRemainderCoefficientTableBitBudget G H Jr
+  let terms : ℕ → GFx := fun i =>
+    GFx.mulR p (hHat (i + 1))
+      (mordellCoefFxTable p gHat hHat n (n - i))
+  let termWidth := mordellGFxMulBitBudget H Cmax
+  have hC : C ≤ Cmax :=
+    mordellRemainderCoefficientTableBitBudget_le G H n Jr (by omega)
+  have hterms : ∀ i < Jr,
+      (terms i).re.natAbs < 2 ^ termWidth ∧
+      (terms i).im.natAbs < 2 ^ termWidth := by
+    intro i hi
+    have hhi : i + 1 ≤ Jr := by omega
+    have hci : n - i ≤ n := by omega
+    have hH := hh (i + 1) hhi
+    have hTable :=
+      mordellCoefFxTable_coordinateBitWidth_fits
+        p G H Jr gHat hHat hg hh n (by omega) (n - i) hci
+    have hTableMaxRe :
+        (mordellCoefFxTable p gHat hHat n (n - i)).re.natAbs <
+          2 ^ Cmax :=
+      lt_of_lt_of_le hTable.1 (mordellTwoPow_mono hC)
+    have hTableMaxIm :
+        (mordellCoefFxTable p gHat hHat n (n - i)).im.natAbs <
+          2 ^ Cmax :=
+      lt_of_lt_of_le hTable.2 (mordellTwoPow_mono hC)
+    simpa [terms, termWidth, mordellGFxMulBitBudget] using
+      mordellGFxMulR_fits p (hHat (i + 1))
+        (mordellCoefFxTable p gHat hHat n (n - i))
+        H Cmax hH.1 hH.2 hTableMaxRe hTableMaxIm
+  have hprefix : ∀ k, k ≤ n + 1 →
+      (GFx.sumFx terms k).re.natAbs <
+        2 ^ (termWidth + mordellNatBitWidth Jr) ∧
+      (GFx.sumFx terms k).im.natAbs <
+        2 ^ (termWidth + mordellNatBitWidth Jr) := by
+    intro k hk
+    have hkJr : k ≤ Jr := by omega
+    exact mordellGFxSumFx_prefix_fits terms k Jr termWidth hkJr hterms
+  refine ⟨?_, ?_⟩
+  · intro i hi
+    have hhi : i + 1 ≤ Jr := by omega
+    have hci : n - i ≤ n := by omega
+    have hH := hh (i + 1) hhi
+    have hTable :=
+      mordellCoefFxTable_coordinateBitWidth_fits
+        p G H Jr gHat hHat hg hh n (by omega) (n - i) hci
+    have hTableMaxRe :
+        (mordellCoefFxTable p gHat hHat n (n - i)).re.natAbs <
+          2 ^ Cmax :=
+      lt_of_lt_of_le hTable.1 (mordellTwoPow_mono hC)
+    have hTableMaxIm :
+        (mordellCoefFxTable p gHat hHat n (n - i)).im.natAbs <
+          2 ^ Cmax :=
+      lt_of_lt_of_le hTable.2 (mordellTwoPow_mono hC)
+    exact mordellGFxMulR_rawTemporaries_fits p (hHat (i + 1))
+      (mordellCoefFxTable p gHat hHat n (n - i))
+      H Cmax hH.1 hH.2 hTableMaxRe hTableMaxIm
+  · intro k hk
+    simpa [termWidth, mordellRemainderCoefficientRowSumBitBudget,
+      mordellRemainderCoefficientTermBitBudget, Cmax] using hprefix k hk
+
+/-- Full table/row workspace: input-coordinate widths, all retained table
+entries, every raw rounded-product temporary, and every partial convolution
+sum are bounded by one computed W. -/
+def mordellRemainderCoefficientTableFullWorkspaceBitBudget
+    (p G H Jr : ℕ) : ℕ :=
+  max (max G H)
+    (max
+      (mordellRemainderCoefficientTableBitBudget G H Jr)
+      (max
+        (mordellRemainderCoefficientMulWorkspaceBitBudget p G H Jr)
+        (mordellRemainderCoefficientRowSumBitBudget G H Jr)))
+
+/-- The component budgets are all bounded by the single coefficient-table
+workspace. -/
+theorem mordellRemainderCoefficientTableFullWorkspace_components_le
+    (p G H Jr : ℕ) :
+    G ≤ mordellRemainderCoefficientTableFullWorkspaceBitBudget p G H Jr ∧
+    H ≤ mordellRemainderCoefficientTableFullWorkspaceBitBudget p G H Jr ∧
+    mordellRemainderCoefficientTableBitBudget G H Jr ≤
+      mordellRemainderCoefficientTableFullWorkspaceBitBudget p G H Jr ∧
+    mordellRemainderCoefficientMulWorkspaceBitBudget p G H Jr ≤
+      mordellRemainderCoefficientTableFullWorkspaceBitBudget p G H Jr ∧
+    mordellRemainderCoefficientRowSumBitBudget G H Jr ≤
+      mordellRemainderCoefficientTableFullWorkspaceBitBudget p G H Jr := by
+  dsimp [mordellRemainderCoefficientTableFullWorkspaceBitBudget]
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · exact le_trans (Nat.le_max_left G H) (Nat.le_max_left _ _)
+  · exact le_trans (Nat.le_max_right G H) (Nat.le_max_left _ _)
+  · exact le_trans (Nat.le_max_right (max G H) _)
+      (Nat.le_max_left _ _)
+  · exact le_trans (Nat.le_max_right (max G H) _)
+      (le_trans (Nat.le_max_right _ _) (Nat.le_max_left _ _))
+  · exact le_trans (Nat.le_max_right (max G H) _)
+      (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _))
+
+
 end ThreeTen
 end DirichletDivisor
