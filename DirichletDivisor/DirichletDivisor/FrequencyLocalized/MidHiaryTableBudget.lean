@@ -323,6 +323,10 @@ theorem mid_hiary_actual_six_grid_shell_sum_le
         (max 1 (Q j)) ^ 4 ≤
           (max 1 (2 * (N : ℝ) ^ (11 / 30 : ℝ) / X j)) ^ 4 :=
       pow_le_pow_left₀ (by positivity) hQmax 4
+    have hΛ0 : 0 ≤ midHiaryLambda (ν j) :=
+      le_trans (by norm_num) hΛ
+    have hpre : 0 ≤ midHiaryGridPrefactor (midHiaryLambda (ν j)) :=
+      mul_nonneg (by norm_num) (pow_nonneg hΛ0 5)
     have hcount :=
       mid_hiary_six_grid_count_le (M j) (Nt j)
         (midHiaryLambda (ν j)) ((K j) ^ μ)
@@ -335,7 +339,7 @@ theorem mid_hiary_actual_six_grid_shell_sum_le
             (max 1 (Q j)) ^ 4 := by rw [hKmu4]
       _ ≤ midHiaryGridPrefactor (midHiaryLambda (ν j)) *
             (max 1 (2 * (N : ℝ) ^ (11 / 30 : ℝ) / X j)) ^ 4 :=
-          mul_le_mul_of_nonneg_left hQpow (by positivity)
+          mul_le_mul_of_nonneg_left hQpow hpre
   calc
     (∑ j ∈ Finset.range J, 105 ^ 6 * (Nt j) ^ 3 * M j)
         ≤ ∑ j ∈ Finset.range J,
