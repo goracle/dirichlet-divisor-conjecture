@@ -458,10 +458,8 @@ theorem thetaGeometricPairFx_error
                 thetaSum (n + 1) z 0 =
                   exactHalf.2 * (1 + exactHalf.1) +
                     exactHalf.1 * exactHalf.1 := by
-              rw [hindex]
-              rw [thetaSum_zero_double] at hExactSum0
-              simpa [exactHalf, thetaGeometricPairExact,
-                pow_mul, pow_two, mul_pow, Nat.mul_comm] using hExactSum0
+              rw [hindex, thetaSum_zero_odd, thetaSum_zero_double,
+                thetaGeomExactPhase_pow_double]
             have hep2 : 0 ≤ (thetaGeometricPairFxError γ p m).1 *
                 (2 + (thetaGeometricPairFxError γ p m).1) + 1 / 2 ^ p := by
               have hδ : (0 : ℝ) ≤ 1 / 2 ^ p := by positivity
