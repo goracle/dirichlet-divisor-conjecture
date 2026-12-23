@@ -240,5 +240,117 @@ theorem mid_hiary_table_shell_sum_le
     cubic_table_budget_balanced N hNpos J P hP hJ hPN
   exact hWeighted.trans hBudget
 
+
+/-- **Actual six-grid cardinality, summed over middle-band shells.**
+
+For each shell, let `Q j` be its cubic-key cap and `K j` its shortened
+sum length.  The logarithmic choice
+`mu = log_{K j}(max 1 (Q j))` gives
+`K j ^ mu = max 1 (Q j)).  If the three table-dimension inequalities
+`M^3 <= Nt`, `M <= Lambda * Nt`, and
+`Nt <= Lambda * K^mu` hold, the actual six-grid point count is bounded
+by the shell envelope already summed in
+`mid_hiary_table_shell_sum_le`.
+
+This is the concrete grid-cardinality consequence of the shell budget.
+It still does not count the arithmetic operations used to fill the table. -/
+theorem mid_hiary_actual_six_grid_shell_sum_le
+    (Cν : ℝ) (hCν : 0 ≤ Cν) :
+    ∃ N₀ : ℝ, 2 ≤ N₀ ∧
+      ∀ N J : ℕ, ∀ X ν K Q M Nt : ℕ → ℝ,
+        N₀ ≤ (N : ℝ) →
+        (J : ℝ) ≤ (N : ℝ) ^ (4 / 15 : ℝ) →
+        (∀ j, 2 ^ j * (N : ℝ) ^ (3 / 10 : ℝ) ≤ X j) →
+        (∀ j ∈ Finset.range J,
+          1 ≤ ν j ∧
+            ν j ≤ Cν * (Real.log (N : ℝ) + 1) ^ 2) →
+        (∀ j ∈ Finset.range J,
+          1 < K j ∧
+            0 ≤ Q j ∧
+            Q j ≤ K j ∧
+            Q j ≤ 2 * (N : ℝ) ^ (11 / 30 : ℝ) / X j ∧
+            1 ≤ M j ∧
+            (M j) ^ 3 ≤ Nt j ∧
+            M j ≤ midHiaryLambda (ν j) * Nt j ∧
+            Nt j ≤ midHiaryLambda (ν j) *
+              (K j) ^ Real.logb (K j) (max 1 (Q j))) →
+        (∑ j ∈ Finset.range J, 105 ^ 6 * (Nt j) ^ 3 * M j) ≤
+          (N : ℝ) ^ (3 / 10 : ℝ) := by
+  obtain ⟨N₀, hN₀, hbudget⟩ :=
+    mid_hiary_table_shell_sum_le Cν hCν
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N J X ν K Q M Nt hN hJ hX hν htable
+  have hνold : ∀ j ∈ Finset.range J,
+      0 ≤ ν j ∧ ν j ≤ Cν * (Real.log (N : ℝ) + 1) ^ 2 := by
+    intro j hj
+    exact ⟨le_trans (by norm_num) (hν j hj).1, (hν j hj).2⟩
+  have hproxy := hbudget N J X ν hN hJ hX hνold
+  have hgrid :
+      ∀ j ∈ Finset.range J,
+        105 ^ 6 * (Nt j) ^ 3 * M j ≤
+          midHiaryGridPrefactor (midHiaryLambda (ν j)) *
+            (max 1 (2 * (N : ℝ) ^ (11 / 30 : ℝ) / X j)) ^ 4 := by
+    intro j hj
+    rcases htable j hj with
+      ⟨hK, hQ0, hQK, hQcap, hM, hMN, hMΛ, hNtΛ⟩
+    have hν1 : 1 ≤ ν j := (hν j hj).1
+    have hΛ : 1 ≤ midHiaryLambda (ν j) := by
+      dsimp [midHiaryLambda]
+      have hνpow : 1 ≤ (ν j) ^ 6 := one_le_pow₀ hν1
+      have h50 : (1 : ℝ) ≤ (50 : ℝ) ^ 4 := by norm_num
+      calc
+        1 = 1 * 1 := by ring
+        _ ≤ (50 : ℝ) ^ 4 * (ν j) ^ 6 :=
+          mul_le_mul h50 hνpow (by norm_num) (by positivity)
+        _ = (50 : ℝ) ^ 4 * (ν j) ^ 6 := by ring
+    have hKpos : 0 < K j := by linarith
+    have hQmaxpos : 0 < max 1 (Q j) := by positivity
+    have hKpow :
+        (K j) ^ Real.logb (K j) (max 1 (Q j)) = max 1 (Q j) :=
+      Real.rpow_logb hKpos hK.ne' hQmaxpos
+    have hNt :
+        Nt j ≤ midHiaryLambda (ν j) * max 1 (Q j) := by
+      calc
+        Nt j ≤ midHiaryLambda (ν j) *
+            (K j) ^ Real.logb (K j) (max 1 (Q j)) := hNtΛ
+        _ = midHiaryLambda (ν j) * max 1 (Q j) := by rw [hKpow]
+    have hXpos : 0 < X j := by
+      have hNpos : 0 < (N : ℝ) := by positivity
+      have hNpow : 0 < (N : ℝ) ^ (3 / 10 : ℝ) := by positivity
+      have h2pow : 0 < (2 : ℝ) ^ j := by positivity
+      exact lt_of_lt_of_le (mul_pos h2pow hNpow) (hX j)
+    have hcap0 :
+        0 ≤ 2 * (N : ℝ) ^ (11 / 30 : ℝ) / X j := by
+      positivity
+    have hQmax :
+        max 1 (Q j) ≤
+          max 1 (2 * (N : ℝ) ^ (11 / 30 : ℝ) / X j) :=
+      max_le_max le_rfl hQcap
+    have hQpow :
+        (max 1 (Q j)) ^ 4 ≤
+          (max 1 (2 * (N : ℝ) ^ (11 / 30 : ℝ) / X j)) ^ 4 :=
+      pow_le_pow_left₀ (by positivity) hQmax 4
+    have hcount :=
+      mid_hiary_six_grid_count_le (M j) (Nt j)
+        (midHiaryLambda (ν j)) (max 1 (Q j))
+        hM hMN hΛ hMΛ hNt
+    calc
+      105 ^ 6 * (Nt j) ^ 3 * M j
+          ≤ midHiaryGridPrefactor (midHiaryLambda (ν j)) *
+              (max 1 (Q j)) ^ 4 := by
+            simpa [hKpow] using hcount
+      _ ≤ midHiaryGridPrefactor (midHiaryLambda (ν j)) *
+            (max 1 (2 * (N : ℝ) ^ (11 / 30 : ℝ) / X j)) ^ 4 :=
+          mul_le_mul_of_nonneg_left hQpow (by positivity)
+  calc
+    (∑ j ∈ Finset.range J, 105 ^ 6 * (Nt j) ^ 3 * M j)
+        ≤ ∑ j ∈ Finset.range J,
+            midHiaryGridPrefactor (midHiaryLambda (ν j)) *
+              (max 1 (2 * (N : ℝ) ^ (11 / 30 : ℝ) / X j)) ^ 4 := by
+          apply Finset.sum_le_sum
+          intro j hj
+          exact hgrid j hj
+    _ ≤ (N : ℝ) ^ (3 / 10 : ℝ) := hproxy
+
 end ThreeTen
 end DirichletDivisor
