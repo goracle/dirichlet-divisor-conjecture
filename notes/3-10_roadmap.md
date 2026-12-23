@@ -4436,3 +4436,39 @@ before claiming a fully instantiated schoolbook time bound.
 the user has not yet run the targeted or full Lake build for this module.
 No low-mode completion increase is recorded pending local validation and
 the workspace-width bridge.
+
+
+## 2026-12-23 low-mode: raw temporary workspace bounds for the E core
+
+Added `MordellECoreWorkspace.lean` and registered it in the
+`FrequencyLocalized.lean` umbrella.
+
+The new module separates actual temporary widths from output widths:
+
+- For the literal `GFx.mulR` expression, the workspace certificate covers
+  all four coordinate products, both bilinear numerators, both
+  doubled-and-biased rounding numerators, the shared dyadic denominator,
+  and the two returned coordinates. Its explicit budget is
+  `max (max (A+B+2) bitWidth(2^p)) bitWidth(2^(p+1)) + 1`.
+- For the literal `rdivG x d` expression, the workspace certificate covers
+  `2*x`, `2*x+d`, `2*d`, and the quotient. The budget is
+  `max (A+1) B + 1` for A-bit numerator and B-bit divisor.
+- `mordellGFxChain_rawWorkspace_fits` propagates one uniform raw-temporary
+  workspace across every rounded multiplication in a recursive chain.
+- `mordellGFxSumFx_prefix_fits` bounds every partial accumulator using
+  the total number of summands, not only the final output.
+- The exact entire-series denominators `j+1` and `2*j+3`, their positive
+  divisors, both even/odd rounded-division workspaces, and the Watson
+  `(2*m+1)*rhoRe` factor temporaries are instantiated explicitly.
+
+**Remaining integration:** these are now source-level primitive and chain
+workspace certificates, but the next step is to combine the branch-specific
+chain, final multiplication, factor/ratio, and prefix-sum budgets into one
+uniform W for the actual effective dispatcher and feed that W directly into
+the schoolbook bit-cost theorem. Rational constructor, Machin-pi, and initial
+square-root computation costs remain separate.
+
+**Validation state:** the new module and umbrella import are on `main`;
+the user has not yet run the targeted or full Lake build for
+`MordellECoreWorkspace.lean`. The previous operation-ledger module was
+covered by the user's reported green full build.
