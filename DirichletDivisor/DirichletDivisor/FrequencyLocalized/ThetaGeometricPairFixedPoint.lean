@@ -158,7 +158,7 @@ theorem thetaGeometricPairFxError_nonneg (γ : ℝ) (p : ℕ)
       0 ≤ (thetaGeometricPairFxError γ p n).2 := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | _ n ih =>
       cases n with
       | zero =>
           simp [thetaGeometricPairFxError]
@@ -240,7 +240,7 @@ theorem thetaGeometricPairFxDouble_sum_error
   have hfactorNorm : ‖1 + xhat‖ ≤ 2 + ep := by
     calc
       ‖1 + xhat‖ ≤ ‖(1 : ℂ)‖ + ‖xhat‖ := norm_add_le _ _
-      _ ≤ 1 + (1 + ep) := by exact add_le_add_left hxhat 1
+      _ ≤ 1 + (1 + ep) := by rw [norm_one]; linarith
       _ = 2 + ep := by ring
   have hprod :
       ‖shat * (1 + xhat) - s * (1 + x)‖ ≤
@@ -261,8 +261,14 @@ theorem thetaGeometricPairFxDouble_sum_error
             have h2 := mul_le_mul hs hpower
               (norm_nonneg _) (by positivity)
             nlinarith
-  have hround :=
+  have hround0 :=
     GFx.mulR_error p a.sum (GFx.add (thetaGeomOneFx p) a.power)
+  rw [GFx.val_add, thetaGeomOneFx_val] at hround0
+  have hround :
+      ‖GFx.val p (thetaGeometricPairFxDouble p a).sum - shat * (1 + xhat)‖ ≤ 1 / 2 ^ p := by
+    first
+      | exact hround0
+      | simpa [thetaGeometricPairFxDouble, shat, xhat] using hround0
   calc
     ‖GFx.val p (thetaGeometricPairFxDouble p a).sum -
         s * (1 + x)‖
@@ -356,7 +362,7 @@ theorem thetaGeometricPairFx_error
         (thetaGeometricPairFxError γ p n).2 := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | _ n ih =>
       cases n with
       | zero =>
           constructor
@@ -466,20 +472,52 @@ theorem thetaGeometricPairFx_error
             · simpa [thetaGeometricPairFxError, m, heven, ep2] using hOdd.1
             · simpa [thetaGeometricPairFxError, m, heven, ep2, es2] using hOdd.2
 
+/-- A chosen rational representation `z = r / s` of a theta-rational boundary. -/
+noncomputable def thetaZRatRep {S : ℕ} {z : ℝ} (hz : ThetaZRat S z) : ℤ × ℕ :=
+  (Classical.choose hz, Classical.choose (Classical.choose_spec hz))
+
+theorem thetaZRatRep_spec {S : ℕ} {z : ℝ} (hz : ThetaZRat S z) :
+    0 < (thetaZRatRep hz).2 ∧ (thetaZRatRep hz).2 ≤ S ∧
+      z = ((thetaZRatRep hz).1 : ℝ) / ((thetaZRatRep hz).2 : ℝ) :=
+  Classical.choose_spec (Classical.choose_spec hz)
+
 /-- Concrete geometric leaf word: the second component of the binary
 fixed-point power/sum pair, seeded by the rational unit-phase word. -/
 noncomputable def thetaFixedPointGeometricLeafWord
-    (q P S n : ℕ) (z : ℝ) (hz : ThetaZRat S z) : GFx := by
-  classical
-  obtain ⟨r, s, hs, hsS, hzEq⟩ := hz
-  exact (thetaGeometricPairFx (q + 2)
-    (ratUnitPhaseFx q P r (s : ℤ)) n).sum
+    (q P S n : ℕ) (z : ℝ) (hz : ThetaZRat S z) : GFx :=
+  (thetaGeometricPairFx (q + 2)
+    (ratUnitPhaseFx q P (thetaZRatRep hz).1 ((thetaZRatRep hz).2 : ℤ)) n).sum
 
 /-- Explicit phase and multiplication error envelope for the geometric
 leaf. -/
 noncomputable def thetaFixedPointGeometricLeafErrorBound
     (q P S n : ℕ) (z : ℝ) (hz : ThetaZRat S z) : ℝ :=
   (thetaGeometricPairFxError (thetaRatUnitPhaseError q P) (q + 2) n).2
+
+theorem thetaFixedPointGeometricLeaf_word_error
+    (q P S n : ℕ) (z : ℝ) (hz : ThetaZRat S z) (hq : 5 ≤ q) (hP : 10 ≤ P) :
+    ‖GFx.val (q + 2) (thetaFixedPointGeometricLeafWord q P S n z hz) -
+        thetaSum n z 0‖ ≤ thetaFixedPointGeometricLeafErrorBound q P S n z hz := by
+  obtain ⟨hs, _hsS, hzEq⟩ := thetaZRatRep_spec hz
+  have hsInt : 0 < (((thetaZRatRep hz).2 : ℕ) : ℤ) := by exact_mod_cast hs
+  have hphase := ratUnitPhaseFx_error q P (thetaZRatRep hz).1
+    (((thetaZRatRep hz).2 : ℕ) : ℤ) hsInt hq hP
+  have hz' : unitPhase z =
+      unitPhase (((thetaZRatRep hz).1 : ℝ) / ((((thetaZRatRep hz).2 : ℕ) : ℤ) : ℝ)) := by
+    rw [hzEq]
+    simp
+  have hunit :
+      ‖GFx.val (q + 2)
+          (ratUnitPhaseFx q P (thetaZRatRep hz).1 (((thetaZRatRep hz).2 : ℕ) : ℤ)) -
+        unitPhase z‖ ≤ thetaRatUnitPhaseError q P := by
+    rw [hz']
+    first
+      | exact hphase
+      | simpa [thetaRatUnitPhaseError] using hphase
+  have hpair := thetaGeometricPairFx_error
+    (q + 2) z (ratUnitPhaseFx q P (thetaZRatRep hz).1 (((thetaZRatRep hz).2 : ℕ) : ℤ))
+    (thetaRatUnitPhaseError q P) (thetaRatUnitPhaseError_nonneg q P) hunit n
+  exact hpair.2
 
 /-- Concrete, division-free geometric leaf contract. -/
 noncomputable def thetaFixedPointGeometricLeafConcrete :
@@ -493,21 +531,7 @@ noncomputable def thetaFixedPointGeometricLeafConcrete :
       (thetaRatUnitPhaseError_nonneg q P) n).2
   word_error := by
     intro q P S n z hz hq hP
-    classical
-    obtain ⟨r, s, hs, hsS, hzEq⟩ := hz
-    have hsInt : 0 < (s : ℤ) := by exact_mod_cast hs
-    have hden : (s : ℝ) = ((s : ℤ) : ℝ) := by norm_cast
-    let unit := ratUnitPhaseFx q P r (s : ℤ)
-    let γ := thetaRatUnitPhaseError q P
-    have hphase := ratUnitPhaseFx_error q P r (s : ℤ) hsInt hq hP
-    have hunit :
-        ‖GFx.val (q + 2) unit - unitPhase z‖ ≤ γ := by
-      simpa [unit, γ, thetaRatUnitPhaseError, hzEq, hden] using hphase
-    have hpair := thetaGeometricPairFx_error
-      (q + 2) z unit γ (thetaRatUnitPhaseError_nonneg q P) hunit n
-    simpa [thetaFixedPointGeometricLeafWord,
-      thetaFixedPointGeometricLeafErrorBound, unit, γ,
-      thetaRatUnitPhaseError, hz] using hpair.2
+    exact thetaFixedPointGeometricLeaf_word_error q P S n z hz hq hP
 
 end ThreeTen
 end DirichletDivisor
