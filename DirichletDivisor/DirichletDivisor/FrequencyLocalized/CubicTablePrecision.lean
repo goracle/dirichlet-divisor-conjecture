@@ -105,11 +105,10 @@ theorem inv_pow_two_le (q : ℕ) : (1 : ℝ) / 2 ^ (q + 2) ≤ ((q : ℝ) + 1) /
   nlinarith [mul_nonneg hq0 ht0.le]
 
 theorem cubicTable_precision_schedule (l N T : ℕ) (hN : 1 ≤ N) (hNR : N ≤ 2 ^ T)
-    (a : ℕ → ℤ) (d : ℕ) (b : ℤ) (hb : 0 < b) (m₁ : ℤ)
-    (s δ₁ δ₂ δ₃ : ℝ) (hs : 3 * Real.pi * s ≤ 1 / 2)
-    (h1 : |δ₁| * (N : ℝ) ≤ s / 2) (h2 : |δ₂| * (N : ℝ) ^ 2 ≤ s / 2)
-    (h3 : |δ₃| * (N : ℝ) ^ 3 ≤ s / 2) (τ : ℝ) (hτ : 0 < τ) :
-    ∃ D q₀ : ℕ, ∀ q : ℕ, q₀ ≤ q →
+    (τ : ℝ) (hτ : 0 < τ) :
+    ∃ D q₀ : ℕ, ∀ q : ℕ, q₀ ≤ q → ∀ (a : ℕ → ℤ) (d : ℕ) (b : ℤ), 0 < b → ∀ (m₁ : ℤ)
+      (s δ₁ δ₂ δ₃ : ℝ), 3 * Real.pi * s ≤ 1 / 2 →
+      |δ₁| * (N : ℝ) ≤ s / 2 → |δ₂| * (N : ℝ) ^ 2 ≤ s / 2 → |δ₃| * (N : ℝ) ^ 3 ≤ s / 2 →
       ‖cubicQueryApprox D δ₁ δ₂ δ₃
           (fun r => gfxEv (q + 2) (fxEvalMX (fftMachinePairs T (q + 2) (twiddleWord q q T))
             (phaseInputFx q q (l + r) N (2 ^ T) a d b)) (-(m₁ : ZMod (2 ^ T)))) -
@@ -139,7 +138,8 @@ theorem cubicTable_precision_schedule (l N T : ℕ) (hN : 1 ≤ N) (hNR : N ≤ 
   set C : ℝ := (N : ℝ) ^ (l + 3 * D) * cN with hC
   have hC0 : 0 ≤ C := by rw [hC]; positivity
   have hA0 : 0 ≤ 4 * C / τ := by positivity
-  refine ⟨D, 2 * Nat.clog 2 ⌈4 * C / τ⌉₊ + 11, fun q hq => ?_⟩
+  refine ⟨D, 2 * Nat.clog 2 ⌈4 * C / τ⌉₊ + 11,
+    fun q hq a d b hb m₁ s δ₁ δ₂ δ₃ hs h1 h2 h3 => ?_⟩
   have hq11 : 11 ≤ q := by omega
   have ht0 : (0 : ℝ) < 2 ^ q := by positivity
   have hw0 : 0 ≤ ((q : ℝ) + 1) / 2 ^ q := by positivity
