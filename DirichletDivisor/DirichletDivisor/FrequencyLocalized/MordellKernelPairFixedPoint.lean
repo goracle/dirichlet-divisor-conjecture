@@ -245,7 +245,10 @@ theorem mordellThetaBoundaryTermPairEffectiveFx_error
         (1 / 2) *
           (1 / 2 ^ (q + 2) +
             (1 + thetaRationalPhaseError q P) *
-              (εPlus + εMinus) +
+              (1 / 2 ^ (q + 2) +
+                (1 + thetaRationalPhaseError q P) *
+                  (εPlus + εMinus) +
+                thetaRationalPhaseError q P * B) +
             thetaRationalPhaseError q P * B) := by
   let u : ℝ := z + (2 * (n : ℝ) - 1) * τ - (m : ℝ) + 1 / 2
   let δK : ℝ :=
