@@ -290,6 +290,13 @@ theorem mordellWatsonCoreRawWorkspace_fits
       (mordellWatsonFactors_fits N rhoWord rhoWidth
         (rhoRe_bitWidth_fits p P (sn : ℤ) (vn : ℤ) sd vd
           hP hsd (by exact_mod_cast hvn)))) ∧
+    (mordellGFxChain_roundingTemporaries_fits p ch start
+      initialWidth factorWidth N
+      (mordellIntBitWidth_spec (2 ^ p : ℤ))
+      (by simp [initialWidth])
+      (mordellWatsonFactors_fits N rhoWord rhoWidth
+        (rhoRe_bitWidth_fits p P (sn : ℤ) (vn : ℤ) sd vd
+          hP hsd (by exact_mod_cast hvn)))) ∧
     (∀ m, ∀ hm : m < N,
       mordellWatsonFactorWordTemporaries_fits
         m N rhoWord rhoWidth hm
@@ -305,6 +312,20 @@ theorem mordellWatsonCoreRawWorkspace_fits
       (hsumIm : (GFx.sumFx (GFx.watsonPh p rhoWord) N).im.natAbs <
         2 ^ sumWidth),
       mordellGFxMulR_rawTemporaries_fits p
+        (ratInvFx p P Q (vn : ℤ) vd)
+        (GFx.sumFx (GFx.watsonPh p rhoWord) N)
+        rateWidth sumWidth
+        (ratInvRe_bitWidth_fits p P Q (vn : ℤ) vd hP
+          (by exact_mod_cast hvn))
+        (by simpa using
+          (ratInvRe_bitWidth_fits p P Q (vn : ℤ) vd hP
+            (by exact_mod_cast hvn)))
+        hsumRe hsumIm) ∧
+    (∀ (hsumRe : (GFx.sumFx (GFx.watsonPh p rhoWord) N).re.natAbs <
+        2 ^ sumWidth)
+      (hsumIm : (GFx.sumFx (GFx.watsonPh p rhoWord) N).im.natAbs <
+        2 ^ sumWidth),
+      mordellGFxMulR_roundingTemporaries_fits p
         (ratInvFx p P Q (vn : ℤ) vd)
         (GFx.sumFx (GFx.watsonPh p rhoWord) N)
         rateWidth sumWidth
@@ -334,6 +355,8 @@ theorem mordellWatsonCoreRawWorkspace_fits
     simp [start, initialWidth]
   have hchain := mordellGFxChain_rawWorkspace_fits p ch start
     initialWidth factorWidth N hstartRe hstartIm hfactor
+  have hroundChain := mordellGFxChain_roundingTemporaries_fits
+    p ch start initialWidth factorWidth N hstartRe hstartIm hfactor
   have hterms : ∀ m < N,
       (GFx.watsonPh p rhoWord m).re.natAbs < 2 ^ chainWidth ∧
       (GFx.watsonPh p rhoWord m).im.natAbs < 2 ^ chainWidth := by
@@ -358,12 +381,17 @@ theorem mordellWatsonCoreRawWorkspace_fits
   have hrateIm :
       (-(ratInvRe p P Q (vn : ℤ) vd)).natAbs < 2 ^ rateWidth := by
     simpa using hrate
-  refine ⟨hchain, ?_, hprefix, ?_⟩
+  refine ⟨hchain, hroundChain, ?_, hprefix, ?_, ?_⟩
   · intro m hm
     exact mordellWatsonFactorWordTemporaries_fits
       m N rhoWord rhoWidth hm hrho
   · intro hsumRe hsumIm
     exact mordellGFxMulR_rawTemporaries_fits p
+      (ratInvFx p P Q (vn : ℤ) vd)
+      (GFx.sumFx (GFx.watsonPh p rhoWord) N)
+      rateWidth sumWidth hrate hrateIm hsumRe hsumIm
+  · intro hsumRe hsumIm
+    exact mordellGFxMulR_roundingTemporaries_fits p
       (ratInvFx p P Q (vn : ℤ) vd)
       (GFx.sumFx (GFx.watsonPh p rhoWord) N)
       rateWidth sumWidth hrate hrateIm hsumRe hsumIm
