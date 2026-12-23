@@ -2,6 +2,8 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.FixedPointUnitPhase
 public import DirichletDivisor.FrequencyLocalized.ThetaZeroLeaf
+public import DirichletDivisor.FrequencyLocalized.ThetaEvalFixedPointConcreteStep
+public import DirichletDivisor.FrequencyLocalized.ThetaEvalFixedPointConcreteRecursion
 
 @[expose] public section
 
@@ -45,10 +47,9 @@ def thetaGeometricPairFxDouble (p : ℕ) (a : ThetaGeometricPairFx) :
 
 /-- Append one more phase after doubling. -/
 def thetaGeometricPairFxOdd (p : ℕ) (unit : GFx)
-    (a : ThetaGeometricPairFx) : ThetaGeometricPairFx :=
-  ⟨GFx.mulR p (thetaGeometricPairFxDouble p a).power unit,
-    GFx.add (thetaGeometricPairFxDouble p a).sum
-      (thetaGeometricPairFxDouble p a).power⟩
+    (doubled : ThetaGeometricPairFx) : ThetaGeometricPairFx :=
+  ⟨GFx.mulR p doubled.power unit,
+    GFx.add doubled.sum doubled.power⟩
 
 /-- Binary fixed-point geometric pair, with at most logarithmically many
 recursive levels. -/
@@ -59,7 +60,7 @@ noncomputable def thetaGeometricPairFx
       let half := thetaGeometricPairFx p unit ((n + 1) / 2)
       let doubled := thetaGeometricPairFxDouble p half
       if (n + 1) % 2 = 0 then doubled
-      else thetaGeometricPairFxOdd p unit half
+      else thetaGeometricPairFxOdd p unit doubled
 termination_by n => n
 decreasing_by
   exact Nat.div_lt_self (by omega) (by omega)
