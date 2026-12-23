@@ -66,7 +66,6 @@ theorem mordellK_integerShift (τ v : ℝ) (hτ : 0 < τ) (b : ℕ) :
         apply Finset.sum_congr rfl
         intro j hj
         congr 1
-        omega
       have hlast :
           (-1 : ℂ) ^ ((b + 1) - 1 - b) *
               mordellKShiftGaussian τ (v + b) =
@@ -86,6 +85,7 @@ theorem mordellK_integerShift (τ v : ℝ) (hτ : 0 < τ) (b : ℕ) :
         rw [← Finset.sum_neg_distrib]
         apply Finset.sum_congr rfl
         intro j hj
+        have hjlt : j < b := Finset.mem_range.mp hj
         have he : b - j = (b - 1 - j) + 1 := by omega
         rw [he, pow_succ]
         ring
