@@ -1,6 +1,6 @@
 module
 
-public import DirichletDivisor.FrequencyLocalized.MordellKernelEval
+public import DirichletDivisor.FrequencyLocalized.MordellKernelParams
 public import DirichletDivisor.FrequencyLocalized.MordellCoefRecursive
 
 @[expose] public section
