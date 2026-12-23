@@ -88,5 +88,26 @@ theorem i2XErr_eps (β w ρ ε : ℝ) (hε : 0 < ε) (hw : 0 ≤ w) (hρ : 0 ≤
     rw [hE1]
     linarith
 
+/-- **I2 branch, parameters chosen.**  For every `ε > 0` there are `T, N` such that the weighted
+integral of the inner quadratic-phase integral equals the explicit finite Airy combination
+`i2AiryP` up to `Y^j · ε · (b-a)`. -/
+theorem quad_I2_eps (c η4 η3 η0 β w p q a b Y ρ ε : ℝ) (j : ℕ) (hab : a ≤ b)
+    (hε : 0 < ε) (hw : 0 ≤ w) (hρ0 : 0 ≤ ρ) (hY : ∀ y ∈ Set.Icc a b, |y| ≤ Y)
+    (hρ : ∀ y ∈ Set.Icc a b, |p + q * y| ≤ ρ) :
+    ∃ T N : ℕ,
+      ‖(∫ y in a..b, i2Wt c η4 η3 η0 j y *
+            ∫ x in (0 : ℝ)..w, quadPhase (p + q * y) β (x : ℂ)) -
+          i2AiryP c η4 η3 η0 a b j β w p q T N‖ ≤ (Y ^ j * ε) * (b - a) := by
+  obtain ⟨T, N, hT, hN, hE⟩ := i2XErr_eps β w ρ ε hε hw hρ0
+  refine ⟨T, N, ?_⟩
+  have h := quad_I2_assemble c η4 η3 η0 β w p q a b Y ρ j T N hab hw hY hρ hT hN
+  refine h.trans ?_
+  have hY0 : 0 ≤ Y ^ j := by
+    have hy : 0 ≤ Y := by
+      have := hY a ⟨le_rfl, hab⟩
+      exact le_trans (abs_nonneg a) this
+    positivity
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hE hY0) (sub_nonneg.mpr hab)
+
 end ThreeTen
 end DirichletDivisor
