@@ -140,7 +140,7 @@ theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_explicit
     mordellHalfAndRemainderLiteralUniformSchoolbookBitCost
       Cword p P Q m N sn sd un ud K vn vd Jr ≤
       (2 * K) *
-        mordellHalflineEPrimitiveOperationParameterEnvelope
+        mordellHalflineEPrimitiveOperationPolynomialEnvelope
           p P Q m N *
         Cword *
         (mordellHalflineEFullWorkspaceParameterEnvelope
@@ -152,8 +152,10 @@ theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_explicit
         (mordellRemainderFullWorkspaceBitBudget
           p P Q sn sd vn vd Jr) ^ 2 := by
   have hOp :=
-    mordellHalflineParameterEPrimitiveEnvelopeMax_le_explicit
-      p P Q m N sn sd un ud K
+    (mordellHalflineParameterEPrimitiveEnvelopeMax_le_explicit
+      p P Q m N sn sd un ud K).trans
+      (mordellHalflineEPrimitiveOperationParameterEnvelope_le_polynomial
+        p P Q m N)
   have hW :=
     mordellHalflineParameterEWorkspaceMax_le_explicit
       p P Q m N sn sd un ud K
@@ -173,7 +175,7 @@ theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_explicit
         mordellHalflineParameterEPrimitiveEnvelopeMax
           p P Q m N sn sd un ud K * Cword ≤
       (2 * K) *
-        mordellHalflineEPrimitiveOperationParameterEnvelope
+        mordellHalflineEPrimitiveOperationPolynomialEnvelope
           p P Q m N *
         Cword := by
     calc
@@ -181,7 +183,7 @@ theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_explicit
           mordellHalflineParameterEPrimitiveEnvelopeMax
             p P Q m N sn sd un ud K) * Cword := by ring
       _ ≤ ((2 * K) *
-          mordellHalflineEPrimitiveOperationParameterEnvelope
+          mordellHalflineEPrimitiveOperationPolynomialEnvelope
             p P Q m N) *
           Cword :=
         Nat.mul_le_mul_right Cword
@@ -195,7 +197,7 @@ theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_explicit
         (mordellHalflineParameterEWorkspaceMax
           p P Q m N sn sd un ud K) ^ 2 ≤
       (2 * K) *
-        mordellHalflineEPrimitiveOperationParameterEnvelope
+        mordellHalflineEPrimitiveOperationPolynomialEnvelope
           p P Q m N *
         Cword *
         (mordellHalflineEFullWorkspaceParameterEnvelope
@@ -221,7 +223,7 @@ theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_explicit
             p P Q sn sd vn vd Jr) ^ 2 := hUniform
     _ ≤
         (2 * K) *
-          mordellHalflineEPrimitiveOperationParameterEnvelope
+          mordellHalflineEPrimitiveOperationPolynomialEnvelope
             p P Q m N *
           Cword *
           (mordellHalflineEFullWorkspaceParameterEnvelope
