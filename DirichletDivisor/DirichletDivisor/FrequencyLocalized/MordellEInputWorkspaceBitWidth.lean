@@ -71,12 +71,13 @@ theorem mordellSqrtRatFx_rawWorkspace_fits
     dsimp [W, mordellSqrtRatFxWorkspaceBitBudget]
     exact le_trans (Nat.le_max_right _ _)
       (Nat.le_max_right _ _)
+  have hnprod : mordellNatBitWidth n ≤ productWidth := by
+    dsimp [productWidth, mordellNatMulBitBudget]
+    exact Nat.le_add_right _ _
+  have hnW : mordellNatBitWidth n ≤ W := le_trans hnprod hprodW
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact lt_of_lt_of_le hscale (mordellTwoPow_mono hscaleW)
-  · exact lt_of_lt_of_le hn
-      (mordellTwoPow_mono (by
-        dsimp [productWidth, mordellNatMulBitBudget] at hprodW ⊢
-        omega))
+  · exact lt_of_lt_of_le hn (mordellTwoPow_mono hnW)
   · exact lt_of_lt_of_le hd (mordellTwoPow_mono hdivisorW)
   · exact lt_of_lt_of_le hprod (mordellTwoPow_mono hprodW)
   · exact lt_of_lt_of_le hdiv (mordellTwoPow_mono hprodW)
@@ -147,8 +148,8 @@ theorem mordellWatsonEInputWorkspace_components_le
   dsimp [mordellWatsonEInputWorkspaceBitBudget]
   refine ⟨Nat.le_max_left _ _, ?_, ?_, ?_⟩
   · exact le_trans (Nat.le_max_left _ _) (Nat.le_max_right _ _)
-  · exact le_trans (Nat.le_max_right _ _)
-      (le_trans (Nat.le_max_left _ _) (Nat.le_max_right _ _))
+  · exact le_trans (Nat.le_max_left _ _)
+      (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _))
   · exact le_trans (Nat.le_max_right _ _)
       (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _))
 
@@ -187,7 +188,7 @@ theorem mordellWatsonEInputRawWorkspace_fits
   have hrhoDen : (0 : ℤ) <
       2 * (sd : ℤ) * piFx P * (vn : ℤ) ^ 2 := by
     have hpiPos := mordellPiFx_pos P hP
-    exact mul_pos (by positivity) (by positivity)
+    positivity
   have hrateDen : (0 : ℤ) <
       4 * 2 ^ Q * piFx P * (vn : ℤ) := by
     have hpiPos := mordellPiFx_pos P hP
@@ -233,14 +234,14 @@ theorem mordellEntireEInitialWorkspace_components_le
   dsimp [mordellEntireEInitialWorkspaceBitBudget]
   refine ⟨Nat.le_max_left _ _, ?_, ?_, ?_, ?_⟩
   · exact le_trans (Nat.le_max_left _ _) (Nat.le_max_right _ _)
-  · exact le_trans (Nat.le_max_right _ _)
-      (le_trans (Nat.le_max_left _ _) (Nat.le_max_right _ _))
+  · exact le_trans (Nat.le_max_left _ _)
+      (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _))
+  · exact le_trans (Nat.le_max_left _ _)
+      (le_trans (Nat.le_max_right _ _)
+        (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _)))
   · exact le_trans (Nat.le_max_right _ _)
       (le_trans (Nat.le_max_right _ _)
-        (Nat.le_max_left _ _))
-  · exact le_trans (Nat.le_max_right _ _)
-      (le_trans (Nat.le_max_right _ _)
-        (Nat.le_max_right _ _))
+        (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _)))
 
 /-- Entire-series input workspace: the Machin pi word, wFxRat division,
 both initial square-root evaluations, and their rational radicand products. -/
@@ -266,7 +267,7 @@ theorem mordellEntireEInputWorkspace_components_le
   dsimp [mordellEntireEInputWorkspaceBitBudget]
   exact ⟨Nat.le_max_left _ _,
     le_trans (Nat.le_max_left _ _) (Nat.le_max_right _ _),
-    Nat.le_max_right _ _⟩
+    le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _)⟩
 
 /-- The actual entire-series rational scale word, both rounded-division
 temporaries and both square-root constructors are bounded explicitly. -/
