@@ -4336,7 +4336,47 @@ carry the resulting bounds through the final E-stream and remainder
 accumulations. They do not yet assign a Turing-machine time to each
 integer addition, multiplication, or division.
 
-**Validation state:** the new module and umbrella import are on `main`;
-the user has not yet run the targeted or full Lake build for this module.
-No low-mode completion increase is recorded pending validation and
-specialization to the actual evaluator chains.
+**Validation state:** the user subsequently confirmed the full repository
+build is green, including `MordellGFxMulBitWidth.lean`.
+
+## 2026-12-23 low-mode: branch-specific E program coordinate widths
+
+Added `MordellEProgramBitWidth.lean` and registered it in the
+`FrequencyLocalized.lean` umbrella.
+
+The module specializes the generic chain and summation bounds to the two
+actual integer E evaluators.
+
+For Watson:
+- the factor `(2*m+1)*rhoRe` is bounded uniformly for every `m<N`;
+- the initial word `(2^p,0)` is propagated through the actual
+  `watsonPh` recursion;
+- the accumulated `sumFx` receives a logarithmic-in-`N) width charge;
+- the final rounded multiplication by `ratInvFx` is included.
+
+The resulting theorem is `mordellWatsonFxProgram_fits`, with an explicit
+program bit budget assembled from the already-certified widths of
+`rhoRe` and `ratInvRe`.
+
+For the entire-series fallback:
+- the concrete square-root initial words for both even and odd chains are
+  included;
+- the even and odd ratio numerators are bounded by `wFx` and `2*wFx);
+- both actual `chainFx` recurrences are covered;
+- the two chains' pairwise addition and the outer `sumFx) accumulation
+  are included.
+
+The resulting theorem is `mordellEntireFxProgram_fits`, parameterized by
+the actual integer cutoff `K).
+
+**Scope:** these theorems give branch-specific bounds on the integer
+coordinate widths of the *complete* Watson and entire-series E programs.
+They do not yet charge the bit-operation time of the integer additions,
+multiplications, or divisions; the Machin `piFx) construction; selector
+evaluation; or the propagation of E costs through all half-line samples
+and remainder assembly.
+
+**Validation state:** source and umbrella import are on `main), but this
+new module has not yet been checked by the user's local Lake build. The
+repository has no GitHub Actions runs available to substitute for that
+local validation. No low-mode completion percentage is increased yet.
