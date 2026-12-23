@@ -1,0 +1,220 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.MordellHalfFixedPoint
+public import DirichletDivisor.FrequencyLocalized.MordellKernel
+public import DirichletDivisor.FrequencyLocalized.ThetaRationalPhase
+
+@[expose] public section
+
+set_option linter.style.whitespace false
+
+/-!
+# Fixed-point Mordell-kernel word assembled from the two half-lines
+
+The positive and reflected half-line streams are accumulated directly in the
+integer Gaussian representation. Their pair is multiplied by the certified
+rational phase word for theta = exp(pi*i/4), rounded once, and conjugated.
+This is the exact fixed-point data path consumed by the theta boundary term.
+-/
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+/-- Integer Gaussian conjugation. -/
+def mordellGFxConj (a : GFx) : GFx :=
+  ⟨a.re, -a.im⟩
+
+theorem mordellGFxConj_val (p : ℕ) (a : GFx) :
+    GFx.val p (mordellGFxConj a) =
+      (starRingEnd ℂ) (GFx.val p a) := by
+  apply Complex.ext
+  · simp [GFx.val, mordellGFxConj]
+  · simp [GFx.val, mordellGFxConj]
+
+/-- The fixed-point word for the alternating finite E-sum and its signed
+recursive-remainder word. Its decoded value is exactly the complex half-line
+program. -/
+def mordellHalfEffectiveWord
+    (K : ℕ) (eHat : ℕ → GFx) (rHat : GFx) : GFx :=
+  ⟨2 * (∑ l ∈ Finset.range K, (-1 : ℤ) ^ l * (eHat l).re) +
+      (-1 : ℤ) ^ K * rHat.re,
+    2 * (∑ l ∈ Finset.range K, (-1 : ℤ) ^ l * (eHat l).im) +
+      (-1 : ℤ) ^ K * rHat.im⟩
+
+theorem mordellHalfEffectiveWord_val
+    (p K : ℕ) (eHat : ℕ → GFx) (rHat : GFx) :
+    GFx.val p (mordellHalfEffectiveWord K eHat rHat) =
+      mordellHalfEffectiveFx p K eHat rHat := by
+  have hsign (l : ℕ) :
+      (-1 : ℂ) ^ l = (↑((-1 : ℤ) ^ l) : ℂ) := by
+    norm_cast
+  apply Complex.ext
+  · simp [GFx.val, mordellHalfEffectiveWord, mordellHalfEffectiveFx,
+      Complex.mul_re, Complex.mul_im, hsign, Finset.sum_div]
+    push_cast
+    <;> ring
+  · simp [GFx.val, mordellHalfEffectiveWord, mordellHalfEffectiveFx,
+      Complex.mul_re, Complex.mul_im, hsign, Finset.sum_div]
+    push_cast
+    <;> ring
+
+/-- The two one-sided integer words paired before multiplication by theta. -/
+def mordellHalfPairEffectiveWord
+    (K : ℕ) (ePlus eMinus : ℕ → GFx) (rPlus rMinus : GFx) : GFx :=
+  GFx.add (mordellHalfEffectiveWord K ePlus rPlus)
+    (mordellHalfEffectiveWord K eMinus rMinus)
+
+theorem mordellHalfPairEffectiveWord_val
+    (p K : ℕ) (ePlus eMinus : ℕ → GFx) (rPlus rMinus : GFx) :
+    GFx.val p (mordellHalfPairEffectiveWord K ePlus eMinus rPlus rMinus) =
+      mordellHalfPairEffectiveFx p K ePlus eMinus rPlus rMinus := by
+  simp [mordellHalfPairEffectiveWord, mordellHalfPairEffectiveFx,
+    GFx.val_add, mordellHalfEffectiveWord_val]
+
+/-- The eighth-turn rational phase is exactly the Mordell Gaussian factor
+theta = exp(pi*i/4). -/
+theorem mordellTheta_eq_unitPhase_eighth :
+    mordellTheta = unitPhase (1 / 8 : ℝ) := by
+  unfold mordellTheta unitPhase
+  congr 1
+  push_cast
+  ring
+
+/-- Fixed-point rational phase word for the Mordell Gaussian factor. -/
+def mordellThetaPhaseFx (q P : ℕ) : GFx :=
+  ratUnitPhaseFx q P 1 8
+
+theorem mordellThetaPhaseFx_error
+    (q P : ℕ) (hq : 5 ≤ q) (hP : 10 ≤ P) :
+    ‖GFx.val (q + 2) (mordellThetaPhaseFx q P) - mordellTheta‖ ≤
+      thetaRationalPhaseError q P := by
+  have h := ratUnitPhaseFx_error q P 1 8 (by norm_num) hq hP
+  simpa [mordellThetaPhaseFx, mordellTheta_eq_unitPhase_eighth,
+    thetaRationalPhaseError] using h
+
+/-- Paired fixed-point half-lines, multiplied by the rational theta word and
+conjugated into the Mordell-kernel convention. The phase and product are both
+computed at scale q+2. -/
+def mordellKPairEffectiveWord
+    (q P K : ℕ) (ePlus eMinus : ℕ → GFx) (rPlus rMinus : GFx) : GFx :=
+  mordellGFxConj
+    (GFx.mulR (q + 2) (mordellThetaPhaseFx q P)
+      (mordellHalfPairEffectiveWord K ePlus eMinus rPlus rMinus))
+
+/-- End-to-end kernel error from the two certified half-line words. The
+only additional numerical errors are the rational theta phase and the single
+rounded Gaussian product. This is the fixed-point kHat interface required
+by thetaBoundaryTermFx_error. -/
+theorem mordellKPairEffectiveWord_error
+    (q P K : ℕ) (τ u : ℝ)
+    (hτ : 0 < τ) (hq : 5 ≤ q) (hP : 10 ≤ P)
+    (ePlus eMinus : ℕ → GFx) (rPlus rMinus : GFx)
+    (εPlus εMinus B : ℝ)
+    (hPlus :
+      ‖mordellHalfEffectiveFx (q + 2) K ePlus rPlus -
+          mordellHalf (2 * τ) u‖ ≤ εPlus)
+    (hMinus :
+      ‖mordellHalfEffectiveFx (q + 2) K eMinus rMinus -
+          mordellHalf (2 * τ) (-u)‖ ≤ εMinus)
+    (hB :
+      ‖mordellHalf (2 * τ) u + mordellHalf (2 * τ) (-u)‖ ≤ B) :
+    ‖GFx.val (q + 2)
+        (mordellKPairEffectiveWord q P K ePlus eMinus rPlus rMinus) -
+        mordellK τ u‖ ≤
+      1 / 2 ^ (q + 2) +
+        (1 + thetaRationalPhaseError q P) * (εPlus + εMinus) +
+          thetaRationalPhaseError q P * B := by
+  let p : ℕ := q + 2
+  let η : ℝ := thetaRationalPhaseError q P
+  let Hhat : ℂ := mordellHalfPairEffectiveFx p K ePlus eMinus rPlus rMinus
+  let H : ℂ := mordellHalf (2 * τ) u + mordellHalf (2 * τ) (-u)
+  let θhat : ℂ := GFx.val p (mordellThetaPhaseFx q P)
+  have hpair := mordellHalfPairEffectiveFx_error
+    p K 0 (2 * τ) u ePlus eMinus rPlus rMinus εPlus εMinus hPlus hMinus
+  have hpair' : ‖Hhat - H‖ ≤ εPlus + εMinus := by
+    simpa [Hhat, H, p] using hpair
+  have hphase0 := mordellThetaPhaseFx_error q P hq hP
+  have hphase : ‖θhat - mordellTheta‖ ≤ η := by
+    simpa [θhat, η, p] using hphase0
+  have hη : 0 ≤ η := by
+    dsimp [η, thetaRationalPhaseError]
+    positivity
+  have hε : 0 ≤ εPlus + εMinus := by
+    exact (norm_nonneg _).trans hpair'
+  have hB0 : 0 ≤ B := (norm_nonneg _).trans hB
+  have hθnorm : ‖mordellTheta‖ = 1 := mordellTheta_norm_eq_one
+  have hθhatNorm : ‖θhat‖ ≤ 1 + η := by
+    calc
+      ‖θhat‖ = ‖(θhat - mordellTheta) + mordellTheta‖ := by
+        congr 1
+        ring
+      _ ≤ ‖θhat - mordellTheta‖ + ‖mordellTheta‖ := norm_add_le _ _
+      _ ≤ η + 1 := add_le_add hphase (le_of_eq hθnorm)
+      _ = 1 + η := by ring
+  have hprod : ‖θhat * Hhat - mordellTheta * H‖ ≤
+      (1 + η) * (εPlus + εMinus) + η * B := by
+    have hsplit :
+        θhat * Hhat - mordellTheta * H =
+          θhat * (Hhat - H) + (θhat - mordellTheta) * H := by ring
+    rw [hsplit]
+    calc
+      ‖θhat * (Hhat - H) + (θhat - mordellTheta) * H‖
+          ≤ ‖θhat * (Hhat - H)‖ +
+              ‖(θhat - mordellTheta) * H‖ := norm_add_le _ _
+      _ = ‖θhat‖ * ‖Hhat - H‖ +
+            ‖θhat - mordellTheta‖ * ‖H‖ := by
+              rw [norm_mul, norm_mul]
+      _ ≤ (1 + η) * (εPlus + εMinus) + η * B := by
+            have h1 := mul_le_mul hθhatNorm hpair'
+              (norm_nonneg _) hε
+            have h2 := mul_le_mul hphase hB (norm_nonneg _) hη
+            exact add_le_add h1 h2
+  have hpairWord :
+      GFx.val p (mordellHalfPairEffectiveWord K ePlus eMinus rPlus rMinus) =
+        Hhat := by
+    simpa [Hhat, p] using
+      mordellHalfPairEffectiveWord_val p K ePlus eMinus rPlus rMinus
+  have hround0 := GFx.mulR_error p (mordellThetaPhaseFx q P)
+    (mordellHalfPairEffectiveWord K ePlus eMinus rPlus rMinus)
+  have hround :
+      ‖GFx.val p
+          (GFx.mulR p (mordellThetaPhaseFx q P)
+            (mordellHalfPairEffectiveWord K ePlus eMinus rPlus rMinus)) -
+          θhat * Hhat‖ ≤ 1 / 2 ^ p := by
+    simpa [θhat, hpairWord, p] using hround0
+  have hσ : 0 < 2 * τ := by linarith
+  have htarget :
+      mordellK τ u =
+        (starRingEnd ℂ) (mordellTheta * H) := by
+    unfold mordellK
+    rw [mordellInt_split (2 * τ) u hσ]
+    rfl
+  have hconjNorm :
+      ‖GFx.val p
+          (mordellKPairEffectiveWord q P K ePlus eMinus rPlus rMinus) -
+          mordellK τ u‖ =
+        ‖GFx.val p
+            (GFx.mulR p (mordellThetaPhaseFx q P)
+              (mordellHalfPairEffectiveWord K ePlus eMinus rPlus rMinus)) -
+          mordellTheta * H‖ := by
+    rw [mordellKPairEffectiveWord, mordellGFxConj_val, htarget,
+      ← map_sub, RCLike.norm_conj]
+  calc
+    ‖GFx.val p
+        (mordellKPairEffectiveWord q P K ePlus eMinus rPlus rMinus) -
+        mordellK τ u‖
+        = ‖GFx.val p
+            (GFx.mulR p (mordellThetaPhaseFx q P)
+              (mordellHalfPairEffectiveWord K ePlus eMinus rPlus rMinus)) -
+          mordellTheta * H‖ := hconjNorm
+    _ ≤ 1 / 2 ^ p + ((1 + η) * (εPlus + εMinus) + η * B) := by
+      exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans
+        (add_le_add hround hprod)
+    _ = 1 / 2 ^ (q + 2) +
+          (1 + thetaRationalPhaseError q P) * (εPlus + εMinus) +
+            thetaRationalPhaseError q P * B := by
+      simp [η, p]
+      <;> ring
+
+end ThreeTen
+end DirichletDivisor
