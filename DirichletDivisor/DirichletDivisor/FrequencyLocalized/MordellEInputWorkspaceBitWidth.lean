@@ -486,7 +486,8 @@ theorem mordellWatsonEInputRawWorkspace_fits
         positivity)
       (mordellRatInvNumerator_fits p P Q vd)
       (mordellRatInvDenominator_fits P Q (vn : ℤ)) ∧
-    mordellSqrt2Fx_rawWorkspace_fits Q := by
+    mordellSqrt2Fx_rawWorkspace_fits Q ∧
+    mordellWatsonEInputProductTemporaries_fits p P Q sn sd vn vd := by
   have hpiRaw5 := mordellAtanInvFx_rawWorkspace_fits P 5 (by omega)
   have hpiRaw239 := mordellAtanInvFx_rawWorkspace_fits P 239 (by omega)
   have hpi := mordellPiFx_and_partialSums_fit P
@@ -505,7 +506,8 @@ theorem mordellWatsonEInputRawWorkspace_fits
     mordellRdivG_rawTemporaries_fits _ _ _ _
       hrateDen (mordellRatInvNumerator_fits p P Q vd)
       (mordellRatInvDenominator_fits P Q (vn : ℤ)),
-    mordellSqrt2Fx_rawWorkspace_fits Q⟩
+    mordellSqrt2Fx_rawWorkspace_fits Q,
+    mordellWatsonEInputProductTemporaries_fits p P Q sn sd vn vd⟩
 
 /-! ## Entire-series rational inputs and initial square roots -/
 
@@ -681,7 +683,9 @@ theorem mordellEntireEInputRawWorkspace_fits
       (mordellWFxRatDenominator_fits P vd sn) ∧
     mordellSqrtRatFx_rawWorkspace_fits p sd (4 * sn) ∧
     mordellSqrtRatFx_rawWorkspace_fits p ((vn * sd) ^ 2)
-      (2 * (vd * sn) ^ 2) := by
+      (2 * (vd * sn) ^ 2) ∧
+    mordellEntireEInputProductTemporaries_fits p P vn vd sn sd ∧
+    mordellEntireInitialRadicandProductTemps_fits p vn vd sn sd := by
   have hpiRaw5 := mordellAtanInvFx_rawWorkspace_fits P 5 (by omega)
   have hpiRaw239 := mordellAtanInvFx_rawWorkspace_fits P 239 (by omega)
   have hpi := mordellPiFx_and_partialSums_fit P
@@ -693,7 +697,9 @@ theorem mordellEntireEInputRawWorkspace_fits
       (mordellWFxRatDenominator_fits P vd sn),
     mordellSqrtRatFx_rawWorkspace_fits p sd (4 * sn),
     mordellSqrtRatFx_rawWorkspace_fits p ((vn * sd) ^ 2)
-      (2 * (vd * sn) ^ 2)⟩
+      (2 * (vd * sn) ^ 2),
+    mordellEntireEInputProductTemporaries_fits p P vn vd sn sd,
+    mordellEntireInitialRadicandProductTemps_fits p vn vd sn sd⟩
 
 /-! ## The actual dispatcher -/
 
