@@ -182,31 +182,23 @@ theorem mordellGFxChain_rawWorkspace_fits
           2 ^ mordellGFxChainBitBudget A B N ∧
       (GFx.chainFx p ch T0 n).im.natAbs <
           2 ^ mordellGFxChainBitBudget A B N) ∧
-    (∀ n, ∀ hn : n < N,
-      mordellGFxMulR_rawTemporaries_fits p
-        (GFx.chainFx p ch T0 n) (ch n)
-        (mordellGFxChainBitBudget A B N) B
-        (by
-          have h := mordellGFxChain_fits p ch T0 A B N
-            hT0Re hT0Im hch n (Nat.le_of_lt hn)
-          have hmono :
-              mordellGFxChainBitBudget A B n ≤
-                mordellGFxChainBitBudget A B N := by
-            unfold mordellGFxChainBitBudget
-            exact Nat.add_le_add_left
-              (Nat.mul_le_mul_right (B + 1) (Nat.le_of_lt hn)) A
-          exact lt_of_lt_of_le h.1 (mordellTwoPow_mono hmono))
-        (by
-          have h := mordellGFxChain_fits p ch T0 A B N
-            hT0Re hT0Im hch n (Nat.le_of_lt hn)
-          have hmono :
-              mordellGFxChainBitBudget A B n ≤
-                mordellGFxChainBitBudget A B N := by
-            unfold mordellGFxChainBitBudget
-            exact Nat.add_le_add_left
-              (Nat.mul_le_mul_right (B + 1) (Nat.le_of_lt hn)) A
-          exact lt_of_lt_of_le h.2 (mordellTwoPow_mono hmono))
-        (hch n hn).1 (hch n hn).2) := by
+    (∀ n, n < N →
+      let W := mordellGFxMulRWorkspaceBitBudget p (mordellGFxChainBitBudget A B N) B
+      ((GFx.chainFx p ch T0 n).re * (ch n).re).natAbs < 2 ^ W ∧
+      ((GFx.chainFx p ch T0 n).im * (ch n).im).natAbs < 2 ^ W ∧
+      ((GFx.chainFx p ch T0 n).re * (ch n).im).natAbs < 2 ^ W ∧
+      ((GFx.chainFx p ch T0 n).im * (ch n).re).natAbs < 2 ^ W ∧
+      ((GFx.chainFx p ch T0 n).re * (ch n).re -
+        (GFx.chainFx p ch T0 n).im * (ch n).im).natAbs < 2 ^ W ∧
+      ((GFx.chainFx p ch T0 n).re * (ch n).im +
+        (GFx.chainFx p ch T0 n).im * (ch n).re).natAbs < 2 ^ W ∧
+      (2 * ((GFx.chainFx p ch T0 n).re * (ch n).re -
+        (GFx.chainFx p ch T0 n).im * (ch n).im) + 2 ^ p).natAbs < 2 ^ W ∧
+      (2 * ((GFx.chainFx p ch T0 n).re * (ch n).im +
+        (GFx.chainFx p ch T0 n).im * (ch n).re) + 2 ^ p).natAbs < 2 ^ W ∧
+      ((2 : ℤ) ^ (p + 1)).natAbs < 2 ^ W ∧
+      (GFx.mulR p (GFx.chainFx p ch T0 n) (ch n)).re.natAbs < 2 ^ W ∧
+      (GFx.mulR p (GFx.chainFx p ch T0 n) (ch n)).im.natAbs < 2 ^ W) := by
   have hchain := mordellGFxChain_fits p ch T0 A B N
     hT0Re hT0Im hch
   have huniform : ∀ n ≤ N,
@@ -320,12 +312,12 @@ theorem mordellGFxSumFx_prefix_fits
     exact (mordellIntNatAbs_sum_range_le (fun m => (f m).re) k).trans_lt
       (mordellNatSumRange_fits_of_prefix
         (fun m => (f m).re) k N W hk
-        (fun m hm => (hf m (lt_of_lt_of_le hm hk)).1))
+        (fun m hm => (hf m hm).1))
   · rw [mordellGFxSumFx_im_eq]
     exact (mordellIntNatAbs_sum_range_le (fun m => (f m).im) k).trans_lt
       (mordellNatSumRange_fits_of_prefix
         (fun m => (f m).im) k N W hk
-        (fun m hm => (hf m (lt_of_lt_of_le hm hk)).2))
+        (fun m hm => (hf m hm).2))
 
 /-! ## Actual non-GFx words entering the E core -/
 
@@ -340,12 +332,10 @@ theorem mordellWatsonFactorIndexTemporaries_fits
   have hcap := mordellNatBitWidth_spec (2 * N + 1)
   have hdouble : (2 * (m : ℤ)).natAbs = 2 * m := by
     have heq : 2 * (m : ℤ) = ((2 * m : ℕ) : ℤ) := by push_cast; ring
-    rw [heq]
-    simp
+    first | omega | (rw [heq]; first | rfl | simp)
   have hodd : (2 * (m : ℤ) + 1).natAbs = 2 * m + 1 := by
     have heq : 2 * (m : ℤ) + 1 = ((2 * m + 1 : ℕ) : ℤ) := by push_cast; ring
-    rw [heq]
-    simp
+    first | omega | (rw [heq]; first | rfl | simp)
   constructor
   · rw [hdouble]
     exact lt_of_le_of_lt (by omega : 2 * m ≤ 2 * N + 1) hcap
@@ -389,12 +379,10 @@ theorem mordellEntireRatioDenominators_fits
   have hcap := mordellNatBitWidth_spec (2 * K + 3)
   have hEven : ((j : ℤ) + 1).natAbs = j + 1 := by
     have heq : (j : ℤ) + 1 = ((j + 1 : ℕ) : ℤ) := by push_cast; ring
-    rw [heq]
-    simp
+    first | omega | (rw [heq]; first | rfl | simp)
   have hOdd : (2 * (j : ℤ) + 3).natAbs = 2 * j + 3 := by
     have heq : 2 * (j : ℤ) + 3 = ((2 * j + 3 : ℕ) : ℤ) := by push_cast; ring
-    rw [heq]
-    simp
+    first | omega | (rw [heq]; first | rfl | simp)
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [hEven]
     exact lt_of_le_of_lt (by omega : j + 1 ≤ 2 * K + 3) hcap
