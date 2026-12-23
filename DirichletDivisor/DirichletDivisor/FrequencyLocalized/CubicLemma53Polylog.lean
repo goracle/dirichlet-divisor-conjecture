@@ -102,7 +102,8 @@ theorem nearKb_le (s lam : ℕ) (Λ : ℝ) (hΛ1 : 1 ≤ Λ) (hΛ : Λ ≤ 2 ^ l
   have hm : 2 ^ (s + 1) ≤ 2 ^ (3 * s + lam + 7) := Nat.pow_le_pow_right (by norm_num) (by omega)
   rw [pow_succ] at hm
   have hm2 : 2 ^ (3 * s + lam + 7) * 2 ≤ 2 ^ (3 * s + lam + 9) := by
-    rw [show 3 * s + lam + 9 = (3 * s + lam + 7) + 2 by ring, pow_add]
+    have h4 : 2 ^ (3 * s + lam + 9) = 2 ^ (3 * s + lam + 7) * 4 := by
+      rw [show 3 * s + lam + 9 = (3 * s + lam + 7) + 2 by ring, pow_add]; norm_num
     omega
   omega
 
@@ -188,9 +189,6 @@ theorem nearLam_le_pow (l T N : ℕ) (η M : ℝ) (hη : 0 < η) (hM1 : 1 ≤ M)
             (Real.exp_pos _).le (by positivity)) hW hW0 (by positivity))
           hinv (by positivity) (by positivity)
     _ = 2 ^ (Nat.clog 2 N + 52 * (l + 1) + n * n + μ * (l + T) + ι + 3) := by
-        rw [show (2 : ℝ) = 2 ^ 1 by norm_num]
-        simp only [← pow_add]
-        congr 1
         ring
 
 end ThreeTen
