@@ -43,7 +43,7 @@ theorem lemma53_far_ops_le (s l c : ℕ) (Λ : ℝ) :
 theorem lemma53_ops_le (s l T N c : ℕ) (Λn Λf : ℝ) :
     max (nearPartitionTOps N T (l + T) (nearDb s (l + T + 1) Λn) c)
         (farEvalOps (l + 1) (nearDb (s + 1) (l + 1) Λf) c) ≤
-      nearCostEnvelope (N + T + (l + T) + nearDb s (l + T + 1) Λn +
+      nearCostEnvelope (N + 1 + T + (l + T) + nearDb s (l + T + 1) Λn +
         nearDb (s + 1) (l + 1) Λf + c + 2) := by
   refine max_le ?_ ?_
   · refine (lemma53_near_ops_le s l T N c Λn).trans ?_
