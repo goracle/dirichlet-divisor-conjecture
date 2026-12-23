@@ -210,21 +210,22 @@ theorem mordellIPhaseFx_val (p k : ℕ) (a : GFx) :
   have hk : k = k % 4 + 4 * (k / 4) := by omega
   have hpow : Complex.I ^ k = Complex.I ^ (k % 4) := by
     calc
-      Complex.I ^ k = Complex.I ^ (k % 4 + 4 * (k / 4)) := by rw [hk]
+      Complex.I ^ k = Complex.I ^ (k % 4 + 4 * (k / 4)) :=
+        congrArg (fun n : ℕ => Complex.I ^ n) hk
       _ = Complex.I ^ (k % 4) * Complex.I ^ (4 * (k / 4)) := by rw [pow_add]
       _ = Complex.I ^ (k % 4) * (Complex.I ^ 4) ^ (k / 4) := by rw [← pow_mul]
       _ = Complex.I ^ (k % 4) := by rw [hI4]; simp
   have hrot1 :
       GFx.val p ⟨-a.im, a.re⟩ = Complex.I * GFx.val p a := by
     apply Complex.ext <;>
-      simp [GFx.val, Complex.mul_re, Complex.mul_im] <;> ring
+      simp [GFx.val, Complex.mul_re, Complex.mul_im, neg_div]
   have hrot2 :
       GFx.val p ⟨-a.re, -a.im⟩ = -GFx.val p a := by
-    apply Complex.ext <;> simp [GFx.val]
+    apply Complex.ext <;> simp [GFx.val, neg_div]
   have hrot3 :
       GFx.val p ⟨a.im, -a.re⟩ = -Complex.I * GFx.val p a := by
     apply Complex.ext <;>
-      simp [GFx.val, Complex.mul_re, Complex.mul_im] <;> ring
+      simp [GFx.val, Complex.mul_re, Complex.mul_im, neg_div]
   have hcases :
       k % 4 = 0 ∨ k % 4 = 1 ∨ k % 4 = 2 ∨ k % 4 = 3 := by omega
   rcases hcases with h0 | h1 | h2 | h3
