@@ -19,7 +19,7 @@ Explicit bounds needed to apply `saddleApprox_rounding_err`, in the paper regime
 * `‖(endPolyP …).coeff p‖ ≤ (i+3nE+1)! · (K+1)^i · exp(2π|β−3cK| + 2π|c|)`;
 * `0 ≤ endMomentFull a p ≤ p!`;
 
-and the linear-in-tolerance form `saddleApprox_rounding_err_lin` (all tolerances `= τ ≤ 1`).
+and `tol_arith`, the arithmetic turning equal tolerances `τ ≤ 1` into a bound linear in `τ`.
 -/
 
 namespace DirichletDivisor
