@@ -130,3 +130,26 @@ The module is imported by the frequency-localized umbrella. This source addition
 next local build. The remaining phase work is to instantiate these rational inputs directly
 from the normalized theta-recursion parameters, use them for every prefactor/boundary phase,
 and include the operation count in the full evaluator certificate.
+
+## 2026-12-23: rational theta-prefactor and boundary phase adapters
+
+Added ThetaRationalPhase.lean and imported it through FrequencyLocalized.lean.
+For z = r/s from ThetaZRat S and τ = u/(2v) from ThetaTauRat D, the
+prefactor phase has the exact representation
+[
+  1/8-z^2/(4\tau)=(s^2u-4r^2v)/(8s^2u),
+]
+where positivity of τ and τ≤1/4 give 0<u≤D and hence a positive
+denominator at most 8S²D. The natural-index boundary phase
+[
+  m/2+(n-1/2)(z+\tau(n-1/2))
+]
+has an exact integer fraction with denominator at most 8SD.
+
+The module constructs the corresponding GFx words by calling the existing
+ratUnitPhaseFx program. Its two error theorems now apply directly to the
+phase appearing in thetaPrefactor and the phase appearing in thetaBoundary,
+with the full wide-exponential plus angle-rounding error retained. The
+amplitude factor 1/sqrt(2τ), the other factors in the boundary term, and
+the complete evaluator bit-cost integration remain open. This is
+source-added and awaits the user's local build; no build success is claimed.
