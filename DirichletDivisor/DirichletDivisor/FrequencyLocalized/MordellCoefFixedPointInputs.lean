@@ -55,12 +55,15 @@ theorem mordellRealRatFx_error (p : ℕ) (num den : ℤ) (hden : 0 < den) :
             positivity
       _ = 1 / 2 ^ (p + 1) := by rw [pow_succ]; ring
   have hval :
-      GFx.val p (mordellRealRatFx p num den) -
-          (((num : ℝ) / (den : ℝ) : ℝ) : ℂ) =
-        (((R : ℝ) / 2 ^ p - (num : ℝ) / den : ℝ) : ℂ) := by
-    apply Complex.ext <;> simp [GFx.val, mordellRealRatFx, R]
-  rw [hval, Complex.norm_real, Real.norm_eq_abs]
-  exact hreal
+      GFx.val p (mordellRealRatFx p num den) =
+        (((R : ℝ) / 2 ^ p : ℝ) : ℂ) := by
+    simp [GFx.val, mordellRealRatFx, R, Complex.ofReal]
+  calc
+    ‖GFx.val p (mordellRealRatFx p num den) -
+        (((num : ℝ) / (den : ℝ) : ℝ) : ℂ)‖ =
+        |(R : ℝ) / 2 ^ p - (num : ℝ) / den| := by
+          rw [hval, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+    _ ≤ 1 / 2 ^ (p + 1) := hreal
 
 /-- The rational Machin word at the requested working precision. -/
 noncomputable def mordellPiWord (p P : ℕ) : GFx :=
@@ -76,10 +79,8 @@ theorem mordellPiWord_error (p P : ℕ) :
       GFx.val p (mordellPiWord p P) - (Real.pi : ℂ) =
         (GFx.val p (mordellPiWord p P) -
           (((piFx P : ℝ) / 2 ^ P : ℝ) : ℂ)) +
-        (((piFx P : ℝ) / 2 ^ P : ℝ) : ℂ) - (Real.pi : ℂ) := by
+        ((((piFx P : ℝ) / 2 ^ P : ℝ) : ℂ) - (Real.pi : ℂ)) := by
     ring
-  rw [hsplit]
-  refine (norm_add_le _ _).trans ?_
   have h1 :
       ‖GFx.val p (mordellPiWord p P) -
           (((piFx P : ℝ) / 2 ^ P : ℝ) : ℂ)‖ ≤ 1 / 2 ^ (p + 1) := by
@@ -89,11 +90,21 @@ theorem mordellPiWord_error (p P : ℕ) :
         20 * ((P : ℝ) + 1) / 2 ^ P := by
     rw [Complex.norm_real, Real.norm_eq_abs]
     exact hpi
-  exact add_le_add h1 h2
+  rw [hsplit]
+  calc
+    ‖(GFx.val p (mordellPiWord p P) -
+        (((piFx P : ℝ) / 2 ^ P : ℝ) : ℂ)) +
+        ((((piFx P : ℝ) / 2 ^ P : ℝ) : ℂ) - (Real.pi : ℂ))‖
+        ≤ ‖GFx.val p (mordellPiWord p P) -
+            (((piFx P : ℝ) / 2 ^ P : ℝ) : ℂ)‖ +
+          ‖(((piFx P : ℝ) / 2 ^ P : ℝ) : ℂ) - (Real.pi : ℂ)‖ :=
+          norm_add_le _ _
+    _ ≤ 1 / 2 ^ (p + 1) + 20 * ((P : ℝ) + 1) / 2 ^ P :=
+      add_le_add h1 h2
 
 /-- The scale-p numerator for the even cosh coefficient before its i^k phase. -/
-def mordellHInputNumerator (p P j : ℕ) : ℤ :=
-  (piFx P) ^ j * (2 : ℤ) ^ p
+def mordellHInputNumerator (P j : ℕ) : ℤ :=
+  (piFx P) ^ j
 
 /-- The positive denominator for the even cosh coefficient before its i^k phase. -/
 def mordellHInputDenominator (P j : ℕ) : ℤ :=
@@ -101,7 +112,7 @@ def mordellHInputDenominator (P j : ℕ) : ℤ :=
 
 /-- The real scale-p input word piHat^j/j! used for h_j. -/
 noncomputable def mordellHRealInputFx (p P j : ℕ) : GFx :=
-  mordellRealRatFx p (mordellHInputNumerator p P j)
+  mordellRealRatFx p (mordellHInputNumerator P j)
     (mordellHInputDenominator P j)
 
 /-- The real value represented before the exact four-cycle i^k is applied. -/
@@ -113,21 +124,20 @@ theorem mordellHRealInputFx_error (p P j : ℕ) :
     unfold mordellHInputDenominator
     positivity
   have h := mordellRealRatFx_error p
-    (mordellHInputNumerator p P j) (mordellHInputDenominator P j) hden
+    (mordellHInputNumerator P j) (mordellHInputDenominator P j) hden
   have hfrac :
       ((mordellHInputNumerator p P j : ℤ) : ℝ) /
           (mordellHInputDenominator P j : ℝ) =
         ((piFx P : ℝ) / 2 ^ P) ^ j / (j.factorial : ℝ) := by
     unfold mordellHInputNumerator mordellHInputDenominator
     push_cast
-    field_simp
-    <;> ring
+    rw [div_pow, pow_mul, ← div_div]
   rw [hfrac] at h
   simpa [mordellHRealInputFx] using h
 
 /-- The scale-p numerator for g_(2k), with σ = sn/sd rational. -/
-def mordellGInputNumerator (p P sn k : ℕ) : ℤ :=
-  (-1 : ℤ) ^ k * (piFx P) ^ k * (sn : ℤ) ^ k * (2 : ℤ) ^ p
+def mordellGInputNumerator (P sn k : ℕ) : ℤ :=
+  (-1 : ℤ) ^ k * (piFx P) ^ k * (sn : ℤ) ^ k
 
 /-- The positive denominator for g_(2k), with σ = sn/sd rational. -/
 def mordellGInputDenominator (P sd k : ℕ) : ℤ :=
@@ -135,7 +145,7 @@ def mordellGInputDenominator (P sd k : ℕ) : ℤ :=
 
 /-- The real scale-p input word (-piHat*sn/sd)^k/k! for the Gaussian coefficient. -/
 noncomputable def mordellGRealInputFx (p P sn sd k : ℕ) : GFx :=
-  mordellRealRatFx p (mordellGInputNumerator p P sn k)
+  mordellRealRatFx p (mordellGInputNumerator P sn k)
     (mordellGInputDenominator P sd k)
 
 /-- The real value represented before comparing piHat with π. -/
@@ -147,7 +157,7 @@ theorem mordellGRealInputFx_error (p P sn sd k : ℕ) (hsd : 0 < sd) :
     unfold mordellGInputDenominator
     positivity
   have h := mordellRealRatFx_error p
-    (mordellGInputNumerator p P sn k) (mordellGInputDenominator P sd k) hden
+    (mordellGInputNumerator P sn k) (mordellGInputDenominator P sd k) hden
   have hsdR : (0 : ℝ) < sd := by exact_mod_cast hsd
   have hfrac :
       ((mordellGInputNumerator p P sn k : ℤ) : ℝ) /
@@ -156,9 +166,9 @@ theorem mordellGRealInputFx_error (p P sn sd k : ℕ) (hsd : 0 < sd) :
           (k.factorial : ℝ) := by
     unfold mordellGInputNumerator mordellGInputDenominator
     push_cast
-    rw [mul_pow]
+    rw [← neg_mul, mul_pow, neg_pow, div_pow, div_pow, pow_mul]
     field_simp
-    <;> ring
+    <;> ring_nf
   rw [hfrac] at h
   simpa [mordellGRealInputFx] using h
 
