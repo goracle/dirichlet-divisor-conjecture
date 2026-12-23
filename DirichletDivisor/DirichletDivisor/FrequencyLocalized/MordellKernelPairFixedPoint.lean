@@ -137,8 +137,6 @@ theorem mordellKPairEffectiveWord_error
   have hη : 0 ≤ η := by
     dsimp [η, thetaRationalPhaseError]
     positivity
-  have hε : 0 ≤ εPlus + εMinus := by
-    exact (norm_nonneg _).trans hpair'
   have hθnorm : ‖mordellTheta‖ = 1 := by
     rw [mordellTheta_eq_unitPhase_eighth]
     exact unitPhase_norm _
