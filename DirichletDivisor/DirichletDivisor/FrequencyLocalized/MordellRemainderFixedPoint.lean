@@ -3,6 +3,7 @@ module
 public import DirichletDivisor.FrequencyLocalized.MordellCoefFixedPointInputs
 public import DirichletDivisor.FrequencyLocalized.MordellRemainderRecursive
 public import DirichletDivisor.FrequencyLocalized.FixedPointWatsonInputs
+public import DirichletDivisor.FrequencyLocalized.MordellEFixedPoint
 
 @[expose] public section
 
@@ -487,14 +488,6 @@ theorem mordellRapproxWeight_eq_inv_pow (u : ℝ) (K j : ℕ) :
       (j.factorial : ℂ) * (mordellRate (u + K))⁻¹ ^ (j + 1) := by
   unfold mordellRapproxWeight
   rw [div_eq_mul_inv, inv_pow]
-
-/-- Error promised by the rational fixed-point reciprocal-rate constructor,
-propagated through the factorial and the (j+1)-st power. -/
-noncomputable def mordellRateInvFxErrorBound
-    (p P Q : ℕ) (v : ℝ) : ℝ :=
-  2 * (1 / 2 ^ (p + 1) +
-    (4 * (1 / 2 ^ Q) +
-      3 / 2 * (20 * ((P : ℝ) + 1) / 2 ^ P)) / (24 * v))
 
 /-- Uniform name for the per-index factorial/rate word error envelope. -/
 noncomputable def mordellRapproxWeightFxErrorBound
