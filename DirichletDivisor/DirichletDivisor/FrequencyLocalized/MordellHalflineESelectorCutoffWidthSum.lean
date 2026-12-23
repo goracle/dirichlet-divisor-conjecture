@@ -26,18 +26,21 @@ namespace ThreeTen
 /-- A strict power-of-two size bound gives the corresponding binary
 width bound. -/
 theorem mordellNatBitWidth_le_of_lt_pow
-    {n B : ℕ} (h : n < 2 ^ B) :
+    {n B : ℕ} (hB : B ≠ 0) (h : n < 2 ^ B) :
     mordellNatBitWidth n ≤ B := by
   unfold mordellNatBitWidth
-  have hlog : Nat.log 2 n < B :=
-    Nat.log_lt_of_lt_pow' (by norm_num) h
+  have hlog : Nat.log 2 n < B := by
+    first
+      | exact Nat.log_lt_of_lt_pow' hB h
+      | exact Nat.log_lt_of_lt_pow hB h
+      | exact Nat.log_lt_of_lt_pow' (by norm_num) h
   omega
 
 /-- Width of a product is at most the sum of the factor widths. -/
 theorem mordellNatBitWidth_mul_le (a b : ℕ) :
     mordellNatBitWidth (a * b) ≤
       mordellNatBitWidth a + mordellNatBitWidth b := by
-  apply mordellNatBitWidth_le_of_lt_pow
+  apply mordellNatBitWidth_le_of_lt_pow (by unfold mordellNatBitWidth; omega)
   exact mordellNatMul_fits a b
     (mordellNatBitWidth a) (mordellNatBitWidth b)
     (mordellNatBitWidth_spec a) (mordellNatBitWidth_spec b)
@@ -49,7 +52,8 @@ theorem mordellNatBitWidth_add_le (a b : ℕ) :
   have h := mordellNatAdd_fits a b
     (mordellNatBitWidth a) (mordellNatBitWidth b)
     (mordellNatBitWidth_spec a) (mordellNatBitWidth_spec b)
-  have hw := mordellNatBitWidth_le_of_lt_pow h
+  have hw := mordellNatBitWidth_le_of_lt_pow
+    (by unfold mordellNatAddBitBudget mordellNatBitWidth; omega) h
   unfold mordellNatAddBitBudget at hw
   omega
 
@@ -57,7 +61,8 @@ theorem mordellNatBitWidth_add_le (a b : ℕ) :
 theorem mordellNatBitWidth_sq_le (a : ℕ) :
     mordellNatBitWidth (a ^ 2) ≤ 2 * mordellNatBitWidth a := by
   rw [pow_two]
-  exact mordellNatBitWidth_mul_le a a
+  have h := mordellNatBitWidth_mul_le a a
+  omega
 
 /-- A list sum has width at most the sum of its component widths, with
 two guard bits per addition. -/
@@ -80,6 +85,22 @@ theorem mordellNatBitWidth_sum_le (xs : List ℕ) :
         _ ≤ mordellNatBitWidth a +
             mordellNatBitWidthSumBudget xs + 2 := by omega
         _ = mordellNatBitWidthSumBudget (a :: xs) := rfl
+
+/-- The sum budget of a fifteen-term list, over free variables. -/
+theorem mordellNatBitWidthSumBudget_list15
+    (a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 : ℕ) :
+    mordellNatBitWidthSumBudget
+      [a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15] =
+      31 + mordellNatBitWidth a1 + mordellNatBitWidth a2 +
+        mordellNatBitWidth a3 + mordellNatBitWidth a4 +
+        mordellNatBitWidth a5 + mordellNatBitWidth a6 +
+        mordellNatBitWidth a7 + mordellNatBitWidth a8 +
+        mordellNatBitWidth a9 + mordellNatBitWidth a10 +
+        mordellNatBitWidth a11 + mordellNatBitWidth a12 +
+        mordellNatBitWidth a13 + mordellNatBitWidth a14 +
+        mordellNatBitWidth a15 := by
+  simp only [mordellNatBitWidthSumBudget]
+  ring
 
 /-! ## Selector parameter width -/
 
@@ -175,24 +196,41 @@ theorem mordellHalflineSelectorWorkspaceParameterEnvelope_le_widthSum
     exact le_trans
       (mordellNatBitWidth_mul_le (3 * M ^ 2) sd)
       (Nat.add_le_add_right h3M2 _)
-  let pieces :=
-    mordellHalflineSelectorWorkspaceEnvelopePieces N sn sd M vd
-  have hsum := mordellNatBitWidth_sum_le pieces
   have hbudget :
-      mordellNatBitWidthSumBudget pieces ≤
+      mordellNatBitWidthSumBudget
+          (mordellHalflineSelectorWorkspaceEnvelopePieces N sn sd M vd) ≤
         mordellHalflineSelectorWorkspaceExplicitWidthSum N sn sd M vd := by
-    simp [pieces, mordellHalflineSelectorWorkspaceExplicitWidthSum,
-      mordellHalflineSelectorWorkspaceEnvelopePieces,
-      mordellNatBitWidthSumBudget, h4, h3]
+    unfold mordellHalflineSelectorWorkspaceEnvelopePieces
+    dsimp only
+    rw [mordellNatBitWidthSumBudget_list15]
+    unfold mordellHalflineSelectorWorkspaceExplicitWidthSum
     omega
   calc
     mordellHalflineSelectorWorkspaceParameterEnvelope N sn sd M vd
-      = mordellNatBitWidth pieces.sum := by
-          simp [pieces, mordellHalflineSelectorWorkspaceParameterEnvelope,
+      = mordellNatBitWidth
+          (mordellHalflineSelectorWorkspaceEnvelopePieces N sn sd M vd).sum := by
+          rw [mordellHalflineSelectorWorkspaceParameterEnvelope,
             mordellHalflineSelectorWorkspaceEnvelopeValue_eq_pieces]
-    _ ≤ mordellNatBitWidthSumBudget pieces := hsum
+    _ ≤ mordellNatBitWidthSumBudget
+          (mordellHalflineSelectorWorkspaceEnvelopePieces N sn sd M vd) :=
+        mordellNatBitWidth_sum_le _
     _ ≤ mordellHalflineSelectorWorkspaceExplicitWidthSum N sn sd M vd :=
       hbudget
+
+/-- The sum budget of a fourteen-term list, over free variables. -/
+theorem mordellNatBitWidthSumBudget_list14
+    (a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 : ℕ) :
+    mordellNatBitWidthSumBudget
+      [a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14] =
+      29 + mordellNatBitWidth a1 + mordellNatBitWidth a2 +
+        mordellNatBitWidth a3 + mordellNatBitWidth a4 +
+        mordellNatBitWidth a5 + mordellNatBitWidth a6 +
+        mordellNatBitWidth a7 + mordellNatBitWidth a8 +
+        mordellNatBitWidth a9 + mordellNatBitWidth a10 +
+        mordellNatBitWidth a11 + mordellNatBitWidth a12 +
+        mordellNatBitWidth a13 + mordellNatBitWidth a14 := by
+  simp only [mordellNatBitWidthSumBudget]
+  ring
 
 /-! ## False-selector cutoff parameter width -/
 
@@ -276,44 +314,47 @@ theorem mordellFalseSelectorCutoffWorkspaceParameterEnvelope_le_widthSum
   have h8A :
       mordellNatBitWidth (8 * (4 * N + 2)) ≤
         4 + mordellNatBitWidth N + 7 := by
-    exact le_trans
-      (mordellNatBitWidth_mul_le 8 (4 * N + 2))
-      (Nat.add_le_add_left hA 4)
+    have hmul := mordellNatBitWidth_mul_le 8 (4 * N + 2)
+    omega
   have h8Scale :
       mordellNatBitWidth
           (8 * mordellFalseSelectorCutoffScale N sn vd) ≤
         4 + mordellNatBitWidth N + 7 +
           2 * mordellNatBitWidth vd + mordellNatBitWidth sn := by
-    exact le_trans
-      (mordellNatBitWidth_mul_le 8
-        (mordellFalseSelectorCutoffScale N sn vd))
-      (Nat.add_le_add_left hScale 4)
+    have hmul := mordellNatBitWidth_mul_le 8
+      (mordellFalseSelectorCutoffScale N sn vd)
+    omega
   have hCut :
       mordellNatBitWidth
           (mordellFalseSelectorEntireCutoffParameterBound N m) ≤
         mordellNatBitWidth N + mordellNatBitWidth m + 13 := by
     unfold mordellFalseSelectorEntireCutoffParameterBound
-    exact le_trans
-      (mordellNatBitWidth_add_le (8 * (4 * N + 2)) m)
-      (Nat.add_le_add_right h8A
-        (mordellNatBitWidth m + 2))
-  let pieces := mordellFalseSelectorCutoffWorkspaceEnvelopePieces
-    N sn sd vd m
-  have hsum := mordellNatBitWidth_sum_le pieces
+    have hadd := mordellNatBitWidth_add_le (8 * (4 * N + 2)) m
+    omega
+  have hvdSqSn :
+      mordellNatBitWidth (vd ^ 2 * sn) ≤
+        2 * mordellNatBitWidth vd + mordellNatBitWidth sn := by
+    have h := mordellNatBitWidth_mul_le (vd ^ 2) sn
+    omega
   have hbudget :
-      mordellNatBitWidthSumBudget pieces ≤
+      mordellNatBitWidthSumBudget
+          (mordellFalseSelectorCutoffWorkspaceEnvelopePieces N sn sd vd m) ≤
         mordellFalseSelectorCutoffWorkspaceExplicitWidthSum
           N sn sd vd m := by
-    simp [pieces, mordellFalseSelectorCutoffWorkspaceExplicitWidthSum,
-      mordellFalseSelectorCutoffWorkspaceEnvelopePieces,
-      mordellNatBitWidthSumBudget, h2, h4, h8]
+    unfold mordellFalseSelectorCutoffWorkspaceEnvelopePieces
+    dsimp only
+    rw [mordellNatBitWidthSumBudget_list14]
+    unfold mordellFalseSelectorCutoffWorkspaceExplicitWidthSum
     omega
   calc
     mordellFalseSelectorCutoffWorkspaceParameterEnvelope N sn sd vd m
-      = mordellNatBitWidth pieces.sum := by
-          simp [pieces, mordellFalseSelectorCutoffWorkspaceParameterEnvelope,
+      = mordellNatBitWidth
+          (mordellFalseSelectorCutoffWorkspaceEnvelopePieces N sn sd vd m).sum := by
+          rw [mordellFalseSelectorCutoffWorkspaceParameterEnvelope,
             mordellFalseSelectorCutoffWorkspaceEnvelopeValue_eq_pieces]
-    _ ≤ mordellNatBitWidthSumBudget pieces := hsum
+    _ ≤ mordellNatBitWidthSumBudget
+          (mordellFalseSelectorCutoffWorkspaceEnvelopePieces N sn sd vd m) :=
+        mordellNatBitWidth_sum_le _
     _ ≤ mordellFalseSelectorCutoffWorkspaceExplicitWidthSum
         N sn sd vd m := hbudget
 

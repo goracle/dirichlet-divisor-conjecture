@@ -36,7 +36,8 @@ theorem powMom_integral (a b : ℝ) (k : ℕ) :
   rw [hz] at h
   simp only [zero_mul, Complex.exp_zero, mul_one] at h
   rw [h]
-  simp only [airyLinMom, if_pos rfl, powMom]
+  unfold airyLinMom powMom
+  rw [if_pos rfl]
 
 noncomputable def linMomTaylor (z : ℂ) (a b : ℝ) (k n : ℕ) : ℂ :=
   ∑ q ∈ Finset.range n, (z ^ q / (q.factorial : ℂ)) * powMom a b (k + q)
