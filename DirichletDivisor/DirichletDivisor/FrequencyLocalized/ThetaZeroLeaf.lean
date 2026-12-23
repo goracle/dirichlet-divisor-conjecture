@@ -112,8 +112,6 @@ theorem thetaZRat_dual {S D : ℕ} {z τ : ℝ} (hz : ThetaZRat S z) (h : ThetaT
   · push_cast
     field_simp
 
-/-- Closed form of the `τ = 0` leaf. -/
-
 /-- At zero quadratic coefficient, the theta sum is the ordinary geometric
 power sum. This identity also covers the removable singularity at z=0. -/
 theorem thetaSum_zero_as_geometric_sum (n : ℕ) (z : ℝ) :
@@ -147,7 +145,7 @@ theorem complex_geom_sum_double (u : ℂ) (m : ℕ) :
             rw [Finset.mul_sum]
   calc
     (∑ k ∈ Finset.range (2 * m), u ^ k) =
-        (∑ k ∈ Finset.range (m + m), u ^ k) := by congr 1 <;> omega
+        (∑ k ∈ Finset.range (m + m), u ^ k) := by rw [two_mul]
     _ = (∑ k ∈ Finset.range m, u ^ k) +
           u ^ m * (∑ k ∈ Finset.range m, u ^ k) := by rw [hsplit, hshift]
     _ = (∑ k ∈ Finset.range m, u ^ k) * (1 + u ^ m) := by ring
