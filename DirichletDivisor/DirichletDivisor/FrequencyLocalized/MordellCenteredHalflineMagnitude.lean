@@ -140,7 +140,7 @@ theorem mordellHalf_norm_le_of_lower_bound
     rw [MeasureTheory.integral_const_mul]
     refine congrArg (fun x : ℝ => 4 * x) ?_
     unfold gaussMoment
-    refine setIntegral_congr_fun measurableSet_Ioi (fun y hy => ?_)
+    refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioi (fun y hy => ?_)
     simp [g]
   have hmass' : 4 * gaussMoment σ 0 = 2 / Real.sqrt σ := by
     rw [gaussMoment_zero σ hσ]
