@@ -3625,3 +3625,41 @@ repaired for the reported diagnostics:
 **Validation state:** these are source fixes for the user's reported
 diagnostics and are awaiting the next local build. No new build-green claim
 is made for `MordellESelector` or its downstream half-line module.
+
+
+## 2026-12-23 low-mode: uniform Watson budget and fixed-point boundary bridge
+
+The user subsequently confirmed the selector and half-line assembly build green.
+After that checkpoint, the low-mode source was extended:
+
+- Added `mordellWatsonFxBudget_of_power_precision` in
+  `MordellESelector.lean`. Under `8*N <= 2^p` and `P >= 10`, it
+  discharges the Watson rho-precision condition uniformly for every positive
+  shifted sample where the Watson selector fires.
+- The concrete positive and reflected half-line remainder theorems now accept
+  the single uniform precision premise `8*N <= 2^p`; they construct the
+  pointwise sample schedule internally. The more general stream-level
+  interfaces retain their explicit per-sample contracts.
+- Added `MordellKernelPairFixedPoint.lean`. It defines integer Gaussian
+  words for the alternating half-line sums and remainders, pairs the positive
+  and reflected streams, multiplies by the rational phase word for
+  `mordellTheta = unitPhase (1/8)`, rounds the product once, and conjugates.
+  Its kernel error theorem combines the two half-line budgets, rational-phase
+  error, and product-rounding error.
+- Added `mordellThetaBoundaryTermPairEffectiveFx_error`, which passes that
+  fixed-point kernel word into the existing `thetaBoundaryTermFx_error`.
+  The half-line norm bound also supplies the required exact-kernel magnitude
+  bound because the Mordell theta factor has unit norm.
+- Registered the new module in `FrequencyLocalized.lean`.
+
+**Validation state:** the user-confirmed green build predates these new
+uniform-budget and kernel/boundary composition changes. All of the above is
+source-added on `main` but awaits a local Lake build. No progress percentage
+is increased pending compilation. The next check should build
+`MordellESelector`, `MordellHalfFixedPoint`, and
+`MordellKernelPairFixedPoint`, followed by the full project. If this is
+green, the remaining low-mode work is to feed the concrete positive/negative
+remainder specializations into the new boundary theorem, connect the separate
+theta prefactor amplitude/phase word, and then close the operation-width and
+bit-cost ledger. Claude's middle-mode files and the confirmed high-mode chain
+remain untouched.
