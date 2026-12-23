@@ -432,8 +432,8 @@ theorem mordellScaledPiFactorialPower_error
       _ ≤ mordellPiApproxBound P * c :=
         mul_le_mul_of_nonneg_right hpiHat hc
       _ ≤ M := by
-        dsimp [M, mordellGaussianPiApproxBound]
-        nlinarith [mul_nonneg hc (mordellPiApproxBound_ge_one P sn sd).le]
+        dsimp [M, c, mordellGaussianPiApproxBound]
+        nlinarith
   have hy : |y| ≤ M := by
     calc
       |y| = Real.pi * c := by
@@ -442,16 +442,20 @@ theorem mordellScaledPiFactorialPower_error
       _ ≤ mordellPiApproxBound P * c :=
         mul_le_mul_of_nonneg_right hMpi hc
       _ ≤ M := by
-        dsimp [M, mordellGaussianPiApproxBound]
-        nlinarith [mul_nonneg hc (mordellPiApproxBound_ge_one P sn sd).le]
+        dsimp [M, c, mordellGaussianPiApproxBound]
+        nlinarith
   have hxy : |x - y| ≤ ε := by
     have heq : x - y =
         -(((piFx P : ℝ) / 2 ^ P - Real.pi) * c) := by
       dsimp [x, y]
       ring
     rw [heq, abs_neg, abs_mul, abs_of_nonneg hc]
-    dsimp [ε, mordellGaussianPiApproxError]
-    exact mul_le_mul_of_nonneg_right hpiErr hc
+    dsimp [ε, c, mordellGaussianPiApproxError]
+    calc
+      |(piFx P : ℝ) / 2 ^ P - Real.pi| * ((sn : ℝ) / sd)
+          ≤ mordellPiApproxError P * ((sn : ℝ) / sd) :=
+            mul_le_mul_of_nonneg_right hpiErr hc
+      _ = ((sn : ℝ) / sd) * mordellPiApproxError P := by ring
   have hpow := mordell_abs_pow_sub_le x y M ε hM hε hx hy hxy k
   have hfact : (1 : ℝ) ≤ (k.factorial : ℝ) := by
     exact_mod_cast Nat.one_le_factorial k
@@ -489,7 +493,6 @@ theorem mordellHCoefInputFx_error_finite
         (N : ℝ) * mordellPiApproxBound P ^ N * mordellPiApproxError P := by
   obtain ⟨k, hkj⟩ := hj
   have hjEq : j = 2 * k := by omega
-  have hjHalf : j / 2 = k := by omega
   have hreal := mordellHRealInputFx_error p P (2 * k)
   have hphase :=
     mordellIPhaseFx_val p k (mordellHRealInputFx p P (2 * k))
@@ -566,7 +569,6 @@ theorem mordellGaussCoefInputFx_error_finite
           mordellGaussianPiApproxError P sn sd := by
   obtain ⟨k, hkj⟩ := hj
   have hjEq : j = 2 * k := by omega
-  have hjHalf : j / 2 = k := by omega
   have hreal := mordellGRealInputFx_error p P sn sd k hsd
   have hpow := mordellScaledPiFactorialPower_error P N sn sd k hsd (by omega)
   have hpowC :
@@ -593,7 +595,7 @@ theorem mordellGaussCoefInputFx_error_finite
       GFx.val p (mordellGaussCoefInputFx p P sn sd (2 * k)) =
         GFx.val p (mordellGRealInputFx p P sn sd k) := by
     simp [mordellGaussCoefInputFx, even_two_mul]
-  rw [hjEq, hjHalf, hword, hanalytic]
+  rw [hjEq, hword, hanalytic]
   have hsplit :
       GFx.val p (mordellGRealInputFx p P sn sd k) -
           (((-(Real.pi * ((sn : ℝ) / sd)) : ℝ) ^ k /
