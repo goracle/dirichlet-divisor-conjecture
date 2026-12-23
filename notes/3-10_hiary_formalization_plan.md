@@ -611,3 +611,8 @@ Lemma 5.5 target: (1/K1^j) ∫_0^{K1} y^j e(c y^3+η y) ∫_0^w e((α-θy)x - β
 * β ≤ L: x ← Lx, O(ν) unit pieces, Taylor degree O(ν) for e(-βx^2/L^2) (this is the near_partition_explicit_T machinery), then split y by |α1-θy| ≥ 2(s+1)L: direct x-integration (s+1 terms, O(ν^3) Airy integrals) vs change of variables.  Repo: near/far Lemma 5.3 explicit parameters; the y-split bookkeeping is open.
 Lemma 5.6 (incomplete Gamma tail): Cauchy shift of y-contour to rays e^{-πi/6}, K1 - iy truncated at L=⌈16ν⌉; x-contour rotated to e^{πi/4}; reduces to O(ν) quadratic exponential sums (Hiary §5 quadratic algorithm). Repo: not mapped; treat as open.
 Paper does not give an explicit Phase II output stage in the section read; the final assembly is our own (MidEvaluatorOfPaper).
+
+## 2026-12-23 integer widths
+* Query coefficient table (CubicQueryCoeffRecurrence/WordOps): `CubicQueryCoeffWidth.lean` proves exact entries ≤ (1/2)^n ≤ 1 and computed entries ≤ 2 on a grid cell, so words need e + O(1) bits. The generic W·S width hypothesis in `cubicQueryBitCost_le` can be instantiated with W·S = e + 3.
+* The FFT table fill (`CubicTableFillBitCost`) is a different table: its width contract (entries up to 2^T·K^l scale) is still a hypothesis.
+* Saddle regime: `CubicSaddleParamsExist.lean` gives n, nE, L and the geometric hypotheses (β ≥ max 1 (L/π), K ≥ 1); still open: hcK, hD, hG against the paper's β, K, c ranges.
