@@ -36,6 +36,15 @@ theorem centeredResidue_abs_le (a b : ℤ) (hb : 0 < b) :
     rw [centeredResidue, if_neg h, abs_of_nonpos hrneg]
     omega
 
+/-- The centered rational residue has absolute value at most one half. -/
+theorem centeredResidue_ratio_abs_le (a b : ℤ) (hb : 0 < b) :
+    |(centeredResidue a b : ℝ) / (b : ℝ)| ≤ 1 / 2 := by
+  have hbR : (0 : ℝ) < b := by exact_mod_cast hb
+  have hr : 2 * |(centeredResidue a b : ℝ)| ≤ (b : ℝ) := by
+    exact_mod_cast centeredResidue_abs_le a b hb
+  rw [abs_div, abs_of_pos hbR, div_le_iff₀ hbR]
+  nlinarith
+
 /-- Exact periodic reduction of a rational phase to its centered residue. -/
 theorem unitPhase_rat_centered (a b : ℤ) (hb : 0 < b) :
     unitPhase ((a : ℝ) / (b : ℝ)) =
@@ -147,12 +156,79 @@ theorem ratUnitPhaseAngle_error (q P : ℕ) (a b : ℤ) (hb : 0 < b) :
       _ = 20 * ((P : ℝ) + 1) / 2 ^ P := by ring
   exact (abs_sub_le _ _ _).trans (add_le_add hroundScaled hπpart)
 
-/-- Certified fixed-point rational unit phase.  The side condition hT is precisely the
-range contract of expIwide; the angle-construction theorem above gives the separate
-approximation error entering the final bound. -/
+/-- The Machin approximation to π has error at most one quarter once P≥10. -/
+theorem piFx_error_le_quarter (P : ℕ) (hP : 10 ≤ P) :
+    20 * ((P : ℝ) + 1) / 2 ^ P ≤ 1 / 4 := by
+  have hNat : 80 * (P + 1) ≤ 2 ^ P := by
+    induction P, hP using Nat.le_induction with
+    | base => norm_num
+    | succ P hP ih =>
+        rw [pow_succ]
+        calc
+          80 * (P + 1 + 1) ≤ 2 * (80 * (P + 1)) := by omega
+          _ ≤ 2 * 2 ^ P := Nat.mul_le_mul_left 2 ih
+  have hReal : 80 * ((P : ℝ) + 1) ≤ (2 : ℝ) ^ P := by
+    exact_mod_cast hNat
+  rw [div_le_iff₀ (by positivity : (0 : ℝ) < 2 ^ P)]
+  nlinarith
+
+/-- With q≥1 and P≥10, the centered angle is guaranteed to lie in the
+[-4,4] input interval of the wide exponential. -/
+theorem ratUnitPhaseAngle_abs_le_four
+    (q P : ℕ) (a b : ℤ) (hb : 0 < b) (hq : 1 ≤ q) (hP : 10 ≤ P) :
+    |(ratUnitPhaseAngle q P a b : ℝ)| ≤ 4 * 2 ^ q := by
+  let r : ℝ := (centeredResidue a b : ℝ) / (b : ℝ)
+  have hr : |r| ≤ 1 / 2 := by
+    simpa [r] using centeredResidue_ratio_abs_le a b hb
+  have hπquarter := piFx_error_le_quarter P hP
+  have hroundQuarter : 1 / 2 ^ (q + 1 : ℕ) ≤ (1 / 4 : ℝ) := by
+    have hpow : (4 : ℝ) ≤ (2 : ℝ) ^ (q + 1) := by
+      calc
+        (4 : ℝ) = 2 ^ 2 := by norm_num
+        _ ≤ 2 ^ (q + 1) :=
+          pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 2) (by omega)
+    exact one_div_le_one_div_of_le (by norm_num) hpow
+  have herr : 1 / 2 ^ (q + 1 : ℕ) +
+      20 * ((P : ℝ) + 1) / 2 ^ P ≤ 1 / 2 := by
+    linarith
+  have htrue : |2 * Real.pi * r| ≤ Real.pi := by
+    calc
+      |2 * Real.pi * r| = 2 * Real.pi * |r| := by
+        rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2),
+          abs_of_pos Real.pi_pos]
+      _ ≤ 2 * Real.pi * (1 / 2) := by
+        exact mul_le_mul_of_nonneg_left hr (by positivity)
+      _ = Real.pi := by ring
+  have hscaled :
+      |(ratUnitPhaseAngle q P a b : ℝ) / 2 ^ q| ≤ 1 / 2 + Real.pi := by
+    calc
+      |(ratUnitPhaseAngle q P a b : ℝ) / 2 ^ q|
+          ≤ |(ratUnitPhaseAngle q P a b : ℝ) / 2 ^ q - 2 * Real.pi * r| +
+              |2 * Real.pi * r| := by
+                simpa using abs_sub_le
+                  ((ratUnitPhaseAngle q P a b : ℝ) / 2 ^ q) (2 * Real.pi * r) 0
+      _ ≤ 1 / 2 + Real.pi := add_le_add
+          (ratUnitPhaseAngle_error q P a b hb) htrue
+      _ < 4 := by nlinarith [Real.pi_lt_d4]
+  have hscaled' :
+      |(ratUnitPhaseAngle q P a b : ℝ) / 2 ^ q| ≤ 4 :=
+    hscaled.trans (le_of_lt (by nlinarith [Real.pi_lt_d4]))
+  have hpowpos : (0 : ℝ) < 2 ^ q := by positivity
+  have hmul :
+      |(ratUnitPhaseAngle q P a b : ℝ)| =
+        |(ratUnitPhaseAngle q P a b : ℝ) / 2 ^ q| * 2 ^ q := by
+    rw [abs_div, abs_of_pos hpowpos]
+    field_simp
+  calc
+    |(ratUnitPhaseAngle q P a b : ℝ)| =
+        |(ratUnitPhaseAngle q P a b : ℝ) / 2 ^ q| * 2 ^ q := hmul
+    _ ≤ 4 * 2 ^ q :=
+      mul_le_mul_of_nonneg_right hscaled' (by positivity)
+
+/-- Certified fixed-point rational unit phase.  The π precision and exponential precision
+hypotheses alone imply the wide-exponential range condition. -/
 theorem ratUnitPhaseFx_error
-    (q P : ℕ) (a b : ℤ) (hb : 0 < b) (hq : 5 ≤ q)
-    (hT : |(ratUnitPhaseAngle q P a b : ℝ)| ≤ 4 * 2 ^ q) :
+    (q P : ℕ) (a b : ℤ) (hb : 0 < b) (hq : 5 ≤ q) (hP : 10 ≤ P) :
     ‖GFx.val (q + 2) (ratUnitPhaseFx q P a b) -
         unitPhase ((a : ℝ) / (b : ℝ))‖ ≤
       (18 * (((q + 2 : ℕ) : ℝ) + 4) + 4) / 2 ^ (q + 2) +
@@ -163,7 +239,7 @@ theorem ratUnitPhaseFx_error
   let s : ℝ := (T : ℝ) / 2 ^ q
   let ε : ℝ := 1 / 2 ^ (q + 1) + 20 * ((P : ℝ) + 1) / 2 ^ P
   have hT' : |(T : ℝ)| ≤ 4 * 2 ^ q := by
-    simpa [T] using hT
+    simpa [T] using ratUnitPhaseAngle_abs_le_four q P a b hb (by omega) hP
   have hwide := GFx.expIwide_error q hq T hT'
   have hangle : |s - 2 * Real.pi * r| ≤ ε := by
     simpa [s, r, ε, T] using ratUnitPhaseAngle_error q P a b hb
