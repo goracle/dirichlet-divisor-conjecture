@@ -101,7 +101,10 @@ noncomputable def polyPhasePoly (a : ℕ → ℤ) (d : ℕ) (b : ℤ) : Polynomi
 theorem polyPhasePoly_eval (a : ℕ → ℤ) (d : ℕ) (b : ℤ) (k : ℕ) :
     (polyPhasePoly a d b).eval (k : ℝ) = polyPhaseReal a d b k := by
   unfold polyPhasePoly polyPhaseReal polyPhaseNumer
-  rw [Polynomial.eval_finset_sum]
+  first
+    | rw [Polynomial.eval_finsetSum]
+    | rw [Polynomial.eval_finset_sum]
+    | simp only [← Polynomial.coe_evalRingHom, map_sum]
   simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
   push_cast
   rw [Finset.sum_div]
