@@ -91,7 +91,7 @@ theorem airy_eval_real_saddle_regime (c η4 η3 η0 y0 s δ U1 U2 : ℝ) (j : �
           intro i hi
           have hij : i ≤ j := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
           exact mul_le_mul_of_nonneg_left
-            (add_le_add (hreg2.err i hij) (hreg.err i hij)) (norm_nonneg _)
+            (add_le_add (SaddleRegimeOK.err hreg2 i hij) (SaddleRegimeOK.err hreg i hij)) (norm_nonneg _)
       _ = (∑ i ∈ Finset.range (j + 1),
           ‖(((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i))‖) * (2 * ε') := by
           rw [Finset.sum_mul]
