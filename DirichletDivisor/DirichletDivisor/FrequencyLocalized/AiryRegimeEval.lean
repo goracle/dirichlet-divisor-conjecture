@@ -72,8 +72,8 @@ theorem airy_eval_real_saddle_regime (c η4 η3 η0 y0 s δ U1 U2 : ℝ) (j : �
   have hTR : (1 : ℝ) ≤ δ * Real.sqrt 2 := by nlinarith
   have hT'pos : 0 < 1 / Real.sqrt (8 * Real.pi * s) :=
     one_div_pos.2 (Real.sqrt_pos.2 (by have := Real.pi_pos; positivity))
-  obtain ⟨_, _, _, _, hcK, hTK, _, hn1, hnE1, _, _, _, _⟩ := hreg
-  obtain ⟨_, _, _, _, hcK2, hTK2, _, hn21, hnE21, _, _, _, _⟩ := hreg2
+  obtain ⟨_, _, _, _, hcK, hTK, _, hn1, hnE1, _, _, _, _⟩ := id hreg
+  obtain ⟨_, _, _, _, hcK2, hTK2, _, hn21, hnE21, _, _, _, _⟩ := id hreg2
   have hQ := saddle_Tprime_hQ c s δ hs hcK hTK
   have hQ2 : 4 * Real.pi * s * (1 / Real.sqrt (8 * Real.pi * s)) ^ 2 +
       2 * Real.pi * |c| * (1 / Real.sqrt (8 * Real.pi * s)) ^ 3 ≤ 1 := by
