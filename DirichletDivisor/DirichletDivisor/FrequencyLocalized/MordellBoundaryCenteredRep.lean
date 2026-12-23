@@ -83,11 +83,10 @@ theorem centeredResidueQuotient_decomp
     have h := Int.mul_ediv_add_emod a b
     first | linarith | omega
   by_cases h : 2 * (a % b) ≤ b
-  · simp [centeredResidueQuotient, centeredResidue, h]
+  · simp only [centeredResidueQuotient, centeredResidue, if_pos h]
     exact hdiv
-  · simp [centeredResidueQuotient, centeredResidue, h]
-    rw [hdiv]
-    ring
+  · simp only [centeredResidueQuotient, centeredResidue, if_neg h]
+    linear_combination hdiv
 
 /-- Exact decomposition into a centered rational and an integer. -/
 theorem centeredResidue_ratio_decomp
@@ -133,8 +132,8 @@ theorem mordellCenteredRationalRep_nonempty
       centeredResidue_ratio_abs_le R.numerator R.denominator R.denominator_pos
     value_eq := ?_
   }⟩
-  rw [R.value_eq,
-    centeredResidue_ratio_decomp R.numerator R.denominator R.denominator_pos]
+  exact R.value_eq.trans
+    (centeredResidue_ratio_decomp R.numerator R.denominator R.denominator_pos)
 
 /-- Chosen centered decomposition of the actual theta-boundary kernel
 argument. -/
@@ -152,8 +151,8 @@ evaluator's required interval. -/
 theorem mordellKernelBoundaryCenteredRep_abs_le
     (S D boundaryM boundaryN : ℕ) (z τ : ℝ)
     (hz : ThetaZRat S z) (hτ : ThetaTauRat D τ) :
-    |(mordellKernelBoundaryCenteredRep S D boundaryM boundaryN z τ hz hτ).numerator /
-      (mordellKernelBoundaryCenteredRep S D boundaryM boundaryN z τ hz hτ).denominator| ≤
+    |((mordellKernelBoundaryCenteredRep S D boundaryM boundaryN z τ hz hτ).numerator : ℝ) /
+      ((mordellKernelBoundaryCenteredRep S D boundaryM boundaryN z τ hz hτ).denominator : ℝ)| ≤
         1 / 2 := by
   exact (mordellKernelBoundaryCenteredRep S D boundaryM boundaryN z τ hz hτ).centered_abs_le
 

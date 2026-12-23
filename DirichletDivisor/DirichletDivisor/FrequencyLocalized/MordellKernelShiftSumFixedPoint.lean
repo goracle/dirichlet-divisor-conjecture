@@ -96,15 +96,14 @@ theorem mordellKIntegerShiftSignWord_val
     (p b : ℕ) (kHat : GFx) :
     GFx.val p (mordellKIntegerShiftSignWord b kHat) =
       (-1 : ℂ) ^ b * GFx.val p kHat := by
-  have hs : (-1 : ℂ) ^ b = (((-1 : ℝ) ^ b : ℝ) : ℂ) := by simp
-  rw [hs]
+  obtain ⟨r, hr, hrc⟩ : ∃ r : ℝ, r = (-1 : ℝ) ^ b ∧ (-1 : ℂ) ^ b = (r : ℂ) :=
+    ⟨(-1 : ℝ) ^ b, rfl, by simp⟩
+  rw [hrc]
   apply Complex.ext
-  · simp [GFx.val, mordellKIntegerShiftSignWord, Complex.mul_re]
-    push_cast
-    ring
-  · simp [GFx.val, mordellKIntegerShiftSignWord, Complex.mul_im]
-    push_cast
-    ring
+  · simp [GFx.val, mordellKIntegerShiftSignWord, Complex.mul_re, hr]
+    <;> ring
+  · simp [GFx.val, mordellKIntegerShiftSignWord, Complex.mul_im, hr]
+    <;> ring
 
 /-- The complete fixed-point word for the shifted kernel: signed initial
 kernel plus the finite alternating sum of Gaussian correction words. -/
@@ -227,7 +226,7 @@ theorem mordellKIntegerShiftFixedPointWord_error
     _ = εBase + (b : ℝ) * εGaussian := by rw [hconst]
 
 /-- Uniform certified error for each fixed-point Gaussian correction. -/
-def mordellKShiftGaussianFxErrorBound
+noncomputable def mordellKShiftGaussianFxErrorBound
     (q P : ℕ) (τ : ℝ) : ℝ :=
   2 * (2 / 2 ^ (q + 2) +
     (1 / Real.sqrt (2 * τ) + 1 / 2 ^ (q + 2)) *
