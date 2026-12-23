@@ -488,7 +488,7 @@ theorem thetaEvalFixedPointConcreteBoundaryErrorBound_dual_le_cap
       z τ hz hτ hτpos
       (mordellKernelBoundaryArg_dual_abs_le n z τ hzHalf hτpos hτ4)
   · exact thetaEvalFixedPointConcreteBoundaryErrorBound_le_cap
-      q P Q C N Jr K S D 0 0 z τ hz hτ hτpos
+      q P Q C N Jr K S D 0 0 z τ hz hτRat hτpos
       (mordellKernelBoundaryArg_zero_abs_le z τ hzHalf hτpos hτ4)
 
 
@@ -655,9 +655,9 @@ noncomputable def thetaEvalFixedPointConcreteErrorAuxBoundaryCap
                   (z / (2 * τ)) (-1 / (4 * τ))).2.2 +
           thetaPrefactorFxTotalErrorBound q P τ * (mDual : ℝ) +
           thetaEvalFixedPointConcreteBoundaryErrorBoundSqrtDCap
-            q P Q C N Jr K S D mDual n z τ hz hτ hτpos +
+            q P Q C N Jr K S D mDual n z τ hz hτRat hτpos +
           thetaEvalFixedPointConcreteBoundaryErrorBoundSqrtDCap
-            q P Q C N Jr K S D 0 0 z τ hz hτ hτpos
+            q P Q C N Jr K S D 0 0 z τ hz hτRat hτpos
 
 /-- The concrete recursive error budget is bounded by the denominator-only
 envelope at every normalized recursion level. -/
