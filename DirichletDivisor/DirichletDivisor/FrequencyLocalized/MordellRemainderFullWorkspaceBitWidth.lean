@@ -337,5 +337,56 @@ theorem mordellRemainderConcreteWeightedSum_rawWorkspace_fits
     lt_of_lt_of_le hFinalRe (mordellTwoPow_mono hSumW),
     lt_of_lt_of_le hFinalIm (mordellTwoPow_mono hSumW)⟩
 
+
+/-! ## Instantiate the combined half-line/remainder schoolbook bound -/
+
+/-- The half-line sample stream and the complete concrete remainder
+constructor/table/weight arithmetic admit one combined schoolbook bound.
+The remainder workspace is no longer a free contract: it is the explicit
+source-derived value mordellRemainderFullWorkspaceBitBudget. -/
+theorem mordellHalfAndRemainderFullSchoolbookBitCost_withConcreteWorkspace_le
+    (Cword p P Q m N sn sd : ℕ) (un : ℤ)
+    (ud K Jr : ℕ) (vn : ℤ) (vd : ℕ) :
+    mordellHalfAndRemainderFullSchoolbookBitCost
+      Cword p P Q m N sn sd un ud K Jr
+      (mordellRemainderFullWorkspaceBitBudget
+        p P Q sn sd vn vd Jr) ≤
+      (∑ ell ∈ Finset.range K,
+        mordellEFxEffectiveFullPrimitiveOperationEnvelope
+          p P Q m N sn sd
+          (mordellHalfPositiveShiftNumerator un ud ell) (2 * ud) *
+        Cword *
+        mordellEFxEffectiveSampleWorkspace
+          p P Q m N sn sd
+          (mordellHalfPositiveShiftNumerator un ud ell) (2 * ud) ^ 2) +
+      (∑ ell ∈ Finset.range K,
+        mordellEFxEffectiveFullPrimitiveOperationEnvelope
+          p P Q m N sn sd
+          (mordellHalfNegativeShiftNumerator un ud ell) (2 * ud) *
+        Cword *
+        mordellEFxEffectiveSampleWorkspace
+          p P Q m N sn sd
+          (mordellHalfNegativeShiftNumerator un ud ell) (2 * ud) ^ 2) +
+      mordellRemainderFullPrimitiveOperations p P Q Jr *
+        Cword *
+        (mordellRemainderFullWorkspaceBitBudget
+          p P Q sn sd vn vd Jr) ^ 2 := by
+  exact mordellHalfAndRemainderFullSchoolbookBitCost_le
+    Cword p P Q m N sn sd un ud K Jr
+    (mordellRemainderFullWorkspaceBitBudget
+      p P Q sn sd vn vd Jr)
+
+/-- The actual rational coefficient and rate inputs satisfy the
+source-derived full remainder workspace assumptions used by the combined
+cost theorem. -/
+theorem mordellRemainderFullWorkspace_rawTemporaries_fits
+    (p P Q : ℕ) (sn sd : ℕ) (vn : ℤ) (vd Jr : ℕ)
+    (hsd : 0 < sd) (hP : 10 ≤ P) (hvn : 0 < vn) :
+    mordellRemainderConcreteWeightedSum_rawWorkspace_fits
+      p P Q sn sd vn vd Jr hsd hP hvn := by
+  exact mordellRemainderConcreteWeightedSum_rawWorkspace_fits
+    p P Q sn sd vn vd Jr hsd hP hvn
+
+
 end ThreeTen
 end DirichletDivisor
