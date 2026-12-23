@@ -39,16 +39,13 @@ index range actually used by the update. -/
 theorem mordellCoefRecStepFx_error
     (p n : ℕ) (gHat : GFx) (hHat cHat : ℕ → GFx)
     (g : ℂ) (h c : ℕ → ℂ) (δg δh δc Bh Bc : ℝ)
-    (hδg : 0 ≤ δg) (hδh : 0 ≤ δh) (hδc : 0 ≤ δc)
-    (hBh : 0 ≤ Bh) (hBc : 0 ≤ Bc)
+    (hδh : 0 ≤ δh) (hBh : 0 ≤ Bh)
     (hg : ‖GFx.val p gHat - g‖ ≤ δg)
     (hh : ∀ i ≤ n, ‖GFx.val p (hHat (i + 1)) - h (i + 1)‖ ≤ δh)
     (hc : ∀ i ≤ n, ‖GFx.val p (cHat (n - i)) - c (n - i)‖ ≤ δc)
     (hhnorm : ∀ i ≤ n, ‖h (i + 1)‖ ≤ Bh)
     (hcnorm : ∀ i ≤ n, ‖c (n - i)‖ ≤ Bc)
-    (hrec : g - (∑ i ∈ Finset.range (n + 1),
-        h (i + 1) * c (n - i)) = 0 + (g -
-          ∑ i ∈ Finset.range (n + 1), h (i + 1) * c (n - i))) :
+    :
     ‖GFx.val p (mordellCoefRecStepFx p n gHat hHat cHat) -
         (g - ∑ i ∈ Finset.range (n + 1), h (i + 1) * c (n - i))‖ ≤
       δg + (n + 1 : ℝ) *
@@ -87,7 +84,7 @@ theorem mordellCoefRecStepFx_error
       rw [hsplit]
       refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
       · rw [norm_mul]
-        exact mul_le_mul hhn hcnorm (norm_nonneg _) hBc
+        exact mul_le_mul hhn (hcnorm i hi') (norm_nonneg _) hδh
       · rw [norm_mul]
         exact mul_le_mul hhnorm' hcn (norm_nonneg _) (by positivity)
     calc
