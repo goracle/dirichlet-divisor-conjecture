@@ -108,20 +108,21 @@ theorem cubicTable_evaluator_accuracy (l N T : ℕ) (hN : 1 ≤ N) (h20 : 20 * N
     rw [e1]
     have h := mul_le_mul_of_nonneg_right hd₁ hNpos.le
     refine h.trans ?_
-    rw [div_mul_eq_mul_div, div_le_iff₀ (by norm_num : (0 : ℝ) < 2)]
-    rw [one_div_mul_eq_div]
+    have hX0 : (0 : ℝ) < ((2 ^ T : ℕ) : ℝ) := by positivity
+    rw [show (1 / ((2 ^ T : ℕ) : ℝ)) / 2 * (N : ℝ) = (N : ℝ) / (2 * ((2 ^ T : ℕ) : ℝ)) by
+      field_simp]
     rw [div_le_iff₀ (by positivity)]
-    nlinarith
+    linarith
   have c2 : |β₂ - (m₂ : ℝ) / (20 * (N : ℝ) ^ 2)| * (N : ℝ) ^ 2 ≤ (1 / 20 : ℝ) / 2 := by
     rw [e2]
     have h := mul_le_mul_of_nonneg_right hd₂ (by positivity : (0 : ℝ) ≤ (N : ℝ) ^ 2)
     refine h.trans (le_of_eq ?_)
-    field_simp
+    field_simp <;> ring
   have c3 : |β₃ - (m₃ : ℝ) / (20 * (N : ℝ) ^ 3)| * (N : ℝ) ^ 3 ≤ (1 / 20 : ℝ) / 2 := by
     rw [e3]
     have h := mul_le_mul_of_nonneg_right hd₃ (by positivity : (0 : ℝ) ≤ (N : ℝ) ^ 3)
     refine h.trans (le_of_eq ?_)
-    field_simp
+    field_simp <;> ring
   have hb : (0 : ℤ) < gridB N := by
     unfold gridB
     have : (0 : ℤ) < N := by exact_mod_cast hN
