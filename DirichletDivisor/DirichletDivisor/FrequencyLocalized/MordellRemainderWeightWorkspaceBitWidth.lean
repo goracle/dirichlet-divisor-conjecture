@@ -405,15 +405,15 @@ theorem mordellRemainderWeightStream_rawWorkspace_fits
         2 ^ chainW := by
     intro j hj
     exact hchain.2.2 (j + 1) (by omega)
-  have hraw : ∀ j, j ≤ Jr,
+  have hraw : ∀ j, ∀ hj : j ≤ Jr,
       mordellGFxMulR_rawTemporaries_fits p
         (mordellFactorialWord p j)
         (mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1))
         factorialW chainW
-        (hfactor j (by assumption)).1
-        (hfactor j (by assumption)).2
-        (hPow j (by assumption)).1
-        (hPow j (by assumption)).2 := by
+        (hfactor j hj).1
+        (hfactor j hj).2
+        (hPow j hj).1
+        (hPow j hj).2 := by
     intro j hj
     exact mordellGFxMulR_rawTemporaries_fits p
       (mordellFactorialWord p j)
@@ -421,15 +421,15 @@ theorem mordellRemainderWeightStream_rawWorkspace_fits
       factorialW chainW
       (hfactor j hj).1 (hfactor j hj).2
       (hPow j hj).1 (hPow j hj).2
-  have hround : ∀ j, j ≤ Jr,
+  have hround : ∀ j, ∀ hj : j ≤ Jr,
       mordellGFxMulR_roundingTemporaries_fits p
         (mordellFactorialWord p j)
         (mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1))
         factorialW chainW
-        (hfactor j (by assumption)).1
-        (hfactor j (by assumption)).2
-        (hPow j (by assumption)).1
-        (hPow j (by assumption)).2 := by
+        (hfactor j hj).1
+        (hfactor j hj).2
+        (hPow j hj).1
+        (hPow j hj).2 := by
     intro j hj
     exact mordellGFxMulR_roundingTemporaries_fits p
       (mordellFactorialWord p j)
