@@ -201,11 +201,20 @@ remains a distinct term and is not silently included in this estimate.
 
 The low-mode analytic accuracy ledger is already closed by `LowEvaluatorInstance`, and the
 integer fixed-point library now includes arithmetic, Horner/exp, π, √2, reciprocal/division,
-and separate entire/Watson kernel branches. New modules `MordellCoefRecursive` and
-`MordellRemainderRecursive` add a finite recurrence for the remainder coefficients and wire
-it through the existing Mordell-kernel approximant with exact equality and inherited accuracy.
+and separate entire/Watson kernel branches. The user has confirmed the full build green through
+the recursive Mordell coefficient/remainder modules and the one-step fixed-point coefficient
+update.
 
-The next low-mode queue is fixed-point generation/error propagation for the convolution
-coefficients and remainder sum, rational phase reduction for the theta prefactor/boundary,
-and a unified kernel program with a complete bit-cost ledger. The two new recursive modules
-are imported by the umbrella and await local build confirmation.
+`MordellCoefRecursive` and `MordellRemainderRecursive` give the finite coefficient recurrence
+and its exact connection to the analytic kernel approximant. `MordellCoefFixedPointStep`
+implements one rounded GFx convolution update with an explicit input-error/rounding ledger.
+The new `MordellCoefFixedPointTable` source builds a persistent triangular GFx table, proves
+that earlier entries are unchanged, and inductively propagates a stage-uniform coefficient
+error budget across every stored entry. This table module is imported by the umbrella and
+awaits the next local build.
+
+The remaining low-mode queue is to construct the h/g input words at a scheduled precision,
+bound the resulting error-budget recurrence with concrete Mordell coefficient estimates,
+propagate coefficient errors through the factorial/rate-weighted `Rapprox` sum, implement
+rational phase reduction for the theta prefactor/boundary, and assemble the complete kernel
+program and bit-cost ledger.
