@@ -3803,3 +3803,23 @@ local build validation. After validation, the next composition is a finite
 signed correction-sum word for `mordellK_integerShift`, followed by an
 integer quotient constructor for the centered rational representative of
 the actual boundary argument. Claude's middle-mode work remains untouched.
+
+
+### Follow-up proof repair — 2026-12-23
+
+The first local compile of `MordellKernelShiftFixedPoint.lean` exposed an
+over-strong decoding statement: a rounded fixed-point prefactor cannot decode
+exactly to the analytic prefactor. The decoding theorem now states the exact
+identity it actually proves, namely that the Gaussian word is `-2i` times
+the *represented* prefactor word. The separate error theorem compares that
+represented word with the analytic Gaussian using twice the certified
+prefactor error. Its analytic identity now receives the positivity premise
+`hτ0 : 0 < τ` (rather than the rationality witness).
+
+The full umbrella build also exposed a separate method-notation resolution
+problem in `AiryRegimeEval.lean`; the two regime-error theorem applications
+now use the explicit `SaddleRegimeOK.err` name.
+
+**Validation:** these source repairs are pushed to `main`; a targeted build
+and full `lake build` are still required. No mathematical assumptions were
+added, and the `MordellKernelShiftFixedPoint` import remains in the umbrella.
