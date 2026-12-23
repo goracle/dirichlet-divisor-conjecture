@@ -36,7 +36,8 @@ structure ThetaFixedPointGeometricLeaf where
     ∀ (q P S n : ℕ) (z : ℝ) (hz : ThetaZRat S z),
       0 ≤ errorBound q P S n z hz
   word_error :
-    ∀ (q P S n : ℕ) (z : ℝ) (hz : ThetaZRat S z),
+    ∀ (q P S n : ℕ) (z : ℝ) (hz : ThetaZRat S z)
+      (hq : 5 ≤ q) (hP : 10 ≤ P),
       ‖GFx.val (q + 2) (word q P S n z hz) -
         thetaSum n z 0‖ ≤ errorBound q P S n z hz
 
@@ -164,7 +165,7 @@ theorem thetaEvalFixedPointConcreteAux_error
           subst τ
           simpa [thetaEvalFixedPointConcreteAux,
             thetaEvalFixedPointConcreteErrorAux, hn0] using
-            (leaf.word_error q P S n z hz)
+            (leaf.word_error q P S n z hz hq hP)
         · have hτpos : 0 < τ := lt_of_not_ge hτzero
           let mDual := thetaDualLen n τ
           have hdualBounds :=
