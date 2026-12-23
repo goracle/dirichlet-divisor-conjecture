@@ -3,6 +3,7 @@ module
 public import DirichletDivisor.FrequencyLocalized.MordellKernelEval
 public import DirichletDivisor.FrequencyLocalized.FixedPointWatsonInputs
 public import DirichletDivisor.FrequencyLocalized.FixedPointEntireInputs
+public import DirichletDivisor.FrequencyLocalized.MordellWatsonRationalSelector
 
 @[expose] public section
 
@@ -87,6 +88,50 @@ noncomputable def mordellEFx
         ⟨-(sqrtRatFx p ((vn * sd) ^ 2) (2 * (vd * sn) ^ 2) : ℤ),
           -(sqrtRatFx p ((vn * sd) ^ 2) (2 * (vd * sn) ^ 2) : ℤ)⟩
         (⌈2 * mordellW ((sn : ℝ) / sd) ((vn : ℝ) / vd)⌉₊ + m)
+
+
+/-- Executable integer-only E evaluator. The Watson branch is chosen by
+the conservative rational selector. Otherwise the entire-series branch runs
+for the integer-computed upper truncation length. This definition contains
+no real-valued branch test and no real ceiling in its program. -/
+def mordellEFxInteger
+    (p P Q sn sd vn vd m N : ℕ) : GFx :=
+  if mordellUseWatsonRat P N sn sd vn vd then
+    GFx.watsonFx p N
+      (rhoRe p P (sn : ℤ) (vn : ℤ) sd vd)
+      (ratInvFx p P Q (vn : ℤ) vd)
+  else
+    GFx.entireFx p (wFxRat p P vn vd sn sd)
+      ⟨(sqrtRatFx p sd (4 * sn) : ℤ), 0⟩
+      ⟨-(sqrtRatFx p ((vn * sd) ^ 2) (2 * (vd * sn) ^ 2) : ℤ),
+        -(sqrtRatFx p ((vn * sd) ^ 2) (2 * (vd * sn) ^ 2) : ℤ)⟩
+      (mordellWIntegerCeilUpper P vn vd sn sd + m)
+
+/-- Whenever the integer selector certifies Watson, the executable
+integer-only evaluator agrees exactly with the existing analytic dispatcher. -/
+theorem mordellEFxInteger_eq_mordellEFx_of_watson
+    (p P Q sn sd vn vd m N : ℕ)
+    (hsn : 0 < sn) (hsd : 0 < sd) (hvd : 0 < vd)
+    (hselect : mordellUseWatsonRat P N sn sd vn vd = true) :
+    mordellEFxInteger p P Q sn sd vn vd m N =
+      mordellEFx p P Q sn sd vn vd m N := by
+  have hWatson :=
+    mordellUseWatsonRat_sound P N sn sd vn vd hsn hsd hvd hselect
+  simp [mordellEFxInteger, mordellEFx, hselect, hWatson]
+
+/-- A false integer selector always selects the fixed-point entire-series
+program. The computed truncation length is the certified integer upper
+bound plus the requested tail depth. -/
+theorem mordellEFxInteger_eq_entire_of_not_certified
+    (p P Q sn sd vn vd m N : ℕ)
+    (hselect : mordellUseWatsonRat P N sn sd vn vd = false) :
+    mordellEFxInteger p P Q sn sd vn vd m N =
+      GFx.entireFx p (wFxRat p P vn vd sn sd)
+        ⟨(sqrtRatFx p sd (4 * sn) : ℤ), 0⟩
+        ⟨-(sqrtRatFx p ((vn * sd) ^ 2) (2 * (vd * sn) ^ 2) : ℤ),
+          -(sqrtRatFx p ((vn * sd) ^ 2) (2 * (vd * sn) ^ 2) : ℤ)⟩
+        (mordellWIntegerCeilUpper P vn vd sn sd + m) := by
+  simp [mordellEFxInteger, hselect]
 
 /-- The fixed-point E evaluator approximates the corresponding analytic
 Eapprox. On the Watson branch, hWatsonBudget is precisely the rho-precision
