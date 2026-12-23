@@ -4109,7 +4109,7 @@ First, `ThetaZeroLeaf.lean` now proves the division-free geometric-sum
 identities
 `S(2m)=S(m)(1+u^m)` and
 `S(2m+1)=S(2m)+u^{2m}`, where `S(n)=thetaSum n z 0` and
-`u=unitPhase z`. The doubling identity is valid at `z=0), so it does
+`u=unitPhase z`. The doubling identity is valid at `z=0`, so it does
 not introduce the removable-singularity issue in the quotient formula.
 
 Second, added `ThetaGeometricPairFixedPoint.lean` and registered it in
@@ -4177,25 +4177,40 @@ argument therefore has integer shift magnitude at most two.
 
 Combining this with the paired Gaussian half-line estimate gives an exact
 kernel magnitude cap `8/√(2τ) ≤ 8√D` whenever `ThetaTauRat D τ`.
-The module now packages both signed-boundary error budgets under a common
-cap and has begun replacing the remaining `τ)-dependent prefactor and
-Gaussian-shift error terms by `√D)-dependent bounds.
+The module packages both signed-boundary error budgets under a common
+boundary cap. It also proves
+`thetaPrefactorFxTotalErrorBound_le_sqrtD` and
+`thetaEvalFixedPointConcreteErrorAuxBoundaryCap_stepCoefficients_le_sqrtD`:
+the positive-level amplification coefficient is bounded by
+`√D + thetaPrefactorFxTotalErrorBoundSqrtD q P D`, and the standalone
+prefactor coefficient is bounded by the second term. The recursive
+`thetaEvalFixedPointConcreteErrorAuxBoundaryCap` replaces both boundary
+budgets by their denominator-only bounds and is proved to dominate the
+original concrete error recurrence for normalized inputs. Its child
+amplification factor is intentionally left in the original `τ)-form;
+the separate coefficient lemma gives the `D)-only bound without requiring
+an unproved sign assumption on an intermediate error budget.
 
 Also added `ThetaEvalFixedPointConcreteCost.lean` and registered it in the
 umbrella. It proves a structural count of at most
 `3 (Nat.log 2 n + 1)` rounded Gaussian products for the binary geometric
-power/sum recursion, and at most
-`q + 9 + 3 (Nat.log 2 n + 1)` including the rational phase's wide
-exponential. It separately records five outer rounded products per
-shortening level (one prefactor product and two for each boundary term).
+power/sum recursion. The rational phase's wide exponential contains four
+syntactic occurrences of `expI`, each with `q+6` Horner products, and
+three additional rounded products; counting all occurrences gives at most
+`4(q+6)+3+3(Nat.log 2 n+1)` rounded products for the geometric leaf.
+It separately records five top-level assembly products per shortening
+level: one prefactor product and two products for each of the two
+boundary-term constructors. Internal prefactor and boundary phase words
+are excluded from this outer count.
 
 **Cost-model scope:** these are counts of `GFx.mulR` operations, not a
-complete bit-cost bound. They explicitly exclude the integer arithmetic
-for constructing the rational phase and `piFx), as well as the Mordell
-E streams, remainder tables, and signed-shift kernel words. Those components
-still need to be charged against the fixed-point arithmetic/word-cost ledger.
+complete bit-cost bound. They exclude the integer arithmetic for constructing
+the rational phase angle and `piFx`, as well as the internal prefactor
+amplitude/phase words, Mordell E streams, remainder tables, and signed-shift
+kernel words. Those components still need to be charged against the
+fixed-point arithmetic/word-cost ledger.
 
-**Validation state:** the new magnitude refinements, `√D) prefactor and
-boundary caps, and the structural cost module are on `main` but have not
-yet been checked by the user's local Lake build. No completion percentage
-is increased.
+**Validation state:** the new normalized boundary lemmas, denominator-based
+error caps, coefficient comparison, and structural cost module are on
+`main` but have not yet been checked by the user's local Lake build. No
+completion percentage is increased.
