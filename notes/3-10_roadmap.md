@@ -5144,36 +5144,27 @@ increase is claimed.
 ## 2026-12-23 low-mode: explicit quadratic bound for E primitive operations
 
 Extended `MordellHalflinePrimitiveParameterEnvelope.lean` with a
-closed-form operation polynomial. Replacing the two literal Machin-pi
-operation counts by their certified (8P^2+10P+3) bound gives
-[
-egin{aligned}
-E_{\mathrm{poly}}
-&\le 19N^2+2N
- +28(32N+16+m)^2+4(32N+16+m)\\
-&\qquad +24P^2+33P+5p+2Q+104.
-end{aligned}
-]
-With
-[
-T=N+m+P+p+Q+1,
-]
-the module proves
-[
-E_{\mathrm{poly}}\le 30000T^2.
-]
+closed-form operation polynomial. Replacing both literal Machin-pi
+operation counts by the certified bound `8*P^2+10*P+3` gives:
+
+`E_poly <= 19*N^2 + 2*N + 28*(32*N+16+m)^2 + 4*(32*N+16+m) + 24*P^2 + 33*P + 5*p + 2*Q + 104`.
+
+With `T = N+m+P+p+Q+1`, the module proves
+`E_poly <= 30000*T^2`.
+
 This makes the E-call primitive count an explicit quadratic polynomial in
-the actual outer evaluator parameters; it has no dependence on the
-half-line shift cap (M), the rational input denominator data, or the
-individual sample numerator.
+the outer evaluator parameters. It has no dependence on the half-line
+shift cap M, the rational input denominator data, or the individual
+sample numerator.
 
-The combined schoolbook estimate already eliminates both finite half-line
-maxima. The E operation factor can now be replaced by (30000T^2), while
-the E workspace factor remains the explicit parameter envelope (including
-the M-dependent selector and rational-input construction terms). The
-concrete remainder contribution is unchanged.
+The combined theorem
+`mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_30000_parameterSquare`
+now substitutes this bound directly into the half-line schoolbook cost.
+The E contribution is at most `(2*K)*30000*T^2*Cword*W_E^2`, where
+`W_E` is the explicit branch-sensitive workspace envelope. The concrete
+remainder contribution is unchanged.
 
-**Validation state:** the user has not yet built the current branch-
-sensitive workspace refinements or the new closed-polynomial proof.
-Targeted and full Lake builds are still required. No completion-
-percentage increase is claimed.
+**Validation state:** the user has not yet built the current
+branch-sensitive workspace refinements or the new closed-polynomial
+proof. Targeted and full Lake builds are still required. No
+completion-percentage increase is claimed.
