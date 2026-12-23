@@ -143,6 +143,7 @@ import DirichletDivisor.FrequencyLocalized.AiryIntervalEval
 import DirichletDivisor.FrequencyLocalized.AiryConvexSaddle
 import DirichletDivisor.FrequencyLocalized.AiryTwoRootStretch
 import DirichletDivisor.FrequencyLocalized.AiryAsymSaddle
+import DirichletDivisor.FrequencyLocalized.SaddleRegime
 import DirichletDivisor.FrequencyLocalized.QuadIbp
 import DirichletDivisor.FrequencyLocalized.FirstDerivativeTest
 import DirichletDivisor.FrequencyLocalized.SecondDerivativeTest
