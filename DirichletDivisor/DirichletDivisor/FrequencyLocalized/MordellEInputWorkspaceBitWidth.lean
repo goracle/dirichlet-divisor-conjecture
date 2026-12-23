@@ -22,6 +22,109 @@ designed to be max-combined with the iterative-core workspace.
 namespace DirichletDivisor
 namespace ThreeTen
 
+/-! ## Reusable multiplication-tree and dyadic-prefix bounds -/
+
+/-- Every multiplication node in the source tree
+`(x*y*z)*(u*v)` fits the sum of the five leaf-width budgets. -/
+theorem mordellIntMul5Tree_fits
+    (x y z u v : ℤ) (A B C D E : ℕ)
+    (hx : x.natAbs < 2 ^ A) (hy : y.natAbs < 2 ^ B)
+    (hz : z.natAbs < 2 ^ C) (hu : u.natAbs < 2 ^ D)
+    (hv : v.natAbs < 2 ^ E) :
+    (x.natAbs < 2 ^ (A + B + C + D + E)) ∧
+    (y.natAbs < 2 ^ (A + B + C + D + E)) ∧
+    (z.natAbs < 2 ^ (A + B + C + D + E)) ∧
+    (u.natAbs < 2 ^ (A + B + C + D + E)) ∧
+    (v.natAbs < 2 ^ (A + B + C + D + E)) ∧
+    ((x * y).natAbs < 2 ^ (A + B + C + D + E)) ∧
+    (((x * y) * z).natAbs < 2 ^ (A + B + C + D + E)) ∧
+    ((u * v).natAbs < 2 ^ (A + B + C + D + E)) ∧
+    ((((x * y) * z) * (u * v)).natAbs <
+      2 ^ (A + B + C + D + E)) := by
+  have hxy := mordellIntMul_fits x y A B hx hy
+  have hxyz := mordellIntMul_fits (x * y) z (A + B) C hxy hz
+  have huv := mordellIntMul_fits u v D E hu hv
+  have hfull := mordellIntMul_fits ((x * y) * z) (u * v)
+    (A + B + C) (D + E) hxyz huv
+  have hA : A ≤ A + B + C + D + E := by omega
+  have hB : B ≤ A + B + C + D + E := by omega
+  have hC : C ≤ A + B + C + D + E := by omega
+  have hD : D ≤ A + B + C + D + E := by omega
+  have hE : E ≤ A + B + C + D + E := by omega
+  have hAB : A + B ≤ A + B + C + D + E := by omega
+  have hABC : A + B + C ≤ A + B + C + D + E := by omega
+  have hDE : D + E ≤ A + B + C + D + E := by omega
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact lt_of_lt_of_le hx (mordellTwoPow_mono hA)
+  · exact lt_of_lt_of_le hy (mordellTwoPow_mono hB)
+  · exact lt_of_lt_of_le hz (mordellTwoPow_mono hC)
+  · exact lt_of_lt_of_le hu (mordellTwoPow_mono hD)
+  · exact lt_of_lt_of_le hv (mordellTwoPow_mono hE)
+  · exact lt_of_lt_of_le hxy (mordellTwoPow_mono hAB)
+  · exact lt_of_lt_of_le hxyz (mordellTwoPow_mono hABC)
+  · exact lt_of_lt_of_le huv (mordellTwoPow_mono hDE)
+  · exact lt_of_lt_of_le hfull (mordellTwoPow_mono (by omega))
+
+/-- Every multiplication node in a four-factor left-associated product
+fits the sum of its four leaf-width budgets. -/
+theorem mordellIntMul4Chain_fits
+    (x y z u : ℤ) (A B C D : ℕ)
+    (hx : x.natAbs < 2 ^ A) (hy : y.natAbs < 2 ^ B)
+    (hz : z.natAbs < 2 ^ C) (hu : u.natAbs < 2 ^ D) :
+    (x.natAbs < 2 ^ (A + B + C + D)) ∧
+    (y.natAbs < 2 ^ (A + B + C + D)) ∧
+    (z.natAbs < 2 ^ (A + B + C + D)) ∧
+    (u.natAbs < 2 ^ (A + B + C + D)) ∧
+    ((x * y).natAbs < 2 ^ (A + B + C + D)) ∧
+    (((x * y) * z).natAbs < 2 ^ (A + B + C + D) ) ∧
+    ((((x * y) * z) * u).natAbs < 2 ^ (A + B + C + D)) := by
+  have hxy := mordellIntMul_fits x y A B hx hy
+  have hxyz := mordellIntMul_fits (x * y) z (A + B) C hxy hz
+  have hxyzu := mordellIntMul_fits ((x * y) * z) u (A + B + C) D hxyz hu
+  have hA : A ≤ A + B + C + D := by omega
+  have hB : B ≤ A + B + C + D := by omega
+  have hC : C ≤ A + B + C + D := by omega
+  have hD : D ≤ A + B + C + D := by omega
+  have hAB : A + B ≤ A + B + C + D := by omega
+  have hABC : A + B + C ≤ A + B + C + D := by omega
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact lt_of_lt_of_le hx (mordellTwoPow_mono hA)
+  · exact lt_of_lt_of_le hy (mordellTwoPow_mono hB)
+  · exact lt_of_lt_of_le hz (mordellTwoPow_mono hC)
+  · exact lt_of_lt_of_le hu (mordellTwoPow_mono hD)
+  · exact lt_of_lt_of_le hxy (mordellTwoPow_mono hAB)
+  · exact lt_of_lt_of_le hxyz (mordellTwoPow_mono hABC)
+  · exact lt_of_lt_of_le hxyzu (mordellTwoPow_mono (by omega))
+
+/-- Every intermediate signed dyadic power 2^i with i≤P fits the
+binary-width budget of the final 2^P word. -/
+theorem mordellIntTwoPow_natAbs (n : ℕ) :
+    ((2 : ℤ) ^ n).natAbs = 2 ^ n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+      rw [pow_succ, Int.natAbs_mul, ih]
+      norm_num
+
+theorem mordellIntTwoPow_prefix_fits
+    (i P : ℕ) (hi : i ≤ P) :
+    ((2 : ℤ) ^ i).natAbs <
+      2 ^ mordellIntBitWidth (2 ^ P : ℤ) := by
+  have hpow : 2 ^ i ≤ 2 ^ P :=
+    Nat.pow_le_pow_right (by norm_num) hi
+  have hfinal := mordellIntBitWidth_spec (2 ^ P : ℤ)
+  rw [mordellIntTwoPow_natAbs] at hfinal ⊢
+  exact lt_of_le_of_lt hpow hfinal
+
+/-- Every intermediate 4^i scale word with i≤P fits the common
+2P+1-bit workspace used by sqrtRatFx. -/
+theorem mordellFourPow_prefix_fits
+    (i P : ℕ) (hi : i ≤ P) :
+    4 ^ i < 2 ^ (2 * P + 1) := by
+  have hsmall := mordellFourPow_fits i
+  have hexp : 2 * i + 1 ≤ 2 * P + 1 := by omega
+  exact lt_of_lt_of_le hsmall (mordellTwoPow_mono hexp)
+
 /-! ## Integer square-root constructor workspaces -/
 
 /-- Workspace for sqrtRatFx p n d. It covers the repeated 4^p scale
