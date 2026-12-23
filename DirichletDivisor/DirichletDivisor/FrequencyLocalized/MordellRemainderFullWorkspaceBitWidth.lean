@@ -124,6 +124,23 @@ theorem mordellRemainderConcreteWeightedSum_rawWorkspace_fits
           2 ^ Wweight)
         ((mordellRapproxWeightFxRat p P Q vn vd j).im.natAbs <
           2 ^ Wweight)) ∧
+    (∀ j, j < Jr,
+      mordellGFxMulR_roundingTemporaries_fits p
+        (mordellCoefFxTable p
+          (mordellGaussCoefInputFx p P sn sd)
+          (mordellHCoefInputFx p P) Jr j)
+        (mordellRapproxWeightFxRat p P Q vn vd j)
+        Wtable Wweight
+        ((mordellCoefFxTable p
+          (mordellGaussCoefInputFx p P sn sd)
+          (mordellHCoefInputFx p P) Jr j).re.natAbs < 2 ^ Wtable)
+        ((mordellCoefFxTable p
+          (mordellGaussCoefInputFx p P sn sd)
+          (mordellHCoefInputFx p P) Jr j).im.natAbs < 2 ^ Wtable)
+        ((mordellRapproxWeightFxRat p P Q vn vd j).re.natAbs <
+          2 ^ Wweight)
+        ((mordellRapproxWeightFxRat p P Q vn vd j).im.natAbs <
+          2 ^ Wweight)) ∧
     mordellRemainderCoefficientInputs_rawWorkspace_fits
       p P sn sd Jr hsd ∧
     (∀ n, ∀ hn : n + 1 ≤ Jr,
