@@ -1,0 +1,300 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.MordellRemainderWeightWorkspaceBitWidth
+
+@[expose] public section
+
+set_option linter.style.whitespace false
+
+/-!
+# One concrete raw workspace for the full low-mode remainder sum
+
+The actual remainder program is a finite weighted sum of the persistent
+coefficient table and the factorial/rate weight stream. The coefficient
+table workspace is derived from the literal Gaussian/cosh input words; the
+weight workspace is derived from the literal ratInvFx constructor, repeated
+rounded-product power chain, and exact factorial words.
+
+This module finally instantiates both sides of the weighted mulR and every
+partial sumFx accumulator. Its Wrem is therefore an explicit computable
+function of the actual precision, rational input, and truncation data.
+-/
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+/-! ## The concrete weighted-product and outer-sum budgets -/
+
+/-- Workspace for every final coefficient-times-weight rounded product. -/
+def mordellRemainderConcreteWeightedMulWorkspaceBitBudget
+    (p P Q : ℕ) (sn sd : ℕ) (vn : ℤ) (vd Jr : ℕ) : ℕ :=
+  mordellGFxMulRWorkspaceBitBudget p
+    (mordellRemainderConcreteCoefficientTableFullWorkspaceBitBudget
+      p P sn sd Jr)
+    (mordellRemainderWeightStreamWorkspaceBitBudget
+      p P Q vn vd Jr)
+
+/-- Width of each coefficient-times-weight product word. -/
+def mordellRemainderConcreteWeightedTermBitBudget
+    (p P Q : ℕ) (sn sd : ℕ) (vn : ℤ) (vd Jr : ℕ) : ℕ :=
+  mordellGFxMulBitBudget
+    (mordellRemainderConcreteCoefficientTableFullWorkspaceBitBudget
+      p P sn sd Jr)
+    (mordellRemainderWeightStreamWorkspaceBitBudget
+      p P Q vn vd Jr)
+
+/-- Width of every partial sumFx accumulator in the actual weighted
+remainder sum. -/
+def mordellRemainderConcreteWeightedSumBitBudget
+    (p P Q : ℕ) (sn sd : ℕ) (vn : ℤ) (vd Jr : ℕ) : ℕ :=
+  mordellRemainderConcreteWeightedTermBitBudget
+      p P Q sn sd vn vd Jr +
+    mordellNatBitWidth Jr
+
+/-- Final Wrem for the concrete low-mode remainder sum. It covers the
+coefficient input and persistent-table workspaces, the rate-inverse and
+factorial weight workspaces, the final coefficient-times-weight mulR raw
+temporaries, and the outer sumFx prefixes. -/
+def mordellRemainderFullWorkspaceBitBudget
+    (p P Q : ℕ) (sn sd : ℕ) (vn : ℤ) (vd Jr : ℕ) : ℕ :=
+  mordellRemainderConcreteCoefficientTableFullWorkspaceBitBudget
+      p P sn sd Jr +
+    mordellRemainderWeightStreamWorkspaceBitBudget
+      p P Q vn vd Jr +
+    mordellRemainderConcreteWeightedMulWorkspaceBitBudget
+      p P Q sn sd vn vd Jr +
+    mordellRemainderConcreteWeightedSumBitBudget
+      p P Q sn sd vn vd Jr
+
+/-- Every major component of the concrete remainder workspace is bounded
+by the single Wrem. -/
+theorem mordellRemainderFullWorkspace_components_le
+    (p P Q : ℕ) (sn sd : ℕ) (vn : ℤ) (vd Jr : ℕ) :
+    mordellRemainderConcreteCoefficientTableFullWorkspaceBitBudget
+      p P sn sd Jr ≤
+        mordellRemainderFullWorkspaceBitBudget p P Q sn sd vn vd Jr ∧
+    mordellRemainderWeightStreamWorkspaceBitBudget
+      p P Q vn vd Jr ≤
+        mordellRemainderFullWorkspaceBitBudget p P Q sn sd vn vd Jr ∧
+    mordellRemainderConcreteWeightedMulWorkspaceBitBudget
+      p P Q sn sd vn vd Jr ≤
+        mordellRemainderFullWorkspaceBitBudget p P Q sn sd vn vd Jr ∧
+    mordellRemainderConcreteWeightedSumBitBudget
+      p P Q sn sd vn vd Jr ≤
+        mordellRemainderFullWorkspaceBitBudget p P Q sn sd vn vd Jr := by
+  dsimp [mordellRemainderFullWorkspaceBitBudget]
+  omega
+
+/-! ## The actual coefficient-times-weight products and all sum prefixes -/
+
+/-- Raw workspace certificate for the complete weighted remainder sum.
+It instantiates the actual coefficient table and actual factorial/rate
+weight words, including all raw mulR temporaries and every partial sumFx
+accumulator. -/
+theorem mordellRemainderConcreteWeightedSum_rawWorkspace_fits
+    (p P Q : ℕ) (sn sd : ℕ) (vn : ℤ) (vd Jr : ℕ)
+    (hsd : 0 < sd) (hP : 10 ≤ P) (hvn : 0 < vn) :
+    let Wtable :=
+      mordellRemainderConcreteCoefficientTableFullWorkspaceBitBudget
+        p P sn sd Jr
+    let Wweight :=
+      mordellRemainderWeightStreamWorkspaceBitBudget p P Q vn vd Jr
+    let Wmul :=
+      mordellRemainderConcreteWeightedMulWorkspaceBitBudget
+        p P Q sn sd vn vd Jr
+    let Wsum :=
+      mordellRemainderConcreteWeightedSumBitBudget
+        p P Q sn sd vn vd Jr
+    let Wfull :=
+      mordellRemainderFullWorkspaceBitBudget p P Q sn sd vn vd Jr
+    (∀ j, j < Jr,
+      mordellGFxMulR_rawTemporaries_fits p
+        (mordellCoefFxTable p
+          (mordellGaussCoefInputFx p P sn sd)
+          (mordellHCoefInputFx p P) Jr j)
+        (mordellRapproxWeightFxRat p P Q vn vd j)
+        Wtable Wweight
+        ((mordellCoefFxTable p
+          (mordellGaussCoefInputFx p P sn sd)
+          (mordellHCoefInputFx p P) Jr j).re.natAbs < 2 ^ Wtable)
+        ((mordellCoefFxTable p
+          (mordellGaussCoefInputFx p P sn sd)
+          (mordellHCoefInputFx p P) Jr j).im.natAbs < 2 ^ Wtable)
+        ((mordellRapproxWeightFxRat p P Q vn vd j).re.natAbs <
+          2 ^ Wweight)
+        ((mordellRapproxWeightFxRat p P Q vn vd j).im.natAbs <
+          2 ^ Wweight)) ∧
+    (∀ j, j < Jr,
+      mordellGFxMulR_roundingTemporaries_fits p
+        (mordellCoefFxTable p
+          (mordellGaussCoefInputFx p P sn sd)
+          (mordellHCoefInputFx p P) Jr j)
+        (mordellRapproxWeightFxRat p P Q vn vd j)
+        Wtable Wweight
+        ((mordellCoefFxTable p
+          (mordellGaussCoefInputFx p P sn sd)
+          (mordellHCoefInputFx p P) Jr j).re.natAbs < 2 ^ Wtable)
+        ((mordellCoefFxTable p
+          (mordellGaussCoefInputFx p P sn sd)
+          (mordellHCoefInputFx p P) Jr j).im.natAbs < 2 ^ Wtable)
+        ((mordellRapproxWeightFxRat p P Q vn vd j).re.natAbs <
+          2 ^ Wweight)
+        ((mordellRapproxWeightFxRat p P Q vn vd j).im.natAbs <
+          2 ^ Wweight)) ∧
+    Wmul ≤ Wfull ∧
+    Wsum ≤ Wfull ∧
+    (∀ k, k ≤ Jr,
+      (GFx.sumFx
+        (fun j => GFx.mulR p
+          (mordellCoefFxTable p
+            (mordellGaussCoefInputFx p P sn sd)
+            (mordellHCoefInputFx p P) Jr j)
+          (mordellRapproxWeightFxRat p P Q vn vd j)) k).re.natAbs <
+        2 ^ Wsum ∧
+      (GFx.sumFx
+        (fun j => GFx.mulR p
+          (mordellCoefFxTable p
+            (mordellGaussCoefInputFx p P sn sd)
+            (mordellHCoefInputFx p P) Jr j)
+          (mordellRapproxWeightFxRat p P Q vn vd j)) k).im.natAbs <
+        2 ^ Wsum) ∧
+    (mordellRapproxConcreteSumFx p P Jr sn sd
+      (fun j => mordellRapproxWeightFxRat p P Q vn vd j)).re.natAbs <
+        2 ^ Wfull ∧
+    (mordellRapproxConcreteSumFx p P Jr sn sd
+      (fun j => mordellRapproxWeightFxRat p P Q vn vd j)).im.natAbs <
+        2 ^ Wfull := by
+  let Wtable :=
+    mordellRemainderConcreteCoefficientTableFullWorkspaceBitBudget
+      p P sn sd Jr
+  let Wweight :=
+    mordellRemainderWeightStreamWorkspaceBitBudget p P Q vn vd Jr
+  let Wmul :=
+    mordellRemainderConcreteWeightedMulWorkspaceBitBudget
+      p P Q sn sd vn vd Jr
+  let Wterm :=
+    mordellRemainderConcreteWeightedTermBitBudget
+      p P Q sn sd vn vd Jr
+  let Wsum :=
+    mordellRemainderConcreteWeightedSumBitBudget
+      p P Q sn sd vn vd Jr
+  let Wfull :=
+    mordellRemainderFullWorkspaceBitBudget p P Q sn sd vn vd Jr
+  have hTable := mordellRemainderConcreteCoefficientTable_allEntries_fit
+    p P sn sd Jr hsd
+  have hWeight := mordellRemainderWeightStream_rawWorkspace_fits
+    p P Q vn vd Jr hP hvn
+  have hterms : ∀ j < Jr,
+      (GFx.mulR p
+        (mordellCoefFxTable p
+          (mordellGaussCoefInputFx p P sn sd)
+          (mordellHCoefInputFx p P) Jr j)
+        (mordellRapproxWeightFxRat p P Q vn vd j)).re.natAbs <
+          2 ^ Wterm ∧
+      (GFx.mulR p
+        (mordellCoefFxTable p
+          (mordellGaussCoefInputFx p P sn sd)
+          (mordellHCoefInputFx p P) Jr j)
+        (mordellRapproxWeightFxRat p P Q vn vd j)).im.natAbs <
+          2 ^ Wterm := by
+    intro j hj
+    have hc := hTable j (Nat.le_of_lt hj)
+    have hw := hWeight j (Nat.le_of_lt hj)
+    exact mordellGFxMulR_fits p
+      (mordellCoefFxTable p
+        (mordellGaussCoefInputFx p P sn sd)
+        (mordellHCoefInputFx p P) Jr j)
+      (mordellRapproxWeightFxRat p P Q vn vd j)
+      Wtable Wweight hc.1 hc.2.1 hw.1 hw.2.1
+  have hprefix : ∀ k, k ≤ Jr,
+      (GFx.sumFx
+        (fun j => GFx.mulR p
+          (mordellCoefFxTable p
+            (mordellGaussCoefInputFx p P sn sd)
+            (mordellHCoefInputFx p P) Jr j)
+          (mordellRapproxWeightFxRat p P Q vn vd j)) k).re.natAbs <
+        2 ^ Wsum ∧
+      (GFx.sumFx
+        (fun j => GFx.mulR p
+          (mordellCoefFxTable p
+            (mordellGaussCoefInputFx p P sn sd)
+            (mordellHCoefInputFx p P) Jr j)
+          (mordellRapproxWeightFxRat p P Q vn vd j)) k).im.natAbs <
+        2 ^ Wsum := by
+    intro k hk
+    have h := mordellGFxSumFx_prefix_fits
+      (fun j => GFx.mulR p
+        (mordellCoefFxTable p
+          (mordellGaussCoefInputFx p P sn sd)
+          (mordellHCoefInputFx p P) Jr j)
+        (mordellRapproxWeightFxRat p P Q vn vd j))
+      k Jr Wterm hk hterms
+    simpa [Wsum, Wterm,
+      mordellRemainderConcreteWeightedSumBitBudget,
+      mordellRemainderConcreteWeightedTermBitBudget] using h
+  have hComponents :=
+    mordellRemainderFullWorkspace_components_le
+      p P Q sn sd vn vd Jr
+  have hMulW :
+      Wmul ≤ Wfull := by
+    exact hComponents.2.2.1
+  have hSumW : Wsum ≤ Wfull := by
+    exact hComponents.2.2.2
+  have hraw : ∀ j < Jr,
+      mordellGFxMulR_rawTemporaries_fits p
+        (mordellCoefFxTable p
+          (mordellGaussCoefInputFx p P sn sd)
+          (mordellHCoefInputFx p P) Jr j)
+        (mordellRapproxWeightFxRat p P Q vn vd j)
+        Wtable Wweight
+        ((hTable j (Nat.le_of_lt (by assumption))).1)
+        ((hTable j (Nat.le_of_lt (by assumption))).2)
+        ((hWeight j (Nat.le_of_lt (by assumption))).1)
+        ((hWeight j (Nat.le_of_lt (by assumption))).2.1) := by
+    intro j hj
+    have hc := hTable j (Nat.le_of_lt hj)
+    have hw := hWeight j (Nat.le_of_lt hj)
+    exact mordellGFxMulR_rawTemporaries_fits p
+      (mordellCoefFxTable p
+        (mordellGaussCoefInputFx p P sn sd)
+        (mordellHCoefInputFx p P) Jr j)
+      (mordellRapproxWeightFxRat p P Q vn vd j)
+      Wtable Wweight hc.1 hc.2.1 hw.1 hw.2.1
+  have hround : ∀ j < Jr,
+      mordellGFxMulR_roundingTemporaries_fits p
+        (mordellCoefFxTable p
+          (mordellGaussCoefInputFx p P sn sd)
+          (mordellHCoefInputFx p P) Jr j)
+        (mordellRapproxWeightFxRat p P Q vn vd j)
+        Wtable Wweight
+        ((hTable j (Nat.le_of_lt (by assumption))).1)
+        ((hTable j (Nat.le_of_lt (by assumption))).2)
+        ((hWeight j (Nat.le_of_lt (by assumption))).1)
+        ((hWeight j (Nat.le_of_lt (by assumption))).2.1) := by
+    intro j hj
+    have hc := hTable j (Nat.le_of_lt hj)
+    have hw := hWeight j (Nat.le_of_lt hj)
+    exact mordellGFxMulR_roundingTemporaries_fits p
+      (mordellCoefFxTable p
+        (mordellGaussCoefInputFx p P sn sd)
+        (mordellHCoefInputFx p P) Jr j)
+      (mordellRapproxWeightFxRat p P Q vn vd j)
+      Wtable Wweight hc.1 hc.2.1 hw.1 hw.2.1
+  have hFinal := hprefix Jr le_rfl
+  have hFinalRe :
+      (mordellRapproxConcreteSumFx p P Jr sn sd
+        (fun j => mordellRapproxWeightFxRat p P Q vn vd j)).re.natAbs <
+        2 ^ Wsum := by
+    simpa [mordellRapproxConcreteSumFx, mordellRapproxWeightedSumFx] using hFinal.1
+  have hFinalIm :
+      (mordellRapproxConcreteSumFx p P Jr sn sd
+        (fun j => mordellRapproxWeightFxRat p P Q vn vd j)).im.natAbs <
+        2 ^ Wsum := by
+    simpa [mordellRapproxConcreteSumFx, mordellRapproxWeightedSumFx] using hFinal.2
+  exact ⟨hraw, hround, hMulW, hSumW,
+    fun k hk => hprefix k hk,
+    lt_of_lt_of_le hFinalRe (mordellTwoPow_mono hSumW),
+    lt_of_lt_of_le hFinalIm (mordellTwoPow_mono hSumW)⟩
+
+end ThreeTen
+end DirichletDivisor
