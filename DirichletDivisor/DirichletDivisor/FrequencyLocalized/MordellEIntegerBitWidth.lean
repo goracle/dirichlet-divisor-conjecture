@@ -37,7 +37,6 @@ theorem mordellNatMul_fits
     x * y < 2 ^ mordellNatMulBitBudget A B := by
   by_cases hy0 : y = 0
   · simp [hy0, mordellNatMulBitBudget]
-    positivity
   · have hypos : 0 < y := Nat.pos_of_ne_zero hy0
     calc
       x * y < 2 ^ A * y :=
@@ -54,19 +53,17 @@ theorem mordellNatAdd_fits
   have hA : 2 ^ A ≤ 2 ^ (A + B + 1) := by
     calc
       2 ^ A = 2 ^ A * 1 := by simp
-      _ ≤ 2 ^ A * 2 ^ (B + 1) := by gcongr
+      _ ≤ 2 ^ A * 2 ^ (B + 1) := Nat.mul_le_mul_left _ Nat.one_le_two_pow
       _ = 2 ^ (A + B + 1) := by
         rw [← pow_add]
-        congr 1
-        omega
+        exact congrArg (fun k => 2 ^ k) (by omega)
   have hB : 2 ^ B ≤ 2 ^ (A + B + 1) := by
     calc
       2 ^ B = 1 * 2 ^ B := by simp
-      _ ≤ 2 ^ (A + 1) * 2 ^ B := by gcongr
+      _ ≤ 2 ^ (A + 1) * 2 ^ B := Nat.mul_le_mul_right _ Nat.one_le_two_pow
       _ = 2 ^ (A + B + 1) := by
         rw [← pow_add]
-        congr 1
-        omega
+        exact congrArg (fun k => 2 ^ k) (by omega)
   calc
     x + y < 2 ^ A + 2 ^ B := Nat.add_lt_add hx hy
     _ ≤ 2 ^ (A + B + 1) + 2 ^ (A + B + 1) :=
