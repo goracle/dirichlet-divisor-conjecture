@@ -12,7 +12,11 @@ open scoped BigOperators
 /-- `x^N / N!` decays: for any constant `C`, `C · 2 · x^N/N!` is eventually below `ε`. -/
 theorem exists_pow_fact_small (x C ε : ℝ) (hε : 0 < ε) :
     ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N → C * (2 * (x ^ N / (N.factorial : ℝ))) < ε := by
-  have h := ((tendsto_pow_div_factorial_atTop x).const_mul (2 : ℝ)).const_mul C
+  have ht : Filter.Tendsto (fun n : ℕ => x ^ n / (n.factorial : ℝ)) Filter.atTop (nhds 0) := by
+    first
+      | exact FloorSemiring.tendsto_pow_div_factorial_atTop x
+      | exact tendsto_pow_div_factorial_atTop x
+  have h := (ht.const_mul (2 : ℝ)).const_mul C
   have h0 : C * (2 * 0) < ε := by simpa using hε
   exact Filter.eventually_atTop.mp (h.eventually (gt_mem_nhds h0))
 
@@ -49,7 +53,9 @@ theorem i2XErr_sum_le (β w ρ : ℝ) (hρ : 0 ≤ ρ) (T N : ℕ) :
           (2 * Real.pi * |β| * (w + 1) ^ 2) ^ t / (t.factorial : ℝ) := by
         rw [Finset.mul_sum]
         refine Finset.sum_congr rfl (fun t _ => ?_)
-        rw [i2CT_norm, hGeq, pow_mul]
+        rw [i2CT_norm, hGeq, pow_mul,
+          show (2 * Real.pi * |β| * (w + 1) ^ 2) ^ t =
+            (2 * Real.pi * |β|) ^ t * ((w + 1) ^ 2) ^ t from mul_pow _ _ _]
         ring
     _ ≤ (A * G) * Real.exp (2 * Real.pi * |β| * (w + 1) ^ 2) :=
         mul_le_mul_of_nonneg_left hsum (mul_nonneg hA0 hG0)
@@ -69,12 +75,12 @@ theorem i2XErr_eps (β w ρ ε : ℝ) (hε : 0 < ε) (hw : 0 ≤ w) (hρ : 0 ≤
   · have h1 := Nat.le_ceil (4 * Real.pi * |β| * w ^ 2)
     have h2 : ((⌈4 * Real.pi * |β| * w ^ 2⌉₊ : ℕ) : ℝ) ≤
         ((max T0 ⌈4 * Real.pi * |β| * w ^ 2⌉₊ : ℕ) : ℝ) := by
-      exact_mod_cast le_max_right T0 ⌈4 * Real.pi * |β| * w ^ 2⌉₊
+      exact Nat.cast_le.mpr (le_max_right T0 _)
     linarith
   · have h1 := Nat.le_ceil (4 * Real.pi * ρ)
     have h2 : ((⌈4 * Real.pi * ρ⌉₊ : ℕ) : ℝ) ≤
         ((max N0 ⌈4 * Real.pi * ρ⌉₊ : ℕ) : ℝ) := by
-      exact_mod_cast le_max_right N0 ⌈4 * Real.pi * ρ⌉₊
+      exact Nat.cast_le.mpr (le_max_right N0 _)
     linarith
   · set T : ℕ := max T0 ⌈4 * Real.pi * |β| * w ^ 2⌉₊ with hT
     set N : ℕ := max N0 ⌈4 * Real.pi * ρ⌉₊ with hN
