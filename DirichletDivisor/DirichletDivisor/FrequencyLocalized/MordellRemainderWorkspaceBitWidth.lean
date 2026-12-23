@@ -722,7 +722,8 @@ theorem mordellRemainderCoefficientInputIntermediateWords_fit
   refine ⟨hH, hG, ?_, ?_, ?_⟩
   · intro k hk
     have h :=
-      mordellHCoefInputIntermediateWords_fit p P Jr k hk
+      mordellHCoefInputIntermediateWords_fit p P Jr k
+        (Nat.le_trans hk hj)
     exact lt_of_lt_of_le h.2.2.2.1 (mordellTwoPow_mono hH)
   · exact mordellHCoefInputIntermediateWords_fit p P Jr j hj
   · exact mordellGaussCoefInputIntermediateWords_fit p P sn sd Jr j hj
