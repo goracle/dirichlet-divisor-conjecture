@@ -204,14 +204,53 @@ theorem mordellGFxMulR_roundingTemporaries_fits
         (mordellIntBitWidth (2 ^ (p + 1) : ℤ))) (Nat.le_succ _))
   have hpow : ((2 : ℤ) ^ p).natAbs < 2 ^ Y :=
     mordellIntBitWidth_spec _
+  have hdoubleBudget : (A + B + 1) + 1 = X := by
+    dsimp [X]
+    omega
+  have hdoubleRe' :
+      (2 * (a.re * b.re - a.im * b.im)).natAbs < 2 ^ X := by
+    rw [← hdoubleBudget]
+    exact hdoubleRe
+  have hdoubleIm' :
+      (2 * (a.re * b.im + a.im * b.re)).natAbs < 2 ^ X := by
+    rw [← hdoubleBudget]
+    exact hdoubleIm
   refine ⟨?_, ?_, ?_⟩
-  · exact lt_of_lt_of_le hdoubleRe (mordellTwoPow_mono (by
-      dsimp [X]
-      omega))
-  · exact lt_of_lt_of_le hdoubleIm (mordellTwoPow_mono (by
-      dsimp [X]
-      omega))
+  · exact lt_of_lt_of_le hdoubleRe' (mordellTwoPow_mono hX)
+  · exact lt_of_lt_of_le hdoubleIm' (mordellTwoPow_mono hX)
   · exact lt_of_lt_of_le hpow (mordellTwoPow_mono hY)
+
+/-- Every rounded multiplication in a concrete chain also has its
+unbiased doubled bilinear numerators and dyadic rounding bias bounded by
+the same uniform chain workspace. -/
+theorem mordellGFxChain_roundingTemporaries_fits
+    (p : ℕ) (ch : ℕ → GFx) (T0 : GFx) (A B N : ℕ)
+    (hT0Re : T0.re.natAbs < 2 ^ A)
+    (hT0Im : T0.im.natAbs < 2 ^ A)
+    (hch : ∀ n < N,
+      (ch n).re.natAbs < 2 ^ B ∧ (ch n).im.natAbs < 2 ^ B) :
+    ∀ n, ∀ hn : n < N,
+      mordellGFxMulR_roundingTemporaries_fits p
+        (GFx.chainFx p ch T0 n) (ch n)
+        (mordellGFxChainBitBudget A B N) B
+        (by
+          have hraw := mordellGFxChain_rawWorkspace_fits p ch T0
+            A B N hT0Re hT0Im hch
+          exact (hraw.1 n (Nat.le_of_lt hn)).1)
+        (by
+          have hraw := mordellGFxChain_rawWorkspace_fits p ch T0
+            A B N hT0Re hT0Im hch
+          exact (hraw.1 n (Nat.le_of_lt hn)).2)
+        (hch n hn).1 (hch n hn).2 := by
+  intro n hn
+  have hraw := mordellGFxChain_rawWorkspace_fits p ch T0
+    A B N hT0Re hT0Im hch
+  exact mordellGFxMulR_roundingTemporaries_fits p
+    (GFx.chainFx p ch T0 n) (ch n)
+    (mordellGFxChainBitBudget A B N) B
+    (hraw.1 n (Nat.le_of_lt hn)).1
+    (hraw.1 n (Nat.le_of_lt hn)).2
+    (hch n hn).1 (hch n hn).2
 
 /-- The odd-ratio constructor also forms 2*j before adding three. Its
 intermediate doubled index fits the same denominator width budget. -/
