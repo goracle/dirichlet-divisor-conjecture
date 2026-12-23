@@ -179,8 +179,7 @@ theorem mordellWatsonCoreWorkspaceBitBudget_le_linear
       omega
     calc
       _ ≤ chainWidth + factorWidth + B + 3 := hraw
-      _ ≤ (N + 1) * X + 4 * X :=
-        Nat.add_le_add hChain htail
+      _ ≤ (N + 1) * X + 4 * X := by omega
       _ ≤ (N + 6) * X := by
         have hmul : (N + 1) * X + 4 * X = (N + 5) * X := by ring
         rw [hmul]
@@ -308,8 +307,7 @@ theorem mordellEntireCoreWorkspaceBitBudget_le_linear
       omega
     calc
       _ ≤ chainWidth + ratioWidth + B + 3 := hraw
-      _ ≤ (K + 1) * X + 4 * X :=
-        Nat.add_le_add hChain htail
+      _ ≤ (K + 1) * X + 4 * X := by omega
       _ = (K + 5) * X := by ring
       _ ≤ (K + 6) * X :=
         Nat.mul_le_mul_right X (by omega)
@@ -387,7 +385,7 @@ theorem mordellHalflineEFullWorkspaceParameterEnvelope_le_linear
       le_trans hWatson h
   have hEntire :=
     mordellEntireCoreWorkspaceBitBudget_le_linear
-      p P Q m N K M vd sn sd (by rfl)
+      p P Q m N K M vd sn sd (by exact le_rfl)
   have hEntire' :
       mordellEntireCoreWorkspaceBitBudget p P K M vd sn sd ≤
         (K + 8) * X := by
@@ -500,7 +498,10 @@ theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_linearWorkspac
               p P Q m N sn sd
               (mordellHalflineShiftNumeratorParameterBound un ud K)
               (2 * ud) + 1)) ^ 2 :=
-        Nat.mul_le_mul_left _ hWsq
+        Nat.mul_le_mul_left
+          ((2 * K) * 30000 *
+            mordellHalflineEPrimitiveParameterSum p P Q m N ^ 2 * Cword)
+          hWsq
       _ = _ := by ring
   unfold mordellHalfAndRemainderLiteralUniformSchoolbookBitCost at hbase ⊢
   calc
