@@ -88,7 +88,7 @@ theorem mordellPiWord_error (p P : ℕ) :
   have h2 :
       ‖(((piFx P : ℝ) / 2 ^ P : ℝ) : ℂ) - (Real.pi : ℂ)‖ ≤
         20 * ((P : ℝ) + 1) / 2 ^ P := by
-    rw [Complex.norm_real, Real.norm_eq_abs]
+    rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
     exact hpi
   rw [hsplit]
   calc
@@ -166,7 +166,7 @@ theorem mordellGRealInputFx_error (p P sn sd k : ℕ) (hsd : 0 < sd) :
           (k.factorial : ℝ) := by
     unfold mordellGInputNumerator mordellGInputDenominator
     push_cast
-    rw [mul_pow, neg_pow, div_pow, div_pow, pow_mul]
+    rw [one_pow, one_mul, pow_mul, ← neg_div, div_pow]
     field_simp [ne_of_gt hsdR]
     <;> ring_nf
   rw [hfrac] at h
