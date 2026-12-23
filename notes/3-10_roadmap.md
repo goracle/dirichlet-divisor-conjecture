@@ -3569,3 +3569,31 @@ to the fixed-point theta prefactor/phase word. This will complete the
 fixed-point Mordell kernel value before the remaining operation-width and
 bit-cost ledger. Claude's middle-mode ownership and the validated high-mode
 chain remain untouched.
+
+
+The half-line source has since been extended beyond the initial stream-generic
+bridge. It now contains:
+- Exact rational numerator/denominator identities for both shifted sample
+  streams, using `Int.toNat` only after proving the relevant shifted
+  numerator is nonnegative from (-1/2\le u\le1/2).
+- Pointwise error theorems for the positive and reflected effective E-word
+  streams, with a per-sample Watson precision schedule.
+- Positive and negative half-line theorems that plug those E streams into the
+  concrete recursive Taylor-remainder word. The remainder error is no longer
+  an abstract stream assumption: it is instantiated by
+  `mordellRapproxRecursiveConcrete_error_rat` using the existing coefficient
+  table and rational factorial/reciprocal-rate weight program.
+- A paired half-line error theorem that adds the positive and reflected
+  one-sided error budgets before the theta phase is applied.
+
+This is still a pre-prefactor kernel stage. The paired result has not yet
+been multiplied by the fixed-point theta phase word, and the per-sample
+Watson precision schedule still needs to be discharged from the concrete
+parameter schedule.
+
+**Validation state:** these additional half-line theorems and the latest
+effective-E composition proof are source-added after the last user-confirmed
+green build. The umbrella already imports `MordellHalfFixedPoint.lean`.
+The next local build should check the selector composition and the complete
+half-line dependency chain. Progress percentages remain unchanged pending
+that build. Claude's middle-mode files remain untouched.
