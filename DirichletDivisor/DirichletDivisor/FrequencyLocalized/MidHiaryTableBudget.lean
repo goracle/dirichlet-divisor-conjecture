@@ -66,7 +66,7 @@ theorem mid_hiary_grid_prefactor_le_logpow
         (pow_le_pow_left₀ hν hνbound 30) (by positivity)
     _ = (105 ^ 6 * 50 ^ 20 * Cν ^ 30) *
         (Real.log (N : ℝ) + 1) ^ 60 := by
-      rw [mul_pow, pow_mul]
+      rw [mul_pow, ← pow_mul]
       ring
 
 /-- A concrete logarithmic envelope at the exponent needed for the
@@ -144,7 +144,7 @@ theorem mid_hiary_log_prefactor_eventually_absorbed
   have hBsmall : B ≤ (N : ℝ) ^ (1 / 60 : ℝ) := by
     have h := Real.rpow_le_rpow
       (by positivity : 0 ≤ B ^ 60) hBpow
-      (by norm_num : (0 : ℝ) < 1 / 60)
+      (by norm_num : (0 : ℝ) ≤ 1 / 60)
     rw [hroot] at h
     exact h
   have hlog :=
@@ -202,8 +202,13 @@ theorem mid_hiary_table_shell_sum_le
       (Real.log (N : ℝ) + 1) ^ 60
   have hP : 0 ≤ P := by positivity
   have hPN : 19 * P ≤ (N : ℝ) ^ (1 / 30 : ℝ) := by
-    dsimp [P]
-    exact hAbsorb N hN
+    calc
+      19 * P =
+          19 * (105 ^ 6 * 50 ^ 20 * Cν ^ 30) *
+            (Real.log (N : ℝ) + 1) ^ 60 := by
+              dsimp [P]
+              ring
+      _ ≤ (N : ℝ) ^ (1 / 30 : ℝ) := hAbsorb N hN
   have hPref :
       ∀ j ∈ Finset.range J,
         midHiaryGridPrefactor (midHiaryLambda (ν j)) ≤ P := by
