@@ -66,7 +66,7 @@ def setupWordOps (P q : ℕ) : ℕ :=
 
 /-- Total word operations of filling the table: setup, shared twiddles, and `rows` rows of
 (`M` input entries plus one FFT of length `2^{tableFFTLog M}`). -/
-def tableFillWordOps (M q P l d rows : ℕ) : ℕ :=
+noncomputable def tableFillWordOps (M q P l d rows : ℕ) : ℕ :=
   setupWordOps P q + twiddleTableOps (tableFFTLog M) q +
     rows * tableRowOps M (inputEntryOps q l d) (tableFFTLog M)
 
