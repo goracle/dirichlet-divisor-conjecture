@@ -499,3 +499,48 @@ certified storage-in-bits / FFT runtime theorem. In particular, FFT fill,
 six-variable interpolation/query operation counts, and R5 certified
 bit arithmetic remain open. The source and umbrella import are committed;
 the user must run lake build before this addition is considered validated.
+
+
+## 2026-12-22 follow-up: sum the actual six-grid cardinalities
+
+The user reported a full green repository build after the initial
+`MidHiaryTableBudget` prefactor/shell-budget module was integrated. That
+validates the original `mid_hiary_table_shell_sum_le` result.
+
+A follow-up theorem, `mid_hiary_actual_six_grid_shell_sum_le`, has now been
+added to the same module (commit `09e596f0`). Unlike the proxy theorem, it
+takes the actual per-shell table dimensions `M_j,N_{t,j}), block length
+`K_j), and cubic-key cap `Q_j). It assumes the three dimension relations
+used by `six_grid_count_budget`,
+[
+ M_j^3\le N_{t,j},\qquad
+ M_j\le\Lambda_jN_{t,j},\qquad
+ N_{t,j}\le\Lambda_jK_j^{\mu_j},
+]
+and the shellwise coefficient cap
+[
+ 0\le Q_j\le K_j,\qquad
+ Q_j\le 2N^{11/30}/X_j.
+]
+The proof uses the existing logarithmic choice
+[
+ \mu_j=\log_{K_j}(\max(1,Q_j)),
+ \qquad K_j^{\mu_j}=\max(1,Q_j),
+]
+then bounds the actual count
+[
+ 105^6N_{t,j}^3M_j
+ \le 105^6\Lambda_j^5
+      \left(\max\left(1,2N^{11/30}/X_j\right)\right)^4
+]
+and sums it with the already established prefactor and geometric-shell
+ledger. This makes the table-cardinality statement refer to the actual
+six-grid counts rather than only a shellwise proxy.
+
+**Status:** the original module is user-build-green; this follow-up
+actual-count theorem is source-added but not yet validated by a local
+`lake build`. It still counts grid points/storage slots, not the arithmetic
+operations required to fill the grid. FFT construction, six-variable
+interpolation/query operation counts, and the certified bit-cost/TM2 layer
+remain open. Claude's `Quad*`, `QuadI2*`, and `Cubic*` evaluator files
+were not modified.
