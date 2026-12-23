@@ -3463,3 +3463,53 @@ the selector and cutoff fully effective, then combine the E evaluator with
 the concrete recursive Taylor-remainder evaluator across the finite half-line
 expansion and assemble the shifted full kernel word. Claude's middle-mode
 ownership and the validated high-mode chain remain untouched.
+
+
+## 2026-12-23 low-mode: effective integer E selector and cutoff
+
+The user confirmed a full repository build green after
+`MordellEFixedPoint.lean`, validating the rational-input fixed-point E
+branch assembly and its arithmetic-plus-analytic error theorem.
+
+The new module `MordellESelector.lean` is now registered in the umbrella and
+adds the two integer-only decisions that were missing from that assembly:
+
+- `mordellWatsonSafeSelector` is a Bool computed entirely from natural-number
+  comparisons. It enters Watson only when
+  [
+    (4N+2)v_d^2 s_n le 3v_n^2 s_d,
+  ]
+  which is sufficient for the analytic Watson condition because (3<pi).
+  The theorem `mordellWatsonSafeSelector_sound` proves this implication.
+  A false result only selects the entire-series fallback; it does not claim
+  that Watson is analytically unavailable.
+- `mordellEntireBaseCutoff` is the integer quotient
+  [
+    leftlfloor
+      rac{8v_n^2s_d}{v_d^2s_n}
+    ightfloor+1.
+  ]
+  The theorem `mordellEntireBaseCutoff_spec` proves that it dominates
+  (lceil 2wceil), using (pile4). Adding (m) gives
+  `mordellEntireCutoff`, with its corresponding domination theorem.
+- `mordellEFxEffective` is a GFx dispatcher whose branch choice and
+  entire-series term count use only Bool/Nat computations. It no longer
+  evaluates a real inequality or a real ceiling while constructing the
+  integer program.
+
+**Remaining certificate step:** the new selector and cutoff have individual
+soundness proofs, but the composed approximation theorem for
+`mordellEFxEffective` is not yet present. In particular, the entire branch
+uses a possibly longer prefix than the analytic `ceil(2w)+m) prefix. The
+next step is to reindex the entire-chain error theorem at
+(m'=K_{\rm integer}-\lceil2w\rceil), prove (m'\ge m), and combine its
+arithmetic error with `mordellE_trunc_eps). The Watson branch can then reuse
+the already validated E-approximation theorem and the selector soundness
+lemma.
+
+**Validation state:** `MordellESelector.lean` and the umbrella import are
+source-added and awaiting the next local build. The just-confirmed green build
+validates the preceding E-dispatcher, not this new selector delta. Progress
+percentages remain unchanged until the selector module compiles and its
+composed error theorem is established. Claude's middle-mode ownership and
+the validated high-mode chain remain untouched.
