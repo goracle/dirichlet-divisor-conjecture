@@ -747,10 +747,13 @@ theorem mordellCoefFxTable_error_concrete
     rw [hσ]
     positivity
   have hδg : 0 ≤ δg := by
-    dsimp [δg, mordellGaussCoefInputErrorBound]
+    dsimp [δg, mordellGaussCoefInputErrorBound,
+      mordellGaussianPiApproxBound, mordellGaussianPiApproxError,
+      mordellPiApproxBound, mordellPiApproxError]
     positivity
   have hδh : 0 ≤ δh := by
-    dsimp [δh, mordellHCoefInputErrorBound]
+    dsimp [δh, mordellHCoefInputErrorBound,
+      mordellPiApproxBound, mordellPiApproxError]
     positivity
   have hBh : 0 ≤ Bh := by
     dsimp [Bh, mordellHCoefFiniteNormBound]
@@ -767,7 +770,7 @@ theorem mordellCoefFxTable_error_concrete
         mordellCoefRec σ 0‖ ≤ δg := by
     have hzero := mordellGaussCoefInputFx_error_finite_all
       σ p P N sn sd 0 hsd hσ (by omega)
-    simpa [δg, hc0] using hzero
+    simpa [δg, hc0, mordellGaussCoef, mordellGt] using hzero
   have hg : ∀ n, n < N →
       ‖GFx.val p (mordellGaussCoefInputFx p P sn sd (n + 1)) -
         mordellGaussCoef σ (n + 1)‖ ≤ δg := by
