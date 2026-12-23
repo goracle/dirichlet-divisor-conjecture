@@ -133,5 +133,55 @@ theorem quadWindow_pos_reduce (α β θ c K w : ℝ) (j : ℕ) (hβ : 0 < β) (h
   rw [norm_mul, hEn, one_mul]
   exact add_le_add h1 h2
 
+/-- **Lemma 5.5 reduced form, `θ < 0`, no contour rotation.** -/
+theorem quadWindow_neg_reduce (α β θ c K w : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
+    (hθ : θ < 0) (g1 g2 a d : ℝ) (hg1 : 0 < g1) (hg2 : 0 < g2) (ha : 0 ≤ a)
+    (hab1 : a ≤ (α + g1) / θ) (hbd1 : (α - g1) / θ ≤ d)
+    (hab2 : a ≤ ((α - 2 * β * w) + g2) / θ) (hbd2 : ((α - 2 * β * w) - g2) / θ ≤ d)
+    (hdK : d ≤ K) :
+    ‖(∫ y in a..d, quadOuterTermLin 0 α β θ c w j y) -
+        ((2 * fresnelInf β *
+            (∫ y in (α - g1) / θ..d,
+              airyPhaseTerm c (θ ^ 2 / (4 * β)) ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j y)) -
+          Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α * w - β * w ^ 2 : ℝ) : ℂ)) *
+            (2 * fresnelInf β *
+              (∫ y in ((α - 2 * β * w) - g2) / θ..d,
+                airyPhaseTerm c (θ ^ 2 / (4 * β))
+                  ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
+                  ((α - 2 * β * w) ^ 2 / (4 * β)) j y)))‖ ≤
+      (2 * (K ^ j * quadOuterSideRate β g1) * K + K ^ j * (4 / Real.sqrt β) * (2 * g1 / |θ|)) +
+      (2 * (K ^ j * quadOuterSideRate β g2) * K + K ^ j * (4 / Real.sqrt β) * (2 * g2 / |θ|)) := by
+  have h1 := quadOuter_linear_split_negθ_budgetLin 0 α β θ c K j hβ hK hθ g1 a d hg1 ha hab1 hbd1 hdK
+  have h2 := quadOuter_linear_split_negθ_budgetLin (-(θ * w)) (α - 2 * β * w) β θ c K j hβ hK hθ
+    g2 a d hg2 ha hab2 hbd2 hdK
+  rw [quadOuter_mainTerm_integralLin 0 α β θ c hβ.ne' j ((α - g1) / θ) d] at h1
+  rw [quadOuter_mainTerm_integralLin (-(θ * w)) (α - 2 * β * w) β θ c hβ.ne' j
+    (((α - 2 * β * w) - g2) / θ) d] at h2
+  rw [quadWindow_integral_split α β θ c w hβ j a d]
+  set E := Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α * w - β * w ^ 2 : ℝ) : ℂ)) with hE
+  have hEn : ‖E‖ = 1 := by
+    have := lin_exp_norm (α * w - β * w ^ 2) 1
+    push_cast at this
+    simpa [hE] using this
+  set I1 := ∫ y in a..d, (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+          ((c : ℂ) * (y : ℂ) ^ 3 + ((0 : ℝ) : ℂ) * (y : ℂ)))) *
+        quadHalfLineValue (α - θ * y) β
+  set I2 := ∫ y in a..d, (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+            ((c : ℂ) * (y : ℂ) ^ 3 + ((-(θ * w) : ℝ) : ℂ) * (y : ℂ)))) *
+          quadHalfLineValue ((α - 2 * β * w) - θ * y) β
+  set M1 := 2 * fresnelInf β *
+            ∫ y in (α - g1) / θ..d,
+              airyPhaseTerm c (θ ^ 2 / (4 * β)) ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j y
+  set M2 := 2 * fresnelInf β *
+              ∫ y in ((α - 2 * β * w) - g2) / θ..d,
+                airyPhaseTerm c (θ ^ 2 / (4 * β))
+                  ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
+                  ((α - 2 * β * w) ^ 2 / (4 * β)) j y
+  have hsplit : (I1 - E * I2) - (M1 - E * M2) = (I1 - M1) - E * (I2 - M2) := by ring
+  rw [hsplit]
+  refine (norm_sub_le _ _).trans ?_
+  rw [norm_mul, hEn, one_mul]
+  exact add_le_add h1 h2
+
 end ThreeTen
 end DirichletDivisor
