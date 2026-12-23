@@ -69,6 +69,7 @@ theorem mordellGLiteralInputPrimitiveOperations_le
       mordellCoefInputWordPrimitiveOperationEnvelope p P Jr := by
   unfold mordellGLiteralInputPrimitiveOperations
     mordellCoefInputWordPrimitiveOperationEnvelope
+  dsimp only
   have hk : j / 2 ≤ Jr := by omega
   have hPk : P * (j / 2) ≤ P * Jr := Nat.mul_le_mul_left P hk
   have h5k : 5 * (j / 2) ≤ 5 * Jr := Nat.mul_le_mul_left 5 hk
@@ -112,7 +113,7 @@ theorem mordellRemainderGaussianLiteralInputOperations_le
         p P Jr j (by simp only [Finset.mem_range] at hj; omega)
     _ = (Jr + 1) *
         mordellCoefInputWordPrimitiveOperationEnvelope p P Jr := by
-      simp [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+      simp [Finset.sum_const, Finset.card_range]
 
 /-- The triangular H-call stream is bounded by Jr^2 constructor calls:
 there are Jr rows, and each row requests at most Jr H words. -/
@@ -143,12 +144,12 @@ theorem mordellRemainderCoshLiteralInputOperations_le
             mordellCoefInputWordPrimitiveOperationEnvelope p P Jr := le_rfl
         _ = (n + 1) *
             mordellCoefInputWordPrimitiveOperationEnvelope p P Jr := by
-          simp [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+          simp [Finset.sum_const, Finset.card_range]
         _ ≤ Jr * mordellCoefInputWordPrimitiveOperationEnvelope p P Jr :=
           Nat.mul_le_mul_right _ (by omega)
     _ = Jr ^ 2 *
         mordellCoefInputWordPrimitiveOperationEnvelope p P Jr := by
-      simp [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+      simp [Finset.sum_const, Finset.card_range]
       ring
 
 /-- Aggregate constructor cost for all literal H/G calls is bounded by
@@ -219,7 +220,7 @@ theorem mordellRemainderWeightLiteralConstructorOperations_le
         p P Q Jr j (by simp only [Finset.mem_range] at hj; omega)
     _ = Jr * mordellRemainderWeightConstructorPrimitiveOperationEnvelope
         p P Q Jr := by
-      simp [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+      simp [Finset.sum_const, Finset.card_range]
 
 /-! ## Fully audited source-level remainder operation count -/
 
@@ -285,14 +286,15 @@ theorem mordellRemainderLiteralSourcePrimitiveOperations_le_polynomial
         8 * P ^ 2 + 10 * P + 3 + 3 * p + P + 2 * Q + Jr + 14 := by
     unfold mordellRemainderWeightConstructorPrimitiveOperationEnvelope
     omega
-  exact (mordellRemainderLiteralSourcePrimitiveOperations_le p P Q Jr).trans
-    (by
-      unfold mordellRemainderLiteralSourcePrimitiveOperationEnvelope
-        mordellRemainderPolynomialOperationEnvelope
-      exact Nat.add_le_add
-        (Nat.add_le_add_left
-          (Nat.mul_le_mul_right _ hcoef) _)
-        (Nat.mul_le_mul_right _ hweight))
+  have hmain := mordellRemainderLiteralSourcePrimitiveOperations_le p P Q Jr
+  have h2 : mordellRemainderLiteralSourcePrimitiveOperationEnvelope p P Q Jr ≤
+      mordellRemainderPolynomialOperationEnvelope p P Q Jr := by
+    unfold mordellRemainderLiteralSourcePrimitiveOperationEnvelope
+      mordellRemainderPolynomialOperationEnvelope
+    have h3 := Nat.mul_le_mul_left (Jr + 1 + Jr ^ 2) hcoef
+    have h4 := Nat.mul_le_mul_left Jr hweight
+    omega
+  exact hmain.trans h2
 
 /-! ## Schoolbook bit cost at the explicit remainder workspace -/
 
