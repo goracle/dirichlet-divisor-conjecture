@@ -59,6 +59,8 @@ theorem mordellHLiteralInputPrimitiveOperations_le
       mordellCoefInputWordPrimitiveOperationEnvelope p P Jr := by
   unfold mordellHLiteralInputPrimitiveOperations
     mordellCoefInputWordPrimitiveOperationEnvelope
+  have hPj : P * j ≤ P * Jr := Nat.mul_le_mul_left P hj
+  have h2j : 2 * j ≤ 2 * Jr := Nat.mul_le_mul_left 2 hj
   omega
 
 theorem mordellGLiteralInputPrimitiveOperations_le
@@ -68,6 +70,8 @@ theorem mordellGLiteralInputPrimitiveOperations_le
   unfold mordellGLiteralInputPrimitiveOperations
     mordellCoefInputWordPrimitiveOperationEnvelope
   have hk : j / 2 ≤ Jr := by omega
+  have hPk : P * (j / 2) ≤ P * Jr := Nat.mul_le_mul_left P hk
+  have h5k : 5 * (j / 2) ≤ 5 * Jr := Nat.mul_le_mul_left 5 hk
   omega
 
 /-! ## The exact constructor-call pattern of the persistent table -/
@@ -250,17 +254,11 @@ theorem mordellRemainderLiteralSourcePrimitiveOperations_le
     mordellRemainderLiteralSourcePrimitiveOperationEnvelope
   have hcore :=
     mordellRemainderTableAndWeightPrimitiveOperations_eq Jr
-  calc
-    _ ≤ (17 * Jr ^ 2 + 53 * Jr) +
-        (Jr + 1 + Jr ^ 2) *
-          mordellCoefInputWordPrimitiveOperationEnvelope p P Jr +
-        Jr * mordellRemainderWeightConstructorPrimitiveOperationEnvelope
-          p P Q Jr := by
-      apply Nat.add_le_add
-      · exact Nat.add_le_add_left
-          (mordellRemainderCoefficientLiteralInputOperations_le p P Jr) _
-      · exact mordellRemainderWeightLiteralConstructorOperations_le p P Q Jr
-    _ = _ := by rw [← hcore]
+  rw [hcore]
+  exact Nat.add_le_add
+    (Nat.add_le_add_left
+      (mordellRemainderCoefficientLiteralInputOperations_le p P Jr) _)
+    (mordellRemainderWeightLiteralConstructorOperations_le p P Q Jr)
 
 /-- Elementary polynomial bound after replacing the literal Machin pi
 cost by its explicit 8P^2+10P+3 envelope. -/
