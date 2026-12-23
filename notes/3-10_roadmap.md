@@ -3399,3 +3399,27 @@ finite weighted sum.
 The implementation-progress estimates above are therefore unchanged until
 this source compiles and the uniform finite-cutoff bridge is in place.
 Claude's middle-mode `Quad*`, `QuadI2*`, and `Cubic*` ownership is unchanged.
+
+## 2026-12-23 low-mode: finite reciprocal-rate weight contracts discharged
+
+`MordellRemainderFixedPoint.lean` now adds the finite-cutoff bridge from the
+per-index reciprocal-rate word estimate to the weighted remainder sum. The
+uniform error envelope is the sum of the proved per-index error bounds over
+`range Jr`; the uniform analytic weight norm envelope is the corresponding
+sum of factorial/rate norm bounds. Each individual term is bounded by its
+finite sum using nonnegativity, so no monotonicity estimate for factorials
+or powers is needed.
+
+The new theorem `mordellRapproxRecursiveConcrete_error_rat` instantiates
+`mordellRapproxRecursiveConcrete_error` with the actual rational integer
+weight program `mordellRapproxWeightFxRat`. It discharges both the uniform
+weight error and norm hypotheses internally. Thus the recursive finite
+Taylor remainder now has a complete concrete GFx evaluation theorem,
+assuming rational positive data for `u+K` and the existing coefficient
+table cut-off hypotheses.
+
+**Validation state:** source-added, awaiting the next local build. The
+user-confirmed green build was before this finite-cutoff bridge. Once green,
+the next low-mode target is the fixed-point `Eapprox` evaluator (Watson and
+entire branches), followed by regime selection and assembly into the full
+Mordell kernel word. Middle- and high-mode ownership remains unchanged.
