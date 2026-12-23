@@ -4881,3 +4881,50 @@ The new `MordellRemainderConstructorOperationCost.lean` and
 `MordellHalflineUniformBitCost.lean` modules and umbrella imports are on
 `main`, but need targeted and full Lake validation. No completion
 percentage increase is recorded.
+
+
+## 2026-12-23 low-mode: parameter-only envelope for shifted E samples
+
+Added `MordellHalflineParameterBoundBitCost.lean` and registered it in
+`FrequencyLocalized.lean`.
+
+For both exact shifted sample numerators, the module proves the bound
+[
+m_{\mathrm{shift}} \le
+M := 2|u_n| + (2K+1)u_d
+\qquad (0\le \ell\le K).
+]
+The proof uses the integer natAbs triangle inequality and the exact
+`Int.toNat` conversions in the source definitions.
+
+It then replaces the two maxima over the actual K positive/reflected
+sample lists by two parameter-only finite maxima over every natural
+numerator (0,1,\ldots,M):
+- `mordellHalflineParameterEPrimitiveEnvelopeMax`;
+- `mordellHalflineParameterEWorkspaceMax`.
+
+The resulting theorem bounds the actual E work by
+[
+2K\,E_{\max}(M)\,C_{\mathrm{word}}\,
+W_{\max}(M)^2,
+]
+and the complete half-line-plus-remainder schoolbook estimate by that
+term plus the explicit polynomial remainder operation envelope times
+(C_{\mathrm{word}}W_{\mathrm{rem}}^2).
+
+This removes dependence on the individual shift index and on
+sample-by-sample branch uniformity. It does **not** assume the workspace
+or selector is monotone in the numerator: the range maximum includes all
+possible numerator values up to (M).
+
+**Remaining:** simplify or asymptotically estimate the parameter-only
+finite maxima (E_{\max}(M)) and (W_{\max}(M)), estimate the derived
+remainder workspace, integrate the small-(\tau) branch, and prove the
+global low-mode evaluator bound.
+
+**Validation state:** the user's latest green build covers the concrete
+remainder workspace through `MordellRemainderFullWorkspaceBitWidth.lean`.
+The constructor operation audit, uniform half-line aggregation, and
+parameter-only range-bound modules are now registered on `main) and
+need targeted plus full Lake validation. No completion percentage
+increase is recorded.
