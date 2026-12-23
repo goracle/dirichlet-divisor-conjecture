@@ -4387,7 +4387,52 @@ The entire-series ratio budget uses the explicit
 `mordellWFxRatNumeratorBitBudget` from the rational-constructor module,
 rather than leaving the width of `wFxRat` as an opaque self-width.
 
-**Validation state:** source and umbrella import are on `main`, but this
-new module has not yet been checked by the user's local Lake build. The
-repository has no GitHub Actions runs available to substitute for that
-local validation. No low-mode completion percentage is increased yet.
+**Validation state:** the user subsequently confirmed the full repository
+build is green, including this branch-specific E program width certificate.
+
+## 2026-12-23 low-mode: integer word-operation cost of the E core
+
+Added `MordellEWordOperationCost.lean` and registered it in the
+`FrequencyLocalized.lean` umbrella.
+
+The new module counts integer arithmetic primitives in the actual
+Watson and entire-series E implementations, not just their rounded
+Gaussian multiplications.
+
+The primitive bundle is explicit:
+- one `GFx.mulR) is charged 16 signed-integer operations: four
+  coordinate products, two bilinear additions/subtractions, and two
+  literal power-of-two rounding divisions (five primitives each);
+- one exact `GFx.add) is charged two integer additions;
+- one `rdivG) ratio construction is charged four integer primitives.
+
+The count also accounts for recomputation in the source definitions.
+The Watson evaluator rebuilds each prefix power independently, so the
+index-dependent factor words contribute three operations for every pair
+`j<m<N`. The entire-series evaluator independently rebuilds both ratio
+chains at every output index, so its even/odd ratio words contribute
+12 operations for every pair `j<k<K`.
+
+This gives the following checked source-level envelopes:
+- Watson core: at most `19*N^2 + 2*N + 16` integer primitives;
+- entire-series core: at most `28*K^2 + 4*K` integer primitives;
+- effective Nat/Bool dispatcher: the branch-dependent combination using
+  the actual integer cutoff `K`.
+
+The module then converts these operation counts into parametric schoolbook
+bit-cost bounds of the form
+`operation_count * Cword * W^2`, under an explicit uniform W-bit
+workspace contract.
+
+**Scope:** this is the bit-cost of the iterative E core only. The rational
+input constructors (`rhoRe`, `ratInvRe`, `wFxRat`), `piFx) Machin
+construction, selector and cutoff arithmetic, square-root initialization,
+and the aggregate half-line/remainder callers remain separate. Crucially,
+the module does not yet prove that its W-bit workspace contract follows
+from the branch output-width theorems; temporary widths must be closed
+before claiming a fully instantiated schoolbook time bound.
+
+**Validation state:** the new source and umbrella import are on `main);
+the user has not yet run the targeted or full Lake build for this module.
+No low-mode completion increase is recorded pending local validation and
+the workspace-width bridge.
