@@ -119,11 +119,17 @@ theorem mordellKShiftGaussianFx_error
   rw [mordellKShiftGaussianFx_val,
     mordellKShiftGaussian_eq_negTwoI_thetaPrefactor τ x hτ]
   calc
-    ‖-2 * Complex.I *
-        (GFx.val (q + 2)
-            (thetaPrefactorFx q P S D (x + 1 / 2) τ hx hτ hτ0 hτ4) -
-          thetaPrefactor (x + 1 / 2) τ)‖
-        = ‖-2 * Complex.I‖ *
+    ‖(-2 * Complex.I *
+          GFx.val (q + 2)
+            (thetaPrefactorFx q P S D (x + 1 / 2) τ hx hτ hτ0 hτ4)) -
+        (-2 * Complex.I * thetaPrefactor (x + 1 / 2) τ)‖
+        = ‖-2 * Complex.I *
+            (GFx.val (q + 2)
+                (thetaPrefactorFx q P S D (x + 1 / 2) τ hx hτ hτ0 hτ4) -
+              thetaPrefactor (x + 1 / 2) τ)‖ := by
+            congr 1
+            ring
+    _ = ‖-2 * Complex.I‖ *
           ‖GFx.val (q + 2)
               (thetaPrefactorFx q P S D (x + 1 / 2) τ hx hτ hτ0 hτ4) -
             thetaPrefactor (x + 1 / 2) τ‖ := norm_mul _ _
