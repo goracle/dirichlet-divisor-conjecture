@@ -153,3 +153,38 @@ with the full wide-exponential plus angle-rounding error retained. The
 amplitude factor 1/sqrt(2τ), the other factors in the boundary term, and
 the complete evaluator bit-cost integration remain open. This is
 source-added and awaits the user's local build; no build success is claimed.
+
+## 2026-12-23: fixed-point theta prefactor and boundary multiplication
+
+The rational theta phase bridge now also includes the amplitude. Given
+ThetaTauRat D τ with τ = u/(2v), the positive rational amplitude
+1/sqrt(2τ) = sqrt(v/u) is represented by the existing integer
+square-root constructor sqrtRatFx. The complete thetaPrefactorFx word
+multiplies this amplitude word by the rational unit-phase word with one
+rounded GFx multiplication. Its error theorem is
+\[
+  2^{-(q+1)}+
+  ( (2\tau)^{-1/2}+2^{-(q+2)} )
+  \,\varepsilon_{phase}(q,P),
+\]
+where epsilon_phase is the full rational unit-phase error from
+FixedPointUnitPhase.
+
+The same module now defines the exact scale-p word for i/2 and a
+thetaBoundaryTermFx multiplication stage. It takes a supplied fixed-point
+kernel value kHat for the boundary query, multiplies it by the rational
+boundary-phase word and then by i/2. The proved error is
+\[
+  2^{-(q+2)}+
+  \frac12\left(2^{-(q+2)}
+      +(1+\varepsilon_{phase})\delta_K
+      +\varepsilon_{phase}B_K\right),
+\]
+assuming ||kHat-K(u)||≤delta_K and ||K(u)||≤B_K at the queried boundary
+argument. This is deliberately an interface theorem: the construction of
+the fixed-point Mordell-kernel word kHat is still an independent task.
+
+The umbrella imports ThetaRationalPhase.lean. The amplitude, complete
+prefactor word, boundary multiplication and their explicit error ledgers
+are source-added but still await local Lean validation. No evaluator
+bit-cost certificate is claimed.
