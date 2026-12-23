@@ -3292,3 +3292,23 @@ constructor; it does not itself construct that kernel word.
 The module is imported by FrequencyLocalized.lean. The new code is
 source-added and awaits the user's local build; concrete kernel-word
 construction and bit-operation accounting remain open.
+
+## 2026-12-23 low-mode: concrete fixed-point coefficient input programs
+
+MordellCoefFixedPointInputs.lean replaces the abstract coefficient input
+functions by integer constructors. For sigma=sn/sd, the Gaussian coefficient
+word uses one rounded division of the exact rational expression built from
+piFx(P), sn, sd, and k!. The cosh coefficient word similarly uses one
+rounded division built from piFx(P) and j!, followed by the exact i^k
+four-cycle rotation. Odd Gaussian/cosh indices are encoded as exact zero.
+
+A generic theorem now bounds the error of converting any rational real
+number into a scale-p GFx word by 2^(-(p+1)). Separate lemmas identify
+the h/g scalar words with their exact rational expressions using the
+Machin approximation piHat=piFx(P)/2^P.
+
+The input constructors are imported by FrequencyLocalized.lean. The
+remaining numerical bridge is the piHat-to-pi perturbation bound on a
+finite truncation range, followed by instantiation of the coefficient
+table error recurrence. This is source-added and awaits local Lean
+validation.
