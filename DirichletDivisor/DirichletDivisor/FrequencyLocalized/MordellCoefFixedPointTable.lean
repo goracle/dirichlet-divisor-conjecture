@@ -172,5 +172,76 @@ theorem mordellCoefFxTable_error
           _ = mordellCoefFxErrorBudget p δ₀ δg δh Bh Bc (n + 1) := by
             rfl
 
+
+/-- Finite-cutoff error propagation for the persistent coefficient table.
+
+Unlike mordellCoefFxTable_error, this version requires the input and analytic
+coefficient bounds only through index N.  This is the form used by the actual
+truncated low-mode evaluator: no uniform-in-all-indices bound is needed. -/
+theorem mordellCoefFxTable_error_finite
+    (σ : ℝ) (p N : ℕ) (gHat hHat : ℕ → GFx)
+    (δ₀ δg δh Bh Bc : ℝ)
+    (hδ₀ : 0 ≤ δ₀) (hδg : 0 ≤ δg) (hδh : 0 ≤ δh)
+    (hBh : 0 ≤ Bh) (hBc : 0 ≤ Bc)
+    (hinit :
+      ‖GFx.val p (gHat 0) - mordellCoefRec σ 0‖ ≤ δ₀)
+    (hg : ∀ n, n < N →
+      ‖GFx.val p (gHat (n + 1)) - mordellGaussCoef σ (n + 1)‖ ≤ δg)
+    (hh : ∀ i, i < N →
+      ‖GFx.val p (hHat (i + 1)) - mordellHcoef (i + 1)‖ ≤ δh)
+    (hhnorm : ∀ i, i < N, ‖mordellHcoef (i + 1)‖ ≤ Bh)
+    (hcnorm : ∀ k, k ≤ N, ‖mordellCoefRec σ k‖ ≤ Bc) :
+    ∀ n ≤ N, ∀ k, k ≤ n →
+      ‖GFx.val p (mordellCoefFxTable p gHat hHat n k) -
+        mordellCoefRec σ k‖ ≤
+          mordellCoefFxErrorBudget p δ₀ δg δh Bh Bc n := by
+  intro n
+  induction n with
+  | zero =>
+      intro hn k hk
+      have hk0 : k = 0 := by omega
+      subst k
+      have h0 : mordellCoefFxErrorBudget p δ₀ δg δh Bh Bc 0 = δ₀ := by
+        simp [mordellCoefFxErrorBudget]
+      rw [h0]
+      simpa [mordellCoefFxTable] using hinit
+  | succ n ih =>
+      intro hn k hk
+      by_cases hkle : k ≤ n
+      · rw [mordellCoefFxTable_succ_of_le p gHat hHat n k hkle]
+        exact (ih (by omega) k hkle).trans
+          (mordellCoefFxErrorBudget_mono
+            p δ₀ δg δh Bh Bc hδ₀ hδg hδh hBh hBc n)
+      · have hkeq : k = n + 1 := by omega
+        subst k
+        rw [mordellCoefFxTable_succ_head]
+        have hstep :=
+          mordellCoefRecStepFx_error_for_mordell σ p n
+            (gHat (n + 1)) hHat (mordellCoefFxTable p gHat hHat n)
+            δg δh (mordellCoefFxErrorBudget p δ₀ δg δh Bh Bc n)
+            Bh Bc hδh hBh
+            (hg n (by omega))
+            (fun i hi => hh i (by omega))
+            (fun i hi => ih (by omega) (n - i) (by omega))
+            (fun i hi => hhnorm i (by omega))
+            (fun i hi => hcnorm (n - i) (by omega))
+        have hEn := mordellCoefFxErrorBudget_nonneg
+          p δ₀ δg δh Bh Bc hδ₀ hδg hδh hBh hBc n
+        calc
+          ‖GFx.val p
+              (mordellCoefRecStepFx p n (gHat (n + 1)) hHat
+                (mordellCoefFxTable p gHat hHat n)) -
+              mordellCoefRec σ (n + 1)‖
+              ≤ δg + (n + 1 : ℝ) *
+                (1 / 2 ^ p + δh * Bc +
+                  (Bh + δh) * mordellCoefFxErrorBudget p δ₀ δg δh Bh Bc n) := hstep
+          _ ≤ mordellCoefFxErrorBudget p δ₀ δg δh Bh Bc n + δg +
+                (n + 1 : ℝ) *
+                  (1 / 2 ^ p + δh * Bc +
+                    (Bh + δh) * mordellCoefFxErrorBudget p δ₀ δg δh Bh Bc n) := by
+            linarith
+          _ = mordellCoefFxErrorBudget p δ₀ δg δh Bh Bc (n + 1) := by
+            rfl
+
 end ThreeTen
 end DirichletDivisor
