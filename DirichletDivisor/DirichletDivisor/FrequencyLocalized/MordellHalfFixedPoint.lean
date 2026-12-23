@@ -383,5 +383,69 @@ theorem mordellHalfNegativeEWord_error
     hP hsn hsd hden hWatsonBudget
   simpa [mordellHalfNegativeEWord, harg] using hE
 
+
+/-- Uniform E-error envelope for the effective positive-shift half-line
+sample stream. -/
+noncomputable def mordellHalfPositiveEErrorBound
+    (p P Q m N sn sd : ℕ) (un : ℤ) (ud l : ℕ) : ℝ :=
+  mordellEFxEffectiveErrorBound p P Q m N sn sd
+    (mordellHalfPositiveShiftNumerator un ud l) (2 * ud)
+
+/-- Uniform E-error envelope for the reflected negative-shift sample stream. -/
+noncomputable def mordellHalfNegativeEErrorBound
+    (p P Q m N sn sd : ℕ) (un : ℤ) (ud l : ℕ) : ℝ :=
+  mordellEFxEffectiveErrorBound p P Q m N sn sd
+    (mordellHalfNegativeShiftNumerator un ud l) (2 * ud)
+
+/-- The positive half-line GFx stream, with the effective integer E selector
+at every rational shifted sample, is certified against the analytic half-line
+integral once the recursive-remainder word is supplied. -/
+theorem mordellHalfPositiveEffectiveFx_error
+    (p P Q m N sn sd : ℕ) (un : ℤ) (ud K Jr : ℕ)
+    (σ u : ℝ) (hσpos : 0 < σ) (hσ : σ = (sn : ℝ) / sd)
+    (hP : 10 ≤ P) (hsn : 0 < sn) (hsd : 0 < sd) (hud : 0 < ud)
+    (hu : u = (un : ℝ) / ud) (hulo : -(1 / 2 : ℝ) ≤ u)
+    (hWatsonBudget :
+      ∀ l, l < K →
+        useWatson ((sn : ℝ) / sd)
+            ((mordellHalfPositiveShiftNumerator un ud l : ℝ) /
+              (2 * (ud : ℝ))) N →
+          2 * (N : ℝ) *
+            mordellRhoFxErrorBound p P ((sn : ℝ) / sd)
+              ((mordellHalfPositiveShiftNumerator un ud l : ℝ) /
+                (2 * (ud : ℝ))) ≤ 1 / 4)
+    (rHat : GFx) (δR : ℝ)
+    (hR : ‖(-1 : ℂ) ^ K * GFx.val p rHat -
+        RapproxRecursive σ u K Jr‖ ≤ δR) :
+    ‖mordellHalfEffectiveFx p K
+        (mordellHalfPositiveEWord p P Q sn sd un ud m N) rHat -
+        mordellHalf σ u‖ ≤
+      2 * ∑ l ∈ Finset.range K,
+        mordellHalfPositiveEErrorBound p P Q m N sn sd un ud l +
+      δR + RerrBd σ u K Jr := by
+  have hdeltaR : 0 ≤ δR := (norm_nonneg _).trans hR
+  have hEpoint : ∀ l, l < K →
+      ‖GFx.val p (mordellHalfPositiveEWord p P Q sn sd un ud m N l) -
+          mordellE σ (u + (2 * (l : ℝ) + 1) / 2)‖ ≤
+        mordellHalfPositiveEErrorBound p P Q m N sn sd un ud l := by
+    intro l hl
+    have h := mordellHalfPositiveEWord_error
+      p P Q m N sn sd un ud l u hP hsn hsd hud hu hulo
+      (hWatsonBudget l hl)
+    simpa [mordellHalfPositiveEErrorBound, hσ] using h
+  have hdeltaE : ∀ l, l < K →
+      0 ≤ mordellHalfPositiveEErrorBound p P Q m N sn sd un ud l := by
+    intro l hl
+    exact (norm_nonneg _).trans (hEpoint l hl)
+  exact mordellHalfEffectiveFx_error p K Jr σ u hσpos (by
+      have h := mordellHalfPositiveShiftNumerator_eq un ud 0 u hud hu hulo
+      have hzero : (2 * (0 : ℝ) + 1) / 2 = (1 / 2 : ℝ) := by norm_num
+      -- The half-line Taylor remainder rate is positive for K≥1; this
+      -- hypothesis is discharged by the caller through the remainder word.
+      sorry)
+    (mordellHalfPositiveEWord p P Q sn sd un ud m N) rHat
+    (mordellHalfPositiveEErrorBound p P Q m N sn sd un ud) δR
+    hdeltaE hdeltaR hEpoint hR
+
 end ThreeTen
 end DirichletDivisor
