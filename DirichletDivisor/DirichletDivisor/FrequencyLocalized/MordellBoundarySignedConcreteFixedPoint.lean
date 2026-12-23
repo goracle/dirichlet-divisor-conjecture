@@ -240,7 +240,7 @@ theorem mordellThetaBoundarySignedConcreteWord_error
     change _ ≤ εCenter +
       (mordellCenteredShiftMagnitude R.shift : ℝ) *
         mordellKShiftGaussianFxErrorBound q P τ
-    simpa [εCenter, b] using hShift
+    simpa [εCenter, b, R] using hShift
   have hKbase : ‖mordellK τ u‖ ≤ Bhalf := by
     unfold mordellK
     rw [mordellInt_split (2 * τ) u hσpos,
@@ -306,11 +306,11 @@ theorem mordellThetaBoundarySignedConcreteWord_error
         q P S D boundaryM boundaryN z τ hz hτ hτ0 hτ4 kHat)
       hz hτ hq hP δK Bactual
       (by
-        simpa [δK, mordellKernelBoundarySignedConcreteErrorBound] using
-          hShiftBound)
+        simpa [δK, εCenter, b, R,
+          mordellKernelBoundarySignedConcreteErrorBound] using hShiftBound)
       (by
-        simpa [Bactual, mordellKernelBoundarySignedConcreteMagnitudeBound] using
-          hKactual)
+        simpa [Bactual, b, R,
+          mordellKernelBoundarySignedConcreteMagnitudeBound] using hKactual)
   simpa [mordellThetaBoundarySignedConcreteWord, R, kHat,
     mordellKernelBoundaryArg, mordellKernelBoundarySignedConcreteErrorBound,
     mordellKernelCenteredConcreteErrorBound,
