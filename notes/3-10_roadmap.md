@@ -3436,21 +3436,27 @@ weight-error and analytic weight-norm contracts are discharged over the
 actual finite cutoff.
 
 The next source addition is `MordellEFixedPoint.lean`, now registered in
-`FrequencyLocalized.lean`. It defines one rational-input GFx dispatcher
-using the same `useWatson` predicate as the analytic `Eapprox`. The Watson
-branch uses the existing `rhoRe` and `ratInvFx` constructors and carries
-their explicit arithmetic errors into the chain estimate. The entire branch
-uses `wFxRat`, the integer-square-root initial values, and the existing
-two-chain estimate. The theorem
-`mordellEFx_error_to_Eapprox` gives the selected branch's arithmetic error;
-`mordellEFx_error_to_mordellE` adds the analytic truncation/Watson-tail
-error, yielding a complete rational-input fixed-point evaluation theorem
-for the E-function.
+`FrequencyLocalized.lean`. It defines a rational-input GFx branch dispatcher.
+The Watson branch uses the existing `rhoRe` and `ratInvFx` constructors and
+carries their explicit arithmetic errors into the chain estimate. The entire
+branch uses `wFxRat`, the integer-square-root initial values, and the existing
+two-chain estimate. It also handles the endpoint `v=0` by making the odd
+initial word exactly zero. The theorems
+`mordellEFx_error_to_Eapprox` and `mordellEFx_error_to_mordellE` give the
+selected branch's arithmetic error and then add the analytic
+truncation/Watson-tail error.
 
-**Validation state:** the new E-dispatcher and umbrella import are source-added
+**Important selector boundary:** the current dispatcher still uses the
+analytic `useWatson` predicate. It assembles and certifies both arithmetic
+branches, but is not yet an integer-only regime selector. A conservative
+rational lower-bound test for the Watson condition, with a proof that the
+fallback entire branch remains valid, is still required before this becomes
+a fully effective evaluator.
+
+**Validation state:** the E-dispatcher and umbrella import are source-added
 and awaiting the next local build. No progress percentage is increased until
-this module compiles. The next low-mode step is to combine this E evaluator
-with the already concrete recursive Taylor-remainder evaluator across the
-finite half-line expansion, then assemble the shifted full kernel word.
-Claude's middle-mode ownership and the validated high-mode chain remain
-untouched.
+this module compiles. The next low-mode step is to replace the analytic branch
+test by the rational selector, then combine the E evaluator with the already
+concrete recursive Taylor-remainder evaluator across the finite half-line
+expansion and assemble the shifted full kernel word. Claude's middle-mode
+ownership and the validated high-mode chain remain untouched.
