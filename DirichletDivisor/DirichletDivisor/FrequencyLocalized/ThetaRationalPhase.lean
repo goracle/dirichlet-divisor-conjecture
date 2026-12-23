@@ -331,11 +331,13 @@ theorem thetaBoundaryHalfImagFx_val (p : ℕ) (hp : 1 ≤ p) :
     GFx.val p (thetaBoundaryHalfImagFx p) = Complex.I / 2 := by
   apply Complex.ext
   · simp [GFx.val, thetaBoundaryHalfImagFx]
-  · change ((2 : ℤ) ^ (p - 1) : ℝ) / (2 : ℝ) ^ p = (1 : ℝ) / 2
+  · have him : (Complex.I / 2).im = (1 : ℝ) / 2 := by norm_num
+    rw [him]
+    change ((2 : ℤ) ^ (p - 1) : ℝ) / (2 : ℝ) ^ p = (1 : ℝ) / 2
     have hp' : p = (p - 1) + 1 := by omega
     rw [hp', pow_succ]
     push_cast
-    field_simp
+    field_simp <;> ring
 
 /-- Fixed-point boundary term from a supplied fixed-point Mordell-kernel value.
 The remaining kernel evaluator supplies kHat; this theorem isolates the phase/amplitude
