@@ -204,7 +204,7 @@ theorem mordellEntireCutoffWorkspaceValue_le_of_selector_false
     have hquotSucc : q + 1 ≤ 8 * (4 * N + 2) := by omega
     unfold mordellEntireCutoffWorkspaceValue
       mordellFalseSelectorCutoffWorkspaceParameterEnvelopeValue
-    dsimp [mordellFalseSelectorCutoffScale,
+    dsimp [q, mordellFalseSelectorCutoffScale,
       mordellFalseSelectorEntireCutoffParameterBound] at *
     omega
   · have hvn0 : vn = 0 := by omega
