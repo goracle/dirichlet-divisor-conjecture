@@ -465,7 +465,7 @@ theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_linearWorkspac
           p P Q m N sn sd
           (mordellHalflineShiftNumeratorParameterBound un ud K)
           (2 * ud) + 1)) ^ 2 :=
-    Nat.pow_le_pow_left hW
+    Nat.pow_le_pow_left hW 2
   have hE :
       (2 * K) * 30000 *
         mordellHalflineEPrimitiveParameterSum p P Q m N ^ 2 *
