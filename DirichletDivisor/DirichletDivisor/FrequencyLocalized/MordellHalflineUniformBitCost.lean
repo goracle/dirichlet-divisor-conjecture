@@ -37,7 +37,7 @@ def mordellHalflineNegativeEPrimitiveEnvelopeMax
   mordellRemainderNatRangeMax K (fun ell =>
     mordellEFxEffectiveFullPrimitiveOperationEnvelope
       p P Q m N sn sd
-      (mordellHalfNegativeShiftNumerator un ud ell) (2 * ud)
+      (mordellHalfNegativeShiftNumerator un ud ell) (2 * ud))
 
 /-- One maximum primitive envelope covering both exact half-line streams. -/
 def mordellHalflineBothEPrimitiveEnvelopeMax
