@@ -3922,3 +3922,33 @@ local validation. With both shift directions available, the next composition
 can consume the centered boundary representative for either sign of its
 integer quotient, then apply the concrete rational half-line streams at the
 centered argument. Middle-mode work remains untouched.
+
+
+## 2026-12-23 low-mode: signed centered boundary shift composition
+
+The user confirmed the reverse fixed-point shift evaluator builds green.
+`MordellBoundarySignedShiftFixedPoint.lean` now unifies the two shift
+directions behind the centered representative, and is registered in the
+umbrella.
+
+It converts the centered representative's positive integer denominator back
+to the exact `ThetaZRat` witness with the same denominator bound. The
+integer quotient is converted to its natural absolute magnitude. A single
+definition branches on its sign: nonnegative quotients use the forward
+evaluator, negative quotients use the reverse evaluator. Both branches share
+the same initial kernel word and have the same error bound
+[
+E_{\rm centered}+|k|\,E_{\rm Gaussian}.
+]
+
+The module also adds a specialization whose input is the actual theta-boundary
+argument (z+(2n-1)\tau-m+1/2): it constructs the centered representative
+internally and applies the signed shift word. The theorem returns a direct
+error bound for the Mordell kernel at the actual boundary argument, provided
+the centered base kernel word is certified.
+
+**Validation:** module and umbrella registration are pushed to `main`;
+targeted and full Lake builds await local validation. The remaining connection
+is to produce that centered base kernel word and its error directly from the
+concrete positive/reflected half-line streams, then pass the shifted kernel
+word to `thetaBoundaryTermFx_error`. Middle-mode files remain untouched.
