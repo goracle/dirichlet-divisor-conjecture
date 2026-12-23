@@ -183,5 +183,53 @@ theorem quadWindow_neg_reduce (α β θ c K w : ℝ) (j : ℕ) (hβ : 0 < β) (h
   rw [norm_mul, hEn, one_mul]
   exact add_le_add h1 h2
 
+/-- **Lemma 5.5 reduced form with explicit error `2ε/K²`** (`θ > 0`). -/
+theorem quadWindow_pos_eps (α β θ c K w ε : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 < K)
+    (hε : 0 < ε) (hθ : 0 < θ) (h4 : 4 * Real.sqrt β ≤ K * |θ|)
+    (hcond : 64 * K ^ (2 * j + 6) ≤ ε ^ 2 * (K * Real.sqrt β * |θ|)) :
+    ∃ g : ℝ, 0 < g ∧ ∀ a d : ℝ,
+      0 ≤ a → a ≤ (α - g) / θ → (α + g) / θ ≤ d →
+      a ≤ ((α - 2 * β * w) - g) / θ → ((α - 2 * β * w) + g) / θ ≤ d → d ≤ K →
+      ‖(∫ y in a..d, quadOuterTermLin 0 α β θ c w j y) -
+        ((2 * fresnelInf β *
+            (∫ y in a..(α - g) / θ,
+              airyPhaseTerm c (θ ^ 2 / (4 * β)) ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j y)) -
+          Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α * w - β * w ^ 2 : ℝ) : ℂ)) *
+            (2 * fresnelInf β *
+              (∫ y in a..((α - 2 * β * w) - g) / θ,
+                airyPhaseTerm c (θ ^ 2 / (4 * β))
+                  ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
+                  ((α - 2 * β * w) ^ 2 / (4 * β)) j y)))‖ ≤ 2 * (ε / K ^ 2) := by
+  obtain ⟨g, hg, hgβ, hb⟩ := quadOuter_budget_final β θ K ε j hβ hK hε hθ.ne' h4 hcond
+  refine ⟨g, hg, fun a d ha hab1 hbd1 hab2 hbd2 hdK => ?_⟩
+  have hB : (2 * (K ^ j * quadOuterSideRate β g) * K + K ^ j * (4 / Real.sqrt β) * (2 * g / |θ|)) ≤
+      ε / K ^ 2 := (quadOuter_budget_le_simple β θ K g j hβ hK.le hg hgβ).trans hb
+  have hmain := quadWindow_pos_reduce α β θ c K w j hβ hK.le hθ g g a d hg hg ha hab1 hbd1 hab2 hbd2 hdK
+  linarith [hmain, hB]
+
+/-- **Lemma 5.5 reduced form with explicit error `2ε/K²`** (`θ < 0`). -/
+theorem quadWindow_neg_eps (α β θ c K w ε : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 < K)
+    (hε : 0 < ε) (hθ : θ < 0) (h4 : 4 * Real.sqrt β ≤ K * |θ|)
+    (hcond : 64 * K ^ (2 * j + 6) ≤ ε ^ 2 * (K * Real.sqrt β * |θ|)) :
+    ∃ g : ℝ, 0 < g ∧ ∀ a d : ℝ,
+      0 ≤ a → a ≤ (α + g) / θ → (α - g) / θ ≤ d →
+      a ≤ ((α - 2 * β * w) + g) / θ → ((α - 2 * β * w) - g) / θ ≤ d → d ≤ K →
+      ‖(∫ y in a..d, quadOuterTermLin 0 α β θ c w j y) -
+        ((2 * fresnelInf β *
+            (∫ y in (α - g) / θ..d,
+              airyPhaseTerm c (θ ^ 2 / (4 * β)) ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j y)) -
+          Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α * w - β * w ^ 2 : ℝ) : ℂ)) *
+            (2 * fresnelInf β *
+              (∫ y in ((α - 2 * β * w) - g) / θ..d,
+                airyPhaseTerm c (θ ^ 2 / (4 * β))
+                  ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
+                  ((α - 2 * β * w) ^ 2 / (4 * β)) j y)))‖ ≤ 2 * (ε / K ^ 2) := by
+  obtain ⟨g, hg, hgβ, hb⟩ := quadOuter_budget_final β θ K ε j hβ hK hε hθ.ne h4 hcond
+  refine ⟨g, hg, fun a d ha hab1 hbd1 hab2 hbd2 hdK => ?_⟩
+  have hB : (2 * (K ^ j * quadOuterSideRate β g) * K + K ^ j * (4 / Real.sqrt β) * (2 * g / |θ|)) ≤
+      ε / K ^ 2 := (quadOuter_budget_le_simple β θ K g j hβ hK.le hg hgβ).trans hb
+  have hmain := quadWindow_neg_reduce α β θ c K w j hβ hK.le hθ g g a d hg hg ha hab1 hbd1 hab2 hbd2 hdK
+  linarith [hmain, hB]
+
 end ThreeTen
 end DirichletDivisor

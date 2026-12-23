@@ -194,3 +194,4 @@ Design note (2026-12-22): the I2 y-substitution is NOT needed. After the x-side 
 
 `QuadWindowReduce`: `quadWindow_integrand` (exact: inner window integral = wt₀·V(α−θy) − C·wt_η·V(α'−θy), α' = α−2βw, η = −θw, C = e(αw−βw²)), `quadWindow_integral_split`, and `quadWindow_pos_reduce` (θ>0): outer integral over [a,d] equals 2F∞·(airy integral on [a,(α−g₁)/θ]) − C·2F∞·(airy integral on [a,(α'−g₂)/θ]) up to two `quadOuterSideRate` budgets. This is the β ≥ L reduction with no contour rotation. θ<0 analogue and the choice of g₁,g₂ (via quadOuter_budget_final) still to do.
 `quadWindow_neg_reduce` (θ<0) added to QuadWindowReduce (mirror of the θ>0 form; main integrals run over [(α−g)/θ, d]).
+`quadWindow_pos_eps` / `quadWindow_neg_eps`: g chosen via quadOuter_budget_final (same g for both half-line terms); outer integral = two Airy integrals up to 2ε/K². Conditions: K|θ| ≥ 4√β, 64K^(2j+6) ≤ ε²K√β|θ|.
