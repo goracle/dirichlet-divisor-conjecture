@@ -37,6 +37,10 @@ def mordellUseWatsonRatPredicate
       (piFx P - ((20 * (P + 1) : ℕ) : ℤ)) *
         (vn : ℤ) ^ 2 * (sd : ℤ)
 
+instance (P N sn sd vn vd : ℕ) : Decidable (mordellUseWatsonRatPredicate P N sn sd vn vd) := by
+  unfold mordellUseWatsonRatPredicate
+  infer_instance
+
 /-- Executable selector. It uses only the integer predicate above. -/
 def mordellUseWatsonRat
     (P N sn sd vn vd : ℕ) : Bool :=
@@ -89,8 +93,11 @@ theorem mordellUseWatsonRat_sound
     have hnonpos :
         L * ((vn : ℝ) ^ 2 * (sd : ℝ)) ≤ 0 :=
       mul_nonpos_of_nonpos_of_nonneg hL' hfactor.le
-    dsimp [L] at hIntR
-    nlinarith
+    have hlhs : 0 < (4 * (N : ℝ) + 2) * (2 : ℝ) ^ P * (vd : ℝ) ^ 2 * (sn : ℝ) := by
+      positivity
+    have hI2 : (4 * (N : ℝ) + 2) * (2 : ℝ) ^ P * (vd : ℝ) ^ 2 * (sn : ℝ) ≤
+        L * ((vn : ℝ) ^ 2 * (sd : ℝ)) := hIntR
+    linarith
   have hIntProduct :
       (4 * (N : ℝ) + 2) *
           ((2 : ℝ) ^ P * (vd : ℝ) ^ 2 * (sn : ℝ)) ≤

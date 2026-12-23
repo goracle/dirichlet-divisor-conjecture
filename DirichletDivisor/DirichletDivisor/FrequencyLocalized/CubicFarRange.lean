@@ -45,7 +45,7 @@ theorem far_regime_data (s : ℕ) (hs : 1 ≤ s) (t : ℝ) (ht : 2 * (s : ℝ) �
   · intro k hk
     have h1 : (k : ℝ) + 1 ≤ s := by exact_mod_cast hk
     have h := abs_sub_abs_le_abs_sub t (k : ℝ)
-    rw [abs_of_nonneg (Nat.cast_nonneg k)] at h
+    rw [abs_of_nonneg (Nat.cast_nonneg k : (0 : ℝ) ≤ k)] at h
     linarith
 
 end DirichletDivisor.ThreeTen

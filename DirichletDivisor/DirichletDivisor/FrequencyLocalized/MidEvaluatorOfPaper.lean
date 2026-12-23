@@ -40,7 +40,7 @@ theorem midEvalEps_mono (N Y : ℕ) (hN0 : 0 < N) (hY : 0 < Y) (hYN : Y ≤ N) :
       (mul_pos (mul_pos (by norm_num) hl) hs)
   · gcongr
 
-theorem midEvaluatorFamily_of_spec
+noncomputable def midEvaluatorFamily_of_spec
     (eval : ℕ → ℕ → ℕ → ℕ → ℤ → ℤ → ℤ → ℂ) (cost : ℕ → ℝ) (K0 : ℝ) (j : ℕ)
     (hK0 : 0 ≤ K0) (hcost0 : ∀ N, 0 ≤ cost N)
     (hcost : ∀ N : ℕ, 2 ^ 36 ≤ N → cost N ≤ K0 * (Real.log (N : ℝ)) ^ j)
@@ -61,7 +61,7 @@ theorem midEvaluatorFamily_of_spec
 
 /-- **Assembly.**  A family of paper-form cubic evaluators `G N`, each with
 `PaperCubicAccuracy (G N) (midEvalEps N N / 2)` and polylog cost, is a `MidEvaluatorFamily`. -/
-theorem midEvaluatorFamily_of_paper
+noncomputable def midEvaluatorFamily_of_paper
     (G : ℕ → ℕ → ℕ → ℝ → ℝ → ℝ → ℂ) (cost : ℕ → ℝ) (K0 : ℝ) (j : ℕ)
     (hK0 : 0 ≤ K0) (hcost0 : ∀ N, 0 ≤ cost N)
     (hcost : ∀ N : ℕ, 2 ^ 36 ≤ N → cost N ≤ K0 * (Real.log (N : ℝ)) ^ j)
