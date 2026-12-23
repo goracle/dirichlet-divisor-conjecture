@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.MordellESelector
+public import DirichletDivisor.FrequencyLocalized.MordellRemainderFixedPoint
 
 @[expose] public section
 
@@ -25,6 +26,13 @@ namespace DirichletDivisor
 namespace ThreeTen
 
 namespace GFx
+
+/-- The actual Watson program performs one rounded multiplication at
+each positive index. This equation exposes the constructor counted below. -/
+theorem watsonPh_succ_shape (p : ℕ) (rhoRe : ℤ) (n : ℕ) :
+    watsonPh p rhoRe (n + 1) =
+      mulR p (watsonPh p rhoRe n)
+        ⟨0, (2 * (n : ℤ) + 1) * rhoRe⟩ := rfl
 
 /-- Rounded products in the recursively generated m-th Watson power. -/
 def watsonPhRoundedProductCount : ℕ → ℕ
@@ -58,6 +66,25 @@ theorem watsonFxRoundedProductCount_le (N : ℕ) :
   | succ N ih =>
       simp only [watsonFxRoundedProductCount]
       nlinarith
+
+/-- The actual entire-series chain performs one rounded multiplication
+at each positive index. -/
+theorem chainFx_succ_shape (p : ℕ) (ch : ℕ → GFx)
+    (T0 : GFx) (n : ℕ) :
+    chainFx p ch T0 (n + 1) =
+      mulR p (chainFx p ch T0 n) (ch n) := rfl
+
+/-- One additional entire-series output index appends the two independently
+computed multiplicative chains using exact fixed-point addition. -/
+theorem entireFx_succ_shape
+    (p : ℕ) (wFx : ℤ) (E0 O0 : GFx) (K : ℕ) :
+    entireFx p wFx E0 O0 (K + 1) =
+      add (entireFx p wFx E0 O0 K)
+        (add
+          (chainFx p (fun j => imagG (rdivG wFx ((j : ℤ) + 1))) E0 K)
+          (chainFx p (fun j => imagG (rdivG (2 * wFx)
+            (2 * (j : ℤ) + 3))) O0 K)) := by
+  simp [entireFx, sumFx]
 
 /-- Rounded products in one length-k multiplicative chain. -/
 def chainFxRoundedProductCount : ℕ → ℕ
