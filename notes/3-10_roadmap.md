@@ -3234,3 +3234,29 @@ awaits the next user-run full build. Remaining low-mode tasks are concrete h/g w
 and bounds, propagation through the factorial/rate-weighted `Rapprox` sum, rational phase
 reduction for the theta prefactor/boundary, and the complete kernel bit-cost certificate.
 The middle-mode `Quad*`/`Cubic*` files remain outside this workstream.
+
+
+## 2026-12-22: rational fixed-point unit-phase evaluator
+
+`FixedPointUnitPhase.lean` adds a concrete rational-phase path to the low-mode fixed-point
+library and is imported by `FrequencyLocalized.lean`.
+
+- `centeredResidue` reduces an integer numerator modulo its positive denominator into
+  [-b/2,b/2]. The theorem `unitPhase_rat_centered` proves this leaves the exact unit phase
+  unchanged.
+- `ratUnitPhaseAngle` converts the centered angle to an integer using the Machin π word
+  `piFx P` and rounded integer division. The explicit angle error is
+  `2^{-(q+1)} + 20(P+1)2^{-P}`.
+- `ratUnitPhaseFx` runs `GFx.expIwide` on that integer. Its error theorem combines the
+  wide-exponential arithmetic error with the bound `epsilon * exp(epsilon)` for replacing
+  the exact angle by its rounded representation.
+- The input-range obligation is discharged internally: for q≥1 and P≥10,
+  `ratUnitPhaseAngle_abs_le_four` proves the rounded angle is within 4·2^q, using
+  the centered-residue bound, π approximation error ≤1/4, and π<3.1416. Thus the evaluator
+  theorem needs only q≥5 and P≥10, not a caller-provided range hypothesis.
+
+This source addition awaits the next local full-build confirmation. It closes the generic
+rational-to-GFx phase conversion, but the actual `thetaPrefactor`/`thetaBoundary` routines
+still need to feed their rational arguments into this interface, and the phase-word operations
+must be added to the assembled kernel bit-cost ledger. The Gaussian/cosh coefficient
+constructors and weighted `Rapprox` sum error ledger also remain open.
