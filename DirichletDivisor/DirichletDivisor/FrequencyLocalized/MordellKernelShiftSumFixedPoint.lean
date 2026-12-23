@@ -100,9 +100,9 @@ theorem mordellKIntegerShiftSignWord_val
     ⟨(-1 : ℝ) ^ b, rfl, by simp⟩
   rw [hrc]
   apply Complex.ext
-  · simp [GFx.val, mordellKIntegerShiftSignWord, Complex.mul_re, hr]
+  · simp [GFx.val, mordellKIntegerShiftSignWord, Complex.mul_re, ← hr]
     <;> ring
-  · simp [GFx.val, mordellKIntegerShiftSignWord, Complex.mul_im, hr]
+  · simp [GFx.val, mordellKIntegerShiftSignWord, Complex.mul_im, ← hr]
     <;> ring
 
 /-- The complete fixed-point word for the shifted kernel: signed initial
