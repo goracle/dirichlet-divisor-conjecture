@@ -359,5 +359,77 @@ theorem airy_two_saddle_eval_neg (c η4 η3 η0 r1 r2 δ s A B U1 U2 V1 V2 : ℝ
   exact airy_two_saddle_assemble c η4 η3 η0 r1 r2 δ A B U1 U2 V1 V2 j hc.ne hη4 hη3 hδ hr.le
     hU1 hU2 hV1 hV2 hA hAl hmid hB _ _ ε1 ε2 h1 h2
 
+theorem norm_add3_le' (a b c : ℂ) : ‖a + b + c‖ ≤ ‖a‖ + ‖b‖ + ‖c‖ := by
+  linarith [norm_add_le (a + b) c, norm_add_le a b]
+
+/-- **Only the first window inside `[A,B]`** (`B` stops before the second window). -/
+theorem airy_one_window_left (c η4 η3 η0 r1 r2 d A B U1 U2 : ℝ) (j : ℕ) (hc : c ≠ 0)
+    (hη4 : η4 = -(3 * c * (r1 + r2) / 2)) (hη3 : η3 = 3 * c * (r1 * r2))
+    (hd : 0 < d) (hr : r1 ≤ r2) (hU1 : d ≤ U1) (hU2 : d ≤ U2)
+    (hA : 0 ≤ A) (hAl : A ≤ r1 - U1) (hB1 : r1 + U2 ≤ B) (hB2 : B ≤ r2 - d)
+    (E1 : ℂ) (ε1 : ℝ)
+    (h1 : ‖(∫ y in (r1 - U1)..(r1 + U2), airyPhaseTerm c η4 η3 η0 j y) - E1‖ ≤ ε1) :
+    ‖(∫ y in A..B, airyPhaseTerm c η4 η3 η0 j y) - E1‖ ≤
+      ε1 + 2 * (r1 - U1) ^ j * (3 / (2 * Real.pi * (3 * |c| * d ^ 2))) +
+        4 * B ^ j * (3 / (2 * Real.pi * (3 * |c| * d ^ 2))) := by
+  have hcont := airyPhaseTerm_continuous c η4 η3 η0 j
+  have hI : ∀ x y : ℝ, IntervalIntegrable (airyPhaseTerm c η4 η3 η0 j)
+      MeasureTheory.volume x y := fun x y => hcont.intervalIntegrable x y
+  have e1 := intervalIntegral.integral_add_adjacent_intervals (hI A (r1 - U1)) (hI (r1 - U1) B)
+  have e2 := intervalIntegral.integral_add_adjacent_intervals
+    (hI (r1 - U1) (r1 + U2)) (hI (r1 + U2) B)
+  have hL := airy_stretch_left c η4 η3 η0 r1 r2 d A (r1 - U1) j hc hη4 hη3 hd hr hA hAl
+    (by linarith)
+  have hM := airy_stretch_mid c η4 η3 η0 r1 r2 d (r1 + U2) B j hc hη4 hη3 hd
+    (by linarith) hB1 (by linarith) hB2
+  rw [← e1, ← e2]
+  have key := norm_add3_le'
+    (∫ y in A..(r1 - U1), airyPhaseTerm c η4 η3 η0 j y)
+    ((∫ y in (r1 - U1)..(r1 + U2), airyPhaseTerm c η4 η3 η0 j y) - E1)
+    (∫ y in (r1 + U2)..B, airyPhaseTerm c η4 η3 η0 j y)
+  have hrw : ((∫ y in A..(r1 - U1), airyPhaseTerm c η4 η3 η0 j y) +
+      ((∫ y in (r1 - U1)..(r1 + U2), airyPhaseTerm c η4 η3 η0 j y) +
+        ∫ y in (r1 + U2)..B, airyPhaseTerm c η4 η3 η0 j y)) - E1 =
+      (∫ y in A..(r1 - U1), airyPhaseTerm c η4 η3 η0 j y) +
+      ((∫ y in (r1 - U1)..(r1 + U2), airyPhaseTerm c η4 η3 η0 j y) - E1) +
+      ∫ y in (r1 + U2)..B, airyPhaseTerm c η4 η3 η0 j y := by ring
+  rw [hrw]
+  linarith
+
+/-- **Only the second window inside `[A,B]`** (`A` starts after the first window). -/
+theorem airy_one_window_right (c η4 η3 η0 r1 r2 d A B V1 V2 : ℝ) (j : ℕ) (hc : c ≠ 0)
+    (hη4 : η4 = -(3 * c * (r1 + r2) / 2)) (hη3 : η3 = 3 * c * (r1 * r2))
+    (hd : 0 < d) (hr : r1 ≤ r2) (hV1 : d ≤ V1) (hV2 : d ≤ V2)
+    (hA0 : 0 ≤ A) (hA1 : r1 + d ≤ A) (hA2 : A ≤ r2 - V1) (hB : r2 + V2 ≤ B)
+    (E2 : ℂ) (ε2 : ℝ)
+    (h2 : ‖(∫ y in (r2 - V1)..(r2 + V2), airyPhaseTerm c η4 η3 η0 j y) - E2‖ ≤ ε2) :
+    ‖(∫ y in A..B, airyPhaseTerm c η4 η3 η0 j y) - E2‖ ≤
+      ε2 + 4 * (r2 - V1) ^ j * (3 / (2 * Real.pi * (3 * |c| * d ^ 2))) +
+        2 * B ^ j * (3 / (2 * Real.pi * (3 * |c| * d ^ 2))) := by
+  have hcont := airyPhaseTerm_continuous c η4 η3 η0 j
+  have hI : ∀ x y : ℝ, IntervalIntegrable (airyPhaseTerm c η4 η3 η0 j)
+      MeasureTheory.volume x y := fun x y => hcont.intervalIntegrable x y
+  have e1 := intervalIntegral.integral_add_adjacent_intervals (hI A (r2 - V1)) (hI (r2 - V1) B)
+  have e2 := intervalIntegral.integral_add_adjacent_intervals
+    (hI (r2 - V1) (r2 + V2)) (hI (r2 + V2) B)
+  have hM := airy_stretch_mid c η4 η3 η0 r1 r2 d A (r2 - V1) j hc hη4 hη3 hd hA0 hA2 hA1
+    (by linarith)
+  have hR := airy_stretch_right c η4 η3 η0 r1 r2 d (r2 + V2) B j hc hη4 hη3 hd hr
+    (by linarith) hB (by linarith)
+  rw [← e1, ← e2]
+  have key := norm_add3_le'
+    (∫ y in A..(r2 - V1), airyPhaseTerm c η4 η3 η0 j y)
+    ((∫ y in (r2 - V1)..(r2 + V2), airyPhaseTerm c η4 η3 η0 j y) - E2)
+    (∫ y in (r2 + V2)..B, airyPhaseTerm c η4 η3 η0 j y)
+  have hrw : ((∫ y in A..(r2 - V1), airyPhaseTerm c η4 η3 η0 j y) +
+      ((∫ y in (r2 - V1)..(r2 + V2), airyPhaseTerm c η4 η3 η0 j y) +
+        ∫ y in (r2 + V2)..B, airyPhaseTerm c η4 η3 η0 j y)) - E2 =
+      (∫ y in A..(r2 - V1), airyPhaseTerm c η4 η3 η0 j y) +
+      ((∫ y in (r2 - V1)..(r2 + V2), airyPhaseTerm c η4 η3 η0 j y) - E2) +
+      ∫ y in (r2 + V2)..B, airyPhaseTerm c η4 η3 η0 j y := by ring
+  rw [hrw]
+  linarith
+
+
 end ThreeTen
 end DirichletDivisor
