@@ -546,3 +546,50 @@ operations required to fill the grid. FFT construction, six-variable
 interpolation/query operation counts, and the certified bit-cost/TM2 layer
 remain open. Claude's `Quad*`, `QuadI2*`, and `Cubic*` evaluator files
 were not modified.
+
+
+## 2026-12-23: file-based audit of the middle band, and the table-evaluator chain (Claude)
+
+**Audit.** The 2026-12-17 status report (mid band ~15%) is stale.  Reading the module docstrings and
+headline statements of the Cubic*/Quad*/Airy*/Saddle* families (about 22.6k lines, 803 theorems, 0
+`sorry`) gives, per Hiary component:
+
+| Component | Lean | State |
+|---|---|---|
+| Phase I: parity split, EM, decoupling (3.16), x-split | `CubicParitySplit`, `CubicEuler*`, `CubicDecouple`, `CubicXSplit` | ~95% |
+| Lemma 5.2 | `CubicDerivativeBound` | done |
+| Lemma 5.3 | `CubicFarPart/FarEval`, `CubicNear*`, `CubicParamChoice`, `CubicLemma53` | accuracy done, parameters existential, no cost/range |
+| Lemma 5.4 | `CubicContourShift` (`cubic_lemma54_final`) | accuracy done |
+| Lemma 5.5 inner x-integral | `GaussianContourShift`, `QuadSmallBeta`, `QuadAssemble`, `QuadFresnel`, `QuadCentral` | done |
+| Lemma 5.5 reduction to (5.27) | `QuadOuterAiry`, `QuadOuterPos/NegAssemble`, `QuadOuterThreePiece`, `QuadOuterSplitBudget`, `QuadOuterLin`, `quad_I1_eps`, `quad_I2_assemble` | ~80% |
+| Lemma 5.5 (5.27) evaluation | `CubicSaddle*` (total error, parameter selection, polylog sizes), `Airy*` dispatchers, `CubicAiryScaled` | ~80% |
+| Lemma 5.6 tail | `QuadFresnel` tail/convergence bounds | ~40% (rotated-contour/incomplete-Gamma evaluation to O(nu) quadratic sums missing) |
+| Section 4.4 table | see below | cubic case ~90% |
+| Global assembly into `PaperCubicAccuracy` / `MidEvaluatorFamily` | contracts and bridges only | ~10% |
+
+Estimate: mid band about 60-65%.  Key structural finding: the 5.3/5.4 accuracy lemmas are
+`forall eta, exists K D e`-shaped, and `PaperCubicAccuracy G eps` is trivially satisfiable (G = the
+exact sum).  The content of the mid-band contract is therefore the *cost* field, which needs
+explicit parameter functions (K, D, e as functions of eta, nu, N) and op counts for 5.3-5.6.
+
+**Table evaluator (degree 3), all source-added 2026-12-23; user builds were green through
+`CubicTableEvaluator`:**
+`CubicTableFFTCost` (exact row = Cooley-Tukey, sparse op count), `CubicTableInputFx`,
+`CubicTableFFTError`, `CubicTableFFTMachine`, `CubicTableRowFx` (fixed-point row error),
+`CubicTableFillBitCost` (word-op/bit ledger, conditional on the integer-width contract),
+`MidHiaryFillBudget` (fill summed over shells <= N^{3/10}),
+`CubicTableQueryError` (stored-entry error costs a factor 2 in the query),
+`CubicTableEntryError` (W discharged, closed-form row error `N^l (n 3^n/2^(q+2) + (2n+1) 6^n E)`),
+`CubicTablePrecision` (E(q,q) <= 100(q+1)/2^q; precision schedule q0 = 2 clog + 11 = O(log N + log 1/tau)),
+`CubicTableEvaluator` (rational grid s = 1/20, so the pi in the paper's spacings is immaterial;
+`cubicTable_evaluator_accuracy`), `CubicQueryCoeffError` (approximate Taylor coefficients cost
+`3 D^2 eps_c Mx`).
+
+**Open on the table side:** fixed-point computation of the Taylor coefficients with its word-op
+count; query bit cost; the integer-width contract (an assumed hypothesis, as in the high band);
+degree S > 3 (rows and interpolation are degree-generic; the (tau, rho, gamma) parametrization of
+beta_4..beta_S is not formalized).
+
+**Open on the analytic side (C7 and assembly):** explicit-parameter, cost-bearing statements of
+Lemmas 5.3-5.6; the Lemma 5.5 regime stitching (beta <= L versus beta >= L); the Lemma 5.6 tail;
+the Phase II output stage producing O(nu) degree-S sums; the final `PaperCubicAccuracy` assembly.
