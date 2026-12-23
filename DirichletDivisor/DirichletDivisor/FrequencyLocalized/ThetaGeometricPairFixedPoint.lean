@@ -169,17 +169,23 @@ theorem thetaGeometricPairFxError_nonneg (γ : ℝ) (p : ℕ)
       | zero =>
           simp [thetaGeometricPairFxError]
       | succ n =>
-          let m : ℕ := (n + 1) / 2
-          have hm : m < n + 1 := by
-            dsimp [m]
-            exact Nat.div_lt_self (by omega) (by omega)
-          obtain ⟨hep, hes⟩ := ih m hm
+          have hm : (n + 1) / 2 < n + 1 := Nat.div_lt_self (by omega) (by omega)
+          have hE := ih ((n + 1) / 2) hm
           rw [thetaGeometricPairFxError_succ]
-          by_cases heven : (n + 1) % 2 = 0
-          · simp [m, heven, hep, hes]
-            <;> positivity
-          · simp [m, heven, hep, hes]
-            <;> positivity
+          dsimp only
+          generalize thetaGeometricPairFxError γ p ((n + 1) / 2) = E at hE ⊢
+          obtain ⟨ep, es⟩ := E
+          obtain ⟨hep, hes⟩ := hE
+          dsimp only at hep hes ⊢
+          have hδ : (0 : ℝ) ≤ 1 / 2 ^ p := by positivity
+          have hm0 : (0 : ℝ) ≤ (((n + 1) / 2 : ℕ) : ℝ) := Nat.cast_nonneg _
+          have h2 : 0 ≤ ep * (2 + ep) + 1 / 2 ^ p := by
+            nlinarith [mul_nonneg hep hep]
+          have h3 : 0 ≤ es * (2 + ep) + (((n + 1) / 2 : ℕ) : ℝ) * ep + 1 / 2 ^ p := by
+            nlinarith [mul_nonneg hes hep, mul_nonneg hm0 hep]
+          split_ifs
+          · exact ⟨h2, h3⟩
+          · exact ⟨by nlinarith [mul_nonneg h2 hγ], by linarith⟩
 
 /-- One binary doubling step has the stated power error. -/
 theorem thetaGeometricPairFxDouble_power_error
@@ -372,8 +378,8 @@ theorem thetaGeometricPairFx_error
       cases n with
       | zero =>
           constructor
-          · simp [thetaGeometricPairFx, thetaGeomOneFx_val]
-          · simp [thetaGeometricPairFx, GFx.val_gzero, thetaSum_zero]
+          · simp [thetaGeometricPairFx, thetaGeomOneFx_val, thetaGeometricPairFxError]
+          · simp [thetaGeometricPairFx, GFx.val_gzero, thetaSum_zero, thetaGeometricPairFxError]
       | succ n =>
           let m : ℕ := (n + 1) / 2
           have hm : m < n + 1 := by
@@ -444,40 +450,46 @@ theorem thetaGeometricPairFx_error
             have hExactPower :
                 unitPhase z ^ (n + 1) =
                   (exactHalf.1 * exactHalf.1) * unitPhase z := by
-              rw [hindex, pow_succ, hpowDouble]
-            have hsumDouble :
-                thetaSum (2 * m) z 0 =
-                  exactHalf.2 * (1 + exactHalf.1) := by
-              simpa [exactHalf, thetaGeometricPairExact] using
-                thetaSum_zero_double m z
+              rw [hindex]
+              show unitPhase z ^ (2 * m + 1) =
+                unitPhase z ^ m * unitPhase z ^ m * unitPhase z
+              rw [pow_succ, two_mul, pow_add]
             have hExactSum :
                 thetaSum (n + 1) z 0 =
                   exactHalf.2 * (1 + exactHalf.1) +
                     exactHalf.1 * exactHalf.1 := by
-              rw [hindex, thetaSum_zero_odd, hsumDouble, hpowDouble]
-            have ep2 :=
-              (thetaGeometricPairFxError γ p m).1 *
-                  (2 + (thetaGeometricPairFxError γ p m).1) +
-                1 / 2 ^ p
-            have es2 :=
-              (thetaGeometricPairFxError γ p m).2 *
-                  (2 + (thetaGeometricPairFxError γ p m).1) +
-                (m : ℝ) * (thetaGeometricPairFxError γ p m).1 +
-                1 / 2 ^ p
+              rw [hindex]
+              rw [thetaSum_zero_double] at hExactSum0
+              simpa [exactHalf, thetaGeometricPairExact,
+                pow_mul, pow_two, mul_pow, Nat.mul_comm] using hExactSum0
+            have hep2 : 0 ≤ (thetaGeometricPairFxError γ p m).1 *
+                (2 + (thetaGeometricPairFxError γ p m).1) + 1 / 2 ^ p := by
+              have hδ : (0 : ℝ) ≤ 1 / 2 ^ p := by positivity
+              nlinarith [mul_nonneg hEp hEp]
+            have hes2 : 0 ≤ (thetaGeometricPairFxError γ p m).2 *
+                (2 + (thetaGeometricPairFxError γ p m).1) +
+                (m : ℝ) * (thetaGeometricPairFxError γ p m).1 + 1 / 2 ^ p := by
+              have hδ : (0 : ℝ) ≤ 1 / 2 ^ p := by positivity
+              have hm0 : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg _
+              nlinarith [mul_nonneg hEs hEp, mul_nonneg hm0 hEp]
             have hOdd :=
               thetaGeometricPairFxOdd_error p unit doubled
                 (exactHalf.1 * exactHalf.1)
                 (exactHalf.2 * (1 + exactHalf.1))
-                (unitPhase z) ep2 es2 γ
-                (by positivity) (by positivity) hγ
-                (by simpa [doubled, ep2, exactHalf] using hdoublePower)
-                (by simpa [doubled, es2, ep2, exactHalf] using hdoubleSum)
+                (unitPhase z)
+                ((thetaGeometricPairFxError γ p m).1 *
+                  (2 + (thetaGeometricPairFxError γ p m).1) + 1 / 2 ^ p)
+                ((thetaGeometricPairFxError γ p m).2 *
+                  (2 + (thetaGeometricPairFxError γ p m).1) +
+                  (m : ℝ) * (thetaGeometricPairFxError γ p m).1 + 1 / 2 ^ p)
+                γ hep2 hes2 hγ
+                hdoublePower hdoubleSum
                 (by rw [norm_mul, hExactPowerNorm]; norm_num)
                 (unitPhase_norm z) hunit
             rw [hfx, hExactPower, hExactSum]
             constructor
-            · simpa [thetaGeometricPairFxError, m, heven, ep2] using hOdd.1
-            · simpa [thetaGeometricPairFxError, m, heven, ep2, es2] using hOdd.2
+            · simpa [thetaGeometricPairFxError, m, heven] using hOdd.1
+            · simpa [thetaGeometricPairFxError, m, heven] using hOdd.2
 
 /-- A chosen rational representation `z = r / s` of a theta-rational boundary. -/
 noncomputable def thetaZRatRep {S : ℕ} {z : ℝ} (hz : ThetaZRat S z) : ℤ × ℕ :=
@@ -509,10 +521,10 @@ theorem thetaFixedPointGeometricLeaf_word_error
   have hsInt : 0 < (((thetaZRatRep hz).2 : ℕ) : ℤ) := by exact_mod_cast hs
   have hphase := ratUnitPhaseFx_error q P (thetaZRatRep hz).1
     (((thetaZRatRep hz).2 : ℕ) : ℤ) hsInt hq hP
+  rw [Int.cast_natCast] at hphase
   have hz' : unitPhase z =
-      unitPhase (((thetaZRatRep hz).1 : ℝ) / ((((thetaZRatRep hz).2 : ℕ) : ℤ) : ℝ)) := by
-    rw [hzEq]
-    simp
+      unitPhase (((thetaZRatRep hz).1 : ℝ) / (((thetaZRatRep hz).2 : ℕ) : ℝ)) :=
+    congrArg unitPhase hzEq
   have hunit :
       ‖GFx.val (q + 2)
           (ratUnitPhaseFx q P (thetaZRatRep hz).1 (((thetaZRatRep hz).2 : ℕ) : ℤ)) -
