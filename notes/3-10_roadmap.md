@@ -3260,3 +3260,17 @@ rational-to-GFx phase conversion, but the actual `thetaPrefactor`/`thetaBoundary
 still need to feed their rational arguments into this interface, and the phase-word operations
 must be added to the assembled kernel bit-cost ledger. The Gaussian/cosh coefficient
 constructors and weighted `Rapprox` sum error ledger also remain open.
+
+## 2026-12-23 low-mode: theta phase arguments wired to rational fixed point
+
+ThetaRationalPhase.lean converts the normalized rational theta data into
+the two actual phase words used at each recursion level. The prefactor phase
+uses a denominator bounded by 8S²D; a natural-index boundary phase uses a
+denominator bounded by 8SD. Both are fed into ratUnitPhaseFx, and both have
+explicit error theorems for the corresponding unitPhase factors. The file is
+imported by FrequencyLocalized.lean.
+
+This is the phase-factor bridge only. It does not yet evaluate the
+1/sqrt(2τ) amplitude or assemble the fixed-point thetaPrefactor and
+thetaBoundary values, and it does not close the full low-mode bit-cost
+certificate. Awaiting local full-build validation.
