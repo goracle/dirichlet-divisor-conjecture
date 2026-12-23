@@ -67,9 +67,11 @@ noncomputable def mordellEFxArithmeticErrorBound
   else
     mordellEntireFxErrorBound p P m ((sn : ℝ) / sd) ((vn : ℝ) / vd)
 
-/-- The rational-input fixed-point evaluator for E(sigma,v). The branch
-condition is exactly useWatson; no analytic regime decision is reimplemented
-inside the integer program. -/
+/-- The rational-input fixed-point branch dispatcher for E(sigma,v). It currently
+uses the exact analytic useWatson predicate, so this is a noncomputable
+assembly theorem for the two arithmetic branches, not yet an integer-only
+regime selector. A conservative rational selector is a separate remaining
+implementation step. -/
 noncomputable def mordellEFx
     (p P Q sn sd vn vd m N : ℕ) : GFx := by
   classical
