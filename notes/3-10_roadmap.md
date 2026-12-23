@@ -3597,3 +3597,31 @@ green build. The umbrella already imports `MordellHalfFixedPoint.lean`.
 The next local build should check the selector composition and the complete
 half-line dependency chain. Progress percentages remain unchanged pending
 that build. Claude's middle-mode files remain untouched.
+
+
+## 2026-12-23 low-mode: repair effective E composition diagnostics
+
+The user reported that the first post-green build of the effective E
+composition failed in `MordellESelector.lean`. The source has now been
+repaired for the reported diagnostics:
+
+- Closed the missing outer parenthesis in
+  `mordellEntireFxEffectiveArithmeticErrorBound`, which caused the parser
+  to treat the following doc comment as part of the definition.
+- In both cutoff-index arguments, made the relation
+  `J + m <= K` explicit by rewriting the quotient-cutoff specification
+  through named equalities for the analytic ceiling and integer cutoff.
+  The derived identities `J + (K-J) = K` and `K-J = m'` are now reduced
+  using those local natural-number facts, rather than asking `omega` to
+  reconstruct the opaque real-ceiling relation.
+- Reworked the entire-branch arithmetic-error comparison to normalize
+  `entireFx`'s actual prefix and `entireApprox`'s reindexed margin through
+  separate named equalities.
+- Replaced the fallback triangle proof's duplicated expansion of the large
+  `entireFx` expression by a direct triangle inequality on the effective
+  dispatcher, and supplied the nonnegative truncation prefactor explicitly
+  instead of invoking the expensive generic positivity search.
+
+**Validation state:** these are source fixes for the user's reported
+diagnostics and are awaiting the next local build. No new build-green claim
+is made for `MordellESelector` or its downstream half-line module.
