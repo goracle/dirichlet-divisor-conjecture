@@ -246,3 +246,19 @@ boundary evaluator: the fixed-point Mordell-kernel input word must still
 be constructed. The low-mode GFx/TM2 bit-cost schedule also remains open.
 The module is imported by FrequencyLocalized.lean; this update awaits a
 fresh local full build.
+
+### 2026-12-23 low-mode Mordell coefficient input programs
+
+MordellCoefFixedPointInputs.lean adds the actual integer input constructors
+for the persistent coefficient table. The h-input is assembled from a
+single rational division using piFx(P), the factorial, and the scale
+powers, then rotated through the exact 1,i,-1,-i cycle. The g-input
+uses the rational representation sigma=sn/sd and one rounded division
+for each even Gaussian coefficient. Odd entries are exact zero.
+
+The generic rational conversion error is at most half a scale-p ulp.
+The h/g scalar conversion lemmas identify the produced words with the
+corresponding rational coefficients evaluated at piHat=piFx(P)/2^P.
+The subsequent finite-range perturbation estimate from piHat to pi
+and concrete coefficient-table error budget are the next remaining step.
+The new module is imported by the umbrella and awaits a local build.
