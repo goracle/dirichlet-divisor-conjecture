@@ -134,8 +134,7 @@ noncomputable def saddleRoundQ (i : ℕ) (c β K : ℝ) (n nE : ℕ) : ℝ :=
 /-- **Rounded saddle evaluator, error `≤ τ·Q`.** Any ingredients within `τ ≤ 1` of the exact ones
 give a rounded value within `τ · saddleRoundQ` of `saddleTotalApprox`. -/
 theorem saddleApprox_rounded_close (i : ℕ) (c β K : ℝ) (n nE : ℕ)
-    (x' y' z' w' : ℕ → ℂ) (ph' τ : ℝ) (ph'c : ℂ)
-    (hph : ph'c = ph')
+    (x' y' z' w' : ℕ → ℂ) (ph'c : ℂ) (τ : ℝ)
     (hβ : 0 < β) (hb1 : 1 ≤ 2 * (2 * Real.pi * β)) (hK : 0 ≤ K)
     (hrate : 1 ≤ endRate c β K) (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1)
     (hx : ∀ m < n, ‖x' m - saddleMomentCoeff i c m‖ ≤ τ)
@@ -150,6 +149,10 @@ theorem saddleApprox_rounded_close (i : ℕ) (c β K : ℝ) (n nE : ℕ)
   have hπ := Real.pi_pos
   have hb : 0 < 2 * Real.pi * β := by positivity
   have hdeg := endPolyP_natDegree_le i c β K nE
+  have hK1 : 0 ≤ (K + 1) ^ i := pow_nonneg (by linarith) i
+  have hC2nn : 0 ≤ (((i + 3 * nE + 1).factorial : ℕ) : ℝ) *
+      ((K + 1) ^ i * Real.exp (2 * Real.pi * |β - 3 * c * K| + 2 * Real.pi * |c|)) :=
+    mul_nonneg (Nat.cast_nonneg _) (mul_nonneg hK1 (Real.exp_pos _).le)
   have hrt := saddleApprox_rounding_err i c β K n nE x' y' z' w' ph'c
     (Real.exp (2 * Real.pi * |c|)) (2 * (((i + 3 * n).factorial : ℕ) : ℝ)) τ τ
     ((((i + 3 * nE + 1).factorial : ℕ) : ℝ) *
@@ -168,11 +171,11 @@ theorem saddleApprox_rounded_close (i : ℕ) (c β K : ℝ) (n nE : ℕ)
       rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg h0]
       refine (endMomentFull_bounds (endRate c β K) hrate p).2.trans ?_
       exact_mod_cast Nat.factorial_le (by omega))
-    hz hw hp hτ0 hτ0 hτ0 hτ0 hτ0 (by positivity) (by positivity)
+    hz hw hp hτ0 hτ0 hτ0 hτ0 hτ0 hC2nn (Nat.cast_nonneg _)
   refine hrt.trans ?_
   unfold saddleRoundQ
   exact tol_arith _ _ τ _ _ _ _ (Nat.cast_nonneg _) (Nat.cast_nonneg _) hτ0 hτ1
-    (by positivity) (by positivity) (by positivity) (by positivity)
+    (by positivity) (Real.exp_pos _).le (Nat.cast_nonneg _) hC2nn
 
 /-- Tolerance choice: `τ = min 1 (ε/(Q+1))` satisfies `τ Q ≤ ε` and `1/τ ≤ max 1 ((Q+1)/ε)`. -/
 theorem round_tol_choice (Q ε : ℝ) (hQ : 0 ≤ Q) (hε : 0 < ε) :
