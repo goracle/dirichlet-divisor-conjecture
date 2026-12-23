@@ -520,6 +520,11 @@ theorem mordellHCoefInputFx_error_finite
     rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
     dsimp [x, y]
     exact hpow
+  have hyC : (y : ℂ) =
+      (Real.pi : ℂ) ^ (2 * k) / ((2 * k).factorial : ℂ) := by
+    dsimp [y]
+    push_cast
+    ring
   have hunit : ‖Complex.I ^ k‖ = 1 := by simp
   have hsplit :
       Complex.I ^ k *
@@ -530,11 +535,7 @@ theorem mordellHCoefInputFx_error_finite
         (Complex.I ^ k * ((x : ℂ) - (y : ℂ))) := by
     ring
   rw [hjEq, hword, hanalytic]
-  rw [show
-    Complex.I ^ k *
-        (((Real.pi : ℝ) ^ (2 * k) /
-          ((2 * k).factorial : ℝ) : ℝ) : ℂ) =
-      Complex.I ^ k * (y : ℂ) by rfl]
+  rw [← hyC]
   rw [hsplit]
   calc
     ‖(Complex.I ^ k *
