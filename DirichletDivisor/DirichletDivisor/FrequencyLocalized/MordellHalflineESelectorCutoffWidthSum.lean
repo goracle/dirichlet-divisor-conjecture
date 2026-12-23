@@ -163,8 +163,12 @@ theorem mordellHalflineSelectorWorkspaceParameterEnvelope_le_widthSum
   have h3M2 :
       mordellNatBitWidth (3 * M ^ 2) ≤
         2 + 2 * mordellNatBitWidth M := by
-    have h := mordellNatBitWidth_mul_le 3 (M ^ 2)
-    exact le_trans h (Nat.add_le_add_left hM2 2)
+    calc
+      mordellNatBitWidth (3 * M ^ 2) ≤
+          mordellNatBitWidth 3 + mordellNatBitWidth (M ^ 2) :=
+        mordellNatBitWidth_mul_le 3 (M ^ 2)
+      _ ≤ 2 + 2 * mordellNatBitWidth M :=
+        Nat.add_le_add h3.le hM2
   have h3M2sd :
       mordellNatBitWidth (3 * M ^ 2 * sd) ≤
         2 + 2 * mordellNatBitWidth M + mordellNatBitWidth sd := by
@@ -231,7 +235,7 @@ theorem mordellFalseSelectorCutoffWorkspaceEnvelopeValue_eq_pieces
         N sn sd vd m).sum := by
   simp [mordellFalseSelectorCutoffWorkspaceParameterEnvelopeValue,
     mordellFalseSelectorCutoffWorkspaceEnvelopePieces]
-  rfl
+  ring
 
 /-- The false-selector cutoff's polynomial size width is bounded by a
 sum of primitive input widths. -/
