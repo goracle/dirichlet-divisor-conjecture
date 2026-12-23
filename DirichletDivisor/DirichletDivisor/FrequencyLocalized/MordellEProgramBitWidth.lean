@@ -33,7 +33,7 @@ theorem mordellTwoPow_mono {a b : ℕ} (hab : a ≤ b) :
   calc
     2 ^ a = 2 ^ a * 1 := by simp
     _ ≤ 2 ^ a * 2 ^ (b - a) :=
-      Nat.mul_le_mul_left _ (Nat.one_le_two_pow _)
+      Nat.mul_le_mul_left _ Nat.one_le_two_pow
     _ = 2 ^ (a + (b - a)) := (pow_add 2 a (b - a)).symm
     _ = 2 ^ b := by rw [hdiff]
 
@@ -138,7 +138,7 @@ theorem mordellWatsonFxProgram_fits
   let rateWidth := mordellRatInvNumeratorBitBudget p P Q vd
   have hrho : (rhoRe p P (sn : ℤ) (vn : ℤ) sd vd).natAbs <
       2 ^ rhoWidth := by
-    exact rhoRe_bitWidth_fits p P (sn : ℤ) (vn : ℤ) sd vd hP hsd hvn
+    exact rhoRe_bitWidth_fits p P (sn : ℤ) (vn : ℤ) sd vd hP hsd (by exact_mod_cast hvn)
   have hfactor := mordellWatsonFactors_fits N
     (rhoRe p P (sn : ℤ) (vn : ℤ) sd vd) rhoWidth hrho
   have hinitialRe :
@@ -179,7 +179,7 @@ theorem mordellWatsonFxProgram_fits
     N powerWidth hterms
   have hrateRe :
       (ratInvRe p P Q (vn : ℤ) vd).natAbs < 2 ^ rateWidth :=
-    ratInvRe_bitWidth_fits p P Q (vn : ℤ) vd hP hvn
+    ratInvRe_bitWidth_fits p P Q (vn : ℤ) vd hP (by exact_mod_cast hvn)
   have hrateIm :
       (-(ratInvRe p P Q (vn : ℤ) vd)).natAbs < 2 ^ rateWidth := by
     simpa using hrateRe
@@ -235,7 +235,7 @@ theorem mordellEntireEvenRatio_fits
   constructor
   · simp [GFx.imagG]
   · change (GFx.rdivG wFx ((j : ℤ) + 1)).natAbs < 2 ^ B
-    exact lt_of_lt_of_le (lt_of_le_of_lt hquot hw) hpow
+    exact lt_of_lt_of_le hquot hpow
 
 /-- The actual odd ratio word has the uniform width bound. -/
 theorem mordellEntireOddRatio_fits
@@ -289,8 +289,7 @@ theorem mordellEntireFxProgram_fits
   have hw : wFx.natAbs < 2 ^ W := by
     exact wFxRat_bitWidth_fits p P vn vd sn sd hvd hsn
   have hWle : W ≤ B := by
-    dsimp [B, W, mordellEntireRatioBitBudget]
-    omega
+    exact Nat.le_add_right W _
   have hEroot := mordellEntireE0InitialWord_fits p sn sd
   have hOroot := mordellEntireO0InitialWord_fits p vn vd sn sd
   have hAeven : mordellSqrtRatFxBitBudget p sd ≤ A := by
@@ -398,12 +397,10 @@ theorem mordellEntireFxProgram_fits
         O0 k).im.natAbs < 2 ^ chainWidth :=
       lt_of_lt_of_le ho.2 hpow
     constructor
-    · change (_ + _).natAbs < 2 ^ termWidth
-      have hadd := mordellNatAddSameBudget_fits
+    · have hadd := mordellNatAddSameBudget_fits
         _ _ chainWidth her hor
       exact (mordellIntNatAbs_add_le _ _).trans_lt hadd
-    · change (_ + _).natAbs < 2 ^ termWidth
-      have hadd := mordellNatAddSameBudget_fits
+    · have hadd := mordellNatAddSameBudget_fits
         _ _ chainWidth hei hoi
       exact (mordellIntNatAbs_add_le _ _).trans_lt hadd
   have hsum := mordellGFxSumFx_fits
