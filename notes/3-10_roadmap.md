@@ -3952,3 +3952,35 @@ targeted and full Lake builds await local validation. The remaining connection
 is to produce that centered base kernel word and its error directly from the
 concrete positive/reflected half-line streams, then pass the shifted kernel
 word to `thetaBoundaryTermFx_error`. Middle-mode files remain untouched.
+
+
+## 2026-12-23 low-mode: concrete centered Mordell kernel word
+
+After validation of the signed-shift evaluator, added
+`MordellKernelCenteredConcreteFixedPoint.lean` and registered it in the
+umbrella.
+
+The new constructor takes a `MordellCenteredRationalRep`, converts its
+positive integer denominator to the natural denominator expected by the
+existing E-stream machinery, and builds the paired Mordell kernel word from
+the concrete positive/reflected E streams and concrete rational remainders.
+It proves the extracted denominator remains positive and within the original
+bound, and that the centered rational value is represented exactly by the
+same numerator and natural denominator.
+
+The error theorem is a direct composition of the existing concrete
+positive/reflected half-line certificates with
+`mordellKPairEffectiveWord_error`. It supplies the concrete bound
+[
+\|\widehat K(u_0)-K_\tau(u_0)\|
+\le 2^{-(q+2)}+
+ (1+\eta)(\varepsilon_++\varepsilon_-)+\eta B_{\rm half}.
+]
+The only retained analytic side condition is the explicit bound on the sum of
+the two exact half-line values at the centered point; all arithmetic streams,
+coefficients, and remainder words are internalized.
+
+**Validation:** source and umbrella registration are on `main`; targeted
+and full Lake builds await local validation. Next composition is to feed this
+centered concrete word into the signed shift evaluator and then into
+`thetaBoundaryTermFx_error`, producing the actual theta-boundary word.
