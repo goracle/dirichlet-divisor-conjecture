@@ -91,7 +91,7 @@ theorem thetaPrefactorPhase_rep (S D : ℕ) (z τ : ℝ)
   dsimp [a, b]
   rw [hzEq, hτEq, ← huCastR]
   push_cast
-  field_simp <;> ring
+  field_simp [ne_of_gt hsR, ne_of_gt hvR, ne_of_gt huR] <;> ring
 
 /-- Every natural-index boundary phase has an explicit rational representation. -/
 theorem thetaBoundaryPhase_rep (S D m n : ℕ) (z τ : ℝ)
@@ -120,7 +120,7 @@ theorem thetaBoundaryPhase_rep (S D m n : ℕ) (z τ : ℝ)
   dsimp [a, b]
   rw [hzEq, hτEq]
   push_cast
-  field_simp <;> ring
+  field_simp [ne_of_gt hsR, ne_of_gt hvR] <;> ring
 
 /-- The common numerical error supplied by the fixed-point rational phase evaluator. -/
 def thetaRationalPhaseError (q P : ℕ) : ℝ :=
@@ -145,7 +145,7 @@ theorem thetaPrefactorPhaseFx_error (q P S D : ℕ) (z τ : ℝ)
   have h := ratUnitPhaseFx_error q P R.numerator R.denominator R.denominator_pos hq hP
   change ‖GFx.val (q + 2) (ratUnitPhaseFx q P R.numerator R.denominator) -
       unitPhase (1 / 8 - z ^ 2 / (4 * τ))‖ ≤ thetaRationalPhaseError q P
-  rw [← R.value_eq]
+  rw [← R.value_eq] at h
   simpa [thetaRationalPhaseError] using h
 
 /-- Fixed-point word for the exact phase in a natural-index boundary term. -/
