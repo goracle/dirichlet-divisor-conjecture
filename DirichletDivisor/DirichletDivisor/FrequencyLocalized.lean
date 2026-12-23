@@ -57,6 +57,7 @@ import DirichletDivisor.FrequencyLocalized.CubicNearExplicit
 import DirichletDivisor.FrequencyLocalized.CubicFarEvalOps
 import DirichletDivisor.FrequencyLocalized.CubicContourExplicit
 import DirichletDivisor.FrequencyLocalized.CubicNearExplicitT
+import DirichletDivisor.FrequencyLocalized.CubicNearCost
 import DirichletDivisor.FrequencyLocalized.CubicAiryScaled
 import DirichletDivisor.FrequencyLocalized.CubicVanDerCorput
 import DirichletDivisor.FrequencyLocalized.CubicParitySplit
