@@ -197,9 +197,9 @@ sum of the two exact half-line integrals. -/
 theorem mordellThetaBoundaryConcreteWord_error
     (q P Q m N Jr S D boundaryM boundaryN K : ℕ)
     (z τ u : ℝ) (hz : ThetaZRat S z) (hτ : ThetaTauRat D τ)
+    (sn sd : ℕ) (hsn : 0 < sn) (hsd : 0 < sd)
     (hτpos : 0 < τ) (hq : 5 ≤ q) (hP : 10 ≤ P)
     (hσrat : 2 * τ = (sn : ℝ) / sd)
-    (sn sd : ℕ) (hsn : 0 < sn) (hsd : 0 < sd)
     (uNum : ℤ) (uDen : ℕ) (huDen : 0 < uDen)
     (hu : u = (uNum : ℝ) / uDen)
     (hulo : -(1 / 2 : ℝ) ≤ u) (huhi : u ≤ 1 / 2)
