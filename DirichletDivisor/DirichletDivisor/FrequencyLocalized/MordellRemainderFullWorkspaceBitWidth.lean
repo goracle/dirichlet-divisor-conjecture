@@ -129,9 +129,15 @@ theorem mordellRemainderConcreteWeightedSum_rawWorkspace_fits
     (∀ n, ∀ hn : n + 1 ≤ Jr,
       mordellRemainderConcreteCoefficientRow_rawWorkspace_fits
         p P sn sd Jr n hsd hn) ∧
-    hRateInput ∧
-    hRateChain ∧
-    hFactorWords ∧
+    mordellRemainderRateInvInputRawWorkspace_fits
+      p P Q vn vd hP hvn ∧
+    mordellRemainderRateInvChain_rawWorkspace_fits
+      p P Q vn vd Jr hP hvn ∧
+    (∀ j, j ≤ Jr →
+      (mordellFactorialWord p j).re.natAbs <
+        2 ^ mordellRemainderFactorialWordBitBudget p Jr ∧
+      (mordellFactorialWord p j).im.natAbs <
+        2 ^ mordellRemainderFactorialWordBitBudget p Jr) ∧
     Wtable ≤ Wfull ∧
     Wweight ≤ Wfull ∧
     Wmul ≤ Wfull ∧
