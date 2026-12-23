@@ -50,7 +50,7 @@ theorem mordellHalfExactRecursiveApprox_error
       (-1 : ℂ) ^ K * ∫ y in Set.Ioi (0 : ℝ),
         sechGauss σ (y : ℂ) * Complex.exp (-(mordellRate (u + K) * (y : ℂ))) := by
     rw [← MeasureTheory.integral_const_mul]
-    exact setIntegral_congr_fun measurableSet_Ioi (fun y _ => mordellRemInt_eq σ u K y)
+    exact MeasureTheory.setIntegral_congr_fun measurableSet_Ioi (fun y _ => mordellRemInt_eq σ u K y)
   have hkey :
       mordellHalf σ u - mordellHalfExactRecursiveApprox σ u K Jr =
         (-1 : ℂ) ^ K *
