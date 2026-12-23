@@ -426,7 +426,7 @@ theorem mordellRemainderNatRangeMax_ge
 and factorial prefixes are represented by range maxima. The final
 numerator/denominator products, scale-p numerator, rdivG workspace, and
 both phase-rotated coordinates are included explicitly. -/
-def mordellHCoefInputWorkspaceBitBudget
+noncomputable def mordellHCoefInputWorkspaceBitBudget
     (p P Jr : ℕ) : ℕ :=
   mordellPiWorkspaceBitBudget P +
     mordellRemainderIntRangeMax Jr (fun i => (piFx P) ^ i) +
@@ -454,7 +454,7 @@ The index in the source is k=j/2; the range maxima conservatively include
 all k≤Jr. This covers the sign, Machin and rational powers, dyadic scale,
 factorial, both numerator and denominator product prefixes, rdivG, and
 the final real Gaussian input word. -/
-def mordellGaussCoefInputWorkspaceBitBudget
+noncomputable def mordellGaussCoefInputWorkspaceBitBudget
     (p P sn sd Jr : ℕ) : ℕ :=
   mordellPiWorkspaceBitBudget P +
     mordellRemainderIntRangeMax Jr (fun k => (-1 : ℤ) ^ k) +
@@ -487,7 +487,7 @@ def mordellGaussCoefInputWorkspaceBitBudget
 
 /-- One actual coefficient-input workspace covers both H and G words
 through index Jr. -/
-def mordellRemainderCoefficientInputWorkspaceBitBudget
+noncomputable def mordellRemainderCoefficientInputWorkspaceBitBudget
     (p P sn sd Jr : ℕ) : ℕ :=
   max
     (mordellHCoefInputWorkspaceBitBudget p P Jr)
