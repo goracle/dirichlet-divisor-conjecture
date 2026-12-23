@@ -5098,3 +5098,44 @@ the selector/cutoff envelope module. The new branch-cutoff module and
 updated workspace/primitive envelope modules are on `main`, registered
 in `FrequencyLocalized.lean`, and need targeted builds followed by
 full `lake build`. No completion-percentage increase is claimed.
+
+
+## 2026-12-23 low-mode: branch-sensitive cutoff workspace
+
+Refined the dispatcher workspace definition in
+`MordellESelectorCutoffWordCost.lean`: the complete E workspace now
+includes the entire-series cutoff-construction workspace only when the
+Watson selector is false. The selector arithmetic remains included in
+both branches. This matches the actual control flow instead of charging
+an unexecuted cutoff on Watson samples.
+
+Extended `MordellHalflineBranchCutoffBound.lean` with a raw-word
+workspace envelope for the false-selector cutoff constructor. Under
+(s_d>0) and selector failure:
+- (v_n^2s_d < (4N+2)v_d^2s_n);
+- the numerator (v_n), its square, and (8v_n^2s_d) are bounded by
+  multiples of ((4N+2)v_d^2s_n);
+- the integer quotient and its successor are bounded by (8(4N+2));
+- the final cutoff is bounded by (32N+16+m).
+
+Thus the bit width of every raw cutoff-construction word is bounded by
+`mordellFalseSelectorCutoffWorkspaceParameterEnvelope`, which depends
+on (N,s_n,s_d,v_d,m) and **not** on the half-line numerator cap (M).
+
+Updated `MordellHalflineEWorkspaceParameterEnvelope.lean` to use this
+branch-sensitive cutoff workspace bound. The explicit complete E-workspace
+envelope still depends on (M) through the selector arithmetic and the
+rational input constructors, but no longer through the fallback cutoff
+constructor. The workspace-max theorem now records the necessary
+(s_d>0) hypothesis, as required by the actual rational evaluator.
+
+Updated the combined explicit schoolbook theorem in
+`MordellHalflinePrimitiveParameterEnvelope.lean` to carry the same
+positive-denominator hypothesis.
+
+**Validation state:** the user's latest reported green build validated
+the previous selector/cutoff parameter envelope. The branch-sensitive
+cutoff raw-workspace proof, branch-dependent full workspace definition,
+and updated E-workspace/combined-cost modules are on `main` and need
+targeted builds followed by full `lake build`. No completion-percentage
+increase is claimed.
