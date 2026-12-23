@@ -87,7 +87,8 @@ theorem airy_eval_convex_saddle (c η4 η3 η0 y0 s δ U1 U2 : ℝ) (j : ℕ)
               ((-1 : ℂ) ^ i * saddleTotalApprox i (-(-c)) s δ n2 nE2 +
                 saddleTotalApprox i (-c) s δ n nE)
   have e : starRingEnd ℂ (I - starRingEnd ℂ E) = starRingEnd ℂ I - E := by simp
-  calc ‖I - starRingEnd ℂ E‖ = ‖starRingEnd ℂ (I - starRingEnd ℂ E)‖ := by simp
+  calc ‖I - starRingEnd ℂ E‖ = ‖starRingEnd ℂ (I - starRingEnd ℂ E)‖ :=
+        (RCLike.norm_conj _).symm
     _ = ‖starRingEnd ℂ I - E‖ := by rw [e]
     _ ≤ ε := h
 

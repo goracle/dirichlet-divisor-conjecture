@@ -386,7 +386,7 @@ theorem mordellRateInvPowFx_error
           1 / 2 ^ p + M ^ n * δ
               ≤ (1 / 2 ^ p) * M ^ (n + 1) + δ * M ^ (n + 1) :=
                 add_le_add
-                  (mul_le_mul_of_nonneg_left hpow1 hε)
+                  (le_mul_of_one_le_right hε hpow1)
                   (mul_le_mul_of_nonneg_right hpowle hδ)
           _ = (δ + 1 / 2 ^ p) * M ^ (n + 1) := by ring
       calc
@@ -402,7 +402,7 @@ theorem mordellRateInvPowFx_error
               (1 / 2 ^ p + M ^ n * δ) := by ring
         _ ≤ (n : ℝ) * (δ + 1 / 2 ^ p) * M ^ (n + 1) +
               (δ + 1 / 2 ^ p) * M ^ (n + 1) :=
-              add_le_add_left hextra _
+              add_le_add le_rfl hextra
         _ = ((n + 1 : ℕ) : ℝ) * (δ + 1 / 2 ^ p) * M ^ (n + 1) := by
               push_cast
               ring
@@ -415,8 +415,6 @@ theorem mordellFactorialWord_val (p j : ℕ) :
     GFx.val p (mordellFactorialWord p j) = (j.factorial : ℂ) := by
   apply Complex.ext
   · simp [GFx.val, mordellFactorialWord]
-    push_cast
-    field_simp
   · simp [GFx.val, mordellFactorialWord]
 
 /-- Multiply the (j+1)-st reciprocal-rate power by the exact factorial word. -/
@@ -459,7 +457,8 @@ theorem mordellFactorialRateWeightFx_error
           GFx.val p f * (GFx.val p w - r ^ (j + 1)) := by
     rw [hfac]
     ring
-  rw [hsplit]
+  have hdef : mordellFactorialRateWeightFx p rateInv j = GFx.mulR p f w := rfl
+  rw [hdef, hsplit]
   calc
     ‖(GFx.val p (GFx.mulR p f w) - GFx.val p f * GFx.val p w) +
         GFx.val p f * (GFx.val p w - r ^ (j + 1))‖
@@ -525,8 +524,9 @@ theorem mordellRapproxWeightFxRat_error
     dsimp [δ, mordellRateInvFxErrorBound]
     positivity
   have hrate := ratInvFx_error p P Q hP vn vd hvn hvd v (by
-    dsimp [v]
-    exact hv)
+    first
+      | (dsimp [v]; done)
+      | (dsimp [v]; exact hv))
   have hnorm := norm_rate_inv_le v hvpos
   have hweight :
       mordellRapproxWeight u K j =
