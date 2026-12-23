@@ -630,8 +630,13 @@ theorem mordellHCoefInputFx_error_finite_all
     have hcoef : mordellHcoef j = 0 := by
       simp [mordellHcoef, hj]
     rw [hword, hcoef]
-    simp [mordellHCoefInputErrorBound, GFx.val_gzero]
-    positivity
+    simp [GFx.val_gzero]
+    unfold mordellHCoefInputErrorBound
+    exact add_nonneg (by positivity)
+      (mul_nonneg
+        (mul_nonneg (Nat.cast_nonneg N)
+          (pow_nonneg (mordellPiApproxBound_ge_one P).le N))
+        (mordellPiApproxError_nonneg P))
 
 /-- Every fixed-point Gaussian input through N has the stated error, including odd zero entries. -/
 theorem mordellGaussCoefInputFx_error_finite_all
@@ -648,8 +653,13 @@ theorem mordellGaussCoefInputFx_error_finite_all
     have hcoef : mordellGaussCoef σ j = 0 := by
       simp [mordellGaussCoef, hj]
     rw [hword, hcoef]
-    simp [mordellGaussCoefInputErrorBound, GFx.val_gzero]
-    positivity
+    simp [GFx.val_gzero]
+    unfold mordellGaussCoefInputErrorBound
+    exact add_nonneg (by positivity)
+      (mul_nonneg
+        (mul_nonneg (Nat.cast_nonneg N)
+          (pow_nonneg (mordellGaussianPiApproxBound_ge_one P sn sd).le N))
+        (mordellGaussianPiApproxError_nonneg P sn sd))
 
 /-- A finite-index absolute bound for the exact cosh Taylor coefficients. -/
 theorem mordellHcoef_norm_le_finite
@@ -758,7 +768,8 @@ theorem mordellCoefFxTable_error_concrete
         mordellCoefRec σ 0‖ ≤ δg := by
     have hzero := mordellGaussCoefInputFx_error_finite_all
       σ p P N sn sd 0 hsd hσ (by omega)
-    rw [hc0, hgauss0] at hzero
+    rw [hc0]
+    rw [hgauss0] at hzero
     exact hzero
   have hg : ∀ n, n < N →
       ‖GFx.val p (mordellGaussCoefInputFx p P sn sd (n + 1)) -
