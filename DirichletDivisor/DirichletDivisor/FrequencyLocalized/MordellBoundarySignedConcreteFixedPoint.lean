@@ -30,7 +30,7 @@ theorem mordellKShiftGaussian_norm
   have hnum : ‖(2 : ℂ)‖ = 2 := by norm_num
   have hden :
       ‖(Real.sqrt (2 * τ) : ℂ)‖ = Real.sqrt (2 * τ) := by
-    rw [RCLike.norm_ofReal, Real.norm_eq_abs, abs_of_pos hsqrt]
+    rw [RCLike.norm_ofReal, abs_of_pos hsqrt]
   rw [mordellKShiftGaussian, norm_mul, norm_div, unitPhase_norm,
     hnum, hden]
   norm_num
@@ -303,7 +303,7 @@ theorem mordellThetaBoundarySignedConcreteWord_error
               (b : ℝ) * (2 / Real.sqrt (2 * τ)) :=
           mordellK_integerShift_sub_norm_le τ u hτ0 b
         _ ≤ Bhalf + (b : ℝ) * (2 / Real.sqrt (2 * τ)) :=
-          add_le_add_right hKbase _
+          nlinarith [hKbase]
   rw [hArgDef] at hShiftBound hKactual
   have hboundary :=
     thetaBoundaryTermFx_error q P S D boundaryM boundaryN z τ
