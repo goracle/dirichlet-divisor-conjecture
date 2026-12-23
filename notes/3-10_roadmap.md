@@ -4559,3 +4559,42 @@ The user's prior green build validates through
 `MordellECoreWorkspaceCost.lean` and
 `MordellPiWordOperationCost.lean` still require local Lake validation.
 No completion percentage increase is recorded.
+
+
+## 2026-12-23 low-mode: literal Machin-pi temporary widths
+
+Added `MordellPiWorkspaceBitWidth.lean` and registered it in the
+`FrequencyLocalized.lean` umbrella.
+
+The module follows the literal uncached `atanInvFx P m P` implementation
+for both Machin bases (m=5) and (m=239). It provides:
+
+- a (P+1)-bit dividend bound for (2^P);
+- an index bound for (2k+1);
+- a power bound of
+  `mordellNatBitWidth 239 * (2*P+1)` for (m^{2k+1});
+- the corresponding denominator-product width;
+- quotient and signed-term bounds;
+- a `P+2+bitWidth(P)` bound for every signed partial arctangent sum;
+- a final `piFx` width after the two Machin scale multiplications and
+  subtraction.
+
+These are combined in `mordellPiWorkspaceBitBudget P`. The raw-term
+theorem bounds each quotient, denominator, odd index, power, signed term,
+and dyadic dividend by that one W. The partial-sum theorem covers every
+prefix, and `mordellPiConstructionSchoolbookBitCost_le` substitutes this
+derived W into the Machin operation count.
+
+**Scope:** this closes the Machin constructor's own workspace and
+schoolbook cost. Rational input constructor workspaces (rhoRe, ratInvRe,
+wFxRat), sqrt2Fx and sqrtRatFx intermediate workspaces, and the selector /
+cutoff arithmetic still need to be combined with the already-derived
+iterative-core W. Costs over all low-mode sample points and remainder
+tables also remain.
+
+**Validation state:** the module source and umbrella import are on
+`main`. The user's most recent green build validates through
+`MordellECoreWorkspace.lean`; `MordellECoreWorkspaceCost.lean`,
+`MordellPiWordOperationCost.lean`, and
+`MordellPiWorkspaceBitWidth.lean` have not yet had local Lake validation.
+No completion percentage increase is recorded.
