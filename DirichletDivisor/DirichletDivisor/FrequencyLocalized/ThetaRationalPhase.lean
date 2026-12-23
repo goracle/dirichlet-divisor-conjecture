@@ -321,5 +321,146 @@ theorem thetaPrefactorFx_error (q P S D : ℕ) (z τ : ℝ)
           dsimp [A, δ]
           ring
 
+
+
+/-- The exact fixed-point word for the scalar factor I/2. -/
+def thetaBoundaryHalfImagFx (p : ℕ) : GFx :=
+  ⟨0, 2 ^ (p - 1)⟩
+
+theorem thetaBoundaryHalfImagFx_val (p : ℕ) (hp : 1 ≤ p) :
+    GFx.val p (thetaBoundaryHalfImagFx p) = Complex.I / 2 := by
+  apply Complex.ext
+  · simp [GFx.val, thetaBoundaryHalfImagFx]
+  · simp only [GFx.val, thetaBoundaryHalfImagFx, Complex.div_re, Complex.div_im,
+      Complex.I_re, Complex.I_im, zero_mul, zero_add, one_pow, zero_sub]
+    have hp' : p = (p - 1) + 1 := by omega
+    rw [hp', pow_succ]
+    push_cast
+    field_simp
+
+/-- Fixed-point boundary term from a supplied fixed-point Mordell-kernel value.
+The remaining kernel evaluator supplies kHat; this theorem isolates the phase/amplitude
+multiplication and its numerical error. -/
+noncomputable def thetaBoundaryTermFx (q P S D m n : ℕ) (z τ : ℝ)
+    (hz : ThetaZRat S z) (hτ : ThetaTauRat D τ) (kHat : GFx) : GFx :=
+  GFx.mulR (q + 2) (thetaBoundaryHalfImagFx (q + 2))
+    (GFx.mulR (q + 2)
+      (thetaBoundaryPhaseFx q P S D m n z τ hz hτ) kHat)
+
+/-- Error of the fixed-point boundary multiplication, assuming a certified fixed-point
+approximation kHat to the queried Mordell-kernel value. -/
+theorem thetaBoundaryTermFx_error
+    (q P S D m n : ℕ) (z τ : ℝ) (K : ℝ → ℂ) (kHat : GFx)
+    (hz : ThetaZRat S z) (hτ : ThetaTauRat D τ)
+    (hq : 5 ≤ q) (hP : 10 ≤ P)
+    (δK B : ℝ) (hδK : 0 ≤ δK) (hB : 0 ≤ B)
+    (hk : ‖GFx.val (q + 2) kHat -
+      K (z + (2 * (n : ℝ) - 1) * τ - (m : ℝ) + 1 / 2)‖ ≤ δK)
+    (hK : ‖K (z + (2 * (n : ℝ) - 1) * τ - (m : ℝ) + 1 / 2)‖ ≤ B) :
+    ‖GFx.val (q + 2) (thetaBoundaryTermFx q P S D m n z τ hz hτ kHat) -
+        thetaBoundary K z τ m n‖ ≤
+      1 / 2 ^ (q + 2) +
+        (1 / 2) * (1 / 2 ^ (q + 2) +
+          (1 + thetaRationalPhaseError q P) * δK +
+            thetaRationalPhaseError q P * B) := by
+  let p : ℕ := q + 2
+  let δ : ℝ := 1 / 2 ^ p
+  let ε : ℝ := thetaRationalPhaseError q P
+  let u : ℝ := z + (2 * (n : ℝ) - 1) * τ - (m : ℝ) + 1 / 2
+  let ph : ℂ := unitPhase (thetaBoundaryPhaseArg m n z τ)
+  let phHat : ℂ := GFx.val p (thetaBoundaryPhaseFx q P S D m n z τ hz hτ)
+  let kVal : ℂ := GFx.val p kHat
+  let innerWord : GFx :=
+    GFx.mulR p (thetaBoundaryPhaseFx q P S D m n z τ hz hτ) kHat
+  let innerVal : ℂ := GFx.val p innerWord
+  let halfWord : GFx := thetaBoundaryHalfImagFx p
+  let halfVal : ℂ := GFx.val p halfWord
+  have hp : 1 ≤ p := by dsimp [p]; omega
+  have hδ0 : 0 ≤ δ := by positivity
+  have hε0 : 0 ≤ ε := by
+    dsimp [ε, thetaRationalPhaseError]
+    positivity
+  have hphase0 := thetaBoundaryPhaseFx_error q P S D m n z τ hz hτ hq hP
+  have hphase : ‖phHat - ph‖ ≤ ε := by
+    change
+      ‖GFx.val p (thetaBoundaryPhaseFx q P S D m n z τ hz hτ) -
+        unitPhase (thetaBoundaryPhaseArg m n z τ)‖ ≤ ε
+    simpa [phHat, ph, p, ε, thetaRationalPhaseError] using hphase0
+  have hphNorm : ‖ph‖ = 1 := by
+    dsimp [ph]
+    exact unitPhase_norm _
+  have hphHatNorm : ‖phHat‖ ≤ 1 + ε := by
+    calc
+      ‖phHat‖ = ‖(phHat - ph) + ph‖ := by congr 1; ring
+      _ ≤ ‖phHat - ph‖ + ‖ph‖ := norm_add_le _ _
+      _ ≤ ε + 1 := add_le_add hphase (le_of_eq hphNorm)
+      _ = 1 + ε := by ring
+  have hk' : ‖kVal - K u‖ ≤ δK := by
+    simpa [kVal, u] using hk
+  have hK' : ‖K u‖ ≤ B := by
+    simpa [u] using hK
+  have hsplit : phHat * kVal - ph * K u =
+      phHat * (kVal - K u) + (phHat - ph) * K u := by ring
+  have hproduct : ‖phHat * kVal - ph * K u‖ ≤
+      (1 + ε) * δK + ε * B := by
+    rw [hsplit]
+    calc
+      ‖phHat * (kVal - K u) + (phHat - ph) * K u‖
+          ≤ ‖phHat * (kVal - K u)‖ + ‖(phHat - ph) * K u‖ :=
+            norm_add_le _ _
+      _ = ‖phHat‖ * ‖kVal - K u‖ + ‖phHat - ph‖ * ‖K u‖ := by
+            rw [norm_mul, norm_mul]
+      _ ≤ (1 + ε) * δK + ε * B := by
+            have h1 := mul_le_mul hphHatNorm hk' (norm_nonneg _) (by positivity)
+            have h2 := mul_le_mul hphase hK' (norm_nonneg _) hε0
+            exact add_le_add h1 h2
+  have hroundInner0 := GFx.mulR_error p
+    (thetaBoundaryPhaseFx q P S D m n z τ hz hτ) kHat
+  have hroundInner : ‖innerVal - phHat * kVal‖ ≤ δ := by
+    simpa [innerVal, innerWord, phHat, kVal, p, δ] using hroundInner0
+  have hinner : ‖innerVal - ph * K u‖ ≤
+      δ + (1 + ε) * δK + ε * B := by
+    calc
+      ‖innerVal - ph * K u‖ ≤
+          ‖innerVal - phHat * kVal‖ + ‖phHat * kVal - ph * K u‖ :=
+        norm_sub_le _ _ _
+      _ ≤ δ + ((1 + ε) * δK + ε * B) := add_le_add hroundInner hproduct
+  have hhalf : halfVal = Complex.I / 2 := by
+    simpa [halfVal, halfWord, p] using thetaBoundaryHalfImagFx_val p hp
+  have hhalfNorm : ‖halfVal‖ = 1 / 2 := by
+    rw [hhalf]
+    norm_num
+  have hroundOuter0 := GFx.mulR_error p halfWord innerWord
+  have hroundOuter : ‖GFx.val p (GFx.mulR p halfWord innerWord) -
+      halfVal * innerVal‖ ≤ δ := by
+    simpa [halfVal, innerVal, halfWord, innerWord, p, δ] using hroundOuter0
+  have htarget :
+      thetaBoundary K z τ m n = halfVal * (ph * K u) := by
+    rw [hhalf]
+    change thetaBoundaryR K z τ (m : ℝ) (n : ℝ) = _
+    unfold thetaBoundaryR thetaBoundaryPhaseArg
+    dsimp [u]
+    ring
+  calc
+    ‖GFx.val p (thetaBoundaryTermFx q P S D m n z τ hz hτ kHat) -
+        thetaBoundary K z τ m n‖
+        = ‖GFx.val p (GFx.mulR p halfWord innerWord) -
+            halfVal * (ph * K u)‖ := by
+              rw [show thetaBoundaryTermFx q P S D m n z τ hz hτ kHat =
+                GFx.mulR p halfWord innerWord by rfl, htarget]
+              rfl
+    _ ≤ ‖GFx.val p (GFx.mulR p halfWord innerWord) - halfVal * innerVal‖ +
+        ‖halfVal * innerVal - halfVal * (ph * K u)‖ := norm_sub_le _ _ _
+    _ ≤ δ + (1 / 2) * (δ + (1 + ε) * δK + ε * B) := by
+          refine add_le_add hroundOuter ?_
+          rw [← mul_sub, norm_mul, hhalfNorm]
+          exact mul_le_mul_of_nonneg_left hinner (by norm_num)
+    _ = 1 / 2 ^ (q + 2) +
+        (1 / 2) * (1 / 2 ^ (q + 2) +
+          (1 + thetaRationalPhaseError q P) * δK +
+            thetaRationalPhaseError q P * B) := by
+          dsimp [δ, ε, p]
+          ring
+
 end ThreeTen
 end DirichletDivisor
