@@ -3312,3 +3312,59 @@ remaining numerical bridge is the piHat-to-pi perturbation bound on a
 finite truncation range, followed by instantiation of the coefficient
 table error recurrence. This is source-added and awaits local Lean
 validation.
+
+
+## 2026-12-23 low-mode: concrete coefficient table and weighted remainder bridge
+
+The user confirmed a full repository build green through commit
+\`5659677\`. This validates the concrete finite-cutoff coefficient-input
+bounds and their instantiation in \`mordellCoefFxTable_error_concrete\`:
+
+- The Gaussian and cosh input streams are built from integer rational
+  constructors using \`piFx(P)\); odd coefficients are represented by exact
+  zero words.
+- Finite-range error theorems include both the scale-\(p\) division rounding
+  and the Machin-\(\pi\) perturbation.
+- The exact cosh coefficients and recursive Mordell coefficients have
+  explicit finite-cutoff norm envelopes.
+- The finite-stage GFx table error theorem is now instantiated with these
+  concrete input functions, with no uniform-in-all-indices hypotheses.
+
+The following source addition, **awaiting the next local build**, is
+\`MordellRemainderFixedPoint.lean\`. It provides a weighted fixed-point
+remainder sum with one rounded multiplication per term and an explicit
+aggregate error:
+\[
+J\left(2^{-p}+\delta_c B_w+(B_c+\delta_c)\delta_w\right).
+\]
+The coefficient-side errors and bounds are discharged from the concrete
+integer inputs and the persistent table. The theorem
+\`mordellRapproxRecursiveConcrete_error\` specializes the result to the
+factorial/rate-weighted \`RapproxRecursive\` sum, leaving only the fixed-point
+weight stream and its error/norm bounds as explicit inputs. The new module
+is imported by \`FrequencyLocalized.lean\`.
+
+**Scope estimate (2026-12-23):** approximately 50–55% of the low-mode
+fixed-point evaluator construction is complete, measured by the major
+implementation/proof components rather than source-line count. The analytic
+Mordell approximation and parameter/error theorem are in place; core GFx
+arithmetic, the Watson and entire-series evaluator branches, rational phase
+conversion, the theta prefactor/boundary multiplication interfaces, and now
+the concrete coefficient table are formalized. The complete low-mode
+evaluator is not yet assembled. The largest remaining items are:
+
+1. Construct the fixed-point factorial/rate weight stream
+   \(j!/(mordellRate(u+K))^{j+1}\), with its own finite error ledger, and
+   validate the weighted remainder bridge.
+2. Assemble the fixed-point \(E\)-series branch, the weighted remainder,
+   their regime selector, and the full \(K\)-kernel word.
+3. Connect the rational theta prefactor and boundary routines to the
+   constructed kernel word and complete the normalized recursion/shift path.
+4. Prove a concrete bit-width/bit-operation schedule for the composed low-mode
+   program and insert it into the low-band cost ledger.
+
+A stricter estimate counting the **end-to-end evaluator plus its bit-cost
+certificate** is approximately 35–40% complete. The current percentage is
+not a claim that the low-mode runtime theorem or global \(N^{3/10+o(1)}\)
+closure is complete. Claude's middle-mode \`Quad*\`, \`QuadI2*\`, and
+\`Cubic*\` ownership is unchanged.
