@@ -470,5 +470,48 @@ theorem mordellHalfAndRemainderTableWeightPrimitiveOperations_le
         _)
 
 
+
+/-- Combined schoolbook bit cost for both exact half-line E streams and
+the persistent remainder table/weight arithmetic. The E samples use their
+own computed workspaces; Wrem remains explicit for the remainder portion. -/
+def mordellHalfAndRemainderTableWeightSchoolbookBitCost
+    (Cword p P Q m N sn sd : ℕ) (un : ℤ)
+    (ud K Jr Wrem : ℕ) : ℕ :=
+  mordellHalfBothEStreamsFullSchoolbookBitCost
+    Cword p P Q m N sn sd un ud K +
+  mordellRemainderTableAndWeightSchoolbookBitCost Cword Wrem Jr
+
+/-- Full sample-specific E cost plus the remainder table/weight schoolbook
+cost, with its own explicit workspace contract. -/
+theorem mordellHalfAndRemainderTableWeightSchoolbookBitCost_le
+    (Cword p P Q m N sn sd : ℕ) (un : ℤ)
+    (ud K Jr Wrem : ℕ) :
+    mordellHalfAndRemainderTableWeightSchoolbookBitCost
+      Cword p P Q m N sn sd un ud K Jr Wrem ≤
+      (∑ ell ∈ Finset.range K,
+        mordellEFxEffectiveFullPrimitiveOperationEnvelope
+          p P Q m N sn sd
+          (mordellHalfPositiveShiftNumerator un ud ell) (2 * ud) *
+        Cword *
+        mordellEFxEffectiveSampleWorkspace
+          p P Q m N sn sd
+          (mordellHalfPositiveShiftNumerator un ud ell) (2 * ud) ^ 2) +
+      (∑ ell ∈ Finset.range K,
+        mordellEFxEffectiveFullPrimitiveOperationEnvelope
+          p P Q m N sn sd
+          (mordellHalfNegativeShiftNumerator un ud ell) (2 * ud) *
+        Cword *
+        mordellEFxEffectiveSampleWorkspace
+          p P Q m N sn sd
+          (mordellHalfNegativeShiftNumerator un ud ell) (2 * ud) ^ 2) +
+      (17 * Jr ^ 2 + 53 * Jr) * Cword * Wrem ^ 2 := by
+  unfold mordellHalfAndRemainderTableWeightSchoolbookBitCost
+  exact Nat.add_le_add
+    (mordellHalfBothEStreamsFullSchoolbookBitCost_le
+      Cword p P Q m N sn sd un ud K)
+    (mordellRemainderTableAndWeightSchoolbookBitCost_le
+      Cword Wrem Jr)
+
+
 end ThreeTen
 end DirichletDivisor
