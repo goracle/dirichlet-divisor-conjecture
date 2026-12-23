@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.AiryIntervalEval
+public import DirichletDivisor.FrequencyLocalized.AiryConvexSaddle
 
 @[expose] public section
 
@@ -228,6 +229,135 @@ theorem airy_two_saddle_assemble (c η4 η3 η0 r1 r2 d A B U1 U2 V1 V2 : ℝ) (
       ∫ y in (r2 + V2)..B, airyPhaseTerm c η4 η3 η0 j y := by ring
   rw [hrw]
   linarith
+
+
+/-- Main term of the concave-saddle evaluation. -/
+noncomputable def airyConcaveMain (c η4 η3 η0 y0 s δ : ℝ) (j n nE n2 nE2 : ℕ) : ℂ :=
+  Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+      ((c * y0 ^ 3 + η4 * y0 ^ 2 + η3 * y0 + η0 : ℝ) : ℂ)) *
+    ∑ i ∈ Finset.range (j + 1),
+      (((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i)) *
+        ((-1 : ℂ) ^ i * saddleTotalApprox i (-c) s δ n2 nE2 +
+          saddleTotalApprox i c s δ n nE)
+
+/-- Main term of the convex-saddle evaluation (conjugate of the negated concave one). -/
+noncomputable def airyConvexMain (c η4 η3 η0 y0 s δ : ℝ) (j n nE n2 nE2 : ℕ) : ℂ :=
+  starRingEnd ℂ (Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+      (((-c) * y0 ^ 3 + (-η4) * y0 ^ 2 + (-η3) * y0 + (-η0) : ℝ) : ℂ)) *
+    ∑ i ∈ Finset.range (j + 1),
+      (((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i)) *
+        ((-1 : ℂ) ^ i * saddleTotalApprox i (-(-c)) s δ n2 nE2 +
+          saddleTotalApprox i (-c) s δ n nE))
+
+theorem airy_two_saddle_eval_pos (c η4 η3 η0 r1 r2 δ s A B U1 U2 V1 V2 : ℝ) (j : ℕ)
+    (hc : 0 < c)
+    (hη4 : η4 = -(3 * c * (r1 + r2) / 2)) (hη3 : η3 = 3 * c * (r1 * r2))
+    (hr : r1 < r2) (hs : s = 3 * c * (r2 - r1) / 2) (hδ : 0 < δ)
+    (hU1 : δ ≤ U1) (hU2 : δ ≤ U2) (hV1 : δ ≤ V1) (hV2 : δ ≤ V2)
+    (hcU1 : 5 * |c| * U1 ≤ s) (hcU2 : 3 * |c| * U2 ≤ s)
+    (hcV1 : 5 * |c| * V1 ≤ s) (hcV2 : 3 * |c| * V2 ≤ s)
+    (hA : 0 ≤ A) (hAl : A ≤ r1 - U1) (hmid : r1 + U2 ≤ r2 - V1) (hB : r2 + V2 ≤ B)
+    (Ta Tpa T2a T2pa : ℝ) (na nEa nna nnEa : ℕ)
+    (hna : 0 < na) (hnEa : 0 < nEa) (hn2a : 0 < nna) (hnE2a : 0 < nnEa)
+    (hTa : 0 < Ta) (hTRa : Ta ≤ δ * Real.sqrt 2) (hza : 2 * Real.pi * |c| * Ta ^ 3 ≤ 1)
+    (hTpa : 0 < Tpa) (hTpKa : Tpa ≤ δ)
+    (hQa : 4 * Real.pi * s * Tpa ^ 2 + 2 * Real.pi * |c| * Tpa ^ 3 ≤ 1)
+    (hT2a : 0 < T2a) (hT2Ra : T2a ≤ δ * Real.sqrt 2) (hz2a : 2 * Real.pi * |c| * T2a ^ 3 ≤ 1)
+    (hT2pa : 0 < T2pa) (hT2pKa : T2pa ≤ δ)
+    (hQ2a : 4 * Real.pi * s * T2pa ^ 2 + 2 * Real.pi * |c| * T2pa ^ 3 ≤ 1)
+    (ε1 : ℝ)
+    (ht1a : 2 * (r1 - δ) ^ j * (3 / (2 * Real.pi * (s * δ))) ≤ ε1 / 4)
+    (ht2a : 2 * (r1 + U2) ^ j * (3 / (2 * Real.pi * (s * δ))) ≤ ε1 / 4)
+    (hsuma : ∑ i ∈ Finset.range (j + 1),
+          ‖(((j.choose i : ℕ) : ℂ) * (r1 : ℂ) ^ (j - i))‖ *
+            (saddleTotalErr i (-c) s δ (δ * Real.sqrt 2) T2a T2pa nna nnEa + saddleTotalErr i c s δ (δ * Real.sqrt 2) Ta Tpa na nEa) ≤ ε1 / 2)
+    (Tb Tpb T2b T2pb : ℝ) (nb nEb nnb nnEb : ℕ)
+    (hnb : 0 < nb) (hnEb : 0 < nEb) (hn2b : 0 < nnb) (hnE2b : 0 < nnEb)
+    (hTb : 0 < Tb) (hTRb : Tb ≤ δ * Real.sqrt 2) (hzb : 2 * Real.pi * |c| * Tb ^ 3 ≤ 1)
+    (hTpb : 0 < Tpb) (hTpKb : Tpb ≤ δ)
+    (hQb : 4 * Real.pi * s * Tpb ^ 2 + 2 * Real.pi * |c| * Tpb ^ 3 ≤ 1)
+    (hT2b : 0 < T2b) (hT2Rb : T2b ≤ δ * Real.sqrt 2) (hz2b : 2 * Real.pi * |c| * T2b ^ 3 ≤ 1)
+    (hT2pb : 0 < T2pb) (hT2pKb : T2pb ≤ δ)
+    (hQ2b : 4 * Real.pi * s * T2pb ^ 2 + 2 * Real.pi * |c| * T2pb ^ 3 ≤ 1)
+    (ε2 : ℝ)
+    (ht1b : 2 * (r2 - δ) ^ j * (3 / (2 * Real.pi * (s * δ))) ≤ ε2 / 4)
+    (ht2b : 2 * (r2 + V2) ^ j * (3 / (2 * Real.pi * (s * δ))) ≤ ε2 / 4)
+    (hsumb : ∑ i ∈ Finset.range (j + 1),
+          ‖(((j.choose i : ℕ) : ℂ) * (r2 : ℂ) ^ (j - i))‖ *
+            (saddleTotalErr i (-(-c)) s δ (δ * Real.sqrt 2) T2b T2pb nnb nnEb + saddleTotalErr i (-c) s δ (δ * Real.sqrt 2) Tb Tpb nb nEb) ≤ ε2 / 2)
+    :
+    ‖(∫ y in A..B, airyPhaseTerm c η4 η3 η0 j y) -
+        (airyConcaveMain c η4 η3 η0 r1 s δ j na nEa nna nnEa +
+          airyConvexMain c η4 η3 η0 r2 s δ j nb nEb nnb nnEb)‖ ≤
+      ε1 + ε2 + 2 * (r1 - U1) ^ j * (3 / (2 * Real.pi * (3 * |c| * δ ^ 2))) +
+        4 * (r2 - V1) ^ j * (3 / (2 * Real.pi * (3 * |c| * δ ^ 2))) +
+        2 * B ^ j * (3 / (2 * Real.pi * (3 * |c| * δ ^ 2))) := by
+  have hspos : 0 < s := by
+    rw [hs]
+    exact div_pos (mul_pos (mul_pos (by norm_num) hc) (sub_pos.2 hr)) (by norm_num)
+  have hr0 : 0 ≤ r1 - U1 := hA.trans hAl
+  have hr20 : 0 ≤ r2 - V1 := by linarith
+  have h1 := airy_eval_real_saddle c η4 η3 η0 r1 s δ U1 U2 j (by rw [hη4, hs]; ring)
+    (by rw [hη4, hη3]; ring) hspos hδ hU1 hU2 hcU1 hcU2 hr0 Ta Tpa T2a T2pa na nEa nna nnEa hna hnEa hn2a hnE2a hTa hTRa hza hTpa hTpKa hQa hT2a hT2Ra hz2a hT2pa hT2pKa hQ2a ε1 ht1a ht2a hsuma
+  have h2 := airy_eval_convex_saddle c η4 η3 η0 r2 s δ V1 V2 j (by rw [hη4, hs]; ring)
+    (by rw [hη4, hη3]; ring) hspos hδ hV1 hV2 hcV1 hcV2 hr20 Tb Tpb T2b T2pb nb nEb nnb nnEb hnb hnEb hn2b hnE2b hTb hTRb hzb hTpb hTpKb hQb hT2b hT2Rb hz2b hT2pb hT2pKb hQ2b ε2 ht1b ht2b hsumb
+  exact airy_two_saddle_assemble c η4 η3 η0 r1 r2 δ A B U1 U2 V1 V2 j hc.ne' hη4 hη3 hδ hr.le
+    hU1 hU2 hV1 hV2 hA hAl hmid hB _ _ ε1 ε2 h1 h2
+
+theorem airy_two_saddle_eval_neg (c η4 η3 η0 r1 r2 δ s A B U1 U2 V1 V2 : ℝ) (j : ℕ)
+    (hc : c < 0)
+    (hη4 : η4 = -(3 * c * (r1 + r2) / 2)) (hη3 : η3 = 3 * c * (r1 * r2))
+    (hr : r1 < r2) (hs : s = -(3 * c * (r2 - r1)) / 2) (hδ : 0 < δ)
+    (hU1 : δ ≤ U1) (hU2 : δ ≤ U2) (hV1 : δ ≤ V1) (hV2 : δ ≤ V2)
+    (hcU1 : 5 * |c| * U1 ≤ s) (hcU2 : 3 * |c| * U2 ≤ s)
+    (hcV1 : 5 * |c| * V1 ≤ s) (hcV2 : 3 * |c| * V2 ≤ s)
+    (hA : 0 ≤ A) (hAl : A ≤ r1 - U1) (hmid : r1 + U2 ≤ r2 - V1) (hB : r2 + V2 ≤ B)
+    (Ta Tpa T2a T2pa : ℝ) (na nEa nna nnEa : ℕ)
+    (hna : 0 < na) (hnEa : 0 < nEa) (hn2a : 0 < nna) (hnE2a : 0 < nnEa)
+    (hTa : 0 < Ta) (hTRa : Ta ≤ δ * Real.sqrt 2) (hza : 2 * Real.pi * |c| * Ta ^ 3 ≤ 1)
+    (hTpa : 0 < Tpa) (hTpKa : Tpa ≤ δ)
+    (hQa : 4 * Real.pi * s * Tpa ^ 2 + 2 * Real.pi * |c| * Tpa ^ 3 ≤ 1)
+    (hT2a : 0 < T2a) (hT2Ra : T2a ≤ δ * Real.sqrt 2) (hz2a : 2 * Real.pi * |c| * T2a ^ 3 ≤ 1)
+    (hT2pa : 0 < T2pa) (hT2pKa : T2pa ≤ δ)
+    (hQ2a : 4 * Real.pi * s * T2pa ^ 2 + 2 * Real.pi * |c| * T2pa ^ 3 ≤ 1)
+    (ε1 : ℝ)
+    (ht1a : 2 * (r1 - δ) ^ j * (3 / (2 * Real.pi * (s * δ))) ≤ ε1 / 4)
+    (ht2a : 2 * (r1 + U2) ^ j * (3 / (2 * Real.pi * (s * δ))) ≤ ε1 / 4)
+    (hsuma : ∑ i ∈ Finset.range (j + 1),
+          ‖(((j.choose i : ℕ) : ℂ) * (r1 : ℂ) ^ (j - i))‖ *
+            (saddleTotalErr i (-(-c)) s δ (δ * Real.sqrt 2) T2a T2pa nna nnEa + saddleTotalErr i (-c) s δ (δ * Real.sqrt 2) Ta Tpa na nEa) ≤ ε1 / 2)
+    (Tb Tpb T2b T2pb : ℝ) (nb nEb nnb nnEb : ℕ)
+    (hnb : 0 < nb) (hnEb : 0 < nEb) (hn2b : 0 < nnb) (hnE2b : 0 < nnEb)
+    (hTb : 0 < Tb) (hTRb : Tb ≤ δ * Real.sqrt 2) (hzb : 2 * Real.pi * |c| * Tb ^ 3 ≤ 1)
+    (hTpb : 0 < Tpb) (hTpKb : Tpb ≤ δ)
+    (hQb : 4 * Real.pi * s * Tpb ^ 2 + 2 * Real.pi * |c| * Tpb ^ 3 ≤ 1)
+    (hT2b : 0 < T2b) (hT2Rb : T2b ≤ δ * Real.sqrt 2) (hz2b : 2 * Real.pi * |c| * T2b ^ 3 ≤ 1)
+    (hT2pb : 0 < T2pb) (hT2pKb : T2pb ≤ δ)
+    (hQ2b : 4 * Real.pi * s * T2pb ^ 2 + 2 * Real.pi * |c| * T2pb ^ 3 ≤ 1)
+    (ε2 : ℝ)
+    (ht1b : 2 * (r2 - δ) ^ j * (3 / (2 * Real.pi * (s * δ))) ≤ ε2 / 4)
+    (ht2b : 2 * (r2 + V2) ^ j * (3 / (2 * Real.pi * (s * δ))) ≤ ε2 / 4)
+    (hsumb : ∑ i ∈ Finset.range (j + 1),
+          ‖(((j.choose i : ℕ) : ℂ) * (r2 : ℂ) ^ (j - i))‖ *
+            (saddleTotalErr i (-c) s δ (δ * Real.sqrt 2) T2b T2pb nnb nnEb + saddleTotalErr i c s δ (δ * Real.sqrt 2) Tb Tpb nb nEb) ≤ ε2 / 2)
+    :
+    ‖(∫ y in A..B, airyPhaseTerm c η4 η3 η0 j y) -
+        (airyConvexMain c η4 η3 η0 r1 s δ j na nEa nna nnEa +
+          airyConcaveMain c η4 η3 η0 r2 s δ j nb nEb nnb nnEb)‖ ≤
+      ε1 + ε2 + 2 * (r1 - U1) ^ j * (3 / (2 * Real.pi * (3 * |c| * δ ^ 2))) +
+        4 * (r2 - V1) ^ j * (3 / (2 * Real.pi * (3 * |c| * δ ^ 2))) +
+        2 * B ^ j * (3 / (2 * Real.pi * (3 * |c| * δ ^ 2))) := by
+  have hspos : 0 < s := by
+    rw [hs]
+    exact div_pos (by nlinarith [mul_neg_of_neg_of_pos hc (sub_pos.2 hr)]) (by norm_num)
+  have hr0 : 0 ≤ r1 - U1 := hA.trans hAl
+  have hr20 : 0 ≤ r2 - V1 := by linarith
+  have h1 := airy_eval_convex_saddle c η4 η3 η0 r1 s δ U1 U2 j (by rw [hη4, hs]; ring)
+    (by rw [hη4, hη3]; ring) hspos hδ hU1 hU2 hcU1 hcU2 hr0 Ta Tpa T2a T2pa na nEa nna nnEa hna hnEa hn2a hnE2a hTa hTRa hza hTpa hTpKa hQa hT2a hT2Ra hz2a hT2pa hT2pKa hQ2a ε1 ht1a ht2a hsuma
+  have h2 := airy_eval_real_saddle c η4 η3 η0 r2 s δ V1 V2 j (by rw [hη4, hs]; ring)
+    (by rw [hη4, hη3]; ring) hspos hδ hV1 hV2 hcV1 hcV2 hr20 Tb Tpb T2b T2pb nb nEb nnb nnEb hnb hnEb hn2b hnE2b hTb hTRb hzb hTpb hTpKb hQb hT2b hT2Rb hz2b hT2pb hT2pKb hQ2b ε2 ht1b ht2b hsumb
+  exact airy_two_saddle_assemble c η4 η3 η0 r1 r2 δ A B U1 U2 V1 V2 j hc.ne hη4 hη3 hδ hr.le
+    hU1 hU2 hV1 hV2 hA hAl hmid hB _ _ ε1 ε2 h1 h2
 
 end ThreeTen
 end DirichletDivisor

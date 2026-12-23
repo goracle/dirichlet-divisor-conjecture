@@ -207,3 +207,4 @@ OPEN: (1) one dispatcher `airy_interval_eval` for ∫_a^b airyPhaseTerm c η4 η
 `airy_eval_convex_saddle` (AiryConvexSaddle): evaluator at the convex root (3cy0+η4 = s>0) as the conjugate of `airy_eval_real_saddle` for (−c,−η4,−η3,−η0); same ε-explicit parameter hypotheses.
 `AiryTwoRootStretch`: with η4=-(3c(r1+r2)/2), η3=3c r1 r2, van der Corput stretch bounds: `airy_stretch_left/right` (2b^j K), `airy_stretch_mid` (4b^j K, cut at inflection), K=3/(2π·3|c|d²), d = distance to roots. Next: window+stretch assembly (concave/convex by sign of c).
 `airy_two_saddle_assemble` (AiryTwoRootStretch): ‖∫_A^B − (E1+E2)‖ ≤ ε1+ε2+2(r1−U1)^jK+4(r2−V1)^jK+2B^jK given two window evaluations (any of concave/convex evaluators) and radii ≥ d.
+`airy_two_saddle_eval_pos/neg` (AiryTwoRootStretch): full two-saddle evaluation on [A,B] (c>0: r1 concave/r2 convex; c<0 reversed); main terms are defs `airyConcaveMain`/`airyConvexMain`.
