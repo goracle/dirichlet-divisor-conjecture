@@ -68,9 +68,25 @@ theorem mordellCoefRecSeq_succ_head_eq (σ : ℝ) (n : ℕ)
       (∑ i ∈ Finset.range (n + 1),
         mordellHcoef (i + 1) * mordellCoef σ (n - i)) +
         mordellHcoef 0 * mordellCoef σ (n + 1) := by
-    simpa only [Nat.sub_zero] using
-      (Finset.sum_range_succ'
-        (fun i => mordellHcoef i * mordellCoef σ (n + 1 - i)) (n + 1))
+    have hsucc := Finset.sum_range_succ'
+      (fun i => mordellHcoef i * mordellCoef σ (n + 1 - i)) (n + 1)
+    have hlen : n + 1 + 1 = n + 2 := by omega
+    rw [hlen] at hsucc
+    calc
+      (∑ i ∈ Finset.range (n + 2),
+          mordellHcoef i * mordellCoef σ (n + 1 - i)) =
+        (∑ i ∈ Finset.range (n + 1),
+          mordellHcoef (i + 1) * mordellCoef σ (n + 1 - (i + 1))) +
+          mordellHcoef 0 * mordellCoef σ (n + 1) := hsucc
+      _ = (∑ i ∈ Finset.range (n + 1),
+          mordellHcoef (i + 1) * mordellCoef σ (n - i)) +
+          mordellHcoef 0 * mordellCoef σ (n + 1) := by
+        congr 1
+        apply Finset.sum_congr rfl
+        intro i hi
+        have hi' : i ≤ n := by
+          exact Nat.le_of_lt_succ (Finset.mem_range.mp hi)
+        rw [show n + 1 - (i + 1) = n - i by omega]
   have hconv := mordellCoef_recursion σ (n + 1)
   rw [hsplit] at hconv
   have hconv' :
