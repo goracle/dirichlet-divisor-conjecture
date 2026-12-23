@@ -338,8 +338,14 @@ theorem mordellWatsonFactorIndexTemporaries_fits
     (2 * (m : ℤ) + 1).natAbs <
         2 ^ mordellNatBitWidth (2 * N + 1) := by
   have hcap := mordellNatBitWidth_spec (2 * N + 1)
-  have hdouble : (2 * (m : ℤ)).natAbs = 2 * m := by simp
-  have hodd : (2 * (m : ℤ) + 1).natAbs = 2 * m + 1 := by simp
+  have hdouble : (2 * (m : ℤ)).natAbs = 2 * m := by
+    have heq : 2 * (m : ℤ) = ((2 * m : ℕ) : ℤ) := by push_cast; ring
+    rw [heq]
+    simp
+  have hodd : (2 * (m : ℤ) + 1).natAbs = 2 * m + 1 := by
+    have heq : 2 * (m : ℤ) + 1 = ((2 * m + 1 : ℕ) : ℤ) := by push_cast; ring
+    rw [heq]
+    simp
   constructor
   · rw [hdouble]
     exact lt_of_le_of_lt (by omega : 2 * m ≤ 2 * N + 1) hcap
