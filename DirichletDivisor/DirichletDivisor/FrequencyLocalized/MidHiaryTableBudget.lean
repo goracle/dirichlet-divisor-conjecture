@@ -66,7 +66,7 @@ theorem mid_hiary_grid_prefactor_le_logpow
         (pow_le_pow_left₀ hν hνbound 30) (by positivity)
     _ = (105 ^ 6 * 50 ^ 20 * Cν ^ 30) *
         (Real.log (N : ℝ) + 1) ^ 60 := by
-      rw [mul_pow, ← pow_mul]
+      rw [mul_pow, ← pow_mul, show 2 * 30 = 60 by norm_num]
       ring
 
 /-- A concrete logarithmic envelope at the exponent needed for the
