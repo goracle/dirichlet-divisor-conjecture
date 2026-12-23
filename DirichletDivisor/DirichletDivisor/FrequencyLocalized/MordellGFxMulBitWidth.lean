@@ -54,7 +54,8 @@ theorem mordellIntNatAbs_sub_le (x y : ℤ) :
       (x.natAbs : ℝ) + (y.natAbs : ℝ) := by
     rw [mordellIntNatAbsCast, Int.cast_sub,
       mordellIntNatAbsCast, mordellIntNatAbsCast]
-    exact abs_sub_le _ _
+    simpa only [sub_eq_add_neg, abs_neg] using
+      (abs_add_le (x : ℝ) (-(y : ℝ)))
   exact_mod_cast h
 
 /-- The difference of two products with coordinate widths A and B
@@ -88,10 +89,10 @@ as rdivG with divisor 2^p. -/
 theorem mordellRdiv_eq_rdivG (x : ℤ) (p : ℕ) :
     GFx.rdiv x p = GFx.rdivG x (2 ^ p) := by
   unfold GFx.rdiv GFx.rdivG
-  congr 1
-  · rfl
-  · rw [pow_succ]
+  have hden : (2 ^ (p + 1) : ℤ) = 2 * (2 ^ p : ℤ) := by
+    rw [pow_succ]
     ring
+  rw [hden]
 
 /-- The fixed-point power-of-two rounding cannot increase integer
 absolute value. -/
