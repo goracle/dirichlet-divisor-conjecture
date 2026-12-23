@@ -309,5 +309,31 @@ theorem mordellPiFx_and_partialSums_fit (P : ℕ) :
   · intro n hn
     exact lt_of_lt_of_le (h239 n hn) (mordellTwoPow_mono hSum)
 
+
+/-! ## Instantiated schoolbook bit cost for Machin pi -/
+
+/-- The complete literal Machin construction has the already-derived
+workspace width W(P), including its powers, denominators, quotient words,
+partial sums, and final piFx linear combination. -/
+def mordellPiConstructionSchoolbookBitCost
+    (Cword P : ℕ) : ℕ :=
+  mordellPiConstructionPrimitiveOperations P *
+    (Cword * mordellPiWorkspaceBitBudget P ^ 2)
+
+/-- Schoolbook bit cost of the literal Machin-pi construction with its
+own source-derived workspace substituted, not a free width parameter. -/
+theorem mordellPiConstructionSchoolbookBitCost_le
+    (Cword P : ℕ) :
+    mordellPiConstructionSchoolbookBitCost Cword P ≤
+      (8 * P ^ 2 + 10 * P + 3) * Cword *
+        mordellPiWorkspaceBitBudget P ^ 2 := by
+  unfold mordellPiConstructionSchoolbookBitCost
+  calc
+    _ ≤ (8 * P ^ 2 + 10 * P + 3) *
+        (Cword * mordellPiWorkspaceBitBudget P ^ 2) :=
+      Nat.mul_le_mul_right _
+        (mordellPiConstructionPrimitiveOperations_le P)
+    _ = _ := by ring
+
 end ThreeTen
 end DirichletDivisor
