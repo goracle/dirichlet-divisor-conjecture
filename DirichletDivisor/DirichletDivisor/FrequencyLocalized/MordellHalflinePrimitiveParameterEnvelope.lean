@@ -193,7 +193,7 @@ theorem mordellHalflineEPrimitiveClosedPolynomialEnvelope_le_30000_square
                   (Nat.add_le_add
                     (Nat.add_le_add
                       (Nat.mul_le_mul_left 19 hN2)
-                      (Nat.mul_le_mul_left 2 hN2))
+                      (Nat.mul_le_mul_left 2 (le_trans hN hTle)))
                     (Nat.mul_le_mul_left 28 hL2'))
                   (Nat.mul_le_mul_left 4 hLsmall))
                 (Nat.mul_le_mul_left 24 hP2))

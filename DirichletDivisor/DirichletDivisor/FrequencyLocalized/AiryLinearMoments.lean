@@ -130,11 +130,13 @@ theorem airy_moment_integral (c η4 η3 η0 : ℝ) (hη3 : η3 ≠ 0) (a b : ℝ
         ((m.choose i : ℂ) * (c : ℂ) ^ i * (η4 : ℂ) ^ (m - i) *
           Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (η0 : ℂ))) *
         ((y : ℂ) ^ (j + 2 * m + i) * Complex.exp (airyLinZ η3 * (y : ℂ))) := by
-        first
-          | rw [intervalIntegral.integral_finsetSum
-              (fun i _ => (continuous_const.mul (linTerm_cont (airyLinZ η3) _)).intervalIntegrable a b)]
-          | rw [intervalIntegral.integral_finset_sum
-              (fun i _ => (continuous_const.mul (linTerm_cont (airyLinZ η3) _)).intervalIntegrable a b)]
+        have hint : ∀ i ∈ Finset.range (m + 1), IntervalIntegrable
+            (fun y : ℝ => ((m.choose i : ℂ) * (c : ℂ) ^ i * (η4 : ℂ) ^ (m - i) *
+              Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (η0 : ℂ))) *
+              ((y : ℂ) ^ (j + 2 * m + i) * Complex.exp (airyLinZ η3 * (y : ℂ))))
+            MeasureTheory.volume a b :=
+          fun i _ => (continuous_const.mul (linTerm_cont (airyLinZ η3) (j + 2 * m + i))).intervalIntegrable a b
+        exact intervalIntegral.integral_finsetSum hint
     _ = _ := by
         refine Finset.sum_congr rfl (fun i _ => ?_)
         rw [intervalIntegral.integral_const_mul, linMomZ_integral _ hz]
