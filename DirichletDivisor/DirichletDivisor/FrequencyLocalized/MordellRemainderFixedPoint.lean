@@ -549,5 +549,152 @@ theorem mordellRapproxWeightFxRat_error
     mordellRateInvFxErrorBound] using hbound
 
 
+
+/-! ### Uniform finite-cutoff bounds and the fully concrete remainder -/
+
+/-- The per-index reciprocal-rate weight error, summed over the actual finite
+Taylor range.  This sum is a deliberately simple uniform envelope: it avoids
+an additional factorial-monotonicity argument and is directly computable. -/
+noncomputable def mordellRapproxWeightFxRatErrorSum
+    (p P Q Jr : ℕ) (u : ℝ) (K : ℕ) : ℝ :=
+  ∑ j ∈ Finset.range Jr,
+    mordellRapproxWeightFxErrorBound p P Q j (u + K)
+
+/-- Exact norm envelope for one analytic factorial/rate weight, using
+the bound ‖rate⁻¹‖ ≤ 1/(6v). -/
+def mordellRapproxWeightNormBound (u : ℝ) (K j : ℕ) : ℝ :=
+  (j.factorial : ℝ) * (1 / (6 * (u + K))) ^ (j + 1)
+
+/-- Uniform norm envelope summed over the finite Taylor range. -/
+def mordellRapproxWeightFxRatNormSum
+    (Jr : ℕ) (u : ℝ) (K : ℕ) : ℝ :=
+  ∑ j ∈ Finset.range Jr, mordellRapproxWeightNormBound u K j
+
+theorem mordellRapproxWeightFxErrorBound_nonneg
+    (p P Q j : ℕ) (v : ℝ) (hv : 0 < v) :
+    0 ≤ mordellRapproxWeightFxErrorBound p P Q j v := by
+  unfold mordellRapproxWeightFxErrorBound mordellRateInvFxErrorBound
+  positivity
+
+theorem mordellRapproxWeightNormBound_nonneg
+    (u : ℝ) (K j : ℕ) (hv : 0 < u + K) :
+    0 ≤ mordellRapproxWeightNormBound u K j := by
+  unfold mordellRapproxWeightNormBound
+  positivity
+
+theorem mordellRapproxWeight_norm_le
+    (u : ℝ) (K j : ℕ) (hv : 0 < u + K) :
+    ‖mordellRapproxWeight u K j‖ ≤ mordellRapproxWeightNormBound u K j := by
+  rw [mordellRapproxWeight_eq_inv_pow, norm_mul, norm_pow]
+  have hfact : ‖(j.factorial : ℂ)‖ = (j.factorial : ℝ) := by simp
+  rw [hfact]
+  unfold mordellRapproxWeightNormBound
+  exact mul_le_mul_of_nonneg_left
+    (pow_le_pow_left₀ (norm_nonneg _)
+      (norm_rate_inv_le (u + K) hv) (j + 1))
+    (by positivity)
+
+theorem mordellRapproxWeightFxRatErrorSum_nonneg
+    (p P Q Jr : ℕ) (u : ℝ) (K : ℕ) (hv : 0 < u + K) :
+    0 ≤ mordellRapproxWeightFxRatErrorSum p P Q Jr u K := by
+  unfold mordellRapproxWeightFxRatErrorSum
+  apply Finset.sum_nonneg
+  intro j hj
+  exact mordellRapproxWeightFxErrorBound_nonneg p P Q j (u + K) hv
+
+theorem mordellRapproxWeightFxRatNormSum_nonneg
+    (Jr : ℕ) (u : ℝ) (K : ℕ) (hv : 0 < u + K) :
+    0 ≤ mordellRapproxWeightFxRatNormSum Jr u K := by
+  unfold mordellRapproxWeightFxRatNormSum
+  apply Finset.sum_nonneg
+  intro j hj
+  exact mordellRapproxWeightNormBound_nonneg u K j hv
+
+/-- Every actual rational reciprocal-rate weight word in the truncation has
+the same explicit error bound, with no residual per-index hypothesis. -/
+theorem mordellRapproxWeightFxRat_error_uniform
+    (p P Q Jr : ℕ) (vn : ℤ) (vd : ℕ) (u : ℝ) (K : ℕ)
+    (hP : 10 ≤ P) (hvn : 0 < vn) (hvd : 0 < vd)
+    (hv : u + K = (vn : ℝ) / vd) :
+    ∀ j, j < Jr →
+      ‖GFx.val p (mordellRapproxWeightFxRat p P Q vn vd j) -
+          mordellRapproxWeight u K j‖ ≤
+        mordellRapproxWeightFxRatErrorSum p P Q Jr u K := by
+  have hvpos : 0 < u + K := by rw [hv]; positivity
+  intro j hj
+  have hsingle :
+      mordellRapproxWeightFxErrorBound p P Q j (u + K) ≤
+        mordellRapproxWeightFxRatErrorSum p P Q Jr u K := by
+    unfold mordellRapproxWeightFxRatErrorSum
+    exact Finset.single_le_sum
+      (fun i hi =>
+        mordellRapproxWeightFxErrorBound_nonneg p P Q i (u + K) hvpos)
+      (Finset.mem_range.mpr hj)
+  exact (mordellRapproxWeightFxRat_error
+    p P Q K vn vd u hP hvn hvd hv j).trans hsingle
+
+/-- Every exact analytic weight in the truncation is bounded by the
+corresponding finite norm envelope. -/
+theorem mordellRapproxWeight_norm_le_uniform
+    (Jr : ℕ) (u : ℝ) (K : ℕ) (hv : 0 < u + K) :
+    ∀ j, j < Jr →
+      ‖mordellRapproxWeight u K j‖ ≤
+        mordellRapproxWeightFxRatNormSum Jr u K := by
+  intro j hj
+  have hsingle :
+      mordellRapproxWeightNormBound u K j ≤
+        mordellRapproxWeightFxRatNormSum Jr u K := by
+    unfold mordellRapproxWeightFxRatNormSum
+    exact Finset.single_le_sum
+      (fun i hi => mordellRapproxWeightNormBound_nonneg u K i hv)
+      (Finset.mem_range.mpr hj)
+  exact (mordellRapproxWeight_norm_le u K j hv).trans hsingle
+
+/-- Fully concrete finite Taylor-remainder evaluation.
+The weight stream is instantiated by the integer reciprocal-rate program,
+and its uniform error/norm contracts are discharged by finite sums over
+range Jr. No abstract weight-stream assumptions remain. -/
+theorem mordellRapproxRecursiveConcrete_error_rat
+    (σ u : ℝ) (p P Q N Jr sn sd K : ℕ) (vn : ℤ) (vd : ℕ)
+    (hsd : 0 < sd) (hσ : σ = (sn : ℝ) / sd) (hJr : Jr ≤ N)
+    (hP : 10 ≤ P) (hvn : 0 < vn) (hvd : 0 < vd)
+    (hv : u + K = (vn : ℝ) / vd) :
+    ‖(-1 : ℂ) ^ K *
+        GFx.val p
+          (mordellRapproxConcreteSumFx p P Jr sn sd
+            (fun j => mordellRapproxWeightFxRat p P Q vn vd j)) -
+        RapproxRecursive σ u K Jr‖ ≤
+      (Jr : ℝ) *
+        (1 / 2 ^ p +
+          mordellCoefFxConcreteErrorBudget σ p P N Jr sn sd *
+            mordellRapproxWeightFxRatNormSum Jr u K +
+          (mordellCoefRecFiniteNormBound σ N +
+            mordellCoefFxConcreteErrorBudget σ p P N Jr sn sd) *
+            mordellRapproxWeightFxRatErrorSum p P Q Jr u K) := by
+  have hvpos : 0 < u + K := by rw [hv]; positivity
+  let δw := mordellRapproxWeightFxRatErrorSum p P Q Jr u K
+  let Bw := mordellRapproxWeightFxRatNormSum Jr u K
+  have hδw : 0 ≤ δw := by
+    exact mordellRapproxWeightFxRatErrorSum_nonneg p P Q Jr u K hvpos
+  have hBw : 0 ≤ Bw := by
+    exact mordellRapproxWeightFxRatNormSum_nonneg Jr u K hvpos
+  have hw :
+      ∀ j, j < Jr →
+        ‖GFx.val p (mordellRapproxWeightFxRat p P Q vn vd j) -
+            mordellRapproxWeight u K j‖ ≤ δw := by
+    intro j hj
+    exact mordellRapproxWeightFxRat_error_uniform
+      p P Q Jr vn vd u K hP hvn hvd hv j hj
+  have hwnorm :
+      ∀ j, j < Jr →
+        ‖mordellRapproxWeight u K j‖ ≤ Bw := by
+    intro j hj
+    exact mordellRapproxWeight_norm_le_uniform Jr u K hvpos j hj
+  have hsum := mordellRapproxRecursiveConcrete_error
+    σ u p P N Jr sn sd K hsd hσ hJr
+    (fun j => mordellRapproxWeightFxRat p P Q vn vd j)
+    δw Bw hδw hBw hw hwnorm
+  simpa [δw, Bw] using hsum
+
 end ThreeTen
 end DirichletDivisor
