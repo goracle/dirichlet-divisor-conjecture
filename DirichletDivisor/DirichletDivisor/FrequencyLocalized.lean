@@ -38,6 +38,7 @@ import DirichletDivisor.FrequencyLocalized.CubicTableGrid
 import DirichletDivisor.FrequencyLocalized.CubicTableGridCount
 import DirichletDivisor.FrequencyLocalized.CubicTableQuery
 import DirichletDivisor.FrequencyLocalized.CubicTableFFTRow
+import DirichletDivisor.FrequencyLocalized.CubicTableFFTCost
 import DirichletDivisor.FrequencyLocalized.CubicAiryScaled
 import DirichletDivisor.FrequencyLocalized.CubicVanDerCorput
 import DirichletDivisor.FrequencyLocalized.CubicParitySplit
