@@ -302,7 +302,6 @@ theorem mid_hiary_actual_six_grid_shell_sum_le
         1 = 1 * 1 := by ring
         _ ≤ (50 : ℝ) ^ 4 * (ν j) ^ 6 :=
           mul_le_mul h50 hνpow (by norm_num) (by positivity)
-        _ = (50 : ℝ) ^ 4 * (ν j) ^ 6 := by ring
     have hKpos : 0 < K j := by linarith
     have hQmaxpos : 0 < max 1 (Q j) := by positivity
     have hKpow :
@@ -319,9 +318,6 @@ theorem mid_hiary_actual_six_grid_shell_sum_le
       have hNpow : 0 < (N : ℝ) ^ (3 / 10 : ℝ) := by positivity
       have h2pow : 0 < (2 : ℝ) ^ j := by positivity
       exact lt_of_lt_of_le (mul_pos h2pow hNpow) (hX j)
-    have hcap0 :
-        0 ≤ 2 * (N : ℝ) ^ (11 / 30 : ℝ) / X j := by
-      positivity
     have hQmax :
         max 1 (Q j) ≤
           max 1 (2 * (N : ℝ) ^ (11 / 30 : ℝ) / X j) :=
@@ -337,8 +333,7 @@ theorem mid_hiary_actual_six_grid_shell_sum_le
     calc
       105 ^ 6 * (Nt j) ^ 3 * M j
           ≤ midHiaryGridPrefactor (midHiaryLambda (ν j)) *
-              (max 1 (Q j)) ^ 4 := by
-            simpa [hKpow] using hcount
+              (max 1 (Q j)) ^ 4 := hcount
       _ ≤ midHiaryGridPrefactor (midHiaryLambda (ν j)) *
             (max 1 (2 * (N : ℝ) ^ (11 / 30 : ℝ) / X j)) ^ 4 :=
           mul_le_mul_of_nonneg_left hQpow (by positivity)
