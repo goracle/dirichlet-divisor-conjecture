@@ -106,10 +106,7 @@ theorem mordellEntireEInitialWorkspaceBitBudget_mono
     mordellEntireEInitialWorkspaceBitBudget p vn vd sn sd ≤
       mordellEntireEInitialWorkspaceBitBudget p vn' vd sn sd := by
   have hlin : vn * sd ≤ vn' * sd := Nat.mul_le_mul_right sd hvn
-  have hsquare : (vn * sd) ^ 2 ≤ (vn' * sd) ^ 2 := by
-    change (vn * sd) * (vn * sd) ≤
-      (vn' * sd) * (vn' * sd)
-    exact Nat.mul_le_mul hlin hlin
+  have hsquare : (vn * sd) ^ 2 ≤ (vn' * sd) ^ 2 := Nat.pow_le_pow_left hlin 2
   have hroot :=
     mordellSqrtRatFxWorkspaceBitBudget_mono p (d := 2 * (vd * sn) ^ 2) hsquare
   have hlinear := mordellNatBitWidth_monotone hlin
@@ -123,9 +120,11 @@ theorem mordellEntireEInputWorkspaceBitBudget_mono
     (p P : ℕ) {vn vn' vd sn sd : ℕ} (hvn : vn ≤ vn') :
     mordellEntireEInputWorkspaceBitBudget p P vn vd sn sd ≤
       mordellEntireEInputWorkspaceBitBudget p P vn' vd sn sd := by
-  have hw := mordellWFxRatNumeratorBitBudget_mono p P (sd := sd) hvn
-  have hdiv := mordellRdivGWorkspaceBitBudget_mono
-    hw le_rfl
+  have hw : mordellWFxRatNumeratorBitBudget p P vn sd ≤
+      mordellWFxRatNumeratorBitBudget p P vn' sd :=
+    mordellWFxRatNumeratorBitBudget_mono p P hvn
+  have hdiv := mordellRdivGWorkspaceBitBudget_mono hw
+    (le_refl (mordellWFxRatDenominatorBitBudget P vd sn))
   have hinit :=
     mordellEntireEInitialWorkspaceBitBudget_mono p vd sd (sn := sn) hvn
   unfold mordellEntireEInputWorkspaceBitBudget
@@ -139,10 +138,7 @@ theorem mordellEntireStartBitBudget_mono
     mordellEntireStartBitBudget p vn sd ≤
       mordellEntireStartBitBudget p vn' sd := by
   have hlin : vn * sd ≤ vn' * sd := Nat.mul_le_mul_right sd hvn
-  have hsquare : (vn * sd) ^ 2 ≤ (vn' * sd) ^ 2 := by
-    change (vn * sd) * (vn * sd) ≤
-      (vn' * sd) * (vn' * sd)
-    exact Nat.mul_le_mul hlin hlin
+  have hsquare : (vn * sd) ^ 2 ≤ (vn' * sd) ^ 2 := Nat.pow_le_pow_left hlin 2
   unfold mordellEntireStartBitBudget
   exact max_le_max le_rfl
     (mordellSqrtRatFxBitBudget_mono p hsquare)
@@ -185,7 +181,9 @@ theorem mordellEntireCoreWorkspaceBitBudget_mono
     (hK : K ≤ K') (hvn : vn ≤ vn') :
     mordellEntireCoreWorkspaceBitBudget p P K vn vd sn sd ≤
       mordellEntireCoreWorkspaceBitBudget p P K' vn' vd sn sd := by
-  have hw := mordellWFxRatNumeratorBitBudget_mono p P (sd := sd) hvn
+  have hw : mordellWFxRatNumeratorBitBudget p P vn sd ≤
+      mordellWFxRatNumeratorBitBudget p P vn' sd :=
+    mordellWFxRatNumeratorBitBudget_mono p P hvn
   have hstart := mordellEntireStartBitBudget_mono p sd hvn
   have hratio := mordellEntireRatioBitBudget_mono p P vd sn sd hvn
   have hchain := mordellEntireChainBitBudget_mono
@@ -240,9 +238,11 @@ theorem mordellWatsonEInputWorkspaceBitBudget_mono
     (p P Q sn sd vd : ℕ) {vn vn' : ℕ} (hvn : vn ≤ vn') :
     mordellWatsonEInputWorkspaceBitBudget p P Q sn sd vn vd ≤
       mordellWatsonEInputWorkspaceBitBudget p P Q sn sd vn' vd := by
-  have hrho := mordellRdivGWorkspaceBitBudget_mono le_rfl
+  have hrho := mordellRdivGWorkspaceBitBudget_mono
+    (le_refl (mordellRhoNumeratorBitBudget p P (sn : ℤ) vd))
     (mordellRhoDenominatorBitBudget_mono P sd hvn)
-  have hrate := mordellRdivGWorkspaceBitBudget_mono le_rfl
+  have hrate := mordellRdivGWorkspaceBitBudget_mono
+    (le_refl (mordellRatInvNumeratorBitBudget p P Q vd))
     (mordellRatInvDenominatorBitBudget_mono P Q hvn)
   unfold mordellWatsonEInputWorkspaceBitBudget
   exact max_le_max le_rfl
@@ -293,18 +293,18 @@ theorem mordellEFxEffectiveCoreWorkspaceBitBudget_le_parameter
         M vd sn sd) := by
   cases hsel : mordellWatsonSafeSelector N sn sd vn vd with
   | true =>
-      simp [mordellEFxEffectiveCoreWorkspaceBitBudget, hsel]
+      rw [mordellEFxEffectiveCoreWorkspaceBitBudget, if_pos hsel]
       exact le_trans
         (mordellWatsonCoreWorkspaceBitBudget_le_parameter
           p P Q N sn sd vd vn M)
-        (Nat.le_max_left _ _)
+        (le_max_left _ _)
   | false =>
       have hcut :=
         mordellEntireCutoff_le_parameter sn sd vn vd M m hvn
       have hcore := mordellEntireCoreWorkspaceBitBudget_mono
         p P vd sn sd hcut hvn
-      simp [mordellEFxEffectiveCoreWorkspaceBitBudget, hsel]
-      exact le_trans hcore (Nat.le_max_right _ _)
+      rw [mordellEFxEffectiveCoreWorkspaceBitBudget, if_neg (by simp [hsel])]
+      exact le_trans hcore (le_max_right _ _)
 
 /-- Both branch-specific rational-input workspaces are covered by the
 two-branch parameter envelope. -/
@@ -317,17 +317,17 @@ theorem mordellEFxEffectiveInputWorkspaceBitBudget_le_parameter
       (mordellEntireEInputWorkspaceBitBudget p P M vd sn sd) := by
   cases hsel : mordellWatsonSafeSelector N sn sd vn vd with
   | true =>
-      simp [mordellEFxEffectiveInputWorkspaceBitBudget, hsel]
+      rw [mordellEFxEffectiveInputWorkspaceBitBudget, if_pos hsel]
       exact le_trans
         (mordellWatsonEInputWorkspaceBitBudget_mono
           p P Q sn sd vd hvn)
-        (Nat.le_max_left _ _)
+        (le_max_left _ _)
   | false =>
-      simp [mordellEFxEffectiveInputWorkspaceBitBudget, hsel]
+      rw [mordellEFxEffectiveInputWorkspaceBitBudget, if_neg (by simp [hsel])]
       exact le_trans
         (mordellEntireEInputWorkspaceBitBudget_mono
           p P (vd := vd) (sn := sn) (sd := sd) hvn)
-        (Nat.le_max_right _ _)
+        (le_max_right _ _)
 
 /-- The actual selected core-plus-input workspace is bounded by the
 parameter-only max of both possible branches. -/
