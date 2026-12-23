@@ -4100,3 +4100,27 @@ remain untouched.
 **Validation state:** source and umbrella import are on `main`; this new
 module requires targeted and full local Lake builds. No completion percentage
 is increased until validated.
+
+## 2026-12-23 low-mode: division-free geometric leaf identities
+
+Added two complementary pieces for the `\tau=0` leaf.
+
+First, `ThetaZeroLeaf.lean` now proves the division-free geometric-sum
+identities
+`S(2m)=S(m)(1+u^m)` and
+`S(2m+1)=S(2m)+u^{2m}`, where `S(n)=thetaSum n z 0` and
+`u=unitPhase z`. The doubling identity is valid at `z=0), so it does
+not introduce the removable-singularity issue in the quotient formula.
+
+Second, added `ThetaGeometricPairFixedPoint.lean` and registered it in
+the umbrella. It defines the binary fixed-point pair (power, partial sum)
+and the exact even/odd pair identities. Its recursive index is halved at
+each level; updates use rounded Gaussian multiplication and exact addition,
+not division by `u-1`.
+
+**Validation state:** source, umbrella import, and roadmap are on `main`.
+The new geometric identities and binary pair module have not yet been
+checked by the user's local Lake build. The proof of the numerical
+error recurrence and instantiation of `ThetaFixedPointGeometricLeaf`
+are the next tasks. The centered half-line magnitude contract remains
+separate.
