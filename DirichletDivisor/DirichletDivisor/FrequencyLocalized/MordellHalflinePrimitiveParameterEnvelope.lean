@@ -156,7 +156,11 @@ theorem mordellHalflineEPrimitiveClosedPolynomialEnvelope_le_30000_square
   have hp : p ≤ T := by dsimp [T, mordellHalflineEPrimitiveParameterSum]; omega
   have hQ : Q ≤ T := by dsimp [T, mordellHalflineEPrimitiveParameterSum]; omega
   have hT : 1 ≤ T := by dsimp [T, mordellHalflineEPrimitiveParameterSum]; omega
-  have hTle : T ≤ T ^ 2 := by nlinarith
+  have hTle : T ≤ T ^ 2 := by
+    calc
+      T = T * 1 := by simp
+      _ ≤ T * T := Nat.mul_le_mul_left T (by omega)
+      _ = T ^ 2 := by ring
   have hT2 : 1 ≤ T ^ 2 := le_trans hT hTle
   have hN2 : N ^ 2 ≤ T ^ 2 := Nat.pow_le_pow_left hN 2
   have hP2 : P ^ 2 ≤ T ^ 2 := Nat.pow_le_pow_left hP 2
