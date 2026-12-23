@@ -60,7 +60,7 @@ theorem mordellCoefFxTable_succ_head
 /-- The accumulated uniform error budget.  Each stage retains the previous budget and adds
 the error for one more convolution update.  Retaining the old budget makes it monotone in n,
 which lets the same bound cover every entry already stored in the table. -/
-def mordellCoefFxErrorBudget
+noncomputable def mordellCoefFxErrorBudget
     (p : ℕ) (δ₀ δg δh Bh Bc : ℝ) : ℕ → ℝ
   | 0 => δ₀
   | n + 1 =>
@@ -130,6 +130,9 @@ theorem mordellCoefFxTable_error
       intro k hk
       have hk0 : k = 0 := by omega
       subst k
+      have h0 : mordellCoefFxErrorBudget p δ₀ δg δh Bh Bc 0 = δ₀ := by
+        simp [mordellCoefFxErrorBudget]
+      rw [h0]
       simpa [mordellCoefFxTable] using hinit
   | succ n ih =>
       intro k hk

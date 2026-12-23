@@ -81,8 +81,7 @@ theorem quadWindow_integral_split (α β θ c w : ℝ) (hβ : 0 < β) (j : ℕ) 
   rw [intervalIntegral.integral_congr (fun y _ => quadWindow_integrand α β θ c w hβ j y),
     intervalIntegral.integral_sub (quadWindow_integrand_integrable α β θ c w j a d),
     intervalIntegral.integral_const_mul]
-  · exact ((quadWindow_integrand_integrable' (α - 2 * β * w) β θ c (-(θ * w)) j a d).const_mul _)
-  · exact (quadWindow_integrand_integrable' (α - 2 * β * w) β θ c (-(θ * w)) j a d).const_mul _
+  exact (quadWindow_integrand_integrable' (α - 2 * β * w) β θ c (-(θ * w)) j a d).const_mul _
 
 /-- **Lemma 5.5 reduced form, `θ > 0`, no contour rotation.** -/
 theorem quadWindow_pos_reduce (α β θ c K w : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
@@ -91,15 +90,15 @@ theorem quadWindow_pos_reduce (α β θ c K w : ℝ) (j : ℕ) (hβ : 0 < β) (h
     (hab2 : a ≤ ((α - 2 * β * w) - g2) / θ) (hbd2 : ((α - 2 * β * w) + g2) / θ ≤ d)
     (hdK : d ≤ K) :
     ‖(∫ y in a..d, quadOuterTermLin 0 α β θ c w j y) -
-        (2 * fresnelInf β *
-            ∫ y in a..(α - g1) / θ,
-              airyPhaseTerm c (θ ^ 2 / (4 * β)) ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j y -
+        ((2 * fresnelInf β *
+            (∫ y in a..(α - g1) / θ,
+              airyPhaseTerm c (θ ^ 2 / (4 * β)) ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j y)) -
           Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α * w - β * w ^ 2 : ℝ) : ℂ)) *
             (2 * fresnelInf β *
-              ∫ y in a..((α - 2 * β * w) - g2) / θ,
+              (∫ y in a..((α - 2 * β * w) - g2) / θ,
                 airyPhaseTerm c (θ ^ 2 / (4 * β))
                   ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
-                  ((α - 2 * β * w) ^ 2 / (4 * β)) j y))‖ ≤
+                  ((α - 2 * β * w) ^ 2 / (4 * β)) j y))))‖ ≤
       (2 * (K ^ j * quadOuterSideRate β g1) * K + K ^ j * (4 / Real.sqrt β) * (2 * g1 / |θ|)) +
       (2 * (K ^ j * quadOuterSideRate β g2) * K + K ^ j * (4 / Real.sqrt β) * (2 * g2 / |θ|)) := by
   have h1 := quadOuter_linear_split_posθ_budgetLin 0 α β θ c K j hβ hK hθ g1 a d hg1 ha hab1 hbd1 hdK
