@@ -44,9 +44,10 @@ theorem sum_mul_err (s : Finset ℕ) (x y x' y' : ℕ → ℂ) (C B a b : ℝ)
         rw [norm_mul, norm_mul]
         have hx' := norm_le_add_of_sub_le (x m) (x' m) C a (hC m hm) (ha m hm)
         have h1 := mul_le_mul (ha m hm) (hB m hm) (norm_nonneg _) ha0
-        have h2 := mul_le_mul hx' (hb m hm) (norm_nonneg _) (by linarith [norm_nonneg (x m)])
+        have h2 := mul_le_mul hx' (hb m hm) (norm_nonneg _) (by linarith [norm_nonneg (x m), hC m hm])
         linarith
-    _ = (s.card : ℝ) * (a * B + (C + a) * b) := by simp
+    _ = (s.card : ℝ) * (a * B + (C + a) * b) := by
+        rw [Finset.sum_const, nsmul_eq_mul]
 
 theorem sum_mul_norm_le (s : Finset ℕ) (x y : ℕ → ℂ) (C B : ℝ)
     (hC : ∀ m ∈ s, ‖x m‖ ≤ C) (hB : ∀ m ∈ s, ‖y m‖ ≤ B) (hC0 : 0 ≤ C) :
@@ -57,7 +58,8 @@ theorem sum_mul_norm_le (s : Finset ℕ) (x y : ℕ → ℂ) (C B : ℝ)
         intro m hm
         rw [norm_mul]
         exact mul_le_mul (hC m hm) (hB m hm) (norm_nonneg _) hC0
-    _ = (s.card : ℝ) * (C * B) := by simp
+    _ = (s.card : ℝ) * (C * B) := by
+        rw [Finset.sum_const, nsmul_eq_mul]
 
 /-- The rounded counterpart of `saddleTotalApprox`, built from arbitrary ingredient lists. -/
 noncomputable def saddleApproxRounded (nd n : ℕ) (x y z w : ℕ → ℂ) (ph : ℂ) : ℂ :=
@@ -82,7 +84,7 @@ theorem saddleApprox_rounding_err (i : ℕ) (c β K : ℝ) (n nE : ℕ)
       ‖w' p - ((endMomentFull (endRate c β K) p : ℝ) : ℂ)‖ ≤ b2)
     (ha3 : ‖ph' - endPhase c β K‖ ≤ a3)
     (ha10 : 0 ≤ a1) (hb10 : 0 ≤ b1) (ha20 : 0 ≤ a2) (hb20 : 0 ≤ b2) (ha30 : 0 ≤ a3)
-    (hC20 : 0 ≤ C2) (hB20 : 0 ≤ B2) :
+    (hC20 : 0 ≤ C2) (_hB20 : 0 ≤ B2) :
     ‖saddleApproxRounded ((endPolyP i c β K nE).natDegree + 1) n x' y' z' w' ph' -
         saddleTotalApprox i c β K n nE‖ ≤
       (n : ℝ) * (a1 * B1 + (C1 + a1) * b1) +
