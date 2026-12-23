@@ -320,7 +320,9 @@ theorem mordellKernelBoundarySignedConcreteMagnitudeBound_le_of_arg_abs_le
           (2 / Real.sqrt (2 * τ))
         ≤ 4 / Real.sqrt (2 * τ) + 2 * (2 / Real.sqrt (2 * τ)) := by
           exact add_le_add_left
-            (mul_le_mul_of_nonneg_right hshiftR (div_nonneg (by norm_num) hroot.le)) _
+            (mul_le_mul_of_nonneg_right hshiftR
+              (show (0 : ℝ) ≤ 2 / Real.sqrt (2 * τ) from
+                div_nonneg (by norm_num) hroot.le)) _
     _ = 8 / Real.sqrt (2 * τ) := by ring
 
 /-- Rationality of τ turns the preceding magnitude bound into the simple
