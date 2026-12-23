@@ -4165,3 +4165,37 @@ half-line magnitude estimate.
 new integral majorant, oracle instantiation, and combined theorem have not
 yet been checked by the user's local Lake build. The geometric leaf changes
 also remain pending validation. No completion percentage is increased.
+
+## 2026-12-23 low-mode: normalized boundary and operation-count caps
+
+The centered half-line bound is now propagated through the signed integer
+shift with a uniform shift length. For normalized inputs `|z| ≤ 1/2` and
+`0 < τ ≤ 1/4`, the dual-boundary argument
+`z + (2nτ - floor(2nτ)) - τ + 1/2` lies in `[-2,2]`; the zero-index
+boundary argument does as well. A centered representative of either
+argument therefore has integer shift magnitude at most two.
+
+Combining this with the paired Gaussian half-line estimate gives an exact
+kernel magnitude cap `8/√(2τ) ≤ 8√D` whenever `ThetaTauRat D τ`.
+The module now packages both signed-boundary error budgets under a common
+cap and has begun replacing the remaining `τ)-dependent prefactor and
+Gaussian-shift error terms by `√D)-dependent bounds.
+
+Also added `ThetaEvalFixedPointConcreteCost.lean` and registered it in the
+umbrella. It proves a structural count of at most
+`3 (Nat.log 2 n + 1)` rounded Gaussian products for the binary geometric
+power/sum recursion, and at most
+`q + 9 + 3 (Nat.log 2 n + 1)` including the rational phase's wide
+exponential. It separately records five outer rounded products per
+shortening level (one prefactor product and two for each boundary term).
+
+**Cost-model scope:** these are counts of `GFx.mulR` operations, not a
+complete bit-cost bound. They explicitly exclude the integer arithmetic
+for constructing the rational phase and `piFx), as well as the Mordell
+E streams, remainder tables, and signed-shift kernel words. Those components
+still need to be charged against the fixed-point arithmetic/word-cost ledger.
+
+**Validation state:** the new magnitude refinements, `√D) prefactor and
+boundary caps, and the structural cost module are on `main` but have not
+yet been checked by the user's local Lake build. No completion percentage
+is increased.
