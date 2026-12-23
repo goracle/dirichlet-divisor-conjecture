@@ -171,7 +171,7 @@ theorem mordellGRealInputFx_error (p P sn sd k : ℕ) (hsd : 0 < sd) :
       rw [← mul_pow]
       congr 1
       ring
-    rw [hneg, mul_pow, div_pow, div_pow]
+    rw [hneg, mul_pow, div_pow, ← neg_div, div_pow, ← pow_mul]
     field_simp [ne_of_gt hsdR]
     <;> ring
   rw [hfrac] at h
