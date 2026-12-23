@@ -48,7 +48,10 @@ theorem mordellWatsonSafeSelector_sound
       (4 * (N : ℝ) + 2) * (sn : ℝ) * (vd : ℝ) ^ 2
           ≤ 3 * (vn : ℝ) ^ 2 * (sd : ℝ) := by nlinarith [hcrossR]
       _ ≤ Real.pi * (vn : ℝ) ^ 2 * (sd : ℝ) :=
-        mul_le_mul_of_nonneg_right Real.pi_gt_three.le (by positivity)
+        by
+      have h := mul_le_mul_of_nonneg_right Real.pi_gt_three.le
+        (by positivity : 0 ≤ (vn : ℝ) ^ 2 * (sd : ℝ))
+      nlinarith [h]
   unfold useWatson
   constructor
   · exact hv
@@ -60,12 +63,14 @@ theorem mordellWatsonSafeSelector_sound
         (4 * (N : ℝ) + 2) * ((sn : ℝ) / sd) =
           ((4 * (N : ℝ) + 2) * (sn : ℝ) * (vd : ℝ) ^ 2) /
             ((sd : ℝ) * (vd : ℝ) ^ 2) := by
-      field_simp
+      field_simp [hsdR.ne', hvdR.ne']
+      <;> ring
     have hright :
         Real.pi * ((vn : ℝ) / vd) ^ 2 =
           (Real.pi * (vn : ℝ) ^ 2 * (sd : ℝ)) /
             ((sd : ℝ) * (vd : ℝ) ^ 2) := by
-      field_simp
+      field_simp [hsdR.ne', hvdR.ne']
+      <;> ring
     rw [hleft, hright]
     exact (div_le_div_iff₀ hden hden).2 hcrossPi
 
@@ -108,7 +113,9 @@ theorem mordellEntireBaseCutoff_spec
       2 * Real.pi * (vn : ℝ) ^ 2 * (sd : ℝ) ≤
         8 * (vn : ℝ) ^ 2 * (sd : ℝ) := by
     have hpi : 2 * Real.pi ≤ 8 := by nlinarith [Real.pi_le_four]
-    exact mul_le_mul_of_nonneg_right hpi (by positivity)
+    have h := mul_le_mul_of_nonneg_right hpi
+      (by positivity : 0 ≤ (vn : ℝ) ^ 2 * (sd : ℝ))
+    nlinarith [h]
   have hfrac :
       (2 * Real.pi * (vn : ℝ) ^ 2 * (sd : ℝ)) /
           ((vd : ℝ) ^ 2 * (sn : ℝ)) ≤
@@ -121,7 +128,7 @@ theorem mordellEntireBaseCutoff_spec
           ((vd : ℝ) ^ 2 * (sn : ℝ)) := by
     dsimp [σ, v]
     unfold mordellW
-    field_simp
+    field_simp [hsdR.ne', hvdR.ne', hsnR.ne']
     <;> ring
   have haB :
       (8 * (vn : ℝ) ^ 2 * (sd : ℝ)) /
