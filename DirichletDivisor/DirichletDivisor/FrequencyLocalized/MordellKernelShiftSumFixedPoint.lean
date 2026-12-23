@@ -160,8 +160,15 @@ theorem mordellKIntegerShiftFixedPointWord_error
                 mordellKShiftGaussian τ (v + (j : ℝ))) := by
     rw [mordellKIntegerShiftFixedPointWord_val,
       mordellK_integerShift τ v hτ b]
-    rw [hsum]
-    ring
+    calc
+      _ = (-1 : ℂ) ^ b *
+            (GFx.val p kHat - mordellK τ v) +
+          ((∑ j ∈ Finset.range b,
+              (-1 : ℂ) ^ (b - 1 - j) * GFx.val p (gHat j)) -
+            (∑ j ∈ Finset.range b,
+              (-1 : ℂ) ^ (b - 1 - j) *
+                mordellKShiftGaussian τ (v + (j : ℝ)))) := by ring
+      _ = _ := by rw [hsum]
   have hconst :
       (∑ j ∈ Finset.range b, εGaussian) =
         (b : ℝ) * εGaussian := by
