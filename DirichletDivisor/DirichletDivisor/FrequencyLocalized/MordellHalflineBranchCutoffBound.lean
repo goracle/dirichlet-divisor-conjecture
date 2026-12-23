@@ -173,15 +173,18 @@ theorem mordellEntireCutoffWorkspaceValue_le_of_selector_false
       calc
         vn = vn * 1 := by simp
         _ ≤ vn * vn := Nat.mul_le_mul_left vn (by omega)
+        _ = vn ^ 2 := by ring
     have hvnBound :
         vn ≤ mordellFalseSelectorCutoffScale N sn vd := by
-      have hmul : vn ^ 2 ≤ vn ^ 2 * sd :=
-        Nat.mul_le_mul_left (vn ^ 2) hsdOne
+      have hmul : vn ^ 2 ≤ vn ^ 2 * sd := by
+        have h := Nat.mul_le_mul_left (vn ^ 2) hsdOne
+        rwa [Nat.mul_one] at h
       exact le_trans hsq (le_trans hmul (le_of_lt hAstrict))
     have hsquareBound :
         vn ^ 2 ≤ mordellFalseSelectorCutoffScale N sn vd := by
-      have hmul : vn ^ 2 ≤ vn ^ 2 * sd :=
-        Nat.mul_le_mul_left (vn ^ 2) hsdOne
+      have hmul : vn ^ 2 ≤ vn ^ 2 * sd := by
+        have h := Nat.mul_le_mul_left (vn ^ 2) hsdOne
+        rwa [Nat.mul_one] at h
       exact le_trans hmul (le_of_lt hAstrict)
     have h8squareBound :
         8 * vn ^ 2 ≤
