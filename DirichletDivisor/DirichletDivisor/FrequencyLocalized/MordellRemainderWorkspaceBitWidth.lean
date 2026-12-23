@@ -739,5 +739,147 @@ theorem mordellRemainderCoefficientInputs_rawWorkspace_fits
 
 
 
+
+/-! ## Instantiate the persistent table with its actual H/G constructors -/
+
+/-- One concrete workspace for the low-mode remainder coefficient table:
+its H/G input constructors, all persisted coefficients, all rounded
+multiplication temporaries, and every row's partial convolution sum. -/
+def mordellRemainderConcreteCoefficientTableFullWorkspaceBitBudget
+    (p P sn sd Jr : ℕ) : ℕ :=
+  let Winput :=
+    mordellRemainderCoefficientInputWorkspaceBitBudget p P sn sd Jr
+  mordellRemainderCoefficientTableFullWorkspaceBitBudget
+    p Winput Winput Jr
+
+/-- The literal Gaussian and cosh input streams satisfy the G/H input
+width contracts required by the persistent-table recurrence theorem. -/
+theorem mordellRemainderConcreteCoefficientInputs_fit
+    (p P sn sd Jr : ℕ) (hsd : 0 < sd) :
+    (∀ j, j ≤ Jr,
+      (mordellGaussCoefInputFx p P sn sd j).re.natAbs <
+          2 ^ mordellRemainderCoefficientInputWorkspaceBitBudget
+            p P sn sd Jr ∧
+      (mordellGaussCoefInputFx p P sn sd j).im.natAbs <
+          2 ^ mordellRemainderCoefficientInputWorkspaceBitBudget
+            p P sn sd Jr) ∧
+    (∀ j, j ≤ Jr,
+      (mordellHCoefInputFx p P j).re.natAbs <
+          2 ^ mordellRemainderCoefficientInputWorkspaceBitBudget
+            p P sn sd Jr ∧
+      (mordellHCoefInputFx p P j).im.natAbs <
+          2 ^ mordellRemainderCoefficientInputWorkspaceBitBudget
+            p P sn sd Jr) := by
+  constructor
+  · intro j hj
+    have h := mordellRemainderCoefficientInputs_rawWorkspace_fits
+      p P sn sd Jr hsd j hj
+    exact ⟨h.2.2.1, h.2.2.2.1⟩
+  · intro j hj
+    have h := mordellRemainderCoefficientInputs_rawWorkspace_fits
+      p P sn sd Jr hsd j hj
+    exact ⟨h.1, h.2.1⟩
+
+/-- Every coefficient stored by the actual persistent Mordell table
+through Jr fits the concrete table workspace derived from the literal
+H/G integer constructors. -/
+theorem mordellRemainderConcreteCoefficientTable_allEntries_fit
+    (p P sn sd Jr : ℕ) (hsd : 0 < sd) :
+    ∀ k, k ≤ Jr →
+      (mordellCoefFxTable p
+        (mordellGaussCoefInputFx p P sn sd)
+        (mordellHCoefInputFx p P) Jr k).re.natAbs <
+          2 ^ mordellRemainderConcreteCoefficientTableFullWorkspaceBitBudget
+            p P sn sd Jr ∧
+      (mordellCoefFxTable p
+        (mordellGaussCoefInputFx p P sn sd)
+        (mordellHCoefInputFx p P) Jr k).im.natAbs <
+          2 ^ mordellRemainderConcreteCoefficientTableFullWorkspaceBitBudget
+            p P sn sd Jr := by
+  let Winput :=
+    mordellRemainderCoefficientInputWorkspaceBitBudget p P sn sd Jr
+  let Wfull :=
+    mordellRemainderConcreteCoefficientTableFullWorkspaceBitBudget
+      p P sn sd Jr
+  have hInputs := mordellRemainderConcreteCoefficientInputs_fit
+    p P sn sd Jr hsd
+  have hTable :=
+    mordellRemainderCoefficientTable_allEntries_fit
+      p Winput Winput Jr
+      (mordellGaussCoefInputFx p P sn sd)
+      (mordellHCoefInputFx p P)
+      hInputs.1 hInputs.2
+  have hTableW :
+      mordellRemainderCoefficientTableBitBudget Winput Winput Jr ≤ Wfull := by
+    dsimp [Wfull, mordellRemainderConcreteCoefficientTableFullWorkspaceBitBudget]
+    exact le_trans (Nat.le_max_left _ _)
+      (Nat.le_max_right _ _)
+  intro k hk
+  have h := hTable k hk
+  exact ⟨lt_of_lt_of_le h.1 (mordellTwoPow_mono hTableW),
+    lt_of_lt_of_le h.2 (mordellTwoPow_mono hTableW)⟩
+
+/-- The actual row n of the coefficient recurrence has raw product and
+partial-sum workspaces bounded by the single concrete table workspace.
+The first conjunct bounds every mulR raw temporary; the second bounds
+every intermediate sumFx prefix in that row. -/
+theorem mordellRemainderConcreteCoefficientRow_rawWorkspace_fits
+    (p P sn sd Jr n : ℕ) (hsd : 0 < sd)
+    (hn : n + 1 ≤ Jr) :
+    let Wfull :=
+      mordellRemainderConcreteCoefficientTableFullWorkspaceBitBudget
+        p P sn sd Jr
+    (∀ i < Jr,
+      mordellGFxMulRWorkspaceBitBudget p
+        (mordellRemainderCoefficientTableBitBudget
+          (mordellRemainderCoefficientInputWorkspaceBitBudget
+            p P sn sd Jr)
+          (mordellRemainderCoefficientInputWorkspaceBitBudget
+            p P sn sd Jr) Jr)
+        (mordellRemainderCoefficientInputWorkspaceBitBudget
+          p P sn sd Jr) ≤ Wfull) ∧
+    (mordellRemainderCoefficientRowSumBitBudget
+      (mordellRemainderCoefficientInputWorkspaceBitBudget
+        p P sn sd Jr)
+      (mordellRemainderCoefficientInputWorkspaceBitBudget
+        p P sn sd Jr) Jr ≤ Wfull) ∧
+    (∀ k, k ≤ n + 1,
+      (GFx.sumFx
+        (fun i => GFx.mulR p
+          (mordellHCoefInputFx p P (i + 1))
+          (mordellCoefFxTable p
+            (mordellGaussCoefInputFx p P sn sd)
+            (mordellHCoefInputFx p P) n (n - i))) k).re.natAbs <
+        2 ^ mordellRemainderCoefficientRowSumBitBudget
+          (mordellRemainderCoefficientInputWorkspaceBitBudget
+            p P sn sd Jr)
+          (mordellRemainderCoefficientInputWorkspaceBitBudget
+            p P sn sd Jr) Jr ∧
+      (GFx.sumFx
+        (fun i => GFx.mulR p
+          (mordellHCoefInputFx p P (i + 1))
+          (mordellCoefFxTable p
+            (mordellGaussCoefInputFx p P sn sd)
+            (mordellHCoefInputFx p P) n (n - i))) k).im.natAbs <
+        2 ^ mordellRemainderCoefficientRowSumBitBudget
+          (mordellRemainderCoefficientInputWorkspaceBitBudget
+            p P sn sd Jr)
+          (mordellRemainderCoefficientInputWorkspaceBitBudget
+            p P sn sd Jr) Jr) := by
+  let Winput :=
+    mordellRemainderCoefficientInputWorkspaceBitBudget p P sn sd Jr
+  let gHat : ℕ → GFx := mordellGaussCoefInputFx p P sn sd
+  let hHat : ℕ → GFx := mordellHCoefInputFx p P
+  have hInputs := mordellRemainderConcreteCoefficientInputs_fit
+    p P sn sd Jr hsd
+  have hRow := mordellCoefRecStepFx_rawWorkspace_fits
+    p Winput Winput Jr n gHat hHat hInputs.1 hInputs.2 hn
+  have hComponents :=
+    mordellRemainderCoefficientTableFullWorkspace_components_le
+      p Winput Winput Jr
+  dsimp [mordellRemainderConcreteCoefficientTableFullWorkspaceBitBudget]
+  exact ⟨hComponents.2.2.2.1, hComponents.2.2.2.2.2, hRow.2⟩
+
+
 end ThreeTen
 end DirichletDivisor
