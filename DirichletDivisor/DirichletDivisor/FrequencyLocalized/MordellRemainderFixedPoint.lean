@@ -20,10 +20,12 @@ products and an exact fixed-point sum.  It first proves a generic two-input
 product ledger, then instantiates the coefficient input with the actual
 integer Gaussian/cosh constructors and the persistent table.
 
-The weight stream is deliberately an explicit input here.  Its concrete
-construction from the fixed-point reciprocal of the Mordell rate is the next
-arithmetic subproblem; the theorem records exactly the error and norm
-contracts that construction must provide.
+The weighted-sum theorem retains an explicit stream contract, and this
+module now also constructs each factorial/rate word from the rational
+reciprocal-rate program.  Repeated rounded products build the reciprocal
+power, the factorial is encoded exactly, and a per-index error bound is
+proved.  The remaining bridge is to make the error and norm bounds uniform
+over the finite truncation range and feed them into the weighted-sum theorem.
 -/
 
 namespace DirichletDivisor
