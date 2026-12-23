@@ -5168,3 +5168,55 @@ remainder contribution is unchanged.
 branch-sensitive workspace refinements or the new closed-polynomial
 proof. Targeted and full Lake builds are still required. No
 completion-percentage increase is claimed.
+
+
+## 2026-12-23 low-mode: linear E workspace bound
+
+Added `MordellHalflineEWorkspaceLinearBound.lean` and registered it in
+`FrequencyLocalized.lean`.
+
+The module isolates a single base operand-width expression
+`B_E = mordellHalflineEWorkspaceBaseOperandBitBudget(...)`. It contains
+both rational E input workspaces, the parameter-only selector and
+false-branch cutoff workspaces, and the non-iterative initial/factor/ratio/
+denominator widths for both E branches.
+
+The key generic estimate is source-structural:
+`mordellGFxChainBitBudget A F n <= (n+1)*(B+1)` whenever the initial
+width A and repeated factor width F are at most B. The actual raw
+`GFx.mulR` workspace is then bounded by the chain width plus a constant
+multiple of B; the entire-series `rdivG` workspaces are bounded by
+two or three copies of B+1.
+
+The instantiated conclusions are:
+
+- Watson core workspace: at most `(N+7)*(B_E+1)`.
+- Entire-series core workspace, whenever its actual cutoff K is at most
+  `Kcut = 32*N+16+m`: at most `(K+7)*(B_E+1)`.
+- Complete effective E workspace envelope:
+  `W_E <= (Kcut+8)*(B_E+1)`.
+
+The final theorem
+`mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_linearWorkspace`
+substitutes this into the already-established operation bound
+`E_operations <= 30000*T^2`, where
+`T=N+m+P+p+Q+1`. Thus the E contribution to the complete
+half-line/remainder schoolbook estimate is now bounded by
+
+`(2*K)*30000*T^2*Cword*(Kcut+8)^2*(B_E+1)^2`.
+
+The concrete remainder term is unchanged and still uses
+`mordellRemainderFullWorkspaceBitBudget`.
+
+This closes the *linear dependence on the actual E iteration cutoff* in
+the workspace expression. It does not yet show that B_E is polylogarithmic
+in the outer input, nor simplify the remainder workspace. The next step
+is to bound the individual operand widths in B_E by explicit sums of the
+binary widths of p, P, Q, N, m, sn, sd, M, and vd, and then instantiate
+those bounds in the chosen low-mode parameter schedule.
+
+**Validation state:** the user's latest reported green build covers the
+previous quadratic E operation/workspace bound. The new
+`MordellHalflineEWorkspaceLinearBound.lean` and its umbrella import are
+committed to `main` and need targeted plus full Lake validation. No
+completion-percentage increase is claimed.
