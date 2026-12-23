@@ -3823,3 +3823,39 @@ now use the explicit `SaddleRegimeOK.err` name.
 **Validation:** these source repairs are pushed to `main`; a targeted build
 and full `lake build` are still required. No mathematical assumptions were
 added, and the `MordellKernelShiftFixedPoint` import remains in the umbrella.
+
+
+## 2026-12-23 low-mode: finite fixed-point integer-shift composition
+
+The user confirmed the Gaussian correction evaluator builds green. The next
+module, `MordellKernelShiftSumFixedPoint.lean`, now composes the full
+arbitrary-integer step-1 recurrence at one fixed-point scale and is registered
+in the umbrella.
+
+For a base word `kHat` approximating (K(v)) and correction words
+`gHat j` approximating (G(v+j)), it constructs
+[
+ (-1)^b\widehat K(v)+
+ \sum_{j<b}(-1)^{b-1-j}\widehat G(v+j).
+]
+Both the alternating coefficients and the accumulation are exact in integer
+Gaussian coordinates. The decoder theorem identifies this word exactly with
+the corresponding complex expression. The error theorem proves linear
+propagation:
+[
+ \text{error at }v+b \le
+ \varepsilon_{\rm base}+b\,\varepsilon_{\rm Gaussian}.
+]
+
+A concrete family constructor now supplies every correction word from
+`mordellKShiftGaussianFx`. Rationality of (v+j+1/2) follows from the
+existing denominator-doubling lemma, so the same certified prefactor evaluator
+works uniformly for all correction indices. The specialized error theorem
+uses the already-proved Gaussian bound and pays only the expected factor (b);
+there is no additional rounding in the finite sum itself.
+
+**Validation:** source and umbrella registration are on `main`; awaiting the
+targeted and full Lake builds. After that, the next step is to construct the
+centered rational representative (u=v+b) for the actual theta-boundary
+argument and feed the paired half-line kernel word into this shift composer.
+The work remains in low mode; Claude's middle-mode files are untouched.
