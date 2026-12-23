@@ -113,6 +113,68 @@ theorem thetaZRat_dual {S D : ℕ} {z τ : ℝ} (hz : ThetaZRat S z) (h : ThetaT
     field_simp
 
 /-- Closed form of the `τ = 0` leaf. -/
+
+/-- At zero quadratic coefficient, the theta sum is the ordinary geometric
+power sum. This identity also covers the removable singularity at z=0. -/
+theorem thetaSum_zero_as_geometric_sum (n : ℕ) (z : ℝ) :
+    thetaSum n z 0 =
+      ∑ k ∈ Finset.range n, unitPhase z ^ k := by
+  unfold thetaSum
+  apply Finset.sum_congr rfl
+  intro k hk
+  rw [zero_mul, add_zero, mul_comm]
+  exact unitPhase_nat_mul z k
+
+/-- Doubling identity for a finite geometric power sum. -/
+theorem complex_geom_sum_double (u : ℂ) (m : ℕ) :
+    (∑ k ∈ Finset.range (2 * m), u ^ k) =
+      (∑ k ∈ Finset.range m, u ^ k) * (1 + u ^ m) := by
+  have hsplit :
+      (∑ k ∈ Finset.range (m + m), u ^ k) =
+        (∑ k ∈ Finset.range m, u ^ k) +
+          ∑ k ∈ Finset.range m, u ^ (m + k) := by
+    rw [Finset.sum_range_add]
+  have hshift :
+      (∑ k ∈ Finset.range m, u ^ (m + k)) =
+        u ^ m * (∑ k ∈ Finset.range m, u ^ k) := by
+    calc
+      (∑ k ∈ Finset.range m, u ^ (m + k)) =
+          ∑ k ∈ Finset.range m, u ^ m * u ^ k := by
+            apply Finset.sum_congr rfl
+            intro k hk
+            rw [pow_add]
+      _ = u ^ m * (∑ k ∈ Finset.range m, u ^ k) := by
+            rw [Finset.mul_sum]
+  calc
+    (∑ k ∈ Finset.range (2 * m), u ^ k) =
+        (∑ k ∈ Finset.range (m + m), u ^ k) := by congr 1 <;> omega
+    _ = (∑ k ∈ Finset.range m, u ^ k) +
+          u ^ m * (∑ k ∈ Finset.range m, u ^ k) := by rw [hsplit, hshift]
+    _ = (∑ k ∈ Finset.range m, u ^ k) * (1 + u ^ m) := by ring
+
+/-- Appending the next power gives the odd-length geometric sum. -/
+theorem complex_geom_sum_odd (u : ℂ) (m : ℕ) :
+    (∑ k ∈ Finset.range (2 * m + 1), u ^ k) =
+      (∑ k ∈ Finset.range (2 * m), u ^ k) + u ^ (2 * m) := by
+  rw [show 2 * m + 1 = (2 * m) + 1 by omega,
+    Finset.sum_range_succ]
+
+/-- Doubling formula for the zero-quadratic theta sum, with no division and
+therefore no exceptional case at z=0. This is the algebraic kernel for a
+logarithmic-time geometric leaf. -/
+theorem thetaSum_zero_double (m : ℕ) (z : ℝ) :
+    thetaSum (2 * m) z 0 =
+      thetaSum m z 0 * (1 + unitPhase z ^ m) := by
+  rw [thetaSum_zero_as_geometric_sum, complex_geom_sum_double,
+    ← thetaSum_zero_as_geometric_sum]
+
+/-- Odd-length formula for the zero-quadratic theta sum. -/
+theorem thetaSum_zero_odd (m : ℕ) (z : ℝ) :
+    thetaSum (2 * m + 1) z 0 =
+      thetaSum (2 * m) z 0 + unitPhase z ^ (2 * m) := by
+  rw [thetaSum_zero_as_geometric_sum, complex_geom_sum_odd,
+    ← thetaSum_zero_as_geometric_sum]
+
 theorem thetaSum_zero_tau (n : ℕ) (z : ℝ) (hz : z ≠ 0) (h : |z| ≤ 1 / 2) :
     thetaSum n z 0 = (unitPhase z ^ n - 1) / (unitPhase z - 1) := by
   have hne : unitPhase z ≠ 1 := by
