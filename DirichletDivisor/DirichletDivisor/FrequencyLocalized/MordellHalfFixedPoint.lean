@@ -339,7 +339,6 @@ theorem mordellHalfPositiveEWord_error
     (p P Q m N sn sd : ℕ) (un : ℤ) (ud l : ℕ) (u : ℝ)
     (hP : 10 ≤ P) (hsn : 0 < sn) (hsd : 0 < sd) (hud : 0 < ud)
     (hu : u = (un : ℝ) / ud) (hulo : -(1 / 2 : ℝ) ≤ u)
-    (huK : 0 < u + K)
     (hWatsonBudget :
       useWatson ((sn : ℝ) / sd)
           ((mordellHalfPositiveShiftNumerator un ud l : ℝ) / (2 * (ud : ℝ))) N →
@@ -406,6 +405,7 @@ theorem mordellHalfPositiveEffectiveFx_error
     (σ u : ℝ) (hσpos : 0 < σ) (hσ : σ = (sn : ℝ) / sd)
     (hP : 10 ≤ P) (hsn : 0 < sn) (hsd : 0 < sd) (hud : 0 < ud)
     (hu : u = (un : ℝ) / ud) (hulo : -(1 / 2 : ℝ) ≤ u)
+    (huK : 0 < u + K)
     (hWatsonBudget :
       ∀ l, l < K →
         useWatson ((sn : ℝ) / sd)
@@ -441,6 +441,52 @@ theorem mordellHalfPositiveEffectiveFx_error
   exact mordellHalfEffectiveFx_error p K Jr σ u hσpos huK
     (mordellHalfPositiveEWord p P Q sn sd un ud m N) rHat
     (mordellHalfPositiveEErrorBound p P Q m N sn sd un ud) δR
+    hdeltaE hdeltaR hEpoint hR
+
+
+/-- The reflected half-line GFx stream is certified in the same way, using
+the rational samples (-u+(2l+1)/2). -/
+theorem mordellHalfNegativeEffectiveFx_error
+    (p P Q m N sn sd : ℕ) (un : ℤ) (ud K Jr : ℕ)
+    (σ u : ℝ) (hσpos : 0 < σ) (hσ : σ = (sn : ℝ) / sd)
+    (hP : 10 ≤ P) (hsn : 0 < sn) (hsd : 0 < sd) (hud : 0 < ud)
+    (hu : u = (un : ℝ) / ud) (huhi : u ≤ 1 / 2)
+    (hnegK : 0 < -u + K)
+    (hWatsonBudget :
+      ∀ l, l < K →
+        useWatson ((sn : ℝ) / sd)
+            ((mordellHalfNegativeShiftNumerator un ud l : ℝ) /
+              (2 * (ud : ℝ))) N →
+          2 * (N : ℝ) *
+            mordellRhoFxErrorBound p P ((sn : ℝ) / sd)
+              ((mordellHalfNegativeShiftNumerator un ud l : ℝ) /
+                (2 * (ud : ℝ))) ≤ 1 / 4)
+    (rHat : GFx) (δR : ℝ)
+    (hR : ‖(-1 : ℂ) ^ K * GFx.val p rHat -
+        RapproxRecursive σ (-u) K Jr‖ ≤ δR) :
+    ‖mordellHalfEffectiveFx p K
+        (mordellHalfNegativeEWord p P Q sn sd un ud m N) rHat -
+        mordellHalf σ (-u)‖ ≤
+      2 * ∑ l ∈ Finset.range K,
+        mordellHalfNegativeEErrorBound p P Q m N sn sd un ud l +
+      δR + RerrBd σ (-u) K Jr := by
+  have hdeltaR : 0 ≤ δR := (norm_nonneg _).trans hR
+  have hEpoint : ∀ l, l < K →
+      ‖GFx.val p (mordellHalfNegativeEWord p P Q sn sd un ud m N l) -
+          mordellE σ (-u + (2 * (l : ℝ) + 1) / 2)‖ ≤
+        mordellHalfNegativeEErrorBound p P Q m N sn sd un ud l := by
+    intro l hl
+    have h := mordellHalfNegativeEWord_error
+      p P Q m N sn sd un ud l u hP hsn hsd hud hu huhi
+      (hWatsonBudget l hl)
+    simpa [mordellHalfNegativeEErrorBound, hσ] using h
+  have hdeltaE : ∀ l, l < K →
+      0 ≤ mordellHalfNegativeEErrorBound p P Q m N sn sd un ud l := by
+    intro l hl
+    exact (norm_nonneg _).trans (hEpoint l hl)
+  exact mordellHalfEffectiveFx_error p K Jr σ (-u) hσpos hnegK
+    (mordellHalfNegativeEWord p P Q sn sd un ud m N) rHat
+    (mordellHalfNegativeEErrorBound p P Q m N sn sd un ud) δR
     hdeltaE hdeltaR hEpoint hR
 
 end ThreeTen
