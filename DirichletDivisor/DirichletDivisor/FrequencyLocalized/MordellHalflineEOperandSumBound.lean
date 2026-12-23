@@ -82,7 +82,7 @@ theorem mordellPiWorkspaceBitBudget_le_parameterEnvelope (P : ℕ) :
           (max_le (by
               unfold mordellHalflineEWorkspacePiParameterEnvelope
               omega)
-            (max_le hsum hfx))))
+            (max_le hsum hfx)))))
 
 /-- The literal sqrt(2) constructor workspace is at most 2Q+3 bits. -/
 theorem mordellSqrt2FxWorkspaceBitBudget_le_parameterEnvelope (Q : ℕ) :
