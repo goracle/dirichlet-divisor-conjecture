@@ -3368,3 +3368,34 @@ certificate** is approximately 35–40% complete. The current percentage is
 not a claim that the low-mode runtime theorem or global \(N^{3/10+o(1)}\)
 closure is complete. Claude's middle-mode \`Quad*\`, \`QuadI2*\`, and
 \`Cubic*\` ownership is unchanged.
+
+## 2026-12-23 low-mode: concrete factorial / reciprocal-rate weight words
+
+`MordellRemainderFixedPoint.lean` now adds a concrete integer program for
+the Taylor-remainder weights. It reuses the already-proved rational
+reciprocal-rate constructor `ratInvFx` from `FixedPointWatsonInputs.lean`;
+there is no new analytic approximation to the Mordell rate.
+
+For each index j, the program starts with the scale-p reciprocal-rate word,
+forms its (j+1)-st power by repeated rounded `GFx.mulR` operations, encodes
+j! exactly as an integer word, and rounds the final product. The new error
+theorem propagates the existing `ratInvFx_error` estimate through the
+repeated powers and factorial multiplication. Its explicit envelope is
+
+    2^(-p) + j! * (j+1) * (delta_r + 2^(-p)) *
+      max(1, ||r|| + delta_r)^(j+1),
+
+where delta_r is the existing rational reciprocal-rate error bound.
+The rational specialization `mordellRapproxWeightFxRat_error` proves the
+per-index bound against `mordellRapproxWeight`.
+
+**Validation state:** this source update is not yet validated by a local
+Lean build. The user-confirmed green build predates these additions.
+The weighted-remainder sum theorem still has an explicit weight-stream
+contract: the next step is to derive a uniform error delta_w and a uniform
+norm bound B_w for all j<Jr, then discharge that contract and close the
+finite weighted sum.
+
+The implementation-progress estimates above are therefore unchanged until
+this source compiles and the uniform finite-cutoff bridge is in place.
+Claude's middle-mode `Quad*`, `QuadI2*`, and `Cubic*` ownership is unchanged.
