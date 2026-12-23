@@ -16,11 +16,6 @@ linter.deprecated = false
 maxSynthPendingDepth = 3
 
 [[require]]
-name = "mathlib"
-git = "https://github.com/leanprover-community/mathlib4"
-rev = "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
-
-[[require]]
 name = "TauCeti"
 git = "https://github.com/TauCetiProject/TauCeti"
 rev = "5eceea9073037a033fd61c84f586d182422eb7f2"
@@ -29,6 +24,17 @@ rev = "5eceea9073037a033fd61c84f586d182422eb7f2"
 name = "SubexponentialDeterministicFactoring"
 git = "https://github.com/IsaacRudich/SubexponentialDeterministicFactoring"
 rev = "c91cc3f4947caca8977e81a5d14244f73b5ae2b1"
+
+[[require]]
+name = "batteries"
+git = "https://github.com/leanprover-community/batteries"
+rev = "18769424d1fbdc9c879be31a1c59d2f3aa5622b1"
+
+# Mathlib MUST come last.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
 
 [[lean_lib]]
 name = "DirichletDivisor"
