@@ -393,7 +393,7 @@ theorem mordellEntireFxProgram_fits
         O0 k).re.natAbs < 2 ^ chainWidth :=
       lt_of_lt_of_le ho.1 hpow
     have hoi : (GFx.chainFx p
-        (fun j => GFx.imagG (rdivG (2 * wFx)
+        (fun j => GFx.imagG (GFx.rdivG (2 * wFx)
           (2 * (j : ℤ) + 3)))
         O0 k).im.natAbs < 2 ^ chainWidth :=
       lt_of_lt_of_le ho.2 hpow
