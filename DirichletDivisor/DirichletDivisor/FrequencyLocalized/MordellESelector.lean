@@ -229,7 +229,7 @@ noncomputable def mordellEntireFxEffectiveArithmeticErrorBound
         (K : ℝ) *
           (mordellAmp σ v * Real.exp (mordellW σ v) *
               (1 / 2 ^ (p + 1) + εw) +
-            1 / 2 ^ p))
+            1 / 2 ^ p)))
 
 /-- Arithmetic accuracy of the effective entire-series branch, measured
 against the prefix whose length is exactly the computable integer cutoff. -/
@@ -249,9 +249,15 @@ theorem mordellEFxEffective_entire_arithmetic_error
   let K : ℕ := mordellEntireCutoff sn sd vn vd m
   let m' : ℕ := K - J
   have hσ : 0 < σ := by dsimp [σ]; positivity
-  have hcut := mordellEntireCutoff_spec sn sd vn vd m hsn hsd hvd
+  have hJ : J = ⌈2 * mordellW ((sn : ℝ) / sd) ((vn : ℝ) / vd)⌉₊ := by
+    dsimp [J, σ, v]
+  have hK : K = mordellEntireCutoff sn sd vn vd m := rfl
+  have hcut0 := mordellEntireCutoff_spec sn sd vn vd m hsn hsd hvd
+  have hcut : J + m ≤ K := by
+    rw [hJ, hK]
+    exact hcut0
   have hmrel : J + m' = K := by
-    dsimp [m', J, K]
+    dsimp [m']
     omega
   have hwBase := wFxRat_error p P vn vd sn sd hvd hsn hsd
   let εw : ℝ :=
@@ -298,15 +304,20 @@ theorem mordellEFxEffective_entire_arithmetic_error
   have hbranch := mordellEFxEffective_entire_branch
     p P Q sn sd vn vd m N hsel
   rw [hbranch]
-  have hK :
-      ⌈2 * mordellW σ v⌉₊ +
-          (mordellEntireCutoff sn sd vn vd m -
-            ⌈2 * mordellW σ v⌉₊) =
+  have hIndex :
+      mordellEntireCutoff sn sd vn vd m -
+          ⌈2 * mordellW ((sn : ℝ) / sd) ((vn : ℝ) / vd)⌉₊ = m' := by
+    rw [← hJ, ← hK]
+    dsimp [m']
+    omega
+  have hPrefix :
+      ⌈2 * mordellW σ v⌉₊ + m' =
         mordellEntireCutoff sn sd vn vd m := by
+    rw [← hJ, ← hK]
     exact hmrel
-  rw [← hK]
+  rw [hbranch]
   simpa [mordellEntireFxEffectiveArithmeticErrorBound, K, σ, v, εw, E0,
-    O0, oWord, α, hK] using hEntire
+    O0, oWord, α, hIndex, hPrefix] using hEntire
 
 /-- End-to-end error bound for the fully effective fixed-point E evaluator.
 The Watson branch pays the existing Watson-tail bound. The entire fallback
@@ -361,9 +372,15 @@ theorem mordellEFxEffective_error_to_mordellE
     let K : ℕ := mordellEntireCutoff sn sd vn vd m
     let m' : ℕ := K - J
     have hσ : 0 < σ := by dsimp [σ]; positivity
-    have hcut := mordellEntireCutoff_spec sn sd vn vd m hsn hsd hvd
+    have hJ : J = ⌈2 * mordellW ((sn : ℝ) / sd) ((vn : ℝ) / vd)⌉₊ := by
+      dsimp [J, σ, v]
+    have hK : K = mordellEntireCutoff sn sd vn vd m := rfl
+    have hcut0 := mordellEntireCutoff_spec sn sd vn vd m hsn hsd hvd
+    have hcut : J + m ≤ K := by
+      rw [hJ, hK]
+      exact hcut0
     have hmle : m ≤ m' := by
-      dsimp [m', K, J]
+      dsimp [m']
       omega
     have hpow2 : (2 : ℝ) ^ m ≤ (2 : ℝ) ^ m' := by
       apply pow_le_pow_right₀
@@ -398,29 +415,29 @@ theorem mordellEFxEffective_error_to_mordellE
           positivity
     have harith := mordellEFxEffective_entire_arithmetic_error
       p P Q m N sn sd vn vd hP hsn hsd hvd hfalse
-    have hbranch := mordellEFxEffective_entire_branch
-      p P Q sn sd vn vd m N hfalse
-    rw [hbranch]
+    have hIndex :
+        mordellEntireCutoff sn sd vn vd m -
+            ⌈2 * mordellW ((sn : ℝ) / sd) ((vn : ℝ) / vd)⌉₊ = m' := by
+      rw [← hJ, ← hK]
+      dsimp [m']
+      omega
+    have harith' :
+        ‖GFx.val p (mordellEFxEffective p P Q sn sd vn vd m N) -
+            entireApprox σ v m'‖ ≤
+          mordellEntireFxEffectiveArithmeticErrorBound p P m sn sd vn vd := by
+      simpa [σ, v, hIndex] using harith
     calc
-      ‖GFx.val p
-          (GFx.entireFx p (wFxRat p P vn vd sn sd)
-            ⟨(sqrtRatFx p sd (4 * sn) : ℤ), 0⟩
-            ⟨-(sqrtRatFx p ((vn * sd) ^ 2) (2 * (vd * sn) ^ 2) : ℤ),
-              -(sqrtRatFx p ((vn * sd) ^ 2) (2 * (vd * sn) ^ 2) : ℤ)⟩
-            (mordellEntireCutoff sn sd vn vd m)) - mordellE σ v‖
-          ≤ ‖GFx.val p
-              (GFx.entireFx p (wFxRat p P vn vd sn sd)
-                ⟨(sqrtRatFx p sd (4 * sn) : ℤ), 0⟩
-                ⟨-(sqrtRatFx p ((vn * sd) ^ 2) (2 * (vd * sn) ^ 2) : ℤ),
-                  -(sqrtRatFx p ((vn * sd) ^ 2) (2 * (vd * sn) ^ 2) : ℤ)⟩
-                (mordellEntireCutoff sn sd vn vd m)) -
+      ‖GFx.val p (mordellEFxEffective p P Q sn sd vn vd m N) -
+          mordellE σ v‖
+        ≤ ‖GFx.val p
+              (mordellEFxEffective p P Q sn sd vn vd m N) -
               entireApprox σ v m'‖ +
             ‖entireApprox σ v m' - mordellE σ v‖ :=
           norm_sub_le_norm_sub_add_norm_sub _ _ _
       _ ≤ mordellEntireFxEffectiveArithmeticErrorBound p P m sn sd vn vd +
             16 / 3 * mordellAmp σ v * Real.exp (mordellW σ v) *
               (1 / 2 : ℝ) ^ m :=
-          add_le_add harith htruncBound
+          add_le_add harith' htruncBound
       _ = mordellEFxEffectiveErrorBound p P Q m N sn sd vn vd := by
           simp [mordellEFxEffectiveErrorBound, hfalse, σ, v]
           <;> ring
