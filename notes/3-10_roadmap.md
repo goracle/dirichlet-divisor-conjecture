@@ -4376,7 +4376,18 @@ multiplications, or divisions; the Machin `piFx) construction; selector
 evaluation; or the propagation of E costs through all half-line samples
 and remainder assembly.
 
-**Validation state:** source and umbrella import are on `main), but this
+**Dispatcher integration:** the module also defines
+`mordellEFxEffectiveProgramBitBudget` and proves
+`mordellEFxEffectiveProgram_fits`. This covers the actual Nat/Bool
+dispatcher: when the selector is true, its decidable condition supplies
+the positive-`v` premise for the Watson width theorem; when false, the
+certificate uses the exact integer cutoff chosen by the entire fallback.
+
+The entire-series ratio budget uses the explicit
+`mordellWFxRatNumeratorBitBudget` from the rational-constructor module,
+rather than leaving the width of `wFxRat` as an opaque self-width.
+
+**Validation state:** source and umbrella import are on `main`, but this
 new module has not yet been checked by the user's local Lake build. The
 repository has no GitHub Actions runs available to substitute for that
 local validation. No low-mode completion percentage is increased yet.
