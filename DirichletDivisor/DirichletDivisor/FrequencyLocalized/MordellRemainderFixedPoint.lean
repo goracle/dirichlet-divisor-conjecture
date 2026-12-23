@@ -157,7 +157,7 @@ theorem mordellCoefFxConcreteErrorBudget_nonneg
 
 /-- Fixed-point sum using the actual integer Gaussian/cosh input streams and
 the persistent coefficient table at the requested Taylor cutoff. -/
-def mordellRapproxConcreteSumFx
+noncomputable def mordellRapproxConcreteSumFx
     (p P Jr sn sd : ℕ) (wHat : ℕ → GFx) : GFx :=
   mordellRapproxWeightedSumFx p Jr
     (fun j => mordellCoefFxTable p
