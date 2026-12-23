@@ -235,10 +235,7 @@ theorem mordellEntireEvenRatio_fits
   constructor
   · simp [GFx.imagG]
   · change (GFx.rdivG wFx ((j : ℤ) + 1)).natAbs < 2 ^ B
-    exact lt_of_le_of_lt hquot (lt_of_le_of_eq hpow rfl) |>.trans_le ?_
-  where
-    dummy := by
-      exact Nat.zero_le _
+    exact lt_of_lt_of_le (lt_of_le_of_lt hquot hw) hpow
 
 /-- The actual odd ratio word has the uniform width bound. -/
 theorem mordellEntireOddRatio_fits
@@ -369,7 +366,7 @@ theorem mordellEntireFxProgram_fits
             (fun j => GFx.imagG (GFx.rdivG wFx ((j : ℤ) + 1)))
             E0 k)
           (GFx.chainFx p
-            (fun j => GFx.imagG (rdivG (2 * wFx)
+            (fun j => GFx.imagG (GFx.rdivG (2 * wFx)
               (2 * (j : ℤ) + 3)))
             O0 k)).im.natAbs < 2 ^ termWidth := by
     intro k hk
