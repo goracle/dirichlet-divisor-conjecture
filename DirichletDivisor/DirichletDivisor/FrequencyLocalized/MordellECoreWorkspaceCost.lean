@@ -78,13 +78,12 @@ theorem mordellWatsonCoreWorkspace_components_le
         (le_trans (Nat.le_max_right _ _)
           (le_trans (Nat.le_max_right _ _)
             (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _)))))
-  · exact le_trans (Nat.le_max_left _ _)
+  · exact le_trans (Nat.le_max_right _ _)
       (le_trans (Nat.le_max_right _ _)
         (le_trans (Nat.le_max_right _ _)
           (le_trans (Nat.le_max_right _ _)
             (le_trans (Nat.le_max_right _ _)
               (Nat.le_max_right _ _)))))
-
 /-! ## The entire-series workspace -/
 
 /-- One workspace bound for all charged integer temporaries in the
@@ -136,10 +135,6 @@ theorem mordellEntireCoreWorkspace_components_le
   · exact le_trans (Nat.le_max_left _ _)
       (le_trans (Nat.le_max_right _ _)
         (le_trans (Nat.le_max_right _ _)
-          (Nat.le_max_right _ _)))
-  · exact le_trans (Nat.le_max_left _ _)
-      (le_trans (Nat.le_max_right _ _)
-        (le_trans (Nat.le_max_right _ _)
           (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _))))
   · exact le_trans (Nat.le_max_left _ _)
       (le_trans (Nat.le_max_right _ _)
@@ -150,14 +145,28 @@ theorem mordellEntireCoreWorkspace_components_le
       (le_trans (Nat.le_max_right _ _)
         (le_trans (Nat.le_max_right _ _)
           (le_trans (Nat.le_max_right _ _)
-            (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _)))))
+            (le_trans (Nat.le_max_right _ _)
+              (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _))))))
   · exact le_trans (Nat.le_max_right _ _)
       (le_trans (Nat.le_max_right _ _)
         (le_trans (Nat.le_max_right _ _)
           (le_trans (Nat.le_max_right _ _)
-            (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _)))))
-  · exact Nat.le_add_right _ _
-
+            (le_trans (Nat.le_max_right _ _)
+              (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _)))))))
+  · exact le_trans (Nat.le_max_right _ _)
+      (le_trans (Nat.le_max_right _ _)
+        (le_trans (Nat.le_max_right _ _)
+          (le_trans (Nat.le_max_right _ _)
+            (le_trans (Nat.le_max_right _ _)
+              (le_trans (Nat.le_max_right _ _)
+                (Nat.le_max_right _ _)))))))
+  · exact le_trans (Nat.le_add_right _ _)
+      (le_trans (Nat.le_max_left _ _)
+        (le_trans (Nat.le_max_right _ _)
+          (le_trans (Nat.le_max_right _ _)
+            (le_trans (Nat.le_max_right _ _)
+              (le_trans (Nat.le_max_right _ _)
+                (Nat.le_max_right _ _))))))
 /-! ## Actual dispatcher and its instantiated schoolbook bit cost -/
 
 /-- The exact workspace chosen by the same Nat/Bool selector as the
