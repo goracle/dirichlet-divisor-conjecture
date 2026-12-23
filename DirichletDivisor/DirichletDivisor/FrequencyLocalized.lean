@@ -57,6 +57,7 @@ import DirichletDivisor.FrequencyLocalized.CubicLemma53Polylog
 import DirichletDivisor.FrequencyLocalized.CubicLedgerPolylog
 import DirichletDivisor.FrequencyLocalized.CubicYSplit
 import DirichletDivisor.FrequencyLocalized.AiryCloseRoots
+import DirichletDivisor.FrequencyLocalized.AiryDiscRoots
 import DirichletDivisor.FrequencyLocalized.CubicTableRowFx
 import DirichletDivisor.FrequencyLocalized.CubicTableFillBitCost
 import DirichletDivisor.FrequencyLocalized.CubicTableQueryError
