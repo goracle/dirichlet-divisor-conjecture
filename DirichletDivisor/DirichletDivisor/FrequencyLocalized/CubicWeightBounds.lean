@@ -33,8 +33,7 @@ theorem norm_farCoeff_le (l i : ℕ) : ‖farCoeff l i‖ ≤ (l.factorial : ℝ
       (l.factorial : ℝ) := by
     rw [norm_div, norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul,
       Complex.norm_natCast, Complex.norm_natCast]
-    have hi : (1 : ℝ) ≤ (i.factorial : ℝ) := by exact_mod_cast Nat.one_le_iff_ne_zero.2
-      (Nat.factorial_ne_zero i)
+    have hi : (1 : ℝ) ≤ (i.factorial : ℝ) := Nat.one_le_cast.2 (Nat.factorial_pos i)
     exact div_le_self (Nat.cast_nonneg _) hi
   rw [norm_mul, norm_pow]
   calc ‖((-1 : ℂ) ^ (l - i) * ((l.factorial : ℕ) : ℂ) / ((i.factorial : ℕ) : ℂ))‖ *
