@@ -170,12 +170,17 @@ theorem mordellPiAtanTerm_fits
   have hquotInt :
       (((2 ^ P / ((2 * k + 1) * m ^ (2 * k + 1)) : ℕ) : ℤ)).natAbs <
         2 ^ (P + 1) := by
-    simpa using hquot
+    rw [Int.natAbs_natCast]
+    exact hquot
   have hmul := mordellIntMul_fits
     ((-1 : ℤ) ^ k)
     ((2 ^ P / ((2 * k + 1) * m ^ (2 * k + 1)) : ℕ) : ℤ)
     1 (P + 1) hsign hquotInt
-  simpa [mordellIntMulBitBudget, Nat.add_assoc] using hmul
+  have e : mordellIntMulBitBudget 1 (P + 1) = P + 2 := by
+    unfold mordellIntMulBitBudget
+    omega
+  rw [e] at hmul
+  exact hmul
 
 /-! ## Partial sums and the final piFx word -/
 
@@ -253,28 +258,8 @@ theorem mordellPiWorkspace_components_le (P : ℕ) :
     (P + 2 ≤ mordellPiWorkspaceBitBudget P) ∧
     (mordellPiAtanSumBitBudget P ≤ mordellPiWorkspaceBitBudget P) ∧
     (mordellPiFxBitBudget P ≤ mordellPiWorkspaceBitBudget P) := by
-  dsimp [mordellPiWorkspaceBitBudget]
-  refine ⟨Nat.le_max_left _ _, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact le_trans (Nat.le_max_left _ _) (Nat.le_max_right _ _)
-  · exact le_trans (Nat.le_max_left _ _)
-      (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _))
-  · exact le_trans (Nat.le_max_left _ _)
-      (le_trans (Nat.le_max_right _ _)
-        (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _)))
-  · exact le_trans (Nat.le_max_left _ _)
-      (le_trans (Nat.le_max_right _ _)
-        (le_trans (Nat.le_max_right _ _)
-          (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _))))
-  · exact le_trans (Nat.le_max_left _ _)
-      (le_trans (Nat.le_max_right _ _)
-        (le_trans (Nat.le_max_right _ _)
-          (le_trans (Nat.le_max_right _ _)
-            (Nat.le_max_right _ _))))
-  · exact le_trans (Nat.le_max_right _ _)
-      (le_trans (Nat.le_max_right _ _)
-        (le_trans (Nat.le_max_right _ _)
-          (le_trans (Nat.le_max_right _ _)
-            (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _)))))
+  unfold mordellPiWorkspaceBitBudget
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
 
 /-- Every quotient, denominator, and signed term in an atanInvFx call
 fits the same Machin workspace. This theorem is uniform over both actual
