@@ -50,7 +50,8 @@ theorem mordellGFxMulRWorkspaceBitBudget_le_linear
   calc
     _ ≤ (A + F + B + 2) + 1 := by
       exact Nat.add_le_add_right
-        (max_le (max_le (by omega) hpow) hpowSucc) 1
+        (max_le (max_le (by omega) (hpow.trans (by omega)))
+          (hpowSucc.trans (by omega))) 1
     _ = A + F + B + 3 := by omega
 
 /-- Rounded division of A-bit and B-bounded operands fits in 2(B+1)
@@ -150,21 +151,17 @@ theorem mordellWatsonCoreWorkspaceBitBudget_le_linear
   have hPowSucc : mordellIntBitWidth (2 ^ (p + 1) : ℤ) ≤ B := by
     dsimp [B, mordellHalflineEWorkspaceBaseOperandBitBudget]
     omega
-  have hChain :
-      mordellGFxChainBitBudget initialWidth factorWidth N ≤
-        (N + 1) * X := by
-    have h := mordellGFxChainBitBudget_le_linear hInitial hFactor
-    simpa [X] using h
+  have hChain : chainWidth ≤ (N + 1) * X := by
+    have h := mordellGFxChainBitBudget_le_linear (n := N) hInitial hFactor
+    exact h
   have hSum :
       mordellWatsonSumBitBudget p N rhoWidth ≤ (N + 2) * X := by
-    have htmp :
-        mordellGFxChainBitBudget initialWidth factorWidth N +
-          mordellNatBitWidth N ≤ (N + 2) * X := by
+    have htmp : chainWidth + mordellNatBitWidth N ≤ (N + 2) * X := by
       calc
         _ ≤ (N + 1) * X + B :=
-          Nat.add_le_add_right hChain _
+          Nat.add_le_add hChain hNwidth
         _ ≤ (N + 1) * X + X :=
-          Nat.add_le_add_left (le_trans hNwidth hBX) _
+          Nat.add_le_add_left hBX _
         _ = (N + 2) * X := by ring
     simpa [mordellWatsonSumBitBudget, mordellWatsonPowerBitBudget,
       initialWidth, factorWidth, rhoWidth] using htmp
@@ -208,12 +205,15 @@ theorem mordellWatsonCoreWorkspaceBitBudget_le_linear
         Nat.mul_le_mul_right X (by omega)
   have hSumCore : sumWidth ≤ (N + 6) * X :=
     le_trans hSum (Nat.mul_le_mul_right X (by omega))
+  have h6 : (N + 6) * X ≤ (N + 7) * X := Nat.mul_le_mul_right X (by omega)
+  have hBase7 : B ≤ (N + 7) * X := hBase.trans h6
   unfold mordellWatsonCoreWorkspaceBitBudget
-  exact max_le hChainMul
-    (max_le hFinalMul
-      (max_le hSumCore
-        (max_le hBase
-          (max_le hBase (max_le hBase hBase)))))
+  exact max_le (hChainMul.trans h6)
+    (max_le (hFinalMul.trans h6)
+      (max_le (hSumCore.trans h6)
+        (max_le (hFactor.trans hBase7)
+          (max_le (hRho.trans hBase7)
+            (max_le (hRate.trans hBase7) (hInitial.trans hBase7))))))
 
 /-! ## Linear bound for the entire-series core -/
 
@@ -274,20 +274,16 @@ theorem mordellEntireCoreWorkspaceBitBudget_le_linear
   have hPowSucc : mordellIntBitWidth (2 ^ (p + 1) : ℤ) ≤ B := by
     dsimp [B, mordellHalflineEWorkspaceBaseOperandBitBudget]
     omega
-  have hChain :
-      mordellGFxChainBitBudget startWidth ratioWidth K ≤
-        (K + 1) * X := by
-    have h := mordellGFxChainBitBudget_le_linear hStart hRatio
-    simpa [X] using h
+  have hChain : chainWidth ≤ (K + 1) * X := by
+    have h := mordellGFxChainBitBudget_le_linear (n := K) hStart hRatio
+    exact h
   have hTerm : termWidth ≤ (K + 2) * X := by
-    have htmp :
-        mordellGFxChainBitBudget startWidth ratioWidth K + 1 ≤
-          (K + 2) * X := by
+    have htmp : chainWidth + 1 ≤ (K + 2) * X := by
       calc
         _ ≤ (K + 1) * X + X :=
           Nat.add_le_add hChain (by dsimp [X]; omega)
         _ = (K + 2) * X := by ring
-    simpa [termWidth] using htmp
+    exact htmp
   have hSum : sumWidth ≤ (K + 3) * X := by
     have htmp :
         termWidth + mordellNatBitWidth K ≤ (K + 3) * X := by
@@ -295,7 +291,7 @@ theorem mordellEntireCoreWorkspaceBitBudget_le_linear
         _ ≤ (K + 2) * X + X :=
           Nat.add_le_add hTerm (le_trans hKwidth hBX)
         _ = (K + 3) * X := by ring
-    simpa [sumWidth] using htmp
+    exact htmp
   have hMul :
       mordellGFxMulRWorkspaceBitBudget p chainWidth ratioWidth ≤
         (K + 6) * X := by
@@ -338,12 +334,13 @@ theorem mordellEntireCoreWorkspaceBitBudget_le_linear
   have hMulCore : (K + 6) * X ≤ (K + 7) * X :=
     Nat.mul_le_mul_right X (by omega)
   unfold mordellEntireCoreWorkspaceBitBudget
-  exact max_le hMulCore
-    (max_le hDiv1Core
-      (max_le hDiv2Core
+  exact max_le (hMul.trans hMulCore)
+    (max_le (hDiv1.trans hDiv1Core)
+      (max_le (hDiv2.trans hDiv2Core)
         (max_le hTermCore
           (max_le hSumCore
-            (max_le hBase (max_le hBase hBase))))))
+            (max_le (hRatio.trans hBase)
+              (max_le (hStart.trans hBase) (hDen.trans hBase)))))))
 
 /-! ## Linear bound for the complete dispatcher workspace -/
 

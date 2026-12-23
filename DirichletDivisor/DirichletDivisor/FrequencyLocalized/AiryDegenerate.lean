@@ -32,7 +32,7 @@ theorem two_pow_le_two_factorial (n : ℕ) : 2 ^ n ≤ 2 * n.factorial := by
       nlinarith [Nat.zero_le (k' * (k' + 1).factorial), Nat.factorial_pos (k' + 1)]
 
 /-- Number of Taylor terms for accuracy `ε` relative to scale `C`. -/
-def pieceDeg (C ε : ℝ) : ℕ := (Nat.log 2 ⌈4 * C / ε⌉₊).succ
+noncomputable def pieceDeg (C ε : ℝ) : ℕ := (Nat.log 2 ⌈4 * C / ε⌉₊).succ
 
 theorem pieceDeg_spec (C ε : ℝ) (hC : 0 ≤ C) (hε : 0 < ε) :
     0 < pieceDeg C ε ∧
