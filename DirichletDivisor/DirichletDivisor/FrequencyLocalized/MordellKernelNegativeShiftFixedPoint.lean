@@ -194,7 +194,7 @@ theorem thetaZRat_sub_nat_add_half
     ThetaZRat (2 * S) (z - ((j : ℝ) + 1) + 1 / 2) := by
   have hzShift :
       ThetaZRat S (z + (-((j + 1 : ℕ) : ℤ) : ℝ)) :=
-    thetaZRat_add_int hz (-((j + 1 : ℕ) : ℤ))
+    by simpa only [Int.cast_neg] using thetaZRat_add_int hz (-((j + 1 : ℕ) : ℤ))
   have harg :
       z - ((j : ℝ) + 1) =
         z + (-((j + 1 : ℕ) : ℤ) : ℝ) := by

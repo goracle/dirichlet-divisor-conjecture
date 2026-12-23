@@ -161,7 +161,6 @@ theorem norm_twiddle_entry_le (t n : ℕ) (i j : ZMod (2 ^ t)) :
   by_cases hij : i = j
   · subst hij
     rw [Matrix.diagonal_apply_eq]
-    dsimp only
     split_ifs
     · exact (norm_cexp_neg_two_pi_I_div _ _).le
     · simp
