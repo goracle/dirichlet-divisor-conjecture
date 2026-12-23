@@ -76,7 +76,7 @@ theorem thetaEvalFixedPointStep_error
     (previous boundaryMN boundary00 : ℂ)
     (εprevious Bprevious εMN ε00 : ℝ)
     (hq : 5 ≤ q) (hP : 10 ≤ P)
-    (hεprevious : 0 ≤ εprevious) (hBprevious : 0 ≤ Bprevious)
+    (hBprevious : 0 ≤ Bprevious)
     (hprevious :
       ‖GFx.val (q + 2) previousHat - previous‖ ≤ εprevious)
     (hpreviousNorm : ‖previous‖ ≤ Bprevious)
@@ -105,11 +105,12 @@ theorem thetaEvalFixedPointStep_error
   let previousExactVal : ℂ := thetaConjIf conjugate previous
   have hδ : 0 ≤ δ := by
     exact thetaPrefactorFxTotalErrorBound_nonneg q P τ hτpos
+  have hAδ : 0 ≤ 1 / Real.sqrt (2 * τ) + δ := by positivity
   have hroot : 0 < Real.sqrt (2 * τ) := Real.sqrt_pos.2 (by positivity)
   have hprefExactNorm :
       ‖thetaPrefactor z τ‖ = 1 / Real.sqrt (2 * τ) := by
     unfold thetaPrefactor
-    rw [norm_div, unitPhase_norm, Complex.norm_ofReal, Real.norm_eq_abs,
+    rw [norm_div, unitPhase_norm, Complex.norm_real, Real.norm_eq_abs,
       abs_of_pos hroot]
   have hpref0 :=
     thetaPrefactorFx_error q P S D z τ hz hτRat hτpos hτ4 hq hP
@@ -162,7 +163,7 @@ theorem thetaEvalFixedPointStep_error
             δ * Bprevious := by
               have h1 :=
                 mul_le_mul hprefNorm hpreviousConj (norm_nonneg _)
-                  hεprevious
+                  hAδ
               have h2 :=
                 mul_le_mul hpref hpreviousNorm (norm_nonneg _)
                   hBprevious
