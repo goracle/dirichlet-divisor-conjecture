@@ -252,7 +252,7 @@ theorem mordellEFxEffectiveFullWorkspace_cutoff_le_of_selector_false
       mordellEFxEffectiveFullWorkspaceBitBudget
         p P Q m N sn sd vn vd := by
   unfold mordellEFxEffectiveFullWorkspaceBitBudget
-  simp only [hsel, Bool.false_eq_true, ↓reduceIte]
+  rw [hsel]
   exact le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _)
 
 /-- Complete schoolbook bit cost for the effective E evaluator, with
