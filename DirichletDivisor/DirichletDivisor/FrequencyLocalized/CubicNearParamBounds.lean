@@ -152,6 +152,50 @@ noncomputable def nearEb (s rmax : ℕ) (Λ : ℝ) : ℕ :=
 theorem roundConst_one (s r : ℕ) : roundConst s r 1 = roundConst s 0 1 := by
   simp [roundConst]
 
+
+/-- Truncation requirement of the near-range pole sums. -/
+theorem near_trunc_bound (s r rmax : ℕ) (hs1 : 1 ≤ s) (η' Λ : ℝ) (hpos : 0 < η')
+    (hinv : 1 / η' ≤ Λ) (hΛ1 : 1 ≤ Λ) (hr : r ≤ rmax) :
+    ⌈1 / (tailTarget s r 1 η' * (1 - ((s : ℝ) - 1) / ((s : ℝ) + 1)) *
+      ‖(((-1 : ℝ)) : ℂ) - ((((s : ℝ) - 1) / 2 : ℝ) : ℂ)‖)⌉₊ ≤ nearQ s rmax Λ := by
+  have hs1R : (1 : ℝ) ≤ s := by exact_mod_cast hs1
+  have hAbig : (1 : ℝ) ≤ 1 + (s : ℝ) * rmax * 2 ^ rmax := by
+    have : (0 : ℝ) ≤ (s : ℝ) * rmax * 2 ^ rmax := by positivity
+    linarith
+  have hQpos : (0 : ℝ) < 3 * (1 + (s : ℝ) * rmax * 2 ^ rmax) * Λ := by positivity
+  have hQ1 : (1 : ℝ) ≤ 3 * (1 + (s : ℝ) * rmax * 2 ^ rmax) * Λ := by nlinarith
+  have hrR : (r : ℝ) ≤ (rmax : ℝ) := by exact_mod_cast hr
+  have hA : 1 + (s : ℝ) * (r : ℝ) * (1 + 1) ^ (r - 1) ≤ 1 + (s : ℝ) * rmax * 2 ^ rmax := by
+    have h2 : ((1 : ℝ) + 1) ^ (r - 1) ≤ 2 ^ rmax := by
+      norm_num
+      exact pow_le_pow_right₀ (by norm_num) (by omega)
+    have h3 : (s : ℝ) * (r : ℝ) ≤ (s : ℝ) * rmax :=
+      mul_le_mul_of_nonneg_left hrR (by positivity)
+    have h4 : (0 : ℝ) ≤ (1 + 1 : ℝ) ^ (r - 1) := by positivity
+    have h5 : (0 : ℝ) ≤ (s : ℝ) * rmax := by positivity
+    nlinarith [mul_le_mul h3 h2 h4 h5]
+  have hδpos := tailTarget_pos s r 1 η' zero_le_one hpos
+  have hnorm : (1 - ((s : ℝ) - 1) / ((s : ℝ) + 1)) *
+      ‖(((-1 : ℝ)) : ℂ) - ((((s : ℝ) - 1) / 2 : ℝ) : ℂ)‖ = 1 := by
+    rw [norm_neg_one_sub_k0]
+    have : (s : ℝ) + 1 ≠ 0 := by positivity
+    field_simp
+    ring
+  have hA0 : (0 : ℝ) < 3 * (1 + (s : ℝ) * (r : ℝ) * (1 + 1) ^ (r - 1)) := by positivity
+  have hXpos : 0 < η' / (3 * (1 + (s : ℝ) * (r : ℝ) * (1 + 1) ^ (r - 1))) :=
+    div_pos hpos hA0
+  have hX : 1 / (3 * (1 + (s : ℝ) * rmax * 2 ^ rmax) * Λ) ≤
+      η' / (3 * (1 + (s : ℝ) * (r : ℝ) * (1 + 1) ^ (r - 1))) := by
+    refine (one_div_le hQpos hXpos).2 ?_
+    rw [one_div_div, div_eq_mul_one_div]
+    exact mul_le_mul (by linarith) hinv (by positivity) (by positivity)
+  have hδ : 1 / (3 * (1 + (s : ℝ) * rmax * 2 ^ rmax) * Λ) ≤ tailTarget s r 1 η' :=
+    le_min ((div_le_one hQpos).2 hQ1) hX
+  have hδ1 : 1 / tailTarget s r 1 η' ≤ 3 * (1 + (s : ℝ) * rmax * 2 ^ rmax) * Λ :=
+    (one_div_le hδpos hQpos).2 hδ
+  rw [mul_assoc, hnorm, mul_one]
+  exact Nat.ceil_mono hδ1
+
 /-- **Near-range parameters with explicit size bounds.** -/
 theorem near_explicit_exists_bounded (s l T : ℕ) (hs1 : 1 ≤ s) (hT23 : 23 ≤ T)
     (a b t w z R : ℝ) (hwz : w ≤ z) (hz : z - w ≤ 2) (ht : |t| ≤ 2 * l + 2)
@@ -202,55 +246,8 @@ theorem near_explicit_exists_bounded (s l T : ℕ) (hs1 : 1 ≤ s) (hT23 : 23 �
       have hpos := nearEta_pos l t w z R η hη N p.1 p.2.1 hN0
       have hinv := hΛ p.1 hp.1 p.2.1 hp.2.1
       have hrle : (l + p.2.1) - p.2.2 + 1 ≤ rmax := by omega
-      have hrleR : (((l + p.2.1) - p.2.2 + 1 : ℕ) : ℝ) ≤ (rmax : ℝ) := by exact_mod_cast hrle
-      have hr1 : (l + p.2.1) - p.2.2 + 1 - 1 ≤ rmax := by omega
-      have hA : 1 + (s : ℝ) * (((l + p.2.1) - p.2.2 + 1 : ℕ) : ℝ) *
-          (1 + 1) ^ ((l + p.2.1) - p.2.2 + 1 - 1) ≤ 1 + (s : ℝ) * rmax * 2 ^ rmax := by
-        have h2 : ((1 : ℝ) + 1) ^ ((l + p.2.1) - p.2.2 + 1 - 1) ≤ 2 ^ rmax := by
-          norm_num
-          exact pow_le_pow_right₀ (by norm_num) hr1
-        have h3 : (s : ℝ) * (((l + p.2.1) - p.2.2 + 1 : ℕ) : ℝ) ≤ (s : ℝ) * rmax :=
-          mul_le_mul_of_nonneg_left hrleR (by positivity)
-        have h4 : (0 : ℝ) ≤ (1 + 1 : ℝ) ^ ((l + p.2.1) - p.2.2 + 1 - 1) := by positivity
-        have h5 : (0 : ℝ) ≤ (s : ℝ) * rmax := by positivity
-        nlinarith [mul_le_mul h3 h2 h4 h5]
-      have hδpos := tailTarget_pos s ((l + p.2.1) - p.2.2 + 1) 1 _ zero_le_one hpos
-      have hnorm : (1 - ((s : ℝ) - 1) / ((s : ℝ) + 1)) *
-          ‖(((-1 : ℝ)) : ℂ) - ((((s : ℝ) - 1) / 2 : ℝ) : ℂ)‖ = 1 := by
-        rw [norm_neg_one_sub_k0]
-        have : (s : ℝ) + 1 ≠ 0 := by positivity
-        field_simp
-        ring
-      have hδ : 1 / (3 * (1 + (s : ℝ) * rmax * 2 ^ rmax) * Λ) ≤
-          tailTarget s ((l + p.2.1) - p.2.2 + 1) 1 (nearEta l t w z R η N p.1 p.2.1) := by
-        unfold tailTarget
-        refine le_min ((div_le_one hQpos).2 hQ1) ?_
-        have hXpos : 0 < nearEta l t w z R η N p.1 p.2.1 /
-            (3 * (1 + (s : ℝ) * (((l + p.2.1) - p.2.2 + 1 : ℕ) : ℝ) *
-              (1 + 1) ^ ((l + p.2.1) - p.2.2 + 1 - 1))) := by
-          have : (0 : ℝ) < 3 * (1 + (s : ℝ) * (((l + p.2.1) - p.2.2 + 1 : ℕ) : ℝ) *
-              (1 + 1) ^ ((l + p.2.1) - p.2.2 + 1 - 1)) := by positivity
-          exact div_pos hpos this
-        refine (one_div_le hQpos hXpos).2 ?_
-        rw [one_div_div, div_eq_mul_one_div]
-        have h3 : 0 ≤ 3 * (1 + (s : ℝ) * (((l + p.2.1) - p.2.2 + 1 : ℕ) : ℝ) *
-            (1 + 1) ^ ((l + p.2.1) - p.2.2 + 1 - 1)) := by positivity
-        calc 3 * (1 + (s : ℝ) * (((l + p.2.1) - p.2.2 + 1 : ℕ) : ℝ) *
-              (1 + 1) ^ ((l + p.2.1) - p.2.2 + 1 - 1)) *
-              (1 / nearEta l t w z R η N p.1 p.2.1)
-            ≤ 3 * (1 + (s : ℝ) * rmax * 2 ^ rmax) * Λ :=
-          mul_le_mul (by linarith) hinv (by positivity) (by positivity)
-      have hδ1 : 1 / tailTarget s ((l + p.2.1) - p.2.2 + 1) 1
-          (nearEta l t w z R η N p.1 p.2.1) ≤
-          3 * (1 + (s : ℝ) * rmax * 2 ^ rmax) * Λ :=
-        (one_div_le hδpos hQpos).2 hδ
-      have hceil : ⌈1 / (tailTarget s ((l + p.2.1) - p.2.2 + 1) 1
-          (nearEta l t w z R η N p.1 p.2.1) *
-          (1 - ((s : ℝ) - 1) / ((s : ℝ) + 1)) *
-          ‖(((-1 : ℝ)) : ℂ) - ((((s : ℝ) - 1) / 2 : ℝ) : ℂ)‖)⌉₊ ≤ nearQ s rmax Λ := by
-        rw [mul_assoc, hnorm, mul_one]
-        exact Nat.ceil_mono hδ1
-      exact Nat.mul_le_mul_left _ (Nat.clog_mono_right 2 hceil))
+      exact Nat.mul_le_mul_left _
+        (Nat.clog_mono_right 2 (near_trunc_bound s _ rmax hs1 _ Λ hpos hinv hΛ1 hrle)))
     (by -- precision requirement
       intro p hp K hK D hD
       simp only [Finset.mem_product, Finset.mem_range] at hp
