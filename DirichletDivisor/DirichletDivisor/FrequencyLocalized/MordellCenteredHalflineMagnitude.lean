@@ -116,11 +116,8 @@ theorem mordellG_norm_le_gaussian
   calc
     ‖mordellG σ u y‖ =
         Real.exp (-(Real.pi * σ) * y ^ 2 - 2 * u * a) / den := by
-          rw [mordellG, norm_div, hnum]
+          rw [mordellG, norm_div, hnum, ← Real.exp_add]
           dsimp [den]
-          congr 1
-          dsimp [a]
-          ring
     _ = Real.exp (-(Real.pi * σ) * y ^ 2) *
           (Real.exp (-2 * u * a) / den) := hfactor
     _ ≤ Real.exp (-(Real.pi * σ) * y ^ 2) * 4 :=
