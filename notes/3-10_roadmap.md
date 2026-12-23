@@ -4838,3 +4838,46 @@ workspace modules. The new literal-constructor operation module and its
 umbrella import are now on `main` and need the targeted plus full Lake
 build. No completion percentage increase is recorded until that build is
 green.
+
+
+## 2026-12-23 low-mode: uniform maximum over the actual half-line samples
+
+Added `MordellHalflineUniformBitCost.lean` and registered it in the
+`FrequencyLocalized.lean` umbrella.
+
+The positive and reflected half-line streams each contain K actual rational
+shift samples. The module defines finite maxima over those exact K inputs
+for both:
+- the full branch-dependent primitive-operation envelope; and
+- the complete sample-specific E workspace, including core, constructors,
+  selector and cutoff.
+
+It proves every individual sample is dominated by the corresponding
+two-stream maximum, then compresses the two K-term schoolbook sums to
+
+`(2*K) * Emax * Cword * Whalf^2`.
+
+Combining this with the literal remainder constructor/core ledger gives
+the integrated estimate
+
+`(2*K) * Emax * Cword * Whalf^2`
+`+ Rpoly(p,P,Q,Jr) * Cword * Wrem^2),
+
+where `Rpoly` is the explicit polynomial operation envelope recorded in
+the preceding section, `Whalf` is the finite maximum of the actual 2K
+sample workspaces, and `Wrem` is the source-derived full remainder
+workspace. This avoids assuming that all shifted samples choose the same
+Watson/entire branch or have equal widths.
+
+**Remaining:** bound the finite maxima `Emax`, `Whalf`, and `Wrem`
+in the asymptotic parameter regime of the low-mode theorem; integrate the
+small-\(\tau\) branch; then derive the global low-mode evaluator bound.
+This is an explicit aggregate bit-cost theorem, not yet the
+\(N^{3/10+o(1)}\) conclusion.
+
+**Validation state:** the user's latest green build covers the concrete
+remainder workspaces through `MordellRemainderFullWorkspaceBitWidth.lean`.
+The new `MordellRemainderConstructorOperationCost.lean` and
+`MordellHalflineUniformBitCost.lean` modules and umbrella imports are on
+`main`, but need targeted and full Lake validation. No completion
+percentage increase is recorded.
