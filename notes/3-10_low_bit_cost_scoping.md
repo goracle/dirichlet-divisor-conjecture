@@ -28,3 +28,19 @@ Items 1 and 2 are the next Lean targets.
   `gcoef σ j = (-πσ)^{j/2}/(j/2)!` (j even). Since `hcoef 0 = 1` this is the finite recurrence the
   evaluator needs. Route: `mordellCoef = f^{(j)}(0)/j!`, Leibniz on `cosh(az)·f = e^{-πσz²}`, the
   Gaussian ODE `g' = -2πσ z g`.
+
+
+## Update (2026-12-22): explicit finite coefficient recursion wired into the kernel
+
+- `MordellCoefRecursive.lean` now defines a finite-stage coefficient sequence by solving the
+  convolution identity from `MordellCoefRecursion.lean` one coefficient at a time. Its diagonal
+  entries are proved equal to the analytic `mordellCoef` values, and the successor theorem gives
+  the explicit recurrence. This removes the Cauchy-series coefficient definition from the
+  implementation-facing specification.
+- `MordellRemainderRecursive.lean` substitutes those recursively generated coefficients into
+  `Rapprox`, `halfApprox`, and `mordellKApprox`. The recursive versions are proved exactly
+  equal to the existing analytic versions, so the established `2^{-p}` Mordell-kernel parameter
+  theorem transfers without any extra error term.
+- Both modules are imported by the frequency-localized umbrella. These are source additions and
+  **await the next local build**. They do not yet constitute a fixed-point implementation or bit-cost
+  theorem for the recurrence.
