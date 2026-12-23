@@ -117,7 +117,11 @@ theorem mordellEntireCutoffRawWorkspace_fits
   have lift (x : ℕ) (hx : x ≤ V) : x < 2 ^ W :=
     lt_of_le_of_lt hx hV
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals apply lift <;> dsimp [V, mordellEntireCutoffWorkspaceValue] <;> omega
+  all_goals
+    apply lift
+    dsimp [V, mordellEntireCutoffWorkspaceValue]
+    try generalize (8 * vn ^ 2 * sd) / (vd ^ 2 * sn) = q
+    omega
 
 /-! ## Literal operation counts -/
 
