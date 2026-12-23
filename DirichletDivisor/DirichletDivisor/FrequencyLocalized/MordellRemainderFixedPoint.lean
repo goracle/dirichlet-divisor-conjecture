@@ -2,6 +2,7 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.MordellCoefFixedPointInputs
 public import DirichletDivisor.FrequencyLocalized.MordellRemainderRecursive
+public import DirichletDivisor.FrequencyLocalized.FixedPointWatsonInputs
 
 @[expose] public section
 
@@ -325,7 +326,8 @@ theorem mordellRateInvPowFx_error
         ‖GFx.val p (GFx.mulR p (mordellRateInvPowFx p a n) a) -
             r ^ (n + 1)‖ ≤
           ((n + 1 : ℕ) : ℝ) * (δ + 1 / 2 ^ p) * M ^ (n + 1)
-      rw [pow_succ]
+      have hrpowSucc : r ^ (n + 1) = r ^ n * r := by rw [pow_succ]
+      rw [hrpowSucc]
       let x : ℂ := GFx.val p (mordellRateInvPowFx p a n)
       let y : ℂ := GFx.val p a
       have hye : ‖y - r‖ ≤ δ := by
@@ -336,14 +338,18 @@ theorem mordellRateInvPowFx_error
           _ ≤ ‖r‖ + ‖y - r‖ := norm_add_le _ _
           _ ≤ R + δ := add_le_add hr hye
           _ ≤ M := hMR
+      have hrM : ‖r‖ ≤ M :=
+        le_trans hr (le_trans (le_add_of_nonneg_right hδ) hMR)
       have hrpow : ‖r ^ n‖ ≤ M ^ n := by
         rw [norm_pow]
-        exact pow_le_pow_left₀ (norm_nonneg _) (le_trans hr (le_trans hMR (le_rfl))) n
+        exact pow_le_pow_left₀ (norm_nonneg _) hrM n
       have hih : ‖x - r ^ n‖ ≤
           (n : ℝ) * (δ + 1 / 2 ^ p) * M ^ n := by
         simpa [x, M] using ih
       have hsplit : x * y - r ^ n * r =
           (x - r ^ n) * y + r ^ n * (y - r) := by ring
+      have hih0 : 0 ≤ (n : ℝ) * (δ + 1 / 2 ^ p) * M ^ n := by positivity
+      have hMpow0 : 0 ≤ M ^ n := by positivity
       have hprod : ‖x * y - r ^ n * r‖ ≤
           (n : ℝ) * (δ + 1 / 2 ^ p) * M ^ (n + 1) +
             M ^ n * δ := by
@@ -357,8 +363,8 @@ theorem mordellRateInvPowFx_error
           _ ≤ ((n : ℝ) * (δ + 1 / 2 ^ p) * M ^ n) * M +
                 M ^ n * δ := by
                 exact add_le_add
-                  (mul_le_mul hih hyn (norm_nonneg _) hM0)
-                  (mul_le_mul hrpow hye (norm_nonneg _) hδ)
+                  (mul_le_mul hih hyn (norm_nonneg _) hih0)
+                  (mul_le_mul hrpow hye (norm_nonneg _) hMpow0)
           _ = (n : ℝ) * (δ + 1 / 2 ^ p) * M ^ (n + 1) +
                 M ^ n * δ := by
                 rw [pow_succ]
@@ -448,7 +454,6 @@ theorem mordellFactorialRateWeightFx_error
           GFx.val p f * (GFx.val p w - r ^ (j + 1)) := by
     rw [hfac]
     ring
-  rw [hfac] at hsplit
   rw [hsplit]
   calc
     ‖(GFx.val p (GFx.mulR p f w) - GFx.val p f * GFx.val p w) +
