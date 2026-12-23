@@ -78,7 +78,7 @@ theorem mordellRemainderRateInvFx_coordinates_fits
 ratInvRe, with the actual signed rational numerator vn. -/
 theorem mordellRemainderRateInvProductTemporaries_fits
     (p P Q : ℕ) (vn : ℤ) (vd : ℕ) :
-    mordellIntMul4Chain_fits
+    type_of% (mordellIntMul4Chain_fits
       (2 ^ p : ℤ) (sqrt2Fx Q : ℤ) (2 ^ P : ℤ) (vd : ℤ)
       (mordellIntBitWidth (2 ^ p : ℤ))
       (mordellIntBitWidth (sqrt2Fx Q : ℤ))
@@ -87,8 +87,8 @@ theorem mordellRemainderRateInvProductTemporaries_fits
       (mordellIntBitWidth_spec (2 ^ p : ℤ))
       (mordellIntBitWidth_spec (sqrt2Fx Q : ℤ))
       (mordellIntBitWidth_spec (2 ^ P : ℤ))
-      (mordellIntBitWidth_spec (vd : ℤ)) ∧
-    mordellIntMul4Chain_fits
+      (mordellIntBitWidth_spec (vd : ℤ))) ∧
+    type_of% (mordellIntMul4Chain_fits
       (4 : ℤ) (2 ^ Q : ℤ) (piFx P) vn
       (mordellIntBitWidth (4 : ℤ))
       (mordellIntBitWidth (2 ^ Q : ℤ))
@@ -97,7 +97,7 @@ theorem mordellRemainderRateInvProductTemporaries_fits
       (mordellIntBitWidth_spec (4 : ℤ))
       (mordellIntBitWidth_spec (2 ^ Q : ℤ))
       (mordellIntBitWidth_spec (piFx P))
-      (mordellIntBitWidth_spec vn) := by
+      (mordellIntBitWidth_spec vn)) := by
   exact ⟨
     mordellIntMul4Chain_fits
       (2 ^ p : ℤ) (sqrt2Fx Q : ℤ) (2 ^ P : ℤ) (vd : ℤ)
@@ -128,12 +128,12 @@ theorem mordellRemainderRateInvInputRawWorkspace_fits
     (hP : 10 ≤ P) (hvn : 0 < vn) :
     let W := mordellRemainderRateInvInputWorkspaceBitBudget
       p P Q vn vd
-    mordellPiFx_and_partialSums_fit P ∧
-    mordellAtanInvFx_rawWorkspace_fits P 5 (by norm_num) (by omega) ∧
-    mordellAtanInvFx_rawWorkspace_fits P 239 (by norm_num) (by omega) ∧
-    mordellSqrt2Fx_rawWorkspace_fits Q ∧
-    mordellRemainderRateInvProductTemporaries_fits p P Q vn vd ∧
-    mordellRdivG_rawTemporaries_fit_under
+    type_of% (mordellPiFx_and_partialSums_fit P) ∧
+    type_of% (mordellAtanInvFx_rawWorkspace_fits P 5 (by norm_num) (by omega)) ∧
+    type_of% (mordellAtanInvFx_rawWorkspace_fits P 239 (by norm_num) (by omega)) ∧
+    type_of% (mordellSqrt2Fx_rawWorkspace_fits Q) ∧
+    type_of% (mordellRemainderRateInvProductTemporaries_fits p P Q vn vd) ∧
+    type_of% (mordellRdivG_rawTemporaries_fit_under
       (2 ^ p * (sqrt2Fx Q : ℤ) * 2 ^ P * (vd : ℤ))
       (4 * 2 ^ Q * piFx P * vn)
       (mordellRatInvNumeratorBitBudget p P Q vd)
@@ -146,7 +146,7 @@ theorem mordellRemainderRateInvInputRawWorkspace_fits
       (mordellRatInvDenominator_fits P Q vn)
       (by
         dsimp [W, mordellRemainderRateInvInputWorkspaceBitBudget]
-        omega) ∧
+        omega)) ∧
     (∀ i, i ≤ p → ((2 : ℤ) ^ i).natAbs < 2 ^ W) ∧
     (∀ i, i ≤ P → ((2 : ℤ) ^ i).natAbs < 2 ^ W) ∧
     (∀ i, i ≤ Q → ((2 : ℤ) ^ i).natAbs < 2 ^ W) ∧
@@ -259,6 +259,7 @@ theorem mordellRemainderFactorialWord_fits
     lt_of_lt_of_le (mordellIntBitWidth_spec _) (mordellTwoPow_mono hS)
   have hprod := mordellIntMul_fits
     (j.factorial : ℤ) ((2 : ℤ) ^ p) F S hfac hscale
+  unfold mordellIntMulBitBudget at hprod
   constructor
   · simpa [mordellFactorialWord, mordellRemainderFactorialWordBitBudget,
       F, S] using hprod
@@ -290,21 +291,21 @@ theorem mordellRemainderRateInvChain_rawWorkspace_fits
     let A := mordellIntBitWidth (2 ^ p : ℤ)
     let B := mordellRatInvNumeratorBitBudget p P Q vd
     let C := mordellRemainderRateInvChainBitBudget p P Q vn vd Jr
-    mordellGFxChain_rawWorkspace_fits p (fun _ => a) T0 A B (Jr + 1)
+    type_of% (mordellGFxChain_rawWorkspace_fits p (fun _ => a) T0 A B (Jr + 1)
       (mordellIntBitWidth_spec (2 ^ p : ℤ))
       (by simp [T0, mordellGFxOne, A])
       (by
         intro n hn
         exact (mordellRemainderRateInvFx_coordinates_fits
-          p P Q vn vd hP hvn)) ∧
-    mordellGFxChain_roundingTemporaries_fits p (fun _ => a) T0 A B
+          p P Q vn vd hP hvn))) ∧
+    type_of% (mordellGFxChain_roundingTemporaries_fits p (fun _ => a) T0 A B
       (Jr + 1)
       (mordellIntBitWidth_spec (2 ^ p : ℤ))
       (by simp [T0, mordellGFxOne, A])
       (by
         intro n hn
         exact (mordellRemainderRateInvFx_coordinates_fits
-          p P Q vn vd hP hvn)) ∧
+          p P Q vn vd hP hvn))) ∧
     (∀ n, n ≤ Jr + 1 →
       (mordellRateInvPowFx p a n).re.natAbs < 2 ^ C ∧
       (mordellRateInvPowFx p a n).im.natAbs < 2 ^ C) := by
@@ -326,7 +327,7 @@ theorem mordellRemainderRateInvChain_rawWorkspace_fits
     p (fun _ => a) T0 A B (Jr + 1) hStartRe hStartIm hFactor
   have hround := mordellGFxChain_roundingTemporaries_fits
     p (fun _ => a) T0 A B (Jr + 1) hStartRe hStartIm hFactor
-  have hpow : ∀ n, n ≤ Jr + 1,
+  have hpow : ∀ n, n ≤ Jr + 1 →
       (mordellRateInvPowFx p a n).re.natAbs < 2 ^ C ∧
       (mordellRateInvPowFx p a n).im.natAbs < 2 ^ C := by
     intro n hn
@@ -334,6 +335,20 @@ theorem mordellRemainderRateInvChain_rawWorkspace_fits
     have heq := mordellRateInvPowFx_eq_chainFx p a n
     simpa [A, B, C, mordellRemainderRateInvChainBitBudget, heq] using h
   exact ⟨hchain, hround, hpow⟩
+
+/-- The rate-inverse powers through `Jr + 1` fit the chain width. -/
+theorem mordellRemainderRateInvPow_fits
+    (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ)
+    (hP : 10 ≤ P) (hvn : 0 < vn) :
+    ∀ j, j ≤ Jr →
+      (mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1)).re.natAbs <
+        2 ^ mordellRemainderRateInvChainBitBudget p P Q vn vd Jr ∧
+      (mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1)).im.natAbs <
+        2 ^ mordellRemainderRateInvChainBitBudget p P Q vn vd Jr := by
+  intro j hj
+  obtain ⟨_, _, h⟩ :=
+    mordellRemainderRateInvChain_rawWorkspace_fits p P Q vn vd Jr hP hvn
+  exact h (j + 1) (by omega)
 
 /-! ## The exact factorial/rate product at each weight index -/
 
@@ -362,10 +377,10 @@ theorem mordellRemainderWeightStream_rawWorkspace_fits
     (hP : 10 ≤ P) (hvn : 0 < vn) :
     let W := mordellRemainderWeightStreamWorkspaceBitBudget
       p P Q vn vd Jr
-    mordellRemainderRateInvInputRawWorkspace_fits
-      p P Q vn vd hP hvn ∧
-    mordellRemainderRateInvChain_rawWorkspace_fits
-      p P Q vn vd Jr hP hvn ∧
+    type_of% (mordellRemainderRateInvInputRawWorkspace_fits
+      p P Q vn vd hP hvn) ∧
+    type_of% (mordellRemainderRateInvChain_rawWorkspace_fits
+      p P Q vn vd Jr hP hvn) ∧
     (∀ j, j ≤ Jr →
       (mordellFactorialWord p j).re.natAbs <
           2 ^ mordellRemainderFactorialWordBitBudget p Jr ∧
@@ -379,37 +394,29 @@ theorem mordellRemainderWeightStream_rawWorkspace_fits
     (mordellGFxMulRWorkspaceBitBudget p
       (mordellRemainderFactorialWordBitBudget p Jr)
       (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr) ≤ W) ∧
-    (∀ j, j ≤ Jr,
+    (∀ j, j ≤ Jr →
       (mordellRapproxWeightFxRat p P Q vn vd j).re.natAbs < 2 ^ W ∧
       (mordellRapproxWeightFxRat p P Q vn vd j).im.natAbs < 2 ^ W) ∧
-    (∀ j, j ≤ Jr,
-      mordellGFxMulR_rawTemporaries_fits p
+    (∀ j, ∀ hj : j ≤ Jr,
+      type_of% (mordellGFxMulR_rawTemporaries_fits p
         (mordellFactorialWord p j)
         (mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1))
         (mordellRemainderFactorialWordBitBudget p Jr)
         (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
-        ((mordellFactorialWord p j).re.natAbs <
-          2 ^ mordellRemainderFactorialWordBitBudget p Jr)
-        ((mordellFactorialWord p j).im.natAbs <
-          2 ^ mordellRemainderFactorialWordBitBudget p Jr)
-        ((mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1)).re.natAbs <
-          2 ^ mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
-        ((mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1)).im.natAbs <
-          2 ^ mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)) ∧
-    (∀ j, j ≤ Jr,
-      mordellGFxMulR_roundingTemporaries_fits p
+        (mordellRemainderFactorialWord_fits p Jr j hj).1
+        (mordellRemainderFactorialWord_fits p Jr j hj).2
+        (mordellRemainderRateInvPow_fits p P Q vn vd Jr hP hvn j hj).1
+        (mordellRemainderRateInvPow_fits p P Q vn vd Jr hP hvn j hj).2)) ∧
+    (∀ j, ∀ hj : j ≤ Jr,
+      type_of% (mordellGFxMulR_roundingTemporaries_fits p
         (mordellFactorialWord p j)
         (mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1))
         (mordellRemainderFactorialWordBitBudget p Jr)
         (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
-        ((mordellFactorialWord p j).re.natAbs <
-          2 ^ mordellRemainderFactorialWordBitBudget p Jr)
-        ((mordellFactorialWord p j).im.natAbs <
-          2 ^ mordellRemainderFactorialWordBitBudget p Jr)
-        ((mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1)).re.natAbs <
-          2 ^ mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
-        ((mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1)).im.natAbs <
-          2 ^ mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)) := by
+        (mordellRemainderFactorialWord_fits p Jr j hj).1
+        (mordellRemainderFactorialWord_fits p Jr j hj).2
+        (mordellRemainderRateInvPow_fits p P Q vn vd Jr hP hvn j hj).1
+        (mordellRemainderRateInvPow_fits p P Q vn vd Jr hP hvn j hj).2)) := by
   let W := mordellRemainderWeightStreamWorkspaceBitBudget p P Q vn vd Jr
   let rateInputW := mordellRemainderRateInvInputWorkspaceBitBudget p P Q vn vd
   let chainW := mordellRemainderRateInvChainBitBudget p P Q vn vd Jr
@@ -421,7 +428,7 @@ theorem mordellRemainderWeightStream_rawWorkspace_fits
     mordellRemainderRateInvInputRawWorkspace_fits p P Q vn vd hP hvn
   have hchain :=
     mordellRemainderRateInvChain_rawWorkspace_fits p P Q vn vd Jr hP hvn
-  have hfactor : ∀ j, j ≤ Jr,
+  have hfactor : ∀ j, j ≤ Jr →
       (mordellFactorialWord p j).re.natAbs < 2 ^ factorialW ∧
       (mordellFactorialWord p j).im.natAbs < 2 ^ factorialW := by
     intro j hj
@@ -431,46 +438,28 @@ theorem mordellRemainderWeightStream_rawWorkspace_fits
     dsimp [W, mordellRemainderWeightStreamWorkspaceBitBudget,
       rateInputW, chainW, chainMulW, factorialW, finalMulW]
     omega
-  have hPow : ∀ j, j ≤ Jr,
+  have hPow : ∀ j, j ≤ Jr →
       (mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1)).re.natAbs <
         2 ^ chainW ∧
       (mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1)).im.natAbs <
         2 ^ chainW := by
     intro j hj
-    exact hchain.2.2 (j + 1) (by omega)
-  have hraw : ∀ j, ∀ hj : j ≤ Jr,
-      mordellGFxMulR_rawTemporaries_fits p
-        (mordellFactorialWord p j)
-        (mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1))
-        factorialW chainW
-        (hfactor j hj).1
-        (hfactor j hj).2
-        (hPow j hj).1
-        (hPow j hj).2 := by
-    intro j hj
-    exact mordellGFxMulR_rawTemporaries_fits p
+    exact mordellRemainderRateInvPow_fits p P Q vn vd Jr hP hvn j hj
+  have hraw := fun j (hj : j ≤ Jr) =>
+    mordellGFxMulR_rawTemporaries_fits p
       (mordellFactorialWord p j)
       (mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1))
       factorialW chainW
       (hfactor j hj).1 (hfactor j hj).2
       (hPow j hj).1 (hPow j hj).2
-  have hround : ∀ j, ∀ hj : j ≤ Jr,
-      mordellGFxMulR_roundingTemporaries_fits p
-        (mordellFactorialWord p j)
-        (mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1))
-        factorialW chainW
-        (hfactor j hj).1
-        (hfactor j hj).2
-        (hPow j hj).1
-        (hPow j hj).2 := by
-    intro j hj
-    exact mordellGFxMulR_roundingTemporaries_fits p
+  have hround := fun j (hj : j ≤ Jr) =>
+    mordellGFxMulR_roundingTemporaries_fits p
       (mordellFactorialWord p j)
       (mordellRateInvPowFx p (ratInvFx p P Q vn vd) (j + 1))
       factorialW chainW
       (hfactor j hj).1 (hfactor j hj).2
       (hPow j hj).1 (hPow j hj).2
-  have hOutput : ∀ j, j ≤ Jr,
+  have hOutput : ∀ j, j ≤ Jr →
       (mordellRapproxWeightFxRat p P Q vn vd j).re.natAbs < 2 ^ W ∧
       (mordellRapproxWeightFxRat p P Q vn vd j).im.natAbs < 2 ^ W := by
     intro j hj
@@ -493,7 +482,7 @@ theorem mordellRemainderWeightStream_rawWorkspace_fits
         lt_of_lt_of_le him (mordellTwoPow_mono hmulOutW)
   exact ⟨hInput, hchain, hfactor, hComponents.1, hComponents.2.1,
     hComponents.2.2.1, hComponents.2.2.2.1, hComponents.2.2.2.2,
-    hOutput, hraw, hround⟩
+    hOutput, fun j hj => hraw j hj, fun j hj => hround j hj⟩
 
 end ThreeTen
 end DirichletDivisor
