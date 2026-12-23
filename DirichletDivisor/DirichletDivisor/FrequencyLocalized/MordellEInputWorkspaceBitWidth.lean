@@ -216,6 +216,112 @@ theorem mordellSqrt2Fx_rawWorkspace_fits (Q : ℕ) :
     lt_of_lt_of_le hrad (mordellTwoPow_mono hrootW),
     lt_of_lt_of_le hroot (mordellTwoPow_mono hrootW)⟩
 
+/-- Product temporaries used to prepare the two integer radicands
+of the entire-series E0/O0 square-root words. -/
+theorem mordellEntireInitialRadicandProductTemps_fits
+    (p vn vd sn sd : ℕ) :
+    mordellNatMul_fits vn sd
+      (mordellNatBitWidth vn) (mordellNatBitWidth sd)
+      (mordellNatBitWidth_spec vn) (mordellNatBitWidth_spec sd) ∧
+    mordellNatMul_fits (vn * sd) (vn * sd)
+      (mordellNatMulBitBudget
+        (mordellNatBitWidth vn) (mordellNatBitWidth sd))
+      (mordellNatMulBitBudget
+        (mordellNatBitWidth vn) (mordellNatBitWidth sd))
+      (mordellNatMul_fits vn sd
+        (mordellNatBitWidth vn) (mordellNatBitWidth sd)
+        (mordellNatBitWidth_spec vn) (mordellNatBitWidth_spec sd))
+      (mordellNatMul_fits vn sd
+        (mordellNatBitWidth vn) (mordellNatBitWidth sd)
+        (mordellNatBitWidth_spec vn) (mordellNatBitWidth_spec sd)) ∧
+    mordellNatMul_fits vd sn
+      (mordellNatBitWidth vd) (mordellNatBitWidth sn)
+      (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn) ∧
+    mordellNatMul_fits (vd * sn) (vd * sn)
+      (mordellNatMulBitBudget
+        (mordellNatBitWidth vd) (mordellNatBitWidth sn))
+      (mordellNatMulBitBudget
+        (mordellNatBitWidth vd) (mordellNatBitWidth sn))
+      (mordellNatMul_fits vd sn
+        (mordellNatBitWidth vd) (mordellNatBitWidth sn)
+        (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn))
+      (mordellNatMul_fits vd sn
+        (mordellNatBitWidth vd) (mordellNatBitWidth sn)
+        (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn)) ∧
+    mordellNatMul_fits 4 sn
+      (mordellNatBitWidth 4) (mordellNatBitWidth sn)
+      (mordellNatBitWidth_spec 4) (mordellNatBitWidth_spec sn) ∧
+    mordellNatMul_fits 2 ((vd * sn) ^ 2)
+      (mordellNatBitWidth 2)
+      (mordellNatMulBitBudget
+        (mordellNatMulBitBudget
+          (mordellNatBitWidth vd) (mordellNatBitWidth sn))
+        (mordellNatMulBitBudget
+          (mordellNatBitWidth vd) (mordellNatBitWidth sn)))
+      (mordellNatBitWidth_spec 2)
+      (mordellNatMul_fits (vd * sn) (vd * sn)
+        (mordellNatMulBitBudget
+          (mordellNatBitWidth vd) (mordellNatBitWidth sn))
+        (mordellNatMulBitBudget
+          (mordellNatBitWidth vd) (mordellNatBitWidth sn))
+        (mordellNatMul_fits vd sn
+          (mordellNatBitWidth vd) (mordellNatBitWidth sn)
+          (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn))
+        (mordellNatMul_fits vd sn
+          (mordellNatBitWidth vd) (mordellNatBitWidth sn)
+          (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn))) := by
+  exact ⟨
+    mordellNatMul_fits vn sd
+      (mordellNatBitWidth vn) (mordellNatBitWidth sd)
+      (mordellNatBitWidth_spec vn) (mordellNatBitWidth_spec sd),
+    mordellNatMul_fits (vn * sd) (vn * sd)
+      (mordellNatMulBitBudget
+        (mordellNatBitWidth vn) (mordellNatBitWidth sd))
+      (mordellNatMulBitBudget
+        (mordellNatBitWidth vn) (mordellNatBitWidth sd))
+      (mordellNatMul_fits vn sd
+        (mordellNatBitWidth vn) (mordellNatBitWidth sd)
+        (mordellNatBitWidth_spec vn) (mordellNatBitWidth_spec sd))
+      (mordellNatMul_fits vn sd
+        (mordellNatBitWidth vn) (mordellNatBitWidth sd)
+        (mordellNatBitWidth_spec vn) (mordellNatBitWidth_spec sd)),
+    mordellNatMul_fits vd sn
+      (mordellNatBitWidth vd) (mordellNatBitWidth sn)
+      (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn),
+    mordellNatMul_fits (vd * sn) (vd * sn)
+      (mordellNatMulBitBudget
+        (mordellNatBitWidth vd) (mordellNatBitWidth sn))
+      (mordellNatMulBitBudget
+        (mordellNatBitWidth vd) (mordellNatBitWidth sn))
+      (mordellNatMul_fits vd sn
+        (mordellNatBitWidth vd) (mordellNatBitWidth sn)
+        (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn))
+      (mordellNatMul_fits vd sn
+        (mordellNatBitWidth vd) (mordellNatBitWidth sn)
+        (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn)),
+    mordellNatMul_fits 4 sn
+      (mordellNatBitWidth 4) (mordellNatBitWidth sn)
+      (mordellNatBitWidth_spec 4) (mordellNatBitWidth_spec sn),
+    mordellNatMul_fits 2 ((vd * sn) ^ 2)
+      (mordellNatBitWidth 2)
+      (mordellNatMulBitBudget
+        (mordellNatMulBitBudget
+          (mordellNatBitWidth vd) (mordellNatBitWidth sn))
+        (mordellNatMulBitBudget
+          (mordellNatBitWidth vd) (mordellNatBitWidth sn)))
+      (mordellNatBitWidth_spec 2)
+      (mordellNatMul_fits (vd * sn) (vd * sn)
+        (mordellNatMulBitBudget
+          (mordellNatBitWidth vd) (mordellNatBitWidth sn))
+        (mordellNatMulBitBudget
+          (mordellNatBitWidth vd) (mordellNatBitWidth sn))
+        (mordellNatMul_fits vd sn
+          (mordellNatBitWidth vd) (mordellNatBitWidth sn)
+          (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn))
+        (mordellNatMul_fits vd sn
+          (mordellNatBitWidth vd) (mordellNatBitWidth sn)
+          (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn))⟩
+
 /-! ## Watson rational-input constructor workspace -/
 
 /-- Branch workspace for rhoRe and ratInvRe. The first rounded division
