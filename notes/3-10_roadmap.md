@@ -4214,3 +4214,28 @@ fixed-point arithmetic/word-cost ledger.
 error caps, coefficient comparison, and structural cost module are on
 `main` but have not yet been checked by the user's local Lake build. No
 completion percentage is increased.
+
+## 2026-12-23 low-mode: conservative integer Watson-regime selector
+
+Added `MordellWatsonRationalSelector.lean` and registered it in the
+umbrella. The analytic Watson criterion is
+`v > 0 ∧ 4N+2 ≤ πv²/σ`. For rational inputs
+`σ=sn/sd), `v=vn/vd`, the new Boolean selector checks the
+cross-multiplied integer inequality obtained from the certified lower
+bound
+`(piFx P - 20(P+1))/2^P ≤ π`.
+
+The soundness theorem proves that a true result implies the exact analytic
+`useWatson` proposition. A false result is intentionally conservative:
+it does not infer that Watson is invalid and therefore can safely dispatch
+to the entire-series program. The selector itself uses only integer
+arithmetic, including the existing Machin `piFx) word.
+
+**Scope:** this commit adds and proves the selector but does not yet replace
+the existing `mordellEFx` dispatcher or prove an end-to-end bit-cost for
+the entire/Watson branch selection. The entire-series truncation length
+also needs an integer upper-bound constructor before the full E evaluator
+can be declared integer-only.
+
+**Validation state:** selector source and umbrella import are on `main`;
+the soundness proof has not yet been checked by the user's local Lake build.
