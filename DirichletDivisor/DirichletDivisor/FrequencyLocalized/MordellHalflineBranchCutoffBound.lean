@@ -42,8 +42,9 @@ theorem mordellEntireCutoff_le_of_selector_false
       ¬ (0 < vn ∧
         (4 * N + 2) * vd ^ 2 * sn ≤ 3 * vn ^ 2 * sd) := by
     intro h
-    have htrue : mordellWatsonSafeSelector N sn sd vn vd = true :=
-      of_decide_eq_true h
+    have htrue : mordellWatsonSafeSelector N sn sd vn vd = true := by
+      unfold mordellWatsonSafeSelector
+      exact decide_eq_true h
     rw [hsel] at htrue
     contradiction
   by_cases hvn : 0 < vn
@@ -71,8 +72,8 @@ theorem mordellEntireCutoff_le_of_selector_false
     let q : ℕ := (8 * vn ^ 2 * sd) / (vd ^ 2 * sn)
     have hquot : q * (vd ^ 2 * sn) ≤ 8 * (vn ^ 2 * sd) := by
       dsimp [q]
-      simpa [Nat.mul_assoc] using
-        (Nat.div_mul_le_self (8 * vn ^ 2 * sd) (vd ^ 2 * sn))
+      exact (Nat.div_mul_le_self (8 * vn ^ 2 * sd) (vd ^ 2 * sn)).trans
+        (le_of_eq (by ring))
     have hq : q < 8 * (4 * N + 2) := by
       by_contra hq
       have hle : 8 * (4 * N + 2) ≤ q := by omega

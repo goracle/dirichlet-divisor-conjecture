@@ -71,7 +71,6 @@ theorem airy_cubic_pointwise (c η4 η3 η0 y : ℝ) (j : ℕ) (n : ℕ) :
     ring
   rw [airyPhaseTerm_split, Finset.sum_congr rfl (fun k _ => h2 k), mul_sub, sub_mul,
     Finset.mul_sum, Finset.sum_mul]
-  ring
 
 theorem airy_cubic_perturb (c η4 η3 η0 a b M : ℝ) (j n : ℕ) (hab : a ≤ b)
     (hM : ∀ y ∈ Set.Icc a b, |y| ≤ M) (hw : 2 * Real.pi * |c| * M ^ 3 ≤ 1) (hn : 0 < n) :
@@ -86,13 +85,21 @@ theorem airy_cubic_perturb (c η4 η3 η0 a b M : ℝ) (j n : ℕ) (hab : a ≤ 
       (k.factorial : ℂ)) * ∫ y in a..b, airyPhaseTerm 0 η4 η3 η0 (j + 3 * k) y =
       ∫ y in a..b, ∑ k ∈ Finset.range n, ((2 * (Real.pi : ℂ) * Complex.I * (c : ℂ)) ^ k /
         (k.factorial : ℂ)) * airyPhaseTerm 0 η4 η3 η0 (j + 3 * k) y := by
-    rw [intervalIntegral.integral_finset_sum]
-    · refine Finset.sum_congr rfl (fun k _ => ?_)
-      rw [intervalIntegral.integral_const_mul]
-    · intro k _
-      exact (hint 0 (j + 3 * k)).const_mul _
-  rw [hsum, ← intervalIntegral.integral_sub (hint c j)
-    (IntervalIntegrable.sum _ (fun k _ => (hint 0 (j + 3 * k)).const_mul _))]
+    first
+      | rw [intervalIntegral.integral_finsetSum
+          (fun k _ => (hint 0 (j + 3 * k)).const_mul
+            ((2 * (Real.pi : ℂ) * Complex.I * (c : ℂ)) ^ k / (k.factorial : ℂ)))]
+      | rw [intervalIntegral.integral_finset_sum
+          (fun k _ => (hint 0 (j + 3 * k)).const_mul
+            ((2 * (Real.pi : ℂ) * Complex.I * (c : ℂ)) ^ k / (k.factorial : ℂ)))]
+    refine Finset.sum_congr rfl (fun k _ => ?_)
+    rw [intervalIntegral.integral_const_mul]
+  have hI2 : IntervalIntegrable (fun y => ∑ k ∈ Finset.range n,
+      ((2 * (Real.pi : ℂ) * Complex.I * (c : ℂ)) ^ k / (k.factorial : ℂ)) *
+        airyPhaseTerm 0 η4 η3 η0 (j + 3 * k) y) MeasureTheory.volume a b :=
+    (continuous_finset_sum _ (fun k _ =>
+      continuous_const.mul (airyPhaseTerm_continuous 0 η4 η3 η0 (j + 3 * k)))).intervalIntegrable a b
+  rw [hsum, ← intervalIntegral.integral_sub (hint c j) hI2]
   have hM0 : 0 ≤ M := by
     have := hM a ⟨le_refl a, hab⟩
     exact (abs_nonneg a).trans this
