@@ -247,7 +247,7 @@ theorem mordellHalfPositiveShiftNumerator_eq
     exact hulo
   have hmul := mul_le_mul_of_nonneg_right hratio hudR.le
   have hcancel : (un : ℝ) / (ud : ℝ) * (ud : ℝ) = (un : ℝ) := by
-    field_simp
+    field_simp [hudR.ne']
   rw [hcancel] at hmul
   have hbase : -(1 / 2 : ℝ) * (ud : ℝ) ≤ (un : ℝ) := hmul
   have hfactor :
@@ -255,6 +255,7 @@ theorem mordellHalfPositiveShiftNumerator_eq
         (2 * (l : ℝ) + 1) * (ud : ℝ) := by
     push_cast
     ring
+  have hl0 : (0 : ℝ) ≤ l := Nat.cast_nonneg l
   have hnumR :
       0 ≤ 2 * (un : ℝ) + (((2 * l + 1) * ud : ℕ) : ℝ) := by
     rw [hfactor]
@@ -298,6 +299,7 @@ theorem mordellHalfNegativeShiftNumerator_eq
         (2 * (l : ℝ) + 1) * (ud : ℝ) := by
     push_cast
     ring
+  have hl0 : (0 : ℝ) ≤ l := Nat.cast_nonneg l
   have hnumR :
       0 ≤ -2 * (un : ℝ) + (((2 * l + 1) * ud : ℕ) : ℝ) := by
     rw [hfactor]
