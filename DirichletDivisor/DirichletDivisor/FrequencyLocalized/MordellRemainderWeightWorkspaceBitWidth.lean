@@ -341,9 +341,25 @@ theorem mordellRemainderWeightStream_rawWorkspace_fits
       mordellGFxMulR_rawTemporaries_fits p factorialWord ratePower
         (mordellRemainderFactorialWordBitBudget p Jr)
         (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
+        (factorialWord.re.natAbs <
+          2 ^ mordellRemainderFactorialWordBitBudget p Jr)
+        (factorialWord.im.natAbs <
+          2 ^ mordellRemainderFactorialWordBitBudget p Jr)
+        (ratePower.re.natAbs <
+          2 ^ mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
+        (ratePower.im.natAbs <
+          2 ^ mordellRemainderRateInvChainBitBudget p P Q vn vd Jr) ∧
+      mordellGFxMulR_roundingTemporaries_fits p factorialWord ratePower
         (mordellRemainderFactorialWordBitBudget p Jr)
         (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
-        (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr) := by
+        (factorialWord.re.natAbs <
+          2 ^ mordellRemainderFactorialWordBitBudget p Jr)
+        (factorialWord.im.natAbs <
+          2 ^ mordellRemainderFactorialWordBitBudget p Jr)
+        (ratePower.re.natAbs <
+          2 ^ mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
+        (ratePower.im.natAbs <
+          2 ^ mordellRemainderRateInvChainBitBudget p P Q vn vd Jr) := by
   intro j hj
   let W := mordellRemainderWeightStreamWorkspaceBitBudget
     p P Q vn vd Jr
@@ -359,7 +375,7 @@ theorem mordellRemainderWeightStream_rawWorkspace_fits
       p P Q vn vd Jr hP hvn
   have hpow : ratePower.re.natAbs < 2 ^ chainWidth ∧
       ratePower.im.natAbs < 2 ^ chainWidth := by
-    have h := hchain.2.2 (j + 1) (by omega)
+    have h := hchain.1 (j + 1) (by omega)
     simpa [ratePower, chainWidth] using h
   have hfactor :=
     mordellRemainderFactorialWord_fits p Jr j hj
@@ -394,7 +410,10 @@ theorem mordellRemainderWeightStream_rawWorkspace_fits
       mordellGFxMulRWorkspaceBitBudget p factorialWidth chainWidth ≤ W := by
     dsimp [W, mordellRemainderWeightStreamWorkspaceBitBudget]
     omega
-  exact ⟨hOutRe, hOutIm, hMulW, hraw⟩
+  have hround := mordellGFxMulR_roundingTemporaries_fits p
+    factorialWord ratePower factorialWidth chainWidth
+    hfactor.1 hfactor.2 hpow.1 hpow.2
+  exact ⟨hOutRe, hOutIm, hMulW, hraw, hround⟩
 
 end ThreeTen
 end DirichletDivisor
