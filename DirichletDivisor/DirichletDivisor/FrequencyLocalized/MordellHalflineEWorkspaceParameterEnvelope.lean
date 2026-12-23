@@ -1,6 +1,6 @@
 module
 
-public import DirichletDivisor.FrequencyLocalized.MordellHalflineSelectorParameterEnvelope
+public import DirichletDivisor.FrequencyLocalized.MordellHalflineBranchCutoffBound
 
 @[expose] public section
 
@@ -274,7 +274,7 @@ def mordellHalflineECoreAndInputWorkspaceParameterEnvelope
     (max
       (mordellWatsonCoreWorkspaceBitBudget p P Q N sn sd M vd)
       (mordellEntireCoreWorkspaceBitBudget p P
-        (mordellHalflineEntireCutoffIndexParameterBound sd M m)
+        (mordellFalseSelectorEntireCutoffParameterBound N m)
         M vd sn sd))
     (max
       (mordellWatsonEInputWorkspaceBitBudget p P Q sn sd M vd)
@@ -289,7 +289,7 @@ theorem mordellEFxEffectiveCoreWorkspaceBitBudget_le_parameter
     max
       (mordellWatsonCoreWorkspaceBitBudget p P Q N sn sd M vd)
       (mordellEntireCoreWorkspaceBitBudget p P
-        (mordellHalflineEntireCutoffIndexParameterBound sd M m)
+        (mordellFalseSelectorEntireCutoffParameterBound N m)
         M vd sn sd) := by
   cases hsel : mordellWatsonSafeSelector N sn sd vn vd with
   | true =>
@@ -300,7 +300,7 @@ theorem mordellEFxEffectiveCoreWorkspaceBitBudget_le_parameter
         (le_max_left _ _)
   | false =>
       have hcut :=
-        mordellEntireCutoff_le_parameter sn sd vn vd M m hvn
+        mordellEntireCutoff_le_of_selector_false N sn sd vn vd m hsel
       have hcore := mordellEntireCoreWorkspaceBitBudget_mono
         p P vd sn sd hcut hvn
       rw [mordellEFxEffectiveCoreWorkspaceBitBudget, if_neg (by simp [hsel])]
