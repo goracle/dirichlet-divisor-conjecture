@@ -136,6 +136,20 @@ theorem mordellKIntegerShiftFixedPointWord_error
     ‖GFx.val p (mordellKIntegerShiftFixedPointWord b kHat gHat) -
         mordellK τ (v + (b : ℝ))‖ ≤
       εBase + (b : ℝ) * εGaussian := by
+  have hsum :
+      (∑ j ∈ Finset.range b,
+          (-1 : ℂ) ^ (b - 1 - j) * GFx.val p (gHat j)) -
+        (∑ j ∈ Finset.range b,
+          (-1 : ℂ) ^ (b - 1 - j) *
+            mordellKShiftGaussian τ (v + (j : ℝ))) =
+      ∑ j ∈ Finset.range b,
+        (-1 : ℂ) ^ (b - 1 - j) *
+          (GFx.val p (gHat j) -
+            mordellKShiftGaussian τ (v + (j : ℝ))) := by
+    rw [← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro j hj
+    ring
   have hdecomp :
       GFx.val p (mordellKIntegerShiftFixedPointWord b kHat gHat) -
           mordellK τ (v + (b : ℝ)) =
@@ -146,7 +160,7 @@ theorem mordellKIntegerShiftFixedPointWord_error
                 mordellKShiftGaussian τ (v + (j : ℝ))) := by
     rw [mordellKIntegerShiftFixedPointWord_val,
       mordellK_integerShift τ v hτ b]
-    rw [← Finset.sum_sub_distrib]
+    rw [hsum]
     ring
   have hconst :
       (∑ j ∈ Finset.range b, εGaussian) =
