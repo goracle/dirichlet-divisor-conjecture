@@ -201,5 +201,56 @@ noncomputable def mordellCoefFixedPointInputs (p P sn sd : ℕ) :
     (ℕ → GFx) × (ℕ → GFx) :=
   (mordellGaussCoefInputFx p P sn sd, mordellHCoefInputFx p P)
 
+
+/-- The four-cycle phase word is exactly multiplication by i^k after decoding. -/
+theorem mordellIPhaseFx_val (p k : ℕ) (a : GFx) :
+    GFx.val p (mordellIPhaseFx p k a) = Complex.I ^ k * GFx.val p a := by
+  have hI4 : Complex.I ^ 4 = (1 : ℂ) := by
+    norm_num [Complex.I_sq]
+  have hk : k = k % 4 + 4 * (k / 4) := by omega
+  have hpow : Complex.I ^ k = Complex.I ^ (k % 4) := by
+    calc
+      Complex.I ^ k = Complex.I ^ (k % 4 + 4 * (k / 4)) := by rw [hk]
+      _ = Complex.I ^ (k % 4) * Complex.I ^ (4 * (k / 4)) := by rw [pow_add]
+      _ = Complex.I ^ (k % 4) * (Complex.I ^ 4) ^ (k / 4) := by rw [← pow_mul]
+      _ = Complex.I ^ (k % 4) := by rw [hI4]; simp
+  have hrot1 :
+      GFx.val p ⟨-a.im, a.re⟩ = Complex.I * GFx.val p a := by
+    apply Complex.ext <;>
+      simp [GFx.val, Complex.mul_re, Complex.mul_im] <;> ring
+  have hrot2 :
+      GFx.val p ⟨-a.re, -a.im⟩ = -GFx.val p a := by
+    apply Complex.ext <;> simp [GFx.val]
+  have hrot3 :
+      GFx.val p ⟨a.im, -a.re⟩ = -Complex.I * GFx.val p a := by
+    apply Complex.ext <;>
+      simp [GFx.val, Complex.mul_re, Complex.mul_im] <;> ring
+  have hcases :
+      k % 4 = 0 ∨ k % 4 = 1 ∨ k % 4 = 2 ∨ k % 4 = 3 := by omega
+  rcases hcases with h0 | h1 | h2 | h3
+  · simp [mordellIPhaseFx, h0, hpow]
+  · simpa [mordellIPhaseFx, h1, hpow] using hrot1
+  · simpa [mordellIPhaseFx, h2, hpow, Complex.I_sq] using hrot2
+  · have hI3 : Complex.I ^ 3 = -Complex.I := by
+      rw [show 3 = 2 + 1 by omega, pow_succ, Complex.I_sq]
+      ring
+    simpa [mordellIPhaseFx, h3, hpow, hI3] using hrot3
+
+/-- Since theta squared is i, the even cosh coefficients have precisely the i^k phase
+used by the integer constructor. -/
+theorem mordellHcoef_even (k : ℕ) :
+    mordellHcoef (2 * k) =
+      Complex.I ^ k *
+        ((Real.pi : ℂ) ^ (2 * k) / ((2 * k).factorial : ℂ)) := by
+  have he : Even (2 * k) := even_two_mul k
+  unfold mordellHcoef
+  rw [if_pos he, mordellA]
+  have htheta : mordellTheta ^ (2 * k) = Complex.I ^ k := by
+    calc
+      mordellTheta ^ (2 * k) = (mordellTheta ^ 2) ^ k := by rw [← pow_mul]
+      _ = Complex.I ^ k := by rw [mordellTheta_sq]
+  rw [mul_pow, htheta]
+  ring
+
 end ThreeTen
 end DirichletDivisor
