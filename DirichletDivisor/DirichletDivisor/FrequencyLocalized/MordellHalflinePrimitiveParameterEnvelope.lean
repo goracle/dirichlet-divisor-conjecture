@@ -65,11 +65,11 @@ theorem mordellEFxEffectiveFullPrimitiveOperationEnvelope_le_parameter
       (Nat.mul_le_mul_left 4 hcut)
   cases hsel : mordellWatsonSafeSelector N sn sd vn vd with
   | true =>
-      simp [mordellEFxEffectiveFullPrimitiveOperationEnvelope,
+      simp only [mordellEFxEffectiveFullPrimitiveOperationEnvelope,
         mordellHalflineEPrimitiveOperationParameterEnvelope, hsel]
       exact Nat.le_max_left _ _
   | false =>
-      simp [mordellEFxEffectiveFullPrimitiveOperationEnvelope,
+      simp only [mordellEFxEffectiveFullPrimitiveOperationEnvelope,
         mordellHalflineEPrimitiveOperationParameterEnvelope, hsel]
       calc
         _ =
