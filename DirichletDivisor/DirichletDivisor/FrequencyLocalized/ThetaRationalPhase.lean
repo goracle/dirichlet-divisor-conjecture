@@ -37,15 +37,15 @@ structure ThetaPhaseRep (B : ℕ) (x : ℝ) where
   value_eq : x = (numerator : ℝ) / (denominator : ℝ)
 
 /-- The phase in thetaBoundaryR before applying unitPhase. -/
-def thetaBoundaryPhaseArg (m n : ℕ) (z τ : ℝ) : ℝ :=
+noncomputable def thetaBoundaryPhaseArg (m n : ℕ) (z τ : ℝ) : ℝ :=
   (m : ℝ) / 2 + ((n : ℝ) - 1 / 2) *
     (z + τ * ((n : ℝ) - 1 / 2))
 
 /-- The prefactor phase has an explicit rational representation. -/
-theorem thetaPrefactorPhase_rep (S D : ℕ) (z τ : ℝ)
+theorem thetaPrefactorPhase_nonempty (S D : ℕ) (z τ : ℝ)
     (hz : ThetaZRat S z) (hτ : ThetaTauRat D τ) (hτ0 : 0 < τ)
     (hτ4 : τ ≤ 1 / 4) :
-    ThetaPhaseRep (8 * S ^ 2 * D) (1 / 8 - z ^ 2 / (4 * τ)) := by
+    Nonempty (ThetaPhaseRep (8 * S ^ 2 * D) (1 / 8 - z ^ 2 / (4 * τ))) := by
   obtain ⟨r, s, hs, hsS, hzEq⟩ := hz
   obtain ⟨u, v, hv, hvD, hτEq⟩ := hτ
   have hsR : (0 : ℝ) < s := by exact_mod_cast hs
@@ -88,16 +88,23 @@ theorem thetaPrefactorPhase_rep (S D : ℕ) (z τ : ℝ)
     dsimp [b]
     exact_mod_cast (by simpa [Nat.mul_assoc] using hprod8)
   have huCastR : (u.toNat : ℝ) = (u : ℝ) := by exact_mod_cast huCast
-  refine ⟨a, b, hbPos, hbLe, ?_⟩
+  refine ⟨⟨a, b, hbPos, hbLe, ?_⟩⟩
   dsimp [a, b]
   rw [hzEq, hτEq, ← huCastR]
   push_cast
   field_simp [ne_of_gt hsR, ne_of_gt hvR, ne_of_gt huR] <;> ring
 
+/-- The prefactor phase representation (chosen noncomputably). -/
+noncomputable def thetaPrefactorPhase_rep (S D : ℕ) (z τ : ℝ)
+    (hz : ThetaZRat S z) (hτ : ThetaTauRat D τ) (hτ0 : 0 < τ)
+    (hτ4 : τ ≤ 1 / 4) :
+    ThetaPhaseRep (8 * S ^ 2 * D) (1 / 8 - z ^ 2 / (4 * τ)) :=
+  Classical.choice (thetaPrefactorPhase_nonempty S D z τ hz hτ hτ0 hτ4)
+
 /-- Every natural-index boundary phase has an explicit rational representation. -/
-theorem thetaBoundaryPhase_rep (S D m n : ℕ) (z τ : ℝ)
+theorem thetaBoundaryPhase_nonempty (S D m n : ℕ) (z τ : ℝ)
     (hz : ThetaZRat S z) (hτ : ThetaTauRat D τ) :
-    ThetaPhaseRep (8 * S * D) (thetaBoundaryPhaseArg m n z τ) := by
+    Nonempty (ThetaPhaseRep (8 * S * D) (thetaBoundaryPhaseArg m n z τ)) := by
   obtain ⟨r, s, hs, hsS, hzEq⟩ := hz
   obtain ⟨u, v, hv, hvD, hτEq⟩ := hτ
   have hsR : (0 : ℝ) < s := by exact_mod_cast hs
@@ -116,15 +123,21 @@ theorem thetaBoundaryPhase_rep (S D m n : ℕ) (z τ : ℝ)
   have hbLe : b ≤ (8 * S * D : ℤ) := by
     dsimp [b]
     exact_mod_cast (by simpa [Nat.mul_assoc] using hprod8)
-  refine ⟨a, b, hbPos, hbLe, ?_⟩
+  refine ⟨⟨a, b, hbPos, hbLe, ?_⟩⟩
   unfold thetaBoundaryPhaseArg
   dsimp [a, b]
   rw [hzEq, hτEq]
   push_cast
   field_simp [ne_of_gt hsR, ne_of_gt hvR] <;> ring
 
+/-- The boundary phase representation (chosen noncomputably). -/
+noncomputable def thetaBoundaryPhase_rep (S D m n : ℕ) (z τ : ℝ)
+    (hz : ThetaZRat S z) (hτ : ThetaTauRat D τ) :
+    ThetaPhaseRep (8 * S * D) (thetaBoundaryPhaseArg m n z τ) :=
+  Classical.choice (thetaBoundaryPhase_nonempty S D m n z τ hz hτ)
+
 /-- The common numerical error supplied by the fixed-point rational phase evaluator. -/
-def thetaRationalPhaseError (q P : ℕ) : ℝ :=
+noncomputable def thetaRationalPhaseError (q P : ℕ) : ℝ :=
   (18 * (((q + 2 : ℕ) : ℝ) + 4) + 4) / 2 ^ (q + 2) +
     (1 / 2 ^ (q + 1) + 20 * ((P : ℝ) + 1) / 2 ^ P) *
       Real.exp (1 / 2 ^ (q + 1) + 20 * ((P : ℝ) + 1) / 2 ^ P)
@@ -164,7 +177,7 @@ theorem thetaBoundaryPhaseFx_error (q P S D m n : ℕ) (z τ : ℝ)
   have h := ratUnitPhaseFx_error q P R.numerator R.denominator R.denominator_pos hq hP
   change ‖GFx.val (q + 2) (ratUnitPhaseFx q P R.numerator R.denominator) -
       unitPhase (thetaBoundaryPhaseArg m n z τ)‖ ≤ thetaRationalPhaseError q P
-  rw [← R.value_eq]
+  rw [← R.value_eq] at h
   simpa [thetaRationalPhaseError] using h
 
 
@@ -178,8 +191,8 @@ structure ThetaTauNatRep (D : ℕ) (τ : ℝ) where
   value_eq : τ = (numerator : ℝ) / (2 * (denominator : ℝ))
 
 /-- A positive rational theta coefficient can be represented with natural numerator data. -/
-theorem thetaTauRat_natRep (D : ℕ) (τ : ℝ) (hτ : ThetaTauRat D τ)
-    (hτ0 : 0 < τ) : ThetaTauNatRep D τ := by
+theorem thetaTauRat_natRep_nonempty (D : ℕ) (τ : ℝ) (hτ : ThetaTauRat D τ)
+    (hτ0 : 0 < τ) : Nonempty (ThetaTauNatRep D τ) := by
   obtain ⟨u, v, hv, hvD, hτEq⟩ := hτ
   have hvR : (0 : ℝ) < v := by exact_mod_cast hv
   have huR : (0 : ℝ) < u := by
@@ -195,8 +208,13 @@ theorem thetaTauRat_natRep (D : ℕ) (τ : ℝ) (hτ : ThetaTauRat D τ)
     have hpos : (0 : ℤ) < (u.toNat : ℤ) := by rw [huCast]; exact huInt
     exact_mod_cast hpos
   have huCastR : (u.toNat : ℝ) = (u : ℝ) := by exact_mod_cast huCast
-  refine ⟨u.toNat, v, huNat, hv, hvD, ?_⟩
+  refine ⟨⟨u.toNat, v, huNat, hv, hvD, ?_⟩⟩
   rw [hτEq, ← huCastR]
+
+/-- Chosen natural representation. -/
+noncomputable def thetaTauRat_natRep (D : ℕ) (τ : ℝ) (hτ : ThetaTauRat D τ)
+    (hτ0 : 0 < τ) : ThetaTauNatRep D τ :=
+  Classical.choice (thetaTauRat_natRep_nonempty D τ hτ hτ0)
 
 /-- Fixed-point amplitude 1/sqrt(2τ), using the integer square root of v/u. -/
 noncomputable def thetaPrefactorAmplitudeFx (p D : ℕ) (τ : ℝ)
@@ -216,8 +234,13 @@ theorem thetaPrefactorAmplitudeFx_error (p D : ℕ) (τ : ℝ)
     dsimp [A]
     rw [div_pow, Real.sq_sqrt (by positivity : 0 ≤ 2 * τ)]
     norm_num
-    rw [R.value_eq]
-    field_simp
+    have hd : (R.denominator : ℝ) ≠ 0 := by exact_mod_cast R.denominator_pos.ne'
+    have h2 : (R.numerator : ℝ) = τ * (2 * (R.denominator : ℝ)) := by
+      have h := R.value_eq
+      rw [eq_div_iff (mul_ne_zero two_ne_zero hd)] at h
+      linarith
+    rw [h2]
+    field_simp [hτ0.ne', hd]
     <;> ring
   have hsqrt := sqrtRatFx_error p R.denominator R.numerator R.numerator_pos A hA0 hA2
   change ‖GFx.val p ⟨(sqrtRatFx p R.denominator R.numerator : ℤ), 0⟩ -
@@ -274,7 +297,7 @@ theorem thetaPrefactorFx_error (q P S D : ℕ) (z τ : ℝ)
       ‖aHat‖ = ‖(aHat - (A : ℂ)) + (A : ℂ)‖ := by congr 1; ring
       _ ≤ ‖aHat - (A : ℂ)‖ + ‖(A : ℂ)‖ := norm_add_le _ _
       _ = ‖aHat - (A : ℂ)‖ + A := by rw [hAcast]
-      _ ≤ δ + A := add_le_add_right hAmp _
+      _ ≤ δ + A := add_le_add hAmp le_rfl
       _ = A + δ := by ring
   have hproduct :
       ‖aHat * pHat - (A : ℂ) * U‖ ≤
@@ -297,7 +320,7 @@ theorem thetaPrefactorFx_error (q P S D : ℕ) (z τ : ℝ)
   have hfac : (A : ℂ) * U = thetaPrefactor z τ := by
     dsimp [A, U]
     unfold thetaPrefactor
-    rw [Complex.ofReal_div]
+    rw [Complex.ofReal_div, Complex.ofReal_one]
     ring
   have hround := GFx.mulR_error (q + 2)
     (thetaPrefactorAmplitudeFx (q + 2) D τ hτ hτ0)
@@ -311,7 +334,7 @@ theorem thetaPrefactorFx_error (q P S D : ℕ) (z τ : ℝ)
         thetaPrefactor z τ‖
         ≤ ‖GFx.val (q + 2)
             (thetaPrefactorFx q P S D z τ hz hτ hτ0 hτ4) - aHat * pHat‖ +
-          ‖aHat * pHat - thetaPrefactor z τ‖ := norm_sub_le _ _ _
+          ‖aHat * pHat - thetaPrefactor z τ‖ := norm_sub_le_norm_sub_add_norm_sub _ _ _
     _ ≤ δ + ((A + δ) * thetaRationalPhaseError q P + δ) := by
           apply add_le_add hround'
           simpa [hfac] using hproduct
@@ -333,11 +356,9 @@ theorem thetaBoundaryHalfImagFx_val (p : ℕ) (hp : 1 ≤ p) :
   · simp [GFx.val, thetaBoundaryHalfImagFx]
   · have him : (Complex.I / 2).im = (1 : ℝ) / 2 := by norm_num
     rw [him]
-    change ((2 : ℤ) ^ (p - 1) : ℝ) / (2 : ℝ) ^ p = (1 : ℝ) / 2
-    have hp' : p = (p - 1) + 1 := by omega
-    rw [hp', pow_succ]
-    push_cast
-    field_simp <;> ring
+    obtain ⟨k, rfl⟩ : ∃ k, p = k + 1 := ⟨p - 1, by omega⟩
+    simp [GFx.val, thetaBoundaryHalfImagFx, pow_succ]
+    <;> field_simp
 
 /-- Fixed-point boundary term from a supplied fixed-point Mordell-kernel value.
 The remaining kernel evaluator supplies kHat; this theorem isolates the phase/amplitude
@@ -423,8 +444,9 @@ theorem thetaBoundaryTermFx_error
     calc
       ‖innerVal - ph * K u‖ ≤
           ‖innerVal - phHat * kVal‖ + ‖phHat * kVal - ph * K u‖ :=
-        norm_sub_le _ _ _
+        norm_sub_le_norm_sub_add_norm_sub _ _ _
       _ ≤ δ + ((1 + ε) * δK + ε * B) := add_le_add hroundInner hproduct
+      _ = δ + (1 + ε) * δK + ε * B := by ring
   have hhalf : halfVal = Complex.I / 2 := by
     simpa [halfVal, halfWord, p] using thetaBoundaryHalfImagFx_val p hp
   have hhalfNorm : ‖halfVal‖ = 1 / 2 := by
@@ -438,9 +460,8 @@ theorem thetaBoundaryTermFx_error
       thetaBoundary K z τ m n = halfVal * (ph * K u) := by
     rw [hhalf]
     change thetaBoundaryR K z τ (m : ℝ) (n : ℝ) = _
-    unfold thetaBoundaryR thetaBoundaryPhaseArg
-    dsimp [ph, u]
-    ring
+    unfold thetaBoundaryR
+    dsimp [ph, u, thetaBoundaryPhaseArg] <;> ring
   calc
     ‖GFx.val p (thetaBoundaryTermFx q P S D m n z τ hz hτ kHat) -
         thetaBoundary K z τ m n‖
@@ -448,9 +469,8 @@ theorem thetaBoundaryTermFx_error
             halfVal * (ph * K u)‖ := by
               rw [show thetaBoundaryTermFx q P S D m n z τ hz hτ kHat =
                 GFx.mulR p halfWord innerWord by rfl, htarget]
-              rfl
     _ ≤ ‖GFx.val p (GFx.mulR p halfWord innerWord) - halfVal * innerVal‖ +
-        ‖halfVal * innerVal - halfVal * (ph * K u)‖ := norm_sub_le _ _ _
+        ‖halfVal * innerVal - halfVal * (ph * K u)‖ := norm_sub_le_norm_sub_add_norm_sub _ _ _
     _ ≤ δ + (1 / 2) * (δ + (1 + ε) * δK + ε * B) := by
           refine add_le_add hroundOuter ?_
           rw [← mul_sub, norm_mul, hhalfNorm]
@@ -460,7 +480,6 @@ theorem thetaBoundaryTermFx_error
           (1 + thetaRationalPhaseError q P) * δK +
             thetaRationalPhaseError q P * B) := by
           dsimp [δ, ε, p]
-          ring
 
 end ThreeTen
 end DirichletDivisor
