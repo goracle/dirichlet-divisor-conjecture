@@ -213,5 +213,68 @@ theorem mordellKPairEffectiveWord_error
       simp [η, p]
       <;> ring
 
+
+/-- Direct theta-boundary certificate from the two fixed-point half-line
+streams. The paired kernel word supplies the kHat approximation, and the
+same half-line sum bound controls the exact kernel magnitude because
+mordellTheta has unit norm. -/
+theorem mordellThetaBoundaryTermPairEffectiveFx_error
+    (q P S D m n K : ℕ) (z τ : ℝ)
+    (hz : ThetaZRat S z) (hτRat : ThetaTauRat D τ)
+    (hτpos : 0 < τ) (hq : 5 ≤ q) (hP : 10 ≤ P)
+    (ePlus eMinus : ℕ → GFx) (rPlus rMinus : GFx)
+    (εPlus εMinus B : ℝ)
+    (hPlus :
+      ‖mordellHalfEffectiveFx (q + 2) K ePlus rPlus -
+          mordellHalf (2 * τ)
+            (z + (2 * (n : ℝ) - 1) * τ - (m : ℝ) + 1 / 2)‖ ≤ εPlus)
+    (hMinus :
+      ‖mordellHalfEffectiveFx (q + 2) K eMinus rMinus -
+          mordellHalf (2 * τ)
+            (-(z + (2 * (n : ℝ) - 1) * τ - (m : ℝ) + 1 / 2))‖ ≤ εMinus)
+    (hB :
+      ‖mordellHalf (2 * τ)
+          (z + (2 * (n : ℝ) - 1) * τ - (m : ℝ) + 1 / 2) +
+        mordellHalf (2 * τ)
+          (-(z + (2 * (n : ℝ) - 1) * τ - (m : ℝ) + 1 / 2))‖ ≤ B) :
+    ‖GFx.val (q + 2)
+        (thetaBoundaryTermFx q P S D m n z τ hz hτRat
+          (mordellKPairEffectiveWord q P K ePlus eMinus rPlus rMinus)) -
+        thetaBoundary (mordellK τ) z τ m n‖ ≤
+      1 / 2 ^ (q + 2) +
+        (1 / 2) *
+          (1 / 2 ^ (q + 2) +
+            (1 + thetaRationalPhaseError q P) *
+              (εPlus + εMinus) +
+            thetaRationalPhaseError q P * B) := by
+  let u : ℝ := z + (2 * (n : ℝ) - 1) * τ - (m : ℝ) + 1 / 2
+  let δK : ℝ :=
+    1 / 2 ^ (q + 2) +
+      (1 + thetaRationalPhaseError q P) * (εPlus + εMinus) +
+        thetaRationalPhaseError q P * B
+  have hkernel :=
+    mordellKPairEffectiveWord_error q P K τ u hτpos hq hP
+      ePlus eMinus rPlus rMinus εPlus εMinus B
+      (by simpa [u] using hPlus)
+      (by simpa [u] using hMinus)
+      (by simpa [u] using hB)
+  have hk :
+      ‖GFx.val (q + 2)
+          (mordellKPairEffectiveWord q P K ePlus eMinus rPlus rMinus) -
+        mordellK τ u‖ ≤ δK := by
+    simpa [δK] using hkernel
+  have hK :
+      ‖mordellK τ u‖ ≤ B := by
+    unfold mordellK
+    rw [mordellInt_split (2 * τ) u (by dsimp; linarith),
+      RCLike.norm_conj, norm_mul, mordellTheta_eq_unitPhase_eighth,
+      unitPhase_norm, one_mul]
+    simpa [u] using hB
+  have hboundary := thetaBoundaryTermFx_error q P S D m n z τ
+    (mordellK τ)
+    (mordellKPairEffectiveWord q P K ePlus eMinus rPlus rMinus)
+    hz hτRat hq hP δK B hk (by simpa [u] using hK)
+  simpa [δK, thetaRationalPhaseError] using hboundary
+
 end ThreeTen
 end DirichletDivisor
