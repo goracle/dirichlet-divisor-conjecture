@@ -4239,3 +4239,13 @@ can be declared integer-only.
 
 **Validation state:** selector source and umbrella import are on `main`;
 the soundness proof has not yet been checked by the user's local Lake build.
+
+The same module now includes `mordellWIntegerCeilUpper`: a computable
+natural-number upper bound for (2w=2πv²/σ), built from the certified
+upper numerator `piFx P + 20(P+1)` and natural division enlarged by one.
+The theorem `mordellWIntegerCeilUpper_spec` proves this integer bounds
+the analytic scale for positive rational inputs. This is the missing
+integer truncation-scale ingredient for the entire-series branch, although
+the existing `entireFx_error` theorem is still stated at the exact real
+ceiling and has not yet been generalized to a larger integer truncation.
+
