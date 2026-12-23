@@ -5013,3 +5013,42 @@ the previous selector/cutoff envelope module. The new
 `MordellHalflineEWorkspaceParameterEnvelope.lean` and its umbrella
 import are committed to `main` and need targeted plus full local Lake
 validation. No completion-percentage increase is claimed.
+
+
+## 2026-12-23 low-mode: explicit half-line primitive-operation envelope
+
+Added `MordellHalflinePrimitiveParameterEnvelope.lean` and registered it
+in `FrequencyLocalized.lean`.
+
+The actual E-call primitive envelope is branch-dependent. This module
+bounds both possibilities uniformly over every shifted numerator
+(v\leq M):
+
+- The Watson primitive count is its existing explicit quadratic in the
+  outer truncation parameter (N), plus the constructor ledger.
+- The entire-series primitive count is quadratic in its cutoff. The
+  prior cutoff lemma substitutes (8M^2s_d+1+m) for that cutoff.
+- Taking the maximum of those two expressions bounds the complete
+  finite primitive-operation maximum (E_{\max}(M)), without assuming
+  the Boolean selector has the same outcome at every sample.
+
+The main theorem
+`mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_explicit`
+then substitutes both this operation envelope and the new complete
+E-workspace envelope into the aggregate schoolbook estimate. Its E
+contribution is now bounded by a formula with no finite maximum over
+shifted numerators. The remainder contribution retains its already
+derived `mordellRemainderFullWorkspaceBitBudget`.
+
+**Remaining:** simplify the explicit E-workspace formula to a transparent
+polylogarithmic/asymptotic bound in the low-mode regime; similarly simplify
+the concrete remainder workspace formula. Then connect the resulting
+parameter inequalities to the selected low-mode parameter choices,
+integrate the small-(\tau) branch, and prove the global evaluator bound.
+
+**Validation state:** the user's latest reported green build validated
+through `MordellHalflineSelectorParameterEnvelope.lean`. The newer
+`MordellHalflineEWorkspaceParameterEnvelope.lean`,
+`MordellHalflinePrimitiveParameterEnvelope.lean`, and their umbrella
+imports are on `main` and need targeted builds followed by full
+`lake build`. No completion-percentage increase is claimed.
