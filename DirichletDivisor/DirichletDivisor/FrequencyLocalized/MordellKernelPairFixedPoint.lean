@@ -46,80 +46,62 @@ theorem mordellHalfEffectiveWord_val
     (p K : ℕ) (eHat : ℕ → GFx) (rHat : GFx) :
     GFx.val p (mordellHalfEffectiveWord K eHat rHat) =
       mordellHalfEffectiveFx p K eHat rHat := by
-  have hsign (l : ℕ) :
-      (-1 : ℂ) ^ l = (↑((-1 : ℤ) ^ l) : ℂ) := by
-    norm_cast
+  have hs (l : ℕ) : (-1 : ℂ) ^ l = (((-1 : ℝ) ^ l : ℝ) : ℂ) := by simp
   have htermRe (l : ℕ) :
       ((-1 : ℂ) ^ l * GFx.val p (eHat l)).re =
-        (((-1 : ℤ) ^ l : ℤ) : ℝ) * (eHat l).re / 2 ^ p := by
-    rw [hsign]
-    simp [GFx.val, Complex.mul_re]
+        (-1 : ℝ) ^ l * (((eHat l).re : ℝ) / 2 ^ p) := by
+    rw [hs, Complex.re_ofReal_mul]
+    simp [GFx.val]
   have htermIm (l : ℕ) :
       ((-1 : ℂ) ^ l * GFx.val p (eHat l)).im =
-        (((-1 : ℤ) ^ l : ℤ) : ℝ) * (eHat l).im / 2 ^ p := by
-    rw [hsign]
-    simp [GFx.val, Complex.mul_im]
+        (-1 : ℝ) ^ l * (((eHat l).im : ℝ) / 2 ^ p) := by
+    rw [hs, Complex.im_ofReal_mul]
+    simp [GFx.val]
   have hremRe :
       ((-1 : ℂ) ^ K * GFx.val p rHat).re =
-        (((-1 : ℤ) ^ K : ℤ) : ℝ) * rHat.re / 2 ^ p := by
-    rw [hsign]
-    simp [GFx.val, Complex.mul_re]
+        (-1 : ℝ) ^ K * ((rHat.re : ℝ) / 2 ^ p) := by
+    rw [hs, Complex.re_ofReal_mul]
+    simp [GFx.val]
   have hremIm :
       ((-1 : ℂ) ^ K * GFx.val p rHat).im =
-        (((-1 : ℤ) ^ K : ℤ) : ℝ) * rHat.im / 2 ^ p := by
-    rw [hsign]
-    simp [GFx.val, Complex.mul_im]
-  have hsumRe :
-      (∑ l ∈ Finset.range K,
-          (((-1 : ℤ) ^ l * (eHat l).re : ℤ) : ℝ)) =
-        ∑ l ∈ Finset.range K,
-          (((-1 : ℤ) ^ l : ℤ) : ℝ) * (eHat l).re := by
+        (-1 : ℝ) ^ K * ((rHat.im : ℝ) / 2 ^ p) := by
+    rw [hs, Complex.im_ofReal_mul]
+    simp [GFx.val]
+  have h2re : ∀ z : ℂ, (2 * z).re = 2 * z.re := fun z => by simp [Complex.mul_re]
+  have h2im : ∀ z : ℂ, (2 * z).im = 2 * z.im := fun z => by simp [Complex.mul_im]
+  have hSre : ∑ l ∈ Finset.range K, (-1 : ℝ) ^ l * (((eHat l).re : ℝ) / 2 ^ p) =
+      (∑ l ∈ Finset.range K, (-1 : ℝ) ^ l * ((eHat l).re : ℝ)) / 2 ^ p := by
+    rw [Finset.sum_div]
     apply Finset.sum_congr rfl
-    intro l hl
-    push_cast
-    <;> ring
-  have hsumIm :
-      (∑ l ∈ Finset.range K,
-          (((-1 : ℤ) ^ l * (eHat l).im : ℤ) : ℝ)) =
-        ∑ l ∈ Finset.range K,
-          (((-1 : ℤ) ^ l : ℤ) : ℝ) * (eHat l).im := by
+    intro l _
+    ring
+  have hSim : ∑ l ∈ Finset.range K, (-1 : ℝ) ^ l * (((eHat l).im : ℝ) / 2 ^ p) =
+      (∑ l ∈ Finset.range K, (-1 : ℝ) ^ l * ((eHat l).im : ℝ)) / 2 ^ p := by
+    rw [Finset.sum_div]
     apply Finset.sum_congr rfl
-    intro l hl
-    push_cast
-    <;> ring
-  have hsignKRe :
-      (((-1 : ℤ) ^ K * rHat.re : ℤ) : ℝ) =
-        (((-1 : ℤ) ^ K : ℤ) : ℝ) * rHat.re := by
-    push_cast
-    <;> ring
-  have hsignKIm :
-      (((-1 : ℤ) ^ K * rHat.im : ℤ) : ℝ) =
-        (((-1 : ℤ) ^ K : ℤ) : ℝ) * rHat.im := by
-    push_cast
-    <;> ring
+    intro l _
+    ring
   apply Complex.ext
-  · change
-      ((2 * (∑ l ∈ Finset.range K, (-1 : ℤ) ^ l * (eHat l).re) +
-          (-1 : ℤ) ^ K * rHat.re : ℤ) : ℝ) / 2 ^ p =
-        2 * ∑ l ∈ Finset.range K,
-            ((-1 : ℂ) ^ l * GFx.val p (eHat l)).re +
-          ((-1 : ℂ) ^ K * GFx.val p rHat).re
-    rw [Int.cast_add, Int.cast_mul, Int.cast_sum, hsumRe, hsignKRe]
-    rw [← Finset.sum_div]
-    rw [htermRe]
-    <;> field_simp
-    <;> ring
-  · change
-      ((2 * (∑ l ∈ Finset.range K, (-1 : ℤ) ^ l * (eHat l).im) +
-          (-1 : ℤ) ^ K * rHat.im : ℤ) : ℝ) / 2 ^ p =
-        2 * ∑ l ∈ Finset.range K,
-            ((-1 : ℂ) ^ l * GFx.val p (eHat l)).im +
-          ((-1 : ℂ) ^ K * GFx.val p rHat).im
-    rw [Int.cast_add, Int.cast_mul, Int.cast_sum, hsumIm, hsignKIm]
-    rw [← Finset.sum_div]
-    rw [htermIm]
-    <;> field_simp
-    <;> ring
+  · have hL : (GFx.val p (mordellHalfEffectiveWord K eHat rHat)).re =
+        (((2 * (∑ l ∈ Finset.range K, (-1 : ℤ) ^ l * (eHat l).re) +
+          (-1 : ℤ) ^ K * rHat.re : ℤ) : ℝ)) / 2 ^ p := rfl
+    rw [hL]
+    unfold mordellHalfEffectiveFx
+    rw [Complex.add_re, h2re, Complex.re_sum, hremRe]
+    simp only [htermRe]
+    rw [hSre]
+    push_cast
+    ring
+  · have hL : (GFx.val p (mordellHalfEffectiveWord K eHat rHat)).im =
+        (((2 * (∑ l ∈ Finset.range K, (-1 : ℤ) ^ l * (eHat l).im) +
+          (-1 : ℤ) ^ K * rHat.im : ℤ) : ℝ)) / 2 ^ p := rfl
+    rw [hL]
+    unfold mordellHalfEffectiveFx
+    rw [Complex.add_im, h2im, Complex.im_sum, hremIm]
+    simp only [htermIm]
+    rw [hSim]
+    push_cast
+    ring
 
 /-- The two one-sided integer words paired before multiplication by theta. -/
 def mordellHalfPairEffectiveWord
