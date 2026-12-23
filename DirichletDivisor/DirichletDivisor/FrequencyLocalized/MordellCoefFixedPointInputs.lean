@@ -458,7 +458,7 @@ theorem mordellScaledPiFactorialPower_error
       _ = ((sn : ℝ) / sd) * mordellPiApproxError P := by ring
   have hpow := mordell_abs_pow_sub_le x y M ε hM hε hx hy hxy k
   have hfact : (1 : ℝ) ≤ (k.factorial : ℝ) := by
-    exact_mod_cast Nat.one_le_factorial k
+    exact_mod_cast Nat.succ_le_of_lt (Nat.factorial_pos k)
   have hfactpos : (0 : ℝ) < (k.factorial : ℝ) :=
     lt_of_lt_of_le zero_lt_one hfact
   have hkR : (k : ℝ) ≤ N := by exact_mod_cast hk
