@@ -732,11 +732,14 @@ theorem thetaEvalFixedPointConcreteErrorAux_le_boundaryCap
             hn, hτzero, mDual, zDual, τDual] using
             (add_le_add (add_le_add (add_le_add_right hChildMul _) hMN) h00)
 
-/-- Top-level consequence: the closed fixed-point theta evaluator satisfies
-the denominator-only recursive error envelope. -/
+
+/-- Top-level consequence for already-normalized rational parameters: the
+closed fixed-point theta evaluator satisfies the denominator-only recursive
+error envelope. The half-period bound is explicit in the hypothesis. -/
 theorem thetaEvalFixedPointConcreteClosed_error_boundaryCap
     (q P Q C N Jr K n S D : ℕ) (z τ : ℝ)
     (hz : ThetaZRat S z) (hτRat : ThetaTauRat D τ)
+    (hzHalf : |z| ≤ 1 / 2)
     (hτ0 : 0 ≤ τ) (hτ4 : τ ≤ 1 / 4)
     (hq : 5 ≤ q) (hP : 10 ≤ P)
     (hK : 1 ≤ K) (hJr : Jr ≤ N)
@@ -747,40 +750,13 @@ theorem thetaEvalFixedPointConcreteClosed_error_boundaryCap
       thetaSum n z τ‖ ≤
       thetaEvalFixedPointConcreteErrorAuxBoundaryCap
         thetaFixedPointGeometricLeafConcrete
-        q P Q C N Jr K (Nat.log 2 n + 1) n S D
-        (thetaNormalize z τ).1 (thetaNormalize z τ).2.1
-        (by
-          exact (thetaNormalize_bounds z τ).1)
-        (by
-          exact thetaTauRat_normalize D
-            (Classical.choose (Classical.choose_spec hτRat) * 2)
-            (by
-              obtain ⟨u, m, hm, hmD, hval⟩ := hτRat
-              exact Nat.mul_pos (by norm_num) hm)
-            (by
-              obtain ⟨u, m, hm, hmD, hval⟩ := hτRat
-              omega)
-            (Classical.choose hτRat) z τ rfl) := by
+        q P Q C N Jr K (Nat.log 2 n + 1) n S D z τ hz hτRat hτ4 := by
   have hClosed := thetaEvalFixedPointConcreteClosed_error
     q P Q C N Jr K n S D z τ hz hτRat hτ0 hτ4
     hq hP hK hJr hNprecision
-  have hBounds := thetaNormalize_bounds z τ
   have hCap := thetaEvalFixedPointConcreteErrorAux_le_boundaryCap
     thetaFixedPointGeometricLeafConcrete q P Q C N Jr K
-    (Nat.log 2 n + 1) n S D
-    (thetaNormalize z τ).1 (thetaNormalize z τ).2.1
-    (thetaZRat_normalize S (Classical.choose (Classical.choose_spec hz))
-      (by
-        obtain ⟨r, s, hs, hsS, hval⟩ := hz
-        exact hs)
-      (by
-        obtain ⟨r, s, hs, hsS, hval⟩ := hz
-        omega)
-      (Classical.choose hz) z τ rfl)
-    (thetaTauRat_init D (by
-      obtain ⟨u, m, hm, hmD, hval⟩ := hτRat
-      omega) 0 z)
-    (hBounds.2.2) hBounds.1 hBounds.2.1
+    (Nat.log 2 n + 1) n S D z τ hz hτRat hτ4 hzHalf hτ0
   exact hClosed.trans hCap
 
 end ThreeTen
