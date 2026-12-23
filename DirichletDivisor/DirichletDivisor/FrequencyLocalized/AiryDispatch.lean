@@ -118,5 +118,49 @@ theorem airy_dispatch (c η4 η3 η0 : ℝ) (j : ℕ) (A B ε : ℝ) (hc : c ≠
   · exact hno h
   · exact hroots r1 r2 h12 h4 h3
 
+
+/-- Threshold on the saddle strength `s` above which the real-saddle evaluator applies. -/
+noncomputable def airySaddleThreshold (δ : ℝ) : ℝ :=
+  max (1 / (4 * Real.pi)) (1 / (Real.pi * δ))
+
+theorem airy_threshold_hb (s δ : ℝ) (h : airySaddleThreshold δ ≤ s) :
+    1 ≤ 2 * (2 * Real.pi * s) := by
+  have hπ := Real.pi_pos
+  have h1 : 1 / (4 * Real.pi) ≤ s := (le_max_left _ _).trans h
+  rw [div_le_iff₀ (by positivity)] at h1
+  nlinarith
+
+theorem airy_threshold_hpbK (s δ : ℝ) (hδ : 0 < δ) (h : airySaddleThreshold δ ≤ s) :
+    1 ≤ Real.pi * s * δ := by
+  have hπ := Real.pi_pos
+  have h1 : 1 / (Real.pi * δ) ≤ s := (le_max_right _ _).trans h
+  rw [div_le_iff₀ (by positivity)] at h1
+  nlinarith
+
+/-- **Dispatcher for `c > 0` with the saddle threshold.**  Three exhaustive cases: no real critical
+point; two roots with strength `s = 3c(r2-r1)/2` below the threshold (degenerate regime);
+two roots with `s` at or above the threshold (real-saddle evaluator applies, see
+`airy_threshold_hb`, `airy_threshold_hpbK`). -/
+theorem airy_dispatch_pos (c η4 η3 η0 : ℝ) (j : ℕ) (A B ε δ : ℝ) (hc : 0 < c)
+    (hno : η4 ^ 2 < 3 * c * η3 → AiryApprox c η4 η3 η0 j A B ε)
+    (hdeg : ∀ r1 r2 : ℝ, r1 ≤ r2 → η4 = -(3 * c * (r1 + r2) / 2) → η3 = 3 * c * (r1 * r2) →
+      3 * c * (r2 - r1) / 2 < airySaddleThreshold δ → AiryApprox c η4 η3 η0 j A B ε)
+    (hsad : ∀ r1 r2 : ℝ, r1 < r2 → η4 = -(3 * c * (r1 + r2) / 2) → η3 = 3 * c * (r1 * r2) →
+      airySaddleThreshold δ ≤ 3 * c * (r2 - r1) / 2 → AiryApprox c η4 η3 η0 j A B ε)
+    (hthr : 0 < airySaddleThreshold δ) :
+    AiryApprox c η4 η3 η0 j A B ε := by
+  refine airy_dispatch c η4 η3 η0 j A B ε hc.ne' hno ?_
+  intro r1 r2 h12 h4 h3
+  rcases lt_or_ge (3 * c * (r2 - r1) / 2) (airySaddleThreshold δ) with h | h
+  · exact hdeg r1 r2 h12 h4 h3 h
+  · have hlt : r1 < r2 := by
+      rcases h12.lt_or_eq with h' | h'
+      · exact h'
+      · exfalso
+        rw [h'] at h
+        simp at h
+        linarith
+    exact hsad r1 r2 hlt h4 h3 h
+
 end ThreeTen
 end DirichletDivisor
