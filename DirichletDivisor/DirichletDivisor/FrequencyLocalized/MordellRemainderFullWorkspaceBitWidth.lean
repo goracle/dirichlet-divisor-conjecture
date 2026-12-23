@@ -240,17 +240,17 @@ theorem mordellRemainderConcreteWeightedSum_rawWorkspace_fits
     exact hComponents.2.2.1
   have hSumW : Wsum ≤ Wfull := by
     exact hComponents.2.2.2
-  have hraw : ∀ j < Jr,
+  have hraw : ∀ j, ∀ hj : j < Jr,
       mordellGFxMulR_rawTemporaries_fits p
         (mordellCoefFxTable p
           (mordellGaussCoefInputFx p P sn sd)
           (mordellHCoefInputFx p P) Jr j)
         (mordellRapproxWeightFxRat p P Q vn vd j)
         Wtable Wweight
-        ((hTable j (Nat.le_of_lt (by assumption))).1)
-        ((hTable j (Nat.le_of_lt (by assumption))).2)
-        ((hWeight j (Nat.le_of_lt (by assumption))).1)
-        ((hWeight j (Nat.le_of_lt (by assumption))).2.1) := by
+        ((hTable j (Nat.le_of_lt hj)).1)
+        ((hTable j (Nat.le_of_lt hj)).2)
+        ((hWeight j (Nat.le_of_lt hj)).1)
+        ((hWeight j (Nat.le_of_lt hj)).2.1) := by
     intro j hj
     have hc := hTable j (Nat.le_of_lt hj)
     have hw := hWeight j (Nat.le_of_lt hj)
@@ -259,18 +259,18 @@ theorem mordellRemainderConcreteWeightedSum_rawWorkspace_fits
         (mordellGaussCoefInputFx p P sn sd)
         (mordellHCoefInputFx p P) Jr j)
       (mordellRapproxWeightFxRat p P Q vn vd j)
-      Wtable Wweight hc.1 hc.2.1 hw.1 hw.2.1
-  have hround : ∀ j < Jr,
+      Wtable Wweight hc.1 hc.2 hw.1 hw.2.1
+  have hround : ∀ j, ∀ hj : j < Jr,
       mordellGFxMulR_roundingTemporaries_fits p
         (mordellCoefFxTable p
           (mordellGaussCoefInputFx p P sn sd)
           (mordellHCoefInputFx p P) Jr j)
         (mordellRapproxWeightFxRat p P Q vn vd j)
         Wtable Wweight
-        ((hTable j (Nat.le_of_lt (by assumption))).1)
-        ((hTable j (Nat.le_of_lt (by assumption))).2)
-        ((hWeight j (Nat.le_of_lt (by assumption))).1)
-        ((hWeight j (Nat.le_of_lt (by assumption))).2.1) := by
+        ((hTable j (Nat.le_of_lt hj)).1)
+        ((hTable j (Nat.le_of_lt hj)).2)
+        ((hWeight j (Nat.le_of_lt hj)).1)
+        ((hWeight j (Nat.le_of_lt hj)).2.1) := by
     intro j hj
     have hc := hTable j (Nat.le_of_lt hj)
     have hw := hWeight j (Nat.le_of_lt hj)
@@ -279,7 +279,7 @@ theorem mordellRemainderConcreteWeightedSum_rawWorkspace_fits
         (mordellGaussCoefInputFx p P sn sd)
         (mordellHCoefInputFx p P) Jr j)
       (mordellRapproxWeightFxRat p P Q vn vd j)
-      Wtable Wweight hc.1 hc.2.1 hw.1 hw.2.1
+      Wtable Wweight hc.1 hc.2 hw.1 hw.2.1
   have hFinal := hprefix Jr le_rfl
   have hFinalRe :
       (mordellRapproxConcreteSumFx p P Jr sn sd
