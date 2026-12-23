@@ -616,3 +616,21 @@ Paper does not give an explicit Phase II output stage in the section read; the f
 * Query coefficient table (CubicQueryCoeffRecurrence/WordOps): `CubicQueryCoeffWidth.lean` proves exact entries ≤ (1/2)^n ≤ 1 and computed entries ≤ 2 on a grid cell, so words need e + O(1) bits. The generic W·S width hypothesis in `cubicQueryBitCost_le` can be instantiated with W·S = e + 3.
 * The FFT table fill (`CubicTableFillBitCost`) is a different table: its width contract (entries up to 2^T·K^l scale) is still a hypothesis.
 * Saddle regime: `CubicSaddleParamsExist.lean` gives n, nE, L and the geometric hypotheses (β ≥ max 1 (L/π), K ≥ 1); still open: hcK, hD, hG against the paper's β, K, c ranges.
+
+## 2026-12-23 (late): Lemma 5.3 closed; paper ranges for 5.4-5.6 (arXiv 0711.5005, extracted; 5.5 statement partly corrupted)
+**Done in Lean (user-build-green unless noted):** `CubicNearTChoice` (Taylor degree T >= 23, 8(s+1) <= eta 2^T), `CubicLemma53Explicit`
+(`near_explicit_range`, `explicitParams_common`, `near_explicit_exists`), `CubicNearParamBounds` (`near_explicit_exists_bounded`,
+closed `nearKb/nearDb/nearEb`), `CubicFarParamBounds` (`far_explicit_exists_bounded`), `CubicWeightBounds` (`||farCoeff l i|| <= l!`,
+`farWeightSum <= 2 (l+1)! M^l`, `nearLam`, `farLam`), `CubicLemma53Closed` (`lemma53_closed`: near/far dichotomy, no existential parameters),
+`CubicSaddleBudget` (hD, hG of `saddleTotalErr_le_closed_final` as sums of logs; awaiting build).
+Lemma 5.3 is now explicit in both regimes; sizes are `K = poly(s)Lambda`, `D = O(s log(...))`, `e = O(r_max D log K)`, all polylog bits.
+
+**Paper ranges (as read):**
+* Theorem 2.2: c in [0, K^{mu-3}], a in [0,1), b in [0,1/4]; precomputation nu^kappa K^{4 mu}; Lambda(K,j,eps) = 50^4 nu^6, nu = (j+1) log(K/eps).
+* Lemma 5.4: Lambda <= K1 <= K, |c K1^2| < 1/48, interval (w,z) with |w| >= 1/4; output O(nu^2) integrals (5.20) + O(eps/K^2); truncation L = ceil(6 nu).
+* Lemma 5.5: Lambda < K1 < K, |beta| <= 100 K1^3, |alpha| <= 100 K1^3; beta <= L (L = ceil nu): x <- Lx, O(nu) pieces, Taylor degree O(nu), eta1, alpha1 = O(K1^3), y-split I1 = {|alpha1 - theta y| >= 2(s+1)L} (direct x-integration -> Airy (5.26)/(5.27)) vs I2 (change of variables).
+  beta >= L: I4 = {y : (alpha - theta y)/(2 beta) in [0,w]}, I5 = complement = I6 u I7 (alpha - theta y > 2 beta w, resp. < 0): contour shift, x <- sqrt(2 beta) x, Gaussian-type; on I4 split sqrt(beta) w <= 1 vs > 1; remaining piece (5.33) Airy-type.
+* Lemma 5.6: 1/K^2 <= |alpha2| <= alpha, alpha2/alpha^2 <= 10, alpha in [1/Lambda, K1], alpha1 in [0,4 alpha], |c1 K1^2| < 1/Lambda, K2 <= K1/alpha; sum (5.34) over k in [floor(Lambda^2), K2 - floor(Lambda^2)]; output within nu^kappa K^-2 eps in nu^kappa ops on nu^2 bits.
+* Output of the cubic algorithm: linear combinations (O(1) coefficients) of quadratic exponential sums sum e(a2 k + b1 k^2) with a2, b1 = O(K^4), handled by Theorem 2.1 / the quadratic algorithm; no separate Phase II assembly stage in the section read.
+
+**Mapping caveat for the saddle files.** In the repo's `CubicSaddle*` the parameters (c, beta, K) are those of the section 4.3 Airy-type integral after rescaling (y^2 coefficient, y interval length), not Lemma 5.5's beta. `saddleTotalErr_le_budget` needs K sqrt(pi beta / 2) >= i log K + n_E log n_E + 15 beta + log(6/eps)-type budget, i.e. K >~ sqrt(beta) + polylog/sqrt(beta); whether this holds for the section 4.3 parameters of Lemma 5.5's beta >= L branch (beta up to 100 K1^3 before rescaling) must be checked against the rescaling x <- sqrt(2 beta) x.
