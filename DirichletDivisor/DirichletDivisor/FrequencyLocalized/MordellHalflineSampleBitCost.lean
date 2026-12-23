@@ -361,6 +361,7 @@ theorem mordellRemainderRoundedProductCount_succ (Jr : ℕ) :
   unfold mordellRemainderRoundedProductCount
   rw [mordellCoefTableBuildRoundedProductCount_succ,
     mordellRapproxWeightAndAccumRoundedProductCount_succ]
+  simp only [mordellCoefRecStepRoundedProductCount]
   omega
 
 theorem mordellRemainderRoundedProductCount_eq (Jr : ℕ) :
@@ -436,7 +437,7 @@ theorem mordellRemainderTableAndWeightSchoolbookBitCost_le
       (17 * Jr ^ 2 + 53 * Jr) * Cword * Wrem ^ 2 := by
   unfold mordellRemainderTableAndWeightSchoolbookBitCost
   rw [mordellRemainderTableAndWeightPrimitiveOperations_eq]
-  ring
+  exact le_of_eq (by ring)
 
 /-- The half-line E streams plus the persistent remainder table and
 weighted-sum arithmetic, with the latter's bit workspace still explicit. -/
@@ -592,7 +593,6 @@ theorem mordellRemainderFullPrimitiveOperations_eq
     mordellCoefInputConstructorPrimitiveOperations
     mordellRemainderWeightConstructorPrimitiveOperations
   rw [mordellRemainderTableAndWeightPrimitiveOperations_eq]
-  rfl
 
 /-- The full remainder's schoolbook bit-cost model under a Wrem-bit
 contract covering coefficient powers/denominators, pi and rate inputs,
@@ -611,7 +611,7 @@ theorem mordellRemainderFullSchoolbookBitCost_le
       mordellRemainderFullPrimitiveOperations p P Q Jr *
         Cword * Wrem ^ 2 := by
   unfold mordellRemainderFullSchoolbookBitCost
-  ring
+  exact le_of_eq (by ring)
 
 
 
