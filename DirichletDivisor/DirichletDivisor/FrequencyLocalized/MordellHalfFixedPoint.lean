@@ -69,7 +69,7 @@ theorem mordellHalfExactRecursiveApprox_error
 /-- Arithmetic error of the half-line assembly, before the analytic
 Taylor-remainder error is added. -/
 theorem mordellHalfEffectiveFx_error_to_recursiveApprox
-    (p K Jr : ℕ) (σ u : ℝ) (m N : ℕ)
+    (p K Jr : ℕ) (σ u : ℝ)
     (eHat : ℕ → GFx) (rHat : GFx)
     (δE : ℕ → ℝ) (δR : ℝ)
     (hδE : ∀ l, l < K → 0 ≤ δE l) (hδR : 0 ≤ δR)
@@ -156,7 +156,7 @@ theorem mordellHalfEffectiveFx_error
     ‖mordellHalfEffectiveFx p K eHat rHat - mordellHalf σ u‖ ≤
       2 * ∑ l ∈ Finset.range K, δE l + δR + RerrBd σ u K Jr := by
   have harith := mordellHalfEffectiveFx_error_to_recursiveApprox
-    p K Jr σ u 0 0 eHat rHat δE δR hδE hδR hE hR
+    p K Jr σ u eHat rHat δE δR hδE hδR hE hR
   have hexact := mordellHalfExactRecursiveApprox_error σ u hσ K Jr hu
   have hexact' :
       ‖mordellHalfExactRecursiveApprox σ u K Jr - mordellHalf σ u‖ ≤
@@ -215,7 +215,7 @@ theorem mordellHalfEffectiveFx_error_to_recursiveApprox_concreteRemainder
     dsimp [δR]
     exact (norm_nonneg _).trans hR
   exact mordellHalfEffectiveFx_error_to_recursiveApprox
-    p K Jr σ u m N eHat
+    p K Jr σ u eHat
     (mordellRapproxConcreteSumFx p P Jr sn sd
       (fun j => mordellRapproxWeightFxRat p P Q vn vd j))
     δE δR hδE hδR hE hR
