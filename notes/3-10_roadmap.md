@@ -4703,3 +4703,51 @@ The user's latest green build validates through
 `MordellPiWorkspaceBitWidth`, `MordellEInputWorkspaceBitWidth`,
 and `MordellESelectorCutoffWordCost`) still need the targeted and full
 local Lake build. No completion percentage increase is recorded.
+
+
+## 2026-12-23 low-mode: full E bit costs over the actual half-line samples
+
+Added `MordellHalflineSampleBitCost.lean` and registered it in the
+`FrequencyLocalized.lean` umbrella.
+
+The module no longer treats the half-line as an unspecified number of
+queries. It sums the full effective E cost over the actual source-level
+sample numerators:
+- positive shifts: `mordellHalfPositiveShiftNumerator un ud ell);
+- reflected shifts: `mordellHalfNegativeShiftNumerator un ud ell);
+- the actual common sample denominator is `2*ud);
+- there are exactly K terms in each stream, hence 2K E evaluations
+  across the positive and reflected streams.
+
+For every sample, the cost includes the selected Watson/entire core,
+the literal rational and Machin constructors, square-root setup, selector,
+and false-branch cutoff. Crucially, the theorem keeps the branch decision,
+cutoff, and computed full workspace sample-dependent; it does not assume
+all shifted samples take the same branch or have the same bit width.
+
+The module proves:
+- exact definitions for positive and reflected stream primitive counts;
+- samplewise-schoolbook bit-cost sums using each sample's computed W;
+- a combined full-E bit-cost bound for both streams;
+- a combined primitive-operation bound retaining the two actual
+  selector-dependent envelope sums.
+
+It also composes the existing persistent triangular remainder-table
+rounded-product count with the 16-primitive `GFx.mulR) ledger. The
+remainder's rounded-product *core* therefore costs at most
+`32*Jr^2 + 32*Jr) signed-integer primitives, and has a schoolbook
+conversion under an explicit `Wrem) contract.
+
+**Important remaining distinction:** this does not yet close the complete
+remainder bit cost. The coefficient table, factorial/rate weight stream,
+rational reciprocal-rate construction, exact integer factorial generation,
+and their temporary widths still need an aggregate constructor/workspace
+certificate. The current `Wrem) is deliberately explicit rather than
+being claimed as derived. The small-\(\tau\) branch and final global
+low-mode evaluator bound also remain.
+
+**Validation state:** the user's latest green build covers all modules
+through `MordellESelectorCutoffWordCost.lean). The new
+`MordellHalflineSampleBitCost.lean` source and umbrella import are on
+`main`, but still need the targeted and full local Lake build. No
+completion percentage increase is recorded.
