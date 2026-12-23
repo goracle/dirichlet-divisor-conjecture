@@ -22,6 +22,35 @@ open Complex MeasureTheory intervalIntegral
 namespace DirichletDivisor
 namespace ThreeTen
 
+/-- The quadratic-phase factor `e(η4 y² + η3 y + η0)`. -/
+noncomputable def airyQuadPhase (η4 η3 η0 y : ℝ) : ℂ :=
+  Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+    ((η4 : ℂ) * (y : ℂ) ^ 2 + (η3 : ℂ) * (y : ℂ) + (η0 : ℂ)))
+
+theorem airyQuadPhase_norm (η4 η3 η0 y : ℝ) : ‖airyQuadPhase η4 η3 η0 y‖ = 1 := by
+  unfold airyQuadPhase
+  have : 2 * (Real.pi : ℂ) * Complex.I * ((η4 : ℂ) * (y : ℂ) ^ 2 + (η3 : ℂ) * (y : ℂ) + (η0 : ℂ)) =
+      ((2 * Real.pi * (η4 * y ^ 2 + η3 * y + η0) : ℝ) : ℂ) * Complex.I := by
+    push_cast; ring
+  rw [this, Complex.norm_exp_ofReal_mul_I]
+
+theorem airyPhaseTerm_split (c η4 η3 η0 y : ℝ) (j : ℕ) :
+    airyPhaseTerm c η4 η3 η0 j y =
+      (y : ℂ) ^ j * Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (c : ℂ) * (y : ℂ) ^ 3) *
+        airyQuadPhase η4 η3 η0 y := by
+  unfold airyPhaseTerm airyQuadPhase
+  rw [show 2 * (Real.pi : ℂ) * Complex.I *
+      ((c : ℂ) * (y : ℂ) ^ 3 + (η4 : ℂ) * (y : ℂ) ^ 2 + (η3 : ℂ) * (y : ℂ) + (η0 : ℂ)) =
+      2 * (Real.pi : ℂ) * Complex.I * (c : ℂ) * (y : ℂ) ^ 3 +
+        2 * (Real.pi : ℂ) * Complex.I *
+          ((η4 : ℂ) * (y : ℂ) ^ 2 + (η3 : ℂ) * (y : ℂ) + (η0 : ℂ)) by ring, Complex.exp_add]
+  ring
+
+theorem airyPhaseTerm_zero_c (η4 η3 η0 y : ℝ) (m : ℕ) :
+    airyPhaseTerm 0 η4 η3 η0 m y = (y : ℂ) ^ m * airyQuadPhase η4 η3 η0 y := by
+  rw [airyPhaseTerm_split]
+  simp
+
 theorem airy_cubic_pointwise (c η4 η3 η0 y : ℝ) (j : ℕ) (n : ℕ) :
     airyPhaseTerm c η4 η3 η0 j y -
         ∑ k ∈ Finset.range n, ((2 * (Real.pi : ℂ) * Complex.I * (c : ℂ)) ^ k / (k.factorial : ℂ)) *
@@ -29,27 +58,19 @@ theorem airy_cubic_pointwise (c η4 η3 η0 y : ℝ) (j : ℕ) (n : ℕ) :
       (y : ℂ) ^ j * (Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (c : ℂ) * (y : ℂ) ^ 3) -
         ∑ k ∈ Finset.range n,
           (2 * (Real.pi : ℂ) * Complex.I * (c : ℂ) * (y : ℂ) ^ 3) ^ k / (k.factorial : ℂ)) *
-        Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
-          ((η4 : ℂ) * (y : ℂ) ^ 2 + (η3 : ℂ) * (y : ℂ) + (η0 : ℂ))) := by
-  set z : ℂ := 2 * (Real.pi : ℂ) * Complex.I * (c : ℂ) * (y : ℂ) ^ 3 with hz
-  set E : ℂ := Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
-    ((η4 : ℂ) * (y : ℂ) ^ 2 + (η3 : ℂ) * (y : ℂ) + (η0 : ℂ))) with hE
-  have h1 : airyPhaseTerm c η4 η3 η0 j y = (y : ℂ) ^ j * Complex.exp z * E := by
-    unfold airyPhaseTerm
-    rw [hE, mul_assoc, ← Complex.exp_add, hz]
-    congr 2
-    ring
+        airyQuadPhase η4 η3 η0 y := by
   have h2 : ∀ k : ℕ, ((2 * (Real.pi : ℂ) * Complex.I * (c : ℂ)) ^ k / (k.factorial : ℂ)) *
-      airyPhaseTerm 0 η4 η3 η0 (j + 3 * k) y = (y : ℂ) ^ j * (z ^ k / (k.factorial : ℂ)) * E := by
+      airyPhaseTerm 0 η4 η3 η0 (j + 3 * k) y =
+      (y : ℂ) ^ j * ((2 * (Real.pi : ℂ) * Complex.I * (c : ℂ) * (y : ℂ) ^ 3) ^ k /
+        (k.factorial : ℂ)) * airyQuadPhase η4 η3 η0 y := by
     intro k
-    unfold airyPhaseTerm
-    rw [hz, hE, mul_pow, ← pow_mul, pow_add]
-    simp only [Complex.ofReal_zero, zero_mul, zero_add]
+    rw [airyPhaseTerm_zero_c]
+    have hk : (2 * (Real.pi : ℂ) * Complex.I * (c : ℂ) * (y : ℂ) ^ 3) ^ k =
+        (2 * (Real.pi : ℂ) * Complex.I * (c : ℂ)) ^ k * (y : ℂ) ^ (3 * k) := by ring
+    rw [hk, pow_add]
     ring
-  rw [h1]
-  simp only [h2]
-  rw [Finset.sum_congr rfl (fun k _ => h2 k)]
-  rw [mul_sub, sub_mul, Finset.mul_sum, Finset.sum_mul]
+  rw [airyPhaseTerm_split, Finset.sum_congr rfl (fun k _ => h2 k), mul_sub, sub_mul,
+    Finset.mul_sum, Finset.sum_mul]
   ring
 
 theorem airy_cubic_perturb (c η4 η3 η0 a b M : ℝ) (j n : ℕ) (hab : a ≤ b)
@@ -93,13 +114,7 @@ theorem airy_cubic_perturb (c η4 η3 η0 a b M : ℝ) (j n : ℕ) (hab : a ≤ 
     exact mul_le_mul_of_nonneg_left hy3 (by positivity)
   have hz1 : ‖z‖ ≤ 1 := hzM.trans hw
   have hexp := Complex.exp_bound hz1 hn
-  have hEn : ‖Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
-      ((η4 : ℂ) * (y : ℂ) ^ 2 + (η3 : ℂ) * (y : ℂ) + (η0 : ℂ)))‖ = 1 := by
-    have : 2 * (Real.pi : ℂ) * Complex.I * ((η4 : ℂ) * (y : ℂ) ^ 2 + (η3 : ℂ) * (y : ℂ) + (η0 : ℂ)) =
-        ((2 * Real.pi * (η4 * y ^ 2 + η3 * y + η0) : ℝ) : ℂ) * Complex.I := by
-      push_cast; ring
-    rw [this, Complex.norm_exp_ofReal_mul_I]
-  rw [norm_mul, norm_mul, hEn, mul_one, norm_pow, Complex.norm_real, Real.norm_eq_abs]
+  rw [norm_mul, norm_mul, airyQuadPhase_norm, mul_one, norm_pow, Complex.norm_real, Real.norm_eq_abs]
   have hC0 : 0 ≤ ((n.succ : ℝ) * ((n.factorial : ℝ) * n)⁻¹) := by positivity
   have hpow : ‖z‖ ^ n ≤ (2 * Real.pi * |c| * M ^ 3) ^ n :=
     pow_le_pow_left₀ (norm_nonneg _) hzM n
