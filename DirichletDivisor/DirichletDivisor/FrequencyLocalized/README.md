@@ -224,3 +224,25 @@ estimates, propagate coefficient errors through the factorial/rate-weighted `Rap
 feed the theta prefactor/boundary rational arguments into `FixedPointUnitPhase`, and assemble
 the complete kernel program and bit-cost ledger. The new phase module is imported by the
 umbrella but awaits local build validation.
+
+### 2026-12-23 low-mode fixed-point theta prefactor and boundary factor
+
+ThetaRationalPhase.lean now has three connected pieces:
+
+- Exact rational representations for the theta-prefactor phase and the
+  natural-index boundary phase, with denominator bounds 8*S^2*D and
+  8*S*D.
+- thetaPrefactorAmplitudeFx and thetaPrefactorFx, which use sqrtRatFx
+  for 1/sqrt(2*tau) and a rounded GFx multiplication with the phase word.
+  thetaPrefactorFx_error includes the amplitude error, phase error, and
+  multiplication rounding.
+- thetaBoundaryTermFx, which combines a boundary phase word, a supplied
+  fixed-point Mordell-kernel value, and the exact I/2 word. Its theorem
+  propagates the kernel-value error and phase error through both rounded
+  multiplications.
+
+The boundary result is a precise integration interface, not yet a complete
+boundary evaluator: the fixed-point Mordell-kernel input word must still
+be constructed. The low-mode GFx/TM2 bit-cost schedule also remains open.
+The module is imported by FrequencyLocalized.lean; this update awaits a
+fresh local full build.
