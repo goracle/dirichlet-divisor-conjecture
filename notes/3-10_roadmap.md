@@ -4067,3 +4067,36 @@ the witness's own type. The final error estimate now rewrites the exact
 shortening identity inside the already-proved generic step estimate, rather
 than attempting to rewrite the target expression in the goal. These repairs
 are pushed to `main`; targeted and full builds remain pending.
+
+## 2026-12-23 low-mode: recursive concrete fixed-point theta evaluator
+
+The user confirmed `ThetaEvalFixedPointConcreteStep.lean` and the full project
+build are green. Added `ThetaEvalFixedPointConcreteRecursion.lean` and
+registered it in the umbrella.
+
+The new recursive evaluator makes the positive-τ shortening step at each
+level and carries the exact rational parameter witnesses forward:
+`ThetaZRat S` becomes `ThetaZRat (S*D)`, while `ThetaTauRat D` remains
+`ThetaTauRat D`. It uses fuel `Nat.log 2 n + 1`; the dual-length
+inequality supplies the induction decrease.
+
+The recursive error budget is defined explicitly. Each positive level adds
+the prefactor rounding term, amplifies the child error by
+`1/sqrt(2*τ) + thetaPrefactorFxTotalErrorBound`, and adds the two
+concrete boundary-term error budgets. The theorem proves the fixed-point
+recursion satisfies this budget by induction on fuel.
+
+Two remaining interfaces are intentionally explicit rather than assumed:
+1. `ThetaFixedPointGeometricLeaf`: a certified fixed-point evaluation of
+   the rational geometric sum at τ=0, including the zero linear-phase case.
+2. `ThetaCenteredHalflineMagnitudeOracle`: a bound for the paired exact
+   half-line values at every centered boundary argument.
+
+Thus this is a recursive evaluator with a complete error recurrence, but it
+is not yet a closed certificate until those two contracts are instantiated.
+No direct-sum leaf has been inserted. The Claude-owned middle-mode files
+remain untouched.
+
+**Validation state:** source and umbrella import are on `main`; this new
+module requires targeted and full local Lake builds. No completion percentage
+is increased until validated.
