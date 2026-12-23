@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.MordellESelector
+public import DirichletDivisor.FrequencyLocalized.MordellHalfFixedPoint
 public import DirichletDivisor.FrequencyLocalized.MordellRemainderFixedPoint
 
 @[expose] public section
@@ -167,6 +168,61 @@ theorem mordellEFxEffectiveRoundedProductCount_entire_le
   rw [mordellEFxEffectiveRoundedProductCount, hsel]
   exact GFx.entireFxRoundedProductCount_le
     (mordellEntireCutoff sn sd vn vd m)
+
+
+
+/-! ### Aggregate E-stream cost at the concrete half-line samples -/
+
+/-- Rounded-product count for all positive shifted E samples in a K-term
+half-line expansion. Each summand is the count of the same effective
+Nat/Bool E word used by mordellHalfPositiveEWord. -/
+def mordellHalfPositiveEStreamRoundedProductCount
+    (m N sn sd : ℕ) (un : ℤ) (ud K : ℕ) : ℕ :=
+  ∑ l ∈ Finset.range K,
+    mordellEFxEffectiveRoundedProductCount m N sn sd
+      (mordellHalfPositiveShiftNumerator un ud l) (2 * ud)
+
+/-- Rounded-product count for all reflected E samples. -/
+def mordellHalfNegativeEStreamRoundedProductCount
+    (m N sn sd : ℕ) (un : ℤ) (ud K : ℕ) : ℕ :=
+  ∑ l ∈ Finset.range K,
+    mordellEFxEffectiveRoundedProductCount m N sn sd
+      (mordellHalfNegativeShiftNumerator un ud l) (2 * ud)
+
+/-- The positive concrete E stream is bounded by the sum of the
+selector-dependent quadratic costs at its actual rational sample points. -/
+theorem mordellHalfPositiveEStreamRoundedProductCount_le
+    (m N sn sd : ℕ) (un : ℤ) (ud K : ℕ) :
+    mordellHalfPositiveEStreamRoundedProductCount m N sn sd un ud K ≤
+      ∑ l ∈ Finset.range K,
+        if mordellWatsonSafeSelector N sn sd
+            (mordellHalfPositiveShiftNumerator un ud l) (2 * ud)
+        then N ^ 2 + 1
+        else
+          (mordellEntireCutoff sn sd
+            (mordellHalfPositiveShiftNumerator un ud l) (2 * ud) m) ^ 2 := by
+  unfold mordellHalfPositiveEStreamRoundedProductCount
+  apply Finset.sum_le_sum
+  intro l hl
+  exact mordellEFxEffectiveRoundedProductCount_le m N sn sd
+    (mordellHalfPositiveShiftNumerator un ud l) (2 * ud)
+
+/-- The reflected concrete E stream has the analogous aggregate bound. -/
+theorem mordellHalfNegativeEStreamRoundedProductCount_le
+    (m N sn sd : ℕ) (un : ℤ) (ud K : ℕ) :
+    mordellHalfNegativeEStreamRoundedProductCount m N sn sd un ud K ≤
+      ∑ l ∈ Finset.range K,
+        if mordellWatsonSafeSelector N sn sd
+            (mordellHalfNegativeShiftNumerator un ud l) (2 * ud)
+        then N ^ 2 + 1
+        else
+          (mordellEntireCutoff sn sd
+            (mordellHalfNegativeShiftNumerator un ud l) (2 * ud) m) ^ 2 := by
+  unfold mordellHalfNegativeEStreamRoundedProductCount
+  apply Finset.sum_le_sum
+  intro l hl
+  exact mordellEFxEffectiveRoundedProductCount_le m N sn sd
+    (mordellHalfNegativeShiftNumerator un ud l) (2 * ud)
 
 
 /-! ### Fixed-point Taylor-remainder rounded-product count
