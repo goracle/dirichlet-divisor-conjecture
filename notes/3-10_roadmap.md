@@ -3663,3 +3663,27 @@ remainder specializations into the new boundary theorem, connect the separate
 theta prefactor amplitude/phase word, and then close the operation-width and
 bit-cost ledger. Claude's middle-mode files and the confirmed high-mode chain
 remain untouched.
+
+
+## 2026-12-23 low-mode: repair Mordell kernel-pair assembly build errors
+
+The user tested the new `MordellKernelPairFixedPoint.lean` module and reported
+four localized diagnostics. The source was repaired:
+
+- Added a real-algebra normalization to the imaginary-component proof of
+  `mordellGFxConj_val`.
+- Replaced the two recursive-simp-heavy half-line word decoding proofs with
+  explicit real/imaginary component identities. The signed complex powers are
+  converted locally, rather than installed as global simp rewrites; the finite
+  sums are then normalized through cast/sum identities.
+- Removed a redundant `rfl` after the target equation had already been
+  closed by rewriting with `mordellInt_split`.
+- Replaced a no-op `dsimp` in the kernel norm-bound proof with the direct
+  positivity arithmetic.
+- Normalized the finite rational sums by combining the sum of quotients before
+  clearing denominators.
+
+**Validation state:** these source repairs are on `main` but await the next
+local Lake build. They do not change the mathematical hypotheses or error
+budgets. Next build the kernel-pair module, then the full project. No green
+claim is made until the user confirms compilation.
