@@ -4249,3 +4249,15 @@ integer truncation-scale ingredient for the entire-series branch, although
 the existing `entireFx_error` theorem is still stated at the exact real
 ceiling and has not yet been generalized to a larger integer truncation.
 
+Finally, `MordellEFixedPoint.lean` now exposes
+`mordellEFxInteger`, a computable branch constructor using the Boolean
+selector and the integer truncation upper bound. Its Watson branch agrees
+with the legacy analytic dispatcher whenever the selector certifies Watson;
+its false branch is exactly the integer-length entire-series word.
+The legacy `mordellEFx` remains unchanged for compatibility.
+
+**Remaining integration obligation:** prove the end-to-end error theorem for
+`mordellEFxInteger` (especially the larger entire-series truncation
+length), then switch the positive/reflected half-line streams to this
+integer-only constructor. The current commit does not yet claim that the
+complete E stream is computable/validated end-to-end.
