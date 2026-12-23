@@ -3687,3 +3687,37 @@ four localized diagnostics. The source was repaired:
 local Lake build. They do not change the mathematical hypotheses or error
 budgets. Next build the kernel-pair module, then the full project. No green
 claim is made until the user confirms compilation.
+
+
+## 2026-12-23 low-mode: one-step fixed-point theta recursion
+
+The user confirmed the concrete Mordell boundary assembly builds green. The
+next source layer is now added in
+`ThetaEvalFixedPointStep.lean`, and it is registered in
+`FrequencyLocalized.lean` in the same change sequence.
+
+The new word `thetaEvalFixedPointStep` performs the actual fixed-point
+arithmetic shape of one no-direct-sum theta-reduction step:
+- multiply the complete amplitude-and-phase prefactor word by the previous
+  recursive theta word, with optional Gaussian conjugation;
+- subtract the two supplied boundary words; and
+- add the product and boundary difference.
+
+The new decoded-value theorem confirms that addition, subtraction, and
+conjugation are exact in the integer Gaussian representation, leaving only
+the one rounded prefactor multiplication. The error theorem propagates an
+arbitrary previous-value error and magnitude bound together with two
+independent boundary-word error bounds. In particular, it uses the existing
+`thetaPrefactorFx_error` theorem and makes the scale amplification explicit:
+`(1/sqrt(2τ) + ε_pref) * ε_previous + ε_pref * B_previous`,
+plus one multiplication-rounding unit and the two boundary errors.
+
+**Validation state:** this module and its umbrella import are source-added on
+`main` and await the next local Lake build. This does not yet instantiate
+the two boundary contracts at a concrete recursion schedule, prove a uniform
+recursive-value magnitude bound, or provide the end-to-end fixed-point
+`thetaEval'` evaluator. The next stage is to discharge the boundary-word
+contracts using the concrete Mordell boundary theorem and align the two
+boundary shifts with the centered interval required by the half-line
+expansion. Claude's middle-mode files and the validated high-mode chain
+remain untouched.
