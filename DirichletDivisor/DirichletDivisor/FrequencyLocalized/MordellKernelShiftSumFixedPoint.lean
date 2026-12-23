@@ -100,9 +100,11 @@ theorem mordellKIntegerShiftSignWord_val
   rw [hs]
   apply Complex.ext
   · simp [GFx.val, mordellKIntegerShiftSignWord, Complex.mul_re]
-    <;> ring
+    push_cast
+    ring
   · simp [GFx.val, mordellKIntegerShiftSignWord, Complex.mul_im]
-    <;> ring
+    push_cast
+    ring
 
 /-- The complete fixed-point word for the shifted kernel: signed initial
 kernel plus the finite alternating sum of Gaussian correction words. -/
