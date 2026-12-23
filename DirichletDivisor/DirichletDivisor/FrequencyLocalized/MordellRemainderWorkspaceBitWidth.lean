@@ -144,8 +144,8 @@ theorem mordellCoefFxTable_coordinateBitWidth_fits
         have hnext :
             mordellRemainderCoefficientTableBitBudget G H (n + 1) =
               sumWidth + 1 := by
-          dsimp [sumWidth, termWidth, Cn, mordellGFxMulBitBudget]
           rw [mordellRemainderCoefficientTableBitBudget_succ]
+          dsimp [sumWidth, termWidth, Cn, mordellGFxMulBitBudget]
           omega
         have hRe' :
             ((gHat (n + 1)).re -
