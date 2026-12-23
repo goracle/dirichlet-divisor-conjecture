@@ -33,7 +33,7 @@ Machin-pi workspace, sqrt2Fx's radicand and output, the numerator and
 denominator product trees through the rdivG operand widths, and every
 rdivG temporary. -/
 def mordellRemainderRateInvInputWorkspaceBitBudget
-    (p P Q vn vd : ℕ) : ℕ :=
+    (p P Q : ℕ) (vn : ℤ) (vd : ℕ) : ℕ :=
   mordellPiWorkspaceBitBudget P +
     mordellSqrt2FxWorkspaceBitBudget Q +
     mordellRdivGWorkspaceBitBudget
@@ -46,7 +46,7 @@ def mordellRemainderRateInvInputWorkspaceBitBudget
 /-- The three main constructor workspaces are bounded by the common
 rate-input workspace. -/
 theorem mordellRemainderRateInvInputWorkspace_components_le
-    (p P Q vn vd : ℕ) :
+    (p P Q : ℕ) (vn : ℤ) (vd : ℕ) :
     mordellPiWorkspaceBitBudget P ≤
       mordellRemainderRateInvInputWorkspaceBitBudget p P Q vn vd ∧
     mordellSqrt2FxWorkspaceBitBudget Q ≤
@@ -81,7 +81,7 @@ theorem mordellRemainderRateInvInputRawWorkspace_fits
     (p P Q : ℕ) (vn : ℤ) (vd : ℕ)
     (hP : 10 ≤ P) (hvn : 0 < vn) :
     let W := mordellRemainderRateInvInputWorkspaceBitBudget
-      p P Q vn.natAbs vd
+      p P Q vn vd
     mordellPiFx_and_partialSums_fit P ∧
     mordellAtanInvFx_rawWorkspace_fits P 5 (by norm_num) (by omega) ∧
     mordellAtanInvFx_rawWorkspace_fits P 239 (by norm_num) (by omega) ∧
@@ -107,7 +107,7 @@ theorem mordellRemainderRateInvInputRawWorkspace_fits
     (ratInvFx p P Q vn vd).im.natAbs <
         2 ^ mordellRatInvNumeratorBitBudget p P Q vd := by
   let W := mordellRemainderRateInvInputWorkspaceBitBudget
-    p P Q vn.natAbs vd
+    p P Q vn vd
   have hpi := mordellPiFx_and_partialSums_fit P
   have hraw5 :=
     mordellAtanInvFx_rawWorkspace_fits P 5 (by norm_num) (by omega)
@@ -189,7 +189,7 @@ theorem mordellRemainderFactorialWord_fits
 /-- Workspace of the repeated rounded-product chain that computes
 (rateInv)^(j+1), for all j<Jr. -/
 def mordellRemainderRateInvChainBitBudget
-    (p P Q vn vd Jr : ℕ) : ℕ :=
+    (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ) : ℕ :=
   mordellGFxChainBitBudget
     (mordellIntBitWidth (2 ^ p : ℤ))
     (mordellRatInvNumeratorBitBudget p P Q vd)
@@ -197,7 +197,7 @@ def mordellRemainderRateInvChainBitBudget
 
 /-- Workspace for every raw mulR temporary in that power chain. -/
 def mordellRemainderRateInvChainMulWorkspaceBitBudget
-    (p P Q vn vd Jr : ℕ) : ℕ :=
+    (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ) : ℕ :=
   mordellGFxMulRWorkspaceBitBudget p
     (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
     (mordellRatInvNumeratorBitBudget p P Q vd)
@@ -211,7 +211,7 @@ theorem mordellRemainderRateInvChain_rawWorkspace_fits
     let T0 := mordellGFxOne p
     let A := mordellIntBitWidth (2 ^ p : ℤ)
     let B := mordellRatInvNumeratorBitBudget p P Q vd
-    let C := mordellRemainderRateInvChainBitBudget p P Q vn.natAbs vd Jr
+    let C := mordellRemainderRateInvChainBitBudget p P Q vn vd Jr
     mordellGFxChain_rawWorkspace_fits p (fun _ => a) T0 A B (Jr + 1)
       (mordellIntBitWidth_spec (2 ^ p : ℤ))
       (by simp [T0, mordellGFxOne, A])
@@ -234,7 +234,7 @@ theorem mordellRemainderRateInvChain_rawWorkspace_fits
   let T0 : GFx := mordellGFxOne p
   let A : ℕ := mordellIntBitWidth (2 ^ p : ℤ)
   let B : ℕ := mordellRatInvNumeratorBitBudget p P Q vd
-  let C : ℕ := mordellRemainderRateInvChainBitBudget p P Q vn.natAbs vd Jr
+  let C : ℕ := mordellRemainderRateInvChainBitBudget p P Q vn vd Jr
   have hStartRe : T0.re.natAbs < 2 ^ A := by
     exact mordellIntBitWidth_spec (2 ^ p : ℤ)
   have hStartIm : T0.im.natAbs < 2 ^ A := by
@@ -265,16 +265,16 @@ def mordellRemainderWeightStreamWorkspaceBitBudget
     (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ) : ℕ :=
   mordellRemainderRateInvInputWorkspaceBitBudget
       p P Q vn.natAbs vd +
-    mordellRemainderRateInvChainBitBudget p P Q vn.natAbs vd Jr +
+    mordellRemainderRateInvChainBitBudget p P Q vn vd Jr +
     mordellRemainderRateInvChainMulWorkspaceBitBudget
-      p P Q vn.natAbs vd Jr +
+      p P Q vn vd Jr +
     mordellRemainderFactorialWordBitBudget p Jr +
     mordellGFxMulRWorkspaceBitBudget p
       (mordellRemainderFactorialWordBitBudget p Jr)
-      (mordellRemainderRateInvChainBitBudget p P Q vn.natAbs vd Jr) +
+      (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr) +
     mordellGFxMulBitBudget
       (mordellRemainderFactorialWordBitBudget p Jr)
-      (mordellRemainderRateInvChainBitBudget p P Q vn.natAbs vd Jr)
+      (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
 
 /-- Every actual factorial/rate weight word through Jr has bounded output
 coordinates, and its final rounded multiplication has the corresponding
@@ -292,13 +292,13 @@ theorem mordellRemainderWeightStream_rawWorkspace_fits
       (mordellRapproxWeightFxRat p P Q vn vd j).im.natAbs < 2 ^ W ∧
       mordellGFxMulRWorkspaceBitBudget p
         (mordellRemainderFactorialWordBitBudget p Jr)
-        (mordellRemainderRateInvChainBitBudget p P Q vn.natAbs vd Jr) ≤ W ∧
+        (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr) ≤ W ∧
       mordellGFxMulR_rawTemporaries_fits p factorialWord ratePower
         (mordellRemainderFactorialWordBitBudget p Jr)
-        (mordellRemainderRateInvChainBitBudget p P Q vn.natAbs vd Jr)
+        (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
         (mordellRemainderFactorialWordBitBudget p Jr)
-        (mordellRemainderRateInvChainBitBudget p P Q vn.natAbs vd Jr)
-        (mordellRemainderRateInvChainBitBudget p P Q vn.natAbs vd Jr) := by
+        (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
+        (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr) := by
   intro j hj
   let W := mordellRemainderWeightStreamWorkspaceBitBudget
     p P Q vn vd Jr
@@ -307,7 +307,7 @@ theorem mordellRemainderWeightStream_rawWorkspace_fits
   let ratePower : GFx := mordellRateInvPowFx p rateInv (j + 1)
   let rateWidth := mordellRatInvNumeratorBitBudget p P Q vd
   let chainWidth :=
-    mordellRemainderRateInvChainBitBudget p P Q vn.natAbs vd Jr
+    mordellRemainderRateInvChainBitBudget p P Q vn vd Jr
   let factorialWidth := mordellRemainderFactorialWordBitBudget p Jr
   have hchain :=
     mordellRemainderRateInvChain_rawWorkspace_fits
