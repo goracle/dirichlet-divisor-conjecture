@@ -309,13 +309,12 @@ theorem mordellEFxEffective_entire_arithmetic_error
           ⌈2 * mordellW ((sn : ℝ) / sd) ((vn : ℝ) / vd)⌉₊ = m' := by
     rw [← hJ, ← hK]
     dsimp [m']
-    omega
+    rfl
   have hPrefix :
       ⌈2 * mordellW σ v⌉₊ + m' =
         mordellEntireCutoff sn sd vn vd m := by
     rw [← hJ, ← hK]
     exact hmrel
-  rw [hbranch]
   simpa [mordellEntireFxEffectiveArithmeticErrorBound, K, σ, v, εw, E0,
     O0, oWord, α, hIndex, hPrefix] using hEntire
 
@@ -411,8 +410,13 @@ theorem mordellEFxEffective_error_to_mordellE
                 (1 / 2 : ℝ) ^ m' := htrunc'
         _ ≤ 16 / 3 * mordellAmp σ v * Real.exp (mordellW σ v) *
               (1 / 2 : ℝ) ^ m := by
-          apply mul_le_mul_of_nonneg_left hhalf
-          positivity
+          have hCoeff :
+              0 ≤ (16 / 3 : ℝ) * mordellAmp σ v *
+                Real.exp (mordellW σ v) := by
+            exact mul_nonneg
+              (mul_nonneg (by positivity) hA0)
+              (le_of_lt (Real.exp_pos _))
+          exact mul_le_mul_of_nonneg_left hhalf hCoeff
     have harith := mordellEFxEffective_entire_arithmetic_error
       p P Q m N sn sd vn vd hP hsn hsd hvd hfalse
     have hIndex :
@@ -420,7 +424,7 @@ theorem mordellEFxEffective_error_to_mordellE
             ⌈2 * mordellW ((sn : ℝ) / sd) ((vn : ℝ) / vd)⌉₊ = m' := by
       rw [← hJ, ← hK]
       dsimp [m']
-      omega
+      rfl
     have harith' :
         ‖GFx.val p (mordellEFxEffective p P Q sn sd vn vd m N) -
             entireApprox σ v m'‖ ≤
