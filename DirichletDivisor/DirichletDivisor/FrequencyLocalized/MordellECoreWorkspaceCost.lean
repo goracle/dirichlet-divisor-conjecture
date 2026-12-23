@@ -433,7 +433,51 @@ theorem mordellEntireCoreRawWorkspace_fits
         exact mordellEntireEvenRatio_fits j wFx wWidth ratioWidth
           (wFxRat_bitWidth_fits p P vn vd sn sd hvd hsn)
           (Nat.le_add_right _ _))) ∧
+    (mordellGFxChain_roundingTemporaries_fits p chE E0
+      startWidth ratioWidth K
+      (by
+        have hroot := mordellEntireE0InitialWord_fits p sn sd
+        have hA : mordellSqrtRatFxBitBudget p sd ≤ startWidth := by
+          dsimp [startWidth, mordellEntireStartBitBudget]
+          exact le_max_left _ _
+        have hInt : (sqrtRatFx p sd (4 * sn) : ℤ).natAbs <
+            2 ^ mordellSqrtRatFxBitBudget p sd := by simpa using hroot
+        exact lt_of_lt_of_le hInt (mordellTwoPow_mono hA))
+      (by simp [E0, startWidth])
+      (by
+        intro j hj
+        exact mordellEntireEvenRatio_fits j wFx wWidth ratioWidth
+          (wFxRat_bitWidth_fits p P vn vd sn sd hvd hsn)
+          (Nat.le_add_right _ _))) ∧
     (mordellGFxChain_rawWorkspace_fits p chO O0
+      startWidth ratioWidth K
+      (by
+        have hroot := mordellEntireO0InitialWord_fits p vn vd sn sd
+        have hA : mordellSqrtRatFxBitBudget p ((vn * sd) ^ 2) ≤ startWidth := by
+          dsimp [startWidth, mordellEntireStartBitBudget]
+          exact le_max_right _ _
+        have hInt : oWord.natAbs <
+            2 ^ mordellSqrtRatFxBitBudget p ((vn * sd) ^ 2) := by
+          simpa [oWord] using hroot
+        exact lt_of_lt_of_le hInt (mordellTwoPow_mono hA))
+      (by
+        have hroot := mordellEntireO0InitialWord_fits p vn vd sn sd
+        have hA : mordellSqrtRatFxBitBudget p ((vn * sd) ^ 2) ≤ startWidth := by
+          dsimp [startWidth, mordellEntireStartBitBudget]
+          exact le_max_right _ _
+        have hInt : oWord.natAbs <
+            2 ^ mordellSqrtRatFxBitBudget p ((vn * sd) ^ 2) := by
+          simpa [oWord] using hroot
+        have h := lt_of_lt_of_le hInt (mordellTwoPow_mono hA)
+        simpa [O0, oWord] using h)
+      (by
+        intro j hj
+        have hw := wFxRat_bitWidth_fits p P vn vd sn sd hvd hsn
+        have hB : ratioWidth =
+            wWidth + mordellIntBitWidth (2 : ℤ) := by rfl
+        simpa [chO] using
+          (mordellEntireOddRatio_fits j wFx wWidth ratioWidth hw hB))) ∧
+    (mordellGFxChain_roundingTemporaries_fits p chO O0
       startWidth ratioWidth K
       (by
         have hroot := mordellEntireO0InitialWord_fits p vn vd sn sd
@@ -469,6 +513,8 @@ theorem mordellEntireCoreRawWorkspace_fits
       mordellEntireOddRatio_rawWorkspace_fits
         j K wFx wWidth hj
         (wFxRat_bitWidth_fits p P vn vd sn sd hvd hsn)) ∧
+    (∀ j, ∀ hj : j < K,
+      mordellEntireRatioDoubleIndex_fits j K hj) ∧
     (∀ k < K,
       (GFx.add
         (GFx.chainFx p chE E0 k)
@@ -550,6 +596,10 @@ theorem mordellEntireCoreRawWorkspace_fits
     startWidth ratioWidth K hE0Re hE0Im hEvenFactor
   have hchainO := mordellGFxChain_rawWorkspace_fits p chO O0
     startWidth ratioWidth K hO0Re hO0Im hOddFactor
+  have hroundE := mordellGFxChain_roundingTemporaries_fits p chE E0
+    startWidth ratioWidth K hE0Re hE0Im hEvenFactor
+  have hroundO := mordellGFxChain_roundingTemporaries_fits p chO O0
+    startWidth ratioWidth K hO0Re hO0Im hOddFactor
   have hterms : ∀ k < K,
       (GFx.add
         (GFx.chainFx p chE E0 k)
@@ -587,11 +637,13 @@ theorem mordellEntireCoreRawWorkspace_fits
         (GFx.chainFx p chO O0 k))
       k K termWidth hk hterms
     simpa [sumWidth] using h
-  refine ⟨hchainE, hchainO, ?_, ?_, hterms, hprefix⟩
+  refine ⟨hchainE, hroundE, hchainO, hroundO, ?_, ?_, ?_, hterms, hprefix⟩
   · intro j hj
     exact mordellEntireEvenRatio_rawWorkspace_fits j K wFx wWidth hj hw
   · intro j hj
     exact mordellEntireOddRatio_rawWorkspace_fits j K wFx wWidth hj hw
+  · intro j hj
+    exact mordellEntireRatioDoubleIndex_fits j K hj
 
 /-! ## Actual dispatcher and its instantiated schoolbook bit cost -/
 
