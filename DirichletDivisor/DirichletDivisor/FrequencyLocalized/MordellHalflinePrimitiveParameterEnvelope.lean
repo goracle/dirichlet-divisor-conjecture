@@ -10,13 +10,11 @@ set_option linter.style.whitespace false
 # Parameter-only primitive-operation envelope for the low-mode half-line
 
 The full E-workspace maximum is now bounded by an explicit function of
-M=2*|u_n|+(2*K+1)*u_d. This module performs the same reduction for the
-branch-dependent primitive-operation envelope.
-
-The Watson count is independent of the shifted numerator. The entire
-count is quadratic in its cutoff, and that cutoff is bounded by
-8*M^2*sd+1+m. Taking the maximum of these two branch envelopes gives a
-single bound without assuming the branch selector is constant.
+M=2*|u_n|+(2*K+1)*u_d. This module gives a sharper result for primitive
+operations: the Watson count is independent of the shifted numerator,
+and selector failure forces the entire-series cutoff below 32*N+16+m.
+Thus the primitive-operation envelope is independent of M and of the
+individual half-line samples.
 -/
 
 namespace DirichletDivisor
