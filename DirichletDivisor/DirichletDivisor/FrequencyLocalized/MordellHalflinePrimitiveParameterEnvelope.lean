@@ -58,6 +58,153 @@ theorem mordellHalflineEPrimitiveOperationParameterEnvelope_le_polynomial
     mordellHalflineEPrimitiveOperationPolynomialEnvelope
   exact max_le (Nat.le_add_right _ _) (Nat.le_add_left _ _)
 
+/-- Closed quadratic polynomial form obtained by replacing each
+Machin-pi operation count with its explicit quadratic bound. -/
+def mordellHalflineEPrimitiveClosedPolynomialEnvelope
+    (p P Q m N : ℕ) : ℕ :=
+  19 * N ^ 2 + 2 * N +
+    28 * (mordellFalseSelectorEntireCutoffParameterBound N m) ^ 2 +
+    4 * mordellFalseSelectorEntireCutoffParameterBound N m +
+    24 * P ^ 2 + 33 * P + 5 * p + 2 * Q + 104
+
+/-- The sum-envelope itself is bounded by the displayed elementary
+polynomial; the latter no longer mentions the Machin operation function. -/
+theorem mordellHalflineEPrimitiveOperationPolynomialEnvelope_le_closed
+    (p P Q m N : ℕ) :
+    mordellHalflineEPrimitiveOperationPolynomialEnvelope
+      p P Q m N ≤
+    mordellHalflineEPrimitiveClosedPolynomialEnvelope
+      p P Q m N := by
+  have hpi := mordellPiConstructionPrimitiveOperations_le P
+  have hWpi :
+      2 * mordellPiConstructionPrimitiveOperations P ≤
+        2 * (8 * P ^ 2 + 10 * P + 3) :=
+    Nat.mul_le_mul_left 2 hpi
+  have hW :
+      19 * N ^ 2 + 2 * N + 16 +
+          2 * mordellPiConstructionPrimitiveOperations P +
+          2 * p + 2 * P + 2 * Q + 24 + 11 ≤
+        19 * N ^ 2 + 2 * N + 16 +
+          2 * (8 * P ^ 2 + 10 * P + 3) +
+          2 * p + 2 * P + 2 * Q + 24 + 11 := by
+    calc
+      _ = (19 * N ^ 2 + 2 * N + 16 +
+            2 * mordellPiConstructionPrimitiveOperations P) +
+          (2 * p + 2 * P + 2 * Q + 24 + 11) := by ring
+      _ ≤ (19 * N ^ 2 + 2 * N + 16 +
+            2 * (8 * P ^ 2 + 10 * P + 3)) +
+          (2 * p + 2 * P + 2 * Q + 24 + 11) :=
+        Nat.add_le_add_right
+          (Nat.add_le_add_left hWpi (19 * N ^ 2 + 2 * N + 16)) _
+      _ = _ := by ring
+  have hE :
+      28 * (mordellFalseSelectorEntireCutoffParameterBound N m) ^ 2 +
+          4 * mordellFalseSelectorEntireCutoffParameterBound N m +
+          mordellPiConstructionPrimitiveOperations P +
+          3 * p + P + 25 + 19 ≤
+        28 * (mordellFalseSelectorEntireCutoffParameterBound N m) ^ 2 +
+          4 * mordellFalseSelectorEntireCutoffParameterBound N m +
+          (8 * P ^ 2 + 10 * P + 3) + 3 * p + P + 25 + 19 := by
+    calc
+      _ =
+          (28 * (mordellFalseSelectorEntireCutoffParameterBound N m) ^ 2 +
+            4 * mordellFalseSelectorEntireCutoffParameterBound N m +
+            mordellPiConstructionPrimitiveOperations P) +
+            (3 * p + P + 25 + 19) := by ring
+      _ ≤
+          (28 * (mordellFalseSelectorEntireCutoffParameterBound N m) ^ 2 +
+            4 * mordellFalseSelectorEntireCutoffParameterBound N m +
+            (8 * P ^ 2 + 10 * P + 3)) +
+            (3 * p + P + 25 + 19) :=
+        Nat.add_le_add_right
+          (Nat.add_le_add_left hpi
+            (28 * (mordellFalseSelectorEntireCutoffParameterBound N m) ^ 2 +
+              4 * mordellFalseSelectorEntireCutoffParameterBound N m)) _
+      _ = _ := by ring
+  unfold mordellHalflineEPrimitiveOperationPolynomialEnvelope
+  calc
+    _ ≤
+        (19 * N ^ 2 + 2 * N + 16 +
+          2 * (8 * P ^ 2 + 10 * P + 3) +
+          2 * p + 2 * P + 2 * Q + 24 + 11) +
+        (28 * (mordellFalseSelectorEntireCutoffParameterBound N m) ^ 2 +
+          4 * mordellFalseSelectorEntireCutoffParameterBound N m +
+          (8 * P ^ 2 + 10 * P + 3) + 3 * p + P + 25 + 19) :=
+      Nat.add_le_add hW hE
+    _ = mordellHalflineEPrimitiveClosedPolynomialEnvelope
+        p P Q m N := by
+      unfold mordellHalflineEPrimitiveClosedPolynomialEnvelope
+      ring
+
+/-- Combined parameter scale for the E primitive-operation polynomial. -/
+def mordellHalflineEPrimitiveParameterSum
+    (p P Q m N : ℕ) : ℕ :=
+  N + m + P + p + Q + 1
+
+/-- The closed E primitive-operation polynomial is bounded by
+30000 times the square of the sum of its natural parameters. -/
+theorem mordellHalflineEPrimitiveClosedPolynomialEnvelope_le_30000_square
+    (p P Q m N : ℕ) :
+    mordellHalflineEPrimitiveClosedPolynomialEnvelope
+      p P Q m N ≤
+    30000 * mordellHalflineEPrimitiveParameterSum
+      p P Q m N ^ 2 := by
+  let T := mordellHalflineEPrimitiveParameterSum p P Q m N
+  have hN : N ≤ T := by dsimp [T, mordellHalflineEPrimitiveParameterSum]; omega
+  have hm : m ≤ T := by dsimp [T, mordellHalflineEPrimitiveParameterSum]; omega
+  have hP : P ≤ T := by dsimp [T, mordellHalflineEPrimitiveParameterSum]; omega
+  have hp : p ≤ T := by dsimp [T, mordellHalflineEPrimitiveParameterSum]; omega
+  have hQ : Q ≤ T := by dsimp [T, mordellHalflineEPrimitiveParameterSum]; omega
+  have hT : 1 ≤ T := by dsimp [T, mordellHalflineEPrimitiveParameterSum]; omega
+  have hT2 : 1 ≤ T ^ 2 := by nlinarith
+  have hN2 : N ^ 2 ≤ T ^ 2 := Nat.pow_le_pow_left hN 2
+  have hP2 : P ^ 2 ≤ T ^ 2 := Nat.pow_le_pow_left hP 2
+  have hL :
+      mordellFalseSelectorEntireCutoffParameterBound N m ≤ 32 * T := by
+    unfold mordellFalseSelectorEntireCutoffParameterBound
+    dsimp [T, mordellHalflineEPrimitiveParameterSum]
+    omega
+  have hL2 :
+      (mordellFalseSelectorEntireCutoffParameterBound N m) ^ 2 ≤
+        (32 * T) ^ 2 := Nat.pow_le_pow_left hL 2
+  have hL2' :
+      (mordellFalseSelectorEntireCutoffParameterBound N m) ^ 2 ≤
+        1024 * T ^ 2 := by
+    calc
+      _ ≤ (32 * T) ^ 2 := hL2
+      _ = 1024 * T ^ 2 := by ring
+  have hLsmall :
+      mordellFalseSelectorEntireCutoffParameterBound N m ≤ 32 * T ^ 2 :=
+    le_trans hL (by
+      have : T ≤ T ^ 2 := by nlinarith
+      exact Nat.mul_le_mul_left 32 this)
+  unfold mordellHalflineEPrimitiveClosedPolynomialEnvelope
+  calc
+    _ ≤
+        19 * T ^ 2 + 2 * T ^ 2 +
+          28 * (1024 * T ^ 2) + 4 * (32 * T ^ 2) +
+          24 * T ^ 2 + 33 * T ^ 2 + 5 * T ^ 2 + 2 * T ^ 2 +
+          104 * T ^ 2 := by
+      exact Nat.add_le_add
+        (Nat.add_le_add
+          (Nat.add_le_add
+            (Nat.add_le_add
+              (Nat.add_le_add
+                (Nat.add_le_add
+                  (Nat.add_le_add
+                    (Nat.add_le_add
+                      (Nat.mul_le_mul_left 19 hN2)
+                      (Nat.mul_le_mul_left 2 hN2))
+                    (Nat.mul_le_mul_left 28 hL2'))
+                  (Nat.mul_le_mul_left 4 hLsmall))
+                (Nat.mul_le_mul_left 24 hP2))
+              (Nat.mul_le_mul_left 33 (le_trans hP hT2)))
+            (Nat.mul_le_mul_left 5 (le_trans hp hT2)))
+          (Nat.mul_le_mul_left 2 (le_trans hQ hT2)))
+        (Nat.mul_le_mul_left 104 hT2)
+    _ = 28989 * T ^ 2 := by ring
+    _ ≤ 30000 * T ^ 2 := by omega
+
 /-- Every exact effective E-call primitive envelope, at any shifted
 numerator, is bounded by the larger of the two branch operation bounds. -/
 theorem mordellEFxEffectiveFullPrimitiveOperationEnvelope_le_parameter
