@@ -171,5 +171,63 @@ theorem airy_stretch_mid (c η4 η3 η0 r1 r2 d a b : ℝ) (j : ℕ) (hc : c ≠
         _ ≤ 2 * m ^ j * K + 2 * b ^ j * K := add_le_add p1 p2
         _ ≤ 4 * b ^ j * K := by nlinarith [mul_le_mul_of_nonneg_right hmpow hK]
 
+
+theorem norm_add5_le' (a b c d e : ℂ) :
+    ‖a + b + c + d + e‖ ≤ ‖a‖ + ‖b‖ + ‖c‖ + ‖d‖ + ‖e‖ := by
+  linarith [norm_add_le (a + b + c + d) e, norm_add_le (a + b + c) d,
+    norm_add_le (a + b) c, norm_add_le a b]
+
+/-- **Two-saddle assembly.** Given the two window evaluations (any evaluators, concave or convex),
+the integral over `[A,B] ⊇ both windows` equals `E1 + E2` up to the window errors plus the three
+stretch bounds. Windows are `[r1-U1, r1+U2]` and `[r2-V1, r2+V2]`, all radii `≥ d`. -/
+theorem airy_two_saddle_assemble (c η4 η3 η0 r1 r2 d A B U1 U2 V1 V2 : ℝ) (j : ℕ)
+    (hc : c ≠ 0)
+    (hη4 : η4 = -(3 * c * (r1 + r2) / 2)) (hη3 : η3 = 3 * c * (r1 * r2))
+    (hd : 0 < d) (hr : r1 ≤ r2) (hU1 : d ≤ U1) (hU2 : d ≤ U2) (hV1 : d ≤ V1) (hV2 : d ≤ V2)
+    (hA : 0 ≤ A) (hAl : A ≤ r1 - U1) (hmid : r1 + U2 ≤ r2 - V1) (hB : r2 + V2 ≤ B)
+    (E1 E2 : ℂ) (ε1 ε2 : ℝ)
+    (h1 : ‖(∫ y in (r1 - U1)..(r1 + U2), airyPhaseTerm c η4 η3 η0 j y) - E1‖ ≤ ε1)
+    (h2 : ‖(∫ y in (r2 - V1)..(r2 + V2), airyPhaseTerm c η4 η3 η0 j y) - E2‖ ≤ ε2) :
+    ‖(∫ y in A..B, airyPhaseTerm c η4 η3 η0 j y) - (E1 + E2)‖ ≤
+      ε1 + ε2 + 2 * (r1 - U1) ^ j * (3 / (2 * Real.pi * (3 * |c| * d ^ 2))) +
+        4 * (r2 - V1) ^ j * (3 / (2 * Real.pi * (3 * |c| * d ^ 2))) +
+        2 * B ^ j * (3 / (2 * Real.pi * (3 * |c| * d ^ 2))) := by
+  have hcont := airyPhaseTerm_continuous c η4 η3 η0 j
+  have hI : ∀ x y : ℝ, IntervalIntegrable (airyPhaseTerm c η4 η3 η0 j)
+      MeasureTheory.volume x y := fun x y => hcont.intervalIntegrable x y
+  have e1 := intervalIntegral.integral_add_adjacent_intervals (hI A (r1 - U1)) (hI (r1 - U1) B)
+  have e2 := intervalIntegral.integral_add_adjacent_intervals
+    (hI (r1 - U1) (r1 + U2)) (hI (r1 + U2) B)
+  have e3 := intervalIntegral.integral_add_adjacent_intervals
+    (hI (r1 + U2) (r2 - V1)) (hI (r2 - V1) B)
+  have e4 := intervalIntegral.integral_add_adjacent_intervals
+    (hI (r2 - V1) (r2 + V2)) (hI (r2 + V2) B)
+  have hr1 : 0 ≤ r1 := by linarith
+  have hL := airy_stretch_left c η4 η3 η0 r1 r2 d A (r1 - U1) j hc hη4 hη3 hd hr hA hAl
+    (by linarith)
+  have hM := airy_stretch_mid c η4 η3 η0 r1 r2 d (r1 + U2) (r2 - V1) j hc hη4 hη3 hd
+    (by linarith) hmid (by linarith) (by linarith)
+  have hR := airy_stretch_right c η4 η3 η0 r1 r2 d (r2 + V2) B j hc hη4 hη3 hd hr
+    (by linarith) hB (by linarith)
+  rw [← e1, ← e2, ← e3, ← e4]
+  have key := norm_add5_le'
+    (∫ y in A..(r1 - U1), airyPhaseTerm c η4 η3 η0 j y)
+    ((∫ y in (r1 - U1)..(r1 + U2), airyPhaseTerm c η4 η3 η0 j y) - E1)
+    (∫ y in (r1 + U2)..(r2 - V1), airyPhaseTerm c η4 η3 η0 j y)
+    ((∫ y in (r2 - V1)..(r2 + V2), airyPhaseTerm c η4 η3 η0 j y) - E2)
+    (∫ y in (r2 + V2)..B, airyPhaseTerm c η4 η3 η0 j y)
+  have hrw : ((∫ y in A..(r1 - U1), airyPhaseTerm c η4 η3 η0 j y) +
+      ((∫ y in (r1 - U1)..(r1 + U2), airyPhaseTerm c η4 η3 η0 j y) +
+        ((∫ y in (r1 + U2)..(r2 - V1), airyPhaseTerm c η4 η3 η0 j y) +
+          ((∫ y in (r2 - V1)..(r2 + V2), airyPhaseTerm c η4 η3 η0 j y) +
+            ∫ y in (r2 + V2)..B, airyPhaseTerm c η4 η3 η0 j y)))) - (E1 + E2) =
+      (∫ y in A..(r1 - U1), airyPhaseTerm c η4 η3 η0 j y) +
+      ((∫ y in (r1 - U1)..(r1 + U2), airyPhaseTerm c η4 η3 η0 j y) - E1) +
+      (∫ y in (r1 + U2)..(r2 - V1), airyPhaseTerm c η4 η3 η0 j y) +
+      ((∫ y in (r2 - V1)..(r2 + V2), airyPhaseTerm c η4 η3 η0 j y) - E2) +
+      ∫ y in (r2 + V2)..B, airyPhaseTerm c η4 η3 η0 j y := by ring
+  rw [hrw]
+  linarith
+
 end ThreeTen
 end DirichletDivisor
