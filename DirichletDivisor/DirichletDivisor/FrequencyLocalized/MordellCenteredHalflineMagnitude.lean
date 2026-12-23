@@ -708,6 +708,25 @@ theorem thetaEvalFixedPointConcreteErrorAux_le_boundaryCap
                 thetaPrefactorFxTotalErrorBound q P τ := by
             positivity
           have hChildMul := mul_le_mul_of_nonneg_left hChild hA0
+          have hCore :
+              1 / 2 ^ (q + 2) +
+                  (1 / Real.sqrt (2 * τ) +
+                    thetaPrefactorFxTotalErrorBound q P τ) *
+                    thetaEvalFixedPointConcreteErrorAux
+                      leaf thetaCenteredHalflineMagnitudeOracleConcrete
+                      q P Q C N Jr K f mDual (S * D) D zDual τDual
+                      hdualZ hdualTau hdualBounds.2.2 +
+                  thetaPrefactorFxTotalErrorBound q P τ * (mDual : ℝ) ≤
+                1 / 2 ^ (q + 2) +
+                  (1 / Real.sqrt (2 * τ) +
+                    thetaPrefactorFxTotalErrorBound q P τ) *
+                    thetaEvalFixedPointConcreteErrorAuxBoundaryCap
+                      leaf q P Q C N Jr K f mDual (S * D) D zDual τDual
+                      hdualZ hdualTau hdualBounds.2.2 +
+                  thetaPrefactorFxTotalErrorBound q P τ * (mDual : ℝ) := by
+            exact add_le_add_right
+              (add_le_add_left hChildMul (1 / 2 ^ (q + 2)))
+              (thetaPrefactorFxTotalErrorBound q P τ * (mDual : ℝ))
           have hMNArg :=
             mordellKernelBoundaryArg_dual_abs_le n z τ hzHalf hτpos hτ4
           have h00Arg :=
@@ -726,11 +745,12 @@ theorem thetaEvalFixedPointConcreteErrorAux_le_boundaryCap
             (thetaEvalFixedPointConcreteBoundaryErrorBoundCap_le_sqrtD
               q P Q C N Jr K S D 0 0 sn sd z τ
               hz hτRat hτpos)
+          have hBoundaryPair := add_le_add hMN h00
+          have hFinal := add_le_add hCore hBoundaryPair
           simpa [thetaEvalFixedPointConcreteErrorAux,
             thetaEvalFixedPointConcreteErrorAuxBoundaryCap,
             thetaCenteredHalflineMagnitudeOracleConcrete,
-            hn, hτzero, mDual, zDual, τDual] using
-            (add_le_add (add_le_add (add_le_add_right hChildMul _) hMN) h00)
+            hn, hτzero, mDual, zDual, τDual] using hFinal
 
 
 /-- Top-level consequence for already-normalized rational parameters: the
