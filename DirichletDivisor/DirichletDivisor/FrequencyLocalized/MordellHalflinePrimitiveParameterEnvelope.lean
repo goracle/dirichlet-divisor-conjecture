@@ -423,27 +423,15 @@ theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_30000_paramete
         Nat.mul_le_mul_right Cword
           (Nat.mul_le_mul_left (2 * K) hOp)
       _ = _ := by ring
-  have hW :=
-    (mordellHalflineParameterEWorkspaceMax_le_explicit
-      p P Q m N sn sd hsd un ud K)
-  have hWsq :
-      (mordellHalflineParameterEWorkspaceMax
-        p P Q m N sn sd un ud K) ^ 2 ≤
-      (mordellHalflineEFullWorkspaceParameterEnvelope
-        p P Q m N sn sd
-        (mordellHalflineShiftNumeratorParameterBound un ud K)
-        (2 * ud)) ^ 2 := by
-    calc
-      _ = _ * _ := by simp [pow_two]
-      _ ≤ _ * _ := Nat.mul_le_mul hW hW
-      _ = _ := by simp [pow_two]
   have hE :
       (2 * K) *
         mordellHalflineEPrimitiveOperationPolynomialEnvelope
           p P Q m N *
         Cword *
-        (mordellHalflineParameterEWorkspaceMax
-          p P Q m N sn sd un ud K) ^ 2 ≤
+        (mordellHalflineEFullWorkspaceParameterEnvelope
+          p P Q m N sn sd
+          (mordellHalflineShiftNumeratorParameterBound un ud K)
+          (2 * ud)) ^ 2 ≤
       (2 * K) * 30000 *
         mordellHalflineEPrimitiveParameterSum p P Q m N ^ 2 *
         Cword *
@@ -455,8 +443,10 @@ theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_30000_paramete
       _ = ((2 * K) *
           mordellHalflineEPrimitiveOperationPolynomialEnvelope
             p P Q m N * Cword) *
-          (mordellHalflineParameterEWorkspaceMax
-            p P Q m N sn sd un ud K) ^ 2 := by ring
+          (mordellHalflineEFullWorkspaceParameterEnvelope
+            p P Q m N sn sd
+            (mordellHalflineShiftNumeratorParameterBound un ud K)
+            (2 * ud)) ^ 2 := by ring
       _ ≤ ((2 * K) * 30000 *
           mordellHalflineEPrimitiveParameterSum p P Q m N ^ 2 *
           Cword) *
@@ -464,7 +454,7 @@ theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_30000_paramete
             p P Q m N sn sd
             (mordellHalflineShiftNumeratorParameterBound un ud K)
             (2 * ud)) ^ 2 :=
-        Nat.mul_le_mul hFactor hWsq
+        Nat.mul_le_mul_right _ hFactor
       _ = _ := by ring
   unfold mordellHalfAndRemainderLiteralUniformSchoolbookBitCost at hbase ⊢
   calc
