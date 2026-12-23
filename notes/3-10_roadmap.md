@@ -3205,6 +3205,32 @@ previous coefficient words, plus one (2^{-p}) rounding charge per product. A sec
 specializes the generic ledger to the exact recursive coefficients `mordellCoefRec`.
 
 This moves beyond a formal recurrence: the arithmetic shape of one coefficient update and its
-numerical error propagation are now explicit. Still open are the fixed-point constructors for
-the h/g inputs, a stored coefficient table across successive updates, the remainder-sum ledger,
-and full bit-cost integration. Source added and imported; awaiting local build validation.
+numerical error propagation are now explicit. The user confirmed a full repository build green
+through this module on 2026-12-22.
+
+
+## 2026-12-22: persistent low-mode fixed-point coefficient table
+
+`MordellCoefFixedPointTable.lean` now provides the iterative GFx layer on top of the
+one-step convolution update:
+
+- `mordellCoefFxTable p gHat hHat n k` is the stage-n coefficient store. The new diagonal
+  word is formed by one `mordellCoefRecStepFx` call with the previous-stage table as its
+  lookup function.
+- `mordellCoefFxTable_succ_of_le` proves persistence: every coefficient with index at most
+  n is unchanged at stage n+1. `mordellCoefFxTable_succ_head` identifies the newly appended
+  diagonal word with the actual rounded convolution program.
+- `mordellCoefFxErrorBudget` records the accumulated numerical error, with
+  `E₀=δ₀` and
+  `Eₙ₊₁=Eₙ+δg+(n+1)(2^{-p}+δh B_c+(B_h+δh)Eₙ)`.
+  The theorem `mordellCoefFxTable_error` proves that, under uniform h/g input-error
+  assumptions and uniform exact-coefficient bounds, every stored coefficient through index n
+  is within Eₙ of the exact recursive Mordell coefficient.
+
+This closes the *table iteration and induction* part of fixed-point coefficient generation,
+but does not yet instantiate the h/g input words or show that Eₙ is small for the chosen
+Mordell truncation schedule. The module is imported by the frequency-localized umbrella and
+awaits the next user-run full build. Remaining low-mode tasks are concrete h/g word constructors
+and bounds, propagation through the factorial/rate-weighted `Rapprox` sum, rational phase
+reduction for the theta prefactor/boundary, and the complete kernel bit-cost certificate.
+The middle-mode `Quad*`/`Cubic*` files remain outside this workstream.
