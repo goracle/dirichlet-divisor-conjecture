@@ -12,10 +12,10 @@ set_option linter.style.whitespace false
 
 `CubicParamChoice` proves `∀ η > 0, ∃ K D e, farBudget ≤ η` through nested `eventually`
 statements, which hides how large `K`, `D`, `e` must be.  Here the three sufficient conditions are
-explicit, with `ρ ≤ 1/2`:
+explicit.  The ratio `ρ < 1` enters through a *halving time* `m` with `ρ^m ≤ 1/2`:
 
-* truncation order  `clog₂ ⌈1/(δ (1-ρ) ‖τ-k₀‖)⌉ ≤ D`, `δ = min 1 (η/(3(1+M)))`
-  (`D = O(log 1/η)` for fixed other data);
+* truncation order  `m · clog₂ ⌈1/(δ (1-ρ) ‖τ-k₀‖)⌉ ≤ D`, `δ = min 1 (η/(3(1+M)))`
+  (`D = O(m log 1/η)` for fixed other data);
 * scale  `⌈3C/η⌉ + 1 ≤ K`, `C = s W^r 4π (s+s²)` (`K = O(1/η)`);
 * precision  `clog₂ ⌈3 L/η⌉ ≤ e`, `L = (∑_{j≤D} (K+‖k₀‖)^j/‖τ-k₀‖^{j+1})^r`
   (`e = O(r D log K + log 1/η)`).
@@ -42,8 +42,8 @@ noncomputable def polePolyL1 (K D r : ℕ) (τ k₀ : ℂ) : ℝ :=
   (∑ j ∈ range (D + 1), ((K : ℝ) + ‖k₀‖) ^ j / ‖τ - k₀‖ ^ (j + 1)) ^ r
 
 /-- The three explicit size conditions on `(K, D, e)`. -/
-def ExplicitParams (s r : ℕ) (ρ W : ℝ) (τ k₀ : ℂ) (η : ℝ) (K D e : ℕ) : Prop :=
-  Nat.clog 2 ⌈1 / (tailTarget s r W η * (1 - ρ) * ‖τ - k₀‖)⌉₊ ≤ D ∧
+def ExplicitParams (s r : ℕ) (ρ W : ℝ) (τ k₀ : ℂ) (η : ℝ) (K D e m : ℕ) : Prop :=
+  m * Nat.clog 2 ⌈1 / (tailTarget s r W η * (1 - ρ) * ‖τ - k₀‖)⌉₊ ≤ D ∧
   ⌈3 * roundConst s r W / η⌉₊ + 1 ≤ K ∧
   Nat.clog 2 ⌈3 * polePolyL1 K D r τ k₀ / η⌉₊ ≤ e
 
@@ -53,30 +53,31 @@ theorem tailTarget_pos (s r : ℕ) (W η : ℝ) (hW0 : 0 ≤ W) (hη : 0 < η) :
   exact lt_min one_pos (by positivity)
 
 /-- Truncation: `D` large enough makes the pole tail at most `δ`. -/
-theorem poleTail_le_of_clog (ρ δ : ℝ) (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ 1 / 2) (hδ : 0 < δ)
+theorem poleTail_le_of_clog (ρ δ : ℝ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (m : ℕ)
+    (hm : ρ ^ m ≤ 1 / 2) (hδ : 0 < δ)
     (τ k₀ : ℂ) (hτ : τ ≠ k₀) (D : ℕ)
-    (hD : Nat.clog 2 ⌈1 / (δ * (1 - ρ) * ‖τ - k₀‖)⌉₊ ≤ D) :
+    (hD : m * Nat.clog 2 ⌈1 / (δ * (1 - ρ) * ‖τ - k₀‖)⌉₊ ≤ D) :
     poleTail ρ D τ k₀ ≤ δ := by
   have hn : 0 < ‖τ - k₀‖ := norm_pos_iff.2 (sub_ne_zero.2 hτ)
   have h1ρ : 0 < 1 - ρ := by linarith
   set c : ℝ := δ * (1 - ρ) * ‖τ - k₀‖ with hc
   have hcpos : 0 < c := by positivity
+  set j : ℕ := Nat.clog 2 ⌈1 / c⌉₊ with hj
   have hceil : 1 / c ≤ ((⌈1 / c⌉₊ : ℕ) : ℝ) := Nat.le_ceil _
-  have hpow : ⌈1 / c⌉₊ ≤ 2 ^ D :=
-    (Nat.le_pow_clog (by norm_num) _).trans (Nat.pow_le_pow_right (by norm_num) hD)
-  have hpowR : ((⌈1 / c⌉₊ : ℕ) : ℝ) ≤ (2 : ℝ) ^ D := by exact_mod_cast hpow
-  have h2D : 1 ≤ c * (2 : ℝ) ^ D := by
-    have : 1 / c ≤ (2 : ℝ) ^ D := hceil.trans hpowR
+  have hpow : ⌈1 / c⌉₊ ≤ 2 ^ j := Nat.le_pow_clog (by norm_num) _
+  have hpowR : ((⌈1 / c⌉₊ : ℕ) : ℝ) ≤ (2 : ℝ) ^ j := by exact_mod_cast hpow
+  have h2D : 1 ≤ c * (2 : ℝ) ^ j := by
+    have : 1 / c ≤ (2 : ℝ) ^ j := hceil.trans hpowR
     rw [div_le_iff₀ hcpos] at this
     linarith
-  have hρD : ρ ^ (D + 1) ≤ (1 / 2 : ℝ) ^ D := by
-    calc ρ ^ (D + 1) = ρ ^ D * ρ := pow_succ _ _
-      _ ≤ ρ ^ D * 1 := mul_le_mul_of_nonneg_left (by linarith) (by positivity)
-      _ = ρ ^ D := mul_one _
-      _ ≤ (1 / 2 : ℝ) ^ D := pow_le_pow_left₀ hρ0 hρ D
-  have hhalf : (1 / 2 : ℝ) ^ D ≤ c := by
+  have hρD : ρ ^ (D + 1) ≤ (1 / 2 : ℝ) ^ j := by
+    calc ρ ^ (D + 1) ≤ ρ ^ D := pow_le_pow_of_le_one hρ0 hρ1.le (Nat.le_succ D)
+      _ ≤ ρ ^ (m * j) := pow_le_pow_of_le_one hρ0 hρ1.le hD
+      _ = (ρ ^ m) ^ j := pow_mul ρ m j
+      _ ≤ (1 / 2 : ℝ) ^ j := pow_le_pow_left₀ (pow_nonneg hρ0 _) hm j
+  have hhalf : (1 / 2 : ℝ) ^ j ≤ c := by
     rw [one_div, inv_pow]
-    have h2pos : (0 : ℝ) < 2 ^ D := by positivity
+    have h2pos : (0 : ℝ) < 2 ^ j := by positivity
     rw [inv_le_comm₀ h2pos hcpos]
     rw [inv_eq_one_div, div_le_iff₀ hcpos]
     linarith
@@ -154,13 +155,13 @@ theorem precision_term_le (x η : ℝ) (hx : 0 ≤ x) (hη : 0 < η) (e : ℕ)
   linarith
 
 /-- **Explicit single pole-sum budget.** -/
-theorem poleBound_explicit (s r : ℕ) (ρ W : ℝ) (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ 1 / 2) (hW0 : 0 ≤ W)
+theorem poleBound_explicit (s r : ℕ) (ρ W : ℝ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (m : ℕ)
+    (hm : ρ ^ m ≤ 1 / 2) (hW0 : 0 ≤ W)
     (τ k₀ : ℂ) (hτ : τ ≠ k₀) (a b η : ℝ) (hη : 0 < η) (K D e : ℕ)
-    (hP : ExplicitParams s r ρ W τ k₀ η K D e) :
+    (hP : ExplicitParams s r ρ W τ k₀ η K D e m) :
     poleBound K s D e r ρ W τ k₀ a b ⌊a * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋ ≤ η := by
   obtain ⟨hD, hK, he⟩ := hP
-  have hρ1 : ρ < 1 := by linarith
-  have htail := poleTail_le_of_clog ρ _ hρ0 hρ (tailTarget_pos s r W η hW0 hη) τ k₀ hτ D hD
+  have htail := poleTail_le_of_clog ρ _ hρ0 hρ1 m hm (tailTarget_pos s r W η hW0 hη) τ k₀ hτ D hD
   have h1 := rounding_term_le s r W hW0 a b η hη K hK
   have h2 := tail_term_le s r ρ W hρ0 hρ1 hW0 τ k₀ D η hη htail
   have hL0 : 0 ≤ polePolyL1 K D r τ k₀ := by
@@ -179,10 +180,11 @@ noncomputable def farWeightSum (l : ℕ) (w z : ℝ) : ℝ :=
 
 /-- **Explicit far budget.**  If `(K, D, e)` meets the explicit conditions at target
 `η/(1+c)` for every pole order `r = l-i+1`, `i ≤ l`, the far budget is at most `η`. -/
-theorem far_budget_explicit (s l : ℕ) (ρ W : ℝ) (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ 1 / 2) (hW0 : 0 ≤ W)
+theorem far_budget_explicit (s l : ℕ) (ρ W : ℝ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (m : ℕ)
+    (hm : ρ ^ m ≤ 1 / 2) (hW0 : 0 ≤ W)
     (a b t w z : ℝ) (k₀ : ℂ) (hτ : (t : ℂ) ≠ k₀) (η : ℝ) (hη : 0 < η) (K D e : ℕ)
     (hP : ∀ i ∈ range (l + 1),
-      ExplicitParams s (l - i + 1) ρ W (t : ℂ) k₀ (η / (1 + farWeightSum l w z)) K D e) :
+      ExplicitParams s (l - i + 1) ρ W (t : ℂ) k₀ (η / (1 + farWeightSum l w z)) K D e m) :
     farBudget K s D e l ρ W a b t w z k₀ ⌊(a - z) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋
         ⌊(a - w) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋ ≤ η := by
   classical
@@ -192,10 +194,10 @@ theorem far_budget_explicit (s l : ℕ) (ρ W : ℝ) (hρ0 : 0 ≤ ρ) (hρ : ρ
   have hη'pos : 0 < η' := by positivity
   have hz : ∀ i ∈ range (l + 1), poleBound K s D e (l - i + 1) ρ W (t : ℂ) k₀ (a - z) b
       ⌊(a - z) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋ ≤ η' := fun i hi =>
-    poleBound_explicit s (l - i + 1) ρ W hρ0 hρ hW0 (t : ℂ) k₀ hτ (a - z) b η' hη'pos K D e (hP i hi)
+    poleBound_explicit s (l - i + 1) ρ W hρ0 hρ1 m hm hW0 (t : ℂ) k₀ hτ (a - z) b η' hη'pos K D e (hP i hi)
   have hw : ∀ i ∈ range (l + 1), poleBound K s D e (l - i + 1) ρ W (t : ℂ) k₀ (a - w) b
       ⌊(a - w) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋ ≤ η' := fun i hi =>
-    poleBound_explicit s (l - i + 1) ρ W hρ0 hρ hW0 (t : ℂ) k₀ hτ (a - w) b η' hη'pos K D e (hP i hi)
+    poleBound_explicit s (l - i + 1) ρ W hρ0 hρ1 m hm hW0 (t : ℂ) k₀ hτ (a - w) b η' hη'pos K D e (hP i hi)
   unfold farBudget
   calc ∑ i ∈ range (l + 1), ‖farCoeff l i‖ *
         (|z| ^ i * poleBound K s D e (l - i + 1) ρ W (t : ℂ) k₀ (a - z) b
