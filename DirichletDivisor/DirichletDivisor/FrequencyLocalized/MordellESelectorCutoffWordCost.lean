@@ -206,10 +206,9 @@ theorem mordellEFxEffectiveFullPrimitiveOperations_le
 
 /-! ## One workspace for the full effective E dispatcher -/
 
-/-- The full Nat/Bool dispatcher workspace is the maximum of the
-already-derived core/input workspace and the actual selector/cutoff raw
-workspace. The cutoff workspace is retained in both branches for one
-simple, uniform formula. -/
+/-- The full Nat/Bool dispatcher workspace is branch-sensitive:
+the selector workspace is always included, while the entire-cutoff
+workspace is included only when the selector chooses the fallback. -/
 def mordellEFxEffectiveFullWorkspaceBitBudget
     (p P Q m N sn sd vn vd : ℕ) : ℕ :=
   max
@@ -217,9 +216,13 @@ def mordellEFxEffectiveFullWorkspaceBitBudget
       p P Q m N sn sd vn vd)
     (max
       (mordellWatsonSelectorWorkspaceBitBudget N sn sd vn vd)
-      (mordellEntireCutoffWorkspaceBitBudget sn sd vn vd m))
+      (if mordellWatsonSafeSelector N sn sd vn vd then
+        0
+      else
+        mordellEntireCutoffWorkspaceBitBudget sn sd vn vd m))
 
-/-- All three components fit the one dispatcher workspace. -/
+/-- The core/input workspace, selector workspace, and branch-activated
+cutoff workspace all fit the complete dispatcher workspace. -/
 theorem mordellEFxEffectiveFullWorkspace_components_le
     (p P Q m N sn sd vn vd : ℕ) :
     mordellEFxEffectiveCoreAndInputWorkspaceBitBudget
@@ -229,13 +232,28 @@ theorem mordellEFxEffectiveFullWorkspace_components_le
     mordellWatsonSelectorWorkspaceBitBudget N sn sd vn vd ≤
         mordellEFxEffectiveFullWorkspaceBitBudget
           p P Q m N sn sd vn vd ∧
-    mordellEntireCutoffWorkspaceBitBudget sn sd vn vd m ≤
+    (if mordellWatsonSafeSelector N sn sd vn vd then
+      0
+    else
+      mordellEntireCutoffWorkspaceBitBudget sn sd vn vd m) ≤
         mordellEFxEffectiveFullWorkspaceBitBudget
           p P Q m N sn sd vn vd := by
   dsimp [mordellEFxEffectiveFullWorkspaceBitBudget]
   exact ⟨Nat.le_max_left _ _,
     le_trans (Nat.le_max_left _ _) (Nat.le_max_right _ _),
     le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _)⟩
+
+/-- On the false-selector branch the cutoff constructor is actually
+evaluated, and its raw workspace is covered by the full dispatcher W. -/
+theorem mordellEFxEffectiveFullWorkspace_cutoff_le_of_selector_false
+    (p P Q m N sn sd vn vd : ℕ)
+    (hsel : mordellWatsonSafeSelector N sn sd vn vd = false) :
+    mordellEntireCutoffWorkspaceBitBudget sn sd vn vd m ≤
+      mordellEFxEffectiveFullWorkspaceBitBudget
+        p P Q m N sn sd vn vd := by
+  unfold mordellEFxEffectiveFullWorkspaceBitBudget
+  simp only [hsel, Bool.false_eq_true, ↓reduceIte]
+  exact le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _)
 
 /-- Complete schoolbook bit cost for the effective E evaluator, with
 all core, constructor, selector, and cutoff temporaries covered by one
