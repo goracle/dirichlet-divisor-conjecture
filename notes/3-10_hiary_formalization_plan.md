@@ -456,3 +456,46 @@ quantitative endpoint strengthening, and this output packaging are all
 source-added but not yet locally build-confirmed. The next task after the
 build is to connect the minFac machine's subexponential bit-time premise to
 the explicit factoring-machine assumptions in the main analytic theorem.
+
+
+## 2026-12-22: middle-band six-grid table prefactor and shell budget (source-added; awaiting build)
+
+New module **FrequencyLocalized/MidHiaryTableBudget.lean** composes the existing
+CubicTableSixGrid and CubicTableBudget results without modifying Claude's
+Quad*, QuadI2*, or Cubic* evaluator files.
+
+The six-dimensional grid theorem contributes the factor
+\[
+  105^6 \Lambda^5 K^{4\mu},
+  \qquad \Lambda=50^4\nu^6.
+\]
+For the middle-band parameter envelope
+\[
+  \nu_j\le C_\nu(\log N+1)^2,
+\]
+the prefactor is at most
+\[
+  P_N=105^6\,50^{20}C_\nu^{30}(\log N+1)^{60}.
+\]
+The module proves an explicit logarithmic envelope
+\[
+  (\log N+1)^{60}\le 3601^{60}N^{1/60}
+\]
+and chooses an eventual threshold so that \(19P_N\le N^{1/30}\).
+Combining this with the existing shell estimate
+\[
+  \sum_{j<J}\left(\max\left(1,\frac{2N^{11/30}}{X_j}\right)\right)^4
+  \le J+18N^{4/15},
+  \qquad J\le N^{4/15},
+\]
+gives a single theorem bounding the aggregate six-grid cardinality over
+dyadic shells by \(N^{3/10}\).
+
+**Scope:** this closes the polylogarithmic-prefactor absorption and the
+shellwise *grid-cardinality* ledger conditional on the displayed
+\(\nu_j\) envelope and the table-parameter hypotheses already exposed by
+CubicTableSixGrid. It is not the full Hiary table implementation or a
+certified storage-in-bits / FFT runtime theorem. In particular, FFT fill,
+six-variable interpolation/query operation counts, and R5 certified
+bit arithmetic remain open. The source and umbrella import are committed;
+the user must run lake build before this addition is considered validated.
