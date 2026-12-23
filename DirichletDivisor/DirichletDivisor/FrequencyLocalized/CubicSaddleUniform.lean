@@ -39,7 +39,8 @@ theorem saddleTotalErr_uniform (j : ℕ) (c β K R T T' U ε : ℝ)
         Real.log (max 1 T') +
       (j : ℝ) * Real.log (K + 1) + 15 * β + Real.log (6 / ε) ≤
       2 * Real.pi * K * β * T') :
-    ∃ n nE : ℕ, 1 ≤ n ∧ 1 ≤ nE ∧
+    ∃ n nE : ℕ, 1 ≤ n ∧ 1 ≤ nE ∧ (n : ℝ) ≤ satNBound (24 * U ^ (j + 1)) ε ∧
+      (nE : ℝ) ≤ satNBound (24 * ((2 * K) ^ j / (Real.pi * β * K))) ε ∧
       ∀ i : ℕ, i ≤ j → saddleTotalErr i c β K R T T' n nE ≤ ε := by
   have hR : 0 < R := by linarith
   have hU0 : 0 < U := by linarith
@@ -48,7 +49,7 @@ theorem saddleTotalErr_uniform (j : ℕ) (c β K R T T' U ε : ℝ)
   have hCE : 0 < 24 * ((2 * K) ^ j / (Real.pi * β * K)) := by positivity
   obtain ⟨n, hn1, hn2, hn3⟩ := exists_trunc_order ε _ hε hCB
   obtain ⟨nE, hE1, hE2, hE3⟩ := exists_trunc_order ε _ hε hCE
-  refine ⟨n, nE, hn1, hE1, ?_⟩
+  refine ⟨n, nE, hn1, hE1, hn3, hE3, ?_⟩
   intro i hij
   have hnN : (n : ℝ) ≤ satNBound (24 * U ^ (j + 1)) ε := hn3
   have hEN : (nE : ℝ) ≤ satNBound (24 * ((2 * K) ^ j / (Real.pi * β * K))) ε := hE3

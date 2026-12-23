@@ -47,7 +47,8 @@ theorem saddleTotalErr_uniform_cap (j : ℕ) (c β K V R U ε : ℝ)
         Real.log ((j : ℝ) + 3 * satNV j V ε + 1) +
       (j : ℝ) * Real.log (2 * V) + Real.log (6 / ε) ≤
       Real.pi * β * K * (1 / Real.sqrt (8 * Real.pi * β))) :
-    ∃ n nE : ℕ, 1 ≤ n ∧ 1 ≤ nE ∧ ∀ i : ℕ, i ≤ j →
+    ∃ n nE : ℕ, 1 ≤ n ∧ 1 ≤ nE ∧ (n : ℝ) ≤ satNBound (24 * U ^ (j + 1)) ε ∧
+      (nE : ℝ) ≤ satNV j V ε ∧ ∀ i : ℕ, i ≤ j →
       saddleTotalErr i c β K R (Real.sqrt (satCapL j c R ε U / (Real.pi * β)))
         (1 / Real.sqrt (8 * Real.pi * β)) n nE ≤ ε := by
   have hπ := Real.pi_pos
@@ -149,8 +150,10 @@ theorem saddleTotalErr_uniform_cap (j : ℕ) (c β K V R U ε : ℝ)
     have e : 2 * Real.pi * K * β * T' = 2 * (Real.pi * β * K * T') := by ring
     rw [e, hlogT']
     linarith
-  exact saddleTotalErr_uniform j c β K R T T' U ε hε hβ hK hR1 hTpos hT'pos hTU hU1 hK1 hcK hb hbT
-    hpbK h1 hQ hA hΛ hDb hGB
+  obtain ⟨n, nE, hn, hnE, hnb, hEb, herr⟩ :=
+    saddleTotalErr_uniform j c β K R T T' U ε hε hβ hK hR1 hTpos hT'pos hTU hU1 hK1 hcK hb hbT
+      hpbK h1 hQ hA hΛ hDb hGB
+  exact ⟨n, nE, hn, hnE, hnb, le_trans hEb hNE, herr⟩
 
 end ThreeTen
 end DirichletDivisor

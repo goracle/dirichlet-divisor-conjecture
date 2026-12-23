@@ -37,6 +37,8 @@ theorem airy_eval_real_saddle_auto (c η4 η3 η0 y0 s δ U1 U2 U ε' ε : ℝ) 
     (hw : (∑ i ∈ Finset.range (j + 1),
           ‖(((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i))‖) * (2 * ε') ≤ ε / 2) :
     ∃ n nE n2 nE2 : ℕ,
+    ((n : ℝ) ≤ satNBound (24 * U ^ (j + 1)) ε' ∧ (n2 : ℝ) ≤ satNBound (24 * U ^ (j + 1)) ε' ∧
+      (nE : ℝ) ≤ satNV j δ ε' ∧ (nE2 : ℝ) ≤ satNV j δ ε') ∧
     ‖(∫ y in (y0 - U1)..(y0 + U2), airyPhaseTerm c η4 η3 η0 j y) -
         Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
             ((c * y0 ^ 3 + η4 * y0 ^ 2 + η3 * y0 + η0 : ℝ) : ℂ)) *
@@ -61,14 +63,14 @@ theorem airy_eval_real_saddle_auto (c η4 η3 η0 y0 s δ U1 U2 U ε' ε : ℝ) 
   have hcK : |c| * δ ≤ s / 3 := by
     have := mul_le_mul_of_nonneg_left hδU (abs_nonneg c)
     nlinarith [abs_nonneg c]
-  obtain ⟨n, nE, hn, hnE, herr⟩ :=
+  obtain ⟨n, nE, hn, hnE, hnb, hEb, herr⟩ :=
     saddleTotalErr_uniform_cap j c s δ δ (δ * Real.sqrt 2) U ε' hε' hs hb hδ1 hpbK le_rfl hR1 hU1
       hcK hT'K hLU hB
   have hcK2 : |-c| * δ ≤ s / 3 := by rw [abs_neg]; exact hcK
   have hLU2 : satCapL j (-c) (δ * Real.sqrt 2) ε' U ≤ Real.pi * s * U ^ 2 := by
     rw [satCapL_neg]; exact hLU
   have hB2 := hB
-  obtain ⟨n2, nE2, hn2, hnE2, herr2⟩ :=
+  obtain ⟨n2, nE2, hn2, hnE2, hnb2, hEb2, herr2⟩ :=
     saddleTotalErr_uniform_cap j (-c) s δ δ (δ * Real.sqrt 2) U ε' hε' hs hb hδ1 hpbK le_rfl hR1
       hU1 hcK2 hT'K hLU2 hB
   have hTU := satCapT_le j c s (δ * Real.sqrt 2) ε' U hs hU1 hLU
@@ -107,7 +109,7 @@ theorem airy_eval_real_saddle_auto (c η4 η3 η0 y0 s δ U1 U2 U ε' ε : ℝ) 
           intro i _
           ring
       _ ≤ ε / 2 := hw
-  exact ⟨n, nE, n2, nE2, airy_eval_real_saddle c η4 η3 η0 y0 s δ U1 U2 j hp hq hs hδ0 hδU hδU2
+  exact ⟨n, nE, n2, nE2, ⟨hnb, hnb2, hEb, hEb2⟩, airy_eval_real_saddle c η4 η3 η0 y0 s δ U1 U2 j hp hq hs hδ0 hδU hδU2
     hcU hcU2 ha _ (1 / Real.sqrt (8 * Real.pi * s)) _ (1 / Real.sqrt (8 * Real.pi * s)) n nE n2
     nE2 hn hnE hn2 hnE2 hTpos (le_trans hTU hUR) (hzT _ hTpos hTU) hT'pos hT'K hQ hTpos2
     (le_trans hTU2 hUR) (by simpa [abs_neg] using hzT _ hTpos2 hTU2) hT'pos hT'K hQ2 ε ht1 ht2
