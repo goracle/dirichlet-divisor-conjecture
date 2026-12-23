@@ -169,10 +169,8 @@ theorem mordellEntireCoreWorkspace_components_le
                 (Nat.le_max_right _ _))))))
 /-! ## Instantiating the Watson workspace on the actual evaluator -/
 
-/-- The generic raw-chain theorem, factor-construction ledger, prefix-sum
-bound, and final rounded product all apply to the actual Watson source
-expressions. The only analytic input premises are those already needed to
-certify the rational constructor widths. -/
+/-- The generic raw-chain theorem, factor-construction ledger, and
+prefix-sum bound apply to the actual Watson source expressions. -/
 theorem mordellWatsonCoreRawWorkspace_fits
     (p P Q N sn sd vn vd : ℕ)
     (hP : 10 ≤ P) (hsd : 0 < sd) (hvn : 0 < vn) :
@@ -184,63 +182,23 @@ theorem mordellWatsonCoreRawWorkspace_fits
     let start : GFx := ⟨(2 : ℤ) ^ p, 0⟩
     let chainWidth := mordellGFxChainBitBudget initialWidth factorWidth N
     let sumWidth := mordellWatsonSumBitBudget p N rhoWidth
-    let rateWidth := mordellRatInvNumeratorBitBudget p P Q vd
-    mordellGFxChain_rawWorkspace_fits p ch start
+    (mordellGFxChain_rawWorkspace_fits p ch start
       initialWidth factorWidth N
       (mordellIntBitWidth_spec (2 ^ p : ℤ))
       (by simp [initialWidth])
       (mordellWatsonFactors_fits N rhoWord rhoWidth
         (rhoRe_bitWidth_fits p P (sn : ℤ) (vn : ℤ) sd vd
-          hP hsd (by exact_mod_cast hvn))) ∧
-    (∀ m < N,
+          hP hsd (by exact_mod_cast hvn)))) ∧
+    (∀ m, ∀ hm : m < N,
       mordellWatsonFactorWordTemporaries_fits
-        m N rhoWord rhoWidth m.2
+        m N rhoWord rhoWidth hm
         (rhoRe_bitWidth_fits p P (sn : ℤ) (vn : ℤ) sd vd
           hP hsd (by exact_mod_cast hvn))) ∧
-    (∀ k ≤ N,
+    (∀ k, ∀ hk : k ≤ N,
       (GFx.sumFx (GFx.watsonPh p rhoWord) k).re.natAbs <
           2 ^ sumWidth ∧
       (GFx.sumFx (GFx.watsonPh p rhoWord) k).im.natAbs <
-          2 ^ sumWidth) ∧
-    mordellGFxMulR_rawTemporaries_fits p
-      (ratInvFx p P Q (vn : ℤ) vd)
-      (GFx.sumFx (GFx.watsonPh p rhoWord) N)
-      rateWidth sumWidth
-      (ratInvRe_bitWidth_fits p P Q (vn : ℤ) vd hP
-        (by exact_mod_cast hvn))
-      (by simpa using
-        (ratInvRe_bitWidth_fits p P Q (vn : ℤ) vd hP
-          (by exact_mod_cast hvn)))
-      (by
-        exact (mordellGFxSumFx_prefix_fits
-          (GFx.watsonPh p rhoWord) N N chainWidth le_rfl
-          (by
-            intro m hm
-            rw [mordellWatsonPh_eq_chain]
-            exact (mordellGFxChain_rawWorkspace_fits p ch start
-              initialWidth factorWidth N
-              (mordellIntBitWidth_spec (2 ^ p : ℤ))
-              (by simp [initialWidth])
-              (mordellWatsonFactors_fits N rhoWord rhoWidth
-                (rhoRe_bitWidth_fits p P (sn : ℤ) (vn : ℤ) sd vd
-                  hP hsd (by exact_mod_cast hvn)))).1
-                m (Nat.le_of_lt hm))).1
-        |> lt_of_lt_of_le ?_)
-      (by
-        exact (mordellGFxSumFx_prefix_fits
-          (GFx.watsonPh p rhoWord) N N chainWidth le_rfl
-          (by
-            intro m hm
-            rw [mordellWatsonPh_eq_chain]
-            exact (mordellGFxChain_rawWorkspace_fits p ch start
-              initialWidth factorWidth N
-              (mordellIntBitWidth_spec (2 ^ p : ℤ))
-              (by simp [initialWidth])
-              (mordellWatsonFactors_fits N rhoWord rhoWidth
-                (rhoRe_bitWidth_fits p P (sn : ℤ) (vn : ℤ) sd vd
-                  hP hsd (by exact_mod_cast hvn)))).1
-                m (Nat.le_of_lt hm))).2
-        |> lt_of_lt_of_le ?_) := by
+          2 ^ sumWidth) := by
   let rhoWord : ℤ := rhoRe p P (sn : ℤ) (vn : ℤ) sd vd
   let rhoWidth : ℕ := mordellRhoNumeratorBitBudget p P (sn : ℤ) vd
   let factorWidth : ℕ := mordellWatsonFactorBitBudget N rhoWidth
@@ -250,7 +208,6 @@ theorem mordellWatsonCoreRawWorkspace_fits
   let chainWidth : ℕ :=
     mordellGFxChainBitBudget initialWidth factorWidth N
   let sumWidth : ℕ := mordellWatsonSumBitBudget p N rhoWidth
-  let rateWidth : ℕ := mordellRatInvNumeratorBitBudget p P Q vd
   have hrho : rhoWord.natAbs < 2 ^ rhoWidth := by
     exact rhoRe_bitWidth_fits p P (sn : ℤ) (vn : ℤ) sd vd
       hP hsd (by exact_mod_cast hvn)
@@ -278,17 +235,7 @@ theorem mordellWatsonCoreRawWorkspace_fits
     simpa [sumWidth, mordellWatsonSumBitBudget,
       mordellWatsonPowerBitBudget, chainWidth,
       mordellGFxChainBitBudget, initialWidth, factorWidth] using h
-  have hrate : (ratInvRe p P Q (vn : ℤ) vd).natAbs <
-      2 ^ rateWidth :=
-    ratInvRe_bitWidth_fits p P Q (vn : ℤ) vd hP
-      (by exact_mod_cast hvn)
-  have hfinal := mordellGFxMulR_rawTemporaries_fits p
-    (ratInvFx p P Q (vn : ℤ) vd)
-    (GFx.sumFx (GFx.watsonPh p rhoWord) N)
-    rateWidth sumWidth hrate
-    (by simpa using hrate)
-    (hprefix N le_rfl).1 (hprefix N le_rfl).2
-  refine ⟨hchain, ?_, hprefix, hfinal⟩
+  refine ⟨hchain, ?_, hprefix⟩
   intro m hm
   exact mordellWatsonFactorWordTemporaries_fits
     m N rhoWord rhoWidth hm hrho
@@ -308,7 +255,6 @@ theorem mordellEntireCoreRawWorkspace_fits
     let chainWidth := mordellEntireChainBitBudget p P vn vd sn sd K
     let termWidth := chainWidth + 1
     let sumWidth := termWidth + mordellNatBitWidth K
-    let denominatorWidth := mordellEntireRatioDenominatorBitBudget K
     let E0 : GFx := ⟨(sqrtRatFx p sd (4 * sn) : ℤ), 0⟩
     let oWord : ℤ :=
       (sqrtRatFx p ((vn * sd) ^ 2) (2 * (vd * sn) ^ 2) : ℤ)
@@ -359,13 +305,13 @@ theorem mordellEntireCoreRawWorkspace_fits
             wWidth + mordellIntBitWidth (2 : ℤ) := by rfl
         simpa [chO] using
           (mordellEntireOddRatio_fits j wFx wWidth ratioWidth hw hB))) ∧
-    (∀ j < K,
+    (∀ j, ∀ hj : j < K,
       mordellEntireEvenRatio_rawWorkspace_fits
-        j K wFx wWidth j.2
+        j K wFx wWidth hj
         (wFxRat_bitWidth_fits p P vn vd sn sd hvd hsn)) ∧
-    (∀ j < K,
+    (∀ j, ∀ hj : j < K,
       mordellEntireOddRatio_rawWorkspace_fits
-        j K wFx wWidth j.2
+        j K wFx wWidth hj
         (wFxRat_bitWidth_fits p P vn vd sn sd hvd hsn)) ∧
     (∀ k < K,
       (GFx.add
@@ -390,7 +336,6 @@ theorem mordellEntireCoreRawWorkspace_fits
   let chainWidth : ℕ := mordellEntireChainBitBudget p P vn vd sn sd K
   let termWidth : ℕ := chainWidth + 1
   let sumWidth : ℕ := termWidth + mordellNatBitWidth K
-  let denominatorWidth : ℕ := mordellEntireRatioDenominatorBitBudget K
   let E0 : GFx := ⟨(sqrtRatFx p sd (4 * sn) : ℤ), 0⟩
   let oWord : ℤ :=
     (sqrtRatFx p ((vn * sd) ^ 2) (2 * (vd * sn) ^ 2) : ℤ)
@@ -486,22 +431,11 @@ theorem mordellEntireCoreRawWorkspace_fits
         (GFx.chainFx p chO O0 k))
       k K termWidth hk hterms
     simpa [sumWidth] using h
-  have hevenRaw : ∀ j < K,
-      mordellEntireEvenRatio_rawWorkspace_fits j K wFx wWidth
-        (by assumption) hw := by
-    intro j hj
-    exact mordellEntireEvenRatio_rawWorkspace_fits j K wFx wWidth hj hw
-  have hoddRaw : ∀ j < K,
-      mordellEntireOddRatio_rawWorkspace_fits j K wFx wWidth
-        (by assumption) hw := by
-    intro j hj
-    exact mordellEntireOddRatio_rawWorkspace_fits j K wFx wWidth hj hw
-  refine ⟨hchainE, hchainO, ?_, ?_, hterms, ?_⟩
+  refine ⟨hchainE, hchainO, ?_, ?_, hterms, hprefix⟩
   · intro j hj
     exact mordellEntireEvenRatio_rawWorkspace_fits j K wFx wWidth hj hw
   · intro j hj
     exact mordellEntireOddRatio_rawWorkspace_fits j K wFx wWidth hj hw
-  · exact hprefix
 
 /-! ## Actual dispatcher and its instantiated schoolbook bit cost -/
 
