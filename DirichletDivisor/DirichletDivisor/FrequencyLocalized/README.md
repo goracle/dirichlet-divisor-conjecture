@@ -213,8 +213,14 @@ that earlier entries are unchanged, and inductively propagates a stage-uniform c
 error budget across every stored entry. This table module is imported by the umbrella and
 awaits the next local build.
 
-The remaining low-mode queue is to construct the h/g input words at a scheduled precision,
-bound the resulting error-budget recurrence with concrete Mordell coefficient estimates,
-propagate coefficient errors through the factorial/rate-weighted `Rapprox` sum, implement
-rational phase reduction for the theta prefactor/boundary, and assemble the complete kernel
-program and bit-cost ledger.
+`FixedPointUnitPhase` now supplies exact centered modular reduction and a certified GFx
+approximation for every rational unit phase. It constructs the angle using the Machin π word
+and rounded integer division, proves the angle error, and discharges the wide-exponential
+range condition from q≥1 and P≥10. The final phase-word error is explicit.
+
+The remaining low-mode queue is to construct the h/g coefficient input words at a scheduled
+precision, bound the resulting error-budget recurrence with concrete Mordell coefficient
+estimates, propagate coefficient errors through the factorial/rate-weighted `Rapprox` sum,
+feed the theta prefactor/boundary rational arguments into `FixedPointUnitPhase`, and assemble
+the complete kernel program and bit-cost ledger. The new phase module is imported by the
+umbrella but awaits local build validation.
