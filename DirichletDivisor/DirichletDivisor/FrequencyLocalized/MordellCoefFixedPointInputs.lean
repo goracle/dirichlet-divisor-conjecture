@@ -166,7 +166,8 @@ theorem mordellGRealInputFx_error (p P sn sd k : ℕ) (hsd : 0 < sd) :
           (k.factorial : ℝ) := by
     unfold mordellGInputNumerator mordellGInputDenominator
     push_cast
-    rw [one_pow, one_mul, pow_mul, ← neg_div, div_pow]
+    simp only [one_pow, mul_one]
+    rw [pow_mul, ← neg_div, div_pow]
     field_simp [ne_of_gt hsdR]
     <;> ring_nf
   rw [hfrac] at h
