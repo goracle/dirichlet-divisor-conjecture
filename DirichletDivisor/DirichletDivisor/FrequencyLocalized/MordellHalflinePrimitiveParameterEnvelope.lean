@@ -376,5 +376,125 @@ theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_explicit
             p P Q sn sd vn vd Jr) ^ 2 :=
       Nat.add_le_add hE le_rfl
 
+
+/-- A compact aggregate form of the half-line/remainder schoolbook bound.
+The complete E contribution is at most 30000 times the square of
+T=N+m+P+p+Q+1, multiplied by the exact E workspace envelope. -/
+theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_30000_parameterSquare
+    (Cword p P Q m N sn sd : ℕ) (hsd : 0 < sd)
+    (un : ℤ) (ud K : ℕ) (vn : ℤ) (vd Jr : ℕ) :
+    mordellHalfAndRemainderLiteralUniformSchoolbookBitCost
+      Cword p P Q m N sn sd un ud K vn vd Jr ≤
+      (2 * K) * 30000 *
+        mordellHalflineEPrimitiveParameterSum p P Q m N ^ 2 *
+        Cword *
+        (mordellHalflineEFullWorkspaceParameterEnvelope
+          p P Q m N sn sd
+          (mordellHalflineShiftNumeratorParameterBound un ud K)
+          (2 * ud)) ^ 2 +
+      mordellRemainderPolynomialOperationEnvelope p P Q Jr *
+        Cword *
+        (mordellRemainderFullWorkspaceBitBudget
+          p P Q sn sd vn vd Jr) ^ 2 := by
+  have hbase :=
+    mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_explicit
+      Cword p P Q m N sn sd hsd un ud K vn vd Jr
+  have hOp :=
+    (mordellHalflineEPrimitiveOperationPolynomialEnvelope_le_closed
+      p P Q m N).trans
+      (mordellHalflineEPrimitiveClosedPolynomialEnvelope_le_30000_square
+        p P Q m N)
+  have hFactor :
+      (2 * K) *
+        mordellHalflineEPrimitiveOperationPolynomialEnvelope
+          p P Q m N *
+        Cword ≤
+      (2 * K) * 30000 *
+        mordellHalflineEPrimitiveParameterSum p P Q m N ^ 2 *
+        Cword := by
+    calc
+      _ = ((2 * K) *
+          mordellHalflineEPrimitiveOperationPolynomialEnvelope
+            p P Q m N) * Cword := by ring
+      _ ≤ ((2 * K) *
+          (30000 *
+            mordellHalflineEPrimitiveParameterSum p P Q m N ^ 2)) *
+          Cword :=
+        Nat.mul_le_mul_right Cword
+          (Nat.mul_le_mul_left (2 * K) hOp)
+      _ = _ := by ring
+  have hW :=
+    (mordellHalflineParameterEWorkspaceMax_le_explicit
+      p P Q m N sn sd hsd un ud K)
+  have hWsq :
+      (mordellHalflineParameterEWorkspaceMax
+        p P Q m N sn sd un ud K) ^ 2 ≤
+      (mordellHalflineEFullWorkspaceParameterEnvelope
+        p P Q m N sn sd
+        (mordellHalflineShiftNumeratorParameterBound un ud K)
+        (2 * ud)) ^ 2 := by
+    calc
+      _ = _ * _ := by simp [pow_two]
+      _ ≤ _ * _ := Nat.mul_le_mul hW hW
+      _ = _ := by simp [pow_two]
+  have hE :
+      (2 * K) *
+        mordellHalflineEPrimitiveOperationPolynomialEnvelope
+          p P Q m N *
+        Cword *
+        (mordellHalflineParameterEWorkspaceMax
+          p P Q m N sn sd un ud K) ^ 2 ≤
+      (2 * K) * 30000 *
+        mordellHalflineEPrimitiveParameterSum p P Q m N ^ 2 *
+        Cword *
+        (mordellHalflineEFullWorkspaceParameterEnvelope
+          p P Q m N sn sd
+          (mordellHalflineShiftNumeratorParameterBound un ud K)
+          (2 * ud)) ^ 2 := by
+    calc
+      _ = ((2 * K) *
+          mordellHalflineEPrimitiveOperationPolynomialEnvelope
+            p P Q m N * Cword) *
+          (mordellHalflineParameterEWorkspaceMax
+            p P Q m N sn sd un ud K) ^ 2 := by ring
+      _ ≤ ((2 * K) * 30000 *
+          mordellHalflineEPrimitiveParameterSum p P Q m N ^ 2 *
+          Cword) *
+          (mordellHalflineEFullWorkspaceParameterEnvelope
+            p P Q m N sn sd
+            (mordellHalflineShiftNumeratorParameterBound un ud K)
+            (2 * ud)) ^ 2 :=
+        Nat.mul_le_mul hFactor hWsq
+      _ = _ := by ring
+  unfold mordellHalfAndRemainderLiteralUniformSchoolbookBitCost at hbase ⊢
+  calc
+    _ ≤
+        (2 * K) *
+          mordellHalflineEPrimitiveOperationPolynomialEnvelope
+            p P Q m N *
+          Cword *
+          (mordellHalflineEFullWorkspaceParameterEnvelope
+            p P Q m N sn sd
+            (mordellHalflineShiftNumeratorParameterBound un ud K)
+            (2 * ud)) ^ 2 +
+        mordellRemainderPolynomialOperationEnvelope p P Q Jr *
+          Cword *
+          (mordellRemainderFullWorkspaceBitBudget
+            p P Q sn sd vn vd Jr) ^ 2 := by
+      exact hbase
+    _ ≤
+        (2 * K) * 30000 *
+          mordellHalflineEPrimitiveParameterSum p P Q m N ^ 2 *
+          Cword *
+          (mordellHalflineEFullWorkspaceParameterEnvelope
+            p P Q m N sn sd
+            (mordellHalflineShiftNumeratorParameterBound un ud K)
+            (2 * ud)) ^ 2 +
+        mordellRemainderPolynomialOperationEnvelope p P Q Jr *
+          Cword *
+          (mordellRemainderFullWorkspaceBitBudget
+            p P Q sn sd vn vd Jr) ^ 2 :=
+      Nat.add_le_add hE le_rfl
+
 end ThreeTen
 end DirichletDivisor
