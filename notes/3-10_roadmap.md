@@ -5220,3 +5220,45 @@ previous quadratic E operation/workspace bound. The new
 `MordellHalflineEWorkspaceLinearBound.lean` and its umbrella import are
 committed to `main` and need targeted plus full Lake validation. No
 completion-percentage increase is claimed.
+
+
+## 2026-12-23 low-mode: explicit sum envelope for E operand widths
+
+Added `MordellHalflineEOperandSumBound.lean` and registered it in
+`FrequencyLocalized.lean`.
+
+This opens the nested maxima in the E rational-input constructors and
+replaces them with transparent sums:
+
+- The Watson input workspace is bounded by the sum of the Machin-pi
+  workspace, both rounded-division workspaces, and the sqrt(2) workspace.
+- The entire-series input workspace is bounded by the Machin-pi
+  workspace, its rounded-division workspace, and the five components of
+  the two initial square-root/radicand constructions.
+- The Machin-pi workspace is bounded by
+  `20*(P+1) + bitWidth(2*P+1) + bitWidth(P)`.
+- The sqrt(2) workspace is bounded by `3*(Q+1)`.
+
+Combining these with the existing selector, false-branch cutoff, chain
+factor, ratio, and denominator widths gives
+`mordellHalflineEWorkspaceExplicitOperandSumBudget`, and the theorem
+`mordellHalflineEWorkspaceBaseOperandBitBudget_le_explicitSum` proves
+that this explicit sum dominates the former base width.
+
+The combined schoolbook theorem
+`mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_explicitOperandSum`
+now substitutes the sum envelope directly into the E contribution:
+`(2*K)*30000*T^2*Cword*(Kcut+8)^2*(S_E+1)^2`, with the concrete
+remainder contribution unchanged. Here `S_E` is the explicit sum
+envelope, not a finite maximum over sample numerators or branches.
+
+**Remaining:** estimate the individual binary-width terms in `S_E`
+from the outer parameter schedule, simplify the remainder workspace in
+the same way, integrate the small-`tau` branch, and prove the global
+low-mode evaluator bound. This is an explicit operand-sum bound, not yet
+the `N^(3/10+o(1))` conclusion.
+
+**Validation state:** the user's latest green build validates the prior
+linear E workspace theorem. The new operand-sum module and its umbrella
+import are committed to `main` and need a targeted build followed by
+full `lake build`. No completion-percentage increase is claimed.
