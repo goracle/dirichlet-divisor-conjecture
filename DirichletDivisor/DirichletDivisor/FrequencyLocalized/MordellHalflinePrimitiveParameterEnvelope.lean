@@ -79,11 +79,7 @@ theorem mordellEFxEffectiveFullPrimitiveOperationEnvelope_le_parameter
       have hcutSq :
           (mordellEntireCutoff sn sd vn vd m) ^ 2 ≤
             (mordellFalseSelectorEntireCutoffParameterBound N m) ^ 2 := by
-        change mordellEntireCutoff sn sd vn vd m *
-            mordellEntireCutoff sn sd vn vd m ≤
-          mordellFalseSelectorEntireCutoffParameterBound N m *
-            mordellFalseSelectorEntireCutoffParameterBound N m
-        exact Nat.mul_le_mul hcut hcut
+        exact Nat.pow_le_pow_left hcut 2
       have hquad :
           28 * (mordellEntireCutoff sn sd vn vd m) ^ 2 +
               4 * mordellEntireCutoff sn sd vn vd m ≤

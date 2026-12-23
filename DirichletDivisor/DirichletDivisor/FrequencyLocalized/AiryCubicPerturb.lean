@@ -97,7 +97,7 @@ theorem airy_cubic_perturb (c η4 η3 η0 a b M : ℝ) (j n : ℕ) (hab : a ≤ 
   have hI2 : IntervalIntegrable (fun y => ∑ k ∈ Finset.range n,
       ((2 * (Real.pi : ℂ) * Complex.I * (c : ℂ)) ^ k / (k.factorial : ℂ)) *
         airyPhaseTerm 0 η4 η3 η0 (j + 3 * k) y) MeasureTheory.volume a b :=
-    (continuous_finset_sum _ (fun k _ =>
+    (continuous_finsetSum _ (fun k _ =>
       continuous_const.mul (airyPhaseTerm_continuous 0 η4 η3 η0 (j + 3 * k)))).intervalIntegrable a b
   rw [hsum, ← intervalIntegral.integral_sub (hint c j) hI2]
   have hM0 : 0 ≤ M := by
