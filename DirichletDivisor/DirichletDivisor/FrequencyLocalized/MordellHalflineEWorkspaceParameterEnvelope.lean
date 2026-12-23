@@ -13,9 +13,11 @@ The shifted half-line samples have numerators v≤M. This module propagates
 that one bound through the literal Watson and entire-series constructor
 workspaces and through the complete E cores.
 
-For the entire-series branch, its data-dependent truncation is bounded by
-8*M^2*sd+1+m. The two branches are then max-combined, so no assumption is
-made that all samples choose the same branch.
+For the entire-series branch, failure of the Watson selector forces its
+truncation index below 32*N+16+m. The two branches are max-combined, so no
+assumption is made that all samples choose the same branch. The raw
+selector/cutoff arithmetic workspace remains covered by the conservative
+parameter envelope from the preceding module.
 
 The resulting envelope is an explicit expression in the outer low-mode
 parameters. It replaces the remaining finite maximum of E workspaces over
@@ -266,8 +268,8 @@ theorem mordellWatsonCoreWorkspaceBitBudget_le_parameter
 /-! ## One explicit complete E workspace envelope -/
 
 /-- Core and rational-input workspace envelope covering both E branches.
-The entire-series branch is evaluated at the explicit cutoff cap
-8*M^2*sd+1+m and at numerator M. -/
+The entire-series branch is evaluated at the selector-failure cutoff
+cap 32*N+16+m and at numerator M. -/
 def mordellHalflineECoreAndInputWorkspaceParameterEnvelope
     (p P Q m N sn sd M vd : ℕ) : ℕ :=
   max
