@@ -1,0 +1,352 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.MordellESelectorCutoffWordCost
+public import DirichletDivisor.FrequencyLocalized.MordellEFixedPointCost
+
+@[expose] public section
+
+set_option linter.style.whitespace false
+
+/-!
+# Full bit-cost aggregation over the actual low half-line E samples
+
+The half-line implementation evaluates exactly K positive shifted E words
+and K reflected shifted E words. Their rational numerators are the literal
+mordellHalfPositiveShiftNumerator and mordellHalfNegativeShiftNumerator
+expressions, with common denominator 2*ud.
+
+This module sums the full per-call effective E cost (core, rational/Machin/
+sqrt constructors, selector and fallback cutoff) over those actual sample
+lists. It does not replace their sample-dependent branch decisions or
+workspaces by a hypothetical uniform query.
+
+The remainder coefficient/weight module has a separate persistent
+triangular rounded-product count. We convert that count to the same
+16-primitive GFx.mulR schoolbook ledger, but keep its workspace Wrem
+explicit: coefficient/weight constructor widths and their complete
+integer constructor costs are a distinct next bridge.
+-/
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+/-! ## The exact per-sample full-E cost and its branch envelope -/
+
+/-- The branch-dependent primitive-operation envelope from the full
+effective dispatcher theorem. -/
+def mordellEFxEffectiveFullPrimitiveOperationEnvelope
+    (p P Q m N sn sd vn vd : ℕ) : ℕ :=
+  if mordellWatsonSafeSelector N sn sd vn vd then
+    19 * N ^ 2 + 2 * N + 16 +
+      2 * mordellPiConstructionPrimitiveOperations P +
+      2 * p + 2 * P + 2 * Q + 24 + 11
+  else
+    28 * (mordellEntireCutoff sn sd vn vd m) ^ 2 +
+      4 * mordellEntireCutoff sn sd vn vd m +
+      mordellPiConstructionPrimitiveOperations P + 3 * p + P + 25 + 19
+
+theorem mordellEFxEffectiveFullPrimitiveOperations_le_envelope
+    (p P Q m N sn sd vn vd : ℕ) :
+    mordellEFxEffectiveFullPrimitiveOperations
+      p P Q m N sn sd vn vd ≤
+        mordellEFxEffectiveFullPrimitiveOperationEnvelope
+          p P Q m N sn sd vn vd := by
+  exact mordellEFxEffectiveFullPrimitiveOperations_le
+    p P Q m N sn sd vn vd
+
+/-- Full computed workspace of one effective E call at one exact rational
+sample (vn/vd). -/
+def mordellEFxEffectiveSampleWorkspace
+    (p P Q m N sn sd vn vd : ℕ) : ℕ :=
+  mordellEFxEffectiveFullWorkspaceBitBudget
+    p P Q m N sn sd vn vd
+
+/-- Complete schoolbook bit cost of one effective E call with its own
+sample-dependent workspace substituted. -/
+def mordellEFxEffectiveSampleSchoolbookBitCost
+    (Cword p P Q m N sn sd vn vd : ℕ) : ℕ :=
+  mordellEFxEffectiveFullSchoolbookBitCost
+    Cword
+    (mordellEFxEffectiveSampleWorkspace p P Q m N sn sd vn vd)
+    p P Q m N sn sd vn vd
+
+theorem mordellEFxEffectiveSampleSchoolbookBitCost_le
+    (Cword p P Q m N sn sd vn vd : ℕ) :
+    mordellEFxEffectiveSampleSchoolbookBitCost
+      Cword p P Q m N sn sd vn vd ≤
+      mordellEFxEffectiveFullPrimitiveOperationEnvelope
+        p P Q m N sn sd vn vd *
+      Cword *
+      (mordellEFxEffectiveSampleWorkspace
+        p P Q m N sn sd vn vd) ^ 2 := by
+  exact mordellEFxEffectiveFullSchoolbookBitCost_withWorkspace_le
+    Cword p P Q m N sn sd vn vd
+
+/-! ## Exact positive and reflected half-line sample streams -/
+
+/-- Full primitive-operation count for all K positive shifted E samples,
+using the exact rational sample numerator at each index. -/
+def mordellHalfPositiveEStreamFullPrimitiveOperations
+    (p P Q m N sn sd : ℕ) (un : ℤ) (ud K : ℕ) : ℕ :=
+  ∑ ell ∈ Finset.range K,
+    mordellEFxEffectiveFullPrimitiveOperations
+      p P Q m N sn sd
+      (mordellHalfPositiveShiftNumerator un ud ell) (2 * ud)
+
+/-- Full primitive-operation count for all K reflected E samples. -/
+def mordellHalfNegativeEStreamFullPrimitiveOperations
+    (p P Q m N sn sd : ℕ) (un : ℤ) (ud K : ℕ) : ℕ :=
+  ∑ ell ∈ Finset.range K,
+    mordellEFxEffectiveFullPrimitiveOperations
+      p P Q m N sn sd
+      (mordellHalfNegativeShiftNumerator un ud ell) (2 * ud)
+
+/-- Full schoolbook bit cost for all positive half-line E samples. Each
+summand uses that sample's actual selected branch and computed workspace. -/
+def mordellHalfPositiveEStreamFullSchoolbookBitCost
+    (Cword p P Q m N sn sd : ℕ) (un : ℤ) (ud K : ℕ) : ℕ :=
+  ∑ ell ∈ Finset.range K,
+    mordellEFxEffectiveSampleSchoolbookBitCost
+      Cword p P Q m N sn sd
+      (mordellHalfPositiveShiftNumerator un ud ell) (2 * ud)
+
+/-- Full schoolbook bit cost for all reflected half-line E samples. -/
+def mordellHalfNegativeEStreamFullSchoolbookBitCost
+    (Cword p P Q m N sn sd : ℕ) (un : ℤ) (ud K : ℕ) : ℕ :=
+  ∑ ell ∈ Finset.range K,
+    mordellEFxEffectiveSampleSchoolbookBitCost
+      Cword p P Q m N sn sd
+      (mordellHalfNegativeShiftNumerator un ud ell) (2 * ud)
+
+/-- Positive-stream operation count is bounded by the sum of the exact
+branch envelopes at its actual rational sample points. -/
+theorem mordellHalfPositiveEStreamFullPrimitiveOperations_le
+    (p P Q m N sn sd : ℕ) (un : ℤ) (ud K : ℕ) :
+    mordellHalfPositiveEStreamFullPrimitiveOperations
+      p P Q m N sn sd un ud K ≤
+    ∑ ell ∈ Finset.range K,
+      mordellEFxEffectiveFullPrimitiveOperationEnvelope
+        p P Q m N sn sd
+        (mordellHalfPositiveShiftNumerator un ud ell) (2 * ud) := by
+  unfold mordellHalfPositiveEStreamFullPrimitiveOperations
+  apply Finset.sum_le_sum
+  intro ell hell
+  exact mordellEFxEffectiveFullPrimitiveOperations_le_envelope
+    p P Q m N sn sd
+    (mordellHalfPositiveShiftNumerator un ud ell) (2 * ud)
+
+/-- The reflected-stream operation count has the analogous exact
+sample-dependent branch-envelope bound. -/
+theorem mordellHalfNegativeEStreamFullPrimitiveOperations_le
+    (p P Q m N sn sd : ℕ) (un : ℤ) (ud K : ℕ) :
+    mordellHalfNegativeEStreamFullPrimitiveOperations
+      p P Q m N sn sd un ud K ≤
+    ∑ ell ∈ Finset.range K,
+      mordellEFxEffectiveFullPrimitiveOperationEnvelope
+        p P Q m N sn sd
+        (mordellHalfNegativeShiftNumerator un ud ell) (2 * ud) := by
+  unfold mordellHalfNegativeEStreamFullPrimitiveOperations
+  apply Finset.sum_le_sum
+  intro ell hell
+  exact mordellEFxEffectiveFullPrimitiveOperations_le_envelope
+    p P Q m N sn sd
+    (mordellHalfNegativeShiftNumerator un ud ell) (2 * ud)
+
+/-- Positive-stream schoolbook cost is bounded by the sum of the full
+single-sample costs at its exact rational shifts. -/
+theorem mordellHalfPositiveEStreamFullSchoolbookBitCost_le
+    (Cword p P Q m N sn sd : ℕ) (un : ℤ) (ud K : ℕ) :
+    mordellHalfPositiveEStreamFullSchoolbookBitCost
+      Cword p P Q m N sn sd un ud K ≤
+    ∑ ell ∈ Finset.range K,
+      mordellEFxEffectiveFullPrimitiveOperationEnvelope
+        p P Q m N sn sd
+        (mordellHalfPositiveShiftNumerator un ud ell) (2 * ud) *
+      Cword *
+      mordellEFxEffectiveSampleWorkspace
+        p P Q m N sn sd
+        (mordellHalfPositiveShiftNumerator un ud ell) (2 * ud) ^ 2 := by
+  unfold mordellHalfPositiveEStreamFullSchoolbookBitCost
+  apply Finset.sum_le_sum
+  intro ell hell
+  exact mordellEFxEffectiveSampleSchoolbookBitCost_le
+    Cword p P Q m N sn sd
+    (mordellHalfPositiveShiftNumerator un ud ell) (2 * ud)
+
+/-- Reflected-stream schoolbook cost has the corresponding samplewise
+bound, with its own selector outcomes and workspaces. -/
+theorem mordellHalfNegativeEStreamFullSchoolbookBitCost_le
+    (Cword p P Q m N sn sd : ℕ) (un : ℤ) (ud K : ℕ) :
+    mordellHalfNegativeEStreamFullSchoolbookBitCost
+      Cword p P Q m N sn sd un ud K ≤
+    ∑ ell ∈ Finset.range K,
+      mordellEFxEffectiveFullPrimitiveOperationEnvelope
+        p P Q m N sn sd
+        (mordellHalfNegativeShiftNumerator un ud ell) (2 * ud) *
+      Cword *
+      mordellEFxEffectiveSampleWorkspace
+        p P Q m N sn sd
+        (mordellHalfNegativeShiftNumerator un ud ell) (2 * ud) ^ 2 := by
+  unfold mordellHalfNegativeEStreamFullSchoolbookBitCost
+  apply Finset.sum_le_sum
+  intro ell hell
+  exact mordellEFxEffectiveSampleSchoolbookBitCost_le
+    Cword p P Q m N sn sd
+    (mordellHalfNegativeShiftNumerator un ud ell) (2 * ud)
+
+/-- Exact combined full-E operation count for the two streams entering
+the positive and reflected half-line approximants. There are precisely
+2K effective E calls, not a generic or enlarged query count. -/
+def mordellHalfBothEStreamsFullPrimitiveOperations
+    (p P Q m N sn sd : ℕ) (un : ℤ) (ud K : ℕ) : ℕ :=
+  mordellHalfPositiveEStreamFullPrimitiveOperations
+      p P Q m N sn sd un ud K +
+    mordellHalfNegativeEStreamFullPrimitiveOperations
+      p P Q m N sn sd un ud K
+
+/-- Combined half-line E operation bound, retaining each sample's
+actual Nat/Bool branch decision and exact fallback cutoff. -/
+theorem mordellHalfBothEStreamsFullPrimitiveOperations_le
+    (p P Q m N sn sd : ℕ) (un : ℤ) (ud K : ℕ) :
+    mordellHalfBothEStreamsFullPrimitiveOperations
+      p P Q m N sn sd un ud K ≤
+      (∑ ell ∈ Finset.range K,
+        mordellEFxEffectiveFullPrimitiveOperationEnvelope
+          p P Q m N sn sd
+          (mordellHalfPositiveShiftNumerator un ud ell) (2 * ud)) +
+      (∑ ell ∈ Finset.range K,
+        mordellEFxEffectiveFullPrimitiveOperationEnvelope
+          p P Q m N sn sd
+          (mordellHalfNegativeShiftNumerator un ud ell) (2 * ud)) := by
+  unfold mordellHalfBothEStreamsFullPrimitiveOperations
+  exact Nat.add_le_add
+    (mordellHalfPositiveEStreamFullPrimitiveOperations_le
+      p P Q m N sn sd un ud K)
+    (mordellHalfNegativeEStreamFullPrimitiveOperations_le
+      p P Q m N sn sd un ud K)
+
+/-- Combined schoolbook bit cost for the two actual half-line E sample
+streams. -/
+def mordellHalfBothEStreamsFullSchoolbookBitCost
+    (Cword p P Q m N sn sd : ℕ) (un : ℤ) (ud K : ℕ) : ℕ :=
+  mordellHalfPositiveEStreamFullSchoolbookBitCost
+      Cword p P Q m N sn sd un ud K +
+    mordellHalfNegativeEStreamFullSchoolbookBitCost
+      Cword p P Q m N sn sd un ud K
+
+/-- The combined full-E schoolbook bit cost is bounded by the sum of the
+sample-specific branch envelopes and the sample-specific computed W². -/
+theorem mordellHalfBothEStreamsFullSchoolbookBitCost_le
+    (Cword p P Q m N sn sd : ℕ) (un : ℤ) (ud K : ℕ) :
+    mordellHalfBothEStreamsFullSchoolbookBitCost
+      Cword p P Q m N sn sd un ud K ≤
+      (∑ ell ∈ Finset.range K,
+        mordellEFxEffectiveFullPrimitiveOperationEnvelope
+          p P Q m N sn sd
+          (mordellHalfPositiveShiftNumerator un ud ell) (2 * ud) *
+        Cword *
+        mordellEFxEffectiveSampleWorkspace
+          p P Q m N sn sd
+          (mordellHalfPositiveShiftNumerator un ud ell) (2 * ud) ^ 2) +
+      (∑ ell ∈ Finset.range K,
+        mordellEFxEffectiveFullPrimitiveOperationEnvelope
+          p P Q m N sn sd
+          (mordellHalfNegativeShiftNumerator un ud ell) (2 * ud) *
+        Cword *
+        mordellEFxEffectiveSampleWorkspace
+          p P Q m N sn sd
+          (mordellHalfNegativeShiftNumerator un ud ell) (2 * ud) ^ 2) := by
+  unfold mordellHalfBothEStreamsFullSchoolbookBitCost
+  exact Nat.add_le_add
+    (mordellHalfPositiveEStreamFullSchoolbookBitCost_le
+      Cword p P Q m N sn sd un ud K)
+    (mordellHalfNegativeEStreamFullSchoolbookBitCost_le
+      Cword p P Q m N sn sd un ud K)
+
+/-! ## Persistent Taylor-remainder rounded-product core -/
+
+/-- One GFx.mulR call costs sixteen signed-integer primitives in the
+literal FixedPointArith implementation. -/
+def mordellGFxMulRPrimitiveBitOperations : ℕ :=
+  mordellGFxMulRPrimitiveOperations
+
+/-- The persistent triangular coefficient table, factorial/rate powers,
+weighted coefficient products, and final weighted sum contain the
+previously certified number of rounded Gaussian products. -/
+def mordellRemainderCorePrimitiveOperations (Jr : ℕ) : ℕ :=
+  mordellGFxMulRPrimitiveBitOperations *
+    mordellRemainderRoundedProductCount Jr
+
+theorem mordellGFxMulRPrimitiveBitOperations_eq :
+    mordellGFxMulRPrimitiveBitOperations = 16 := rfl
+
+/-- The persistent remainder rounded-product core costs at most
+32Jr²+32Jr signed-integer primitives. This is the operation count for the
+GFx.mulR portion only; rational input and exact integer constructors are
+not silently included. -/
+theorem mordellRemainderCorePrimitiveOperations_le (Jr : ℕ) :
+    mordellRemainderCorePrimitiveOperations Jr ≤
+      32 * Jr ^ 2 + 32 * Jr := by
+  unfold mordellRemainderCorePrimitiveOperations
+  have h := mordellRemainderRoundedProductCount_le Jr
+  calc
+    16 * mordellRemainderRoundedProductCount Jr
+        ≤ 16 * (2 * Jr ^ 2 + 2 * Jr) :=
+      Nat.mul_le_mul_left 16 h
+    _ = 32 * Jr ^ 2 + 32 * Jr := by ring
+
+/-- Parametric schoolbook bit cost of the persistent remainder
+GFx.mulR core under a Wrem-bit workspace contract. -/
+def mordellRemainderCoreSchoolbookBitCost
+    (Cword Wrem Jr : ℕ) : ℕ :=
+  mordellRemainderCorePrimitiveOperations Jr *
+    (Cword * Wrem ^ 2)
+
+/-- Schoolbook bit-cost conversion of the remainder rounded-product core.
+Wrem is explicit: the coefficient table, factorial/rate weights, and their
+temporary products still need a combined raw-width certificate. -/
+theorem mordellRemainderCoreSchoolbookBitCost_le
+    (Cword Wrem Jr : ℕ) :
+    mordellRemainderCoreSchoolbookBitCost Cword Wrem Jr ≤
+      (32 * Jr ^ 2 + 32 * Jr) * Cword * Wrem ^ 2 := by
+  unfold mordellRemainderCoreSchoolbookBitCost
+  calc
+    _ ≤ (32 * Jr ^ 2 + 32 * Jr) * (Cword * Wrem ^ 2) :=
+      Nat.mul_le_mul_right _ (mordellRemainderCorePrimitiveOperations_le Jr)
+    _ = _ := by ring
+
+/-! ## Combined half-line plus remainder rounded-product accounting -/
+
+/-- Count all full E-stream primitive operations plus the remainder's
+rounded-product core primitives. The latter remains a separate term so a
+future remainder workspace theorem can instantiate it independently. -/
+def mordellHalfAndRemainderCorePrimitiveOperations
+    (p P Q m N sn sd : ℕ) (un : ℤ) (ud K Jr : ℕ) : ℕ :=
+  mordellHalfBothEStreamsFullPrimitiveOperations
+      p P Q m N sn sd un ud K +
+    mordellRemainderCorePrimitiveOperations Jr
+
+/-- The combined operation ledger is bounded by the two exact sample
+envelope sums plus the triangular remainder-core bound. -/
+theorem mordellHalfAndRemainderCorePrimitiveOperations_le
+    (p P Q m N sn sd : ℕ) (un : ℤ) (ud K Jr : ℕ) :
+    mordellHalfAndRemainderCorePrimitiveOperations
+      p P Q m N sn sd un ud K Jr ≤
+      (∑ ell ∈ Finset.range K,
+        mordellEFxEffectiveFullPrimitiveOperationEnvelope
+          p P Q m N sn sd
+          (mordellHalfPositiveShiftNumerator un ud ell) (2 * ud)) +
+      (∑ ell ∈ Finset.range K,
+        mordellEFxEffectiveFullPrimitiveOperationEnvelope
+          p P Q m N sn sd
+          (mordellHalfNegativeShiftNumerator un ud ell) (2 * ud)) +
+      (32 * Jr ^ 2 + 32 * Jr) := by
+  unfold mordellHalfAndRemainderCorePrimitiveOperations
+  exact (Nat.add_le_add_right
+    (mordellHalfBothEStreamsFullPrimitiveOperations_le
+      p P Q m N sn sd un ud K) _).trans
+      (Nat.add_le_add_left
+        (mordellRemainderCorePrimitiveOperations_le Jr) _)
+
+end ThreeTen
+end DirichletDivisor
