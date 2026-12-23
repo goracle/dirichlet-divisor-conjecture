@@ -4651,3 +4651,55 @@ The user's latest reported green build validates through
 `MordellPiWordOperationCost.lean`, `MordellPiWorkspaceBitWidth.lean),
 and `MordellEInputWorkspaceBitWidth.lean) still require local Lake
 validation. No completion percentage increase is recorded.
+
+
+## 2026-12-23 low-mode: selector and entire-cutoff word cost
+
+Added `MordellESelectorCutoffWordCost.lean` and registered it in the
+`FrequencyLocalized.lean` umbrella.
+
+This follows the actual executable dispatcher in `MordellESelector.lean):
+its Watson predicate uses the elementary lower bound (3<\pi), not
+another Machin evaluation. Thus no hidden `piFx) recomputation is charged
+to the selector; the two literal Machin calls on the Watson constructor
+remain the separate charges recorded above.
+
+The selector ledger accounts for:
+- the `4*N+2) left coefficient and its intermediate `4*N);
+- the `vd^2) factor and both left cross-product nodes;
+- the `vn^2), `3*vn^2), and final right product;
+- the positivity and cross-product comparisons.
+
+That is 8 arithmetic primitives and 2 comparisons. The entire cutoff
+ledger accounts for the two squares, numerator and denominator products,
+natural division, and the additions by one and by the requested margin:
+8 arithmetic primitives. Including one branch-dispatch primitive gives
+11 overhead primitives on the Watson branch and 19 on the entire fallback
+(the latter also constructs the cutoff).
+
+The module also bounds every materialized selector/cutoff integer word
+with explicit workspace budgets, including the selector's product prefixes
+and the cutoff quotient/base/final sum. These budgets are max-combined
+with the actual core-plus-input workspace in
+`mordellEFxEffectiveFullWorkspaceBitBudget`.
+
+The result is
+`mordellEFxEffectiveFullPrimitiveOperations_le` plus
+`mordellEFxEffectiveFullSchoolbookBitCost_withWorkspace_le`: a
+branch-dependent schoolbook bit-cost bound for the full effective E
+program, with one computed W covering the iterative core, rational/Machin/
+square-root inputs, selector, and cutoff.
+
+**Remaining:** aggregate this full per-sample E cost over the actual
+low-mode half-line sample set and remainder/coefficient tables, then
+integrate the small-\(\tau\) branch and the global low-mode evaluator.
+This remains a local evaluator cost layer, not yet the complete low-mode
+(N^{3/10+o(1)}) theorem.
+
+**Validation state:** this source and umbrella import are on `main).
+The user's latest green build validates through
+`MordellECoreWorkspace.lean); all subsequent cost/workspace modules
+(`MordellECoreWorkspaceCost`, `MordellPiWordOperationCost`,
+`MordellPiWorkspaceBitWidth`, `MordellEInputWorkspaceBitWidth`,
+and `MordellESelectorCutoffWordCost`) still need the targeted and full
+local Lake build. No completion percentage increase is recorded.
