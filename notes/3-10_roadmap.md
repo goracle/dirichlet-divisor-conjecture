@@ -3770,3 +3770,36 @@ changed. The module remains registered in
 
 **Validation state:** source repair is committed on `main`; awaiting the
 user's next targeted module build and full `lake build`.
+
+
+## 2026-12-23 low-mode: fixed-point Mordell shift Gaussians
+
+The user confirmed the exact arbitrary-integer Mordell kernel shift identity
+builds green. The next numerical bridge is now added in
+`MordellKernelShiftFixedPoint.lean`, registered in the umbrella.
+
+The key simplification is exact:
+[
+ G_	au(x) =
+ rac{2}{sqrt{2	au}},
+   operatorname{unitPhase}!left(-rac18-
+        rac{(x+1/2)^2}{4	au}ight)
+ = -2i,	hetaPrefactor(x+1/2,	au).
+]
+Thus no new exponential or phase implementation is needed. The module applies
+the exact integer-coordinate map `(re,im) ↦ (2 im,-2 re)` to the existing
+certified theta-prefactor word. It also proves that adding an integer and
+then one half preserves rationality with denominator bound (2S), so the
+same constructor can be used at every correction point (v+j).
+
+The module supplies:
+- exact decoding of the rotated/scaled Gaussian word;
+- the exact analytic identity with the Mordell step-1 correction; and
+- an explicit numerical error bound, exactly twice the already-certified
+  prefactor error, with no additional fixed-point multiplication rounding.
+
+**Validation state:** the source and umbrella import are on `main` and await
+local build validation. After validation, the next composition is a finite
+signed correction-sum word for `mordellK_integerShift`, followed by an
+integer quotient constructor for the centered rational representative of
+the actual boundary argument. Claude's middle-mode work remains untouched.
