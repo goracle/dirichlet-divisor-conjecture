@@ -655,9 +655,9 @@ noncomputable def thetaEvalFixedPointConcreteErrorAuxBoundaryCap
                   (z / (2 * τ)) (-1 / (4 * τ))).2.2 +
           thetaPrefactorFxTotalErrorBound q P τ * (mDual : ℝ) +
           thetaEvalFixedPointConcreteBoundaryErrorBoundSqrtDCap
-            q P Q C N Jr K S D mDual n sn sd z τ hz hτ +
+            q P Q C N Jr K S D mDual n z τ hz hτ hτpos +
           thetaEvalFixedPointConcreteBoundaryErrorBoundSqrtDCap
-            q P Q C N Jr K S D 0 0 sn sd z τ hz hτ
+            q P Q C N Jr K S D 0 0 z τ hz hτ hτpos
 
 /-- The concrete recursive error budget is bounded by the denominator-only
 envelope at every normalized recursion level. -/
@@ -703,10 +703,13 @@ theorem thetaEvalFixedPointConcreteErrorAux_le_boundaryCap
               thetaTauRat_dual hτRat hτpos hτ4 z
           have hChild := ih mDual (S * D) D zDual τDual
             hdualZ hdualTau hdualBounds.2.2 hdualBounds.1 hdualBounds.2.1
+          have hPrefNN : 0 ≤ thetaPrefactorFxTotalErrorBound q P τ := by
+            unfold thetaPrefactorFxTotalErrorBound thetaRationalPhaseError
+            positivity
           have hA0 :
               0 ≤ 1 / Real.sqrt (2 * τ) +
-                thetaPrefactorFxTotalErrorBound q P τ := by
-            positivity
+                thetaPrefactorFxTotalErrorBound q P τ :=
+            add_nonneg (by positivity) hPrefNN
           have hChildMul := mul_le_mul_of_nonneg_left hChild hA0
           have hCore :
               1 / 2 ^ (q + 2) +
@@ -724,26 +727,24 @@ theorem thetaEvalFixedPointConcreteErrorAux_le_boundaryCap
                       leaf q P Q C N Jr K f mDual (S * D) D zDual τDual
                       hdualZ hdualTau hdualBounds.2.2 +
                   thetaPrefactorFxTotalErrorBound q P τ * (mDual : ℝ) := by
-            exact add_le_add_right
-              (add_le_add_left hChildMul (1 / 2 ^ (q + 2)))
-              (thetaPrefactorFxTotalErrorBound q P τ * (mDual : ℝ))
+            linarith [hChildMul]
           have hMNArg :=
             mordellKernelBoundaryArg_dual_abs_le n z τ hzHalf hτpos hτ4
           have h00Arg :=
             mordellKernelBoundaryArg_zero_abs_le z τ hzHalf hτpos hτ4
           have hMN :=
             (thetaEvalFixedPointConcreteBoundaryErrorBound_le_cap
-              q P Q C N Jr K S D mDual n sn sd z τ
+              q P Q C N Jr K S D mDual n z τ
               hz hτRat hτpos hMNArg).trans
             (thetaEvalFixedPointConcreteBoundaryErrorBoundCap_le_sqrtD
-              q P Q C N Jr K S D mDual n sn sd z τ
+              q P Q C N Jr K S D mDual n z τ
               hz hτRat hτpos)
           have h00 :=
             (thetaEvalFixedPointConcreteBoundaryErrorBound_le_cap
-              q P Q C N Jr K S D 0 0 sn sd z τ
+              q P Q C N Jr K S D 0 0 z τ
               hz hτRat hτpos h00Arg).trans
             (thetaEvalFixedPointConcreteBoundaryErrorBoundCap_le_sqrtD
-              q P Q C N Jr K S D 0 0 sn sd z τ
+              q P Q C N Jr K S D 0 0 z τ
               hz hτRat hτpos)
           have hBoundaryPair := add_le_add hMN h00
           have hFinal := add_le_add hCore hBoundaryPair
