@@ -23,6 +23,75 @@ iterative-core cost.
 namespace DirichletDivisor
 namespace ThreeTen
 
+/-! ## Statements of the raw-temporary certificates as `Prop`s -/
+
+/-- The eleven raw temporaries of one `GFx.mulR` fit in `W` bits. -/
+abbrev MordellMulRRawFits (p : ℕ) (a b : GFx) (W : ℕ) : Prop :=
+  (a.re * b.re).natAbs < 2 ^ W ∧
+  (a.im * b.im).natAbs < 2 ^ W ∧
+  (a.re * b.im).natAbs < 2 ^ W ∧
+  (a.im * b.re).natAbs < 2 ^ W ∧
+  (a.re * b.re - a.im * b.im).natAbs < 2 ^ W ∧
+  (a.re * b.im + a.im * b.re).natAbs < 2 ^ W ∧
+  (2 * (a.re * b.re - a.im * b.im) + 2 ^ p).natAbs < 2 ^ W ∧
+  (2 * (a.re * b.im + a.im * b.re) + 2 ^ p).natAbs < 2 ^ W ∧
+  ((2 : ℤ) ^ (p + 1)).natAbs < 2 ^ W ∧
+  (GFx.mulR p a b).re.natAbs < 2 ^ W ∧
+  (GFx.mulR p a b).im.natAbs < 2 ^ W
+
+/-- The doubled numerators and the rounding bias of one `GFx.mulR` fit in `W` bits. -/
+abbrev MordellMulRRoundFits (p : ℕ) (a b : GFx) (W : ℕ) : Prop :=
+  (2 * (a.re * b.re - a.im * b.im)).natAbs < 2 ^ W ∧
+  (2 * (a.re * b.im + a.im * b.re)).natAbs < 2 ^ W ∧
+  ((2 : ℤ) ^ p).natAbs < 2 ^ W
+
+/-- Coordinate growth along a chain, and the raw temporaries of every chain multiplication. -/
+abbrev MordellChainRawFits (p : ℕ) (ch : ℕ → GFx) (T0 : GFx) (A B N : ℕ) : Prop :=
+  (∀ n ≤ N,
+    (GFx.chainFx p ch T0 n).re.natAbs < 2 ^ mordellGFxChainBitBudget A B N ∧
+    (GFx.chainFx p ch T0 n).im.natAbs < 2 ^ mordellGFxChainBitBudget A B N) ∧
+  (∀ n, n < N →
+    MordellMulRRawFits p (GFx.chainFx p ch T0 n) (ch n)
+      (mordellGFxMulRWorkspaceBitBudget p (mordellGFxChainBitBudget A B N) B))
+
+/-- The doubled numerators and rounding bias of every chain multiplication. -/
+abbrev MordellChainRoundFits (p : ℕ) (ch : ℕ → GFx) (T0 : GFx) (A B N : ℕ) : Prop :=
+  ∀ n, n < N →
+    MordellMulRRoundFits p (GFx.chainFx p ch T0 n) (ch n)
+      (mordellGFxMulRWorkspaceBitBudget p (mordellGFxChainBitBudget A B N) B)
+
+/-- Temporaries of one rebuilt Watson factor word. -/
+abbrev MordellWatsonFactorFits (m N : ℕ) (rhoRe : ℤ) (rhoWidth : ℕ) : Prop :=
+  (2 * (m : ℤ)).natAbs < 2 ^ mordellNatBitWidth (2 * N + 1) ∧
+  (2 * (m : ℤ) + 1).natAbs < 2 ^ mordellNatBitWidth (2 * N + 1) ∧
+  ((2 * (m : ℤ) + 1) * rhoRe).natAbs < 2 ^ mordellWatsonFactorBitBudget N rhoWidth
+
+/-- Raw temporaries of the even entire-series ratio `wFx / (j+1)`. -/
+abbrev MordellEvenRatioRawFits (j K : ℕ) (wFx : ℤ) (wWidth : ℕ) : Prop :=
+  (2 * wFx).natAbs <
+      2 ^ mordellRdivGWorkspaceBitBudget wWidth (mordellEntireRatioDenominatorBitBudget K) ∧
+  (2 * wFx + ((j : ℤ) + 1)).natAbs <
+      2 ^ mordellRdivGWorkspaceBitBudget wWidth (mordellEntireRatioDenominatorBitBudget K) ∧
+  (2 * ((j : ℤ) + 1)).natAbs <
+      2 ^ mordellRdivGWorkspaceBitBudget wWidth (mordellEntireRatioDenominatorBitBudget K) ∧
+  (GFx.rdivG wFx ((j : ℤ) + 1)).natAbs <
+      2 ^ mordellRdivGWorkspaceBitBudget wWidth (mordellEntireRatioDenominatorBitBudget K)
+
+/-- Raw temporaries of the odd entire-series ratio `2 wFx / (2j+3)`. -/
+abbrev MordellOddRatioRawFits (j K : ℕ) (wFx : ℤ) (wWidth : ℕ) : Prop :=
+  (2 * (2 * wFx)).natAbs <
+      2 ^ mordellRdivGWorkspaceBitBudget (wWidth + 1)
+        (mordellEntireRatioDenominatorBitBudget K) ∧
+  (2 * (2 * wFx) + (2 * (j : ℤ) + 3)).natAbs <
+      2 ^ mordellRdivGWorkspaceBitBudget (wWidth + 1)
+        (mordellEntireRatioDenominatorBitBudget K) ∧
+  (2 * (2 * (j : ℤ) + 3)).natAbs <
+      2 ^ mordellRdivGWorkspaceBitBudget (wWidth + 1)
+        (mordellEntireRatioDenominatorBitBudget K) ∧
+  (GFx.rdivG (2 * wFx) (2 * (j : ℤ) + 3)).natAbs <
+      2 ^ mordellRdivGWorkspaceBitBudget (wWidth + 1)
+        (mordellEntireRatioDenominatorBitBudget K)
+
 /-! ## The Watson workspace -/
 
 /-- One workspace bound for all charged integer temporaries in the
@@ -124,49 +193,9 @@ theorem mordellEntireCoreWorkspace_components_le
     mordellRdivGWorkspaceBitBudget (wWidth + 1) denominatorWidth ≤ W ∧
     termWidth ≤ W ∧ sumWidth ≤ W ∧ ratioWidth ≤ W ∧
     startWidth ≤ W ∧ denominatorWidth ≤ W ∧ wWidth ≤ W := by
-  dsimp [mordellEntireCoreWorkspaceBitBudget]
-  refine ⟨Nat.le_max_left _ _, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact le_trans (Nat.le_max_left _ _) (Nat.le_max_right _ _)
-  · exact le_trans (Nat.le_max_left _ _)
-      (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _))
-  · exact le_trans (Nat.le_max_left _ _)
-      (le_trans (Nat.le_max_right _ _)
-        (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _)))
-  · exact le_trans (Nat.le_max_left _ _)
-      (le_trans (Nat.le_max_right _ _)
-        (le_trans (Nat.le_max_right _ _)
-          (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _))))
-  · exact le_trans (Nat.le_max_left _ _)
-      (le_trans (Nat.le_max_right _ _)
-        (le_trans (Nat.le_max_right _ _)
-          (le_trans (Nat.le_max_right _ _)
-            (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _)))))
-  · exact le_trans (Nat.le_max_left _ _)
-      (le_trans (Nat.le_max_right _ _)
-        (le_trans (Nat.le_max_right _ _)
-          (le_trans (Nat.le_max_right _ _)
-            (le_trans (Nat.le_max_right _ _)
-              (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _))))))
-  · exact le_trans (Nat.le_max_right _ _)
-      (le_trans (Nat.le_max_right _ _)
-        (le_trans (Nat.le_max_right _ _)
-          (le_trans (Nat.le_max_right _ _)
-            (le_trans (Nat.le_max_right _ _)
-              (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _)))))))
-  · exact le_trans (Nat.le_max_right _ _)
-      (le_trans (Nat.le_max_right _ _)
-        (le_trans (Nat.le_max_right _ _)
-          (le_trans (Nat.le_max_right _ _)
-            (le_trans (Nat.le_max_right _ _)
-              (le_trans (Nat.le_max_right _ _)
-                (Nat.le_max_right _ _)))))))
-  · exact le_trans (Nat.le_add_right _ _)
-      (le_trans (Nat.le_max_left _ _)
-        (le_trans (Nat.le_max_right _ _)
-          (le_trans (Nat.le_max_right _ _)
-            (le_trans (Nat.le_max_right _ _)
-              (le_trans (Nat.le_max_right _ _)
-                (Nat.le_max_right _ _))))))
+  dsimp [mordellEntireCoreWorkspaceBitBudget, mordellRdivGWorkspaceBitBudget]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
+
 /-! ## The two remaining literal temporaries -/
 
 /-- The mulR workspace also covers the intermediate doubled bilinear
@@ -205,7 +234,7 @@ theorem mordellGFxMulR_roundingTemporaries_fits
   have hpow : ((2 : ℤ) ^ p).natAbs < 2 ^ Y :=
     mordellIntBitWidth_spec _
   have hdoubleBudget : (A + B + 1) + 1 = X := by
-    dsimp [X]
+    show A + B + 1 + 1 = A + B + 2
     omega
   have hdoubleRe' :
       (2 * (a.re * b.re - a.im * b.im)).natAbs < 2 ^ X := by
@@ -229,19 +258,7 @@ theorem mordellGFxChain_roundingTemporaries_fits
     (hT0Im : T0.im.natAbs < 2 ^ A)
     (hch : ∀ n < N,
       (ch n).re.natAbs < 2 ^ B ∧ (ch n).im.natAbs < 2 ^ B) :
-    ∀ n, ∀ hn : n < N,
-      mordellGFxMulR_roundingTemporaries_fits p
-        (GFx.chainFx p ch T0 n) (ch n)
-        (mordellGFxChainBitBudget A B N) B
-        (by
-          have hraw := mordellGFxChain_rawWorkspace_fits p ch T0
-            A B N hT0Re hT0Im hch
-          exact (hraw.1 n (Nat.le_of_lt hn)).1)
-        (by
-          have hraw := mordellGFxChain_rawWorkspace_fits p ch T0
-            A B N hT0Re hT0Im hch
-          exact (hraw.1 n (Nat.le_of_lt hn)).2)
-        (hch n hn).1 (hch n hn).2 := by
+    MordellChainRoundFits p ch T0 A B N := by
   intro n hn
   have hraw := mordellGFxChain_rawWorkspace_fits p ch T0
     A B N hT0Re hT0Im hch
@@ -259,11 +276,7 @@ theorem mordellEntireRatioDoubleIndex_fits
     (2 * (j : ℤ)).natAbs <
       2 ^ mordellEntireRatioDenominatorBitBudget K := by
   have hcap := mordellNatBitWidth_spec (2 * K + 3)
-  have heq : 2 * (j : ℤ) = ((2 * j : ℕ) : ℤ) := by
-    push_cast
-    ring
-  rw [heq]
-  have habs : (((2 * j : ℕ) : ℤ).natAbs) = 2 * j := by simp
+  have habs : (2 * (j : ℤ)).natAbs = 2 * j := by omega
   rw [habs]
   exact lt_of_le_of_lt (by omega : 2 * j ≤ 2 * K + 3) hcap
 
@@ -283,58 +296,18 @@ theorem mordellWatsonCoreRawWorkspace_fits
     let chainWidth := mordellGFxChainBitBudget initialWidth factorWidth N
     let sumWidth := mordellWatsonSumBitBudget p N rhoWidth
     let rateWidth := mordellRatInvNumeratorBitBudget p P Q vd
-    (mordellGFxChain_rawWorkspace_fits p ch start
-      initialWidth factorWidth N
-      (mordellIntBitWidth_spec (2 ^ p : ℤ))
-      (by simp [initialWidth])
-      (mordellWatsonFactors_fits N rhoWord rhoWidth
-        (rhoRe_bitWidth_fits p P (sn : ℤ) (vn : ℤ) sd vd
-          hP hsd (by exact_mod_cast hvn)))) ∧
-    (mordellGFxChain_roundingTemporaries_fits p ch start
-      initialWidth factorWidth N
-      (mordellIntBitWidth_spec (2 ^ p : ℤ))
-      (by simp [initialWidth])
-      (mordellWatsonFactors_fits N rhoWord rhoWidth
-        (rhoRe_bitWidth_fits p P (sn : ℤ) (vn : ℤ) sd vd
-          hP hsd (by exact_mod_cast hvn)))) ∧
-    (∀ m, ∀ hm : m < N,
-      mordellWatsonFactorWordTemporaries_fits
-        m N rhoWord rhoWidth hm
-        (rhoRe_bitWidth_fits p P (sn : ℤ) (vn : ℤ) sd vd
-          hP hsd (by exact_mod_cast hvn))) ∧
-    (∀ k, ∀ hk : k ≤ N,
-      (GFx.sumFx (GFx.watsonPh p rhoWord) k).re.natAbs <
-          2 ^ sumWidth ∧
-      (GFx.sumFx (GFx.watsonPh p rhoWord) k).im.natAbs <
-          2 ^ sumWidth) ∧
-    (∀ (hsumRe : (GFx.sumFx (GFx.watsonPh p rhoWord) N).re.natAbs <
-        2 ^ sumWidth)
-      (hsumIm : (GFx.sumFx (GFx.watsonPh p rhoWord) N).im.natAbs <
-        2 ^ sumWidth),
-      mordellGFxMulR_rawTemporaries_fits p
-        (ratInvFx p P Q (vn : ℤ) vd)
-        (GFx.sumFx (GFx.watsonPh p rhoWord) N)
-        rateWidth sumWidth
-        (ratInvRe_bitWidth_fits p P Q (vn : ℤ) vd hP
-          (by exact_mod_cast hvn))
-        (by simpa using
-          (ratInvRe_bitWidth_fits p P Q (vn : ℤ) vd hP
-            (by exact_mod_cast hvn)))
-        hsumRe hsumIm) ∧
-    (∀ (hsumRe : (GFx.sumFx (GFx.watsonPh p rhoWord) N).re.natAbs <
-        2 ^ sumWidth)
-      (hsumIm : (GFx.sumFx (GFx.watsonPh p rhoWord) N).im.natAbs <
-        2 ^ sumWidth),
-      mordellGFxMulR_roundingTemporaries_fits p
-        (ratInvFx p P Q (vn : ℤ) vd)
-        (GFx.sumFx (GFx.watsonPh p rhoWord) N)
-        rateWidth sumWidth
-        (ratInvRe_bitWidth_fits p P Q (vn : ℤ) vd hP
-          (by exact_mod_cast hvn))
-        (by simpa using
-          (ratInvRe_bitWidth_fits p P Q (vn : ℤ) vd hP
-            (by exact_mod_cast hvn)))
-        hsumRe hsumIm) := by
+    MordellChainRawFits p ch start initialWidth factorWidth N ∧
+    MordellChainRoundFits p ch start initialWidth factorWidth N ∧
+    (∀ m, m < N → MordellWatsonFactorFits m N rhoWord rhoWidth) ∧
+    (∀ k, k ≤ N →
+      (GFx.sumFx (GFx.watsonPh p rhoWord) k).re.natAbs < 2 ^ sumWidth ∧
+      (GFx.sumFx (GFx.watsonPh p rhoWord) k).im.natAbs < 2 ^ sumWidth) ∧
+    MordellMulRRawFits p (ratInvFx p P Q (vn : ℤ) vd)
+      (GFx.sumFx (GFx.watsonPh p rhoWord) N)
+      (mordellGFxMulRWorkspaceBitBudget p rateWidth sumWidth) ∧
+    MordellMulRRoundFits p (ratInvFx p P Q (vn : ℤ) vd)
+      (GFx.sumFx (GFx.watsonPh p rhoWord) N)
+      (mordellGFxMulRWorkspaceBitBudget p rateWidth sumWidth) := by
   let rhoWord : ℤ := rhoRe p P (sn : ℤ) (vn : ℤ) sd vd
   let rhoWidth : ℕ := mordellRhoNumeratorBitBudget p P (sn : ℤ) vd
   let factorWidth : ℕ := mordellWatsonFactorBitBudget N rhoWidth
@@ -381,20 +354,19 @@ theorem mordellWatsonCoreRawWorkspace_fits
   have hrateIm :
       (-(ratInvRe p P Q (vn : ℤ) vd)).natAbs < 2 ^ rateWidth := by
     simpa using hrate
+  have hs := hprefix N le_rfl
   refine ⟨hchain, hroundChain, ?_, hprefix, ?_, ?_⟩
   · intro m hm
     exact mordellWatsonFactorWordTemporaries_fits
       m N rhoWord rhoWidth hm hrho
-  · intro hsumRe hsumIm
-    exact mordellGFxMulR_rawTemporaries_fits p
+  · exact mordellGFxMulR_rawTemporaries_fits p
       (ratInvFx p P Q (vn : ℤ) vd)
       (GFx.sumFx (GFx.watsonPh p rhoWord) N)
-      rateWidth sumWidth hrate hrateIm hsumRe hsumIm
-  · intro hsumRe hsumIm
-    exact mordellGFxMulR_roundingTemporaries_fits p
+      rateWidth sumWidth hrate hrateIm hs.1 hs.2
+  · exact mordellGFxMulR_roundingTemporaries_fits p
       (ratInvFx p P Q (vn : ℤ) vd)
       (GFx.sumFx (GFx.watsonPh p rhoWord) N)
-      rateWidth sumWidth hrate hrateIm hsumRe hsumIm
+      rateWidth sumWidth hrate hrateIm hs.1 hs.2
 
 /-! ## Instantiating both entire-series chains and ratio words -/
 
@@ -417,104 +389,14 @@ theorem mordellEntireCoreRawWorkspace_fits
     let O0 : GFx := ⟨-oWord, -oWord⟩
     let chE := fun j : ℕ => GFx.imagG (GFx.rdivG wFx ((j : ℤ) + 1))
     let chO := fun j : ℕ => GFx.imagG (GFx.rdivG (2 * wFx) (2 * (j : ℤ) + 3))
-    (mordellGFxChain_rawWorkspace_fits p chE E0
-      startWidth ratioWidth K
-      (by
-        have hroot := mordellEntireE0InitialWord_fits p sn sd
-        have hA : mordellSqrtRatFxBitBudget p sd ≤ startWidth := by
-          dsimp [startWidth, mordellEntireStartBitBudget]
-          exact le_max_left _ _
-        have hInt : (sqrtRatFx p sd (4 * sn) : ℤ).natAbs <
-            2 ^ mordellSqrtRatFxBitBudget p sd := by simpa using hroot
-        exact lt_of_lt_of_le hInt (mordellTwoPow_mono hA))
-      (by simp [E0, startWidth])
-      (by
-        intro j hj
-        exact mordellEntireEvenRatio_fits j wFx wWidth ratioWidth
-          (wFxRat_bitWidth_fits p P vn vd sn sd hvd hsn)
-          (Nat.le_add_right _ _))) ∧
-    (mordellGFxChain_roundingTemporaries_fits p chE E0
-      startWidth ratioWidth K
-      (by
-        have hroot := mordellEntireE0InitialWord_fits p sn sd
-        have hA : mordellSqrtRatFxBitBudget p sd ≤ startWidth := by
-          dsimp [startWidth, mordellEntireStartBitBudget]
-          exact le_max_left _ _
-        have hInt : (sqrtRatFx p sd (4 * sn) : ℤ).natAbs <
-            2 ^ mordellSqrtRatFxBitBudget p sd := by simpa using hroot
-        exact lt_of_lt_of_le hInt (mordellTwoPow_mono hA))
-      (by simp [E0, startWidth])
-      (by
-        intro j hj
-        exact mordellEntireEvenRatio_fits j wFx wWidth ratioWidth
-          (wFxRat_bitWidth_fits p P vn vd sn sd hvd hsn)
-          (Nat.le_add_right _ _))) ∧
-    (mordellGFxChain_rawWorkspace_fits p chO O0
-      startWidth ratioWidth K
-      (by
-        have hroot := mordellEntireO0InitialWord_fits p vn vd sn sd
-        have hA : mordellSqrtRatFxBitBudget p ((vn * sd) ^ 2) ≤ startWidth := by
-          dsimp [startWidth, mordellEntireStartBitBudget]
-          exact le_max_right _ _
-        have hInt : oWord.natAbs <
-            2 ^ mordellSqrtRatFxBitBudget p ((vn * sd) ^ 2) := by
-          simpa [oWord] using hroot
-        exact lt_of_lt_of_le hInt (mordellTwoPow_mono hA))
-      (by
-        have hroot := mordellEntireO0InitialWord_fits p vn vd sn sd
-        have hA : mordellSqrtRatFxBitBudget p ((vn * sd) ^ 2) ≤ startWidth := by
-          dsimp [startWidth, mordellEntireStartBitBudget]
-          exact le_max_right _ _
-        have hInt : oWord.natAbs <
-            2 ^ mordellSqrtRatFxBitBudget p ((vn * sd) ^ 2) := by
-          simpa [oWord] using hroot
-        have h := lt_of_lt_of_le hInt (mordellTwoPow_mono hA)
-        simpa [O0, oWord] using h)
-      (by
-        intro j hj
-        have hw := wFxRat_bitWidth_fits p P vn vd sn sd hvd hsn
-        have hB : ratioWidth =
-            wWidth + mordellIntBitWidth (2 : ℤ) := by rfl
-        simpa [chO] using
-          (mordellEntireOddRatio_fits j wFx wWidth ratioWidth hw hB))) ∧
-    (mordellGFxChain_roundingTemporaries_fits p chO O0
-      startWidth ratioWidth K
-      (by
-        have hroot := mordellEntireO0InitialWord_fits p vn vd sn sd
-        have hA : mordellSqrtRatFxBitBudget p ((vn * sd) ^ 2) ≤ startWidth := by
-          dsimp [startWidth, mordellEntireStartBitBudget]
-          exact le_max_right _ _
-        have hInt : oWord.natAbs <
-            2 ^ mordellSqrtRatFxBitBudget p ((vn * sd) ^ 2) := by
-          simpa [oWord] using hroot
-        exact lt_of_lt_of_le hInt (mordellTwoPow_mono hA))
-      (by
-        have hroot := mordellEntireO0InitialWord_fits p vn vd sn sd
-        have hA : mordellSqrtRatFxBitBudget p ((vn * sd) ^ 2) ≤ startWidth := by
-          dsimp [startWidth, mordellEntireStartBitBudget]
-          exact le_max_right _ _
-        have hInt : oWord.natAbs <
-            2 ^ mordellSqrtRatFxBitBudget p ((vn * sd) ^ 2) := by
-          simpa [oWord] using hroot
-        have h := lt_of_lt_of_le hInt (mordellTwoPow_mono hA)
-        simpa [O0, oWord] using h)
-      (by
-        intro j hj
-        have hw := wFxRat_bitWidth_fits p P vn vd sn sd hvd hsn
-        have hB : ratioWidth =
-            wWidth + mordellIntBitWidth (2 : ℤ) := by rfl
-        simpa [chO] using
-          (mordellEntireOddRatio_fits j wFx wWidth ratioWidth hw hB))) ∧
-    (∀ j, ∀ hj : j < K,
-      mordellEntireEvenRatio_rawWorkspace_fits
-        j K wFx wWidth hj
-        (wFxRat_bitWidth_fits p P vn vd sn sd hvd hsn)) ∧
-    (∀ j, ∀ hj : j < K,
-      mordellEntireOddRatio_rawWorkspace_fits
-        j K wFx wWidth hj
-        (wFxRat_bitWidth_fits p P vn vd sn sd hvd hsn)) ∧
-    (∀ j, ∀ hj : j < K,
-      mordellEntireRatioDoubleIndex_fits j K hj) ∧
+    MordellChainRawFits p chE E0 startWidth ratioWidth K ∧
+    MordellChainRoundFits p chE E0 startWidth ratioWidth K ∧
+    MordellChainRawFits p chO O0 startWidth ratioWidth K ∧
+    MordellChainRoundFits p chO O0 startWidth ratioWidth K ∧
+    (∀ j, j < K → MordellEvenRatioRawFits j K wFx wWidth) ∧
+    (∀ j, j < K → MordellOddRatioRawFits j K wFx wWidth) ∧
+    (∀ j, j < K →
+      (2 * (j : ℤ)).natAbs < 2 ^ mordellEntireRatioDenominatorBitBudget K) ∧
     (∀ k < K,
       (GFx.add
         (GFx.chainFx p chE E0 k)
