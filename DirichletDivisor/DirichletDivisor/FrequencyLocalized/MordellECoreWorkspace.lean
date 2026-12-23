@@ -122,11 +122,11 @@ theorem mordellGFxMulR_rawTemporaries_fits
     (2 * (a.re * b.im + a.im * b.re)) ((2 : ℤ) ^ p)
     (A + B + 2) Y hdoubleIm hbiasPow
   have hXW : X ≤ max (max X Y) Z + 1 := by
-    exact le_trans (Nat.le_max_left X Y) (Nat.le_succ (max X Y) |>.trans
-      (Nat.le_max_left (max X Y) Z))
+    exact le_trans (Nat.le_max_left X Y)
+      (le_trans (Nat.le_max_left (max X Y) Z) (Nat.le_succ _))
   have hYW : Y ≤ max (max X Y) Z + 1 := by
-    exact le_trans (Nat.le_max_right X Y) (Nat.le_succ (max X Y) |>.trans
-      (Nat.le_max_left (max X Y) Z))
+    exact le_trans (Nat.le_max_right X Y)
+      (le_trans (Nat.le_max_left (max X Y) Z) (Nat.le_succ _))
   have hZW : Z ≤ max (max X Y) Z + 1 := by
     exact le_trans (Nat.le_max_right (max X Y) Z) (Nat.le_succ _)
   have hBiasW : max X Y + 1 ≤ max (max X Y) Z + 1 := by
@@ -190,20 +190,16 @@ theorem mordellRdivG_rawTemporaries_fits
   have hdoubleD := mordellIntDouble_fits d B hdBits
   have hnum := mordellIntAdd_fits_max (2 * x) d (A + 1) B
     hdoubleX hdBits
-  have hA1 : A + 1 ≤ max (A + 1) B := Nat.le_max_left _ _
-  have hB : B ≤ max (A + 1) B := Nat.le_max_right _ _
-  have hA : A ≤ max (A + 1) B + 1 := by omega
   have hdoubleXW : A + 1 ≤ W := by
     dsimp [W, mordellRdivGWorkspaceBitBudget]
-    omega
+    exact le_trans (Nat.le_max_left (A + 1) B) (Nat.le_succ _)
   have hdoubleDW : B + 1 ≤ W := by
     dsimp [W, mordellRdivGWorkspaceBitBudget]
-    omega
+    exact Nat.add_le_add_right (Nat.le_max_right (A + 1) B) 1
   have hnumW : max (A + 1) B + 1 ≤ W := by rfl
   have hquot := mordellRdivG_fits x d A hd hx
-  have hquotW : A ≤ W := by
-    dsimp [W, mordellRdivGWorkspaceBitBudget]
-    omega
+  have hquotW : A ≤ W :=
+    le_trans (Nat.le_succ A) hdoubleXW
   have lift (z : ℤ) (C : ℕ) (hz : z.natAbs < 2 ^ C)
       (hCW : C ≤ W) : z.natAbs < 2 ^ W :=
     lt_of_lt_of_le hz (mordellTwoPow_mono hCW)
@@ -259,12 +255,12 @@ theorem mordellGFxSumFx_prefix_fits
     exact (mordellIntNatAbs_sum_range_le (fun m => (f m).re) k).trans_lt
       (mordellNatSumRange_fits_of_prefix
         (fun m => (f m).re) k N W hk
-        (fun m hm => (hf m hm).1))
+        (fun m hm => (hf m (lt_of_lt_of_le hm hk)).1))
   · rw [mordellGFxSumFx_im_eq]
     exact (mordellIntNatAbs_sum_range_le (fun m => (f m).im) k).trans_lt
       (mordellNatSumRange_fits_of_prefix
         (fun m => (f m).im) k N W hk
-        (fun m hm => (hf m hm).2))
+        (fun m hm => (hf m (lt_of_lt_of_le hm hk)).2))
 
 /-! ## Actual non-GFx words entering the E core -/
 
@@ -320,8 +316,14 @@ theorem mordellEntireRatioDenominators_fits
     0 < (j : ℤ) + 1 ∧
     0 < 2 * (j : ℤ) + 3 := by
   have hcap := mordellNatBitWidth_spec (2 * K + 3)
-  have hEven : ((j : ℤ) + 1).natAbs = j + 1 := by simp
-  have hOdd : (2 * (j : ℤ) + 3).natAbs = 2 * j + 3 := by simp
+  have hEven : ((j : ℤ) + 1).natAbs = j + 1 := by
+    have heq : (j : ℤ) + 1 = ((j + 1 : ℕ) : ℤ) := by push_cast; ring
+    rw [heq]
+    simp
+  have hOdd : (2 * (j : ℤ) + 3).natAbs = 2 * j + 3 := by
+    have heq : 2 * (j : ℤ) + 3 = ((2 * j + 3 : ℕ) : ℤ) := by push_cast; ring
+    rw [heq]
+    simp
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [hEven]
     exact lt_of_le_of_lt (by omega : j + 1 ≤ 2 * K + 3) hcap
@@ -335,25 +337,23 @@ theorem mordellEntireEvenRatio_rawWorkspace_fits
     (j K : ℕ) (wFx : ℤ) (wWidth : ℕ)
     (hj : j < K)
     (hw : wFx.natAbs < 2 ^ wWidth) :
-    ∀ h : 0 < (j : ℤ) + 1,
-      (2 * wFx).natAbs <
-          2 ^ mordellRdivGWorkspaceBitBudget
-            wWidth (mordellEntireRatioDenominatorBitBudget K) ∧
-      (2 * wFx + ((j : ℤ) + 1)).natAbs <
-          2 ^ mordellRdivGWorkspaceBitBudget
-            wWidth (mordellEntireRatioDenominatorBitBudget K) ∧
-      (2 * ((j : ℤ) + 1)).natAbs <
-          2 ^ mordellRdivGWorkspaceBitBudget
-            wWidth (mordellEntireRatioDenominatorBitBudget K) ∧
-      (GFx.rdivG wFx ((j : ℤ) + 1)).natAbs <
-          2 ^ mordellRdivGWorkspaceBitBudget
-            wWidth (mordellEntireRatioDenominatorBitBudget K) := by
-  intro h
+    (2 * wFx).natAbs <
+        2 ^ mordellRdivGWorkspaceBitBudget
+          wWidth (mordellEntireRatioDenominatorBitBudget K) ∧
+    (2 * wFx + ((j : ℤ) + 1)).natAbs <
+        2 ^ mordellRdivGWorkspaceBitBudget
+          wWidth (mordellEntireRatioDenominatorBitBudget K) ∧
+    (2 * ((j : ℤ) + 1)).natAbs <
+        2 ^ mordellRdivGWorkspaceBitBudget
+          wWidth (mordellEntireRatioDenominatorBitBudget K) ∧
+    (GFx.rdivG wFx ((j : ℤ) + 1)).natAbs <
+        2 ^ mordellRdivGWorkspaceBitBudget
+          wWidth (mordellEntireRatioDenominatorBitBudget K) := by
   obtain ⟨hden, _, hpos, _⟩ :=
     mordellEntireRatioDenominators_fits j K hj
   exact mordellRdivG_rawTemporaries_fits wFx ((j : ℤ) + 1)
     wWidth (mordellEntireRatioDenominatorBitBudget K)
-    h hw hden
+    hpos hw hden
 
 /-- Raw workspace for the odd ratio construction used by entireFx. Its
 numerator is the literal doubled word 2*wFx. -/
@@ -361,27 +361,25 @@ theorem mordellEntireOddRatio_rawWorkspace_fits
     (j K : ℕ) (wFx : ℤ) (wWidth : ℕ)
     (hj : j < K)
     (hw : wFx.natAbs < 2 ^ wWidth) :
-    ∀ h : 0 < 2 * (j : ℤ) + 3,
-      (2 * (2 * wFx)).natAbs <
-          2 ^ mordellRdivGWorkspaceBitBudget
-            (wWidth + 1) (mordellEntireRatioDenominatorBitBudget K) ∧
-      (2 * (2 * wFx) + (2 * (j : ℤ) + 3)).natAbs <
-          2 ^ mordellRdivGWorkspaceBitBudget
-            (wWidth + 1) (mordellEntireRatioDenominatorBitBudget K) ∧
-      (2 * (2 * (j : ℤ) + 3)).natAbs <
-          2 ^ mordellRdivGWorkspaceBitBudget
-            (wWidth + 1) (mordellEntireRatioDenominatorBitBudget K) ∧
-      (GFx.rdivG (2 * wFx) (2 * (j : ℤ) + 3)).natAbs <
-          2 ^ mordellRdivGWorkspaceBitBudget
-            (wWidth + 1) (mordellEntireRatioDenominatorBitBudget K) := by
-  intro h
+    (2 * (2 * wFx)).natAbs <
+        2 ^ mordellRdivGWorkspaceBitBudget
+          (wWidth + 1) (mordellEntireRatioDenominatorBitBudget K) ∧
+    (2 * (2 * wFx) + (2 * (j : ℤ) + 3)).natAbs <
+        2 ^ mordellRdivGWorkspaceBitBudget
+          (wWidth + 1) (mordellEntireRatioDenominatorBitBudget K) ∧
+    (2 * (2 * (j : ℤ) + 3)).natAbs <
+        2 ^ mordellRdivGWorkspaceBitBudget
+          (wWidth + 1) (mordellEntireRatioDenominatorBitBudget K) ∧
+    (GFx.rdivG (2 * wFx) (2 * (j : ℤ) + 3)).natAbs <
+        2 ^ mordellRdivGWorkspaceBitBudget
+          (wWidth + 1) (mordellEntireRatioDenominatorBitBudget K) := by
   obtain ⟨_, hden, _, hpos⟩ :=
     mordellEntireRatioDenominators_fits j K hj
   have hnum := mordellIntDouble_fits wFx wWidth hw
   exact mordellRdivG_rawTemporaries_fits (2 * wFx)
     (2 * (j : ℤ) + 3) (wWidth + 1)
     (mordellEntireRatioDenominatorBitBudget K)
-    h hnum hden
+    hpos hnum hden
 
 end ThreeTen
 end DirichletDivisor
