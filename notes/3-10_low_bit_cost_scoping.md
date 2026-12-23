@@ -58,7 +58,7 @@ The fixed-point primitive audit above is now partially superseded by the followi
 | Entire and Watson kernel branches | FixedPointEntire, FixedPointEntireInputs, FixedPointWatson, FixedPointWatsonInputs | separate fixed-point branch approximants and error theorems present |
 | Sech-Gaussian Taylor coefficients | MordellCoefRecursion, MordellCoefRecursive | analytic convolution identity plus a finite coefficient recurrence, with exact identification to the Cauchy coefficients |
 | Remainder / half-line / Mordell kernel composition | MordellRemainderRecursive | recurrence-based versions are source-added and proved exactly equal to the analytic approximants; parameterized accuracy transfers unchanged |
-| General unitPhase inputs in thetaPrefactor/thetaBoundary | TruncatedThetaReduction, FixedPointExpWide | exp(i t) is fixed-point certified for |t|≤4; exact rational range reduction and conversion of arbitrary rational phases to its integer input are still open |
+| Rational unit phases for theta prefactors/boundaries | FixedPointUnitPhase, FixedPointExpWide, FixedPointPi | exact centered modular reduction, Machin-π angle conversion by rounded integer division, and a GFx phase word with explicit error; caller-side adapters from theta recursion fields and the final bit-cost charge remain open |
 | Low-mode bit-operation schedule | LowEvaluatorTerms, LowMidEvalCost, LowMidBitCost | term-count and paper-level cost ledgers exist; a full concrete GFx/TM2 operation ledger for the assembled Mordell kernel remains open |
 
 The two new source modules `MordellCoefRecursive.lean` and
@@ -107,3 +107,26 @@ The table module is imported by the frequency-localized umbrella. It is source-a
 awaits the next local full-build confirmation. The h/g input constructors, concrete bounds
 for the error-budget recurrence, the factorial/rate-weighted `Rapprox` sum ledger,
 rational unit-phase reduction, and the complete kernel bit-cost model remain open.
+
+
+## Update (2026-12-22): rational fixed-point unit phases
+
+`FixedPointUnitPhase.lean` now handles rational phase inputs `a/b` with b>0:
+
+- `centeredResidue` chooses the Euclidean residue in [-b/2,b/2], and
+  `unitPhase_rat_centered` proves the phase is unchanged by this exact modular reduction.
+- `ratUnitPhaseAngle` converts the reduced angle 2πr/b into an integer at scale 2^q
+  using `piFx P` and `GFx.rdivG`. Its angle error is at most
+  `2^(-(q+1)) + 20(P+1)/2^P`.
+- `ratUnitPhaseFx` feeds that integer to `GFx.expIwide`. The theorem
+  `ratUnitPhaseFx_error` gives the resulting complex phase error, including both the
+  wide-exponential rounding error and the exponential Lipschitz remainder
+  `epsilon * exp(epsilon)`.
+- For q≥5 and P≥10 the wide-exponential input range is proved automatically:
+  `ratUnitPhaseAngle_abs_le_four` uses the centered-residue bound, a π-word error
+  of at most 1/4, and `Real.pi_lt_d4`. No caller-supplied range hypothesis remains.
+
+The module is imported by the frequency-localized umbrella. This source addition awaits the
+next local build. The remaining phase work is to instantiate these rational inputs directly
+from the normalized theta-recursion parameters, use them for every prefactor/boundary phase,
+and include the operation count in the full evaluator certificate.
