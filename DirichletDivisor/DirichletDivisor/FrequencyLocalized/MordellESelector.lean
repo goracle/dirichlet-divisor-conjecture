@@ -465,7 +465,6 @@ theorem mordellWatsonFxBudget_of_power_precision
     nlinarith [hcross]
   have hδ : 20 * ((P : ℝ) + 1) / 2 ^ P ≤ 1 / 4 :=
     piFx_error_le_quarter P hP
-  have hδ0 : 0 ≤ 20 * ((P : ℝ) + 1) / 2 ^ P := by positivity
   have hfirst : 2 * (N : ℝ) * (1 / 2 : ℝ) ^ (p + 1) ≤ 1 / 8 := by
     have hNdiv : (N : ℝ) / (2 : ℝ) ^ p ≤ 1 / 8 := by
       rw [div_le_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ p)]
