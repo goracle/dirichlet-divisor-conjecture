@@ -298,7 +298,7 @@ r with error δ and ‖r‖≤R, then each new rounded multiplication costs 2^{-
 The envelope M=max(1,R+δ) controls both the exact and decoded factors. -/
 theorem mordellRateInvPowFx_error
     (p : ℕ) (a : GFx) (r : ℂ) (δ R : ℝ)
-    (hδ : 0 ≤ δ) (hR : 0 ≤ R)
+    (hδ : 0 ≤ δ)
     (ha : ‖GFx.val p a - r‖ ≤ δ)
     (hr : ‖r‖ ≤ R) :
     ∀ n : ℕ,
@@ -349,7 +349,7 @@ theorem mordellRateInvPowFx_error
       have hsplit : x * y - r ^ n * r =
           (x - r ^ n) * y + r ^ n * (y - r) := by ring
       have hih0 : 0 ≤ (n : ℝ) * (δ + 1 / 2 ^ p) * M ^ n := by positivity
-      have hMpow0 : 0 ≤ M ^ n := by positivity
+      have hMpow0 : 0 ≤ M ^ n := pow_nonneg hM0 n
       have hprod : ‖x * y - r ^ n * r‖ ≤
           (n : ℝ) * (δ + 1 / 2 ^ p) * M ^ (n + 1) +
             M ^ n * δ := by
@@ -428,7 +428,7 @@ def mordellFactorialRateWeightFx (p : ℕ) (rateInv : GFx) (j : ℕ) : GFx :=
 factor kept explicit rather than hidden in an asymptotic constant. -/
 theorem mordellFactorialRateWeightFx_error
     (p : ℕ) (rateInv : GFx) (j : ℕ) (r : ℂ) (δ R : ℝ)
-    (hδ : 0 ≤ δ) (hR : 0 ≤ R)
+    (hδ : 0 ≤ δ)
     (hrate : ‖GFx.val p rateInv - r‖ ≤ δ)
     (hrnorm : ‖r‖ ≤ R) :
     ‖GFx.val p (mordellFactorialRateWeightFx p rateInv j) -
@@ -439,7 +439,7 @@ theorem mordellFactorialRateWeightFx_error
   let f : GFx := mordellFactorialWord p j
   let w : GFx := mordellRateInvPowFx p rateInv (j + 1)
   have hpow := mordellRateInvPowFx_error p rateInv r δ R
-    hδ hR hrate hrnorm (j + 1)
+    hδ hrate hrnorm (j + 1)
   have hround := GFx.mulR_error p f w
   have hround' :
       ‖GFx.val p (GFx.mulR p f w) -
@@ -519,9 +519,6 @@ theorem mordellRapproxWeightFxRat_error
   have hδ : 0 ≤ δ := by
     dsimp [δ, mordellRateInvFxErrorBound]
     positivity
-  have hR : 0 ≤ R := by
-    dsimp [R]
-    positivity
   have hrate := ratInvFx_error p P Q hP vn vd hvn hvd v (by
     dsimp [v]
     exact hv)
@@ -533,7 +530,7 @@ theorem mordellRapproxWeightFxRat_error
     simp [v]
   have hbound := mordellFactorialRateWeightFx_error
     p (ratInvFx p P Q vn vd) j (mordellRate v)⁻¹ δ R
-    hδ hR (by
+    hδ (by
       simpa [δ, mordellRateInvFxErrorBound] using hrate) (by
       simpa [R] using hnorm)
   rw [mordellRapproxWeightFxRat, hweight]
