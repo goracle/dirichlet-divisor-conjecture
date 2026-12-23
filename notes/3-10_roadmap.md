@@ -5262,3 +5262,42 @@ the `N^(3/10+o(1))` conclusion.
 linear E workspace theorem. The new operand-sum module and its umbrella
 import are committed to `main` and need a targeted build followed by
 full `lake build`. No completion-percentage increase is claimed.
+
+
+## 2026-12-23 low-mode: selector and fallback-cutoff width reduction
+
+Added `MordellHalflineESelectorCutoffWidthSum.lean` and registered it
+in `FrequencyLocalized.lean`.
+
+The module proves generic Nat.log lemmas converting a certified
+power-of-two size bound into a bit-width bound, then applies product and
+sum width inequalities to the exact source-level polynomial expressions.
+
+The Watson selector's raw parameter envelope is now bounded by an
+explicit sum involving only the primitive widths of
+`N, sn, sd, M, vd`. The false-selector cutoff-constructor envelope is
+similarly bounded by an explicit sum involving only the primitive widths
+of `N, sn, sd, vd, m`. In particular, widths of the large products
+`(4*N+2)*vd^2*sn`, `8*(4*N+2)`, and the cutoff
+`8*(4*N+2)+m` have been opened into sums of factor widths.
+
+The theorem
+`mordellHalflineEWorkspaceExplicitOperandSumBudget_le_selectorCutoffReduced`
+substitutes these primitive-width sums into the common E operand
+envelope, and
+`mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_selectorCutoffReducedOperandSum`
+propagates the reduction through the complete half-line/remainder
+schoolbook estimate. The remainder term is unchanged.
+
+**Remaining:** reduce the other derived-product widths in the Watson and
+entire-series rational constructors and in the initial square-root
+workspaces; bound the remaining core ratio/chain terms and the concrete
+remainder workspace; then apply the actual low-mode parameter schedule,
+integrate the small-`tau` branch, and close the global low-mode
+evaluator theorem. No `N^(3/10+o(1))` conclusion is claimed yet.
+
+**Validation state:** the user's latest green build validates
+`MordellHalflineEOperandSumBound.lean`. The new selector/cutoff width
+reduction module and its umbrella import are committed to `main` and
+need a targeted build followed by full `lake build`. No
+completion-percentage increase is claimed.
