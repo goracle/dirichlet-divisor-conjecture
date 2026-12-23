@@ -436,5 +436,51 @@ theorem mordellEntireFxProgram_fits
       mordellEntireStartBitBudget, mordellEntireRatioBitBudget,
       sumWidth, termWidth, chainWidth, A, B, W, wFx, E0, O0, oWord] using hIm
 
+
+/-! ## The actual Nat/Bool dispatcher -/
+
+/-- Branch-dependent output width for the fully executable E dispatcher. -/
+def mordellEFxEffectiveProgramBitBudget
+    (p P Q m N sn sd vn vd : ℕ) : ℕ :=
+  if mordellWatsonSafeSelector N sn sd vn vd then
+    mordellWatsonProgramBitBudget p P Q N sn sd vn vd
+  else
+    mordellEntireProgramBitBudget p P vn vd sn sd
+      (mordellEntireCutoff sn sd vn vd m)
+
+/-- The complete Nat/Bool E dispatcher has a branch-specific uniform
+coordinate-width certificate. The true selector case uses its certified
+positive-v premise to discharge the Watson input-width theorem; the false
+case uses the integer-cutoff entire-series width theorem. -/
+theorem mordellEFxEffectiveProgram_fits
+    (p P Q m N sn sd vn vd : ℕ)
+    (hP : 10 ≤ P) (hsn : 0 < sn) (hsd : 0 < sd) (hvd : 0 < vd) :
+    (mordellEFxEffective p P Q sn sd vn vd m N).re.natAbs <
+        2 ^ mordellEFxEffectiveProgramBitBudget p P Q m N sn sd vn vd ∧
+    (mordellEFxEffective p P Q sn sd vn vd m N).im.natAbs <
+        2 ^ mordellEFxEffectiveProgramBitBudget p P Q m N sn sd vn vd := by
+  by_cases hsel : mordellWatsonSafeSelector N sn sd vn vd = true
+  · have hcond :
+        0 < vn ∧
+          (4 * N + 2) * vd ^ 2 * sn ≤ 3 * vn ^ 2 * sd :=
+      of_decide_eq_true (by
+        simpa [mordellWatsonSafeSelector] using hsel)
+    rw [mordellEFxEffective_watson_branch
+      p P Q sn sd vn vd m N hsel]
+    simpa [mordellEFxEffectiveProgramBitBudget, hsel] using
+      (mordellWatsonFxProgram_fits p P Q N sn sd vn vd
+        hP hsd hcond.1)
+  · have hfalse :
+        mordellWatsonSafeSelector N sn sd vn vd = false := by
+      cases hs : mordellWatsonSafeSelector N sn sd vn vd with
+      | false => rfl
+      | true => exact (hsel hs).elim
+    rw [mordellEFxEffective_entire_branch
+      p P Q sn sd vn vd m N hfalse]
+    simpa [mordellEFxEffectiveProgramBitBudget, hfalse] using
+      (mordellEntireFxProgram_fits p P
+        (mordellEntireCutoff sn sd vn vd m)
+        vn vd sn sd hvd hsn)
+
 end ThreeTen
 end DirichletDivisor
