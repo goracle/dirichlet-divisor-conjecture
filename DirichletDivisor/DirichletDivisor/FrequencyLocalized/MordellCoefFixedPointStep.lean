@@ -115,7 +115,9 @@ theorem mordellCoefRecStepFx_error
       _ ≤ ∑ _i ∈ Finset.range (n + 1),
           (1 / 2 ^ p + δh * Bc + (Bh + δh) * δc) :=
         Finset.sum_le_sum (fun i hi => hterm i hi)
-      _ = (n + 1 : ℝ) * (1 / 2 ^ p + δh * Bc + (Bh + δh) * δc) := by simp
+      _ = (n + 1 : ℝ) * (1 / 2 ^ p + δh * Bc + (Bh + δh) * δc) := by
+        simp
+        ring
   have hvalue :
       GFx.val p (mordellCoefRecStepFx p n gHat hHat cHat) =
         GFx.val p gHat -
