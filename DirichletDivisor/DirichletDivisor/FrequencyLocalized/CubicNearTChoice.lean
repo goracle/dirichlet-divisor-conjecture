@@ -2,6 +2,7 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.CubicNearRange
 public import DirichletDivisor.FrequencyLocalized.CubicNearExplicitT
+public import DirichletDivisor.FrequencyLocalized.LowMode
 
 @[expose] public section
 
@@ -11,42 +12,16 @@ set_option linter.style.whitespace false
 # Explicit Taylor degree for the near partition (Lemma 5.3, near part)
 
 In the near range of `CubicNearRange` (`N = 4l+4`, `|t| ≤ 2l+2`, `z - w ≤ 2`) the per-piece Taylor
-argument `c = 2π|t|·((z-w)/N)/2` is at most `π`.  Hence `c^T/T! ≤ 2^{-T}` once `T ≥ 18`, and the
+argument `c = 2π|t|·((z-w)/N)/2` is at most `π`.  Hence `c^T/T! ≤ 2^{-T}` once `T ≥ 23`, and the
 Taylor-tail hypothesis `hTay` of `near_partition_explicit_T` holds as soon as
-`8(s+1) ≤ η 2^T`, i.e. for `T = max 18 (⌈log₂(8(s+1)/η)⌉)`: **degree `O(log(s/η))`**.
+`8(s+1) ≤ η 2^T`, i.e. for `T = max 23 (⌈log₂(8(s+1)/η)⌉)`: **degree `O(log(s/η))`**.
 -/
 
 namespace DirichletDivisor
 namespace ThreeTen
 
-/-- `c^T/T! ≤ 2^{-T}` once `T ≥ 2 e c`. -/
-theorem pow_div_factorial_le_half_pow (c : ℝ) (hc : 0 ≤ c) (T : ℕ)
-    (h : 2 * Real.exp 1 * c ≤ (T : ℝ)) : c ^ T / (T.factorial : ℝ) ≤ (1 / 2 : ℝ) ^ T := by
-  have hfac : (0 : ℝ) < (T.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos T
-  have hE : (0 : ℝ) < Real.exp 1 ^ T := by positivity
-  have h1 := Real.pow_div_factorial_le_exp (T : ℝ) (Nat.cast_nonneg T) T
-  rw [div_le_iff₀ hfac] at h1
-  have hexp : Real.exp (T : ℝ) = Real.exp 1 ^ T := by
-    rw [← Real.exp_nat_mul, mul_one]
-  rw [hexp] at h1
-  have hce : c * Real.exp 1 ≤ (T : ℝ) / 2 := by linarith
-  have h2 : (c * Real.exp 1) ^ T ≤ ((T : ℝ) / 2) ^ T :=
-    pow_le_pow_left₀ (by positivity) hce T
-  rw [mul_pow, div_pow] at h2
-  have h3 : c ^ T * Real.exp 1 ^ T ≤ (T.factorial : ℝ) / 2 ^ T * Real.exp 1 ^ T := by
-    calc c ^ T * Real.exp 1 ^ T ≤ (T : ℝ) ^ T / 2 ^ T := h2
-      _ ≤ Real.exp 1 ^ T * (T.factorial : ℝ) / 2 ^ T := by
-        gcongr
-      _ = (T.factorial : ℝ) / 2 ^ T * Real.exp 1 ^ T := by ring
-  have h4 : c ^ T ≤ (T.factorial : ℝ) / 2 ^ T := le_of_mul_le_mul_right h3 hE
-  rw [div_le_iff₀ hfac]
-  have h5 : (1 / 2 : ℝ) ^ T * (T.factorial : ℝ) = (T.factorial : ℝ) / 2 ^ T := by
-    rw [one_div, inv_pow]; ring
-  rw [h5]
-  exact h4
-
 /-- The Taylor-tail hypothesis `hTay` of `near_partition_explicit_T` in the near range. -/
-theorem near_hTay_of_range (s l T : ℕ) (hT : 18 ≤ T) (t w z R η : ℝ) (hwz : w ≤ z)
+theorem near_hTay_of_range (s l T : ℕ) (hT : 23 ≤ T) (t w z R η : ℝ) (hwz : w ≤ z)
     (hz : z - w ≤ 2) (ht : |t| ≤ 2 * l + 2) (hR0 : 0 ≤ R) (hR : R ≤ 1) (hη : 0 < η)
     (hTη : 8 * ((s : ℝ) + 1) ≤ η * 2 ^ T) :
     ((s + 1 : ℕ) : ℝ) * R ^ l *
@@ -72,11 +47,9 @@ theorem near_hTay_of_range (s l T : ℕ) (hT : 18 ≤ T) (t w z R η : ℝ) (hwz
   have hcle : Real.pi * (|t| * ((z - w) / N)) ≤ 3.15 := by
     have := mul_le_mul_of_nonneg_left hth Real.pi_pos.le
     linarith [Real.pi_lt_d2]
-  have hec : Real.exp 1 * (Real.pi * (|t| * ((z - w) / N))) ≤ 2.72 * 3.15 :=
-    mul_le_mul (by linarith [Real.exp_one_lt_d9]) hcle hc0 (by norm_num)
-  have hT' : (18 : ℝ) ≤ (T : ℝ) := by exact_mod_cast hT
-  have h2ec : 2 * Real.exp 1 * (Real.pi * (|t| * ((z - w) / N))) ≤ (T : ℝ) := by
-    nlinarith
+  have hT' : (23 : ℝ) ≤ (T : ℝ) := by exact_mod_cast hT
+  have h2ec : 7 * (Real.pi * (|t| * ((z - w) / N))) ≤ (T : ℝ) := by
+    linarith
   have hpow := pow_div_factorial_le_half_pow _ hc0 T h2ec
   set A : ℝ := (Real.pi * (|t| * ((z - w) / N))) ^ T / (T.factorial : ℝ) with hA
   have hA0 : 0 ≤ A := by positivity
