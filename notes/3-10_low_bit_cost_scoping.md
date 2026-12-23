@@ -44,3 +44,31 @@ Items 1 and 2 are the next Lean targets.
 - Both modules are imported by the frequency-localized umbrella. These are source additions and
   **await the next local build**. They do not yet constitute a fixed-point implementation or bit-cost
   theorem for the recurrence.
+
+
+## Update (2026-12-22): recursive remainder coefficients and current primitive status
+
+The fixed-point primitive audit above is now partially superseded by the following source:
+
+| Primitive | Current Lean source | Status |
+|---|---|---|
+| Gaussian moments and recurrence | MordellMoments | proved: M₀, M₁, and Mₙ₊₂ recurrence |
+| π, √2, and θ | FixedPointPi, FixedPointRecipSqrt | integer constructors and explicit approximation bounds present |
+| Rounded complex multiplication, reciprocal, division | FixedPointArith, FixedPointHorner, FixedPointRecipSqrt | integer operations and error bounds present |
+| Entire and Watson kernel branches | FixedPointEntire, FixedPointEntireInputs, FixedPointWatson, FixedPointWatsonInputs | separate fixed-point branch approximants and error theorems present |
+| Sech-Gaussian Taylor coefficients | MordellCoefRecursion, MordellCoefRecursive | analytic convolution identity plus a finite coefficient recurrence, with exact identification to the Cauchy coefficients |
+| Remainder / half-line / Mordell kernel composition | MordellRemainderRecursive | recurrence-based versions are source-added and proved exactly equal to the analytic approximants; parameterized accuracy transfers unchanged |
+| General unitPhase inputs in thetaPrefactor/thetaBoundary | TruncatedThetaReduction, FixedPointExpWide | exp(i t) is fixed-point certified for |t|≤4; exact rational range reduction and conversion of arbitrary rational phases to its integer input are still open |
+| Low-mode bit-operation schedule | LowEvaluatorTerms, LowMidEvalCost, LowMidBitCost | term-count and paper-level cost ledgers exist; a full concrete GFx/TM2 operation ledger for the assembled Mordell kernel remains open |
+
+The two new source modules `MordellCoefRecursive.lean` and
+`MordellRemainderRecursive.lean` are imported by the frequency-localized umbrella.
+They remove the Cauchy-series definition from the implementation-facing coefficient
+specification and connect the finite recurrence directly to the kernel approximation with
+no additional analytic error. **These additions await the next local build confirmation.**
+
+The remaining implementation-critical work is to generate the convolution inputs and recurrence
+inside GFx at a chosen precision, propagate fixed-point error through the coefficient table and
+the remainder sum, implement rational unitPhase range reduction for the theta prefactor/boundary,
+and then connect the complete kernel program to a bit-operation count. The existing entire and
+Watson fixed-point branches are ingredients, not yet a selector/program for the whole kernel.
