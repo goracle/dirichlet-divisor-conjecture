@@ -152,8 +152,7 @@ theorem fftFactors_flatMap_length (l : List ℕ) :
   induction l with
   | nil => simp
   | cons a l ih =>
-    simp only [List.flatMap_cons, List.length_append, ih, List.length_cons]
-    omega
+    simp [List.flatMap_cons, ih] <;> omega
 
 theorem fftFactors_length (T : ℕ) : (fftFactors T).length = 2 * T + 1 := by
   unfold fftFactors
