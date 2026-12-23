@@ -253,9 +253,7 @@ theorem thetaPrefactorFx_error (q P S D : ℕ) (z τ : ℝ)
     (thetaPrefactorPhaseFx q P S D z τ hz hτ hτ0 hτ4)
   have hA0 : 0 ≤ A := by positivity
   have hAcast : ‖(A : ℂ)‖ = A := by
-    dsimp [A]
-    rw [Complex.norm_real, Real.norm_of_nonneg]
-    positivity
+    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hA0]
   have hU : ‖U‖ = 1 := by
     dsimp [U]
     exact unitPhase_norm _
