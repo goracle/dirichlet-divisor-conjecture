@@ -319,10 +319,10 @@ theorem mordellKernelBoundarySignedConcreteMagnitudeBound_le_of_arg_abs_le
         (mordellCenteredShiftMagnitude R.shift : ℝ) *
           (2 / Real.sqrt (2 * τ))
         ≤ 4 / Real.sqrt (2 * τ) + 2 * (2 / Real.sqrt (2 * τ)) := by
-          exact add_le_add_left
+          exact add_le_add le_rfl
             (mul_le_mul_of_nonneg_right hshiftR
               (show (0 : ℝ) ≤ 2 / Real.sqrt (2 * τ) from
-                div_nonneg (by norm_num) hroot.le)) _
+                div_nonneg (by norm_num) hroot.le))
     _ = 8 / Real.sqrt (2 * τ) := by ring
 
 /-- Rationality of τ turns the preceding magnitude bound into the simple
@@ -393,13 +393,15 @@ theorem mordellKernelBoundarySignedConcreteMagnitudeBound_zero_le_sqrtD
 magnitude by its normalized bound two and the exact kernel magnitude by
 8√D. The centered arithmetic error remains explicit. -/
 noncomputable def thetaEvalFixedPointConcreteBoundaryErrorBoundCap
-    (q P Q C N Jr K S D boundaryM boundaryN sn sd : ℕ)
+    (q P Q C N Jr K S D boundaryM boundaryN : ℕ)
     (z τ : ℝ) (hz : ThetaZRat S z) (hτ : ThetaTauRat D τ)
     (hτpos : 0 < τ) : ℝ :=
   let R := mordellKernelBoundaryCenteredRep
     S D boundaryM boundaryN z τ hz hτ
   let εCenter := mordellKernelCenteredConcreteErrorBound
-    q P Q C N Jr K (2 * S * D) sn sd τ R
+    q P Q C N Jr K (2 * S * D)
+    (thetaTauRat_natRep D τ hτ hτpos).numerator
+    (thetaTauRat_natRep D τ hτ hτpos).denominator τ R
     (4 / Real.sqrt (2 * τ))
   1 / 2 ^ (q + 2) +
     (1 / 2) *
@@ -411,20 +413,22 @@ noncomputable def thetaEvalFixedPointConcreteBoundaryErrorBoundCap
 /-- The original signed-boundary error budget is dominated by the cap
 whenever the actual boundary argument is in [-2,2]. -/
 theorem thetaEvalFixedPointConcreteBoundaryErrorBound_le_cap
-    (q P Q C N Jr K S D boundaryM boundaryN sn sd : ℕ)
+    (q P Q C N Jr K S D boundaryM boundaryN : ℕ)
     (z τ : ℝ) (hz : ThetaZRat S z) (hτ : ThetaTauRat D τ)
     (hτpos : 0 < τ)
     (harg : |mordellKernelBoundaryArg boundaryM boundaryN z τ| ≤ 2) :
     thetaEvalFixedPointConcreteBoundaryErrorBound
-        q P Q C N Jr K S D boundaryM boundaryN sn sd
-        z τ hz hτ (4 / Real.sqrt (2 * τ)) ≤
+        q P Q C N Jr K S D boundaryM boundaryN
+        z τ hz hτ hτpos (4 / Real.sqrt (2 * τ)) ≤
       thetaEvalFixedPointConcreteBoundaryErrorBoundCap
-        q P Q C N Jr K S D boundaryM boundaryN sn sd
+        q P Q C N Jr K S D boundaryM boundaryN
         z τ hz hτ hτpos := by
   let R := mordellKernelBoundaryCenteredRep
     S D boundaryM boundaryN z τ hz hτ
   let εCenter := mordellKernelCenteredConcreteErrorBound
-    q P Q C N Jr K (2 * S * D) sn sd τ R
+    q P Q C N Jr K (2 * S * D)
+    (thetaTauRat_natRep D τ hτ hτpos).numerator
+    (thetaTauRat_natRep D τ hτ hτpos).denominator τ R
     (4 / Real.sqrt (2 * τ))
   let εPhase := thetaRationalPhaseError q P
   let εShift := mordellKShiftGaussianFxErrorBound q P τ
@@ -433,20 +437,23 @@ theorem thetaEvalFixedPointConcreteBoundaryErrorBound_le_cap
       (mordellCenteredShiftMagnitude R.shift : ℝ) ≤ 2 := by
     exact_mod_cast hshift
   have hshiftErr : 0 ≤ εShift := by
+    dsimp [εShift, mordellKShiftGaussianFxErrorBound, thetaRationalPhaseError]
     positivity
   have hkernel :
       mordellKernelBoundarySignedConcreteErrorBound
-          q P Q C N Jr K S D boundaryM boundaryN sn sd
+          q P Q C N Jr K S D boundaryM boundaryN
+          (thetaTauRat_natRep D τ hτ hτpos).numerator
+          (thetaTauRat_natRep D τ hτ hτpos).denominator
           z τ hz hτ (4 / Real.sqrt (2 * τ)) ≤
         εCenter + 2 * εShift := by
     change
       εCenter + (mordellCenteredShiftMagnitude R.shift : ℝ) * εShift
         ≤ εCenter + 2 * εShift
-    exact add_le_add_left
-      (mul_le_mul_of_nonneg_right hshiftR hshiftErr) _
+    exact add_le_add le_rfl
+      (mul_le_mul_of_nonneg_right hshiftR hshiftErr)
   have hmag :=
     mordellKernelBoundarySignedConcreteMagnitudeBound_le_of_arg_abs_le
-      S D boundaryM boundaryN z τ hz hτ harg
+      S D boundaryM boundaryN z τ hz hτ hτpos harg
   have hphase : 0 ≤ εPhase := by
     dsimp [εPhase, thetaRationalPhaseError]
     positivity
@@ -465,23 +472,23 @@ theorem thetaEvalFixedPointConcreteBoundaryErrorBound_dual_le_cap
     (hzHalf : |z| ≤ 1 / 2) (hτpos : 0 < τ) (hτ4 : τ ≤ 1 / 4) :
     thetaEvalFixedPointConcreteBoundaryErrorBound
         q P Q C N Jr K S D (thetaDualLen n τ) n
-        z τ hz hτ (4 / Real.sqrt (2 * τ)) ≤
+        z τ hz hτ hτpos (4 / Real.sqrt (2 * τ)) ≤
       thetaEvalFixedPointConcreteBoundaryErrorBoundCap
         q P Q C N Jr K S D (thetaDualLen n τ) n
         z τ hz hτ hτpos ∧
     thetaEvalFixedPointConcreteBoundaryErrorBound
         q P Q C N Jr K S D 0 0
-        z τ hz hτ (4 / Real.sqrt (2 * τ)) ≤
+        z τ hz hτ hτpos (4 / Real.sqrt (2 * τ)) ≤
       thetaEvalFixedPointConcreteBoundaryErrorBoundCap
         q P Q C N Jr K S D 0 0
         z τ hz hτ hτpos := by
   constructor
   · exact thetaEvalFixedPointConcreteBoundaryErrorBound_le_cap
-      q P Q C N Jr K S D (thetaDualLen n τ) n sn sd
+      q P Q C N Jr K S D (thetaDualLen n τ) n
       z τ hz hτ hτpos
       (mordellKernelBoundaryArg_dual_abs_le n z τ hzHalf hτpos hτ4)
   · exact thetaEvalFixedPointConcreteBoundaryErrorBound_le_cap
-      q P Q C N Jr K S D 0 0 sn sd z τ hz hτ hτpos
+      q P Q C N Jr K S D 0 0 z τ hz hτ hτpos
       (mordellKernelBoundaryArg_zero_abs_le z τ hzHalf hτpos hτ4)
 
 end ThreeTen
