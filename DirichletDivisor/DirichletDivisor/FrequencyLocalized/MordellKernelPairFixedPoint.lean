@@ -105,7 +105,7 @@ theorem mordellHalfEffectiveWord_val
             ((-1 : ℂ) ^ l * GFx.val p (eHat l)).re +
           ((-1 : ℂ) ^ K * GFx.val p rHat).re
     rw [Int.cast_add, Int.cast_mul, Int.cast_sum, hsumRe, hsignKRe]
-    rw [Finset.sum_div]
+    rw [← Finset.sum_div]
     rw [htermRe]
     <;> field_simp
     <;> ring
@@ -116,7 +116,7 @@ theorem mordellHalfEffectiveWord_val
             ((-1 : ℂ) ^ l * GFx.val p (eHat l)).im +
           ((-1 : ℂ) ^ K * GFx.val p rHat).im
     rw [Int.cast_add, Int.cast_mul, Int.cast_sum, hsumIm, hsignKIm]
-    rw [Finset.sum_div]
+    rw [← Finset.sum_div]
     rw [htermIm]
     <;> field_simp
     <;> ring
