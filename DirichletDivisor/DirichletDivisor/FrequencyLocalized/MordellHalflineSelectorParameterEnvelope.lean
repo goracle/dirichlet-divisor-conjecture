@@ -58,8 +58,7 @@ theorem mordellHalflineSelectorWorkspaceValue_le_parameter
       mordellHalflineSelectorWorkspaceParameterEnvelopeValue
         N sn sd M vd := by
   have hsq : vn ^ 2 ≤ M ^ 2 := by
-    change vn * vn ≤ M * M
-    exact Nat.mul_le_mul hvn hvn
+    exact Nat.pow_le_pow_left hvn 2
   have hthree : 3 * vn ^ 2 ≤ 3 * M ^ 2 :=
     Nat.mul_le_mul_left 3 hsq
   have hthreeSd : 3 * vn ^ 2 * sd ≤ 3 * M ^ 2 * sd :=
@@ -115,8 +114,7 @@ theorem mordellEntireCutoff_le_parameter
     mordellEntireCutoff sn sd vn vd m ≤
       mordellHalflineEntireCutoffIndexParameterBound sd M m := by
   have hsq : vn ^ 2 ≤ M ^ 2 := by
-    change vn * vn ≤ M * M
-    exact Nat.mul_le_mul hvn hvn
+    exact Nat.pow_le_pow_left hvn 2
   have h8 : 8 * vn ^ 2 ≤ 8 * M ^ 2 :=
     Nat.mul_le_mul_left 8 hsq
   have hnum : 8 * vn ^ 2 * sd ≤ 8 * M ^ 2 * sd :=
@@ -172,8 +170,7 @@ theorem mordellEntireCutoffWorkspaceValue_le_parameter
       mordellHalflineCutoffWorkspaceParameterEnvelopeValue
         sn sd M vd m := by
   have hsq : vn ^ 2 ≤ M ^ 2 := by
-    change vn * vn ≤ M * M
-    exact Nat.mul_le_mul hvn hvn
+    exact Nat.pow_le_pow_left hvn 2
   have h8 : 8 * vn ^ 2 ≤ 8 * M ^ 2 :=
     Nat.mul_le_mul_left 8 hsq
   have hnum : 8 * vn ^ 2 * sd ≤ 8 * M ^ 2 * sd :=
@@ -189,6 +186,7 @@ theorem mordellEntireCutoffWorkspaceValue_le_parameter
       mordellEntireCutoff sn sd vn vd m ≤
         mordellHalflineEntireCutoffIndexParameterBound sd M m :=
     mordellEntireCutoff_le_parameter sn sd vn vd M m hvn
+  unfold mordellHalflineEntireCutoffIndexParameterBound at hcut
   unfold mordellEntireCutoffWorkspaceValue
     mordellHalflineCutoffWorkspaceParameterEnvelopeValue
     mordellHalflineEntireCutoffIndexParameterBound
@@ -237,7 +235,7 @@ theorem mordellHalflineParameterSelectorAndCutoffWorkspaceMax_le
         N sn sd M vd)
       (mordellHalflineCutoffWorkspaceParameterEnvelope
         sn sd M vd m) := by
-  exact max_le
+  exact max_le_max
     (mordellHalflineParameterSelectorWorkspaceMax_le N sn sd M vd)
     (mordellHalflineParameterCutoffWorkspaceMax_le sn sd M vd m)
 
