@@ -146,5 +146,52 @@ theorem mordellHalfEffectiveFx_error
           halfErrBd σ u K m N Jr :=
         add_le_add hrecursive happrox'
 
+
+/-- Concrete remainder specialization of the half-line assembly. The
+coefficient table and factorial/reciprocal-rate weight words are supplied by
+the existing rational fixed-point remainder theorem; only the shifted E
+sample stream remains as an explicit input. -/
+theorem mordellHalfEffectiveFx_error_to_recursiveApprox_concreteRemainder
+    (p P Q N Jr sn sd : ℕ) (σ u : ℝ) (K : ℕ)
+    (hsd : 0 < sd) (hσ : σ = (sn : ℝ) / sd) (hJr : Jr ≤ N)
+    (hP : 10 ≤ P) (vn : ℤ) (vd : ℕ)
+    (hvn : 0 < vn) (hvd : 0 < vd)
+    (hv : u + K = (vn : ℝ) / vd)
+    (eHat : ℕ → GFx) (δE : ℕ → ℝ)
+    (hδE : ∀ l, l < K → 0 ≤ δE l)
+    (hE : ∀ l, l < K →
+      ‖GFx.val p (eHat l) -
+          Eapprox σ (u + (2 * (l : ℝ) + 1) / 2) N N‖ ≤ δE l) :
+    ‖mordellHalfEffectiveFx p K eHat
+        (mordellRapproxConcreteSumFx p P Jr sn sd
+          (fun j => mordellRapproxWeightFxRat p P Q vn vd j)) -
+        halfApproxRecursive σ u K N N Jr‖ ≤
+      2 * ∑ l ∈ Finset.range K, δE l +
+        (Jr : ℝ) *
+          (1 / 2 ^ p +
+            mordellCoefFxConcreteErrorBudget σ p P N Jr sn sd *
+              mordellRapproxWeightFxRatNormSum Jr u K +
+            (mordellCoefRecFiniteNormBound σ N +
+              mordellCoefFxConcreteErrorBudget σ p P N Jr sn sd) *
+              mordellRapproxWeightFxRatErrorSum p P Q Jr u K) := by
+  let δR : ℝ :=
+    (Jr : ℝ) *
+      (1 / 2 ^ p +
+        mordellCoefFxConcreteErrorBudget σ p P N Jr sn sd *
+          mordellRapproxWeightFxRatNormSum Jr u K +
+        (mordellCoefRecFiniteNormBound σ N +
+          mordellCoefFxConcreteErrorBudget σ p P N Jr sn sd) *
+          mordellRapproxWeightFxRatErrorSum p P Q Jr u K)
+  have hR := mordellRapproxRecursiveConcrete_error_rat
+    σ u p P Q N Jr sn sd K vn vd hsd hσ hJr hP hvn hvd hv
+  have hδR : 0 ≤ δR := by
+    dsimp [δR]
+    exact (norm_nonneg _).trans hR
+  exact mordellHalfEffectiveFx_error_to_recursiveApprox
+    p K Jr σ u N N eHat
+    (mordellRapproxConcreteSumFx p P Jr sn sd
+      (fun j => mordellRapproxWeightFxRat p P Q vn vd j))
+    δE δR hδE hδR hE hR
+
 end ThreeTen
 end DirichletDivisor
