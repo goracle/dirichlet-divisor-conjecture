@@ -307,8 +307,7 @@ theorem mordellKernelBoundarySignedConcreteMagnitudeBound_le_of_arg_abs_le
       8 / Real.sqrt (2 * τ) := by
   let R := mordellKernelBoundaryCenteredRep
     S D boundaryM boundaryN z τ hz hτ
-  have hshift := mordellCenteredShiftMagnitude_le_two R (by
-    simpa [R, mordellKernelBoundaryCenteredRep_decomp] using harg)
+  have hshift := mordellCenteredShiftMagnitude_le_two R harg
   have hshiftR :
       (mordellCenteredShiftMagnitude R.shift : ℝ) ≤ 2 := by
     exact_mod_cast hshift
@@ -361,6 +360,33 @@ theorem mordellKernelBoundarySignedConcreteMagnitudeBound_le_sqrtD
         ≤ 8 / Real.sqrt (2 * τ) := hboundary
     _ ≤ 8 * Real.sqrt (D : ℝ) := by
       exact mul_le_mul_of_nonneg_left hrecip (by norm_num)
+
+
+/-- The nonzero theta-boundary kernel has the uniform 8√D magnitude bound
+at every normalized recursion level. -/
+theorem mordellKernelBoundarySignedConcreteMagnitudeBound_dual_le_sqrtD
+    (S D n : ℕ) (z τ : ℝ)
+    (hz : ThetaZRat S z) (hτ : ThetaTauRat D τ)
+    (hzHalf : |z| ≤ 1 / 2) (hτpos : 0 < τ) (hτ4 : τ ≤ 1 / 4) :
+    mordellKernelBoundarySignedConcreteMagnitudeBound
+        S D (thetaDualLen n τ) n z τ hz hτ
+        (4 / Real.sqrt (2 * τ)) ≤ 8 * Real.sqrt (D : ℝ) := by
+  exact mordellKernelBoundarySignedConcreteMagnitudeBound_le_sqrtD
+    S D (thetaDualLen n τ) n z τ hz hτ hτpos
+    (mordellKernelBoundaryArg_dual_abs_le n z τ hzHalf hτpos hτ4)
+
+/-- The zero-index theta-boundary kernel has the same uniform magnitude
+bound as the recursive boundary. -/
+theorem mordellKernelBoundarySignedConcreteMagnitudeBound_zero_le_sqrtD
+    (S D : ℕ) (z τ : ℝ)
+    (hz : ThetaZRat S z) (hτ : ThetaTauRat D τ)
+    (hzHalf : |z| ≤ 1 / 2) (hτpos : 0 < τ) (hτ4 : τ ≤ 1 / 4) :
+    mordellKernelBoundarySignedConcreteMagnitudeBound
+        S D 0 0 z τ hz hτ (4 / Real.sqrt (2 * τ)) ≤
+      8 * Real.sqrt (D : ℝ) := by
+  exact mordellKernelBoundarySignedConcreteMagnitudeBound_le_sqrtD
+    S D 0 0 z τ hz hτ hτpos
+    (mordellKernelBoundaryArg_zero_abs_le z τ hzHalf hτpos hτ4)
 
 end ThreeTen
 end DirichletDivisor
