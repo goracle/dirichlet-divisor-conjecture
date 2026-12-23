@@ -119,6 +119,24 @@ theorem thetaRatUnitPhaseError_nonneg (q P : ℕ) :
   unfold thetaRatUnitPhaseError
   positivity
 
+/-- Recursive error envelope for the power and partial-sum components
+of the binary geometric evaluator. -/
+noncomputable def thetaGeometricPairFxError (γ : ℝ) (p : ℕ) :
+    ℕ → ℝ × ℝ
+  | 0 => (0, 0)
+  | n + 1 =>
+      let m : ℕ := (n + 1) / 2
+      let ep := (thetaGeometricPairFxError γ p m).1
+      let es := (thetaGeometricPairFxError γ p m).2
+      let δ : ℝ := 1 / 2 ^ p
+      let ep2 := ep * (2 + ep) + δ
+      let es2 := es * (2 + ep) + (m : ℝ) * ep + δ
+      if (n + 1) % 2 = 0 then (ep2, es2)
+      else (ep2 * (1 + γ) + γ + δ, es2 + ep2)
+termination_by n => n
+decreasing_by
+  exact Nat.div_lt_self (by omega) (by omega)
+
 /-- One-step equation for the pair-error recurrence. -/
 theorem thetaGeometricPairFxError_succ (γ : ℝ) (p n : ℕ) :
     thetaGeometricPairFxError γ p (n + 1) =
