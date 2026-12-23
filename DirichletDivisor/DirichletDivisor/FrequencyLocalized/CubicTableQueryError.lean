@@ -113,6 +113,7 @@ theorem cubicQueryApprox_sub_le (D : ℕ) (δ₁ δ₂ δ₃ : ℝ) (T S : ℕ �
   rw [← mul_sub, norm_mul]
   have h2pi : ‖2 * (Real.pi : ℂ) * Complex.I‖ = 2 * Real.pi := by
     first
+      | (have h := norm_twoPiI_real 1; simp at h; exact h)
       | (have h := norm_twoPiI_real 1; simpa using h)
       | (simp [norm_mul, abs_of_pos Real.pi_pos])
       | (simp [norm_mul, abs_of_pos Real.pi_pos]; ring)
