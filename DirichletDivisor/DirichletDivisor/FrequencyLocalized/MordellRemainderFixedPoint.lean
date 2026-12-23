@@ -275,5 +275,266 @@ theorem mordellRapproxRecursiveConcrete_error
           simp
     _ ≤ _ := hsum
 
+
+/-! ### Concrete factorial / reciprocal-rate words -/
+
+/-- The exact fixed-point word for one. -/
+def mordellGFxOne (p : ℕ) : GFx := ⟨(2 : ℤ) ^ p, 0⟩
+
+theorem mordellGFxOne_val (p : ℕ) :
+    GFx.val p (mordellGFxOne p) = 1 := by
+  apply Complex.ext
+  · simp [GFx.val, mordellGFxOne]
+  · simp [GFx.val, mordellGFxOne]
+
+/-- Repeated rounded multiplication of a fixed-point approximation to a number. -/
+def mordellRateInvPowFx (p : ℕ) (a : GFx) : ℕ → GFx
+  | 0 => mordellGFxOne p
+  | n + 1 => GFx.mulR p (mordellRateInvPowFx p a n) a
+
+/-- Error ledger for the repeated-product word.  If the input word approximates
+r with error δ and ‖r‖≤R, then each new rounded multiplication costs 2^{-p}.
+The envelope M=max(1,R+δ) controls both the exact and decoded factors. -/
+theorem mordellRateInvPowFx_error
+    (p : ℕ) (a : GFx) (r : ℂ) (δ R : ℝ)
+    (hδ : 0 ≤ δ) (hR : 0 ≤ R)
+    (ha : ‖GFx.val p a - r‖ ≤ δ)
+    (hr : ‖r‖ ≤ R) :
+    ∀ n : ℕ,
+      ‖GFx.val p (mordellRateInvPowFx p a n) - r ^ n‖ ≤
+        (n : ℝ) * (δ + 1 / 2 ^ p) *
+          (max 1 (R + δ)) ^ n := by
+  let M : ℝ := max 1 (R + δ)
+  have hM1 : 1 ≤ M := by
+    dsimp [M]
+    exact le_max_left _ _
+  have hMR : R + δ ≤ M := by
+    dsimp [M]
+    exact le_max_right _ _
+  have hM0 : 0 ≤ M := le_trans (by norm_num) hM1
+  have hε : 0 ≤ (1 / 2 ^ p : ℝ) := by positivity
+  have hone : GFx.val p (mordellRateInvPowFx p a 0) = 1 := by
+    exact mordellGFxOne_val p
+  intro n
+  induction n with
+  | zero =>
+      rw [hone]
+      simp
+  | succ n ih =>
+      change
+        ‖GFx.val p (GFx.mulR p (mordellRateInvPowFx p a n) a) -
+            r ^ (n + 1)‖ ≤
+          ((n + 1 : ℕ) : ℝ) * (δ + 1 / 2 ^ p) * M ^ (n + 1)
+      rw [pow_succ]
+      let x : ℂ := GFx.val p (mordellRateInvPowFx p a n)
+      let y : ℂ := GFx.val p a
+      have hye : ‖y - r‖ ≤ δ := by
+        simpa [y] using ha
+      have hyn : ‖y‖ ≤ M := by
+        calc
+          ‖y‖ = ‖r + (y - r)‖ := by congr 1; ring
+          _ ≤ ‖r‖ + ‖y - r‖ := norm_add_le _ _
+          _ ≤ R + δ := add_le_add hr hye
+          _ ≤ M := hMR
+      have hrpow : ‖r ^ n‖ ≤ M ^ n := by
+        rw [norm_pow]
+        exact pow_le_pow_left₀ (norm_nonneg _) (le_trans hr (le_trans hMR (le_rfl))) n
+      have hih : ‖x - r ^ n‖ ≤
+          (n : ℝ) * (δ + 1 / 2 ^ p) * M ^ n := by
+        simpa [x, M] using ih
+      have hsplit : x * y - r ^ n * r =
+          (x - r ^ n) * y + r ^ n * (y - r) := by ring
+      have hprod : ‖x * y - r ^ n * r‖ ≤
+          (n : ℝ) * (δ + 1 / 2 ^ p) * M ^ (n + 1) +
+            M ^ n * δ := by
+        rw [hsplit]
+        calc
+          ‖(x - r ^ n) * y + r ^ n * (y - r)‖
+              ≤ ‖(x - r ^ n) * y‖ + ‖r ^ n * (y - r)‖ :=
+                norm_add_le _ _
+          _ = ‖x - r ^ n‖ * ‖y‖ + ‖r ^ n‖ * ‖y - r‖ := by
+                rw [norm_mul, norm_mul]
+          _ ≤ ((n : ℝ) * (δ + 1 / 2 ^ p) * M ^ n) * M +
+                M ^ n * δ := by
+                exact add_le_add
+                  (mul_le_mul hih hyn (norm_nonneg _) hM0)
+                  (mul_le_mul hrpow hye (norm_nonneg _) hδ)
+          _ = (n : ℝ) * (δ + 1 / 2 ^ p) * M ^ (n + 1) +
+                M ^ n * δ := by
+                rw [pow_succ]
+                ring
+      have hround := GFx.mulR_error p (mordellRateInvPowFx p a n) a
+      have hround' :
+          ‖GFx.val p (GFx.mulR p (mordellRateInvPowFx p a n) a) -
+              x * y‖ ≤ 1 / 2 ^ p := by
+        simpa [x, y] using hround
+      have hpow1 : 1 ≤ M ^ (n + 1) := one_le_pow₀ hM1
+      have hpowle : M ^ n ≤ M ^ (n + 1) := by
+        rw [pow_succ]
+        calc
+          M ^ n = M ^ n * 1 := by ring
+          _ ≤ M ^ n * M := mul_le_mul_of_nonneg_left hM1 (by positivity)
+      have hextra :
+          1 / 2 ^ p + M ^ n * δ ≤ (δ + 1 / 2 ^ p) * M ^ (n + 1) := by
+        calc
+          1 / 2 ^ p + M ^ n * δ
+              ≤ (1 / 2 ^ p) * M ^ (n + 1) + δ * M ^ (n + 1) :=
+                add_le_add
+                  (mul_le_mul_of_nonneg_left hpow1 hε)
+                  (mul_le_mul_of_nonneg_right hpowle hδ)
+          _ = (δ + 1 / 2 ^ p) * M ^ (n + 1) := by ring
+      calc
+        ‖GFx.val p (GFx.mulR p (mordellRateInvPowFx p a n) a) -
+            r ^ n * r‖
+            ≤ ‖GFx.val p (GFx.mulR p (mordellRateInvPowFx p a n) a) -
+                x * y‖ + ‖x * y - r ^ n * r‖ :=
+              norm_sub_le_norm_sub_add_norm_sub _ _ _
+        _ ≤ 1 / 2 ^ p +
+              ((n : ℝ) * (δ + 1 / 2 ^ p) * M ^ (n + 1) +
+                M ^ n * δ) := add_le_add hround' hprod
+        _ = (n : ℝ) * (δ + 1 / 2 ^ p) * M ^ (n + 1) +
+              (1 / 2 ^ p + M ^ n * δ) := by ring
+        _ ≤ (n : ℝ) * (δ + 1 / 2 ^ p) * M ^ (n + 1) +
+              (δ + 1 / 2 ^ p) * M ^ (n + 1) :=
+              add_le_add_left hextra _
+        _ = ((n + 1 : ℕ) : ℝ) * (δ + 1 / 2 ^ p) * M ^ (n + 1) := by
+              push_cast
+              ring
+
+/-- An exact scale-p word for the factorial. -/
+def mordellFactorialWord (p j : ℕ) : GFx :=
+  ⟨(j.factorial : ℤ) * (2 : ℤ) ^ p, 0⟩
+
+theorem mordellFactorialWord_val (p j : ℕ) :
+    GFx.val p (mordellFactorialWord p j) = (j.factorial : ℂ) := by
+  apply Complex.ext
+  · simp [GFx.val, mordellFactorialWord]
+    push_cast
+    field_simp
+  · simp [GFx.val, mordellFactorialWord]
+
+/-- Multiply the (j+1)-st reciprocal-rate power by the exact factorial word. -/
+def mordellFactorialRateWeightFx (p : ℕ) (rateInv : GFx) (j : ℕ) : GFx :=
+  GFx.mulR p (mordellFactorialWord p j)
+    (mordellRateInvPowFx p rateInv (j + 1))
+
+/-- Error of the factorialized reciprocal-rate word, with the power-growth
+factor kept explicit rather than hidden in an asymptotic constant. -/
+theorem mordellFactorialRateWeightFx_error
+    (p : ℕ) (rateInv : GFx) (j : ℕ) (r : ℂ) (δ R : ℝ)
+    (hδ : 0 ≤ δ) (hR : 0 ≤ R)
+    (hrate : ‖GFx.val p rateInv - r‖ ≤ δ)
+    (hrnorm : ‖r‖ ≤ R) :
+    ‖GFx.val p (mordellFactorialRateWeightFx p rateInv j) -
+        (j.factorial : ℂ) * r ^ (j + 1)‖ ≤
+      1 / 2 ^ p + (j.factorial : ℝ) *
+        ((j + 1 : ℝ) * (δ + 1 / 2 ^ p) *
+          (max 1 (R + δ)) ^ (j + 1)) := by
+  let f : GFx := mordellFactorialWord p j
+  let w : GFx := mordellRateInvPowFx p rateInv (j + 1)
+  have hpow := mordellRateInvPowFx_error p rateInv r δ R
+    hδ hR hrate hrnorm (j + 1)
+  have hround := GFx.mulR_error p f w
+  have hround' :
+      ‖GFx.val p (GFx.mulR p f w) -
+          GFx.val p f * GFx.val p w‖ ≤ 1 / 2 ^ p := by
+    simpa using hround
+  have hfac : GFx.val p f = (j.factorial : ℂ) := by
+    exact mordellFactorialWord_val p j
+  have hsplit :
+      GFx.val p (GFx.mulR p f w) -
+          (j.factorial : ℂ) * r ^ (j + 1) =
+        (GFx.val p (GFx.mulR p f w) - GFx.val p f * GFx.val p w) +
+          GFx.val p f * (GFx.val p w - r ^ (j + 1)) := by
+    rw [hfac]
+    ring
+  rw [hfac] at hsplit
+  rw [hsplit]
+  calc
+    ‖(GFx.val p (GFx.mulR p f w) - GFx.val p f * GFx.val p w) +
+        GFx.val p f * (GFx.val p w - r ^ (j + 1))‖
+        ≤ ‖GFx.val p (GFx.mulR p f w) - GFx.val p f * GFx.val p w‖ +
+            ‖GFx.val p f * (GFx.val p w - r ^ (j + 1))‖ := norm_add_le _ _
+    _ ≤ 1 / 2 ^ p + (j.factorial : ℝ) *
+          ((j + 1 : ℝ) * (δ + 1 / 2 ^ p) *
+            (max 1 (R + δ)) ^ (j + 1)) := by
+          rw [norm_mul, hfac]
+          have hfactnorm : ‖(j.factorial : ℂ)‖ = (j.factorial : ℝ) := by simp
+          rw [hfactnorm]
+          exact add_le_add hround'
+            (mul_le_mul_of_nonneg_left hpow (by positivity))
+
+/-- Convert the original quotient form of the remainder weight to a
+factorial times a reciprocal-rate power. -/
+theorem mordellRapproxWeight_eq_inv_pow (u : ℝ) (K j : ℕ) :
+    mordellRapproxWeight u K j =
+      (j.factorial : ℂ) * (mordellRate (u + K))⁻¹ ^ (j + 1) := by
+  unfold mordellRapproxWeight
+  rw [div_eq_mul_inv, inv_pow]
+
+/-- Error promised by the rational fixed-point reciprocal-rate constructor,
+propagated through the factorial and the (j+1)-st power. -/
+noncomputable def mordellRateInvFxErrorBound
+    (p P Q : ℕ) (v : ℝ) : ℝ :=
+  2 * (1 / 2 ^ (p + 1) +
+    (4 * (1 / 2 ^ Q) +
+      3 / 2 * (20 * ((P : ℝ) + 1) / 2 ^ P)) / (24 * v))
+
+/-- Uniform name for the per-index factorial/rate word error envelope. -/
+noncomputable def mordellRapproxWeightFxErrorBound
+    (p P Q j : ℕ) (v : ℝ) : ℝ :=
+  1 / 2 ^ p + (j.factorial : ℝ) *
+    ((j + 1 : ℝ) *
+      (mordellRateInvFxErrorBound p P Q v + 1 / 2 ^ p) *
+      (max 1 (1 / (6 * v) + mordellRateInvFxErrorBound p P Q v)) ^ (j + 1))
+
+/-- Concrete integer program for the factorial/rate weight, with v represented
+as the positive rational vn/vd. -/
+def mordellRapproxWeightFxRat
+    (p P Q : ℕ) (vn : ℤ) (vd j : ℕ) : GFx :=
+  mordellFactorialRateWeightFx p (ratInvFx p P Q vn vd) j
+
+/-- The rational input constructor now supplies the complete weight word and
+its explicit error bound against the analytic remainder weight.  The only
+parameters are the rational representation v=vn/vd and P≥10. -/
+theorem mordellRapproxWeightFxRat_error
+    (p P Q K : ℕ) (vn : ℤ) (vd : ℕ) (u : ℝ)
+    (hP : 10 ≤ P) (hvn : 0 < vn) (hvd : 0 < vd)
+    (hv : u + K = (vn : ℝ) / vd) (j : ℕ) :
+    ‖GFx.val p (mordellRapproxWeightFxRat p P Q vn vd j) -
+        mordellRapproxWeight u K j‖ ≤
+      mordellRapproxWeightFxErrorBound p P Q j (u + K) := by
+  let v : ℝ := u + K
+  let δ : ℝ := mordellRateInvFxErrorBound p P Q v
+  let R : ℝ := 1 / (6 * v)
+  have hvpos : 0 < v := by
+    dsimp [v]
+    rw [hv]
+    positivity
+  have hδ : 0 ≤ δ := by
+    dsimp [δ, mordellRateInvFxErrorBound]
+    positivity
+  have hR : 0 ≤ R := by
+    dsimp [R]
+    positivity
+  have hrate := ratInvFx_error p P Q hP vn vd hvn hvd v (by
+    dsimp [v]
+    exact hv)
+  have hnorm := norm_rate_inv_le v hvpos
+  have hweight :
+      mordellRapproxWeight u K j =
+        (j.factorial : ℂ) * (mordellRate v)⁻¹ ^ (j + 1) := by
+    rw [mordellRapproxWeight_eq_inv_pow]
+    simp [v]
+  have hbound := mordellFactorialRateWeightFx_error
+    p (ratInvFx p P Q vn vd) j (mordellRate v)⁻¹ δ R
+    hδ hR (by
+      simpa [δ, mordellRateInvFxErrorBound] using hrate) (by
+      simpa [R] using hnorm)
+  rw [mordellRapproxWeightFxRat, hweight]
+  simpa [mordellRapproxWeightFxErrorBound, δ, R, v,
+    mordellRateInvFxErrorBound] using hbound
+
+
 end ThreeTen
 end DirichletDivisor
