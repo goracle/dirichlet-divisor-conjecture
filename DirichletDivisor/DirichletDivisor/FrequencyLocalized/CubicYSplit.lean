@@ -81,7 +81,7 @@ theorem ysplit_integral {f : ℝ → ℂ} {K1 lo hi : ℝ} (hf : IntervalIntegra
   have i3 : IntervalIntegrable f volume hi K1 := ii_sub hf (h0.trans hlh) hK le_rfl
   have e1 := intervalIntegral.integral_add_adjacent_intervals i1 i2
   have e2 := intervalIntegral.integral_add_adjacent_intervals (i1.trans i2) i3
-  rw [e2, e1]
+  rw [← e2, ← e1]
 
 end ThreeTen
 end DirichletDivisor
