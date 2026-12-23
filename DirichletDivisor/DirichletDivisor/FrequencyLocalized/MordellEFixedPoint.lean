@@ -56,8 +56,9 @@ noncomputable def mordellEntireFxErrorBound
         (K : ℝ) *
           (mordellAmp σ v * Real.exp (mordellW σ v) *
               (1 / 2 ^ (p + 1) + εw) +
-            1 / 2 ^ p))
+            1 / 2 ^ p)))
 
+open Classical in
 /-- Select the arithmetic error bound using the same Watson/entire regime
 test as Eapprox. -/
 noncomputable def mordellEFxArithmeticErrorBound
@@ -106,10 +107,11 @@ theorem mordellEFx_error_to_Eapprox
   classical
   let σ : ℝ := (sn : ℝ) / sd
   let v : ℝ := (vn : ℝ) / vd
-  have hσ : 0 < σ := by dsimp [σ]; positivity
-  have hv : 0 < v := by dsimp [v]; positivity
+  have hσ : 0 < σ := div_pos (by exact_mod_cast hsn) (by exact_mod_cast hsd)
+  have hv0 : 0 ≤ v := by dsimp [v]; positivity
   by_cases h : useWatson σ v N
-  · have hvdReal : (0 : ℝ) < (vd : ℝ) := by exact_mod_cast hvd
+  · have hv : 0 < v := h.1
+    have hvdReal : (0 : ℝ) < (vd : ℝ) := by exact_mod_cast hvd
     have hvnReal : (0 : ℝ) < (vn : ℝ) := by
       have heq : (vn : ℝ) = v * (vd : ℝ) := by
         dsimp [v]
@@ -169,11 +171,11 @@ theorem mordellEFx_error_to_Eapprox
           simp
         have hval : GFx.val p O0 = 0 := by
           rw [hO0eq]
-          simp [GFx.val]
-        rw [hval, hterm]
+          apply Complex.ext <;> simp [GFx.val]
+        rw [hval, hterm, sub_zero, norm_zero]
         positivity
     have hE0 : ‖GFx.val p E0 - entireTerm σ v 0‖ ≤ α := by
-      have hle : (1 / 2 ^ p : ℝ) ≤ α := by dsimp [α]; positivity
+      have hle : (1 / 2 ^ p : ℝ) ≤ α := by dsimp [α]; gcongr <;> norm_num
       exact hE0Base.trans hle
     have hO0 : ‖GFx.val p O0 - entireTerm σ v 1‖ ≤ α := by
       simpa [α] using hO0Base
