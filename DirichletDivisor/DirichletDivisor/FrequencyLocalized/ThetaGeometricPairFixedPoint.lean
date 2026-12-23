@@ -100,6 +100,12 @@ binary power/sum error recurrence. -/
 theorem thetaGeomExactPhase_norm (z : ℝ) :
     ‖unitPhase z‖ = 1 := unitPhase_norm z
 
+/-- Exact square relation used by both binary branches. -/
+theorem thetaGeomExactPhase_pow_double (z : ℝ) (m : ℕ) :
+    unitPhase z ^ (2 * m) =
+      unitPhase z ^ m * unitPhase z ^ m := by
+  rw [show 2 * m = m * 2 by omega, pow_mul, pow_two]
+
 
 /-- The fixed-point representation of one. -/
 theorem thetaGeomOneFx_val (p : ℕ) :
@@ -434,20 +440,24 @@ theorem thetaGeometricPairFx_error
             have hExact := thetaGeometricPairExact_odd m z
             have hExactPower0 := congrArg Prod.fst hExact
             have hExactSum0 := congrArg Prod.snd hExact
+            have hpowDouble :
+                unitPhase z ^ (2 * m) = exactHalf.1 * exactHalf.1 := by
+              simpa [exactHalf, thetaGeometricPairExact] using
+                thetaGeomExactPhase_pow_double z m
             have hExactPower :
                 unitPhase z ^ (n + 1) =
                   (exactHalf.1 * exactHalf.1) * unitPhase z := by
-              rw [hindex]
-              simpa [exactHalf, thetaGeometricPairExact,
-                pow_mul, pow_two, Nat.mul_comm] using hExactPower0
+              rw [hindex, pow_succ, hpowDouble]
+            have hsumDouble :
+                thetaSum (2 * m) z 0 =
+                  exactHalf.2 * (1 + exactHalf.1) := by
+              simpa [exactHalf, thetaGeometricPairExact] using
+                thetaSum_zero_double m z
             have hExactSum :
                 thetaSum (n + 1) z 0 =
                   exactHalf.2 * (1 + exactHalf.1) +
                     exactHalf.1 * exactHalf.1 := by
-              rw [hindex]
-              rw [thetaSum_zero_double] at hExactSum0
-              simpa [exactHalf, thetaGeometricPairExact,
-                pow_mul, pow_two, Nat.mul_comm] using hExactSum0
+              rw [hindex, thetaSum_zero_odd, hsumDouble, hpowDouble]
             have ep2 :=
               (thetaGeometricPairFxError γ p m).1 *
                   (2 + (thetaGeometricPairFxError γ p m).1) +
