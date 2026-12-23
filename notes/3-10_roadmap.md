@@ -3492,7 +3492,7 @@ adds the two integer-only decisions that were missing from that assembly:
 - `mordellEntireBaseCutoff` is the integer quotient
   [
     leftlfloor
-      rac{8v_n^2s_d}{v_d^2s_n}
+      \frac{8v_n^2s_d}{v_d^2s_n}
     ightfloor+1.
   ]
   The theorem `mordellEntireBaseCutoff_spec` proves that it dominates
@@ -3787,9 +3787,9 @@ builds green. The next numerical bridge is now added in
 The key simplification is exact:
 [
  G_	au(x) =
- rac{2}{sqrt{2	au}},
-   operatorname{unitPhase}!left(-rac18-
-        rac{(x+1/2)^2}{4	au}ight)
+ \frac{2}{sqrt{2	au}},
+   operatorname{unitPhase}!left(-\frac18-
+        \frac{(x+1/2)^2}{4	au}ight)
  = -2i,	hetaPrefactor(x+1/2,	au).
 ]
 Thus no new exponential or phase implementation is needed. The module applies
