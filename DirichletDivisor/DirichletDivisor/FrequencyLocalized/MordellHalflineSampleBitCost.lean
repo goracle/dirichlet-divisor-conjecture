@@ -614,5 +614,81 @@ theorem mordellRemainderFullSchoolbookBitCost_le
   ring
 
 
+
+/-- Complete half-line plus concrete remainder primitive count. The
+remainder term includes its literal coefficient-input and per-weight
+rational constructors, in addition to the rounded-product table/weight
+core and exact additions/subtractions. -/
+def mordellHalfAndRemainderFullPrimitiveOperations
+    (p P Q m N sn sd : ℕ) (un : ℤ)
+    (ud K Jr : ℕ) : ℕ :=
+  mordellHalfBothEStreamsFullPrimitiveOperations
+      p P Q m N sn sd un ud K +
+    mordellRemainderFullPrimitiveOperations p P Q Jr
+
+/-- The full half-line/remainder primitive bound retains the exact
+positive and reflected sample branch envelopes, plus the explicit
+remainder constructor-and-core ledger. -/
+theorem mordellHalfAndRemainderFullPrimitiveOperations_le
+    (p P Q m N sn sd : ℕ) (un : ℤ) (ud K Jr : ℕ) :
+    mordellHalfAndRemainderFullPrimitiveOperations
+      p P Q m N sn sd un ud K Jr ≤
+      (∑ ell ∈ Finset.range K,
+        mordellEFxEffectiveFullPrimitiveOperationEnvelope
+          p P Q m N sn sd
+          (mordellHalfPositiveShiftNumerator un ud ell) (2 * ud)) +
+      (∑ ell ∈ Finset.range K,
+        mordellEFxEffectiveFullPrimitiveOperationEnvelope
+          p P Q m N sn sd
+          (mordellHalfNegativeShiftNumerator un ud ell) (2 * ud)) +
+      mordellRemainderFullPrimitiveOperations p P Q Jr := by
+  unfold mordellHalfAndRemainderFullPrimitiveOperations
+  exact Nat.add_le_add_right
+    (mordellHalfBothEStreamsFullPrimitiveOperations_le
+      p P Q m N sn sd un ud K) _
+
+/-- Combined schoolbook bit-cost model for the two E streams and the full
+literal remainder primitive ledger. Wrem covers every coefficient/rate/
+factorial integer temporary; the E samples retain their own computed W. -/
+def mordellHalfAndRemainderFullSchoolbookBitCost
+    (Cword p P Q m N sn sd : ℕ) (un : ℤ)
+    (ud K Jr Wrem : ℕ) : ℕ :=
+  mordellHalfBothEStreamsFullSchoolbookBitCost
+      Cword p P Q m N sn sd un ud K +
+    mordellRemainderFullSchoolbookBitCost Cword Wrem p P Q Jr
+
+/-- Combined bit-cost bound for both actual E sample streams and the full
+remainder constructors/table/weight arithmetic. -/
+theorem mordellHalfAndRemainderFullSchoolbookBitCost_le
+    (Cword p P Q m N sn sd : ℕ) (un : ℤ)
+    (ud K Jr Wrem : ℕ) :
+    mordellHalfAndRemainderFullSchoolbookBitCost
+      Cword p P Q m N sn sd un ud K Jr Wrem ≤
+      (∑ ell ∈ Finset.range K,
+        mordellEFxEffectiveFullPrimitiveOperationEnvelope
+          p P Q m N sn sd
+          (mordellHalfPositiveShiftNumerator un ud ell) (2 * ud) *
+        Cword *
+        mordellEFxEffectiveSampleWorkspace
+          p P Q m N sn sd
+          (mordellHalfPositiveShiftNumerator un ud ell) (2 * ud) ^ 2) +
+      (∑ ell ∈ Finset.range K,
+        mordellEFxEffectiveFullPrimitiveOperationEnvelope
+          p P Q m N sn sd
+          (mordellHalfNegativeShiftNumerator un ud ell) (2 * ud) *
+        Cword *
+        mordellEFxEffectiveSampleWorkspace
+          p P Q m N sn sd
+          (mordellHalfNegativeShiftNumerator un ud ell) (2 * ud) ^ 2) +
+      mordellRemainderFullPrimitiveOperations p P Q Jr *
+        Cword * Wrem ^ 2 := by
+  unfold mordellHalfAndRemainderFullSchoolbookBitCost
+  exact Nat.add_le_add
+    (mordellHalfBothEStreamsFullSchoolbookBitCost_le
+      Cword p P Q m N sn sd un ud K)
+    (mordellRemainderFullSchoolbookBitCost_le
+      Cword Wrem p P Q Jr)
+
+
 end ThreeTen
 end DirichletDivisor
