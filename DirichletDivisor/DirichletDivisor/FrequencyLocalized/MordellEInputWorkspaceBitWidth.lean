@@ -256,6 +256,102 @@ theorem mordellWatsonEInputWorkspace_components_le
   · exact le_trans (Nat.le_max_right _ _)
       (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _))
 
+/-- Multiplication-tree intermediates used to assemble rhoRe and
+ratInvRe are bounded by the corresponding sum-of-leaf-width budgets.
+This accounts for the square words and every product prefix before the
+final rdivG call. -/
+theorem mordellWatsonEInputProductTemporaries_fits
+    (p P Q sn sd vn vd : ℕ) :
+    mordellIntMul5Tree_fits
+      (2 ^ p : ℤ) (sn : ℤ) (2 ^ P : ℤ) (vd : ℤ) (vd : ℤ)
+      (mordellIntBitWidth (2 ^ p : ℤ))
+      (mordellIntBitWidth (sn : ℤ))
+      (mordellIntBitWidth (2 ^ P : ℤ))
+      (mordellIntBitWidth (vd : ℤ))
+      (mordellIntBitWidth (vd : ℤ))
+      (mordellIntBitWidth_spec (2 ^ p : ℤ))
+      (mordellIntBitWidth_spec (sn : ℤ))
+      (mordellIntBitWidth_spec (2 ^ P : ℤ))
+      (mordellIntBitWidth_spec (vd : ℤ))
+      (mordellIntBitWidth_spec (vd : ℤ)) ∧
+    mordellIntMul5Tree_fits
+      (2 : ℤ) (sd : ℤ) (piFx P) (vn : ℤ) (vn : ℤ)
+      (mordellIntBitWidth (2 : ℤ))
+      (mordellIntBitWidth (sd : ℤ))
+      (mordellIntBitWidth (piFx P))
+      (mordellIntBitWidth (vn : ℤ))
+      (mordellIntBitWidth (vn : ℤ))
+      (mordellIntBitWidth_spec (2 : ℤ))
+      (mordellIntBitWidth_spec (sd : ℤ))
+      (mordellIntBitWidth_spec (piFx P))
+      (mordellIntBitWidth_spec (vn : ℤ))
+      (mordellIntBitWidth_spec (vn : ℤ)) ∧
+    mordellIntMul4Chain_fits
+      (2 ^ p : ℤ) (sqrt2Fx Q : ℤ) (2 ^ P : ℤ) (vd : ℤ)
+      (mordellIntBitWidth (2 ^ p : ℤ))
+      (mordellIntBitWidth (sqrt2Fx Q : ℤ))
+      (mordellIntBitWidth (2 ^ P : ℤ))
+      (mordellIntBitWidth (vd : ℤ))
+      (mordellIntBitWidth_spec (2 ^ p : ℤ))
+      (mordellIntBitWidth_spec (sqrt2Fx Q : ℤ))
+      (mordellIntBitWidth_spec (2 ^ P : ℤ))
+      (mordellIntBitWidth_spec (vd : ℤ)) ∧
+    mordellIntMul4Chain_fits
+      (4 : ℤ) (2 ^ Q : ℤ) (piFx P) (vn : ℤ)
+      (mordellIntBitWidth (4 : ℤ))
+      (mordellIntBitWidth (2 ^ Q : ℤ))
+      (mordellIntBitWidth (piFx P))
+      (mordellIntBitWidth (vn : ℤ))
+      (mordellIntBitWidth_spec (4 : ℤ))
+      (mordellIntBitWidth_spec (2 ^ Q : ℤ))
+      (mordellIntBitWidth_spec (piFx P))
+      (mordellIntBitWidth_spec (vn : ℤ)) := by
+  exact ⟨
+    mordellIntMul5Tree_fits
+      (2 ^ p : ℤ) (sn : ℤ) (2 ^ P : ℤ) (vd : ℤ) (vd : ℤ)
+      (mordellIntBitWidth (2 ^ p : ℤ))
+      (mordellIntBitWidth (sn : ℤ))
+      (mordellIntBitWidth (2 ^ P : ℤ))
+      (mordellIntBitWidth (vd : ℤ))
+      (mordellIntBitWidth (vd : ℤ))
+      (mordellIntBitWidth_spec (2 ^ p : ℤ))
+      (mordellIntBitWidth_spec (sn : ℤ))
+      (mordellIntBitWidth_spec (2 ^ P : ℤ))
+      (mordellIntBitWidth_spec (vd : ℤ))
+      (mordellIntBitWidth_spec (vd : ℤ)),
+    mordellIntMul5Tree_fits
+      (2 : ℤ) (sd : ℤ) (piFx P) (vn : ℤ) (vn : ℤ)
+      (mordellIntBitWidth (2 : ℤ))
+      (mordellIntBitWidth (sd : ℤ))
+      (mordellIntBitWidth (piFx P))
+      (mordellIntBitWidth (vn : ℤ))
+      (mordellIntBitWidth (vn : ℤ))
+      (mordellIntBitWidth_spec (2 : ℤ))
+      (mordellIntBitWidth_spec (sd : ℤ))
+      (mordellIntBitWidth_spec (piFx P))
+      (mordellIntBitWidth_spec (vn : ℤ))
+      (mordellIntBitWidth_spec (vn : ℤ)),
+    mordellIntMul4Chain_fits
+      (2 ^ p : ℤ) (sqrt2Fx Q : ℤ) (2 ^ P : ℤ) (vd : ℤ)
+      (mordellIntBitWidth (2 ^ p : ℤ))
+      (mordellIntBitWidth (sqrt2Fx Q : ℤ))
+      (mordellIntBitWidth (2 ^ P : ℤ))
+      (mordellIntBitWidth (vd : ℤ))
+      (mordellIntBitWidth_spec (2 ^ p : ℤ))
+      (mordellIntBitWidth_spec (sqrt2Fx Q : ℤ))
+      (mordellIntBitWidth_spec (2 ^ P : ℤ))
+      (mordellIntBitWidth_spec (vd : ℤ)),
+    mordellIntMul4Chain_fits
+      (4 : ℤ) (2 ^ Q : ℤ) (piFx P) (vn : ℤ)
+      (mordellIntBitWidth (4 : ℤ))
+      (mordellIntBitWidth (2 ^ Q : ℤ))
+      (mordellIntBitWidth (piFx P))
+      (mordellIntBitWidth (vn : ℤ))
+      (mordellIntBitWidth_spec (4 : ℤ))
+      (mordellIntBitWidth_spec (2 ^ Q : ℤ))
+      (mordellIntBitWidth_spec (piFx P))
+      (mordellIntBitWidth_spec (vn : ℤ))⟩
+
 /-- The Watson branch's literal rational inputs, Machin words and
 sqrt2Fx radicand/output all fit the component workspaces above. -/
 theorem mordellWatsonEInputRawWorkspace_fits
