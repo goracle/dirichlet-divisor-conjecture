@@ -238,6 +238,20 @@ def mordellRemainderCoefficientRowSumBitBudget
   mordellRemainderCoefficientTermBitBudget G H Jr +
     mordellNatBitWidth Jr
 
+/-- The eleven raw temporaries of one `GFx.mulR` fit in `W` bits. -/
+abbrev MordellRemMulRRawFits (p : ℕ) (a b : GFx) (W : ℕ) : Prop :=
+  (a.re * b.re).natAbs < 2 ^ W ∧
+  (a.im * b.im).natAbs < 2 ^ W ∧
+  (a.re * b.im).natAbs < 2 ^ W ∧
+  (a.im * b.re).natAbs < 2 ^ W ∧
+  (a.re * b.re - a.im * b.im).natAbs < 2 ^ W ∧
+  (a.re * b.im + a.im * b.re).natAbs < 2 ^ W ∧
+  (2 * (a.re * b.re - a.im * b.im) + 2 ^ p).natAbs < 2 ^ W ∧
+  (2 * (a.re * b.im + a.im * b.re) + 2 ^ p).natAbs < 2 ^ W ∧
+  ((2 : ℤ) ^ (p + 1)).natAbs < 2 ^ W ∧
+  (GFx.mulR p a b).re.natAbs < 2 ^ W ∧
+  (GFx.mulR p a b).im.natAbs < 2 ^ W
+
 /-- For a row n with n+1≤Jr, every rounded-product raw temporary and
 every partial sumFx accumulator has a common source-derived bound.
 For i>n, the natural subtraction n-i is zero; this is harmless and lets
@@ -255,15 +269,9 @@ theorem mordellCoefRecStepFx_rawWorkspace_fits
     let Cmax := mordellRemainderCoefficientTableBitBudget G H Jr
     let oldTable := mordellCoefFxTable p gHat hHat n
     let terms := fun i => GFx.mulR p (hHat (i + 1)) (oldTable (n - i))
-    (∀ i < Jr,
-      mordellGFxMulR_rawTemporaries_fits p
-        (hHat (i + 1)) (oldTable (n - i)) H Cmax
-        (hh (i + 1) (by omega)).1
-        (hh (i + 1) (by omega)).2
-        (mordellCoefFxTable_coordinateBitWidth_fits
-          p G H Jr gHat hHat hg hh n (by omega) (n - i) (by omega)).1
-        (mordellCoefFxTable_coordinateBitWidth_fits
-          p G H Jr gHat hHat hg hh n (by omega) (n - i) (by omega)).2) ∧
+    (∀ i, i < Jr →
+      MordellRemMulRRawFits p (hHat (i + 1)) (oldTable (n - i))
+        (mordellGFxMulRWorkspaceBitBudget p H Cmax)) ∧
     (∀ k, k ≤ n + 1 →
       (GFx.sumFx terms k).re.natAbs <
         2 ^ mordellRemainderCoefficientRowSumBitBudget G H Jr ∧
@@ -744,14 +752,14 @@ def mordellRemainderConcreteCoefficientTableFullWorkspaceBitBudget
 width contracts required by the persistent-table recurrence theorem. -/
 theorem mordellRemainderConcreteCoefficientInputs_fit
     (p P sn sd Jr : ℕ) (hsd : 0 < sd) :
-    (∀ j, j ≤ Jr,
+    (∀ j, j ≤ Jr →
       (mordellGaussCoefInputFx p P sn sd j).re.natAbs <
           2 ^ mordellRemainderCoefficientInputWorkspaceBitBudget
             p P sn sd Jr ∧
       (mordellGaussCoefInputFx p P sn sd j).im.natAbs <
           2 ^ mordellRemainderCoefficientInputWorkspaceBitBudget
             p P sn sd Jr) ∧
-    (∀ j, j ≤ Jr,
+    (∀ j, j ≤ Jr →
       (mordellHCoefInputFx p P j).re.natAbs <
           2 ^ mordellRemainderCoefficientInputWorkspaceBitBudget
             p P sn sd Jr ∧
@@ -819,47 +827,19 @@ theorem mordellRemainderConcreteCoefficientRow_rawWorkspace_fits
     let Wfull :=
       mordellRemainderConcreteCoefficientTableFullWorkspaceBitBudget
         p P sn sd Jr
-    (∀ i < Jr,
-      mordellGFxMulR_rawTemporaries_fits p
+    (∀ i, i < Jr →
+      MordellRemMulRRawFits p
         (mordellHCoefInputFx p P (i + 1))
         (mordellCoefFxTable p
           (mordellGaussCoefInputFx p P sn sd)
           (mordellHCoefInputFx p P) n (n - i))
-        Winput
-        (mordellRemainderCoefficientTableBitBudget Winput Winput n)
-        (by
-          have h := mordellRemainderConcreteCoefficientInputs_fit
-            p P sn sd Jr hsd
-          exact (h.2 (i + 1) (by omega)).1)
-        (by
-          have h := mordellRemainderConcreteCoefficientInputs_fit
-            p P sn sd Jr hsd
-          exact (h.2 (i + 1) (by omega)).2)
-        (by
-          have hInputs := mordellRemainderConcreteCoefficientInputs_fit
-            p P sn sd Jr hsd
-          have hTable :=
-            mordellCoefFxTable_coordinateBitWidth_fits
-              p Winput Winput Jr
-              (mordellGaussCoefInputFx p P sn sd)
-              (mordellHCoefInputFx p P)
-              hInputs.1 hInputs.2 n (by omega) (n - i) (by omega)
-          exact hTable.1)
-        (by
-          have hInputs := mordellRemainderConcreteCoefficientInputs_fit
-            p P sn sd Jr hsd
-          have hTable :=
-            mordellCoefFxTable_coordinateBitWidth_fits
-              p Winput Winput Jr
-              (mordellGaussCoefInputFx p P sn sd)
-              (mordellHCoefInputFx p P)
-              hInputs.1 hInputs.2 n (by omega) (n - i) (by omega)
-          exact hTable.2)) ∧
+        (mordellGFxMulRWorkspaceBitBudget p Winput
+          (mordellRemainderCoefficientTableBitBudget Winput Winput Jr))) ∧
     (mordellRemainderCoefficientMulWorkspaceBitBudget
       p Winput Winput Jr ≤ Wfull) ∧
     (mordellRemainderCoefficientRowSumBitBudget
       Winput Winput Jr ≤ Wfull) ∧
-    (∀ k, k ≤ n + 1,
+    (∀ k, k ≤ n + 1 →
       (GFx.sumFx
         (fun i => GFx.mulR p
           (mordellHCoefInputFx p P (i + 1))
@@ -889,9 +869,9 @@ theorem mordellRemainderConcreteCoefficientRow_rawWorkspace_fits
       p Winput Winput Jr
   have hMul := hComponents.2.2.2.1
   have hSum := hComponents.2.2.2.2
-  exact ⟨by simpa [Winput, gHat, hHat] using hRow.1,
+  exact ⟨fun i hi => hRow.1 i hi,
     hMul, hSum,
-    by simpa [Winput, gHat, hHat] using hRow.2⟩
+    by first | exact hRow.2 | simpa [Winput, gHat, hHat] using hRow.2⟩
 
 
 end ThreeTen
