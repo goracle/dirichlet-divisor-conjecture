@@ -437,9 +437,6 @@ theorem thetaGeometricPairFx_error
                 thetaGeometricPairFx p unit (n + 1) =
                   thetaGeometricPairFxOdd p unit doubled := by
               simp [thetaGeometricPairFx, half, doubled, m, heven]
-            have hExact := thetaGeometricPairExact_odd m z
-            have hExactPower0 := congrArg Prod.fst hExact
-            have hExactSum0 := congrArg Prod.snd hExact
             have hpowDouble :
                 unitPhase z ^ (2 * m) = exactHalf.1 * exactHalf.1 := by
               simpa [exactHalf, thetaGeometricPairExact] using
@@ -542,6 +539,40 @@ noncomputable def thetaFixedPointGeometricLeafConcrete :
   word_error := by
     intro q P S n z hz hq hP
     exact thetaFixedPointGeometricLeaf_word_error q P S n z hz hq hP
+
+
+/-- Top-level recursive evaluator with the geometric leaf fully instantiated.
+The only remaining caller-supplied analytic contract is the centered
+paired-half-line magnitude oracle. -/
+noncomputable def thetaEvalFixedPointConcreteWithGeometricLeaf
+    (q P Q C N Jr K n S D : ℕ) (z τ : ℝ)
+    (hz : ThetaZRat S z) (hτRat : ThetaTauRat D τ)
+    (hτ4 : τ ≤ 1 / 4) : GFx :=
+  thetaEvalFixedPointConcrete thetaFixedPointGeometricLeafConcrete
+    q P Q C N Jr K n S D z τ hz hτRat hτ4
+
+/-- End-to-end error theorem with the division-free geometric leaf already
+instantiated. -/
+theorem thetaEvalFixedPointConcreteWithGeometricLeaf_error
+    (halfline : ThetaCenteredHalflineMagnitudeOracle)
+    (q P Q C N Jr K n S D : ℕ) (z τ : ℝ)
+    (hz : ThetaZRat S z) (hτRat : ThetaTauRat D τ)
+    (hτ0 : 0 ≤ τ) (hτ4 : τ ≤ 1 / 4)
+    (hq : 5 ≤ q) (hP : 10 ≤ P)
+    (hK : 1 ≤ K) (hJr : Jr ≤ N)
+    (hNprecision : 8 * (N : ℝ) ≤ 2 ^ (q + 2)) :
+    ‖GFx.val (q + 2)
+        (thetaEvalFixedPointConcreteWithGeometricLeaf
+          q P Q C N Jr K n S D z τ hz hτRat hτ4) -
+      thetaSum n z τ‖ ≤
+      thetaEvalFixedPointConcreteErrorAux
+        thetaFixedPointGeometricLeafConcrete halfline
+        q P Q C N Jr K (Nat.log 2 n + 1) n S D z τ hz hτRat hτ4 := by
+  unfold thetaEvalFixedPointConcreteWithGeometricLeaf
+  exact thetaEvalFixedPointConcrete_error
+    thetaFixedPointGeometricLeafConcrete halfline
+    q P Q C N Jr K n S D z τ hz hτRat hτ0 hτ4
+    hq hP hK hJr hNprecision
 
 end ThreeTen
 end DirichletDivisor
