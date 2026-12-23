@@ -348,5 +348,127 @@ theorem mordellHalfAndRemainderCorePrimitiveOperations_le
       (Nat.add_le_add_left
         (mordellRemainderCorePrimitiveOperations_le Jr) _)
 
+
+/-! ## Exact table and weighted-sum additions -/
+
+/-- Rounded products accumulated in the persistent coefficient table
+and in the factorial/rate-weighted sum have an exact closed form. The
+table contributes 1+...+Jr; the per-weight stream contributes
+3+...+(Jr+2). -/
+theorem mordellRemainderRoundedProductCount_succ (Jr : ℕ) :
+    mordellRemainderRoundedProductCount (Jr + 1) =
+      mordellRemainderRoundedProductCount Jr + (2 * Jr + 4) := by
+  unfold mordellRemainderRoundedProductCount
+  rw [mordellCoefTableBuildRoundedProductCount_succ,
+    mordellRapproxWeightAndAccumRoundedProductCount_succ]
+  omega
+
+theorem mordellRemainderRoundedProductCount_eq (Jr : ℕ) :
+    mordellRemainderRoundedProductCount Jr = Jr ^ 2 + 3 * Jr := by
+  induction Jr with
+  | zero =>
+      simp [mordellRemainderRoundedProductCount,
+        mordellCoefTableBuildRoundedProductCount,
+        mordellRapproxWeightAndAccumRoundedProductCount]
+  | succ Jr ih =>
+      rw [mordellRemainderRoundedProductCount_succ, ih]
+      ring
+
+/-- Exact signed-integer primitive count for the GFx additions and
+subtractions in the persistent table and weighted sum.
+
+At table stage n, sumFx accumulates n+1 product words using n+1
+GFx.add calls and the new diagonal entry uses one GFx.sub call.
+The final Jr-term weighted sum uses Jr further GFx.add calls.
+Each GFx.add/sub has two integer-coordinate primitives. -/
+def mordellRemainderExactAddSubPrimitiveOperations : ℕ → ℕ
+  | 0 => 0
+  | Jr + 1 =>
+      mordellRemainderExactAddSubPrimitiveOperations Jr +
+        (2 * Jr + 6)
+
+/-- The exact addition/subtraction primitive count is Jr²+5Jr. -/
+theorem mordellRemainderExactAddSubPrimitiveOperations_eq (Jr : ℕ) :
+    mordellRemainderExactAddSubPrimitiveOperations Jr =
+      Jr ^ 2 + 5 * Jr := by
+  induction Jr with
+  | zero =>
+      rfl
+  | succ Jr ih =>
+      simp only [mordellRemainderExactAddSubPrimitiveOperations]
+      rw [ih]
+      ring
+
+/-- Total signed-integer primitive operations in the persistent
+coefficient-table convolution, factorial/rate-weight product chains,
+weighted coefficient products, and their exact sum/subtraction steps.
+This does not include the separate rational coefficient-input constructors,
+rateInv constructor, or factorial-word integer construction. -/
+def mordellRemainderTableAndWeightPrimitiveOperations
+    (Jr : ℕ) : ℕ :=
+  16 * mordellRemainderRoundedProductCount Jr +
+    mordellRemainderExactAddSubPrimitiveOperations Jr
+
+/-- Closed-form primitive count of the persistent remainder arithmetic
+core, including exact table/sum additions and subtractions. -/
+theorem mordellRemainderTableAndWeightPrimitiveOperations_eq
+    (Jr : ℕ) :
+    mordellRemainderTableAndWeightPrimitiveOperations Jr =
+      17 * Jr ^ 2 + 53 * Jr := by
+  unfold mordellRemainderTableAndWeightPrimitiveOperations
+  rw [mordellRemainderRoundedProductCount_eq,
+    mordellRemainderExactAddSubPrimitiveOperations_eq]
+  ring
+
+/-- Schoolbook bit-cost model for the complete rounded-product plus
+exact-addition remainder table/weight arithmetic under a Wrem-bit
+workspace contract. -/
+def mordellRemainderTableAndWeightSchoolbookBitCost
+    (Cword Wrem Jr : ℕ) : ℕ :=
+  mordellRemainderTableAndWeightPrimitiveOperations Jr *
+    (Cword * Wrem ^ 2)
+
+/-- Exact source-level operation count gives the following parametric
+schoolbook bit-cost bound for the remainder arithmetic core. -/
+theorem mordellRemainderTableAndWeightSchoolbookBitCost_le
+    (Cword Wrem Jr : ℕ) :
+    mordellRemainderTableAndWeightSchoolbookBitCost Cword Wrem Jr ≤
+      (17 * Jr ^ 2 + 53 * Jr) * Cword * Wrem ^ 2 := by
+  unfold mordellRemainderTableAndWeightSchoolbookBitCost
+  rw [mordellRemainderTableAndWeightPrimitiveOperations_eq]
+  ring
+
+/-- The half-line E streams plus the persistent remainder table and
+weighted-sum arithmetic, with the latter's bit workspace still explicit. -/
+def mordellHalfAndRemainderTableWeightPrimitiveOperations
+    (p P Q m N sn sd : ℕ) (un : ℤ) (ud K Jr : ℕ) : ℕ :=
+  mordellHalfBothEStreamsFullPrimitiveOperations
+      p P Q m N sn sd un ud K +
+    mordellRemainderTableAndWeightPrimitiveOperations Jr
+
+/-- Combined primitive-operation bound for all actual half-line E samples
+and the persistent remainder table/weight arithmetic. -/
+theorem mordellHalfAndRemainderTableWeightPrimitiveOperations_le
+    (p P Q m N sn sd : ℕ) (un : ℤ) (ud K Jr : ℕ) :
+    mordellHalfAndRemainderTableWeightPrimitiveOperations
+      p P Q m N sn sd un ud K Jr ≤
+      (∑ ell ∈ Finset.range K,
+        mordellEFxEffectiveFullPrimitiveOperationEnvelope
+          p P Q m N sn sd
+          (mordellHalfPositiveShiftNumerator un ud ell) (2 * ud)) +
+      (∑ ell ∈ Finset.range K,
+        mordellEFxEffectiveFullPrimitiveOperationEnvelope
+          p P Q m N sn sd
+          (mordellHalfNegativeShiftNumerator un ud ell) (2 * ud)) +
+      (17 * Jr ^ 2 + 53 * Jr) := by
+  unfold mordellHalfAndRemainderTableWeightPrimitiveOperations
+  exact (Nat.add_le_add_right
+    (mordellHalfBothEStreamsFullPrimitiveOperations_le
+      p P Q m N sn sd un ud K) _).trans
+      (Nat.add_le_add_left
+        (by rw [mordellRemainderTableAndWeightPrimitiveOperations_eq])
+        _)
+
+
 end ThreeTen
 end DirichletDivisor
