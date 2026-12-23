@@ -4968,3 +4968,48 @@ previous low-mode modules through
 `MordellHalflineSelectorParameterEnvelope.lean` and its umbrella import
 are now on `main` and need a fresh targeted build followed by `lake build`.
 No completion-percentage increase is claimed.
+
+
+## 2026-12-23 low-mode: explicit parameter envelope for the complete E workspace
+
+Added `MordellHalflineEWorkspaceParameterEnvelope.lean` and registered it
+in `FrequencyLocalized.lean`.
+
+The module propagates the common shifted-numerator cap
+(M=2|u_n|+(2K+1)u_d) through the full workspace formulas rather than
+leaving the E workspace as a finite maximum over all numerators up to M.
+
+The proof layer establishes monotonicity for the relevant source-level
+width expressions:
+- natural-cast integer widths and rounded-division workspaces;
+- raw `GFx.mulR` and multiplicative-chain workspaces;
+- integer square-root workspaces;
+- the entire-series rational input, initial values, ratios, and core;
+- the Watson rational-input workspace (the Watson core workspace itself
+  is independent of the shifted numerator).
+
+For the entire-series branch, the previous module supplies
+(K_{\mathrm{cut}}\leq 8M^2s_d+1+m). Monotonicity in both numerator and
+truncation index then bounds its actual core workspace by the formula at
+((M,K_{\mathrm{cut}})).
+
+The final theorem
+`mordellHalflineParameterEWorkspaceMax_le_explicit` bounds the
+parameter-only maximum of the **complete effective E workspace**, including
+the selected iterative core, rational/Machin/square-root input
+constructors, selector, and cutoff temporaries, by one explicit
+parameter expression. It handles both selector outcomes independently;
+there is no common-branch assumption.
+
+**Remaining:** the primitive-operation envelope maximum
+(E_{\max}(M)) still needs an explicit formula; then combine that with
+the workspace bound to obtain a closed half-line schoolbook estimate.
+The concrete remainder workspace still needs a similarly simplified
+parameter expression. After those, the small-(\tau) branch and global
+low-mode evaluator theorem remain.
+
+**Validation state:** the user's latest reported green build validates
+the previous selector/cutoff envelope module. The new
+`MordellHalflineEWorkspaceParameterEnvelope.lean` and its umbrella
+import are committed to `main` and need targeted plus full local Lake
+validation. No completion-percentage increase is claimed.
