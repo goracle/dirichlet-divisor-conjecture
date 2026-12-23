@@ -3751,3 +3751,22 @@ terms their own rational-phase fixed-point words, prove a centered rational
 representative for each actual boundary argument, and compose the shifted
 kernel word with the boundary evaluator. Claude's middle-mode files and the
 validated high-mode chain remain untouched.
+
+
+## 2026-12-23 low-mode: repair integer-shift induction diagnostics
+
+The user reported two compiler diagnostics in
+`MordellKernelIntegerShift.lean`:
+- A redundant `omega` after `congr 1` in the finite-sum exponent
+  normalization, where congruence had already closed the goal.
+- The exponent identity in the negated finite sum needed the index bound
+  extracted explicitly from `Finset.mem_range`.
+
+The source repair removes the redundant tactic and introduces
+`hjlt : j < b := Finset.mem_range.mp hj` before asking `omega` to prove
+`b - j = (b - 1 - j) + 1`. No mathematical statement or hypothesis is
+changed. The module remains registered in
+`FrequencyLocalized.lean` (verified after the repair).
+
+**Validation state:** source repair is committed on `main`; awaiting the
+user's next targeted module build and full `lake build`.
