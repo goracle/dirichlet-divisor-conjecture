@@ -51,25 +51,21 @@ theorem thetaGeometricPairFxMulCount_le (f n : ℕ) (hn : n < 2 ^ f) :
     thetaGeometricPairFxMulCount n ≤ 3 * f := by
   induction f generalizing n with
   | zero =>
-      simp at hn
+      have h0 : n = 0 := by simpa using hn
+      subst h0
+      simp [thetaGeometricPairFxMulCount]
   | succ f ih =>
       cases n with
       | zero =>
           simp [thetaGeometricPairFxMulCount]
       | succ n =>
-          let m : ℕ := (n + 1) / 2
-          have hm : m < 2 ^ f := by
-            have h2 : n + 1 < 2 ^ f * 2 := by
-              simpa [pow_succ, Nat.mul_comm] using hn
-            dsimp [m]
-            omega
-          have hprev := ih m hm
+          have h2 : n + 1 < 2 ^ f * 2 := by
+            rw [pow_succ] at hn
+            exact hn
+          have hm : (n + 1) / 2 < 2 ^ f := by omega
+          have hprev := ih ((n + 1) / 2) hm
           rw [thetaGeometricPairFxMulCount_succ]
-          by_cases heven : (n + 1) % 2 = 0
-          · simp [heven]
-            omega
-          · simp [heven]
-            omega
+          split_ifs <;> omega
 
 /-- The geometric pair therefore uses at most three rounded products per
 bit of the input length. -/
@@ -115,6 +111,7 @@ theorem thetaEvalFixedPointOuterRoundedMulCount_le (n : ℕ) :
     (Nat.log 2 n + 1) * thetaEvalFixedPointStepOuterRoundedMulCount =
       5 * (Nat.log 2 n + 1) := by
   rw [thetaEvalFixedPointStepOuterRoundedMulCount_eq]
+  exact Nat.mul_comm _ _
 
 end ThreeTen
 end DirichletDivisor
