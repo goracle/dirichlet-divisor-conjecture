@@ -296,7 +296,7 @@ theorem mid_hiary_actual_six_grid_shell_sum_le
             (max 1 (2 * (N : ℝ) ^ (11 / 30 : ℝ) / X j)) ^ 4 := by
     intro j hj
     rcases htable j hj with
-      ⟨hK, hQ0, _hQK, hQcap, μ, _hμ0, _hμ1, _hQμ,
+      ⟨hK, _hQ0, _hQK, hQcap, μ, _hμ0, _hμ1, _hQμ,
         hKfour, hM, hMN, hMΛ, hNtΛ⟩
     have hν1 : 1 ≤ ν j := (hν j hj).1
     have hΛ : 1 ≤ midHiaryLambda (ν j) := by
@@ -315,11 +315,6 @@ theorem mid_hiary_actual_six_grid_shell_sum_le
             (K j) ^ (4 * μ) :=
           (rpow_four_mul_eq (K j) μ hKnonneg).symm
         _ = (max 1 (Q j)) ^ 4 := hKfour
-    have hXpos : 0 < X j := by
-      have hNpos : 0 < (N : ℝ) := by positivity
-      have hNpow : 0 < (N : ℝ) ^ (3 / 10 : ℝ) := by positivity
-      have h2pow : 0 < (2 : ℝ) ^ j := by positivity
-      exact lt_of_lt_of_le (mul_pos h2pow hNpow) (hX j)
     have hQmax :
         max 1 (Q j) ≤
           max 1 (2 * (N : ℝ) ^ (11 / 30 : ℝ) / X j) :=
