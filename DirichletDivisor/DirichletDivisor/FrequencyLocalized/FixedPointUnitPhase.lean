@@ -163,10 +163,11 @@ theorem piFx_error_le_quarter (P : ℕ) (hP : 10 ≤ P) :
     induction P, hP using Nat.le_induction with
     | base => norm_num
     | succ P hP ih =>
-        rw [pow_succ]
         calc
           80 * (P + 1 + 1) ≤ 2 * (80 * (P + 1)) := by omega
           _ ≤ 2 * 2 ^ P := Nat.mul_le_mul_left 2 ih
+          _ = 2 ^ P * 2 := by ring
+          _ = 2 ^ (P + 1) := by rw [pow_succ]
   have hReal : 80 * ((P : ℝ) + 1) ≤ (2 : ℝ) ^ P := by
     exact_mod_cast hNat
   rw [div_le_iff₀ (by positivity : (0 : ℝ) < 2 ^ P)]
@@ -207,8 +208,7 @@ theorem ratUnitPhaseAngle_abs_le_four
               |2 * Real.pi * r| := by
                 simpa using abs_sub_le
                   ((ratUnitPhaseAngle q P a b : ℝ) / 2 ^ q) (2 * Real.pi * r) 0
-      _ ≤ 1 / 2 + Real.pi := add_le_add
-          (ratUnitPhaseAngle_error q P a b hb) htrue
+      _ ≤ 1 / 2 + Real.pi := add_le_add herr htrue
       _ < 4 := by nlinarith [Real.pi_lt_d4]
   have hscaled' :
       |(ratUnitPhaseAngle q P a b : ℝ) / 2 ^ q| ≤ 4 :=
