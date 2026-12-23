@@ -24,50 +24,71 @@ namespace ThreeTen
 
 /-! ## Explicit operation envelope for both dispatcher branches -/
 
-/-- The Watson and entire-series primitive-operation bounds, with the
-entire cutoff replaced by its parameter-only quadratic cap. -/
+/-- The Watson and entire-series primitive-operation bounds, with
+the entire cutoff replaced by the linear cap forced by selector failure. -/
 def mordellHalflineEPrimitiveOperationParameterEnvelope
     (p P Q m N sd M : ℕ) : ℕ :=
   max
     (19 * N ^ 2 + 2 * N + 16 +
       2 * mordellPiConstructionPrimitiveOperations P +
       2 * p + 2 * P + 2 * Q + 24 + 11)
-    (28 * (mordellHalflineEntireCutoffIndexParameterBound sd M m) ^ 2 +
-      4 * mordellHalflineEntireCutoffIndexParameterBound sd M m +
+    (28 * (mordellFalseSelectorEntireCutoffParameterBound N m) ^ 2 +
+      4 * mordellFalseSelectorEntireCutoffParameterBound N m +
       mordellPiConstructionPrimitiveOperations P + 3 * p + P + 25 + 19)
 
 /-- Every exact effective E-call primitive envelope with vn≤M is
-bounded by the larger of the Watson and parameter-capped entire bounds. -/
+bounded by the larger of the Watson and selector-failure entire bounds. -/
 theorem mordellEFxEffectiveFullPrimitiveOperationEnvelope_le_parameter
     (p P Q m N sn sd vn vd M : ℕ) (hvn : vn ≤ M) :
     mordellEFxEffectiveFullPrimitiveOperationEnvelope
       p P Q m N sn sd vn vd ≤
     mordellHalflineEPrimitiveOperationParameterEnvelope
       p P Q m N sd M := by
-  have hcut :=
-    mordellEntireCutoff_le_parameter sn sd vn vd M m hvn
-  have hcutSq :
-      (mordellEntireCutoff sn sd vn vd m) ^ 2 ≤
-        (mordellHalflineEntireCutoffIndexParameterBound sd M m) ^ 2 := by
-    exact Nat.pow_le_pow_left hcut 2
-  have hquad :
-      28 * (mordellEntireCutoff sn sd vn vd m) ^ 2 +
-          4 * mordellEntireCutoff sn sd vn vd m ≤
-        28 * (mordellHalflineEntireCutoffIndexParameterBound
-          sd M m) ^ 2 +
-          4 * mordellHalflineEntireCutoffIndexParameterBound sd M m := by
-    exact Nat.add_le_add
-      (Nat.mul_le_mul_left 28 hcutSq)
-      (Nat.mul_le_mul_left 4 hcut)
   unfold mordellHalflineEPrimitiveOperationParameterEnvelope
   cases hsel : mordellWatsonSafeSelector N sn sd vn vd with
   | true =>
       rw [mordellEFxEffectiveFullPrimitiveOperationEnvelope, if_pos hsel]
       exact le_max_left _ _
   | false =>
-      rw [mordellEFxEffectiveFullPrimitiveOperationEnvelope, if_neg (by simp [hsel])]
+      have hcut :=
+        mordellEntireCutoff_le_of_selector_false N sn sd vn vd m hsel
+      have hcutSq :
+          (mordellEntireCutoff sn sd vn vd m) ^ 2 ≤
+            (mordellFalseSelectorEntireCutoffParameterBound N m) ^ 2 := by
+        change mordellEntireCutoff sn sd vn vd m *
+            mordellEntireCutoff sn sd vn vd m ≤
+          mordellFalseSelectorEntireCutoffParameterBound N m *
+            mordellFalseSelectorEntireCutoffParameterBound N m
+        exact Nat.mul_le_mul hcut hcut
+      have hquad :
+          28 * (mordellEntireCutoff sn sd vn vd m) ^ 2 +
+              4 * mordellEntireCutoff sn sd vn vd m ≤
+            28 * (mordellFalseSelectorEntireCutoffParameterBound N m) ^ 2 +
+              4 * mordellFalseSelectorEntireCutoffParameterBound N m := by
+        exact Nat.add_le_add
+          (Nat.mul_le_mul_left 28 hcutSq)
+          (Nat.mul_le_mul_left 4 hcut)
+      rw [mordellEFxEffectiveFullPrimitiveOperationEnvelope,
+        if_neg (by simp [hsel])]
       refine le_trans ?_ (le_max_right _ _)
-      omega
+      calc
+        _ =
+            (28 * (mordellEntireCutoff sn sd vn vd m) ^ 2 +
+              4 * mordellEntireCutoff sn sd vn vd m) +
+              (mordellPiConstructionPrimitiveOperations P +
+                3 * p + P + 25 + 19) := by ring
+        _ ≤
+            (28 * (mordellFalseSelectorEntireCutoffParameterBound
+                N m) ^ 2 +
+              4 * mordellFalseSelectorEntireCutoffParameterBound N m) +
+              (mordellPiConstructionPrimitiveOperations P +
+                3 * p + P + 25 + 19) :=
+          Nat.add_le_add_right hquad _
+        _ =
+            28 * (mordellFalseSelectorEntireCutoffParameterBound N m) ^ 2 +
+              4 * mordellFalseSelectorEntireCutoffParameterBound N m +
+              mordellPiConstructionPrimitiveOperations P +
+              3 * p + P + 25 + 19 := by ring
 
 /-- The maximum primitive-operation envelope over every numerator in
 [0,M] is bounded by one explicit parameter expression. -/
