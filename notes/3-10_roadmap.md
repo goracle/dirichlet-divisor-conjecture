@@ -5139,3 +5139,41 @@ cutoff raw-workspace proof, branch-dependent full workspace definition,
 and updated E-workspace/combined-cost modules are on `main` and need
 targeted builds followed by full `lake build`. No completion-percentage
 increase is claimed.
+
+
+## 2026-12-23 low-mode: explicit quadratic bound for E primitive operations
+
+Extended `MordellHalflinePrimitiveParameterEnvelope.lean` with a
+closed-form operation polynomial. Replacing the two literal Machin-pi
+operation counts by their certified (8P^2+10P+3) bound gives
+[
+egin{aligned}
+E_{\mathrm{poly}}
+&\le 19N^2+2N
+ +28(32N+16+m)^2+4(32N+16+m)\\
+&\qquad +24P^2+33P+5p+2Q+104.
+end{aligned}
+]
+With
+[
+T=N+m+P+p+Q+1,
+]
+the module proves
+[
+E_{\mathrm{poly}}\le 30000T^2.
+]
+This makes the E-call primitive count an explicit quadratic polynomial in
+the actual outer evaluator parameters; it has no dependence on the
+half-line shift cap (M), the rational input denominator data, or the
+individual sample numerator.
+
+The combined schoolbook estimate already eliminates both finite half-line
+maxima. The E operation factor can now be replaced by (30000T^2), while
+the E workspace factor remains the explicit parameter envelope (including
+the M-dependent selector and rational-input construction terms). The
+concrete remainder contribution is unchanged.
+
+**Validation state:** the user has not yet built the current branch-
+sensitive workspace refinements or the new closed-polynomial proof.
+Targeted and full Lake builds are still required. No completion-
+percentage increase is claimed.
