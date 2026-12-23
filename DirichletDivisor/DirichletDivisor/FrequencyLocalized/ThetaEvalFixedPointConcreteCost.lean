@@ -19,10 +19,12 @@ count.
 
 The zero-quadratic geometric leaf is binary: each even update uses two
 rounded products and each odd update uses at most one more. The rational
-unit-phase seed is expIwide, with q+6 Horner products and three
-additional products from its two squarings/final product. Thus the geometric
-leaf's rounded-product count is at most
-q + 9 + 3 * (Nat.log 2 n + 1).
+unit-phase seed is expIwide. Its expIpow4 constructor contains four
+syntactic occurrences of expI (each with q+6 Horner products), plus three
+rounded products in the squaring/final-product expression. We count all four
+occurrences rather than assuming common-subexpression elimination. Thus the
+geometric leaf's rounded-product count is at most
+4 * (q + 6) + 3 + 3 * (Nat.log 2 n + 1).
 -/
 
 namespace DirichletDivisor
@@ -78,24 +80,26 @@ theorem thetaGeometricPairFxMulCount_le_log (n : ℕ) :
 geometric pair. expIwide q uses q+6 Horner products and three products
 in the two-squaring wide-range extension. -/
 def thetaFixedPointGeometricLeafMulCount (q n : ℕ) : ℕ :=
-  q + 9 + thetaGeometricPairFxMulCount n
+  4 * (q + 6) + 3 + thetaGeometricPairFxMulCount n
 
 /-- Logarithmic rounded-product count for the concrete rational geometric
 leaf. This excludes the integer arithmetic constructing its rational phase
 angle and the piFx word. -/
 theorem thetaFixedPointGeometricLeafMulCount_le (q n : ℕ) :
     thetaFixedPointGeometricLeafMulCount q n ≤
-      q + 9 + 3 * (Nat.log 2 n + 1) := by
+      4 * (q + 6) + 3 + 3 * (Nat.log 2 n + 1) := by
   unfold thetaFixedPointGeometricLeafMulCount
-  exact Nat.add_le_add_left (thetaGeometricPairFxMulCount_le_log n) (q + 9)
+  exact Nat.add_le_add_left (thetaGeometricPairFxMulCount_le_log n)
+    (4 * (q + 6) + 3)
 
-/-- The boundary-term fixed-point multiplier has two rounded products:
-phase times kernel word, then multiplication by the exact I/2 word. -/
+/-- The boundary-term assembly constructor has two visible rounded products:
+phase times kernel word, then multiplication by the exact I/2 word. This
+does not include the computation of the boundary phase itself. -/
 def thetaBoundaryTermFxRoundedMulCount : ℕ := 2
 
-/-- One complete concrete shortening step has five rounded products outside
-its recursive and kernel-word computations: one prefactor product and two
-products for each of the two boundary terms. -/
+/-- One complete concrete shortening step has five top-level assembly products:
+one prefactor product and two products in each of the two boundary-term
+constructors. The internal prefactor/boundary phase words are excluded. -/
 def thetaEvalFixedPointStepOuterRoundedMulCount : ℕ :=
   1 + 2 * thetaBoundaryTermFxRoundedMulCount
 
