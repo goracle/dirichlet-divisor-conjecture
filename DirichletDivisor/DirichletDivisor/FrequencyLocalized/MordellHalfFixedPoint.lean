@@ -91,23 +91,6 @@ theorem mordellHalfEffectiveFx_error_to_recursiveApprox
         exact add_le_add (mul_le_mul_of_nonneg_left hsum (by norm_num)) hR
     _ = 2 * ∑ l ∈ Finset.range K, δE l + δR := by ring
 
-/-- The concrete recursive remainder can be inserted directly into the
-half-line assembly. Here `rHat` is the coefficient/weight product sum and
-the sign `(-1)^K` is applied outside the decoded fixed-point word. -/
-theorem mordellHalfEffectiveFx_error_to_recursiveApprox_concreteRemainder
-    (p P Q N Jr sn sd : ℕ) (σ u : ℝ) (K : ℕ)
-    (hsd : 0 < sd) (hσ : σ = (sn : ℝ) / sd) (hJr : Jr ≤ N)
-    (hP : 10 ≤ P) (hvn : 0 < (u + K) * 1)
-    (hvd : 0 < 1)
-    (hv : u + K = (((u + K) : ℝ) : ℝ)) -- replaced by the rational specialization below
-    (eHat : ℕ → GFx) (δE : ℕ → ℝ)
-    (hδE : ∀ l, l < K → 0 ≤ δE l)
-    (hE : ∀ l, l < K →
-      ‖GFx.val p (eHat l) -
-          Eapprox σ (u + (2 * (l : ℝ) + 1) / 2) N N‖ ≤ δE l) :
-    True := by
-  trivial
-
 /-- The stream-level half-line certificate transfers to the analytic
 half-line integral by adding the already-proved analytic truncation and
 Taylor-remainder error. -/
@@ -132,6 +115,12 @@ theorem mordellHalfEffectiveFx_error
           halfApproxRecursive σ u K m N Jr‖ ≤
         2 * ∑ l ∈ Finset.range K, δE l + δR := harith
   have happrox := half_approx_err σ u hσ K m N Jr hu
+  have happrox' :
+      ‖halfApprox σ u K m N Jr - mordellHalf σ u‖ ≤
+        halfErrBd σ u K m N Jr := by
+    rw [show halfApprox σ u K m N Jr - mordellHalf σ u =
+      -(mordellHalf σ u - halfApprox σ u K m N Jr) by ring, norm_neg]
+    exact happrox
   have heq := halfApproxRecursive_eq σ u K m N Jr
   rw [heq] at hrecursive
   calc
@@ -142,7 +131,7 @@ theorem mordellHalfEffectiveFx_error
           norm_sub_le_norm_sub_add_norm_sub _ _ _
     _ ≤ 2 * ∑ l ∈ Finset.range K, δE l + δR +
           halfErrBd σ u K m N Jr :=
-        add_le_add hrecursive happrox
+        add_le_add hrecursive happrox'
 
 end ThreeTen
 end DirichletDivisor
