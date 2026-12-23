@@ -157,8 +157,7 @@ theorem airy_dispatch_pos (c η4 η3 η0 : ℝ) (j : ℕ) (A B ε δ : ℝ) (hc 
       rcases h12.lt_or_eq with h' | h'
       · exact h'
       · exfalso
-        rw [h'] at h
-        simp at h
+        have h0 : 3 * c * (r2 - r1) / 2 = 0 := by rw [h']; ring
         linarith
     exact hsad r1 r2 hlt h4 h3 h
 
