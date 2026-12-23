@@ -45,6 +45,20 @@ theorem mordellHalfEffectiveFx_error_to_recursiveApprox
     ‖mordellHalfEffectiveFx p K eHat rHat -
         halfApproxRecursive σ u K m N Jr‖ ≤
       2 * ∑ l ∈ Finset.range K, δE l + δR := by
+  have hsumDiff :
+      (∑ l ∈ Finset.range K,
+          (-1 : ℂ) ^ l * GFx.val p (eHat l)) -
+        (∑ l ∈ Finset.range K,
+          (-1 : ℂ) ^ l *
+            Eapprox σ (u + (2 * (l : ℝ) + 1) / 2) m N) =
+      ∑ l ∈ Finset.range K,
+        (-1 : ℂ) ^ l *
+          (GFx.val p (eHat l) -
+            Eapprox σ (u + (2 * (l : ℝ) + 1) / 2) m N) := by
+    rw [← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro l hl
+    ring
   have hdecomp :
       mordellHalfEffectiveFx p K eHat rHat -
           halfApproxRecursive σ u K m N Jr =
@@ -55,8 +69,7 @@ theorem mordellHalfEffectiveFx_error_to_recursiveApprox
           ((-1 : ℂ) ^ K * GFx.val p rHat -
             RapproxRecursive σ u K Jr) := by
     unfold mordellHalfEffectiveFx halfApproxRecursive
-    rw [Finset.mul_sum]
-    simp only [mul_sub, Finset.sum_sub_distrib]
+    rw [hsumDiff]
     ring
   rw [hdecomp]
   have hsum :
