@@ -488,7 +488,7 @@ theorem thetaEvalFixedPointConcreteBoundaryErrorBound_dual_le_cap
       z τ hz hτ hτpos
       (mordellKernelBoundaryArg_dual_abs_le n z τ hzHalf hτpos hτ4)
   · exact thetaEvalFixedPointConcreteBoundaryErrorBound_le_cap
-      q P Q C N Jr K S D 0 0 z τ hz hτRat hτpos
+      q P Q C N Jr K S D 0 0 z τ hz hτ hτpos
       (mordellKernelBoundaryArg_zero_abs_le z τ hzHalf hτpos hτ4)
 
 
@@ -748,10 +748,11 @@ theorem thetaEvalFixedPointConcreteErrorAux_le_boundaryCap
               hz hτRat hτpos)
           have hBoundaryPair := add_le_add hMN h00
           have hFinal := add_le_add hCore hBoundaryPair
-          simpa [thetaEvalFixedPointConcreteErrorAux,
+          simp [thetaEvalFixedPointConcreteErrorAux,
             thetaEvalFixedPointConcreteErrorAuxBoundaryCap,
             thetaCenteredHalflineMagnitudeOracleConcrete,
-            hn, hτzero, mDual, zDual, τDual] using hFinal
+            hn, hτzero, mDual, zDual, τDual] at hFinal ⊢
+          linarith
 
 
 /-- Top-level consequence for already-normalized rational parameters: the
