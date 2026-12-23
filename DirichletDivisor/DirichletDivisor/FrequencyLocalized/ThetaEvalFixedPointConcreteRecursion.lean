@@ -122,6 +122,9 @@ noncomputable def thetaEvalFixedPointConcreteErrorAux
           thetaEvalFixedPointConcreteBoundaryErrorBound
             q P Q C N Jr K S D 0 0 z τ hz hτRat hτpos Bhalf00
 
+theorem gfxVal_zero_word_aux (p : ℕ) : GFx.val p (⟨0, 0⟩ : GFx) = 0 := by
+  apply Complex.ext <;> simp [GFx.val]
+
 /-- The recursion is correct at any fuel level large enough to contain the
 primal length. The only non-arithmetic inputs are exactly the two contracts
 above: the τ=0 geometric leaf and centered paired-half-line magnitude bounds. -/
@@ -146,16 +149,16 @@ theorem thetaEvalFixedPointConcreteAux_error
   induction f with
   | zero =>
       intro n S D z τ hz hτRat hτ4 hn hτ0
-      have hn0 : n = 0 := by norm_num at hn
+      have hn0 : n = 0 := by simpa using hn
       subst n
       simp [thetaEvalFixedPointConcreteAux,
-        thetaEvalFixedPointConcreteErrorAux, thetaSum_zero]
+        thetaEvalFixedPointConcreteErrorAux, thetaSum_zero, gfxVal_zero_word_aux]
   | succ f ih =>
       intro n S D z τ hz hτRat hτ4 hn hτ0
       by_cases hn0 : n = 0
       · subst n
         simp [thetaEvalFixedPointConcreteAux,
-          thetaEvalFixedPointConcreteErrorAux, thetaSum_zero]
+          thetaEvalFixedPointConcreteErrorAux, thetaSum_zero, gfxVal_zero_word_aux]
       · by_cases hτzero : τ ≤ 0
         · have hτeq : τ = 0 := le_antisymm hτzero hτ0
           subst τ
