@@ -389,7 +389,7 @@ theorem mordellRateInvPowFx_error
               ≤ (1 / 2 ^ p) * M ^ (n + 1) + δ * M ^ (n + 1) :=
                 add_le_add
                   (le_mul_of_one_le_right hε hpow1)
-                  (mul_le_mul_of_nonneg_right hpowle hδ)
+                  (by rw [mul_comm δ]; exact mul_le_mul_of_nonneg_right hpowle hδ)
           _ = (δ + 1 / 2 ^ p) * M ^ (n + 1) := by ring
       calc
         ‖GFx.val p (GFx.mulR p (mordellRateInvPowFx p a n) a) -
@@ -472,8 +472,12 @@ theorem mordellFactorialRateWeightFx_error
           rw [norm_mul, hfac]
           have hfactnorm : ‖(j.factorial : ℂ)‖ = (j.factorial : ℝ) := by simp
           rw [hfactnorm]
+          have hpow' : ‖GFx.val p w - r ^ (j + 1)‖ ≤
+              ((j : ℝ) + 1) * (δ + 1 / 2 ^ p) * max 1 (R + δ) ^ (j + 1) := by
+            push_cast at hpow
+            exact hpow
           exact add_le_add hroundFac
-            (mul_le_mul_of_nonneg_left hpow (by positivity))
+            (mul_le_mul_of_nonneg_left hpow' (by positivity))
 
 /-- Convert the original quotient form of the remainder weight to a
 factorial times a reciprocal-rate power. -/
@@ -534,7 +538,7 @@ theorem mordellRapproxWeightFxRat_error
       mordellRapproxWeight u K j =
         (j.factorial : ℂ) * (mordellRate v)⁻¹ ^ (j + 1) := by
     rw [mordellRapproxWeight_eq_inv_pow]
-    simp [v]
+    all_goals simp [v]
   have hbound := mordellFactorialRateWeightFx_error
     p (ratInvFx p P Q vn vd) j (mordellRate v)⁻¹ δ R
     hδ (by
