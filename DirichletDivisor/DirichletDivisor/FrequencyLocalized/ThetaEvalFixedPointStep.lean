@@ -110,8 +110,12 @@ theorem thetaEvalFixedPointStep_error
   have hprefExactNorm :
       ‖thetaPrefactor z τ‖ = 1 / Real.sqrt (2 * τ) := by
     unfold thetaPrefactor
-    rw [norm_div, unitPhase_norm, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_pos hroot]
+    rw [norm_div, unitPhase_norm]
+    have hnr : ‖((Real.sqrt (2 * τ) : ℝ) : ℂ)‖ = Real.sqrt (2 * τ) := by
+      first
+        | exact Complex.norm_of_nonneg hroot.le
+        | simp [abs_of_pos hroot]
+    rw [hnr]
   have hpref0 :=
     thetaPrefactorFx_error q P S D z τ hz hτRat hτpos hτ4 hq hP
   have hpref : ‖prefVal - thetaPrefactor z τ‖ ≤ δ := by
@@ -133,7 +137,9 @@ theorem thetaEvalFixedPointStep_error
       simp [previousWord, previousHatVal, thetaConjIf, mordellGFxConj_val]
   have hpreviousConj :
       ‖previousHatVal - previousExactVal‖ ≤ εprevious := by
-    rw [previousHatVal, previousExactVal, norm_thetaConjIf_sub]
+    show ‖thetaConjIf conjugate (GFx.val p previousHat) - thetaConjIf conjugate previous‖ ≤
+      εprevious
+    rw [norm_thetaConjIf_sub]
     exact hprevious
   have hpreviousExactNorm :
       ‖previousExactVal‖ = ‖previous‖ := by
@@ -166,8 +172,8 @@ theorem thetaEvalFixedPointStep_error
                   hAδ
               have h2 :=
                 mul_le_mul hpref hpreviousNorm (norm_nonneg _)
-                  hBprevious
-              rw [hpreviousExactNorm] at h2
+                  hδ
+              rw [hpreviousExactNorm]
               exact add_le_add h1 h2
   have hround0 := GFx.mulR_error p prefWord previousWord
   have hround :
@@ -212,7 +218,7 @@ theorem thetaEvalFixedPointStep_error
             conjugate previousHat boundaryMNHat boundary00Hat) =
         GFx.val p (GFx.mulR p prefWord previousWord) +
           (GFx.val p boundaryMNHat - GFx.val p boundary00Hat) := by
-    simpa [thetaEvalFixedPointStep, p, prefWord, previousWord,
+    simp [thetaEvalFixedPointStep, p, prefWord, previousWord,
       GFx.val_add, GFx.val_sub]
   calc
     ‖GFx.val p
@@ -225,7 +231,8 @@ theorem thetaEvalFixedPointStep_error
             thetaPrefactor z τ * previousExactVal) +
           ((GFx.val p boundaryMNHat - GFx.val p boundary00Hat) -
             (boundaryMN - boundary00))‖ := by
-          rw [hstepVal, previousExactVal]
+          have hE : previousExactVal = thetaConjIf conjugate previous := rfl
+          rw [hstepVal, hE]
           congr 1
           ring
     _ ≤ ‖GFx.val p (GFx.mulR p prefWord previousWord) -
