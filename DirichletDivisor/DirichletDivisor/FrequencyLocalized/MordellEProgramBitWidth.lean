@@ -94,7 +94,7 @@ theorem mordellWatsonFactors_fits
   · simp
   · change ((2 * (m : ℤ) + 1) * rhoRe).natAbs <
       2 ^ mordellWatsonFactorBitBudget N rhoWidth
-    simpa [mordellWatsonFactorBitBudget, Nat.add_comm] using hprod
+    simpa [mordellWatsonFactorBitBudget, mordellIntMulBitBudget, Nat.add_comm] using hprod
 
 /-- Coordinate width of all Watson powers with index at most N. -/
 def mordellWatsonPowerBitBudget
@@ -230,7 +230,7 @@ theorem mordellEntireEvenRatio_fits
     (GFx.imagG (GFx.rdivG wFx ((j : ℤ) + 1))).re.natAbs < 2 ^ B ∧
     (GFx.imagG (GFx.rdivG wFx ((j : ℤ) + 1))).im.natAbs < 2 ^ B := by
   have hden : (0 : ℤ) < (j : ℤ) + 1 := by omega
-  have hquot := mordellRdivG_fits wFx ((j : ℤ) + 1) hden hw
+  have hquot := mordellRdivG_fits wFx ((j : ℤ) + 1) W hden hw
   have hpow := mordellTwoPow_mono hWB
   constructor
   · simp [GFx.imagG]
@@ -249,7 +249,7 @@ theorem mordellEntireOddRatio_fits
   have hnum := mordellIntMul_fits
     (2 : ℤ) wFx (mordellIntBitWidth (2 : ℤ)) W htwo hw
   have hquot := mordellRdivG_fits (2 * wFx)
-    (2 * (j : ℤ) + 3) hden (by simpa [hB, Nat.add_comm] using hnum)
+    (2 * (j : ℤ) + 3) B hden (by simpa [hB, mordellIntMulBitBudget, Nat.add_comm] using hnum)
   constructor
   · simp [GFx.imagG]
   · change (GFx.rdivG (2 * wFx) (2 * (j : ℤ) + 3)).natAbs < 2 ^ B
