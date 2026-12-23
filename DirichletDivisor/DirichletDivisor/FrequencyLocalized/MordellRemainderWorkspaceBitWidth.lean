@@ -826,23 +826,51 @@ every intermediate sumFx prefix in that row. -/
 theorem mordellRemainderConcreteCoefficientRow_rawWorkspace_fits
     (p P sn sd Jr n : ℕ) (hsd : 0 < sd)
     (hn : n + 1 ≤ Jr) :
+    let Winput :=
+      mordellRemainderCoefficientInputWorkspaceBitBudget p P sn sd Jr
     let Wfull :=
       mordellRemainderConcreteCoefficientTableFullWorkspaceBitBudget
         p P sn sd Jr
     (∀ i < Jr,
-      mordellGFxMulRWorkspaceBitBudget p
-        (mordellRemainderCoefficientTableBitBudget
-          (mordellRemainderCoefficientInputWorkspaceBitBudget
-            p P sn sd Jr)
-          (mordellRemainderCoefficientInputWorkspaceBitBudget
-            p P sn sd Jr) Jr)
-        (mordellRemainderCoefficientInputWorkspaceBitBudget
-          p P sn sd Jr) ≤ Wfull) ∧
+      mordellGFxMulR_rawTemporaries_fits p
+        (mordellHCoefInputFx p P (i + 1))
+        (mordellCoefFxTable p
+          (mordellGaussCoefInputFx p P sn sd)
+          (mordellHCoefInputFx p P) n (n - i))
+        Winput
+        (mordellRemainderCoefficientTableBitBudget Winput Winput n)
+        (by
+          have h := mordellRemainderConcreteCoefficientInputs_fit
+            p P sn sd Jr hsd
+          exact (h.2 (i + 1) (by omega)).1)
+        (by
+          have h := mordellRemainderConcreteCoefficientInputs_fit
+            p P sn sd Jr hsd
+          exact (h.2 (i + 1) (by omega)).2)
+        (by
+          have hInputs := mordellRemainderConcreteCoefficientInputs_fit
+            p P sn sd Jr hsd
+          have hTable :=
+            mordellCoefFxTable_coordinateBitWidth_fits
+              p Winput Winput Jr
+              (mordellGaussCoefInputFx p P sn sd)
+              (mordellHCoefInputFx p P)
+              hInputs.1 hInputs.2 n (by omega) (n - i) (by omega)
+          exact hTable.1)
+        (by
+          have hInputs := mordellRemainderConcreteCoefficientInputs_fit
+            p P sn sd Jr hsd
+          have hTable :=
+            mordellCoefFxTable_coordinateBitWidth_fits
+              p Winput Winput Jr
+              (mordellGaussCoefInputFx p P sn sd)
+              (mordellHCoefInputFx p P)
+              hInputs.1 hInputs.2 n (by omega) (n - i) (by omega)
+          exact hTable.2)) ∧
+    (mordellRemainderCoefficientMulWorkspaceBitBudget
+      p Winput Winput Jr ≤ Wfull) ∧
     (mordellRemainderCoefficientRowSumBitBudget
-      (mordellRemainderCoefficientInputWorkspaceBitBudget
-        p P sn sd Jr)
-      (mordellRemainderCoefficientInputWorkspaceBitBudget
-        p P sn sd Jr) Jr ≤ Wfull) ∧
+      Winput Winput Jr ≤ Wfull) ∧
     (∀ k, k ≤ n + 1,
       (GFx.sumFx
         (fun i => GFx.mulR p
@@ -851,10 +879,7 @@ theorem mordellRemainderConcreteCoefficientRow_rawWorkspace_fits
             (mordellGaussCoefInputFx p P sn sd)
             (mordellHCoefInputFx p P) n (n - i))) k).re.natAbs <
         2 ^ mordellRemainderCoefficientRowSumBitBudget
-          (mordellRemainderCoefficientInputWorkspaceBitBudget
-            p P sn sd Jr)
-          (mordellRemainderCoefficientInputWorkspaceBitBudget
-            p P sn sd Jr) Jr ∧
+          Winput Winput Jr ∧
       (GFx.sumFx
         (fun i => GFx.mulR p
           (mordellHCoefInputFx p P (i + 1))
@@ -862,10 +887,7 @@ theorem mordellRemainderConcreteCoefficientRow_rawWorkspace_fits
             (mordellGaussCoefInputFx p P sn sd)
             (mordellHCoefInputFx p P) n (n - i))) k).im.natAbs <
         2 ^ mordellRemainderCoefficientRowSumBitBudget
-          (mordellRemainderCoefficientInputWorkspaceBitBudget
-            p P sn sd Jr)
-          (mordellRemainderCoefficientInputWorkspaceBitBudget
-            p P sn sd Jr) Jr) := by
+          Winput Winput Jr) := by
   let Winput :=
     mordellRemainderCoefficientInputWorkspaceBitBudget p P sn sd Jr
   let gHat : ℕ → GFx := mordellGaussCoefInputFx p P sn sd
@@ -877,8 +899,11 @@ theorem mordellRemainderConcreteCoefficientRow_rawWorkspace_fits
   have hComponents :=
     mordellRemainderCoefficientTableFullWorkspace_components_le
       p Winput Winput Jr
-  dsimp [mordellRemainderConcreteCoefficientTableFullWorkspaceBitBudget]
-  exact ⟨hComponents.2.2.2.1, hComponents.2.2.2.2.2, hRow.2⟩
+  have hMul := hComponents.2.2.2.1
+  have hSum := hComponents.2.2.2.2
+  exact ⟨by simpa [Winput, gHat, hHat] using hRow.1,
+    hMul, hSum,
+    by simpa [Winput, gHat, hHat] using hRow.2⟩
 
 
 end ThreeTen
