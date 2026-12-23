@@ -138,7 +138,8 @@ theorem ratUnitPhaseAngle_error (q P : ℕ) (a b : ℤ) (hb : 0 < b) :
         2 * ((piFx P : ℝ) / 2 ^ P) * ((r : ℝ) / (b : ℝ)) -
             2 * Real.pi * ((r : ℝ) / (b : ℝ)) =
           2 * (((piFx P : ℝ) / 2 ^ P - Real.pi) * ((r : ℝ) / (b : ℝ))) := by ring
-    rw [heq, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+    rw [heq]
+    simp only [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
     calc
       2 * |((piFx P : ℝ) / 2 ^ P) - Real.pi| * |(r : ℝ) / (b : ℝ)|
           ≤ 2 * (20 * ((P : ℝ) + 1) / 2 ^ P) * (1 / 2) := by
