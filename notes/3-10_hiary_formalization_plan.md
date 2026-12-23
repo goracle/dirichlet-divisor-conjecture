@@ -597,4 +597,10 @@ the Phase II output stage producing O(nu) degree-S sums; the final `PaperCubicAc
 ## 2026-12-23 note: ranges of t in Lemma 5.3 (checked against arXiv 0711.5005)
 Lemma 5.3 allows |τ| ≤ K but splits the k-sum at |τ+αk| ≤ 2l+2: only the near part (|t| ≤ 2l+2, [w,z] ⊂ [-1,1]) is Taylor-partitioned, with N = O(ν) unit pieces and Taylor degree O(ν).
 So |t|·R, |t|·(z-w) = O(l) = O(ν): polylog. `CubicNearRange.lean` proves hT and exp(2π|t|(R+1)) ≤ exp(26(l+1)) for N = 4l+4.
-The far part (|t| > 2l+2) is NOT covered by near_partition_explicit_T; it needs the oscillatory/contour treatment (Lemmas 5.4/5.6). Still open.
+CORRECTION: the far regime (|t| ≥ 2s) is the closed-form pole evaluation (`lemma53_far_accuracy`, `far_budget_explicit`); `CubicFarRange.lean` (`far_regime_data`, `far_regime_explicit`) shows ρ ≤ 1/3, m = 1, W = 1, so its parameters do not grow with |t|. Threshold for the dichotomy: Θ = 2(s+l)+2, near partition N = 4(s+l)+4.
+Remaining for Lemma 5.3: a single packaged `lemma53_explicit` with ledger. Lemma 5.4/5.5/5.6 explicit parameters and the Phase II output stage still open.
+
+## 2026-12-23 assembly status
+- `MidEvaluatorContract.lean`: family accuracy now only for Y ≤ N (a fixed approximate evaluator cannot meet midEvalEps N Y for all Y).
+- `MidEvaluatorOfPaper.lean`: `midEvaluatorFamily_of_paper` closes the contract from `PaperCubicAccuracy (G N) (midEvalEps N N / 2)` + polylog cost. Only the construction of G N (Lemmas 5.4–5.6, Phase II) remains.
+- Re-estimate: mid band about 65–70% done.
