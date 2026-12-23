@@ -92,6 +92,7 @@ theorem mordellHalfEffectiveFx_error_to_recursiveApprox
         (-1 : ℂ) ^ l *
           (GFx.val p (eHat l) -
             mordellE σ (u + (2 * (l : ℝ) + 1) / 2)) := by
+    rw [← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl ?_
     intro l hl
     ring
