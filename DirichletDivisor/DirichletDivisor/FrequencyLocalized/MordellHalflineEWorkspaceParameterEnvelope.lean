@@ -81,6 +81,14 @@ theorem mordellSqrtRatFxWorkspaceBitBudget_mono
       exact Nat.add_le_add_right (mordellNatBitWidth_monotone hn) _
     · exact le_rfl
 
+/-- The raw square-root output-width budget is monotone in its radicand. -/
+theorem mordellSqrtRatFxBitBudget_mono
+    (p : ℕ) {n n' : ℕ} (hn : n ≤ n') :
+    mordellSqrtRatFxBitBudget p n ≤
+      mordellSqrtRatFxBitBudget p n' := by
+  unfold mordellSqrtRatFxBitBudget mordellNatMulBitBudget
+  exact Nat.add_le_add_right (mordellNatBitWidth_monotone hn) _
+
 /-- The Machin/pi rational numerator workspace is monotone in vn. -/
 theorem mordellWFxRatNumeratorBitBudget_mono
     (p P : ℕ) {vn vn' sd : ℕ} (hvn : vn ≤ vn') :
@@ -103,7 +111,7 @@ theorem mordellEntireEInitialWorkspaceBitBudget_mono
       (vn' * sd) * (vn' * sd)
     exact Nat.mul_le_mul hlin hlin
   have hroot :=
-    mordellSqrtRatFxWorkspaceBitBudget_mono p hsquare
+    mordellSqrtRatFxWorkspaceBitBudget_mono p (d := 2 * (vd * sn) ^ 2) hsquare
   have hlinear := mordellNatBitWidth_monotone hlin
   unfold mordellEntireEInitialWorkspaceBitBudget
   exact max_le_max le_rfl
@@ -115,11 +123,11 @@ theorem mordellEntireEInputWorkspaceBitBudget_mono
     (p P : ℕ) {vn vn' vd sn sd : ℕ} (hvn : vn ≤ vn') :
     mordellEntireEInputWorkspaceBitBudget p P vn vd sn sd ≤
       mordellEntireEInputWorkspaceBitBudget p P vn' vd sn sd := by
-  have hw := mordellWFxRatNumeratorBitBudget_mono p P hvn
+  have hw := mordellWFxRatNumeratorBitBudget_mono p P (sd := sd) hvn
   have hdiv := mordellRdivGWorkspaceBitBudget_mono
     hw le_rfl
   have hinit :=
-    mordellEntireEInitialWorkspaceBitBudget_mono p vd sd hvn
+    mordellEntireEInitialWorkspaceBitBudget_mono p vd sd (sn := sn) hvn
   unfold mordellEntireEInputWorkspaceBitBudget
   exact max_le_max le_rfl (max_le_max hdiv hinit)
 
@@ -146,7 +154,7 @@ theorem mordellEntireRatioBitBudget_mono
       mordellEntireRatioBitBudget p P vn' vd sn sd := by
   unfold mordellEntireRatioBitBudget
   exact Nat.add_le_add_right
-    (mordellWFxRatNumeratorBitBudget_mono p P hvn) _
+    (mordellWFxRatNumeratorBitBudget_mono p P (sd := sd) hvn) _
 
 /-- The entire-series ratio denominator workspace is monotone in K. -/
 theorem mordellEntireRatioDenominatorBitBudget_mono
@@ -316,7 +324,7 @@ theorem mordellEFxEffectiveInputWorkspaceBitBudget_le_parameter
       simp [mordellEFxEffectiveInputWorkspaceBitBudget, hsel]
       exact le_trans
         (mordellEntireEInputWorkspaceBitBudget_mono
-          p P hvn)
+          p P (vd := vd) (sn := sn) (sd := sd) hvn)
         (Nat.le_max_right _ _)
 
 /-- The actual selected core-plus-input workspace is bounded by the
