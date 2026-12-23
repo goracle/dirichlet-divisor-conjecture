@@ -47,11 +47,10 @@ theorem mordellWatsonSafeSelector_sound
     calc
       (4 * (N : ℝ) + 2) * (sn : ℝ) * (vd : ℝ) ^ 2
           ≤ 3 * (vn : ℝ) ^ 2 * (sd : ℝ) := by nlinarith [hcrossR]
-      _ ≤ Real.pi * (vn : ℝ) ^ 2 * (sd : ℝ) :=
-        by
-      have h := mul_le_mul_of_nonneg_right Real.pi_gt_three.le
-        (by positivity : 0 ≤ (vn : ℝ) ^ 2 * (sd : ℝ))
-      nlinarith [h]
+      _ ≤ Real.pi * (vn : ℝ) ^ 2 * (sd : ℝ) := by
+        have h := mul_le_mul_of_nonneg_right Real.pi_gt_three.le
+          (by positivity : 0 ≤ (vn : ℝ) ^ 2 * (sd : ℝ))
+        nlinarith [h]
   unfold useWatson
   constructor
   · exact hv
