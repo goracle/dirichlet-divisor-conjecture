@@ -442,5 +442,72 @@ theorem mordellEFxEffective_error_to_mordellE
           simp [mordellEFxEffectiveErrorBound, hfalse, σ, v]
           <;> ring
 
+
+/-- Uniform Watson rho-precision certificate. The pointwise sample value is
+irrelevant: whenever the Watson test is true, its inequality controls
+N*sigma/v^2, while the fixed-point precision condition controls the rounded
+rho term. This discharges the per-sample budget used by the half-line stream. -/
+theorem mordellWatsonFxBudget_of_power_precision
+    (p P N : ℕ) (σ v : ℝ)
+    (hσ : 0 < σ) (hP : 10 ≤ P)
+    (hN : 8 * (N : ℝ) ≤ 2 ^ p)
+    (hW : useWatson σ v N) :
+    2 * (N : ℝ) * mordellRhoFxErrorBound p P σ v ≤ 1 / 4 := by
+  rcases hW with ⟨hv, hWatson⟩
+  have hv2 : 0 < v ^ 2 := sq_pos_of_pos hv
+  have hcross : (4 * (N : ℝ) + 2) * σ ≤ Real.pi * v ^ 2 := by
+    have hWatson' : 4 * (N : ℝ) + 2 ≤ Real.pi * v ^ 2 / σ := by
+      simpa [mordellW] using hWatson
+    exact (div_le_iff₀ hσ).1 hWatson'
+  have hratio : (N : ℝ) * σ / v ^ 2 ≤ Real.pi / 4 := by
+    rw [div_le_iff₀ hv2]
+    nlinarith [hcross]
+  have hδ : 20 * ((P : ℝ) + 1) / 2 ^ P ≤ 1 / 4 :=
+    piFx_error_le_quarter P hP
+  have hδ0 : 0 ≤ 20 * ((P : ℝ) + 1) / 2 ^ P := by positivity
+  have hfirst : 2 * (N : ℝ) * (1 / 2 : ℝ) ^ (p + 1) ≤ 1 / 8 := by
+    have hNdiv : (N : ℝ) / (2 : ℝ) ^ p ≤ 1 / 8 := by
+      rw [div_le_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ p)]
+      nlinarith [hN]
+    have heq :
+        2 * (N : ℝ) * (1 / 2 : ℝ) ^ (p + 1) =
+          (N : ℝ) / (2 : ℝ) ^ p := by
+      rw [pow_succ]
+      field_simp
+      <;> ring
+    rw [heq]
+    exact hNdiv
+  have hprod :
+      ((N : ℝ) * σ / v ^ 2) *
+          (20 * ((P : ℝ) + 1) / 2 ^ P) ≤
+        (Real.pi / 4) * (1 / 4) := by
+    exact mul_le_mul hratio hδ (by positivity) (by positivity)
+  have hsecond :
+      2 * (N : ℝ) *
+          (σ * (20 * ((P : ℝ) + 1) / 2 ^ P) / (12 * v ^ 2)) ≤
+        1 / 24 := by
+    have heq :
+        2 * (N : ℝ) *
+            (σ * (20 * ((P : ℝ) + 1) / 2 ^ P) / (12 * v ^ 2)) =
+          (((N : ℝ) * σ / v ^ 2) *
+            (20 * ((P : ℝ) + 1) / 2 ^ P)) / 6 := by ring
+    rw [heq]
+    calc
+      (((N : ℝ) * σ / v ^ 2) *
+          (20 * ((P : ℝ) + 1) / 2 ^ P)) / 6
+          ≤ ((Real.pi / 4) * (1 / 4)) / 6 := by
+            exact div_le_div_of_nonneg_right hprod (by norm_num)
+      _ ≤ 1 / 24 := by nlinarith [Real.pi_le_four]
+  calc
+    2 * (N : ℝ) * mordellRhoFxErrorBound p P σ v
+        = 2 * (N : ℝ) * (1 / 2 : ℝ) ^ (p + 1) +
+            2 * (N : ℝ) *
+              (σ * (20 * ((P : ℝ) + 1) / 2 ^ P) /
+                (12 * v ^ 2)) := by
+          simp [mordellRhoFxErrorBound]
+          <;> ring
+    _ ≤ 1 / 8 + 1 / 24 := add_le_add hfirst hsecond
+    _ ≤ 1 / 4 := by norm_num
+
 end ThreeTen
 end DirichletDivisor
