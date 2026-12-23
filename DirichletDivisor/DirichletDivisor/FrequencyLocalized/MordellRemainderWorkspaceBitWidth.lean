@@ -82,7 +82,7 @@ theorem mordellCoefFxTable_coordinateBitWidth_fits
     (hg : ∀ j, j ≤ Jr →
       (gHat j).re.natAbs < 2 ^ G ∧
       (gHat j).im.natAbs < 2 ^ G)
-    (hh : ∀ j, j ≤ Jr,
+    (hh : ∀ j, j ≤ Jr →
       (hHat j).re.natAbs < 2 ^ H ∧
       (hHat j).im.natAbs < 2 ^ H) :
     ∀ n, ∀ hn : n ≤ Jr, ∀ k, ∀ hk : k ≤ n,
@@ -183,7 +183,7 @@ theorem mordellRemainderCoefficientTable_allEntries_fit
     (hg : ∀ j, j ≤ Jr →
       (gHat j).re.natAbs < 2 ^ G ∧
       (gHat j).im.natAbs < 2 ^ G)
-    (hh : ∀ j, j ≤ Jr,
+    (hh : ∀ j, j ≤ Jr →
       (hHat j).re.natAbs < 2 ^ H ∧
       (hHat j).im.natAbs < 2 ^ H) :
     ∀ k, k ≤ Jr →
@@ -247,7 +247,7 @@ theorem mordellCoefRecStepFx_rawWorkspace_fits
     (hg : ∀ j, j ≤ Jr →
       (gHat j).re.natAbs < 2 ^ G ∧
       (gHat j).im.natAbs < 2 ^ G)
-    (hh : ∀ j, j ≤ Jr,
+    (hh : ∀ j, j ≤ Jr →
       (hHat j).re.natAbs < 2 ^ H ∧
       (hHat j).im.natAbs < 2 ^ H)
     (hn : n + 1 ≤ Jr) :
@@ -606,32 +606,18 @@ theorem mordellRemainderCoefficientInputs_rawWorkspace_fits
         (mordellIntBitWidth
           (mordellHInputNumerator P j * (2 : ℤ) ^ p))
         (mordellIntBitWidth (mordellHInputDenominator P j)) ≤ W ∧
-       mordellRdivG_rawTemporaries_fits
-        (mordellHInputNumerator P j * (2 : ℤ) ^ p)
-        (mordellHInputDenominator P j)
-        (mordellIntBitWidth
-          (mordellHInputNumerator P j * (2 : ℤ) ^ p))
-        (mordellIntBitWidth (mordellHInputDenominator P j))
-        (by
-          unfold mordellHInputDenominator
-          positivity)
-        (mordellIntBitWidth_spec _)
-        (mordellIntBitWidth_spec _)) ∧
+       ((2 * (mordellHInputNumerator P j * (2 : ℤ) ^ p)).natAbs < 2 ^ W ∧
+        (2 * (mordellHInputNumerator P j * (2 : ℤ) ^ p) + (mordellHInputDenominator P j)).natAbs < 2 ^ W ∧
+        (2 * (mordellHInputDenominator P j)).natAbs < 2 ^ W ∧
+        (GFx.rdivG (mordellHInputNumerator P j * (2 : ℤ) ^ p) (mordellHInputDenominator P j)).natAbs < 2 ^ W)) ∧
       (mordellRdivGWorkspaceBitBudget
         (mordellIntBitWidth
           (mordellGInputNumerator P sn (j / 2) * (2 : ℤ) ^ p))
         (mordellIntBitWidth (mordellGInputDenominator P sd (j / 2))) ≤ W ∧
-       mordellRdivG_rawTemporaries_fits
-        (mordellGInputNumerator P sn (j / 2) * (2 : ℤ) ^ p)
-        (mordellGInputDenominator P sd (j / 2))
-        (mordellIntBitWidth
-          (mordellGInputNumerator P sn (j / 2) * (2 : ℤ) ^ p))
-        (mordellIntBitWidth (mordellGInputDenominator P sd (j / 2)))
-        (by
-          unfold mordellGInputDenominator
-          positivity)
-        (mordellIntBitWidth_spec _)
-        (mordellIntBitWidth_spec _)) := by
+       ((2 * (mordellGInputNumerator P sn (j / 2) * (2 : ℤ) ^ p)).natAbs < 2 ^ W ∧
+        (2 * (mordellGInputNumerator P sn (j / 2) * (2 : ℤ) ^ p) + (mordellGInputDenominator P sd (j / 2))).natAbs < 2 ^ W ∧
+        (2 * (mordellGInputDenominator P sd (j / 2))).natAbs < 2 ^ W ∧
+        (GFx.rdivG (mordellGInputNumerator P sn (j / 2) * (2 : ℤ) ^ p) (mordellGInputDenominator P sd (j / 2))).natAbs < 2 ^ W)) := by
   intro j hj
   let HW := mordellHCoefInputWorkspaceBitBudget p P Jr
   let GW := mordellGaussCoefInputWorkspaceBitBudget p P sn sd Jr
@@ -649,6 +635,7 @@ theorem mordellRemainderCoefficientInputs_rawWorkspace_fits
         (mordellIntBitWidth
           (mordellHInputNumerator P j * (2 : ℤ) ^ p))
         (mordellIntBitWidth (mordellHInputDenominator P j))) hj
+    beta_reduce at h
     omega
   have hGraw :
       mordellRdivGWorkspaceBitBudget
@@ -661,6 +648,7 @@ theorem mordellRemainderCoefficientInputs_rawWorkspace_fits
         (mordellIntBitWidth
           (mordellGInputNumerator P sn (j / 2) * (2 : ℤ) ^ p))
         (mordellIntBitWidth (mordellGInputDenominator P sd (j / 2)))) hj
+    beta_reduce at h
     omega
   have hHreal := mordellHRealInputFx_coordinate_fits p P j HW hHraw
   have hHphase := mordellIPhaseFx_natAbs_le p (j / 2)
