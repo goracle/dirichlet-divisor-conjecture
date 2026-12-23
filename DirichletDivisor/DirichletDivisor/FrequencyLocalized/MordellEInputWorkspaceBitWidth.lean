@@ -143,6 +143,7 @@ theorem mordellSqrtRatFx_rawWorkspace_fits
     (p n d : ℕ) :
     let W := mordellSqrtRatFxWorkspaceBitBudget p n d
     (4 ^ p) < 2 ^ W ∧
+    (∀ i, i ≤ p → 4 ^ i < 2 ^ W) ∧
     n < 2 ^ W ∧
     d < 2 ^ W ∧
     (n * 4 ^ p) < 2 ^ W ∧
@@ -166,6 +167,10 @@ theorem mordellSqrtRatFx_rawWorkspace_fits
   have hscaleW : scaleWidth ≤ W := by
     dsimp [W, mordellSqrtRatFxWorkspaceBitBudget]
     exact Nat.le_max_left _ _
+  have hscalePrefix : ∀ i, i ≤ p → 4 ^ i < 2 ^ W := by
+    intro i hi
+    exact lt_of_lt_of_le (mordellFourPow_prefix_fits i p hi)
+      (mordellTwoPow_mono hscaleW)
   have hprodW : productWidth ≤ W := by
     dsimp [W, mordellSqrtRatFxWorkspaceBitBudget]
     exact le_trans (Nat.le_max_left _ _)
@@ -178,7 +183,7 @@ theorem mordellSqrtRatFx_rawWorkspace_fits
     dsimp [productWidth, mordellNatMulBitBudget]
     exact Nat.le_add_right _ _
   have hnW : mordellNatBitWidth n ≤ W := le_trans hnprod hprodW
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, hscalePrefix, ?_, ?_, ?_, ?_, ?_⟩
   · exact lt_of_lt_of_le hscale (mordellTwoPow_mono hscaleW)
   · exact lt_of_lt_of_le hn (mordellTwoPow_mono hnW)
   · exact lt_of_lt_of_le hd (mordellTwoPow_mono hdivisorW)
@@ -195,6 +200,7 @@ def mordellSqrt2FxWorkspaceBitBudget (Q : ℕ) : ℕ :=
 theorem mordellSqrt2Fx_rawWorkspace_fits (Q : ℕ) :
     let W := mordellSqrt2FxWorkspaceBitBudget Q
     (4 ^ Q) < 2 ^ W ∧
+    (∀ i, i ≤ Q → 4 ^ i < 2 ^ W) ∧
     (2 * 4 ^ Q) < 2 ^ W ∧
     sqrt2Fx Q < 2 ^ W := by
   dsimp
@@ -208,11 +214,16 @@ theorem mordellSqrt2Fx_rawWorkspace_fits (Q : ℕ) :
   have hscaleW : scaleWidth ≤ W := by
     dsimp [W, mordellSqrt2FxWorkspaceBitBudget]
     exact Nat.le_max_left _ _
+  have hscalePrefix : ∀ i, i ≤ Q → 4 ^ i < 2 ^ W := by
+    intro i hi
+    exact lt_of_lt_of_le (mordellFourPow_prefix_fits i Q hi)
+      (mordellTwoPow_mono hscaleW)
   have hrootW : rootWidth ≤ W := by
     dsimp [W, mordellSqrt2FxWorkspaceBitBudget]
     exact Nat.le_max_right _ _
   exact ⟨
     lt_of_lt_of_le hscale (mordellTwoPow_mono hscaleW),
+    hscalePrefix,
     lt_of_lt_of_le hrad (mordellTwoPow_mono hrootW),
     lt_of_lt_of_le hroot (mordellTwoPow_mono hrootW)⟩
 
