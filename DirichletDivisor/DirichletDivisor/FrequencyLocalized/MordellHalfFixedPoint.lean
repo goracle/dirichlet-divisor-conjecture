@@ -339,6 +339,7 @@ theorem mordellHalfPositiveEWord_error
     (p P Q m N sn sd : ℕ) (un : ℤ) (ud l : ℕ) (u : ℝ)
     (hP : 10 ≤ P) (hsn : 0 < sn) (hsd : 0 < sd) (hud : 0 < ud)
     (hu : u = (un : ℝ) / ud) (hulo : -(1 / 2 : ℝ) ≤ u)
+    (huK : 0 < u + K)
     (hWatsonBudget :
       useWatson ((sn : ℝ) / sd)
           ((mordellHalfPositiveShiftNumerator un ud l : ℝ) / (2 * (ud : ℝ))) N →
@@ -437,12 +438,7 @@ theorem mordellHalfPositiveEffectiveFx_error
       0 ≤ mordellHalfPositiveEErrorBound p P Q m N sn sd un ud l := by
     intro l hl
     exact (norm_nonneg _).trans (hEpoint l hl)
-  exact mordellHalfEffectiveFx_error p K Jr σ u hσpos (by
-      have h := mordellHalfPositiveShiftNumerator_eq un ud 0 u hud hu hulo
-      have hzero : (2 * (0 : ℝ) + 1) / 2 = (1 / 2 : ℝ) := by norm_num
-      -- The half-line Taylor remainder rate is positive for K≥1; this
-      -- hypothesis is discharged by the caller through the remainder word.
-      sorry)
+  exact mordellHalfEffectiveFx_error p K Jr σ u hσpos huK
     (mordellHalfPositiveEWord p P Q sn sd un ud m N) rHat
     (mordellHalfPositiveEErrorBound p P Q m N sn sd un ud) δR
     hdeltaE hdeltaR hEpoint hR
