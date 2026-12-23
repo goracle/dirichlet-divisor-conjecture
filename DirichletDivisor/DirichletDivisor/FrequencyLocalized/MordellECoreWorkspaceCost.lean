@@ -167,6 +167,67 @@ theorem mordellEntireCoreWorkspace_components_le
             (le_trans (Nat.le_max_right _ _)
               (le_trans (Nat.le_max_right _ _)
                 (Nat.le_max_right _ _))))))
+/-! ## The two remaining literal temporaries -/
+
+/-- The mulR workspace also covers the intermediate doubled bilinear
+numerators and the power-of-two rounding bias itself. These are distinct
+temporaries from the already-certified biased numerators and denominator. -/
+theorem mordellGFxMulR_roundingTemporaries_fits
+    (p : ℕ) (a b : GFx) (A B : ℕ)
+    (haRe : a.re.natAbs < 2 ^ A) (haIm : a.im.natAbs < 2 ^ A)
+    (hbRe : b.re.natAbs < 2 ^ B) (hbIm : b.im.natAbs < 2 ^ B) :
+    let W := mordellGFxMulRWorkspaceBitBudget p A B
+    (2 * (a.re * b.re - a.im * b.im)).natAbs < 2 ^ W ∧
+    (2 * (a.re * b.im + a.im * b.re)).natAbs < 2 ^ W ∧
+    ((2 : ℤ) ^ p).natAbs < 2 ^ W := by
+  dsimp
+  let W := mordellGFxMulRWorkspaceBitBudget p A B
+  let X := A + B + 2
+  let Y := mordellIntBitWidth (2 ^ p : ℤ)
+  have hnumRe := mordellIntSubMul_fits
+    a.re b.re a.im b.im A B haRe hbRe haIm hbIm
+  have hnumIm := mordellIntAddMul_fits
+    a.re b.im a.im b.re A B haRe hbIm haIm hbRe
+  have hdoubleRe := mordellIntDouble_fits
+    (a.re * b.re - a.im * b.im) (A + B + 1) hnumRe
+  have hdoubleIm := mordellIntDouble_fits
+    (a.re * b.im + a.im * b.re) (A + B + 1) hnumIm
+  have hX : X ≤ W := by
+    dsimp [W, mordellGFxMulRWorkspaceBitBudget]
+    exact le_trans (Nat.le_max_left X Y)
+      (le_trans (Nat.le_max_left (max X Y)
+        (mordellIntBitWidth (2 ^ (p + 1) : ℤ))) (Nat.le_succ _))
+  have hY : Y ≤ W := by
+    dsimp [W, mordellGFxMulRWorkspaceBitBudget]
+    exact le_trans (Nat.le_max_right X Y)
+      (le_trans (Nat.le_max_left (max X Y)
+        (mordellIntBitWidth (2 ^ (p + 1) : ℤ))) (Nat.le_succ _))
+  have hpow : ((2 : ℤ) ^ p).natAbs < 2 ^ Y :=
+    mordellIntBitWidth_spec _
+  refine ⟨?_, ?_, ?_⟩
+  · exact lt_of_lt_of_le hdoubleRe (mordellTwoPow_mono (by
+      dsimp [X]
+      omega))
+  · exact lt_of_lt_of_le hdoubleIm (mordellTwoPow_mono (by
+      dsimp [X]
+      omega))
+  · exact lt_of_lt_of_le hpow (mordellTwoPow_mono hY)
+
+/-- The odd-ratio constructor also forms 2*j before adding three. Its
+intermediate doubled index fits the same denominator width budget. -/
+theorem mordellEntireRatioDoubleIndex_fits
+    (j K : ℕ) (hj : j < K) :
+    (2 * (j : ℤ)).natAbs <
+      2 ^ mordellEntireRatioDenominatorBitBudget K := by
+  have hcap := mordellNatBitWidth_spec (2 * K + 3)
+  have heq : 2 * (j : ℤ) = ((2 * j : ℕ) : ℤ) := by
+    push_cast
+    ring
+  rw [heq]
+  have habs : (((2 * j : ℕ) : ℤ).natAbs) = 2 * j := by simp
+  rw [habs]
+  exact lt_of_le_of_lt (by omega : 2 * j ≤ 2 * K + 3) hcap
+
 /-! ## Instantiating the Watson workspace on the actual evaluator -/
 
 /-- The generic raw-chain theorem, factor-construction ledger, and
