@@ -140,5 +140,44 @@ theorem mordellKernelBoundaryCenteredShiftWord_error
     exact mordellKIntegerShiftNegativeFixedPointFx_error q P B D b τ v hv
       hτ hτ0 hτ4 hq hP kHat εBase hBase
 
+
+/-- Signed fixed-point shift word specialized to the actual theta-boundary
+argument. The rational centering and its signed quotient are constructed
+internally from z and τ. -/
+noncomputable def mordellKernelBoundarySignedShiftWord
+    (q P S D boundaryM boundaryN : ℕ) (z τ : ℝ)
+    (hz : ThetaZRat S z) (hτ : ThetaTauRat D τ)
+    (hτ0 : 0 < τ) (hτ4 : τ ≤ 1 / 4) (kHat : GFx) : GFx :=
+  mordellKernelBoundaryCenteredShiftWord q P D τ
+    (mordellKernelBoundaryCenteredRep S D boundaryM boundaryN z τ hz hτ)
+    hτ hτ0 hτ4 kHat
+
+/-- End-to-end shift error for the actual Mordell boundary argument, given
+a certified kernel word at its centered rational representative. -/
+theorem mordellKernelBoundarySignedShiftWord_error
+    (q P S D boundaryM boundaryN : ℕ) (z τ : ℝ)
+    (hz : ThetaZRat S z) (hτ : ThetaTauRat D τ)
+    (hτ0 : 0 < τ) (hτ4 : τ ≤ 1 / 4)
+    (hq : 5 ≤ q) (hP : 10 ≤ P) (kHat : GFx) (εBase : ℝ)
+    (hBase :
+      ‖GFx.val (q + 2) kHat -
+        mordellK τ
+          (mordellCenteredRationalValue
+            (mordellKernelBoundaryCenteredRep
+              S D boundaryM boundaryN z τ hz hτ))‖ ≤ εBase) :
+    ‖GFx.val (q + 2)
+        (mordellKernelBoundarySignedShiftWord
+          q P S D boundaryM boundaryN z τ hz hτ hτ0 hτ4 kHat) -
+      mordellK (mordellKernelBoundaryArg boundaryM boundaryN z τ)‖ ≤
+      εBase +
+        (mordellCenteredShiftMagnitude
+          (mordellKernelBoundaryCenteredRep
+            S D boundaryM boundaryN z τ hz hτ).shift : ℝ) *
+          mordellKShiftGaussianFxErrorBound q P τ := by
+  exact mordellKernelBoundaryCenteredShiftWord_error
+    q P D τ
+    (mordellKernelBoundaryCenteredRep S D boundaryM boundaryN z τ hz hτ)
+    hτ hτ0 hτ4 hq hP kHat εBase hBase
+
 end ThreeTen
 end DirichletDivisor
