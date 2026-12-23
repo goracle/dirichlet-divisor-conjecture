@@ -4028,3 +4028,34 @@ opaque boundary-argument definition is rewritten explicitly before passing
 the shifted error and magnitude bounds to `thetaBoundaryTermFx_error`.
 These source repairs are pushed to `main`; the module still awaits a fresh
 targeted build and full project build.
+
+## 2026-12-23 low-mode: concrete fixed-point theta shortening step
+
+The user confirmed the fully concrete signed Mordell boundary evaluator and
+the full project build are green. Added
+`ThetaEvalFixedPointConcreteStep.lean` and registered it in the umbrella.
+
+This module composes the two signed concrete boundary evaluators with the
+existing `thetaEvalFixedPointStep` arithmetic:
+- extracts the natural numerator and denominator for (2\tau) from
+  `ThetaTauRat`, so the rational E-stream parameters are internal;
+- constructs the (B(m,n)) and (B(0,0)) words at the actual dual and
+  zero boundary indices;
+- derives the exact recursive-value magnitude bound
+  `‖thetaSum m z' τ'‖ ≤ m` from the fact that the sum has (m) unit-phase
+  terms;
+- identifies the exact step target with `thetaSum_reduction` and
+  `thetaSum_normalize'`; and
+- propagates the previous-level fixed-point error together with the two
+  concrete boundary error budgets.
+
+The module also records the denominator growth of the recursive parameters:
+the linear coefficient remains rational with bound (S D), and the
+quadratic coefficient remains `ThetaTauRat D`. This gives the rational
+witnesses needed by the next recursion level.
+
+**Validation state:** the new source and umbrella import are pushed to
+`main`. The just-confirmed green build predates this new module, so targeted
+and full Lake builds are still required. No progress percentage is increased
+until the user validates it. The Claude-owned middle-mode files remain
+untouched.
