@@ -113,6 +113,7 @@ theorem mordellKernelBoundaryCenteredShiftWord_error
       rw [R.value_eq]
       dsimp [v]
       rw [hbR]
+      simp only [mordellCenteredRationalValue]
     rw [mordellKernelBoundaryCenteredShiftWord, dif_pos hs]
     change
       ‖GFx.val (q + 2)
@@ -128,6 +129,7 @@ theorem mordellKernelBoundaryCenteredShiftWord_error
       rw [R.value_eq]
       dsimp [v]
       rw [hbR]
+      unfold mordellCenteredRationalValue
       ring
     rw [mordellKernelBoundaryCenteredShiftWord, dif_neg hs]
     change
@@ -168,7 +170,7 @@ theorem mordellKernelBoundarySignedShiftWord_error
     ‖GFx.val (q + 2)
         (mordellKernelBoundarySignedShiftWord
           q P S D boundaryM boundaryN z τ hz hτ hτ0 hτ4 kHat) -
-      mordellK (mordellKernelBoundaryArg boundaryM boundaryN z τ)‖ ≤
+      mordellK τ (mordellKernelBoundaryArg boundaryM boundaryN z τ)‖ ≤
       εBase +
         (mordellCenteredShiftMagnitude
           (mordellKernelBoundaryCenteredRep
