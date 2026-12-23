@@ -87,6 +87,18 @@ theorem mordellRemainderFullWorkspace_components_le
 
 /-! ## The actual coefficient-times-weight products and all sum prefixes -/
 
+/-- The actual weight coordinates fit the weight-stream workspace. -/
+theorem mordellRemainderWeightCoords_fits
+    (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ) (hP : 10 ≤ P) (hvn : 0 < vn) :
+    ∀ j, j ≤ Jr →
+      (mordellRapproxWeightFxRat p P Q vn vd j).re.natAbs <
+        2 ^ mordellRemainderWeightStreamWorkspaceBitBudget p P Q vn vd Jr ∧
+      (mordellRapproxWeightFxRat p P Q vn vd j).im.natAbs <
+        2 ^ mordellRemainderWeightStreamWorkspaceBitBudget p P Q vn vd Jr := by
+  obtain ⟨_, _, _, _, _, _, _, _, h, _, _⟩ :=
+    mordellRemainderWeightStream_rawWorkspace_fits p P Q vn vd Jr hP hvn
+  exact h
+
 /-- Raw workspace certificate for the complete weighted remainder sum.
 It instantiates the actual coefficient table and actual factorial/rate
 weight words, including all raw mulR temporaries and every partial sumFx
@@ -107,49 +119,45 @@ theorem mordellRemainderConcreteWeightedSum_rawWorkspace_fits
         p P Q sn sd vn vd Jr
     let Wfull :=
       mordellRemainderFullWorkspaceBitBudget p P Q sn sd vn vd Jr
-    (∀ j, j < Jr,
-      mordellGFxMulR_rawTemporaries_fits p
+    (∀ j, ∀ hj : j < Jr,
+      type_of% (mordellGFxMulR_rawTemporaries_fits p
         (mordellCoefFxTable p
           (mordellGaussCoefInputFx p P sn sd)
           (mordellHCoefInputFx p P) Jr j)
         (mordellRapproxWeightFxRat p P Q vn vd j)
         Wtable Wweight
-        ((mordellCoefFxTable p
-          (mordellGaussCoefInputFx p P sn sd)
-          (mordellHCoefInputFx p P) Jr j).re.natAbs < 2 ^ Wtable)
-        ((mordellCoefFxTable p
-          (mordellGaussCoefInputFx p P sn sd)
-          (mordellHCoefInputFx p P) Jr j).im.natAbs < 2 ^ Wtable)
-        ((mordellRapproxWeightFxRat p P Q vn vd j).re.natAbs <
-          2 ^ Wweight)
-        ((mordellRapproxWeightFxRat p P Q vn vd j).im.natAbs <
-          2 ^ Wweight)) ∧
-    (∀ j, j < Jr,
-      mordellGFxMulR_roundingTemporaries_fits p
+        (mordellRemainderConcreteCoefficientTable_allEntries_fit
+          p P sn sd Jr hsd j (Nat.le_of_lt hj)).1
+        (mordellRemainderConcreteCoefficientTable_allEntries_fit
+          p P sn sd Jr hsd j (Nat.le_of_lt hj)).2
+        (mordellRemainderWeightCoords_fits p P Q vn vd Jr hP hvn j
+          (Nat.le_of_lt hj)).1
+        (mordellRemainderWeightCoords_fits p P Q vn vd Jr hP hvn j
+          (Nat.le_of_lt hj)).2)) ∧
+    (∀ j, ∀ hj : j < Jr,
+      type_of% (mordellGFxMulR_roundingTemporaries_fits p
         (mordellCoefFxTable p
           (mordellGaussCoefInputFx p P sn sd)
           (mordellHCoefInputFx p P) Jr j)
         (mordellRapproxWeightFxRat p P Q vn vd j)
         Wtable Wweight
-        ((mordellCoefFxTable p
-          (mordellGaussCoefInputFx p P sn sd)
-          (mordellHCoefInputFx p P) Jr j).re.natAbs < 2 ^ Wtable)
-        ((mordellCoefFxTable p
-          (mordellGaussCoefInputFx p P sn sd)
-          (mordellHCoefInputFx p P) Jr j).im.natAbs < 2 ^ Wtable)
-        ((mordellRapproxWeightFxRat p P Q vn vd j).re.natAbs <
-          2 ^ Wweight)
-        ((mordellRapproxWeightFxRat p P Q vn vd j).im.natAbs <
-          2 ^ Wweight)) ∧
-    mordellRemainderCoefficientInputs_rawWorkspace_fits
-      p P sn sd Jr hsd ∧
+        (mordellRemainderConcreteCoefficientTable_allEntries_fit
+          p P sn sd Jr hsd j (Nat.le_of_lt hj)).1
+        (mordellRemainderConcreteCoefficientTable_allEntries_fit
+          p P sn sd Jr hsd j (Nat.le_of_lt hj)).2
+        (mordellRemainderWeightCoords_fits p P Q vn vd Jr hP hvn j
+          (Nat.le_of_lt hj)).1
+        (mordellRemainderWeightCoords_fits p P Q vn vd Jr hP hvn j
+          (Nat.le_of_lt hj)).2)) ∧
+    type_of% (mordellRemainderCoefficientInputs_rawWorkspace_fits
+      p P sn sd Jr hsd) ∧
     (∀ n, ∀ hn : n + 1 ≤ Jr,
-      mordellRemainderConcreteCoefficientRow_rawWorkspace_fits
-        p P sn sd Jr n hsd hn) ∧
-    mordellRemainderRateInvInputRawWorkspace_fits
-      p P Q vn vd hP hvn ∧
-    mordellRemainderRateInvChain_rawWorkspace_fits
-      p P Q vn vd Jr hP hvn ∧
+      type_of% (mordellRemainderConcreteCoefficientRow_rawWorkspace_fits
+        p P sn sd Jr n hsd hn)) ∧
+    type_of% (mordellRemainderRateInvInputRawWorkspace_fits
+      p P Q vn vd hP hvn) ∧
+    type_of% (mordellRemainderRateInvChain_rawWorkspace_fits
+      p P Q vn vd Jr hP hvn) ∧
     (∀ j, j ≤ Jr →
       (mordellFactorialWord p j).re.natAbs <
         2 ^ mordellRemainderFactorialWordBitBudget p Jr ∧
@@ -159,7 +167,7 @@ theorem mordellRemainderConcreteWeightedSum_rawWorkspace_fits
     Wweight ≤ Wfull ∧
     Wmul ≤ Wfull ∧
     Wsum ≤ Wfull ∧
-    (∀ k, k ≤ Jr,
+    (∀ k, k ≤ Jr →
       (GFx.sumFx
         (fun j => GFx.mulR p
           (mordellCoefFxTable p
@@ -226,7 +234,7 @@ theorem mordellRemainderConcreteWeightedSum_rawWorkspace_fits
         (mordellHCoefInputFx p P) Jr j)
       (mordellRapproxWeightFxRat p P Q vn vd j)
       Wtable Wweight hc.1 hc.2 hw.1 hw.2
-  have hprefix : ∀ k, k ≤ Jr,
+  have hprefix : ∀ k, k ≤ Jr →
       (GFx.sumFx
         (fun j => GFx.mulR p
           (mordellCoefFxTable p
@@ -263,52 +271,29 @@ theorem mordellRemainderConcreteWeightedSum_rawWorkspace_fits
     exact hComponents.2.2.1
   have hSumW : Wsum ≤ Wfull := by
     exact hComponents.2.2.2
-  have hRow : ∀ n, ∀ hn : n + 1 ≤ Jr,
-      mordellRemainderConcreteCoefficientRow_rawWorkspace_fits
-        p P sn sd Jr n hsd hn := by
-    intro n hn
-    exact mordellRemainderConcreteCoefficientRow_rawWorkspace_fits
+  have hRow := fun n (hn : n + 1 ≤ Jr) =>
+    mordellRemainderConcreteCoefficientRow_rawWorkspace_fits
       p P sn sd Jr n hsd hn
-  have hraw : ∀ j, ∀ hj : j < Jr,
-      mordellGFxMulR_rawTemporaries_fits p
-        (mordellCoefFxTable p
-          (mordellGaussCoefInputFx p P sn sd)
-          (mordellHCoefInputFx p P) Jr j)
-        (mordellRapproxWeightFxRat p P Q vn vd j)
-        Wtable Wweight
-        ((hTable j (Nat.le_of_lt hj)).1)
-        ((hTable j (Nat.le_of_lt hj)).2)
-        ((hWeightCoords j (Nat.le_of_lt hj)).1)
-        ((hWeightCoords j (Nat.le_of_lt hj)).2) := by
-    intro j hj
-    have hc := hTable j (Nat.le_of_lt hj)
-    have hw := hWeightCoords j (Nat.le_of_lt hj)
-    exact mordellGFxMulR_rawTemporaries_fits p
+  have hraw := fun j (hj : j < Jr) =>
+    mordellGFxMulR_rawTemporaries_fits p
       (mordellCoefFxTable p
         (mordellGaussCoefInputFx p P sn sd)
         (mordellHCoefInputFx p P) Jr j)
       (mordellRapproxWeightFxRat p P Q vn vd j)
-      Wtable Wweight hc.1 hc.2 hw.1 hw.2
-  have hround : ∀ j, ∀ hj : j < Jr,
-      mordellGFxMulR_roundingTemporaries_fits p
-        (mordellCoefFxTable p
-          (mordellGaussCoefInputFx p P sn sd)
-          (mordellHCoefInputFx p P) Jr j)
-        (mordellRapproxWeightFxRat p P Q vn vd j)
-        Wtable Wweight
-        ((hTable j (Nat.le_of_lt hj)).1)
-        ((hTable j (Nat.le_of_lt hj)).2)
-        ((hWeightCoords j (Nat.le_of_lt hj)).1)
-        ((hWeightCoords j (Nat.le_of_lt hj)).2) := by
-    intro j hj
-    have hc := hTable j (Nat.le_of_lt hj)
-    have hw := hWeightCoords j (Nat.le_of_lt hj)
-    exact mordellGFxMulR_roundingTemporaries_fits p
+      Wtable Wweight
+      (hTable j (Nat.le_of_lt hj)).1 (hTable j (Nat.le_of_lt hj)).2
+      (hWeightCoords j (Nat.le_of_lt hj)).1
+      (hWeightCoords j (Nat.le_of_lt hj)).2
+  have hround := fun j (hj : j < Jr) =>
+    mordellGFxMulR_roundingTemporaries_fits p
       (mordellCoefFxTable p
         (mordellGaussCoefInputFx p P sn sd)
         (mordellHCoefInputFx p P) Jr j)
       (mordellRapproxWeightFxRat p P Q vn vd j)
-      Wtable Wweight hc.1 hc.2 hw.1 hw.2
+      Wtable Wweight
+      (hTable j (Nat.le_of_lt hj)).1 (hTable j (Nat.le_of_lt hj)).2
+      (hWeightCoords j (Nat.le_of_lt hj)).1
+      (hWeightCoords j (Nat.le_of_lt hj)).2
   have hFinal := hprefix Jr le_rfl
   have hFinalRe :
       (mordellRapproxConcreteSumFx p P Jr sn sd
@@ -321,11 +306,11 @@ theorem mordellRemainderConcreteWeightedSum_rawWorkspace_fits
         2 ^ Wsum := by
     simpa [mordellRapproxConcreteSumFx, mordellRapproxWeightedSumFx] using hFinal.2
   exact ⟨
-    hraw,
-    hround,
+    fun j hj => hraw j hj,
+    fun j hj => hround j hj,
     mordellRemainderCoefficientInputs_rawWorkspace_fits
       p P sn sd Jr hsd,
-    hRow,
+    fun n hn => hRow n hn,
     hRateInput,
     hRateChain,
     hFactorWords,
@@ -382,8 +367,8 @@ cost theorem. -/
 theorem mordellRemainderFullWorkspace_rawTemporaries_fits
     (p P Q : ℕ) (sn sd : ℕ) (vn : ℤ) (vd Jr : ℕ)
     (hsd : 0 < sd) (hP : 10 ≤ P) (hvn : 0 < vn) :
-    mordellRemainderConcreteWeightedSum_rawWorkspace_fits
-      p P Q sn sd vn vd Jr hsd hP hvn := by
+    type_of% (mordellRemainderConcreteWeightedSum_rawWorkspace_fits
+      p P Q sn sd vn vd Jr hsd hP hvn) := by
   exact mordellRemainderConcreteWeightedSum_rawWorkspace_fits
     p P Q sn sd vn vd Jr hsd hP hvn
 
