@@ -54,7 +54,7 @@ theorem polePolyL1_le_of_ge_one (s K D r : ℕ) (hs1 : 1 ≤ s) (τ : ℂ)
   · exact le_of_eq (by simp)
 
 /-- Precision requirement bound from a pole-polynomial bound. -/
-theorem prec_bound_of_L1 (s rmax K D r : ℕ) (η' Λ L : ℝ) (hs1 : 1 ≤ s) (hΛ1 : 1 ≤ Λ)
+theorem prec_bound_of_L1 (s rmax K D r : ℕ) (η' Λ L : ℝ) (hs1 : 1 ≤ s) (hΛ1 : 1 ≤ Λ) (hη' : 0 < η')
     (hinv : 1 / η' ≤ Λ) (hr : r ≤ rmax)
     (hK : K ≤ s + nearKb s Λ) (hD : D ≤ nearDb s rmax Λ)
     (hL : L ≤ (((D : ℝ) + 1) * ((K : ℝ) + s) ^ D) ^ r) :
@@ -86,7 +86,7 @@ theorem prec_bound_of_L1 (s rmax K D r : ℕ) (η' Λ L : ℝ) (hs1 : 1 ≤ s) (
   have hdiv : 3 * L / η' ≤ 3 * ((((nearDb s rmax Λ : ℕ) : ℝ) + 1) *
       ((s : ℝ) + (nearKb s Λ : ℕ) + s) ^ (nearDb s rmax Λ)) ^ rmax * Λ := by
     rw [div_eq_mul_one_div]
-    exact mul_le_mul (by linarith) hinv (by positivity) (by positivity)
+    exact mul_le_mul (by linarith) hinv (le_of_lt (one_div_pos.2 hη')) (by positivity)
   exact Nat.clog_mono_right 2 (Nat.ceil_mono hdiv)
 
 /-- `1/tailTarget` is at most `3(1 + s r_max 2^{r_max}) Λ`. -/
@@ -158,10 +158,12 @@ theorem far_explicit_exists_bounded (s l : ℕ) (hs1 : 1 ≤ s) (a b t w z : ℝ
       ‖(t : ℂ) - ((((s : ℝ) - 1) / 2 : ℝ) : ℂ)‖ := by
     rw [hnormt]
     have hpos : 0 < |t - ((s : ℝ) - 1) / 2| := by linarith
-    have : (1 - ((s : ℝ) - 1) / 2 / |t - ((s : ℝ) - 1) / 2|) * |t - ((s : ℝ) - 1) / 2| =
-        |t - ((s : ℝ) - 1) / 2| - ((s : ℝ) - 1) / 2 := by
-      field_simp
-    rw [this]
+    have key : ∀ d R : ℝ, 0 < d → (1 - R / d) * d = d - R := by
+      intro d R hd
+      first
+        | (field_simp; done)
+        | (field_simp; ring)
+    rw [key _ _ hpos]
     linarith
   obtain ⟨K, D, e, hK0, hKb, hDb, heb, hall⟩ := explicitParams_common_bound
     (range (l + 1)) s (fun i : ℕ => l - i + 1)
@@ -205,7 +207,7 @@ theorem far_explicit_exists_bounded (s l : ℕ) (hs1 : 1 ≤ s) (a b t w z : ℝ
       intro i hi K hK D hD
       have hnorm : 1 ≤ ‖(t : ℂ) - ((((s : ℝ) - 1) / 2 : ℝ) : ℂ)‖ := by
         rw [norm_t_sub_k0]; linarith
-      exact prec_bound_of_L1 s (l + 1) K D (l - i + 1) _ Λ _ hs1 hΛ1 hinv (by omega) hK hD
+      exact prec_bound_of_L1 s (l + 1) K D (l - i + 1) _ Λ _ hs1 hΛ1 hη'pos hinv (by omega) hK hD
         (polePolyL1_le_of_ge_one s K D (l - i + 1) hs1 (t : ℂ) hnorm))
   refine ⟨K, D, e, by omega, hK0, hKb, hDb, heb, ?_⟩
   exact far_regime_explicit K s D e l (by omega) hK0 hs1 a b t w z ht η hη hall
