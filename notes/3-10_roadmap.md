@@ -3984,3 +3984,38 @@ coefficients, and remainder words are internalized.
 and full Lake builds await local validation. Next composition is to feed this
 centered concrete word into the signed shift evaluator and then into
 `thetaBoundaryTermFx_error`, producing the actual theta-boundary word.
+
+## 2026-12-23 low-mode: fully concrete signed theta-boundary evaluator
+
+The user confirmed the previous centered concrete kernel module and all
+project files build green. Added
+`MordellBoundarySignedConcreteFixedPoint.lean` and registered it in
+`FrequencyLocalized.lean` in the same commit sequence.
+
+The new evaluator composes the entire path:
+- construct the exact bounded-denominator centered representative of the
+  requested theta-boundary kernel argument;
+- build its paired positive/reflected half-line word from the concrete E
+  streams and rational Taylor remainders;
+- transport the centered word to the actual argument using the signed
+  integer-shift evaluator; and
+- apply the rational boundary phase and half-imaginary amplitude word.
+
+The module also proves exact Gaussian-correction norm and positive/negative
+integer-shift magnitude bounds. Consequently, the half-line magnitude bound
+at the centered point propagates to an explicit bound at the actual boundary
+argument. The end-to-end theorem
+`mordellThetaBoundarySignedConcreteWord_error` therefore needs only the
+paired half-line magnitude bound at the centered rational point; it does not
+ask for a separate bound on the shifted Mordell kernel.
+
+The resulting error is the centered concrete-kernel error plus
+`|shift| * mordellKShiftGaussianFxErrorBound`, inserted into the existing
+`thetaBoundaryTermFx_error` budget. The exact-kernel magnitude budget is
+`Bhalf + |shift| * 2/sqrt(2*τ)`.
+
+**Validation state:** the source and umbrella import are pushed to `main`.
+The user-confirmed green build predates this new module, so the targeted build
+and full `lake build` are still required. No completion percentage is
+increased pending local validation. Claude's middle-mode files and the
+confirmed high-mode chain remain untouched.
