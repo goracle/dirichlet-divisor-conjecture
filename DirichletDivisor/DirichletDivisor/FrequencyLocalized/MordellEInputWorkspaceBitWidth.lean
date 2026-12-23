@@ -63,7 +63,7 @@ theorem mordellIntMul5Tree_fits
   · exact lt_of_lt_of_le hxy (mordellTwoPow_mono hAB)
   · exact lt_of_lt_of_le hxyz (mordellTwoPow_mono hABC)
   · exact lt_of_lt_of_le huv (mordellTwoPow_mono hDE)
-  · exact lt_of_lt_of_le hfull (mordellTwoPow_mono (by omega))
+  · exact lt_of_lt_of_le hfull (mordellTwoPow_mono (by unfold mordellIntMulBitBudget; omega))
 
 /-- Every multiplication node in a four-factor left-associated product
 fits the sum of its four leaf-width budgets. -/
@@ -94,7 +94,7 @@ theorem mordellIntMul4Chain_fits
   · exact lt_of_lt_of_le hu (mordellTwoPow_mono hD)
   · exact lt_of_lt_of_le hxy (mordellTwoPow_mono hAB)
   · exact lt_of_lt_of_le hxyz (mordellTwoPow_mono hABC)
-  · exact lt_of_lt_of_le hxyzu (mordellTwoPow_mono (by omega))
+  · exact lt_of_lt_of_le hxyzu (mordellTwoPow_mono (by unfold mordellIntMulBitBudget; omega))
 
 /-- Every intermediate signed dyadic power 2^i with i≤P fits the
 binary-width budget of the final 2^P word. -/
@@ -103,8 +103,8 @@ theorem mordellIntTwoPow_natAbs (n : ℕ) :
   induction n with
   | zero => simp
   | succ n ih =>
-      rw [pow_succ, Int.natAbs_mul, ih]
-      norm_num
+      rw [pow_succ, Int.natAbs_mul, ih, pow_succ]
+      first | done | rfl
 
 theorem mordellIntTwoPow_prefix_fits
     (i P : ℕ) (hi : i ≤ P) :
@@ -231,10 +231,10 @@ theorem mordellSqrt2Fx_rawWorkspace_fits (Q : ℕ) :
 of the entire-series E0/O0 square-root words. -/
 theorem mordellEntireInitialRadicandProductTemps_fits
     (p vn vd sn sd : ℕ) :
-    mordellNatMul_fits vn sd
+    type_of% (mordellNatMul_fits vn sd
       (mordellNatBitWidth vn) (mordellNatBitWidth sd)
-      (mordellNatBitWidth_spec vn) (mordellNatBitWidth_spec sd) ∧
-    mordellNatMul_fits (vn * sd) (vn * sd)
+      (mordellNatBitWidth_spec vn) (mordellNatBitWidth_spec sd)) ∧
+    type_of% (mordellNatMul_fits (vn * sd) (vn * sd)
       (mordellNatMulBitBudget
         (mordellNatBitWidth vn) (mordellNatBitWidth sd))
       (mordellNatMulBitBudget
@@ -244,11 +244,11 @@ theorem mordellEntireInitialRadicandProductTemps_fits
         (mordellNatBitWidth_spec vn) (mordellNatBitWidth_spec sd))
       (mordellNatMul_fits vn sd
         (mordellNatBitWidth vn) (mordellNatBitWidth sd)
-        (mordellNatBitWidth_spec vn) (mordellNatBitWidth_spec sd)) ∧
-    mordellNatMul_fits vd sn
+        (mordellNatBitWidth_spec vn) (mordellNatBitWidth_spec sd))) ∧
+    type_of% (mordellNatMul_fits vd sn
       (mordellNatBitWidth vd) (mordellNatBitWidth sn)
-      (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn) ∧
-    mordellNatMul_fits (vd * sn) (vd * sn)
+      (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn)) ∧
+    type_of% (mordellNatMul_fits (vd * sn) (vd * sn)
       (mordellNatMulBitBudget
         (mordellNatBitWidth vd) (mordellNatBitWidth sn))
       (mordellNatMulBitBudget
@@ -258,11 +258,11 @@ theorem mordellEntireInitialRadicandProductTemps_fits
         (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn))
       (mordellNatMul_fits vd sn
         (mordellNatBitWidth vd) (mordellNatBitWidth sn)
-        (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn)) ∧
-    mordellNatMul_fits 4 sn
+        (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn))) ∧
+    type_of% (mordellNatMul_fits 4 sn
       (mordellNatBitWidth 4) (mordellNatBitWidth sn)
-      (mordellNatBitWidth_spec 4) (mordellNatBitWidth_spec sn) ∧
-    mordellNatMul_fits 2 ((vd * sn) ^ 2)
+      (mordellNatBitWidth_spec 4) (mordellNatBitWidth_spec sn)) ∧
+    type_of% (mordellNatMul_fits 2 ((vd * sn) ^ 2)
       (mordellNatBitWidth 2)
       (mordellNatMulBitBudget
         (mordellNatMulBitBudget
@@ -270,7 +270,7 @@ theorem mordellEntireInitialRadicandProductTemps_fits
         (mordellNatMulBitBudget
           (mordellNatBitWidth vd) (mordellNatBitWidth sn)))
       (mordellNatBitWidth_spec 2)
-      (mordellNatMul_fits (vd * sn) (vd * sn)
+      (by rw [pow_two]; exact mordellNatMul_fits (vd * sn) (vd * sn)
         (mordellNatMulBitBudget
           (mordellNatBitWidth vd) (mordellNatBitWidth sn))
         (mordellNatMulBitBudget
@@ -280,7 +280,7 @@ theorem mordellEntireInitialRadicandProductTemps_fits
           (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn))
         (mordellNatMul_fits vd sn
           (mordellNatBitWidth vd) (mordellNatBitWidth sn)
-          (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn))) := by
+          (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn)))) := by
   exact ⟨
     mordellNatMul_fits vn sd
       (mordellNatBitWidth vn) (mordellNatBitWidth sd)
@@ -321,7 +321,7 @@ theorem mordellEntireInitialRadicandProductTemps_fits
         (mordellNatMulBitBudget
           (mordellNatBitWidth vd) (mordellNatBitWidth sn)))
       (mordellNatBitWidth_spec 2)
-      (mordellNatMul_fits (vd * sn) (vd * sn)
+      (by rw [pow_two]; exact mordellNatMul_fits (vd * sn) (vd * sn)
         (mordellNatMulBitBudget
           (mordellNatBitWidth vd) (mordellNatBitWidth sn))
         (mordellNatMulBitBudget
@@ -331,7 +331,7 @@ theorem mordellEntireInitialRadicandProductTemps_fits
           (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn))
         (mordellNatMul_fits vd sn
           (mordellNatBitWidth vd) (mordellNatBitWidth sn)
-          (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn))⟩
+          (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn)))⟩
 
 /-! ## Watson rational-input constructor workspace -/
 
@@ -348,8 +348,8 @@ def mordellWatsonEInputWorkspaceBitBudget
       (max
         (mordellRdivGWorkspaceBitBudget
           (mordellRatInvNumeratorBitBudget p P Q vd)
-          (mordellRatInvDenominatorBitBudget P Q (vn : ℤ))
-        (mordellSqrt2FxWorkspaceBitBudget Q))))
+          (mordellRatInvDenominatorBitBudget P Q (vn : ℤ)))
+        (mordellSqrt2FxWorkspaceBitBudget Q)))
 
 /-- Each Watson input-constructor component is bounded by the single
 branch workspace. -/
@@ -365,13 +365,10 @@ theorem mordellWatsonEInputWorkspace_components_le
     let sqrtW := mordellSqrt2FxWorkspaceBitBudget Q
     let W := mordellWatsonEInputWorkspaceBitBudget p P Q sn sd vn vd
     piW ≤ W ∧ rhoW ≤ W ∧ rateW ≤ W ∧ sqrtW ≤ W := by
-  dsimp [mordellWatsonEInputWorkspaceBitBudget]
-  refine ⟨Nat.le_max_left _ _, ?_, ?_, ?_⟩
-  · exact le_trans (Nat.le_max_left _ _) (Nat.le_max_right _ _)
-  · exact le_trans (Nat.le_max_left _ _)
-      (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _))
-  · exact le_trans (Nat.le_max_right _ _)
-      (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _))
+  intro piW rhoW rateW sqrtW W
+  simp only [piW, rhoW, rateW, sqrtW, W,
+    mordellWatsonEInputWorkspaceBitBudget]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> omega
 
 /-- Multiplication-tree intermediates used to assemble rhoRe and
 ratInvRe are bounded by the corresponding sum-of-leaf-width budgets.
@@ -379,7 +376,7 @@ This accounts for the square words and every product prefix before the
 final rdivG call. -/
 theorem mordellWatsonEInputProductTemporaries_fits
     (p P Q sn sd vn vd : ℕ) :
-    mordellIntMul5Tree_fits
+    type_of% (mordellIntMul5Tree_fits
       (2 ^ p : ℤ) (sn : ℤ) (2 ^ P : ℤ) (vd : ℤ) (vd : ℤ)
       (mordellIntBitWidth (2 ^ p : ℤ))
       (mordellIntBitWidth (sn : ℤ))
@@ -390,8 +387,8 @@ theorem mordellWatsonEInputProductTemporaries_fits
       (mordellIntBitWidth_spec (sn : ℤ))
       (mordellIntBitWidth_spec (2 ^ P : ℤ))
       (mordellIntBitWidth_spec (vd : ℤ))
-      (mordellIntBitWidth_spec (vd : ℤ)) ∧
-    mordellIntMul5Tree_fits
+      (mordellIntBitWidth_spec (vd : ℤ))) ∧
+    type_of% (mordellIntMul5Tree_fits
       (2 : ℤ) (sd : ℤ) (piFx P) (vn : ℤ) (vn : ℤ)
       (mordellIntBitWidth (2 : ℤ))
       (mordellIntBitWidth (sd : ℤ))
@@ -402,8 +399,8 @@ theorem mordellWatsonEInputProductTemporaries_fits
       (mordellIntBitWidth_spec (sd : ℤ))
       (mordellIntBitWidth_spec (piFx P))
       (mordellIntBitWidth_spec (vn : ℤ))
-      (mordellIntBitWidth_spec (vn : ℤ)) ∧
-    mordellIntMul4Chain_fits
+      (mordellIntBitWidth_spec (vn : ℤ))) ∧
+    type_of% (mordellIntMul4Chain_fits
       (2 ^ p : ℤ) (sqrt2Fx Q : ℤ) (2 ^ P : ℤ) (vd : ℤ)
       (mordellIntBitWidth (2 ^ p : ℤ))
       (mordellIntBitWidth (sqrt2Fx Q : ℤ))
@@ -412,8 +409,8 @@ theorem mordellWatsonEInputProductTemporaries_fits
       (mordellIntBitWidth_spec (2 ^ p : ℤ))
       (mordellIntBitWidth_spec (sqrt2Fx Q : ℤ))
       (mordellIntBitWidth_spec (2 ^ P : ℤ))
-      (mordellIntBitWidth_spec (vd : ℤ)) ∧
-    mordellIntMul4Chain_fits
+      (mordellIntBitWidth_spec (vd : ℤ))) ∧
+    type_of% (mordellIntMul4Chain_fits
       (4 : ℤ) (2 ^ Q : ℤ) (piFx P) (vn : ℤ)
       (mordellIntBitWidth (4 : ℤ))
       (mordellIntBitWidth (2 ^ Q : ℤ))
@@ -422,7 +419,7 @@ theorem mordellWatsonEInputProductTemporaries_fits
       (mordellIntBitWidth_spec (4 : ℤ))
       (mordellIntBitWidth_spec (2 ^ Q : ℤ))
       (mordellIntBitWidth_spec (piFx P))
-      (mordellIntBitWidth_spec (vn : ℤ)) := by
+      (mordellIntBitWidth_spec (vn : ℤ))) := by
   exact ⟨
     mordellIntMul5Tree_fits
       (2 ^ p : ℤ) (sn : ℤ) (2 ^ P : ℤ) (vd : ℤ) (vd : ℤ)
@@ -474,10 +471,10 @@ sqrt2Fx radicand/output all fit the component workspaces above. -/
 theorem mordellWatsonEInputRawWorkspace_fits
     (p P Q sn sd vn vd : ℕ)
     (hP : 10 ≤ P) (hsd : 0 < sd) (hvn : 0 < vn) :
-    mordellPiFx_and_partialSums_fit P ∧
-    mordellAtanInvFx_rawWorkspace_fits P 5 (by norm_num) (by omega) ∧
-    mordellAtanInvFx_rawWorkspace_fits P 239 (by norm_num) (by omega) ∧
-    mordellRdivG_rawTemporaries_fits
+    type_of% (mordellPiFx_and_partialSums_fit P) ∧
+    type_of% (mordellAtanInvFx_rawWorkspace_fits P 5 (by norm_num) (by omega)) ∧
+    type_of% (mordellAtanInvFx_rawWorkspace_fits P 239 (by norm_num) (by omega)) ∧
+    type_of% (mordellRdivG_rawTemporaries_fits
       (2 ^ p * (sn : ℤ) * 2 ^ P * (vd : ℤ) ^ 2)
       (2 * (sd : ℤ) * piFx P * (vn : ℤ) ^ 2)
       (mordellRhoNumeratorBitBudget p P (sn : ℤ) vd)
@@ -486,8 +483,8 @@ theorem mordellWatsonEInputRawWorkspace_fits
         have hpi : 0 < piFx P := mordellPiFx_pos P hP
         positivity)
       (mordellRhoNumerator_fits p P (sn : ℤ) vd)
-      (mordellRhoDenominator_fits P sd (vn : ℤ)) ∧
-    mordellRdivG_rawTemporaries_fits
+      (mordellRhoDenominator_fits P sd (vn : ℤ))) ∧
+    type_of% (mordellRdivG_rawTemporaries_fits
       (2 ^ p * (sqrt2Fx Q : ℤ) * 2 ^ P * (vd : ℤ))
       (4 * 2 ^ Q * piFx P * (vn : ℤ))
       (mordellRatInvNumeratorBitBudget p P Q vd)
@@ -496,9 +493,9 @@ theorem mordellWatsonEInputRawWorkspace_fits
         have hpi : 0 < piFx P := mordellPiFx_pos P hP
         positivity)
       (mordellRatInvNumerator_fits p P Q vd)
-      (mordellRatInvDenominator_fits P Q (vn : ℤ)) ∧
-    mordellSqrt2Fx_rawWorkspace_fits Q ∧
-    mordellWatsonEInputProductTemporaries_fits p P Q sn sd vn vd := by
+      (mordellRatInvDenominator_fits P Q (vn : ℤ))) ∧
+    type_of% (mordellSqrt2Fx_rawWorkspace_fits Q) ∧
+    type_of% (mordellWatsonEInputProductTemporaries_fits p P Q sn sd vn vd) := by
   have hpiRaw5 := mordellAtanInvFx_rawWorkspace_fits P 5 (by norm_num) (by omega)
   have hpiRaw239 := mordellAtanInvFx_rawWorkspace_fits P 239 (by norm_num) (by omega)
   have hpi := mordellPiFx_and_partialSums_fit P
@@ -549,17 +546,10 @@ theorem mordellEntireEInitialWorkspace_components_le
     let W := mordellEntireEInitialWorkspaceBitBudget p vn vd sn sd
     evenW ≤ W ∧ oddW ≤ W ∧ vnsdW ≤ W ∧
       vdsnW ≤ W ∧ vdsnSqW ≤ W := by
-  dsimp [mordellEntireEInitialWorkspaceBitBudget]
-  refine ⟨Nat.le_max_left _ _, ?_, ?_, ?_, ?_⟩
-  · exact le_trans (Nat.le_max_left _ _) (Nat.le_max_right _ _)
-  · exact le_trans (Nat.le_max_left _ _)
-      (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _))
-  · exact le_trans (Nat.le_max_left _ _)
-      (le_trans (Nat.le_max_right _ _)
-        (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _)))
-  · exact le_trans (Nat.le_max_right _ _)
-      (le_trans (Nat.le_max_right _ _)
-        (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _)))
+  intro evenW oddW vnsdW vdsnW vdsnSqW W
+  simp only [evenW, oddW, vnsdW, vdsnW, vdsnSqW, W,
+    mordellEntireEInitialWorkspaceBitBudget]
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> omega
 
 /-- Entire-series input workspace: the Machin pi word, wFxRat division,
 both initial square-root evaluations, and their rational radicand products. -/
@@ -582,10 +572,9 @@ theorem mordellEntireEInputWorkspace_components_le
     let initW := mordellEntireEInitialWorkspaceBitBudget p vn vd sn sd
     let W := mordellEntireEInputWorkspaceBitBudget p P vn vd sn sd
     piW ≤ W ∧ wW ≤ W ∧ initW ≤ W := by
-  dsimp [mordellEntireEInputWorkspaceBitBudget]
-  exact ⟨Nat.le_max_left _ _,
-    le_trans (Nat.le_max_left _ _) (Nat.le_max_right _ _),
-    le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _)⟩
+  intro piW wW initW W
+  simp only [piW, wW, initW, W, mordellEntireEInputWorkspaceBitBudget]
+  refine ⟨?_, ?_, ?_⟩ <;> omega
 
 /-- The multiplication trees inside wFxRat and its initial square-root
 radicands are separately bounded. The four-factor chain covers the
@@ -594,7 +583,7 @@ denominator subtree; the two natural product bounds cover the O0
 rational radicand preparation. -/
 theorem mordellEntireEInputProductTemporaries_fits
     (p P vn vd sn sd : ℕ) :
-    mordellIntMul4Chain_fits
+    type_of% (mordellIntMul4Chain_fits
       (vn : ℤ) (vn : ℤ) (sd : ℤ) (2 ^ p : ℤ)
       (mordellIntBitWidth (vn : ℤ))
       (mordellIntBitWidth (vn : ℤ))
@@ -603,8 +592,8 @@ theorem mordellEntireEInputProductTemporaries_fits
       (mordellIntBitWidth_spec (vn : ℤ))
       (mordellIntBitWidth_spec (vn : ℤ))
       (mordellIntBitWidth_spec (sd : ℤ))
-      (mordellIntBitWidth_spec (2 ^ p : ℤ)) ∧
-    mordellIntMul4Chain_fits
+      (mordellIntBitWidth_spec (2 ^ p : ℤ))) ∧
+    type_of% (mordellIntMul4Chain_fits
       (vd : ℤ) (vd : ℤ) (sn : ℤ) (2 ^ P : ℤ)
       (mordellIntBitWidth (vd : ℤ))
       (mordellIntBitWidth (vd : ℤ))
@@ -613,16 +602,16 @@ theorem mordellEntireEInputProductTemporaries_fits
       (mordellIntBitWidth_spec (vd : ℤ))
       (mordellIntBitWidth_spec (vd : ℤ))
       (mordellIntBitWidth_spec (sn : ℤ))
-      (mordellIntBitWidth_spec (2 ^ P : ℤ)) ∧
-    mordellWFxRatNumerator_fits p P vn sd ∧
-    mordellWFxRatDenominator_fits P vd sn ∧
-    mordellNatMul_fits vn sd
+      (mordellIntBitWidth_spec (2 ^ P : ℤ))) ∧
+    type_of% (mordellWFxRatNumerator_fits p P vn sd) ∧
+    type_of% (mordellWFxRatDenominator_fits P vd sn) ∧
+    type_of% (mordellNatMul_fits vn sd
       (mordellNatBitWidth vn) (mordellNatBitWidth sd)
-      (mordellNatBitWidth_spec vn) (mordellNatBitWidth_spec sd) ∧
-    mordellNatMul_fits vd sn
+      (mordellNatBitWidth_spec vn) (mordellNatBitWidth_spec sd)) ∧
+    type_of% (mordellNatMul_fits vd sn
       (mordellNatBitWidth vd) (mordellNatBitWidth sn)
-      (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn) ∧
-    mordellNatMul_fits (vd * sn) (vd * sn)
+      (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn)) ∧
+    type_of% (mordellNatMul_fits (vd * sn) (vd * sn)
       (mordellNatMulBitBudget
         (mordellNatBitWidth vd) (mordellNatBitWidth sn))
       (mordellNatMulBitBudget
@@ -634,7 +623,7 @@ theorem mordellEntireEInputProductTemporaries_fits
       (by
         exact mordellNatMul_fits vd sn
           (mordellNatBitWidth vd) (mordellNatBitWidth sn)
-          (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn)) := by
+          (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn))) := by
   exact ⟨
     mordellIntMul4Chain_fits
       (vn : ℤ) (vn : ℤ) (sd : ℤ) (2 ^ p : ℤ)
@@ -681,22 +670,22 @@ temporaries and both square-root constructors are bounded explicitly. -/
 theorem mordellEntireEInputRawWorkspace_fits
     (p P vn vd sn sd : ℕ)
     (hvd : 0 < vd) (hsn : 0 < sn) :
-    mordellPiFx_and_partialSums_fit P ∧
-    mordellAtanInvFx_rawWorkspace_fits P 5 (by norm_num) (by omega) ∧
-    mordellAtanInvFx_rawWorkspace_fits P 239 (by norm_num) (by omega) ∧
-    mordellRdivG_rawTemporaries_fits
+    type_of% (mordellPiFx_and_partialSums_fit P) ∧
+    type_of% (mordellAtanInvFx_rawWorkspace_fits P 5 (by norm_num) (by omega)) ∧
+    type_of% (mordellAtanInvFx_rawWorkspace_fits P 239 (by norm_num) (by omega)) ∧
+    type_of% (mordellRdivG_rawTemporaries_fits
       (piFx P * ((vn : ℤ) ^ 2 * sd * 2 ^ p))
       (2 ^ P * ((vd : ℤ) ^ 2 * sn))
       (mordellWFxRatNumeratorBitBudget p P vn sd)
       (mordellWFxRatDenominatorBitBudget P vd sn)
       (by positivity)
       (mordellWFxRatNumerator_fits p P vn sd)
-      (mordellWFxRatDenominator_fits P vd sn) ∧
-    mordellSqrtRatFx_rawWorkspace_fits p sd (4 * sn) ∧
-    mordellSqrtRatFx_rawWorkspace_fits p ((vn * sd) ^ 2)
-      (2 * (vd * sn) ^ 2) ∧
-    mordellEntireEInputProductTemporaries_fits p P vn vd sn sd ∧
-    mordellEntireInitialRadicandProductTemps_fits p vn vd sn sd := by
+      (mordellWFxRatDenominator_fits P vd sn)) ∧
+    type_of% (mordellSqrtRatFx_rawWorkspace_fits p sd (4 * sn)) ∧
+    type_of% (mordellSqrtRatFx_rawWorkspace_fits p ((vn * sd) ^ 2)
+      (2 * (vd * sn) ^ 2)) ∧
+    type_of% (mordellEntireEInputProductTemporaries_fits p P vn vd sn sd) ∧
+    type_of% (mordellEntireInitialRadicandProductTemps_fits p vn vd sn sd) := by
   have hpiRaw5 := mordellAtanInvFx_rawWorkspace_fits P 5 (by norm_num) (by omega)
   have hpiRaw239 := mordellAtanInvFx_rawWorkspace_fits P 239 (by norm_num) (by omega)
   have hpi := mordellPiFx_and_partialSums_fit P
