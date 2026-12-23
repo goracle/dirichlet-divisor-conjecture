@@ -3171,3 +3171,26 @@ v4.35.0, while `DirichletDivisor` uses Lean v4.37.0 and Mathlib commit
 compatibility port/import and a direct conversion from `Factoring.subexponentialRate`
 to the local `HighBandMinFacMachine` plus `HighBandSubexponentialBitTime`.
 Do not describe the single-call subexponential result as unproved.
+
+## 2026-12-22: low-mode evaluator — recursive Mordell remainder
+
+The low-mode audit found that several primitives previously listed as missing are already
+implemented: fixed-point π and √2/θ, rounded complex reciprocal/division, Gaussian-moment
+initial values and recurrence, and separate fixed-point entire/Watson kernel branches. The
+remaining gap is their composition into one low-mode evaluator, plus fixed-point coefficient
+generation and rational phase range reduction.
+
+Two new modules advance the coefficient/remainder side:
+
+- `MordellCoefRecursive.lean` defines a finite-stage recurrence for the Taylor coefficients
+  of `exp(-πσz²)/cosh(πθz)`. It proves each diagonal coefficient equals the analytic Cauchy
+  coefficient already used in `MordellRemainder`, and exposes the exact successor recurrence.
+- `MordellRemainderRecursive.lean` substitutes those recursive coefficients into the remainder,
+  half-line, and full Mordell-kernel approximants. The recursive and analytic approximants are
+  proved exactly equal, so the existing parameter theorem retains its original `2^-p` accuracy
+  without an added error term.
+
+Both modules are imported into `FrequencyLocalized.lean`. They are source additions awaiting
+the next user-run full build. This closes the algebraic specification gap for the remainder
+coefficients, but not their GFx implementation/error propagation or the final low-mode bit-cost
+certificate. Claude's `Quad*`, `QuadI2*`, and `Cubic*` middle-mode files were not modified.
