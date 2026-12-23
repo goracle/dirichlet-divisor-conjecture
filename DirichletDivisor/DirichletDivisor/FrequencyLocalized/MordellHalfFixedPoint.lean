@@ -49,7 +49,7 @@ theorem mordellHalfExactRecursiveApprox_error
   have hR : ∫ y in Set.Ioi (0 : ℝ), mordellRemInt σ u K y =
       (-1 : ℂ) ^ K * ∫ y in Set.Ioi (0 : ℝ),
         sechGauss σ (y : ℂ) * Complex.exp (-(mordellRate (u + K) * (y : ℂ))) := by
-    rw [← integral_const_mul]
+    rw [← MeasureTheory.integral_const_mul]
     exact setIntegral_congr_fun measurableSet_Ioi (fun y _ => mordellRemInt_eq σ u K y)
   have hkey :
       mordellHalf σ u - mordellHalfExactRecursiveApprox σ u K Jr =
@@ -92,7 +92,9 @@ theorem mordellHalfEffectiveFx_error_to_recursiveApprox
         (-1 : ℂ) ^ l *
           (GFx.val p (eHat l) -
             mordellE σ (u + (2 * (l : ℝ) + 1) / 2)) := by
-    rw [← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl ?_
+    intro l hl
+    ring
   have hdecomp :
       mordellHalfEffectiveFx p K eHat rHat -
           mordellHalfExactRecursiveApprox σ u K Jr =
@@ -103,8 +105,30 @@ theorem mordellHalfEffectiveFx_error_to_recursiveApprox
           ((-1 : ℂ) ^ K * GFx.val p rHat -
             RapproxRecursive σ u K Jr) := by
     unfold mordellHalfEffectiveFx mordellHalfExactRecursiveApprox
-    rw [hsumDiff]
-    ring
+    calc
+      2 * (∑ l ∈ Finset.range K,
+            (-1 : ℂ) ^ l * GFx.val p (eHat l)) +
+          (-1 : ℂ) ^ K * GFx.val p rHat -
+          (2 * (∑ l ∈ Finset.range K,
+            (-1 : ℂ) ^ l *
+              mordellE σ (u + (2 * (l : ℝ) + 1) / 2)) +
+            RapproxRecursive σ u K Jr)
+        =
+          2 * ((∑ l ∈ Finset.range K,
+                (-1 : ℂ) ^ l * GFx.val p (eHat l)) -
+              (∑ l ∈ Finset.range K,
+                (-1 : ℂ) ^ l *
+                  mordellE σ (u + (2 * (l : ℝ) + 1) / 2))) +
+            ((-1 : ℂ) ^ K * GFx.val p rHat -
+              RapproxRecursive σ u K Jr) := by ring
+      _ =
+          2 * (∑ l ∈ Finset.range K,
+                (-1 : ℂ) ^ l *
+                  (GFx.val p (eHat l) -
+                    mordellE σ (u + (2 * (l : ℝ) + 1) / 2))) +
+            ((-1 : ℂ) ^ K * GFx.val p rHat -
+              RapproxRecursive σ u K Jr) := by
+        rw [hsumDiff]
   rw [hdecomp]
   have hsum :
       ‖∑ l ∈ Finset.range K,
@@ -131,7 +155,32 @@ theorem mordellHalfEffectiveFx_error_to_recursiveApprox
                 mordellE σ (u + (2 * (l : ℝ) + 1) / 2))‖ +
         ‖(-1 : ℂ) ^ K * GFx.val p rHat -
           RapproxRecursive σ u K Jr‖ := by
-        exact norm_add_le _ _
+        calc
+          ‖(2 : ℂ) *
+              (∑ l ∈ Finset.range K,
+                (-1 : ℂ) ^ l *
+                  (GFx.val p (eHat l) -
+                    mordellE σ (u + (2 * (l : ℝ) + 1) / 2))) +
+              ((-1 : ℂ) ^ K * GFx.val p rHat -
+                RapproxRecursive σ u K Jr)‖
+              ≤
+            ‖(2 : ℂ) *
+                (∑ l ∈ Finset.range K,
+                  (-1 : ℂ) ^ l *
+                    (GFx.val p (eHat l) -
+                      mordellE σ (u + (2 * (l : ℝ) + 1) / 2)))‖ +
+              ‖(-1 : ℂ) ^ K * GFx.val p rHat -
+                RapproxRecursive σ u K Jr‖ :=
+                  norm_add_le _ _ 
+          _ =
+            ‖(2 : ℂ)‖ *
+                ‖∑ l ∈ Finset.range K,
+                  (-1 : ℂ) ^ l *
+                    (GFx.val p (eHat l) -
+                      mordellE σ (u + (2 * (l : ℝ) + 1) / 2))‖ +
+              ‖(-1 : ℂ) ^ K * GFx.val p rHat -
+                RapproxRecursive σ u K Jr‖ := by
+                  rw [norm_mul]
     _ ≤ 2 * (∑ l ∈ Finset.range K, δE l) + δR := by
         have htwo : ‖(2 : ℂ)‖ = 2 := by norm_num
         rw [htwo]
@@ -351,9 +400,23 @@ theorem mordellHalfPositiveEWord_error
         (mordellHalfPositiveShiftNumerator un ud l) (2 * ud) := by
   have hden : 0 < 2 * ud := by omega
   have harg := mordellHalfPositiveShiftNumerator_eq un ud l u hud hu hulo
+  have hWatsonBudget' :
+      useWatson ((sn : ℝ) / sd)
+          ((mordellHalfPositiveShiftNumerator un ud l : ℝ) /
+            ((2 * ud : ℕ) : ℝ)) N →
+        2 * (N : ℝ) *
+          mordellRhoFxErrorBound p P ((sn : ℝ) / sd)
+            ((mordellHalfPositiveShiftNumerator un ud l : ℝ) /
+              ((2 * ud : ℕ) : ℝ)) ≤ 1 / 4 := by
+    intro h
+    have h' : useWatson ((sn : ℝ) / sd)
+        ((mordellHalfPositiveShiftNumerator un ud l : ℝ) /
+          (2 * (ud : ℝ))) N := by
+      simpa [Nat.cast_mul] using h
+    simpa [Nat.cast_mul] using hWatsonBudget h'
   have hE := mordellEFxEffective_error_to_mordellE
     p P Q m N sn sd (mordellHalfPositiveShiftNumerator un ud l) (2 * ud)
-    hP hsn hsd hden hWatsonBudget
+    hP hsn hsd hden hWatsonBudget'
   simpa [mordellHalfPositiveEWord, harg] using hE
 
 /-- The reflected E word has the analogous exact rational sample
@@ -376,9 +439,23 @@ theorem mordellHalfNegativeEWord_error
         (mordellHalfNegativeShiftNumerator un ud l) (2 * ud) := by
   have hden : 0 < 2 * ud := by omega
   have harg := mordellHalfNegativeShiftNumerator_eq un ud l u hud hu huhi
+  have hWatsonBudget' :
+      useWatson ((sn : ℝ) / sd)
+          ((mordellHalfNegativeShiftNumerator un ud l : ℝ) /
+            ((2 * ud : ℕ) : ℝ)) N →
+        2 * (N : ℝ) *
+          mordellRhoFxErrorBound p P ((sn : ℝ) / sd)
+            ((mordellHalfNegativeShiftNumerator un ud l : ℝ) /
+              ((2 * ud : ℕ) : ℝ)) ≤ 1 / 4 := by
+    intro h
+    have h' : useWatson ((sn : ℝ) / sd)
+        ((mordellHalfNegativeShiftNumerator un ud l : ℝ) /
+          (2 * (ud : ℝ))) N := by
+      simpa [Nat.cast_mul] using h
+    simpa [Nat.cast_mul] using hWatsonBudget h'
   have hE := mordellEFxEffective_error_to_mordellE
     p P Q m N sn sd (mordellHalfNegativeShiftNumerator un ud l) (2 * ud)
-    hP hsn hsd hden hWatsonBudget
+    hP hsn hsd hden hWatsonBudget'
   simpa [mordellHalfNegativeEWord, harg] using hE
 
 
