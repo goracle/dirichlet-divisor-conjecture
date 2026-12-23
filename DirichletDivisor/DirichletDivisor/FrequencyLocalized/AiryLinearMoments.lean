@@ -84,20 +84,47 @@ theorem airyLinZ_ne (η3 : ℝ) (h : η3 ≠ 0) : airyLinZ η3 ≠ 0 := by
   have := Real.pi_ne_zero
   simp [this, h, Complex.I_ne_zero]
 
+/-- Moments in both the `η3 ≠ 0` and `η3 = 0` cases. -/
+noncomputable def airyLinMom (η3 : ℝ) (a b : ℝ) (k : ℕ) : ℂ :=
+  if η3 = 0 then ((b : ℂ) ^ (k + 1) - (a : ℂ) ^ (k + 1)) / ((k + 1 : ℕ) : ℂ)
+  else linMomZ (airyLinZ η3) a b k
+
+theorem airyLinMom_integral (η3 a b : ℝ) (k : ℕ) :
+    ∫ t in a..b, (t : ℂ) ^ k * Complex.exp (airyLinZ η3 * (t : ℂ)) = airyLinMom η3 a b k := by
+  by_cases h : η3 = 0
+  · have hz : airyLinZ η3 = 0 := by simp [airyLinZ, h]
+    have hd : ∀ x ∈ Set.uIcc a b, HasDerivAt (fun t : ℝ => (t : ℂ) ^ (k + 1) / ((k + 1 : ℕ) : ℂ))
+        ((x : ℂ) ^ k * Complex.exp (airyLinZ η3 * (x : ℂ))) x := by
+      intro x _
+      have h1 : HasDerivAt (fun w : ℂ => w ^ (k + 1) / ((k + 1 : ℕ) : ℂ))
+          (((k + 1 : ℕ) : ℂ) * (x : ℂ) ^ (k + 1 - 1) / ((k + 1 : ℕ) : ℂ)) (x : ℂ) :=
+        (hasDerivAt_pow (k + 1) (x : ℂ)).div_const _
+      refine (HasDerivAt.comp_ofReal h1).congr_deriv ?_
+      rw [hz, Nat.add_sub_cancel, zero_mul, Complex.exp_zero, mul_one]
+      have : ((k + 1 : ℕ) : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero k
+      exact mul_div_cancel_left₀ _ this
+    have hint : IntervalIntegrable
+        (fun t : ℝ => (t : ℂ) ^ k * Complex.exp (airyLinZ η3 * (t : ℂ))) MeasureTheory.volume a b :=
+      (linTerm_cont _ k).intervalIntegrable a b
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd hint]
+    simp only [airyLinMom, if_pos h]
+    ring
+  · simp only [airyLinMom, if_neg h]
+    exact linMomZ_integral _ (airyLinZ_ne η3 h) a b k
+
 /-- Explicit approximant on a window. -/
 noncomputable def airyLinApprox (c η4 η3 η0 a b : ℝ) (j n : ℕ) : ℂ :=
   ∑ m ∈ Finset.range n, ((2 * (Real.pi : ℂ) * Complex.I) ^ m / (m.factorial : ℂ)) *
     ∑ i ∈ Finset.range (m + 1), (m.choose i : ℂ) * (c : ℂ) ^ i * (η4 : ℂ) ^ (m - i) *
       (Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (η0 : ℂ)) *
-        linMomZ (airyLinZ η3) a b (j + 2 * m + i))
+        airyLinMom η3 a b (j + 2 * m + i))
 
-theorem airy_moment_integral (c η4 η3 η0 : ℝ) (hη3 : η3 ≠ 0) (a b : ℝ) (j m : ℕ) :
+theorem airy_moment_integral (c η4 η3 η0 : ℝ) (a b : ℝ) (j m : ℕ) :
     ∫ y in a..b, (y : ℂ) ^ j * (((c * y ^ 3 + η4 * y ^ 2 : ℝ) : ℂ)) ^ m *
         Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (((η3 * y + η0 : ℝ)) : ℂ)) =
       ∑ i ∈ Finset.range (m + 1), (m.choose i : ℂ) * (c : ℂ) ^ i * (η4 : ℂ) ^ (m - i) *
         (Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (η0 : ℂ)) *
-          linMomZ (airyLinZ η3) a b (j + 2 * m + i)) := by
-  have hz := airyLinZ_ne η3 hη3
+          airyLinMom η3 a b (j + 2 * m + i)) := by
   have hpt : ∀ y : ℝ, (y : ℂ) ^ j * (((c * y ^ 3 + η4 * y ^ 2 : ℝ) : ℂ)) ^ m *
         Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (((η3 * y + η0 : ℝ)) : ℂ)) =
       ∑ i ∈ Finset.range (m + 1),
@@ -139,13 +166,13 @@ theorem airy_moment_integral (c η4 η3 η0 : ℝ) (hη3 : η3 ≠ 0) (a b : ℝ
         exact intervalIntegral.integral_finsetSum hint
     _ = _ := by
         refine Finset.sum_congr rfl (fun i _ => ?_)
-        rw [intervalIntegral.integral_const_mul, linMomZ_integral _ hz]
+        rw [intervalIntegral.integral_const_mul, airyLinMom_integral]
         ring
 
 /-- **Unit-piece approximation.** On a window where `2π|c t³ + η4 t²| ≤ 1`, the integral is
 approximated by the explicit finite sum `airyLinApprox`. -/
 theorem airy_unit_piece (c η4 η3 η0 a b M : ℝ) (j n : ℕ) (hn : 0 < n) (hab : a ≤ b)
-    (hη3 : η3 ≠ 0) (hM : ∀ y ∈ Set.Icc a b, |y| ≤ M)
+    (hM : ∀ y ∈ Set.Icc a b, |y| ≤ M)
     (hz : ∀ y ∈ Set.Icc a b, 2 * Real.pi * |c * y ^ 3 + η4 * y ^ 2| ≤ 1) :
     ‖(∫ y in a..b, airyPhaseTerm c η4 η3 η0 j y) - airyLinApprox c η4 η3 η0 a b j n‖ ≤
       (M ^ j * ((n.succ : ℝ) * ((n.factorial : ℝ) * n)⁻¹)) * |b - a| := by
@@ -173,7 +200,7 @@ theorem airy_unit_piece (c η4 η3 η0 a b M : ℝ) (j n : ℕ) (hn : 0 < n) (ha
       airyLinApprox c η4 η3 η0 a b j n := by
     unfold airyLinApprox
     refine Finset.sum_congr rfl (fun m _ => ?_)
-    rw [airy_moment_integral c η4 η3 η0 hη3 a b j m]
+    rw [airy_moment_integral c η4 η3 η0 a b j m]
   rw [hI, ← hsum]
   exact hW
 
