@@ -185,7 +185,7 @@ theorem mordellEntireCoreWorkspaceBitBudget_mono
     (hK : K ≤ K') (hvn : vn ≤ vn') :
     mordellEntireCoreWorkspaceBitBudget p P K vn vd sn sd ≤
       mordellEntireCoreWorkspaceBitBudget p P K' vn' vd sn sd := by
-  have hw := mordellWFxRatNumeratorBitBudget_mono p P hvn
+  have hw := mordellWFxRatNumeratorBitBudget_mono p P (sd := sd) hvn
   have hstart := mordellEntireStartBitBudget_mono p sd hvn
   have hratio := mordellEntireRatioBitBudget_mono p P vd sn sd hvn
   have hchain := mordellEntireChainBitBudget_mono
