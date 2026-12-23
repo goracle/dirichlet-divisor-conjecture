@@ -358,12 +358,14 @@ theorem mordellRemainderCoefficientTableFullWorkspace_components_le
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · exact le_trans (Nat.le_max_left G H) (Nat.le_max_left _ _)
   · exact le_trans (Nat.le_max_right G H) (Nat.le_max_left _ _)
-  · exact le_trans (Nat.le_max_right (max G H) _)
-      (Nat.le_max_left _ _)
-  · exact le_trans (Nat.le_max_right (max G H) _)
-      (le_trans (Nat.le_max_right _ _) (Nat.le_max_left _ _))
-  · exact le_trans (Nat.le_max_right (max G H) _)
-      (le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _))
+  · exact le_trans (Nat.le_max_left _ _)
+      (Nat.le_max_right (max G H) _)
+  · exact le_trans (Nat.le_max_left _ _)
+      (le_trans (Nat.le_max_right _ _)
+        (Nat.le_max_right (max G H) _))
+  · exact le_trans (Nat.le_max_right _ _)
+      (le_trans (Nat.le_max_right _ _)
+        (Nat.le_max_right (max G H) _))
 
 
 end ThreeTen
