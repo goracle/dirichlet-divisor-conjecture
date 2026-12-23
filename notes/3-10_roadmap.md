@@ -4118,9 +4118,23 @@ and the exact even/odd pair identities. Its recursive index is halved at
 each level; updates use rounded Gaussian multiplication and exact addition,
 not division by `u-1`.
 
-**Validation state:** source, umbrella import, and roadmap are on `main`.
-The new geometric identities and binary pair module have not yet been
-checked by the user's local Lake build. The proof of the numerical
-error recurrence and instantiation of `ThetaFixedPointGeometricLeaf`
-are the next tasks. The centered half-line magnitude contract remains
-separate.
+The binary pair now also has a fixed-point error recurrence. The power
+error is updated by squaring (and, for odd lengths, multiplying by the
+rational phase word); the geometric-sum error is updated by multiplying
+by (1+p) and then adding the doubled power. The module proves both
+component bounds by strong induction, using only `GFx.mulR_error`,
+`GFx.val_add`, and the exact geometric identities. It then instantiates
+`ThetaFixedPointGeometricLeaf` directly from `ratUnitPhaseFx` and the
+binary pair's sum component. The error envelope explicitly includes the
+rational phase error and every fixed-point multiplication roundoff.
+
+The recursive leaf contract now requires the existing precision hypotheses
+`5 ≤ q` and `10 ≤ P`, which are already part of the top-level recursive
+error theorem. The geometric evaluator has no division and handles z=0
+through the same binary recurrence.
+
+**Validation state:** source and umbrella import are on `main`, but the
+new binary evaluator, its error recurrence, and the updated leaf contract
+have not yet been checked by the user's local Lake build. The centered
+half-line magnitude contract remains separate and is still the next
+non-geometric external obligation.
