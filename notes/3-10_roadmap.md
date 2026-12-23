@@ -4928,3 +4928,43 @@ The constructor operation audit, uniform half-line aggregation, and
 parameter-only range-bound modules are now registered on `main) and
 need targeted plus full Lake validation. No completion percentage
 increase is recorded.
+
+
+## 2026-12-23 low-mode: explicit half-line selector and cutoff parameter envelopes
+
+The user has now reported a green full build for the preceding
+constructor-operation, uniform half-line aggregation, and parameter-only
+sample-envelope modules.
+
+Added `MordellHalflineSelectorParameterEnvelope.lean` and registered it in
+the `FrequencyLocalized.lean` umbrella.
+
+This removes two more finite maxima from the parameter-only half-line
+workspace audit:
+
+- The Watson selector workspace over every numerator (0\leq v\leq M)
+  is bounded by the explicit bit width of its literal polynomial size
+  expression with (v) replaced by (M).
+- The entire-series cutoff index is bounded by
+  (8M^2s_d+1+m). This uses only `Nat.div_le_self`, so the bound does
+  not need a lower bound on the denominator.
+- The full cutoff workspace is bounded by an explicit size expression
+  in (s_n,s_d,M,v_d,m), then converted to a bit-width budget.
+- Finite maxima of the selector workspace, cutoff workspace, and cutoff
+  index over all (v\leq M) are each bounded by those explicit formulas.
+
+This is deliberately a two-branch overhead envelope: it does not infer
+that all shifted samples use the same dispatcher branch.
+
+**Remaining:** the dominant E-core/input workspace maximum still needs a
+parameter-only asymptotic bound. The next step is to propagate (v\leq M)
+and the cutoff-index bound through the Watson and entire-series core and
+input workspace formulas. The final low-mode work still includes the
+small-(\tau) branch and the global evaluator bound.
+
+**Validation state:** the user's latest green full build validates the
+previous low-mode modules through
+`MordellHalflineParameterBoundBitCost.lean`. The newly added
+`MordellHalflineSelectorParameterEnvelope.lean` and its umbrella import
+are now on `main` and need a fresh targeted build followed by `lake build`.
+No completion-percentage increase is claimed.
