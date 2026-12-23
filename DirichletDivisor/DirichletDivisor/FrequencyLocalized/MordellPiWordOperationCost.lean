@@ -211,12 +211,12 @@ theorem mordellEFxEffectiveCoreAndInputPrimitiveOperations_le
       mordellEFxEffectiveInputConstructorPrimitiveOperations,
       mordellWatsonEInputConstructorPrimitiveOperations_eq, hsel]
       at hcore hinput ⊢
-    exact Nat.add_le_add hcore hinput
+    first | omega | linarith | exact Nat.add_le_add hcore hinput
   · simp [mordellEFxEffectiveCorePrimitiveOperations,
       mordellEFxEffectiveInputConstructorPrimitiveOperations,
       mordellEntireEInputConstructorPrimitiveOperations_eq, hsel]
       at hcore hinput ⊢
-    exact Nat.add_le_add hcore hinput
+    first | omega | linarith | exact Nat.add_le_add hcore hinput
 
 /-- Schoolbook bit-cost conversion for the combined E core and input
 constructors under a uniform W-bit contract. -/
