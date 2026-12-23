@@ -602,5 +602,40 @@ theorem mordellHalfNegativeEffectiveFx_error_concreteRemainder
     δR (by simpa [δR] using hR)
   simpa [δR] using hhalf
 
+
+/-- Pair the positive and reflected negative fixed-point half-line programs
+before applying the Mordell unit phase and conjugation. -/
+noncomputable def mordellHalfPairEffectiveFx
+    (p K : ℕ)
+    (ePlus eMinus : ℕ → GFx) (rPlus rMinus : GFx) : ℂ :=
+  mordellHalfEffectiveFx p K ePlus rPlus +
+    mordellHalfEffectiveFx p K eMinus rMinus
+
+/-- The paired arithmetic half-line program inherits the sum of the two
+one-sided error budgets. -/
+theorem mordellHalfPairEffectiveFx_error
+    (p K Jr : ℕ) (σ u : ℝ)
+    (ePlus eMinus : ℕ → GFx) (rPlus rMinus : GFx)
+    (εPlus εMinus : ℝ)
+    (hPlus :
+      ‖mordellHalfEffectiveFx p K ePlus rPlus -
+          mordellHalf σ u‖ ≤ εPlus)
+    (hMinus :
+      ‖mordellHalfEffectiveFx p K eMinus rMinus -
+          mordellHalf σ (-u)‖ ≤ εMinus) :
+    ‖mordellHalfPairEffectiveFx p K ePlus eMinus rPlus rMinus -
+        (mordellHalf σ u + mordellHalf σ (-u))‖ ≤
+      εPlus + εMinus := by
+  have hdecomp :
+      mordellHalfPairEffectiveFx p K ePlus eMinus rPlus rMinus -
+          (mordellHalf σ u + mordellHalf σ (-u)) =
+        (mordellHalfEffectiveFx p K ePlus rPlus - mordellHalf σ u) +
+          (mordellHalfEffectiveFx p K eMinus rMinus -
+            mordellHalf σ (-u)) := by
+    unfold mordellHalfPairEffectiveFx
+    ring
+  rw [hdecomp]
+  exact (norm_add_le _ _).trans (add_le_add hPlus hMinus)
+
 end ThreeTen
 end DirichletDivisor
