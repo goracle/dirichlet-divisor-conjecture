@@ -137,7 +137,7 @@ theorem mordellHalf_norm_le_of_lower_bound
       hmajor hpoint
   have hmass : (∫ y in Set.Ioi (0 : ℝ), g y) =
       4 * gaussMoment σ 0 := by
-    rw [integral_const_mul]
+    rw [MeasureTheory.integral_const_mul]
     refine congrArg (fun x : ℝ => 4 * x) ?_
     unfold gaussMoment
     refine setIntegral_congr_fun measurableSet_Ioi (fun y hy => ?_)
@@ -145,7 +145,7 @@ theorem mordellHalf_norm_le_of_lower_bound
   have hmass' : 4 * gaussMoment σ 0 = 2 / Real.sqrt σ := by
     rw [gaussMoment_zero σ hσ]
     have hs : Real.sqrt σ ≠ 0 := (Real.sqrt_pos.2 hσ).ne'
-    field_simp [hs]
+    field_simp [hs] <;> norm_num
   unfold mordellHalf
   calc
     ‖∫ y in Set.Ioi (0 : ℝ), mordellG σ u y‖
