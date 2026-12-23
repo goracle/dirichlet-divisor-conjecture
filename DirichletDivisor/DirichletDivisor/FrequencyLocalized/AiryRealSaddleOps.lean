@@ -72,12 +72,8 @@ theorem airyRealSaddleOps_le_real (j n nE n2 nE2 : ℕ) (X : ℝ)
   have hle := airyRealSaddleOps_le j n nE n2 nE2 (max (max n nE) (max n2 nE2))
     (by omega) (by omega) (by omega) (by omega)
   have hA : ((max (max n nE) (max n2 nE2) : ℕ) : ℝ) ≤ X := by
-    rcases le_total n nE with h1 | h1 <;> rcases le_total n2 nE2 with h2 | h2 <;>
-      simp [max_eq_left, max_eq_right, h1, h2] <;>
-      first | linarith | (rcases le_total nE n2 with h3 | h3 <;> simp [h3] <;> linarith) |
-        (rcases le_total nE nE2 with h3 | h3 <;> simp [h3] <;> linarith) |
-        (rcases le_total n n2 with h3 | h3 <;> simp [h3] <;> linarith) |
-        (rcases le_total n nE2 with h3 | h3 <;> simp [h3] <;> linarith)
+    simp only [Nat.cast_max, max_le_iff]
+    exact ⟨⟨hn, hE⟩, hn2, hE2⟩
   have hc : (airyRealSaddleOps j n nE n2 nE2 : ℝ) ≤
       60 * ((j : ℝ) + 1) * ((j : ℝ) + 3 * ((max (max n nE) (max n2 nE2) : ℕ) : ℝ) + 2) ^ 2 := by
     exact_mod_cast hle
