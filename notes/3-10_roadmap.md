@@ -3859,3 +3859,37 @@ targeted and full Lake builds. After that, the next step is to construct the
 centered rational representative (u=v+b) for the actual theta-boundary
 argument and feed the paired half-line kernel word into this shift composer.
 The work remains in low mode; Claude's middle-mode files are untouched.
+
+
+## 2026-12-23 low-mode: centered rational boundary arguments
+
+After the user validated the finite fixed-point integer-shift composition,
+`MordellBoundaryCenteredRep.lean` was added and registered in the umbrella.
+
+For the actual Mordell argument
+[
+u=z+(2n-1)\tau-m+\tfrac12,
+]
+with (z=r/s), (s\le S), and (\tau=t/(2v)), (v\le D), the module
+constructs the explicit common-denominator representation
+[
+u=\frac{2rv+s,t(2n-1)-2svm+sv}{2sv}.
+]
+It proves the denominator is positive and at most (2SD).
+
+It then uses the existing centered modular residue to split this rational as
+[
+u=u_0+k,\qquad |u_0|\le\tfrac12,\quad k\in\mathbb Z,
+]
+retaining the same denominator bound. The decomposition is exact: centering
+does not introduce numerical error. This gives the required input-domain
+bridge for the half-line evaluator and exposes the integer shift needed by
+the already-certified recurrence composer.
+
+**Validation:** module and umbrella import are pushed to `main`; targeted
+and full Lake builds await local validation. A remaining composition detail
+is to handle both signs of the integer quotient, since the canonical quotient
+can be negative. The next formal step is the downward version of the
+Mordell integer-shift recurrence, followed by a signed-shift fixed-point
+composer consuming this centered representation. Middle-mode files remain
+untouched.
