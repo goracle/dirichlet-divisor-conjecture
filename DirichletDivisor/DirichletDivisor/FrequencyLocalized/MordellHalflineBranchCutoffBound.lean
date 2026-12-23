@@ -103,10 +103,6 @@ theorem mordellEntireCutoff_le_of_selector_false
     simp [hvn0]
     omega
 
-end ThreeTen
-end DirichletDivisor
-
-
 /-! ## A complete raw-word envelope for the false-selector cutoff -/
 
 /-- The scale controlling all numerator-side cutoff words when Watson is
@@ -216,7 +212,7 @@ theorem mordellEntireCutoffWorkspaceValue_le_of_selector_false
       mordellFalseSelectorCutoffWorkspaceParameterEnvelopeValue,
       mordellFalseSelectorCutoffScale,
       mordellFalseSelectorEntireCutoffParameterBound,
-      mordellEntireCutoff, mordellEntireBaseCutoff, hvn0]
+      mordellEntireCutoff, mordellEntireBaseCutoff, hvn0] <;> omega
 
 /-- The false-selector cutoff workspace itself is bounded by a bit-width
 formula in N,sn,sd,vd,m, independently of vn. -/
@@ -231,3 +227,6 @@ theorem mordellEntireCutoffWorkspaceBitBudget_le_of_selector_false
   exact mordellNatBitWidth_monotone
     (mordellEntireCutoffWorkspaceValue_le_of_selector_false
       N sn sd vn vd m hsd hsel)
+
+end ThreeTen
+end DirichletDivisor
