@@ -56,7 +56,7 @@ theorem mordellWatsonSafeSelector_sound
   · exact hv
   · change (4 * (N : ℝ) + 2) ≤
       Real.pi * ((vn : ℝ) / vd) ^ 2 / ((sn : ℝ) / sd)
-    rw [div_le_iff₀ hσ]
+    rw [le_div_iff₀ hσ]
     have hden : 0 < (sd : ℝ) * (vd : ℝ) ^ 2 := by positivity
     have hleft :
         (4 * (N : ℝ) + 2) * ((sn : ℝ) / sd) =
@@ -71,7 +71,7 @@ theorem mordellWatsonSafeSelector_sound
       field_simp [hsdR.ne', hvdR.ne']
       <;> ring
     rw [hleft, hright]
-    exact (div_le_div_iff₀ hden hden).2 hcrossPi
+    gcongr
 
 /-- Elementary integer quotient bound: a/b is strictly smaller than
 floor(a/b)+1 when b is positive. -/
@@ -79,7 +79,9 @@ theorem nat_lt_div_add_one_mul (a b : ℕ) (hb : 0 < b) :
     a < (a / b + 1) * b := by
   have hmod := Nat.mod_lt a hb
   have hdiv := Nat.div_add_mod a b
-  omega
+  have h1 : a < b * (a / b) + b := by omega
+  calc a < b * (a / b) + b := h1
+    _ = (a / b + 1) * b := by ring
 
 /-- Integer upper bound for 2w = 2*pi*v^2/sigma. It is
 floor(8*vn^2*sd/(vd^2*sn))+1, using pi ≤ 4. -/
@@ -88,14 +90,14 @@ def mordellEntireBaseCutoff (sn sd vn vd : ℕ) : ℕ :=
 
 /-- The integer quotient cutoff dominates the analytic ceiling ceil(2w). -/
 theorem mordellEntireBaseCutoff_spec
-    (sn sd vn vd : ℕ) (hsn : 0 < sn) (hvd : 0 < vd) :
+    (sn sd vn vd : ℕ) (hsn : 0 < sn) (hsd : 0 < sd) (hvd : 0 < vd) :
     ⌈2 * mordellW ((sn : ℝ) / sd) ((vn : ℝ) / vd)⌉₊ ≤
       mordellEntireBaseCutoff sn sd vn vd := by
   let σ : ℝ := (sn : ℝ) / sd
   let v : ℝ := (vn : ℝ) / vd
   let a : ℕ := 8 * vn ^ 2 * sd
   let b : ℕ := vd ^ 2 * sn
-  have hsdR : (0 : ℝ) < (sd : ℝ) := by positivity
+  have hsdR : (0 : ℝ) < (sd : ℝ) := by exact_mod_cast hsd
   have hsnR : (0 : ℝ) < (sn : ℝ) := by exact_mod_cast hsn
   have hvdR : (0 : ℝ) < (vd : ℝ) := by exact_mod_cast hvd
   have hb : 0 < b := by dsimp [b]; positivity
@@ -107,6 +109,7 @@ theorem mordellEntireBaseCutoff_spec
       exact_mod_cast hdivNat
     push_cast at hdivR
     rw [div_lt_iff₀ hbR]
+    push_cast
     exact hdivR
   have hnum :
       2 * Real.pi * (vn : ℝ) ^ 2 * (sd : ℝ) ≤
@@ -120,7 +123,7 @@ theorem mordellEntireBaseCutoff_spec
           ((vd : ℝ) ^ 2 * (sn : ℝ)) ≤
         (8 * (vn : ℝ) ^ 2 * (sd : ℝ)) /
           ((vd : ℝ) ^ 2 * (sn : ℝ)) :=
-    (div_le_div_iff₀ (by positivity) (by positivity)).2 hnum
+    by gcongr
   have hW :
       2 * mordellW σ v =
         (2 * Real.pi * (vn : ℝ) ^ 2 * (sd : ℝ)) /
@@ -151,8 +154,8 @@ theorem mordellEntireBaseCutoff_spec
   have hceilNat :
       ⌈2 * mordellW σ v⌉₊ < a / b + 1 + 1 := by
     exact_mod_cast hceilLt
-  dsimp [mordellEntireBaseCutoff, a, b]
-  omega
+  show ⌈2 * mordellW σ v⌉₊ ≤ a / b + 1
+  exact Nat.le_of_lt_succ hceilNat
 
 /-- Full integer term count: the safe base cutoff plus the requested tail
 margin m. -/
@@ -161,10 +164,10 @@ def mordellEntireCutoff (sn sd vn vd m : ℕ) : ℕ :=
 
 /-- The full integer term count dominates the analytic cutoff plus m. -/
 theorem mordellEntireCutoff_spec
-    (sn sd vn vd m : ℕ) (hsn : 0 < sn) (hvd : 0 < vd) :
+    (sn sd vn vd m : ℕ) (hsn : 0 < sn) (hsd : 0 < sd) (hvd : 0 < vd) :
     ⌈2 * mordellW ((sn : ℝ) / sd) ((vn : ℝ) / vd)⌉₊ + m ≤
       mordellEntireCutoff sn sd vn vd m := by
-  have h := mordellEntireBaseCutoff_spec sn sd vn vd hsn hvd
+  have h := mordellEntireBaseCutoff_spec sn sd vn vd hsn hsd hvd
   unfold mordellEntireCutoff
   omega
 
