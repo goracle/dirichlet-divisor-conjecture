@@ -72,3 +72,20 @@ inside GFx at a chosen precision, propagate fixed-point error through the coeffi
 the remainder sum, implement rational unitPhase range reduction for the theta prefactor/boundary,
 and then connect the complete kernel program to a bit-operation count. The existing entire and
 Watson fixed-point branches are ingredients, not yet a selector/program for the whole kernel.
+
+
+## Update (2026-12-22): fixed-point convolution step
+
+`MordellCoefFixedPointStep.lean` adds an actual GFx operation for one coefficient update:
+rounded products of the supplied fixed-point cosh coefficients with the previously generated
+coefficient words, followed by a fixed-point sum and subtraction. Its generic error theorem is
+[
+delta_g+(n+1)left(2^{-p}+delta_h B_c+(B_h+delta_h)delta_cight),
+]
+where (delta_g) bounds the Gaussian coefficient error, (delta_h) the cosh coefficient error,
+(delta_c) the previously accumulated coefficient-table error, and (B_h,B_c) bound the exact
+coefficients. The theorem is also specialized directly to the Mordell recurrence.
+
+This isolates the recurrence's numerical propagation, but the h/g input constructors, a persistent
+coefficient table, and the final remainder-sum error bound are still to be supplied. The module
+is now imported into the umbrella and awaits local build validation.
