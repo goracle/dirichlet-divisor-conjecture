@@ -116,7 +116,7 @@ theorem mordellWatsonCoreWorkspaceBitBudget_le_linear
         (mordellHalflineEWorkspaceBaseOperandBitBudget
           p P Q m N sn sd M vd + 1) := by
   let B := mordellHalflineEWorkspaceBaseOperandBitBudget
-    p P Q 0 N sn sd M vd
+    p P Q m N sn sd M vd
   let X := B + 1
   let rhoWidth := mordellRhoNumeratorBitBudget p P (sn : ℤ) vd
   let factorWidth := mordellWatsonFactorBitBudget N rhoWidth
@@ -228,7 +228,7 @@ theorem mordellEntireCoreWorkspaceBitBudget_le_linear
         (mordellHalflineEWorkspaceBaseOperandBitBudget
           p P Q m N sn sd M vd + 1) := by
   let B := mordellHalflineEWorkspaceBaseOperandBitBudget
-    p P 0 0 0 sn sd M vd
+    p P Q m N sn sd M vd
   let X := B + 1
   let wWidth := mordellWFxRatNumeratorBitBudget p P M sd
   let startWidth := mordellEntireStartBitBudget p M sd
@@ -367,7 +367,7 @@ theorem mordellHalflineEFullWorkspaceParameterEnvelope_le_linear
         Nat.mul_le_mul_right X (by omega)
   have hWatson :=
     mordellWatsonCoreWorkspaceBitBudget_le_linear
-      p P Q N sn sd M vd
+      p P Q m N sn sd M vd
   have hWatson' :
       mordellWatsonCoreWorkspaceBitBudget p P Q N sn sd M vd ≤
         (K + 8) * X := by
