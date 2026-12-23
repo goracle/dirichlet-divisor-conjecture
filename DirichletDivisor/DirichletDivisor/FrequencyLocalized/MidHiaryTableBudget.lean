@@ -314,8 +314,8 @@ theorem mid_hiary_actual_six_grid_shell_sum_le
             (K j) ^ Real.logb (K j) (max 1 (Q j)) := hNtΛ
         _ = midHiaryLambda (ν j) * max 1 (Q j) := by rw [hKpow]
     have hXpos : 0 < X j := by
-      have hNpos : 0 < (N : ℝ) := by positivity
-      have hNpow : 0 < (N : ℝ) ^ (3 / 10 : ℝ) := by positivity
+      have hNpos : 0 < (N : ℝ) := by linarith
+      have hNpow : 0 < (N : ℝ) ^ (3 / 10 : ℝ) := Real.rpow_pos_of_pos hNpos _
       have h2pow : 0 < (2 : ℝ) ^ j := by positivity
       exact lt_of_lt_of_le (mul_pos h2pow hNpow) (hX j)
     have hQmax :
@@ -326,6 +326,9 @@ theorem mid_hiary_actual_six_grid_shell_sum_le
         (max 1 (Q j)) ^ 4 ≤
           (max 1 (2 * (N : ℝ) ^ (11 / 30 : ℝ) / X j)) ^ 4 :=
       pow_le_pow_left₀ (by positivity) hQmax 4
+    have hΛ0 : 0 ≤ midHiaryLambda (ν j) := by linarith
+    have hpre : 0 ≤ midHiaryGridPrefactor (midHiaryLambda (ν j)) :=
+      mul_nonneg (by norm_num) (pow_nonneg hΛ0 5)
     have hcount :=
       mid_hiary_six_grid_count_le (M j) (Nt j)
         (midHiaryLambda (ν j)) (max 1 (Q j))
@@ -336,7 +339,7 @@ theorem mid_hiary_actual_six_grid_shell_sum_le
               (max 1 (Q j)) ^ 4 := hcount
       _ ≤ midHiaryGridPrefactor (midHiaryLambda (ν j)) *
             (max 1 (2 * (N : ℝ) ^ (11 / 30 : ℝ) / X j)) ^ 4 :=
-          mul_le_mul_of_nonneg_left hQpow (by positivity)
+          mul_le_mul_of_nonneg_left hQpow hpre
   calc
     (∑ j ∈ Finset.range J, 105 ^ 6 * (Nt j) ^ 3 * M j)
         ≤ ∑ j ∈ Finset.range J,
