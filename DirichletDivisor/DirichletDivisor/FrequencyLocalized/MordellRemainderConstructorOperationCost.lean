@@ -326,5 +326,55 @@ theorem mordellRemainderLiteralSourceSchoolbookBitCost_le
           p P Q Jr)
     _ = _ := by ring
 
+
+/-! ## Combined half-line and literal remainder schoolbook bound -/
+
+/-- Combined source-level bit cost for the exact positive/reflected
+half-line E sample streams and the literal persistent remainder program. -/
+def mordellHalfAndRemainderLiteralSourceSchoolbookBitCost
+    (Cword p P Q m N sn sd : ℕ) (un : ℤ) (ud K : ℕ)
+    (vn : ℤ) (vd Jr : ℕ) : ℕ :=
+  mordellHalfBothEStreamsFullSchoolbookBitCost
+    Cword p P Q m N sn sd un ud K +
+  mordellRemainderLiteralSourceSchoolbookBitCost
+    Cword p P Q sn sd vn vd Jr
+
+/-- Integrated low-mode half-line/remainder bit-cost estimate. The E
+stream part retains the exact sample-specific branches and workspaces;
+the remainder part uses the fully derived concrete Wrem and the explicit
+polynomial constructor/core operation envelope. -/
+theorem mordellHalfAndRemainderLiteralSourceSchoolbookBitCost_le
+    (Cword p P Q m N sn sd : ℕ) (un : ℤ) (ud K : ℕ)
+    (vn : ℤ) (vd Jr : ℕ) :
+    mordellHalfAndRemainderLiteralSourceSchoolbookBitCost
+      Cword p P Q m N sn sd un ud K vn vd Jr ≤
+      (∑ ell ∈ Finset.range K,
+        mordellEFxEffectiveFullPrimitiveOperationEnvelope
+          p P Q m N sn sd
+          (mordellHalfPositiveShiftNumerator un ud ell) (2 * ud) *
+        Cword *
+        mordellEFxEffectiveSampleWorkspace
+          p P Q m N sn sd
+          (mordellHalfPositiveShiftNumerator un ud ell) (2 * ud) ^ 2) +
+      (∑ ell ∈ Finset.range K,
+        mordellEFxEffectiveFullPrimitiveOperationEnvelope
+          p P Q m N sn sd
+          (mordellHalfNegativeShiftNumerator un ud ell) (2 * ud) *
+        Cword *
+        mordellEFxEffectiveSampleWorkspace
+          p P Q m N sn sd
+          (mordellHalfNegativeShiftNumerator un ud ell) (2 * ud) ^ 2) +
+      mordellRemainderPolynomialOperationEnvelope p P Q Jr *
+        Cword *
+        (mordellRemainderFullWorkspaceBitBudget
+          p P Q sn sd vn vd Jr) ^ 2 := by
+  unfold mordellHalfAndRemainderLiteralSourceSchoolbookBitCost
+  exact Nat.add_le_add
+    (mordellHalfBothEStreamsFullSchoolbookBitCost_le
+      Cword p P Q m N sn sd un ud K)
+    (mordellRemainderLiteralSourceSchoolbookBitCost_le
+      Cword p P Q sn sd vn vd Jr)
+
+
 end ThreeTen
 end DirichletDivisor
