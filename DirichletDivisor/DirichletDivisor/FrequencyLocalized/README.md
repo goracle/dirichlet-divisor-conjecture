@@ -195,3 +195,17 @@ replacement as an eventual `1/N` error bound. It weakens the proved
 high-band interior/tail assembly. The module is imported by the
 frequency-localized umbrella. The separate signed arithmetic-tail bound
 remains a distinct term and is not silently included in this estimate.
+
+
+## Low-mode evaluator construction (2026-12-22)
+
+The low-mode analytic accuracy ledger is already closed by `LowEvaluatorInstance`, and the
+integer fixed-point library now includes arithmetic, Horner/exp, π, √2, reciprocal/division,
+and separate entire/Watson kernel branches. New modules `MordellCoefRecursive` and
+`MordellRemainderRecursive` add a finite recurrence for the remainder coefficients and wire
+it through the existing Mordell-kernel approximant with exact equality and inherited accuracy.
+
+The next low-mode queue is fixed-point generation/error propagation for the convolution
+coefficients and remainder sum, rational phase reduction for the theta prefactor/boundary,
+and a unified kernel program with a complete bit-cost ledger. The two new recursive modules
+are imported by the umbrella and await local build confirmation.
