@@ -36,8 +36,8 @@ def mordellHalflineEPrimitiveOperationParameterEnvelope
       4 * mordellFalseSelectorEntireCutoffParameterBound N m +
       mordellPiConstructionPrimitiveOperations P + 3 * p + P + 25 + 19)
 
-/-- Every exact effective E-call primitive envelope with vn≤M is
-bounded by the larger of the Watson and selector-failure entire bounds. -/
+/-- Every exact effective E-call primitive envelope, at any shifted
+numerator, is bounded by the larger of the two branch operation bounds. -/
 theorem mordellEFxEffectiveFullPrimitiveOperationEnvelope_le_parameter
     (p P Q m N sn sd vn vd : ℕ) :
     mordellEFxEffectiveFullPrimitiveOperationEnvelope
@@ -99,7 +99,7 @@ theorem mordellHalflineParameterEPrimitiveEnvelopeMax_le_explicit
     mordellHalflineEPrimitiveOperationParameterEnvelope
       p P Q m N := by
   apply mordellRemainderNatRangeMax_le_of_forall_le
-  intro vn hvn
+  intro vn _
   exact mordellEFxEffectiveFullPrimitiveOperationEnvelope_le_parameter
     p P Q m N sn sd vn (2 * ud)
 
