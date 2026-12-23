@@ -270,7 +270,7 @@ theorem mordellEntireInitialRadicandProductTemps_fits
         (mordellNatMulBitBudget
           (mordellNatBitWidth vd) (mordellNatBitWidth sn)))
       (mordellNatBitWidth_spec 2)
-      (by rw [pow_two]; exact mordellNatMul_fits (vd * sn) (vd * sn)
+      (by rw [pow_two]; exact (mordellNatMul_fits (vd * sn) (vd * sn)
         (mordellNatMulBitBudget
           (mordellNatBitWidth vd) (mordellNatBitWidth sn))
         (mordellNatMulBitBudget
@@ -280,7 +280,7 @@ theorem mordellEntireInitialRadicandProductTemps_fits
           (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn))
         (mordellNatMul_fits vd sn
           (mordellNatBitWidth vd) (mordellNatBitWidth sn)
-          (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn)))) := by
+          (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn))))) := by
   exact ⟨
     mordellNatMul_fits vn sd
       (mordellNatBitWidth vn) (mordellNatBitWidth sd)
@@ -321,7 +321,7 @@ theorem mordellEntireInitialRadicandProductTemps_fits
         (mordellNatMulBitBudget
           (mordellNatBitWidth vd) (mordellNatBitWidth sn)))
       (mordellNatBitWidth_spec 2)
-      (by rw [pow_two]; exact mordellNatMul_fits (vd * sn) (vd * sn)
+      (by rw [pow_two]; exact (mordellNatMul_fits (vd * sn) (vd * sn)
         (mordellNatMulBitBudget
           (mordellNatBitWidth vd) (mordellNatBitWidth sn))
         (mordellNatMulBitBudget
@@ -331,7 +331,7 @@ theorem mordellEntireInitialRadicandProductTemps_fits
           (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn))
         (mordellNatMul_fits vd sn
           (mordellNatBitWidth vd) (mordellNatBitWidth sn)
-          (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn)))⟩
+          (mordellNatBitWidth_spec vd) (mordellNatBitWidth_spec sn))))⟩
 
 /-! ## Watson rational-input constructor workspace -/
 
