@@ -29,6 +29,7 @@ import DirichletDivisor.FrequencyLocalized.CubicParameters
 import DirichletDivisor.FrequencyLocalized.CubicQ3
 import DirichletDivisor.FrequencyLocalized.CubicTableBudget
 import DirichletDivisor.FrequencyLocalized.CubicTableSixGrid
+import DirichletDivisor.FrequencyLocalized.MidHiaryTableBudget
 import DirichletDivisor.FrequencyLocalized.SixGridEtaLipschitz
 import DirichletDivisor.FrequencyLocalized.SixGridCellOffset
 import DirichletDivisor.FrequencyLocalized.SixGridAssembly
