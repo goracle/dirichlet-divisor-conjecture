@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.ThetaEvalFixedPointConcreteRecursion
+public import DirichletDivisor.FrequencyLocalized.ThetaGeometricPairFixedPoint
 public import DirichletDivisor.FrequencyLocalized.MordellMoments
 
 @[expose] public section
@@ -36,7 +37,9 @@ theorem mordellNum_norm_eq (σ u y : ℝ) :
           (y : ℂ) + 0).re =
         -(Real.pi * σ) * y ^ 2 -
           (2 * Real.pi * u * mordellC) * y := by
-    simp [Complex.add_re, Complex.mul_re, mordellTheta_re]
+    have hy2 : ((y : ℂ) ^ 2).re = y ^ 2 := by
+      rw [← Complex.ofReal_pow, Complex.ofReal_re]
+    simp [Complex.add_re, Complex.mul_re, mordellTheta_re, hy2]
     <;> ring
   rw [hre]
 
@@ -44,23 +47,7 @@ theorem mordellNum_norm_eq (σ u y : ℝ) :
 theorem mordellGaussianMajorant_integrable (σ : ℝ) (hσ : 0 < σ) :
     MeasureTheory.Integrable
       (fun y : ℝ => 4 * Real.exp (-(Real.pi * σ) * y ^ 2)) := by
-  have hgauss : MeasureTheory.Integrable
-      (fun y : ℝ =>
-        Complex.exp (-((Real.pi * σ : ℝ) : ℂ) * (y : ℂ) ^ 2)) := by
-    simpa [mordellNum] using integrable_mordellNum σ 0 hσ
-  have hreal (y : ℝ) :
-      ‖Complex.exp (-((Real.pi * σ : ℝ) : ℂ) * (y : ℂ) ^ 2)‖ =
-        Real.exp (-(Real.pi * σ) * y ^ 2) := by
-    rw [Complex.norm_exp]
-    simp
-  have hnorm := hgauss.norm
-  have hmul :
-      MeasureTheory.Integrable
-        (fun y : ℝ =>
-          4 * ‖Complex.exp (-((Real.pi * σ : ℝ) : ℂ) * (y : ℂ) ^ 2)‖) :=
-    hnorm.const_mul 4
-  refine hmul.congr (Filter.Eventually.of_forall (fun y => ?_))
-  rw [hreal]
+  exact (integrable_exp_neg_mul_sq (mul_pos Real.pi_pos hσ)).const_mul 4
 
 /-- Pointwise Gaussian majorant for the half-line Mordell integrand. The
 lower bound u ≥ -1/2 is exactly what is needed for y ≥ 0. -/
@@ -74,11 +61,11 @@ theorem mordellG_norm_le_gaussian
     ‖Complex.cosh ((Real.pi : ℂ) * mordellTheta * (y : ℂ))‖
   have hc : 0 ≤ a := by
     dsimp [a]
-    positivity
+    exact mul_nonneg (mul_nonneg Real.pi_pos.le mordellC_pos.le) hy
   have hlin : -2 * u * a ≤ a := by
     dsimp [a]
     have hmul := mul_nonneg (by linarith : 0 ≤ 2 * u + 1)
-      (mul_nonneg (mul_nonneg Real.pi_pos.le (by positivity)) hy)
+      (mul_nonneg (mul_nonneg Real.pi_pos.le mordellC_pos.le) hy)
     nlinarith
   have hExp : Real.exp (-2 * u * a) ≤ Real.exp a :=
     Real.exp_le_exp.mpr hlin
@@ -111,13 +98,19 @@ theorem mordellG_norm_le_gaussian
       Real.exp (-(Real.pi * σ) * y ^ 2 - 2 * u * a) / den =
         Real.exp (-(Real.pi * σ) * y ^ 2) *
           (Real.exp (-2 * u * a) / den) := by
-    rw [Real.exp_add]
+    have hsplit : -(Real.pi * σ) * y ^ 2 - 2 * u * a =
+        -(Real.pi * σ) * y ^ 2 + (-2 * u * a) := by ring
+    rw [hsplit, Real.exp_add]
     ring
   calc
     ‖mordellG σ u y‖ =
         Real.exp (-(Real.pi * σ) * y ^ 2 - 2 * u * a) / den := by
-          rw [mordellG, norm_div, hnum, ← Real.exp_add]
-          dsimp [den]
+          rw [mordellG, norm_div, mordellNum_norm_eq]
+          have hexp : -(Real.pi * σ) * y ^ 2 - (2 * Real.pi * u * mordellC) * y =
+              -(Real.pi * σ) * y ^ 2 - 2 * u * a := by
+            dsimp [a]
+            ring
+          rw [hexp]
     _ = Real.exp (-(Real.pi * σ) * y ^ 2) *
           (Real.exp (-2 * u * a) / den) := hfactor
     _ ≤ Real.exp (-(Real.pi * σ) * y ^ 2) * 4 :=
@@ -135,11 +128,11 @@ theorem mordellHalf_norm_le_of_lower_bound
   have hpoint :
       ∀ᵐ y ∂(MeasureTheory.volume.restrict (Set.Ioi (0 : ℝ))),
         ‖mordellG σ u y‖ ≤ g y := by
-    refine (ae_restrict_iff' measurableSet_Ioi).2
+    refine (MeasureTheory.ae_restrict_iff' measurableSet_Ioi).2
       (Filter.Eventually.of_forall (fun y hy => ?_))
     exact mordellG_norm_le_gaussian σ u y hσ hu hy.le
   have hnorm :=
-    norm_integral_le_of_norm_le
+    MeasureTheory.norm_integral_le_of_norm_le
       (μ := MeasureTheory.volume.restrict (Set.Ioi (0 : ℝ)))
       hmajor hpoint
   have hmass : (∫ y in Set.Ioi (0 : ℝ), g y) =
