@@ -11,11 +11,12 @@ set_option linter.style.whitespace false
 /-!
 # Fixed-point assembly of the Mordell half-line expansion
 
-The E-function samples and the recursive Taylor remainder are now separate
+The E-function samples and the recursive Taylor remainder are separate
 integer programs. This module joins them in the exact finite half-line
-expansion. Its first theorem is intentionally stream-generic: concrete
-rational E samples and the rational reciprocal-rate remainder can be plugged
-in without rebuilding the summation argument.
+expansion. The sample stream is compared directly with the analytic E
+function, so the conservative integer Watson selector may safely choose the
+entire-series fallback even in a region where the analytic Eapprox definition
+would choose Watson.
 -/
 
 namespace DirichletDivisor
@@ -30,8 +31,43 @@ noncomputable def mordellHalfEffectiveFx
       (-1 : ℂ) ^ l * GFx.val p (eHat l) +
     (-1 : ℂ) ^ K * GFx.val p rHat
 
+/-- Exact-E half-line approximant with recursively generated Taylor
+coefficients. No analytic branch selector is used in its E samples. -/
+noncomputable def mordellHalfExactRecursiveApprox
+    (σ u : ℝ) (K Jr : ℕ) : ℂ :=
+  2 * ∑ l ∈ Finset.range K,
+      (-1 : ℂ) ^ l * mordellE σ (u + (2 * (l : ℝ) + 1) / 2) +
+    RapproxRecursive σ u K Jr
+
+/-- The exact-E half-line approximant differs from the analytic half-line
+integral only by the Taylor-remainder truncation. -/
+theorem mordellHalfExactRecursiveApprox_error
+    (σ u : ℝ) (hσ : 0 < σ) (K Jr : ℕ) (hu : 0 < u + K) :
+    ‖mordellHalf σ u - mordellHalfExactRecursiveApprox σ u K Jr‖ ≤
+      RerrBd σ u K Jr := by
+  have hexp := mordellHalf_expand σ u hσ K
+  have hR : ∫ y in Set.Ioi (0 : ℝ), mordellRemInt σ u K y =
+      (-1 : ℂ) ^ K * ∫ y in Set.Ioi (0 : ℝ),
+        sechGauss σ (y : ℂ) * Complex.exp (-(mordellRate (u + K) * (y : ℂ))) := by
+    rw [← integral_const_mul]
+    exact setIntegral_congr_fun measurableSet_Ioi (fun y _ => mordellRemInt_eq σ u K y)
+  have hkey :
+      mordellHalf σ u - mordellHalfExactRecursiveApprox σ u K Jr =
+        (-1 : ℂ) ^ K *
+          ((∫ y in Set.Ioi (0 : ℝ),
+              sechGauss σ (y : ℂ) * Complex.exp (-(mordellRate (u + K) * (y : ℂ)))) -
+            ∑ j ∈ Finset.range Jr,
+              mordellCoef σ j *
+                ((j.factorial : ℂ) / (mordellRate (u + K)) ^ (j + 1))) := by
+    rw [hexp, hR]
+    unfold mordellHalfExactRecursiveApprox
+    rw [RapproxRecursive_eq, Rapprox]
+    ring
+  rw [hkey, norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul]
+  simpa [RerrBd] using mordellRem_taylor σ hσ.le (u + K) hu Jr
+
 /-- Arithmetic error of the half-line assembly, before the analytic
-half-line truncation/remainder error is added. -/
+Taylor-remainder error is added. -/
 theorem mordellHalfEffectiveFx_error_to_recursiveApprox
     (p K Jr : ℕ) (σ u : ℝ) (m N : ℕ)
     (eHat : ℕ → GFx) (rHat : GFx)
@@ -39,36 +75,36 @@ theorem mordellHalfEffectiveFx_error_to_recursiveApprox
     (hδE : ∀ l, l < K → 0 ≤ δE l) (hδR : 0 ≤ δR)
     (hE : ∀ l, l < K →
       ‖GFx.val p (eHat l) -
-          Eapprox σ (u + (2 * (l : ℝ) + 1) / 2) m N‖ ≤ δE l)
+          mordellE σ (u + (2 * (l : ℝ) + 1) / 2)‖ ≤ δE l)
     (hR : ‖(-1 : ℂ) ^ K * GFx.val p rHat -
         RapproxRecursive σ u K Jr‖ ≤ δR) :
     ‖mordellHalfEffectiveFx p K eHat rHat -
-        halfApproxRecursive σ u K m N Jr‖ ≤
+        mordellHalfExactRecursiveApprox σ u K Jr‖ ≤
       2 * ∑ l ∈ Finset.range K, δE l + δR := by
   have hsumDiff :
       (∑ l ∈ Finset.range K,
           (-1 : ℂ) ^ l * GFx.val p (eHat l)) -
         (∑ l ∈ Finset.range K,
           (-1 : ℂ) ^ l *
-            Eapprox σ (u + (2 * (l : ℝ) + 1) / 2) m N) =
+            mordellE σ (u + (2 * (l : ℝ) + 1) / 2)) =
       ∑ l ∈ Finset.range K,
         (-1 : ℂ) ^ l *
           (GFx.val p (eHat l) -
-            Eapprox σ (u + (2 * (l : ℝ) + 1) / 2) m N) := by
+            mordellE σ (u + (2 * (l : ℝ) + 1) / 2)) := by
     rw [← Finset.sum_sub_distrib]
     apply Finset.sum_congr rfl
     intro l hl
     ring
   have hdecomp :
       mordellHalfEffectiveFx p K eHat rHat -
-          halfApproxRecursive σ u K m N Jr =
+          mordellHalfExactRecursiveApprox σ u K Jr =
         2 * ∑ l ∈ Finset.range K,
           (-1 : ℂ) ^ l *
             (GFx.val p (eHat l) -
-              Eapprox σ (u + (2 * (l : ℝ) + 1) / 2) m N) +
+              mordellE σ (u + (2 * (l : ℝ) + 1) / 2)) +
           ((-1 : ℂ) ^ K * GFx.val p rHat -
             RapproxRecursive σ u K Jr) := by
-    unfold mordellHalfEffectiveFx halfApproxRecursive
+    unfold mordellHalfEffectiveFx mordellHalfExactRecursiveApprox
     rw [hsumDiff]
     ring
   rw [hdecomp]
@@ -76,7 +112,7 @@ theorem mordellHalfEffectiveFx_error_to_recursiveApprox
       ‖∑ l ∈ Finset.range K,
           (-1 : ℂ) ^ l *
             (GFx.val p (eHat l) -
-              Eapprox σ (u + (2 * (l : ℝ) + 1) / 2) m N)‖ ≤
+              mordellE σ (u + (2 * (l : ℝ) + 1) / 2))‖ ≤
         ∑ l ∈ Finset.range K, δE l := by
     refine (norm_sum_le _ _).trans ?_
     refine Finset.sum_le_sum (fun l hl => ?_)
@@ -87,14 +123,14 @@ theorem mordellHalfEffectiveFx_error_to_recursiveApprox
     ‖2 * ∑ l ∈ Finset.range K,
         (-1 : ℂ) ^ l *
           (GFx.val p (eHat l) -
-            Eapprox σ (u + (2 * (l : ℝ) + 1) / 2) m N) +
+            mordellE σ (u + (2 * (l : ℝ) + 1) / 2)) +
         ((-1 : ℂ) ^ K * GFx.val p rHat -
           RapproxRecursive σ u K Jr)‖
       ≤ ‖(2 : ℂ)‖ *
           ‖∑ l ∈ Finset.range K,
             (-1 : ℂ) ^ l *
               (GFx.val p (eHat l) -
-                Eapprox σ (u + (2 * (l : ℝ) + 1) / 2) m N)‖ +
+                mordellE σ (u + (2 * (l : ℝ) + 1) / 2))‖ +
         ‖(-1 : ℂ) ^ K * GFx.val p rHat -
           RapproxRecursive σ u K Jr‖ := by
         exact norm_add_le _ _
@@ -105,47 +141,38 @@ theorem mordellHalfEffectiveFx_error_to_recursiveApprox
     _ = 2 * ∑ l ∈ Finset.range K, δE l + δR := by ring
 
 /-- The stream-level half-line certificate transfers to the analytic
-half-line integral by adding the already-proved analytic truncation and
-Taylor-remainder error. -/
+half-line integral by adding the Taylor-remainder truncation error. -/
 theorem mordellHalfEffectiveFx_error
-    (p K Jr : ℕ) (σ u : ℝ) (m N : ℕ)
+    (p K Jr : ℕ) (σ u : ℝ)
     (hσ : 0 < σ) (hu : 0 < u + K)
     (eHat : ℕ → GFx) (rHat : GFx)
     (δE : ℕ → ℝ) (δR : ℝ)
     (hδE : ∀ l, l < K → 0 ≤ δE l) (hδR : 0 ≤ δR)
     (hE : ∀ l, l < K →
       ‖GFx.val p (eHat l) -
-          Eapprox σ (u + (2 * (l : ℝ) + 1) / 2) m N‖ ≤ δE l)
+          mordellE σ (u + (2 * (l : ℝ) + 1) / 2)‖ ≤ δE l)
     (hR : ‖(-1 : ℂ) ^ K * GFx.val p rHat -
         RapproxRecursive σ u K Jr‖ ≤ δR) :
     ‖mordellHalfEffectiveFx p K eHat rHat - mordellHalf σ u‖ ≤
-      2 * ∑ l ∈ Finset.range K, δE l + δR +
-        halfErrBd σ u K m N Jr := by
+      2 * ∑ l ∈ Finset.range K, δE l + δR + RerrBd σ u K Jr := by
   have harith := mordellHalfEffectiveFx_error_to_recursiveApprox
-    p K Jr σ u m N eHat rHat δE δR hδE hδR hE hR
-  have hrecursive :
-      ‖mordellHalfEffectiveFx p K eHat rHat -
-          halfApproxRecursive σ u K m N Jr‖ ≤
-        2 * ∑ l ∈ Finset.range K, δE l + δR := harith
-  have happrox := half_approx_err σ u hσ K m N Jr hu
-  have happrox' :
-      ‖halfApprox σ u K m N Jr - mordellHalf σ u‖ ≤
-        halfErrBd σ u K m N Jr := by
-    rw [show halfApprox σ u K m N Jr - mordellHalf σ u =
-      -(mordellHalf σ u - halfApprox σ u K m N Jr) by ring, norm_neg]
-    exact happrox
-  have heq := halfApproxRecursive_eq σ u K m N Jr
-  rw [heq] at hrecursive
+    p K Jr σ u 0 0 eHat rHat δE δR hδE hδR hE hR
+  have hexact := mordellHalfExactRecursiveApprox_error σ u hσ K Jr hu
+  have hexact' :
+      ‖mordellHalfExactRecursiveApprox σ u K Jr - mordellHalf σ u‖ ≤
+        RerrBd σ u K Jr := by
+    rw [show mordellHalfExactRecursiveApprox σ u K Jr - mordellHalf σ u =
+      -(mordellHalf σ u - mordellHalfExactRecursiveApprox σ u K Jr) by ring,
+      norm_neg]
+    exact hexact
   calc
     ‖mordellHalfEffectiveFx p K eHat rHat - mordellHalf σ u‖
         ≤ ‖mordellHalfEffectiveFx p K eHat rHat -
-            halfApprox σ u K m N Jr‖ +
-          ‖halfApprox σ u K m N Jr - mordellHalf σ u‖ :=
+            mordellHalfExactRecursiveApprox σ u K Jr‖ +
+          ‖mordellHalfExactRecursiveApprox σ u K Jr - mordellHalf σ u‖ :=
           norm_sub_le_norm_sub_add_norm_sub _ _ _
-    _ ≤ 2 * ∑ l ∈ Finset.range K, δE l + δR +
-          halfErrBd σ u K m N Jr :=
-        add_le_add hrecursive happrox'
-
+    _ ≤ 2 * ∑ l ∈ Finset.range K, δE l + δR + RerrBd σ u K Jr :=
+        add_le_add harith hexact'
 
 /-- Concrete remainder specialization of the half-line assembly. The
 coefficient table and factorial/reciprocal-rate weight words are supplied by
@@ -161,11 +188,11 @@ theorem mordellHalfEffectiveFx_error_to_recursiveApprox_concreteRemainder
     (hδE : ∀ l, l < K → 0 ≤ δE l)
     (hE : ∀ l, l < K →
       ‖GFx.val p (eHat l) -
-          Eapprox σ (u + (2 * (l : ℝ) + 1) / 2) m N‖ ≤ δE l) :
+          mordellE σ (u + (2 * (l : ℝ) + 1) / 2)‖ ≤ δE l) :
     ‖mordellHalfEffectiveFx p K eHat
         (mordellRapproxConcreteSumFx p P Jr sn sd
           (fun j => mordellRapproxWeightFxRat p P Q vn vd j)) -
-        halfApproxRecursive σ u K m N Jr‖ ≤
+        mordellHalfExactRecursiveApprox σ u K Jr‖ ≤
       2 * ∑ l ∈ Finset.range K, δE l +
         (Jr : ℝ) *
           (1 / 2 ^ p +
