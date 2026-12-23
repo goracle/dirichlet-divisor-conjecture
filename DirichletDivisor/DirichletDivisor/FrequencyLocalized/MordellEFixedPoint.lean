@@ -92,7 +92,7 @@ theorem mordellEFx_error_to_Eapprox
     (p P Q m N sn sd vn vd : ℕ)
     (hP : 10 ≤ P)
     (hsn : 0 < sn) (hsd : 0 < sd)
-    (hvn : 0 < vn) (hvd : 0 < vd)
+    (hvd : 0 < vd)
     (hWatsonBudget :
       useWatson ((sn : ℝ) / sd) ((vn : ℝ) / vd) N →
         2 * (N : ℝ) *
@@ -107,7 +107,15 @@ theorem mordellEFx_error_to_Eapprox
   have hσ : 0 < σ := by dsimp [σ]; positivity
   have hv : 0 < v := by dsimp [v]; positivity
   by_cases h : useWatson σ v N
-  · have hW : 0 < mordellW σ v := by
+  · have hvdReal : (0 : ℝ) < (vd : ℝ) := by exact_mod_cast hvd
+    have hvnReal : (0 : ℝ) < (vn : ℝ) := by
+      have heq : (vn : ℝ) = v * (vd : ℝ) := by
+        dsimp [v]
+        field_simp [hvdReal.ne']
+      rw [heq]
+      exact mul_pos h.1 hvdReal
+    have hvn : 0 < vn := by exact_mod_cast hvnReal
+    have hW : 0 < mordellW σ v := by
       unfold mordellW
       positivity
     have hWdef : mordellW σ v = Real.pi * v ^ 2 / σ := rfl
@@ -147,7 +155,21 @@ theorem mordellEFx_error_to_Eapprox
       simpa [E0, σ, v] using entireE0_error p v sn sd hsn hsd
     have hO0Base :
         ‖GFx.val p O0 - entireTerm σ v 1‖ ≤ 2 / 2 ^ p := by
-      simpa [O0, oWord, σ, v] using entireO0_error p vn vd sn sd hvn hvd hsn hsd
+      by_cases hvn : 0 < vn
+      · simpa [O0, oWord, σ, v] using
+          entireO0_error p vn vd sn sd hvn hvd hsn hsd
+      · have hvn0 : vn = 0 := Nat.eq_zero_of_not_pos hvn
+        have hO0eq : O0 = (⟨0, 0⟩ : GFx) := by
+          simp [O0, oWord, hvn0, sqrtRatFx]
+        have hvzero : v = 0 := by simp [v, hvn0]
+        have hterm : entireTerm σ v 1 = 0 := by
+          rw [hvzero, entireTerm_one_eq σ 0 hσ]
+          simp
+        have hval : GFx.val p O0 = 0 := by
+          rw [hO0eq]
+          simp [GFx.val]
+        rw [hval, hterm]
+        positivity
     have hE0 : ‖GFx.val p E0 - entireTerm σ v 0‖ ≤ α := by
       have hle : (1 / 2 ^ p : ℝ) ≤ α := by dsimp [α]; positivity
       exact hE0Base.trans hle
@@ -164,7 +186,7 @@ theorem mordellEFx_error_to_mordellE
     (p P Q m N sn sd vn vd : ℕ)
     (hP : 10 ≤ P)
     (hsn : 0 < sn) (hsd : 0 < sd)
-    (hvn : 0 < vn) (hvd : 0 < vd)
+    (hvd : 0 < vd)
     (hWatsonBudget :
       useWatson ((sn : ℝ) / sd) ((vn : ℝ) / vd) N →
         2 * (N : ℝ) *
@@ -178,7 +200,7 @@ theorem mordellEFx_error_to_mordellE
   let v : ℝ := (vn : ℝ) / vd
   have hσ : 0 < σ := by dsimp [σ]; positivity
   have hfixed := mordellEFx_error_to_Eapprox p P Q m N sn sd vn vd
-    hP hsn hsd hvn hvd hWatsonBudget
+    hP hsn hsd hvd hWatsonBudget
   have hanalytic := Eapprox_err σ v hσ m N
   have hanalytic' :
       ‖Eapprox σ v m N - mordellE σ v‖ ≤ EerrBd σ v m N := by
