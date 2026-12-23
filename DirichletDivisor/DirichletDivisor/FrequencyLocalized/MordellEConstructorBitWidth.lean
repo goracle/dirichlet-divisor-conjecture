@@ -40,7 +40,11 @@ theorem mordellIntNatAbsCast (z : ℤ) :
     (z.natAbs : ℝ) = |(z : ℝ)| := by
   cases z with
   | ofNat n => simp
-  | negSucc n => simp
+  | negSucc n =>
+    have hn : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+    simp
+    rw [abs_of_nonpos (by linarith)]
+    ring
 
 /-- Multiplication adds operand-width budgets. -/
 def mordellIntMulBitBudget (A B : ℕ) : ℕ := A + B
@@ -50,8 +54,8 @@ theorem mordellIntMul_fits
     (hx : x.natAbs < 2 ^ A)
     (hy : y.natAbs < 2 ^ B) :
     (x * y).natAbs < 2 ^ mordellIntMulBitBudget A B := by
-  simpa [mordellIntMulBitBudget] using
-    (mordellNatMul_fits x.natAbs y.natAbs A B hx hy)
+  rw [Int.natAbs_mul]
+  exact mordellNatMul_fits x.natAbs y.natAbs A B hx hy
 
 theorem mordellIntMul4_fits
     (a b c d : ℤ) (A B C D : ℕ)
@@ -89,17 +93,10 @@ theorem mordellRdivG_natAbs_le
     nlinarith [abs_nonneg (x : ℝ), hdR]
   have hqBound :
       |((GFx.rdivG x d : ℤ) : ℝ)| ≤ |(x : ℝ)| + 1 / 2 := by
-    calc
-      |((GFx.rdivG x d : ℤ) : ℝ)| =
-          |(((GFx.rdivG x d : ℤ) : ℝ) -
-              (x : ℝ) / (d : ℝ) + (x : ℝ) / (d : ℝ)) := by
-                congr 1
-                ring
-      _ ≤
-          |((GFx.rdivG x d : ℤ) : ℝ) - (x : ℝ) / (d : ℝ)| +
-            |(x : ℝ) / (d : ℝ)| := abs_add_le _ _
-      _ ≤ 1 / 2 + |(x : ℝ)| := add_le_add hround hdiv
-      _ = |(x : ℝ)| + 1 / 2 := by ring
+    have h1 := abs_add_le (((GFx.rdivG x d : ℤ) : ℝ) - (x : ℝ) / (d : ℝ))
+      ((x : ℝ) / (d : ℝ))
+    rw [sub_add_cancel] at h1
+    linarith
   have hqNat :
       ((GFx.rdivG x d).natAbs : ℝ) ≤ (x.natAbs : ℝ) + 1 / 2 := by
     rw [mordellIntNatAbsCast, mordellIntNatAbsCast]
@@ -189,7 +186,8 @@ theorem mordellSqrt2Fx_fits (Q : ℕ) :
   have hfour := mordellFourPow_fits Q
   have hprod := mordellNatMul_fits 2 (4 ^ Q) 2 (2 * Q + 1)
     htwo hfour
-  exact mordellNatSqrt_fits _ _ (by simpa [sqrt2Fx] using hprod)
+  have hq : 2 * 4 ^ Q < 2 ^ mordellSqrt2FxBitBudget Q := hprod
+  exact mordellNatSqrt_fits _ _ hq
 
 /-! ## Raw rational-constructor operands -/
 
@@ -225,7 +223,7 @@ theorem mordellRhoNumerator_fits
     (mordellIntBitWidth (vd : ℤ))
     (mordellIntBitWidth (vd : ℤ))
     h1 h2 h3 h4 h4
-  simpa [mordellRhoNumeratorBitBudget, pow_two, Nat.add_assoc,
+  simpa [mordellRhoNumeratorBitBudget, pow_two, Nat.add_assoc, mul_assoc,
     Int.natAbs_mul] using h
 
 theorem mordellRhoDenominator_fits
@@ -244,7 +242,7 @@ theorem mordellRhoDenominator_fits
     (mordellIntBitWidth vn)
     (mordellIntBitWidth vn)
     h1 h2 h3 h4 h4
-  simpa [mordellRhoDenominatorBitBudget, pow_two, Nat.add_assoc,
+  simpa [mordellRhoDenominatorBitBudget, pow_two, Nat.add_assoc, mul_assoc,
     Int.natAbs_mul] using h
 
 theorem mordellPiFx_pos (P : ℕ) (hP : 10 ≤ P) : 0 < piFx P := by
