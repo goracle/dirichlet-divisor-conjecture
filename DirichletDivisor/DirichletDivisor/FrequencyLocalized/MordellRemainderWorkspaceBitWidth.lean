@@ -79,7 +79,7 @@ whereas the new diagonal entry is one rounded convolution sum and one
 coordinatewise subtraction. -/
 theorem mordellCoefFxTable_coordinateBitWidth_fits
     (p G H Jr : ℕ) (gHat hHat : ℕ → GFx)
-    (hg : ∀ j, j ≤ Jr,
+    (hg : ∀ j, j ≤ Jr →
       (gHat j).re.natAbs < 2 ^ G ∧
       (gHat j).im.natAbs < 2 ^ G)
     (hh : ∀ j, j ≤ Jr,
@@ -180,7 +180,7 @@ def mordellRemainderCoefficientTableWorkspaceBitBudget
 
 theorem mordellRemainderCoefficientTable_allEntries_fit
     (p G H Jr : ℕ) (gHat hHat : ℕ → GFx)
-    (hg : ∀ j, j ≤ Jr,
+    (hg : ∀ j, j ≤ Jr →
       (gHat j).re.natAbs < 2 ^ G ∧
       (gHat j).im.natAbs < 2 ^ G)
     (hh : ∀ j, j ≤ Jr,
@@ -244,7 +244,7 @@ For i>n, the natural subtraction n-i is zero; this is harmless and lets
 the same finite term stream certify every prefix of the row. -/
 theorem mordellCoefRecStepFx_rawWorkspace_fits
     (p G H Jr n : ℕ) (gHat hHat : ℕ → GFx)
-    (hg : ∀ j, j ≤ Jr,
+    (hg : ∀ j, j ≤ Jr →
       (gHat j).re.natAbs < 2 ^ G ∧
       (gHat j).im.natAbs < 2 ^ G)
     (hh : ∀ j, j ≤ Jr,
@@ -598,7 +598,7 @@ theorem mordellRemainderCoefficientInputs_rawWorkspace_fits
         (mordellIntBitWidth
           (mordellHInputNumerator P j * (2 : ℤ) ^ p))
         (mordellIntBitWidth (mordellHInputDenominator P j)) ≤ W ∧
-       mordellRdivG_rawTemporaries_fits
+       type_of% (mordellRdivG_rawTemporaries_fits
         (mordellHInputNumerator P j * (2 : ℤ) ^ p)
         (mordellHInputDenominator P j)
         (mordellIntBitWidth
@@ -607,13 +607,13 @@ theorem mordellRemainderCoefficientInputs_rawWorkspace_fits
         (by
           unfold mordellHInputDenominator
           positivity)
-        (mordellIntBitWidth_spec _)
-        (mordellIntBitWidth_spec _)) ∧
+        (mordellIntBitWidth_spec (mordellHInputNumerator P j * (2 : ℤ) ^ p))
+        (mordellIntBitWidth_spec (mordellHInputDenominator P j)))) ∧
       (mordellRdivGWorkspaceBitBudget
         (mordellIntBitWidth
           (mordellGInputNumerator P sn (j / 2) * (2 : ℤ) ^ p))
         (mordellIntBitWidth (mordellGInputDenominator P sd (j / 2))) ≤ W ∧
-       mordellRdivG_rawTemporaries_fits
+       type_of% (mordellRdivG_rawTemporaries_fits
         (mordellGInputNumerator P sn (j / 2) * (2 : ℤ) ^ p)
         (mordellGInputDenominator P sd (j / 2))
         (mordellIntBitWidth
@@ -622,8 +622,8 @@ theorem mordellRemainderCoefficientInputs_rawWorkspace_fits
         (by
           unfold mordellGInputDenominator
           positivity)
-        (mordellIntBitWidth_spec _)
-        (mordellIntBitWidth_spec _)) := by
+        (mordellIntBitWidth_spec (mordellGInputNumerator P sn (j / 2) * (2 : ℤ) ^ p))
+        (mordellIntBitWidth_spec (mordellGInputDenominator P sd (j / 2))))) := by
   intro j hj
   let HW := mordellHCoefInputWorkspaceBitBudget p P Jr
   let GW := mordellGaussCoefInputWorkspaceBitBudget p P sn sd Jr
@@ -692,19 +692,29 @@ theorem mordellRemainderCoefficientInputs_rawWorkspace_fits
       (mordellTwoPow_mono (le_trans hGim hGW))
   exact ⟨hHre', hHim', hGre', hGim',
     ⟨le_trans hHraw hHW,
-      mordellRdivG_rawTemporaries_fits _ _ _ _
+      mordellRdivG_rawTemporaries_fits
+        (mordellHInputNumerator P j * (2 : ℤ) ^ p)
+        (mordellHInputDenominator P j)
+        (mordellIntBitWidth
+          (mordellHInputNumerator P j * (2 : ℤ) ^ p))
+        (mordellIntBitWidth (mordellHInputDenominator P j))
         (by
           unfold mordellHInputDenominator
           positivity)
-        (mordellIntBitWidth_spec _)
-        (mordellIntBitWidth_spec _)⟩,
+        (mordellIntBitWidth_spec (mordellHInputNumerator P j * (2 : ℤ) ^ p))
+        (mordellIntBitWidth_spec (mordellHInputDenominator P j))⟩,
     ⟨le_trans hGraw hGW,
-      mordellRdivG_rawTemporaries_fits _ _ _ _
+      mordellRdivG_rawTemporaries_fits
+        (mordellGInputNumerator P sn (j / 2) * (2 : ℤ) ^ p)
+        (mordellGInputDenominator P sd (j / 2))
+        (mordellIntBitWidth
+          (mordellGInputNumerator P sn (j / 2) * (2 : ℤ) ^ p))
+        (mordellIntBitWidth (mordellGInputDenominator P sd (j / 2)))
         (by
           unfold mordellGInputDenominator
           positivity)
-        (mordellIntBitWidth_spec _)
-        (mordellIntBitWidth_spec _)⟩⟩
+        (mordellIntBitWidth_spec (mordellGInputNumerator P sn (j / 2) * (2 : ℤ) ^ p))
+        (mordellIntBitWidth_spec (mordellGInputDenominator P sd (j / 2)))⟩⟩
 
 
 end ThreeTen
