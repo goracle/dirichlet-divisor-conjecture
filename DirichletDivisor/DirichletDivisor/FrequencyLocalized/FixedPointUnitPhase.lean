@@ -182,7 +182,7 @@ theorem ratUnitPhaseFx_error
     dsimp [z]
     simp [Complex.norm_mul, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs]
   have hsum :
-      (∑ m ∈ Finset.range 1, z ^ m / (m.factorial : ℂ)) = z := by
+      (∑ m ∈ Finset.range 1, z ^ m / (m.factorial : ℂ)) = 1 := by
     simp
   have hexpBound := Complex.norm_exp_sub_sum_le_norm_mul_exp z 1
   rw [hsum, pow_one] at hexpBound
