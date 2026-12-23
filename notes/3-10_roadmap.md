@@ -3423,3 +3423,34 @@ user-confirmed green build was before this finite-cutoff bridge. Once green,
 the next low-mode target is the fixed-point `Eapprox` evaluator (Watson and
 entire branches), followed by regime selection and assembly into the full
 Mordell kernel word. Middle- and high-mode ownership remains unchanged.
+
+
+## 2026-12-23 low-mode: finite reciprocal-rate remainder bridge validated
+
+The user has now confirmed a full repository build green after the finite
+reciprocal-rate weight contracts and
+`mordellRapproxRecursiveConcrete_error_rat`. This validates the concrete
+finite Taylor-remainder evaluator: the fixed-point factorial/rate words are
+constructed from the rational reciprocal-rate program, and both the uniform
+weight-error and analytic weight-norm contracts are discharged over the
+actual finite cutoff.
+
+The next source addition is `MordellEFixedPoint.lean`, now registered in
+`FrequencyLocalized.lean`. It defines one rational-input GFx dispatcher
+using the same `useWatson` predicate as the analytic `Eapprox`. The Watson
+branch uses the existing `rhoRe` and `ratInvFx` constructors and carries
+their explicit arithmetic errors into the chain estimate. The entire branch
+uses `wFxRat`, the integer-square-root initial values, and the existing
+two-chain estimate. The theorem
+`mordellEFx_error_to_Eapprox` gives the selected branch's arithmetic error;
+`mordellEFx_error_to_mordellE` adds the analytic truncation/Watson-tail
+error, yielding a complete rational-input fixed-point evaluation theorem
+for the E-function.
+
+**Validation state:** the new E-dispatcher and umbrella import are source-added
+and awaiting the next local build. No progress percentage is increased until
+this module compiles. The next low-mode step is to combine this E evaluator
+with the already concrete recursive Taylor-remainder evaluator across the
+finite half-line expansion, then assemble the shifted full kernel word.
+Claude's middle-mode ownership and the validated high-mode chain remain
+untouched.
