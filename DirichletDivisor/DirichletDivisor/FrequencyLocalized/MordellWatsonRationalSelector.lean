@@ -163,7 +163,7 @@ theorem mordellNatDivUpper_mul_ge (a b : ℕ) (hb : 0 < b) :
   have hdiv := Nat.div_add_mod a b
   have hmod := Nat.mod_lt a hb
   unfold mordellNatDivUpper
-  omega
+  nlinarith
 
 /-- Integer upper bound for 2w = 2πv²/σ. The π numerator uses the certified
 upper bound piFx P + 20(P+1), and the final division is natural-number
@@ -268,7 +268,7 @@ theorem mordellWIntegerCeilUpper_spec
     _ = (a : ℝ) / (b : ℝ) := by rw [habRatio]; ring
     _ ≤ (mordellNatDivUpper a b : ℝ) := hdivReal
     _ = (mordellWIntegerCeilUpper P vn vd sn sd : ℝ) := by
-      simp [mordellWIntegerCeilUpper, a, b]
+      simp [mordellWIntegerCeilUpper, mordellNatDivUpper, a, b]
 
 end ThreeTen
 end DirichletDivisor
