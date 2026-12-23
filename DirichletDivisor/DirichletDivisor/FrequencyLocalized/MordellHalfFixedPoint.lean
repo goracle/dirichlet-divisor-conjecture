@@ -489,5 +489,118 @@ theorem mordellHalfNegativeEffectiveFx_error
     (mordellHalfNegativeEErrorBound p P Q m N sn sd un ud) δR
     hdeltaE hdeltaR hEpoint hR
 
+
+/-- Positive half-line evaluator with the recursive Taylor remainder fully
+instantiated from rational coefficient and weight words. -/
+theorem mordellHalfPositiveEffectiveFx_error_concreteRemainder
+    (p P Q m N Jr sn sd : ℕ) (un : ℤ) (ud K : ℕ)
+    (σ u : ℝ) (hσpos : 0 < σ) (hσ : σ = (sn : ℝ) / sd)
+    (hP : 10 ≤ P) (hsn : 0 < sn) (hsd : 0 < sd) (hud : 0 < ud)
+    (hu : u = (un : ℝ) / ud) (hulo : -(1 / 2 : ℝ) ≤ u)
+    (huK : 0 < u + K)
+    (hJr : Jr ≤ N) (vn : ℤ) (vd : ℕ)
+    (hvn : 0 < vn) (hvd : 0 < vd)
+    (hremain : u + K = (vn : ℝ) / vd)
+    (hWatsonBudget :
+      ∀ l, l < K →
+        useWatson ((sn : ℝ) / sd)
+            ((mordellHalfPositiveShiftNumerator un ud l : ℝ) /
+              (2 * (ud : ℝ))) N →
+          2 * (N : ℝ) *
+            mordellRhoFxErrorBound p P ((sn : ℝ) / sd)
+              ((mordellHalfPositiveShiftNumerator un ud l : ℝ) /
+                (2 * (ud : ℝ))) ≤ 1 / 4) :
+    ‖mordellHalfEffectiveFx p K
+        (mordellHalfPositiveEWord p P Q sn sd un ud m N)
+        (mordellRapproxConcreteSumFx p P Jr sn sd
+          (fun j => mordellRapproxWeightFxRat p P Q vn vd j)) -
+        mordellHalf σ u‖ ≤
+      2 * ∑ l ∈ Finset.range K,
+        mordellHalfPositiveEErrorBound p P Q m N sn sd un ud l +
+      (Jr : ℝ) *
+        (1 / 2 ^ p +
+          mordellCoefFxConcreteErrorBudget σ p P N Jr sn sd *
+            mordellRapproxWeightFxRatNormSum Jr u K +
+          (mordellCoefRecFiniteNormBound σ N +
+            mordellCoefFxConcreteErrorBudget σ p P N Jr sn sd) *
+            mordellRapproxWeightFxRatErrorSum p P Q Jr u K) +
+      RerrBd σ u K Jr := by
+  let δR : ℝ :=
+    (Jr : ℝ) *
+      (1 / 2 ^ p +
+        mordellCoefFxConcreteErrorBudget σ p P N Jr sn sd *
+          mordellRapproxWeightFxRatNormSum Jr u K +
+        (mordellCoefRecFiniteNormBound σ N +
+          mordellCoefFxConcreteErrorBudget σ p P N Jr sn sd) *
+          mordellRapproxWeightFxRatErrorSum p P Q Jr u K)
+  have hR := mordellRapproxRecursiveConcrete_error_rat
+    σ u p P Q N Jr sn sd K vn vd hsd hσ hJr hP hvn hvd hremain
+  have hδR : 0 ≤ δR := by
+    dsimp [δR]
+    exact (norm_nonneg _).trans hR
+  have hhalf := mordellHalfPositiveEffectiveFx_error
+    p P Q m N sn sd un ud K Jr σ u hσpos hσ hP hsn hsd hud
+    hu hulo huK hWatsonBudget
+    (mordellRapproxConcreteSumFx p P Jr sn sd
+      (fun j => mordellRapproxWeightFxRat p P Q vn vd j))
+    δR (by simpa [δR] using hR)
+  simpa [δR] using hhalf
+
+/-- Reflected half-line evaluator with its recursive Taylor remainder
+instantiated from the same rational coefficient/weight machinery. -/
+theorem mordellHalfNegativeEffectiveFx_error_concreteRemainder
+    (p P Q m N Jr sn sd : ℕ) (un : ℤ) (ud K : ℕ)
+    (σ u : ℝ) (hσpos : 0 < σ) (hσ : σ = (sn : ℝ) / sd)
+    (hP : 10 ≤ P) (hsn : 0 < sn) (hsd : 0 < sd) (hud : 0 < ud)
+    (hu : u = (un : ℝ) / ud) (huhi : u ≤ 1 / 2)
+    (hnegK : 0 < -u + K)
+    (hJr : Jr ≤ N) (vn : ℤ) (vd : ℕ)
+    (hvn : 0 < vn) (hvd : 0 < vd)
+    (hremain : -u + K = (vn : ℝ) / vd)
+    (hWatsonBudget :
+      ∀ l, l < K →
+        useWatson ((sn : ℝ) / sd)
+            ((mordellHalfNegativeShiftNumerator un ud l : ℝ) /
+              (2 * (ud : ℝ))) N →
+          2 * (N : ℝ) *
+            mordellRhoFxErrorBound p P ((sn : ℝ) / sd)
+              ((mordellHalfNegativeShiftNumerator un ud l : ℝ) /
+                (2 * (ud : ℝ))) ≤ 1 / 4) :
+    ‖mordellHalfEffectiveFx p K
+        (mordellHalfNegativeEWord p P Q sn sd un ud m N)
+        (mordellRapproxConcreteSumFx p P Jr sn sd
+          (fun j => mordellRapproxWeightFxRat p P Q vn vd j)) -
+        mordellHalf σ (-u)‖ ≤
+      2 * ∑ l ∈ Finset.range K,
+        mordellHalfNegativeEErrorBound p P Q m N sn sd un ud l +
+      (Jr : ℝ) *
+        (1 / 2 ^ p +
+          mordellCoefFxConcreteErrorBudget σ p P N Jr sn sd *
+            mordellRapproxWeightFxRatNormSum Jr (-u) K +
+          (mordellCoefRecFiniteNormBound σ N +
+            mordellCoefFxConcreteErrorBudget σ p P N Jr sn sd) *
+            mordellRapproxWeightFxRatErrorSum p P Q Jr (-u) K) +
+      RerrBd σ (-u) K Jr := by
+  let δR : ℝ :=
+    (Jr : ℝ) *
+      (1 / 2 ^ p +
+        mordellCoefFxConcreteErrorBudget σ p P N Jr sn sd *
+          mordellRapproxWeightFxRatNormSum Jr (-u) K +
+        (mordellCoefRecFiniteNormBound σ N +
+          mordellCoefFxConcreteErrorBudget σ p P N Jr sn sd) *
+          mordellRapproxWeightFxRatErrorSum p P Q Jr (-u) K)
+  have hR := mordellRapproxRecursiveConcrete_error_rat
+    σ (-u) p P Q N Jr sn sd K vn vd hsd hσ hJr hP hvn hvd hremain
+  have hδR : 0 ≤ δR := by
+    dsimp [δR]
+    exact (norm_nonneg _).trans hR
+  have hhalf := mordellHalfNegativeEffectiveFx_error
+    p P Q m N sn sd un ud K Jr σ u hσpos hσ hP hsn hsd hud
+    hu huhi hnegK hWatsonBudget
+    (mordellRapproxConcreteSumFx p P Jr sn sd
+      (fun j => mordellRapproxWeightFxRat p P Q vn vd j))
+    δR (by simpa [δR] using hR)
+  simpa [δR] using hhalf
+
 end ThreeTen
 end DirichletDivisor
