@@ -147,6 +147,9 @@ theorem mordellRemainderRateInvInputRawWorkspace_fits
       (by
         dsimp [W, mordellRemainderRateInvInputWorkspaceBitBudget]
         omega) ∧
+    (∀ i, i ≤ p → ((2 : ℤ) ^ i).natAbs < 2 ^ W) ∧
+    (∀ i, i ≤ P → ((2 : ℤ) ^ i).natAbs < 2 ^ W) ∧
+    (∀ i, i ≤ Q → ((2 : ℤ) ^ i).natAbs < 2 ^ W) ∧
     (ratInvFx p P Q vn vd).re.natAbs <
         2 ^ mordellRatInvNumeratorBitBudget p P Q vd ∧
     (ratInvFx p P Q vn vd).im.natAbs <
@@ -176,8 +179,38 @@ theorem mordellRemainderRateInvInputRawWorkspace_fits
       omega)
   have hrate := mordellRemainderRateInvFx_coordinates_fits
     p P Q vn vd hP hvn
+  have hscaleP : mordellRemainderIntRangeMax p
+      (fun i => (2 : ℤ) ^ i) ≤ W := by
+    dsimp [W, mordellRemainderRateInvInputWorkspaceBitBudget]
+    omega
+  have hscaleBigP : mordellRemainderIntRangeMax P
+      (fun i => (2 : ℤ) ^ i) ≤ W := by
+    dsimp [W, mordellRemainderRateInvInputWorkspaceBitBudget]
+    omega
+  have hscaleQ : mordellRemainderIntRangeMax Q
+      (fun i => (2 : ℤ) ^ i) ≤ W := by
+    dsimp [W, mordellRemainderRateInvInputWorkspaceBitBudget]
+    omega
+  have hprefP : ∀ i, i ≤ p → ((2 : ℤ) ^ i).natAbs < 2 ^ W := by
+    intro i hi
+    have hb := mordellRemainderIntRangeMax_ge p i
+      (fun i => (2 : ℤ) ^ i) hi
+    exact lt_of_lt_of_le (mordellIntBitWidth_spec _) (mordellTwoPow_mono
+      (le_trans hb hscaleP))
+  have hprefBigP : ∀ i, i ≤ P → ((2 : ℤ) ^ i).natAbs < 2 ^ W := by
+    intro i hi
+    have hb := mordellRemainderIntRangeMax_ge P i
+      (fun i => (2 : ℤ) ^ i) hi
+    exact lt_of_lt_of_le (mordellIntBitWidth_spec _) (mordellTwoPow_mono
+      (le_trans hb hscaleBigP))
+  have hprefQ : ∀ i, i ≤ Q → ((2 : ℤ) ^ i).natAbs < 2 ^ W := by
+    intro i hi
+    have hb := mordellRemainderIntRangeMax_ge Q i
+      (fun i => (2 : ℤ) ^ i) hi
+    exact lt_of_lt_of_le (mordellIntBitWidth_spec _) (mordellTwoPow_mono
+      (le_trans hb hscaleQ))
   exact ⟨hpi, hraw5, hraw239, hsqrt, hproducts, hdiv,
-    hrate.1, hrate.2⟩
+    hprefP, hprefBigP, hprefQ, hrate.1, hrate.2⟩
 
 /-! ## Exact one word and the rate-inverse power chain -/
 
