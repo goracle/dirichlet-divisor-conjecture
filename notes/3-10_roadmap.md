@@ -3446,17 +3446,20 @@ initial word exactly zero. The theorems
 selected branch's arithmetic error and then add the analytic
 truncation/Watson-tail error.
 
-**Important selector boundary:** the current dispatcher still uses the
-analytic `useWatson` predicate. It assembles and certifies both arithmetic
-branches, but is not yet an integer-only regime selector. A conservative
-rational lower-bound test for the Watson condition, with a proof that the
-fallback entire branch remains valid, is still required before this becomes
-a fully effective evaluator.
+**Important effectiveness boundary:** the current dispatcher still uses
+the analytic `useWatson` predicate, and the entire-branch term count still
+uses the real ceiling `ceil(2w)` from the analytic evaluator. The module
+assembles and certifies both arithmetic branches, including the `v=0`
+endpoint, but is not yet an integer-only algorithm. The next implementation
+must replace both decisions with rational/integer data: a conservative
+lower-bound test for entering Watson, and a rational upper-bound term count
+for the entire branch. The fallback entire-series error must remain valid
+even when Watson would also have been admissible.
 
 **Validation state:** the E-dispatcher and umbrella import are source-added
 and awaiting the next local build. No progress percentage is increased until
-this module compiles. The next low-mode step is to replace the analytic branch
-test by the rational selector, then combine the E evaluator with the already
-concrete recursive Taylor-remainder evaluator across the finite half-line
+this module compiles. After validating it, the next low-mode step is to make
+the selector and cutoff fully effective, then combine the E evaluator with
+the concrete recursive Taylor-remainder evaluator across the finite half-line
 expansion and assemble the shifted full kernel word. Claude's middle-mode
 ownership and the validated high-mode chain remain untouched.
