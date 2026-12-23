@@ -105,8 +105,9 @@ theorem i2Lam_PFn (c η4 η3 η0 a b : ℝ) (j : ℕ) (β w p q : ℝ) (T N : �
   have hfun : i2PFn β w p q T N =
       fun y => ∑ t ∈ Finset.range T, i2CT β t * i2MomFn w p q (2 * t) N y := by
     funext y; rfl
-  rw [hfun, i2Lam_sum c η4 η3 η0 a b j _ _ (fun t _ =>
-    continuous_const.mul (i2MomFn_continuous w p q (2 * t) N))]
+  rw [hfun, i2Lam_sum c η4 η3 η0 a b j (Finset.range T)
+    (fun t y => i2CT β t * i2MomFn w p q (2 * t) N y) (fun t _ =>
+      continuous_const.mul (i2MomFn_continuous w p q (2 * t) N))]
   unfold i2AiryP
   refine Finset.sum_congr rfl (fun t _ => ?_)
   rw [i2Lam_const_mul, i2Lam_momFn]
