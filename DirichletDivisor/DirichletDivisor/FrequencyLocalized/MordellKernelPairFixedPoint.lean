@@ -50,13 +50,11 @@ theorem mordellHalfEffectiveWord_val
     norm_cast
   apply Complex.ext
   · simp [GFx.val, mordellHalfEffectiveWord, mordellHalfEffectiveFx,
-      Complex.mul_re, Complex.mul_im, hsign, Finset.sum_div]
-    push_cast
-    <;> ring
+      Complex.mul_re, Complex.mul_im, hsign, Finset.sum_div] <;>
+      push_cast <;> ring
   · simp [GFx.val, mordellHalfEffectiveWord, mordellHalfEffectiveFx,
-      Complex.mul_re, Complex.mul_im, hsign, Finset.sum_div]
-    push_cast
-    <;> ring
+      Complex.mul_re, Complex.mul_im, hsign, Finset.sum_div] <;>
+      push_cast <;> ring
 
 /-- The two one-sided integer words paired before multiplication by theta. -/
 def mordellHalfPairEffectiveWord
@@ -141,8 +139,9 @@ theorem mordellKPairEffectiveWord_error
     positivity
   have hε : 0 ≤ εPlus + εMinus := by
     exact (norm_nonneg _).trans hpair'
-  have hB0 : 0 ≤ B := (norm_nonneg _).trans hB
-  have hθnorm : ‖mordellTheta‖ = 1 := mordellTheta_norm_eq_one
+  have hθnorm : ‖mordellTheta‖ = 1 := by
+    rw [mordellTheta_eq_unitPhase_eighth]
+    exact unitPhase_norm _
   have hθhatNorm : ‖θhat‖ ≤ 1 + η := by
     calc
       ‖θhat‖ = ‖(θhat - mordellTheta) + mordellTheta‖ := by
@@ -166,7 +165,7 @@ theorem mordellKPairEffectiveWord_error
               rw [norm_mul, norm_mul]
       _ ≤ (1 + η) * (εPlus + εMinus) + η * B := by
             have h1 := mul_le_mul hθhatNorm hpair'
-              (norm_nonneg _) hε
+              (norm_nonneg _) (by positivity)
             have h2 := mul_le_mul hphase hB (norm_nonneg _) hη
             exact add_le_add h1 h2
   have hpairWord :
