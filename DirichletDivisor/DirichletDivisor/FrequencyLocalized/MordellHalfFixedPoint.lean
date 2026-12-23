@@ -577,15 +577,7 @@ theorem mordellHalfPositiveEffectiveFx_error_concreteRemainder
     (hJr : Jr ≤ N) (vn : ℤ) (vd : ℕ)
     (hvn : 0 < vn) (hvd : 0 < vd)
     (hremain : u + K = (vn : ℝ) / vd)
-    (hWatsonBudget :
-      ∀ l, l < K →
-        useWatson ((sn : ℝ) / sd)
-            ((mordellHalfPositiveShiftNumerator un ud l : ℝ) /
-              (2 * (ud : ℝ))) N →
-          2 * (N : ℝ) *
-            mordellRhoFxErrorBound p P ((sn : ℝ) / sd)
-              ((mordellHalfPositiveShiftNumerator un ud l : ℝ) /
-                (2 * (ud : ℝ))) ≤ 1 / 4) :
+    (hNprecision : 8 * (N : ℝ) ≤ 2 ^ p) :
     ‖mordellHalfEffectiveFx p K
         (mordellHalfPositiveEWord p P Q sn sd un ud m N)
         (mordellRapproxConcreteSumFx p P Jr sn sd
@@ -614,6 +606,21 @@ theorem mordellHalfPositiveEffectiveFx_error_concreteRemainder
   have hδR : 0 ≤ δR := by
     dsimp [δR]
     exact (norm_nonneg _).trans hR
+  have hσrat : 0 < (sn : ℝ) / sd := by positivity
+  have hWatsonBudget :
+      ∀ l, l < K →
+        useWatson ((sn : ℝ) / sd)
+            ((mordellHalfPositiveShiftNumerator un ud l : ℝ) /
+              (2 * (ud : ℝ))) N →
+          2 * (N : ℝ) *
+            mordellRhoFxErrorBound p P ((sn : ℝ) / sd)
+              ((mordellHalfPositiveShiftNumerator un ud l : ℝ) /
+                (2 * (ud : ℝ))) ≤ 1 / 4 := by
+    intro l hl hUse
+    exact mordellWatsonFxBudget_of_power_precision p P N
+      ((sn : ℝ) / sd)
+      ((mordellHalfPositiveShiftNumerator un ud l : ℝ) /
+        (2 * (ud : ℝ))) hσrat hP hNprecision hUse
   have hhalf := mordellHalfPositiveEffectiveFx_error
     p P Q m N sn sd un ud K Jr σ u hσpos hσ hP hsn hsd hud
     hu hulo huK hWatsonBudget
@@ -633,15 +640,7 @@ theorem mordellHalfNegativeEffectiveFx_error_concreteRemainder
     (hJr : Jr ≤ N) (vn : ℤ) (vd : ℕ)
     (hvn : 0 < vn) (hvd : 0 < vd)
     (hremain : -u + K = (vn : ℝ) / vd)
-    (hWatsonBudget :
-      ∀ l, l < K →
-        useWatson ((sn : ℝ) / sd)
-            ((mordellHalfNegativeShiftNumerator un ud l : ℝ) /
-              (2 * (ud : ℝ))) N →
-          2 * (N : ℝ) *
-            mordellRhoFxErrorBound p P ((sn : ℝ) / sd)
-              ((mordellHalfNegativeShiftNumerator un ud l : ℝ) /
-                (2 * (ud : ℝ))) ≤ 1 / 4) :
+    (hNprecision : 8 * (N : ℝ) ≤ 2 ^ p) :
     ‖mordellHalfEffectiveFx p K
         (mordellHalfNegativeEWord p P Q sn sd un ud m N)
         (mordellRapproxConcreteSumFx p P Jr sn sd
@@ -670,6 +669,21 @@ theorem mordellHalfNegativeEffectiveFx_error_concreteRemainder
   have hδR : 0 ≤ δR := by
     dsimp [δR]
     exact (norm_nonneg _).trans hR
+  have hσrat : 0 < (sn : ℝ) / sd := by positivity
+  have hWatsonBudget :
+      ∀ l, l < K →
+        useWatson ((sn : ℝ) / sd)
+            ((mordellHalfNegativeShiftNumerator un ud l : ℝ) /
+              (2 * (ud : ℝ))) N →
+          2 * (N : ℝ) *
+            mordellRhoFxErrorBound p P ((sn : ℝ) / sd)
+              ((mordellHalfNegativeShiftNumerator un ud l : ℝ) /
+                (2 * (ud : ℝ))) ≤ 1 / 4 := by
+    intro l hl hUse
+    exact mordellWatsonFxBudget_of_power_precision p P N
+      ((sn : ℝ) / sd)
+      ((mordellHalfNegativeShiftNumerator un ud l : ℝ) /
+        (2 * (ud : ℝ))) hσrat hP hNprecision hUse
   have hhalf := mordellHalfNegativeEffectiveFx_error
     p P Q m N sn sd un ud K Jr σ u hσpos hσ hP hsn hsd hud
     hu huhi hnegK hWatsonBudget
