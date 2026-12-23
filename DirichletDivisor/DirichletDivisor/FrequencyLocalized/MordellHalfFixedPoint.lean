@@ -220,5 +220,166 @@ theorem mordellHalfEffectiveFx_error_to_recursiveApprox_concreteRemainder
       (fun j => mordellRapproxWeightFxRat p P Q vn vd j))
     δE δR hδE hδR hE hR
 
+
+/-- Numerator of the rational sample (u+(2l+1)/2), when
+(u=u_n/u_d). The natural conversion is safe on the half-line range
+(u\ge -1/2). -/
+def mordellHalfPositiveShiftNumerator (un : ℤ) (ud l : ℕ) : ℕ :=
+  Int.toNat (2 * un + ((2 * l + 1) * ud : ℕ))
+
+/-- Numerator of the rational sample (-u+(2l+1)/2). The natural
+conversion is safe when (u\le 1/2). -/
+def mordellHalfNegativeShiftNumerator (un : ℤ) (ud l : ℕ) : ℕ :=
+  Int.toNat (-2 * un + ((2 * l + 1) * ud : ℕ))
+
+/-- The positive shifted sample is represented exactly by the natural
+numerator and denominator (2u_d). -/
+theorem mordellHalfPositiveShiftNumerator_eq
+    (un : ℤ) (ud l : ℕ) (u : ℝ)
+    (hud : 0 < ud) (hu : u = (un : ℝ) / ud)
+    (hulo : -(1 / 2 : ℝ) ≤ u) :
+    (mordellHalfPositiveShiftNumerator un ud l : ℝ) /
+        (2 * (ud : ℝ)) =
+      u + (2 * (l : ℝ) + 1) / 2 := by
+  have hudR : (0 : ℝ) < (ud : ℝ) := by exact_mod_cast hud
+  have hratio : -(1 / 2 : ℝ) ≤ (un : ℝ) / (ud : ℝ) := by
+    rw [← hu]
+    exact hulo
+  have hmul := mul_le_mul_of_nonneg_right hratio hudR.le
+  have hcancel : (un : ℝ) / (ud : ℝ) * (ud : ℝ) = (un : ℝ) := by
+    field_simp
+  rw [hcancel] at hmul
+  have hbase : -(1 / 2 : ℝ) * (ud : ℝ) ≤ (un : ℝ) := hmul
+  have hfactor :
+      (((2 * l + 1) * ud : ℕ) : ℝ) =
+        (2 * (l : ℝ) + 1) * (ud : ℝ) := by
+    push_cast
+    ring
+  have hnumR :
+      0 ≤ 2 * (un : ℝ) + (((2 * l + 1) * ud : ℕ) : ℝ) := by
+    rw [hfactor]
+    nlinarith
+  have hnumZ :
+      (0 : ℤ) ≤ 2 * un + ((2 * l + 1) * ud : ℕ) := by
+    exact_mod_cast hnumR
+  have hcastI :
+      ((Int.toNat (2 * un + ((2 * l + 1) * ud : ℕ)) : ℕ) : ℤ) =
+        2 * un + ((2 * l + 1) * ud : ℕ) :=
+    Int.toNat_of_nonneg hnumZ
+  have hcastR :
+      (mordellHalfPositiveShiftNumerator un ud l : ℝ) =
+        2 * (un : ℝ) + (((2 * l + 1) * ud : ℕ) : ℝ) := by
+    unfold mordellHalfPositiveShiftNumerator
+    exact_mod_cast hcastI
+  rw [hcastR, hu, hfactor]
+  field_simp [hudR.ne']
+  <;> ring
+
+/-- The negative shifted sample is represented exactly by its natural
+numerator and denominator (2u_d). -/
+theorem mordellHalfNegativeShiftNumerator_eq
+    (un : ℤ) (ud l : ℕ) (u : ℝ)
+    (hud : 0 < ud) (hu : u = (un : ℝ) / ud)
+    (huhi : u ≤ 1 / 2) :
+    (mordellHalfNegativeShiftNumerator un ud l : ℝ) /
+        (2 * (ud : ℝ)) =
+      -u + (2 * (l : ℝ) + 1) / 2 := by
+  have hudR : (0 : ℝ) < (ud : ℝ) := by exact_mod_cast hud
+  have hratio : (un : ℝ) / (ud : ℝ) ≤ 1 / 2 := by
+    rw [← hu]
+    exact huhi
+  have hmul := mul_le_mul_of_nonneg_right hratio hudR.le
+  have hcancel : (un : ℝ) / (ud : ℝ) * (ud : ℝ) = (un : ℝ) := by
+    field_simp
+  rw [hcancel] at hmul
+  have hbase : (un : ℝ) ≤ (1 / 2 : ℝ) * (ud : ℝ) := hmul
+  have hfactor :
+      (((2 * l + 1) * ud : ℕ) : ℝ) =
+        (2 * (l : ℝ) + 1) * (ud : ℝ) := by
+    push_cast
+    ring
+  have hnumR :
+      0 ≤ -2 * (un : ℝ) + (((2 * l + 1) * ud : ℕ) : ℝ) := by
+    rw [hfactor]
+    nlinarith
+  have hnumZ :
+      (0 : ℤ) ≤ -2 * un + ((2 * l + 1) * ud : ℕ) := by
+    exact_mod_cast hnumR
+  have hcastI :
+      ((Int.toNat (-2 * un + ((2 * l + 1) * ud : ℕ)) : ℕ) : ℤ) =
+        -2 * un + ((2 * l + 1) * ud : ℕ) :=
+    Int.toNat_of_nonneg hnumZ
+  have hcastR :
+      (mordellHalfNegativeShiftNumerator un ud l : ℝ) =
+        -2 * (un : ℝ) + (((2 * l + 1) * ud : ℕ) : ℝ) := by
+    unfold mordellHalfNegativeShiftNumerator
+    exact_mod_cast hcastI
+  rw [hcastR, hu, hfactor]
+  field_simp [hudR.ne']
+  <;> ring
+
+/-- Effective positive-shift E word for a half-line sample. -/
+def mordellHalfPositiveEWord
+    (p P Q sn sd : ℕ) (un : ℤ) (ud m N l : ℕ) : GFx :=
+  mordellEFxEffective p P Q sn sd
+    (mordellHalfPositiveShiftNumerator un ud l) (2 * ud) m N
+
+/-- Effective negative-shift E word for the reflected half-line sample. -/
+def mordellHalfNegativeEWord
+    (p P Q sn sd : ℕ) (un : ℤ) (ud m N l : ℕ) : GFx :=
+  mordellEFxEffective p P Q sn sd
+    (mordellHalfNegativeShiftNumerator un ud l) (2 * ud) m N
+
+/-- The positive-shift E word approximates the exact E-function at its
+rational half-line sample. The Watson precision obligation is exposed as a
+per-sample schedule contract. -/
+theorem mordellHalfPositiveEWord_error
+    (p P Q m N sn sd : ℕ) (un : ℤ) (ud l : ℕ) (u : ℝ)
+    (hP : 10 ≤ P) (hsn : 0 < sn) (hsd : 0 < sd) (hud : 0 < ud)
+    (hu : u = (un : ℝ) / ud) (hulo : -(1 / 2 : ℝ) ≤ u)
+    (hWatsonBudget :
+      useWatson ((sn : ℝ) / sd)
+          ((mordellHalfPositiveShiftNumerator un ud l : ℝ) / (2 * (ud : ℝ))) N →
+        2 * (N : ℝ) *
+          mordellRhoFxErrorBound p P ((sn : ℝ) / sd)
+            ((mordellHalfPositiveShiftNumerator un ud l : ℝ) /
+              (2 * (ud : ℝ))) ≤ 1 / 4) :
+    ‖GFx.val p (mordellHalfPositiveEWord p P Q sn sd un ud m N l) -
+        mordellE ((sn : ℝ) / sd)
+          (u + (2 * (l : ℝ) + 1) / 2)‖ ≤
+      mordellEFxEffectiveErrorBound p P Q m N sn sd
+        (mordellHalfPositiveShiftNumerator un ud l) (2 * ud) := by
+  have hden : 0 < 2 * ud := by omega
+  have harg := mordellHalfPositiveShiftNumerator_eq un ud l u hud hu hulo
+  have hE := mordellEFxEffective_error_to_mordellE
+    p P Q m N sn sd (mordellHalfPositiveShiftNumerator un ud l) (2 * ud)
+    hP hsn hsd hden hWatsonBudget
+  simpa [mordellHalfPositiveEWord, harg] using hE
+
+/-- The reflected E word has the analogous exact rational sample
+representation. -/
+theorem mordellHalfNegativeEWord_error
+    (p P Q m N sn sd : ℕ) (un : ℤ) (ud l : ℕ) (u : ℝ)
+    (hP : 10 ≤ P) (hsn : 0 < sn) (hsd : 0 < sd) (hud : 0 < ud)
+    (hu : u = (un : ℝ) / ud) (huhi : u ≤ 1 / 2)
+    (hWatsonBudget :
+      useWatson ((sn : ℝ) / sd)
+          ((mordellHalfNegativeShiftNumerator un ud l : ℝ) / (2 * (ud : ℝ))) N →
+        2 * (N : ℝ) *
+          mordellRhoFxErrorBound p P ((sn : ℝ) / sd)
+            ((mordellHalfNegativeShiftNumerator un ud l : ℝ) /
+              (2 * (ud : ℝ))) ≤ 1 / 4) :
+    ‖GFx.val p (mordellHalfNegativeEWord p P Q sn sd un ud m N l) -
+        mordellE ((sn : ℝ) / sd)
+          (-u + (2 * (l : ℝ) + 1) / 2)‖ ≤
+      mordellEFxEffectiveErrorBound p P Q m N sn sd
+        (mordellHalfNegativeShiftNumerator un ud l) (2 * ud) := by
+  have hden : 0 < 2 * ud := by omega
+  have harg := mordellHalfNegativeShiftNumerator_eq un ud l u hud hu huhi
+  have hE := mordellEFxEffective_error_to_mordellE
+    p P Q m N sn sd (mordellHalfNegativeShiftNumerator un ud l) (2 * ud)
+    hP hsn hsd hden hWatsonBudget
+  simpa [mordellHalfNegativeEWord, harg] using hE
+
 end ThreeTen
 end DirichletDivisor
