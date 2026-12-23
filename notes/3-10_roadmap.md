@@ -4751,3 +4751,43 @@ through `MordellESelectorCutoffWordCost.lean). The new
 `MordellHalflineSampleBitCost.lean` source and umbrella import are on
 `main`, but still need the targeted and full local Lake build. No
 completion percentage increase is recorded.
+
+
+## 2026-12-23 low-mode: exact addition cost for the remainder table and sum
+
+Extended `MordellHalflineSampleBitCost.lean` with exact operation counts
+for the persistent remainder arithmetic.
+
+The earlier rounded-product ledger now has the closed form
+`Jr^2 + 3*Jr): the coefficient-table convolution contributes
+`Jr*(Jr+1)/2) products, and the factorial/rate-weight chains plus
+coefficient-times-weight products contribute `Jr*(Jr+5)/2).
+
+The exact `GFx.add/sub` operations are also charged:
+- each coefficient-table stage performs `n+1` coordinatewise additions
+  in its convolution `sumFx), followed by one coordinatewise subtraction;
+- the final `Jr)-term weighted sum performs `Jr` coordinatewise additions;
+- each vector addition/subtraction costs two signed-integer primitives.
+
+This gives exactly `Jr^2 + 5*Jr) addition/subtraction primitives.
+Together with the 16 primitives per rounded `GFx.mulR), the persistent
+remainder table/weight arithmetic core has the closed-form primitive count
+
+`17*Jr^2 + 53*Jr`.
+
+A combined schoolbook bit-cost theorem now adds this remainder core,
+under an explicit `Wrem), to the two actual half-line E-stream costs.
+Each E sample continues to use its own branch-specific computed workspace.
+
+**Still excluded from the remainder cost:** construction of the Gaussian
+and cosh input coefficient words (including their powers and Machin words),
+the per-index `ratInvFx) constructor inside the concrete factorial/rate
+weight stream, and the exact integer factorial-word construction. Therefore
+`Wrem) remains an explicit contract, and this is not yet the complete
+remainder bit-time theorem.
+
+**Validation state:** the user's latest green build covers through
+`MordellESelectorCutoffWordCost.lean`. The extended
+`MordellHalflineSampleBitCost.lean` source and its existing umbrella
+import are on `main`, but require a fresh targeted and full Lake build.
+No completion percentage increase is recorded.
