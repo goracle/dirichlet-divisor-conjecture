@@ -441,13 +441,7 @@ noncomputable def mordellHCoefInputWorkspaceBitBudget
       mordellRdivGWorkspaceBitBudget
         (mordellIntBitWidth
           (mordellHInputNumerator P j * (2 : ℤ) ^ p))
-        (mordellIntBitWidth (mordellHInputDenominator P j))) +
-    mordellRemainderIntRangeMax Jr
-      (fun j => (mordellHRealInputFx p P j).re) +
-    mordellRemainderIntRangeMax Jr
-      (fun j => (mordellHCoefInputFx p P j).re) +
-    mordellRemainderIntRangeMax Jr
-      (fun j => (mordellHCoefInputFx p P j).im)
+        (mordellIntBitWidth (mordellHInputDenominator P j)))
 
 /-- Workspace contribution of one actual Gaussian g_j input constructor.
 The index in the source is k=j/2; the range maxima conservatively include
@@ -477,13 +471,7 @@ noncomputable def mordellGaussCoefInputWorkspaceBitBudget
       mordellRdivGWorkspaceBitBudget
         (mordellIntBitWidth
           (mordellGInputNumerator P sn k * (2 : ℤ) ^ p))
-        (mordellIntBitWidth (mordellGInputDenominator P sd k))) +
-    mordellRemainderIntRangeMax Jr
-      (fun j => (mordellGRealInputFx p P sn sd (j / 2)).re) +
-    mordellRemainderIntRangeMax Jr
-      (fun j => (mordellGaussCoefInputFx p P sn sd j).re) +
-    mordellRemainderIntRangeMax Jr
-      (fun j => (mordellGaussCoefInputFx p P sn sd j).im)
+        (mordellIntBitWidth (mordellGInputDenominator P sd k)))
 
 /-- One actual coefficient-input workspace covers both H and G words
 through index Jr. -/
@@ -492,6 +480,107 @@ noncomputable def mordellRemainderCoefficientInputWorkspaceBitBudget
   max
     (mordellHCoefInputWorkspaceBitBudget p P Jr)
     (mordellGaussCoefInputWorkspaceBitBudget p P sn sd Jr)
+
+/-- The exact four-cycle phase rotation never increases the
+maximum coordinate magnitude. -/
+theorem mordellIPhaseFx_natAbs_le
+    (p k : ℕ) (a : GFx) :
+    (mordellIPhaseFx p k a).re.natAbs ≤ max a.re.natAbs a.im.natAbs ∧
+    (mordellIPhaseFx p k a).im.natAbs ≤ max a.re.natAbs a.im.natAbs := by
+  have hcases : k % 4 = 0 ∨ k % 4 = 1 ∨
+      k % 4 = 2 ∨ k % 4 = 3 := by omega
+  rcases hcases with h0 | h1 | h2 | h3
+  · simp [mordellIPhaseFx, h0]
+  · simp [mordellIPhaseFx, h1]
+  · simp [mordellIPhaseFx, h2]
+  · simp [mordellIPhaseFx, h3]
+
+/-- A raw rounded-division certificate can be lifted from its local
+workspace to a larger common workspace. -/
+theorem mordellRdivG_rawTemporaries_fit_under
+    (x d : ℤ) (A B W : ℕ)
+    (hd : 0 < d)
+    (hx : x.natAbs < 2 ^ A)
+    (hdBits : d.natAbs < 2 ^ B)
+    (hW : mordellRdivGWorkspaceBitBudget A B ≤ W) :
+    (2 * x).natAbs < 2 ^ W ∧
+    (2 * x + d).natAbs < 2 ^ W ∧
+    (2 * d).natAbs < 2 ^ W ∧
+    (GFx.rdivG x d).natAbs < 2 ^ W := by
+  have hraw := mordellRdivG_rawTemporaries_fits x d A B hd hx hdBits
+  have hA : A + 1 ≤ mordellRdivGWorkspaceBitBudget A B := by
+    dsimp [mordellRdivGWorkspaceBitBudget]
+    exact le_trans (Nat.le_max_left _ _) (Nat.le_succ _)
+  have hB : B + 1 ≤ mordellRdivGWorkspaceBitBudget A B := by
+    dsimp [mordellRdivGWorkspaceBitBudget]
+    exact Nat.add_le_add_right (Nat.le_max_right _ _) 1
+  have hQ : max (A + 1) B + 1 =
+      mordellRdivGWorkspaceBitBudget A B := rfl
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact lt_of_lt_of_le hraw.1 (mordellTwoPow_mono hW)
+  · exact lt_of_lt_of_le hraw.2.1 (mordellTwoPow_mono hW)
+  · exact lt_of_lt_of_le hraw.2.2.1 (mordellTwoPow_mono hW)
+  · exact lt_of_lt_of_le hraw.2.2.2 (mordellTwoPow_mono hW)
+
+/-- The real H rational input word has its real coordinate bounded by the
+quotient width in its raw rdivG workspace and imaginary coordinate zero. -/
+theorem mordellHRealInputFx_coordinate_fits
+    (p P j W : ℕ)
+    (hW : mordellRdivGWorkspaceBitBudget
+      (mordellIntBitWidth
+        (mordellHInputNumerator P j * (2 : ℤ) ^ p))
+      (mordellIntBitWidth (mordellHInputDenominator P j)) ≤ W) :
+    (mordellHRealInputFx p P j).re.natAbs < 2 ^ W ∧
+    (mordellHRealInputFx p P j).im.natAbs < 2 ^ W := by
+  have hq := mordellRdivG_rawTemporaries_fits
+    (mordellHInputNumerator P j * (2 : ℤ) ^ p)
+    (mordellHInputDenominator P j)
+    (mordellIntBitWidth
+      (mordellHInputNumerator P j * (2 : ℤ) ^ p))
+    (mordellIntBitWidth (mordellHInputDenominator P j))
+    (by
+      unfold mordellHInputDenominator
+      positivity)
+    (mordellIntBitWidth_spec _)
+    (mordellIntBitWidth_spec _)
+  have hquot : (GFx.rdivG
+      (mordellHInputNumerator P j * (2 : ℤ) ^ p)
+      (mordellHInputDenominator P j)).natAbs <
+      2 ^ W :=
+    lt_of_lt_of_le hq.2.2.2 (mordellTwoPow_mono hW)
+  constructor
+  · simpa [mordellHRealInputFx, mordellRealRatFx] using hquot
+  · simp [mordellHRealInputFx, mordellRealRatFx]
+
+/-- The Gaussian real rational input word is bounded by the corresponding
+quotient width; its imaginary coordinate is exactly zero. -/
+theorem mordellGRealInputFx_coordinate_fits
+    (p P sn sd k W : ℕ)
+    (hW : mordellRdivGWorkspaceBitBudget
+      (mordellIntBitWidth
+        (mordellGInputNumerator P sn k * (2 : ℤ) ^ p))
+      (mordellIntBitWidth (mordellGInputDenominator P sd k)) ≤ W) :
+    (mordellGRealInputFx p P sn sd k).re.natAbs < 2 ^ W ∧
+    (mordellGRealInputFx p P sn sd k).im.natAbs < 2 ^ W := by
+  have hq := mordellRdivG_rawTemporaries_fits
+    (mordellGInputNumerator P sn k * (2 : ℤ) ^ p)
+    (mordellGInputDenominator P sd k)
+    (mordellIntBitWidth
+      (mordellGInputNumerator P sn k * (2 : ℤ) ^ p))
+    (mordellIntBitWidth (mordellGInputDenominator P sd k))
+    (by
+      unfold mordellGInputDenominator
+      positivity)
+    (mordellIntBitWidth_spec _)
+    (mordellIntBitWidth_spec _)
+  have hquot : (GFx.rdivG
+      (mordellGInputNumerator P sn k * (2 : ℤ) ^ p)
+      (mordellGInputDenominator P sd k)).natAbs <
+      2 ^ W :=
+    lt_of_lt_of_le hq.2.2.2 (mordellTwoPow_mono hW)
+  constructor
+  · simpa [mordellGRealInputFx, mordellRealRatFx] using hquot
+  · simp [mordellGRealInputFx, mordellRealRatFx]
 
 /-- The H and G constructors' final coordinates and their literal
 rdivG temporaries are bounded by their source-derived finite-range
