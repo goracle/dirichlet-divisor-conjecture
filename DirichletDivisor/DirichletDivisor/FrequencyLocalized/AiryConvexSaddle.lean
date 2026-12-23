@@ -33,8 +33,13 @@ theorem airyPhaseTerm_neg_conj (c η4 η3 η0 : ℝ) (j : ℕ) (y : ℝ) :
 theorem airy_integral_neg_conj (c η4 η3 η0 a b : ℝ) (j : ℕ) :
     (∫ y in a..b, airyPhaseTerm (-c) (-η4) (-η3) (-η0) j y) =
       starRingEnd ℂ (∫ y in a..b, airyPhaseTerm c η4 η3 η0 j y) := by
-  rw [← intervalIntegral.integral_conj]
-  exact intervalIntegral.integral_congr (fun y _ => airyPhaseTerm_neg_conj c η4 η3 η0 j y)
+  have hf : IntervalIntegrable (fun y : ℝ => airyPhaseTerm c η4 η3 η0 j y)
+      MeasureTheory.volume a b :=
+    (airyPhaseTerm_continuous c η4 η3 η0 j).intervalIntegrable a b
+  have h := ContinuousLinearMap.intervalIntegral_comp_comm
+    (Complex.conjCLE : ℂ →L[ℝ] ℂ) hf
+  rw [intervalIntegral.integral_congr (fun y _ => airyPhaseTerm_neg_conj c η4 η3 η0 j y)]
+  simpa using h
 
 end ThreeTen
 end DirichletDivisor

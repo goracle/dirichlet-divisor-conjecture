@@ -386,17 +386,20 @@ noncomputable def mordellGaussianPiApproxBound (P sn sd : ℕ) : ℝ :=
 theorem mordellGaussianPiApproxError_nonneg (P sn sd : ℕ) :
     0 ≤ mordellGaussianPiApproxError P sn sd := by
   unfold mordellGaussianPiApproxError
-  positivity
+  exact mul_nonneg (by positivity) (mordellPiApproxError_nonneg P)
 
 theorem mordellGaussianPiApproxBound_ge_one (P sn sd : ℕ) :
     1 ≤ mordellGaussianPiApproxBound P sn sd := by
   unfold mordellGaussianPiApproxBound
-  positivity
+  have h1 := mordellPiApproxBound_ge_one P
+  have h2 : 0 ≤ ((sn : ℝ) / sd) * mordellPiApproxBound P :=
+    mul_nonneg (by positivity) (by linarith)
+  linarith
 
 /-- Finite-range perturbation bound for the rational Gaussian coefficient. -/
 theorem mordellScaledPiFactorialPower_error
     (P N sn sd k : ℕ) (hsd : 0 < sd) (hk : k ≤ N) :
-    |(-((piFx P : ℝ) / 2 ^ P * ((sn : ℝ) / sd)) ^ k /
+    |((-((piFx P : ℝ) / 2 ^ P) * ((sn : ℝ) / sd)) ^ k /
           (k.factorial : ℝ)) -
       (-(Real.pi * ((sn : ℝ) / sd))) ^ k /
           (k.factorial : ℝ)| ≤
@@ -420,8 +423,7 @@ theorem mordellScaledPiFactorialPower_error
       mordellPiApproxError P := by
     simpa [mordellPiApproxError] using piFx_error P
   have hM : 1 ≤ M := by
-    dsimp [M, mordellGaussianPiApproxBound]
-    positivity
+    exact mordellGaussianPiApproxBound_ge_one P sn sd
   have hε : 0 ≤ ε := by
     exact mordellGaussianPiApproxError_nonneg P sn sd
   have hx : |x| ≤ M := by
@@ -481,8 +483,13 @@ theorem mordellScaledPiFactorialPower_error
       _ ≤ (k : ℝ) * M ^ k * ε :=
             div_le_self (by positivity) hfact
       _ ≤ (N : ℝ) * M ^ N * ε := hprodε
-  simpa [x, y, c, M, ε, mordellGaussianPiApproxBound,
-    mordellGaussianPiApproxError] using hfinal
+  have hx' : (-((piFx P : ℝ) / 2 ^ P) * ((sn : ℝ) / sd)) = x := by
+    dsimp [x, c]
+    ring
+  have hy' : (-(Real.pi * ((sn : ℝ) / sd))) = y := by
+    dsimp [y, c]
+  rw [hx', hy']
+  exact hfinal.trans (le_of_eq rfl)
 
 /-- The actual fixed-point cosh input approximates the analytic coefficient
 uniformly through a finite cutoff. -/
@@ -505,77 +512,10 @@ theorem mordellHCoefInputFx_error_finite
   have hanalytic := mordellHcoef_even k
   have hpow := mordellPiFactorialPower_error P N (2 * k) (by omega)
   have hpowC :
-      ‖(((piFx P : ℝ) / 2 ^ P) ^ (2 * k) /
-            ((2 * k).factorial : ℝ) : ℂ) -
-        ((Real.pi ^ (2 * k) / ((2 * k).factorial : ℝ) : ℝ) : ℂ)‖ ≤
-        (N : ℝ) * mordellPiApproxBound P ^ N * mordellPiApproxError P := by
-    rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
-    exact hpow
-  have hunit : ‖Complex.I ^ k‖ = 1 := by simp
-  have hsplit :
-      Complex.I ^ k *
-          GFx.val p (mordellHRealInputFx p P (2 * k)) -
-        Complex.I ^ k *
-          (( ((piFx P : ℝ) / 2 ^ P) ^ (2 * k) /
-            ((2 * k).factorial : ℝ) : ℝ) : ℂ) +
-        (Complex.I ^ k *
-          (( ((piFx P : ℝ) / 2 ^ P) ^ (2 * k) /
-            ((2 * k).factorial : ℝ) : ℝ) : ℂ) -
-          Complex.I ^ k *
-            ((Real.pi ^ (2 * k) / ((2 * k).factorial : ℝ) : ℝ) : ℂ)) =
-        Complex.I ^ k *
-          GFx.val p (mordellHRealInputFx p P (2 * k)) -
-        Complex.I ^ k *
-          ((Real.pi ^ (2 * k) / ((2 * k).factorial : ℝ) : ℝ) : ℂ) := by
-    ring
-  rw [hjEq, hword, hanalytic]
-  rw [← hsplit]
-  calc
-    ‖(Complex.I ^ k *
-          GFx.val p (mordellHRealInputFx p P (2 * k)) -
-        Complex.I ^ k *
-          (( ((piFx P : ℝ) / 2 ^ P) ^ (2 * k) /
-            ((2 * k).factorial : ℝ) : ℝ) : ℂ)) +
-        (Complex.I ^ k *
-          (( ((piFx P : ℝ) / 2 ^ P) ^ (2 * k) /
-            ((2 * k).factorial : ℝ) : ℂ) -
-          Complex.I ^ k *
-            ((Real.pi ^ (2 * k) / ((2 * k).factorial : ℝ) : ℝ) : ℂ))‖
-        ≤
-        ‖Complex.I ^ k *
-            (GFx.val p (mordellHRealInputFx p P (2 * k)) -
-              (( ((piFx P : ℝ) / 2 ^ P) ^ (2 * k) /
-                ((2 * k).factorial : ℝ) : ℝ) : ℂ))‖ +
-        ‖Complex.I ^ k *
-            ((( ((piFx P : ℝ) / 2 ^ P) ^ (2 * k) /
-                ((2 * k).factorial : ℝ) : ℝ) : ℂ) -
-              ((Real.pi ^ (2 * k) / ((2 * k).factorial : ℝ) : ℝ) : ℂ))‖ := by
-          rw [← mul_sub, ← mul_sub]
-          exact norm_add_le _ _
-    _ ≤ 1 / 2 ^ (p + 1) +
-        (N : ℝ) * mordellPiApproxBound P ^ N * mordellPiApproxError P := by
-          rw [norm_mul, norm_mul, hunit, one_mul, one_mul]
-          exact add_le_add hreal hpowC
-
-/-- The actual fixed-point Gaussian input approximates the analytic Gaussian coefficient
-uniformly through a finite cutoff, for rational σ=sn/sd. -/
-theorem mordellGaussCoefInputFx_error_finite
-    (σ : ℝ) (p P N sn sd j : ℕ) (hsd : 0 < sd)
-    (hσ : σ = (sn : ℝ) / sd) (hj : Even j) (hjN : j / 2 ≤ N) :
-    ‖GFx.val p (mordellGaussCoefInputFx p P sn sd j) -
-        mordellGaussCoef σ j‖ ≤
-      1 / 2 ^ (p + 1) +
-        (N : ℝ) * mordellGaussianPiApproxBound P sn sd ^ N *
-          mordellGaussianPiApproxError P sn sd := by
-  obtain ⟨k, hkj⟩ := hj
-  have hjEq : j = 2 * k := by omega
-  have hreal := mordellGRealInputFx_error p P sn sd k hsd
-  have hpow := mordellScaledPiFactorialPower_error P N sn sd k hsd (by omega)
-  have hpowC :
-      ‖(((-((piFx P : ℝ) / 2 ^ P * ((sn : ℝ) / sd)) ^ k /
-            (k.factorial : ℝ)) : ℝ) : ℂ) -
-        (((-(Real.pi * ((sn : ℝ) / sd))) ^ k /
-            (k.factorial : ℝ) : ℝ) : ℂ)‖ ≤
+      ‖((((-((piFx P : ℝ) / 2 ^ P) * ((sn : ℝ) / sd)) ^ k /
+            (k.factorial : ℝ) : ℝ) : ℂ) -
+        ((((-(Real.pi * ((sn : ℝ) / sd))) ^ k /
+            (k.factorial : ℝ) : ℝ) : ℂ))‖ ≤
         (N : ℝ) * mordellGaussianPiApproxBound P sn sd ^ N *
           mordellGaussianPiApproxError P sn sd := by
     rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
@@ -598,15 +538,15 @@ theorem mordellGaussCoefInputFx_error_finite
   rw [hjEq, hword, hanalytic]
   have hsplit :
       GFx.val p (mordellGRealInputFx p P sn sd k) -
-          (((-(Real.pi * ((sn : ℝ) / sd)) : ℝ) ^ k /
-              (k.factorial : ℝ) : ℝ) : ℂ) =
+          ((((-(Real.pi * ((sn : ℝ) / sd))) ^ k /
+              (k.factorial : ℝ) : ℝ) : ℂ)) =
         (GFx.val p (mordellGRealInputFx p P sn sd k) -
-          (((-((piFx P : ℝ) / 2 ^ P * ((sn : ℝ) / sd)) ^ k /
-              (k.factorial : ℝ) : ℝ) : ℂ)) +
-        (((( -((piFx P : ℝ) / 2 ^ P * ((sn : ℝ) / sd)) ^ k /
-              (k.factorial : ℝ) : ℝ) : ℝ) : ℂ) -
-          (((-(Real.pi * ((sn : ℝ) / sd)) : ℝ) ^ k /
-              (k.factorial : ℝ) : ℝ) : ℂ)) := by
+          ((((-((piFx P : ℝ) / 2 ^ P) * ((sn : ℝ) / sd)) ^ k /
+              (k.factorial : ℝ) : ℝ) : ℂ))) +
+        (((((-((piFx P : ℝ) / 2 ^ P) * ((sn : ℝ) / sd)) ^ k /
+              (k.factorial : ℝ) : ℝ) : ℂ)) -
+          ((((-(Real.pi * ((sn : ℝ) / sd))) ^ k /
+              (k.factorial : ℝ) : ℝ) : ℂ))) := by
       ring
   rw [hsplit]
   exact (norm_add_le _ _).trans (add_le_add hreal hpowC)
