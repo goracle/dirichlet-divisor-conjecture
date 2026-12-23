@@ -4472,3 +4472,52 @@ square-root computation costs remain separate.
 the user has not yet run the targeted or full Lake build for
 `MordellECoreWorkspace.lean`. The previous operation-ledger module was
 covered by the user's reported green full build.
+
+
+## 2026-12-23 low-mode: branch-derived E-core workspace and bit cost
+
+Added `MordellECoreWorkspaceCost.lean` and registered it in the
+`FrequencyLocalized.lean` umbrella.
+
+This composes the raw temporary budgets into one explicit workspace bound
+for each branch.
+
+For Watson, the maximum covers:
+- every raw temporary in the repeated `watsonPh` rounded-product chain;
+- the final multiplication by `ratInvFx`;
+- the `(2m+1)*rhoRe` factor-word operands and products;
+- the complete `sumFx` prefix width, as well as the rational input widths.
+
+For the entire-series fallback, the maximum covers:
+- both `chainFx` rounded-product chains;
+- the literal even and odd `rdivG` workspaces, including doubled
+  numerators and denominators;
+- the even/odd pairwise-addition width;
+- every partial outer `sumFx` accumulator;
+- the initial square-root output, ratio, and denominator widths.
+
+The branch instantiation theorems are
+`mordellWatsonCoreRawWorkspace_fits` and
+`mordellEntireCoreRawWorkspace_fits`. They apply the generic raw-chain,
+ratio, factor, addition, and prefix-sum results to the actual evaluator
+expressions. The component-maxima theorems show each component budget is
+bounded by its branch W.
+
+Finally, `mordellEFxEffectiveCoreWorkspaceBitBudget` uses the same
+Nat/Bool selector as the executable dispatcher, and
+`mordellEFxEffectiveCoreSchoolbookBitCost_withWorkspace_le` gives the
+schoolbook bound with that computed W substituted:
+the actual branch's primitive-operation envelope times
+`Cword * W^2`, rather than a free workspace parameter.
+
+**Remaining cost scope:** this closes the *iterative E-core workspace*
+and its parametric schoolbook cost. It does not yet charge construction of
+`rhoRe`, `ratInvRe`, `wFxRat`, Machin `piFx), selector/cutoff
+arithmetic, or the initial integer square-root computation. It also does
+not yet aggregate E costs across the low-mode half-line samples and
+remainder tables. No completion percentage increase is claimed.
+
+**Validation state:** the user's reported green build covers
+`MordellECoreWorkspace.lean`. The new
+`MordellECoreWorkspaceCost.lean` source and umbrella import are on
+`main`, but still need the targeted and full local Lake build.
