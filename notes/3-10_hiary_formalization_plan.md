@@ -593,3 +593,8 @@ beta_4..beta_S is not formalized).
 **Open on the analytic side (C7 and assembly):** explicit-parameter, cost-bearing statements of
 Lemmas 5.3-5.6; the Lemma 5.5 regime stitching (beta <= L versus beta >= L); the Lemma 5.6 tail;
 the Phase II output stage producing O(nu) degree-S sums; the final `PaperCubicAccuracy` assembly.
+
+## 2026-12-23 note: ranges of t in Lemma 5.3 (checked against arXiv 0711.5005)
+Lemma 5.3 allows |τ| ≤ K but splits the k-sum at |τ+αk| ≤ 2l+2: only the near part (|t| ≤ 2l+2, [w,z] ⊂ [-1,1]) is Taylor-partitioned, with N = O(ν) unit pieces and Taylor degree O(ν).
+So |t|·R, |t|·(z-w) = O(l) = O(ν): polylog. `CubicNearRange.lean` proves hT and exp(2π|t|(R+1)) ≤ exp(26(l+1)) for N = 4l+4.
+The far part (|t| > 2l+2) is NOT covered by near_partition_explicit_T; it needs the oscillatory/contour treatment (Lemmas 5.4/5.6). Still open.
