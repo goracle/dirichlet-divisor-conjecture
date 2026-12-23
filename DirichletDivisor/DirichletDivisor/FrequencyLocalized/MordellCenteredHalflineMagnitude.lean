@@ -625,5 +625,163 @@ theorem thetaEvalFixedPointConcreteBoundaryErrorBoundCap_le_sqrtD
   exact boundaryCap_real_aux _ _ _ _ _ _ _ _ _ hPhase0
     (mordellKShiftGaussianFxErrorBound_eq_prefactor q P τ) hPref hMag
 
+
+/-- Recursive denominator-only error envelope. It preserves the original
+theta-recursion amplification factor, but replaces both boundary errors by
+the explicit √D cap. The prefactor and amplification coefficients are
+separately bounded by √D in thetaPrefactorFxTotalErrorBound_le_sqrtD. -/
+noncomputable def thetaEvalFixedPointConcreteErrorAuxBoundaryCap
+    (leaf : ThetaFixedPointGeometricLeaf)
+    (q P Q C N Jr K : ℕ) :
+    (f : ℕ) → (n : ℕ) → (S D : ℕ) → (z τ : ℝ) →
+      ThetaZRat S z → ThetaTauRat D τ → τ ≤ 1 / 4 → ℝ
+  | 0, _, _, _, _, _, _, _, _ => 0
+  | f + 1, n, S, D, z, τ, hz, hτRat, hτ4 =>
+      if hn : n = 0 then 0
+      else if hτzero : τ ≤ 0 then
+        leaf.errorBound q P S n z hz
+      else
+        let hτpos : 0 < τ := lt_of_not_ge hτzero
+        let mDual := thetaDualLen n τ
+        1 / 2 ^ (q + 2) +
+          (1 / Real.sqrt (2 * τ) +
+            thetaPrefactorFxTotalErrorBound q P τ) *
+              thetaEvalFixedPointConcreteErrorAuxBoundaryCap
+                leaf q P Q C N Jr K
+                f mDual (S * D) D (thetaNZ z τ).1 (thetaNZ z τ).2.1
+                (thetaZRat_dual hz hτRat hτpos hτ4)
+                (thetaTauRat_dual hτRat hτpos hτ4 z)
+                (thetaNormalize_bounds
+                  (z / (2 * τ)) (-1 / (4 * τ))).2.2 +
+          thetaPrefactorFxTotalErrorBound q P τ * (mDual : ℝ) +
+          thetaEvalFixedPointConcreteBoundaryErrorBoundSqrtDCap
+            q P Q C N Jr K S D mDual n sn sd z τ hz hτ +
+          thetaEvalFixedPointConcreteBoundaryErrorBoundSqrtDCap
+            q P Q C N Jr K S D 0 0 sn sd z τ hz hτ
+
+/-- The concrete recursive error budget is bounded by the denominator-only
+envelope at every normalized recursion level. -/
+theorem thetaEvalFixedPointConcreteErrorAux_le_boundaryCap
+    (leaf : ThetaFixedPointGeometricLeaf)
+    (q P Q C N Jr K : ℕ) :
+    ∀ (f n S D : ℕ) (z τ : ℝ)
+      (hz : ThetaZRat S z) (hτRat : ThetaTauRat D τ)
+      (hτ4 : τ ≤ 1 / 4) (hzHalf : |z| ≤ 1 / 2) (hτ0 : 0 ≤ τ),
+      thetaEvalFixedPointConcreteErrorAux
+          leaf thetaCenteredHalflineMagnitudeOracleConcrete
+          q P Q C N Jr K f n S D z τ hz hτRat hτ4 ≤
+        thetaEvalFixedPointConcreteErrorAuxBoundaryCap
+          leaf q P Q C N Jr K f n S D z τ hz hτRat hτ4 := by
+  intro f
+  induction f with
+  | zero =>
+      intro n S D z τ hz hτRat hτ4 hzHalf hτ0
+      simp [thetaEvalFixedPointConcreteErrorAux,
+        thetaEvalFixedPointConcreteErrorAuxBoundaryCap]
+  | succ f ih =>
+      intro n S D z τ hz hτRat hτ4 hzHalf hτ0
+      by_cases hn : n = 0
+      · subst n
+        simp [thetaEvalFixedPointConcreteErrorAux,
+          thetaEvalFixedPointConcreteErrorAuxBoundaryCap]
+      · by_cases hτzero : τ ≤ 0
+        · have hτeq : τ = 0 := le_antisymm hτzero hτ0
+          subst τ
+          simp [thetaEvalFixedPointConcreteErrorAux,
+            thetaEvalFixedPointConcreteErrorAuxBoundaryCap, hn]
+        · have hτpos : 0 < τ := lt_of_not_ge hτzero
+          let mDual := thetaDualLen n τ
+          let zDual := (thetaNZ z τ).1
+          let τDual := (thetaNZ z τ).2.1
+          have hdualBounds :=
+            thetaNormalize_bounds (z / (2 * τ)) (-1 / (4 * τ))
+          have hdualZ : ThetaZRat (S * D) zDual := by
+            simpa [zDual, thetaNZ] using
+              thetaZRat_dual hz hτRat hτpos hτ4
+          have hdualTau : ThetaTauRat D τDual := by
+            simpa [τDual, thetaNZ] using
+              thetaTauRat_dual hτRat hτpos hτ4 z
+          have hChild := ih mDual (S * D) D zDual τDual
+            hdualZ hdualTau hdualBounds.2.2 hdualBounds.1 hdualBounds.2.1
+          have hA0 :
+              0 ≤ 1 / Real.sqrt (2 * τ) +
+                thetaPrefactorFxTotalErrorBound q P τ := by
+            positivity
+          have hChildMul := mul_le_mul_of_nonneg_left hChild hA0
+          have hMNArg :=
+            mordellKernelBoundaryArg_dual_abs_le n z τ hzHalf hτpos hτ4
+          have h00Arg :=
+            mordellKernelBoundaryArg_zero_abs_le z τ hzHalf hτpos hτ4
+          have hMN :=
+            (thetaEvalFixedPointConcreteBoundaryErrorBound_le_cap
+              q P Q C N Jr K S D mDual n sn sd z τ
+              hz hτRat hτpos hMNArg).trans
+            (thetaEvalFixedPointConcreteBoundaryErrorBoundCap_le_sqrtD
+              q P Q C N Jr K S D mDual n sn sd z τ
+              hz hτRat hτpos)
+          have h00 :=
+            (thetaEvalFixedPointConcreteBoundaryErrorBound_le_cap
+              q P Q C N Jr K S D 0 0 sn sd z τ
+              hz hτRat hτpos h00Arg).trans
+            (thetaEvalFixedPointConcreteBoundaryErrorBoundCap_le_sqrtD
+              q P Q C N Jr K S D 0 0 sn sd z τ
+              hz hτRat hτpos)
+          simpa [thetaEvalFixedPointConcreteErrorAux,
+            thetaEvalFixedPointConcreteErrorAuxBoundaryCap,
+            thetaCenteredHalflineMagnitudeOracleConcrete,
+            hn, hτzero, mDual, zDual, τDual] using
+            (add_le_add (add_le_add (add_le_add_right hChildMul _) hMN) h00)
+
+/-- Top-level consequence: the closed fixed-point theta evaluator satisfies
+the denominator-only recursive error envelope. -/
+theorem thetaEvalFixedPointConcreteClosed_error_boundaryCap
+    (q P Q C N Jr K n S D : ℕ) (z τ : ℝ)
+    (hz : ThetaZRat S z) (hτRat : ThetaTauRat D τ)
+    (hτ0 : 0 ≤ τ) (hτ4 : τ ≤ 1 / 4)
+    (hq : 5 ≤ q) (hP : 10 ≤ P)
+    (hK : 1 ≤ K) (hJr : Jr ≤ N)
+    (hNprecision : 8 * (N : ℝ) ≤ 2 ^ (q + 2)) :
+    ‖GFx.val (q + 2)
+        (thetaEvalFixedPointConcreteWithGeometricLeaf
+          q P Q C N Jr K n S D z τ hz hτRat hτ4) -
+      thetaSum n z τ‖ ≤
+      thetaEvalFixedPointConcreteErrorAuxBoundaryCap
+        thetaFixedPointGeometricLeafConcrete
+        q P Q C N Jr K (Nat.log 2 n + 1) n S D
+        (thetaNormalize z τ).1 (thetaNormalize z τ).2.1
+        (by
+          exact (thetaNormalize_bounds z τ).1)
+        (by
+          exact thetaTauRat_normalize D
+            (Classical.choose (Classical.choose_spec hτRat) * 2)
+            (by
+              obtain ⟨u, m, hm, hmD, hval⟩ := hτRat
+              exact Nat.mul_pos (by norm_num) hm)
+            (by
+              obtain ⟨u, m, hm, hmD, hval⟩ := hτRat
+              omega)
+            (Classical.choose hτRat) z τ rfl) := by
+  have hClosed := thetaEvalFixedPointConcreteClosed_error
+    q P Q C N Jr K n S D z τ hz hτRat hτ0 hτ4
+    hq hP hK hJr hNprecision
+  have hBounds := thetaNormalize_bounds z τ
+  have hCap := thetaEvalFixedPointConcreteErrorAux_le_boundaryCap
+    thetaFixedPointGeometricLeafConcrete q P Q C N Jr K
+    (Nat.log 2 n + 1) n S D
+    (thetaNormalize z τ).1 (thetaNormalize z τ).2.1
+    (thetaZRat_normalize S (Classical.choose (Classical.choose_spec hz))
+      (by
+        obtain ⟨r, s, hs, hsS, hval⟩ := hz
+        exact hs)
+      (by
+        obtain ⟨r, s, hs, hsS, hval⟩ := hz
+        omega)
+      (Classical.choose hz) z τ rfl)
+    (thetaTauRat_init D (by
+      obtain ⟨u, m, hm, hmD, hval⟩ := hτRat
+      omega) 0 z)
+    (hBounds.2.2) hBounds.1 hBounds.2.1
+  exact hClosed.trans hCap
+
 end ThreeTen
 end DirichletDivisor
