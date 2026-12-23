@@ -40,6 +40,7 @@ import DirichletDivisor.FrequencyLocalized.CubicTableQuery
 import DirichletDivisor.FrequencyLocalized.CubicTableFFTRow
 import DirichletDivisor.FrequencyLocalized.CubicTableFFTCost
 import DirichletDivisor.FrequencyLocalized.MidHiaryFillBudget
+import DirichletDivisor.FrequencyLocalized.CubicTableInputFx
 import DirichletDivisor.FrequencyLocalized.CubicAiryScaled
 import DirichletDivisor.FrequencyLocalized.CubicVanDerCorput
 import DirichletDivisor.FrequencyLocalized.CubicParitySplit
