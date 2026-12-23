@@ -91,6 +91,40 @@ theorem mordellPiOddPower_fits
     Nat.mul_le_mul_left _ (by omega)
   exact lt_of_lt_of_le hpow (mordellTwoPow_mono hexp)
 
+/-- Powers of a natural base at least one are monotone in the
+exponent. This bounds every multiplication prefix used to build the
+literal power m^(2k+1). -/
+theorem mordellNatPow_exp_mono
+    (m e n : ℕ) (hm : 1 ≤ m) (he : e ≤ n) :
+    m ^ e ≤ m ^ n := by
+  have hone : ∀ r : ℕ, 1 ≤ m ^ r := by
+    intro r
+    induction r with
+    | zero => simp
+    | succ r ih =>
+        rw [pow_succ]
+        calc
+          1 = 1 * 1 := by simp
+          _ ≤ m ^ r * m := Nat.mul_le_mul ih hm
+  have heq : e + (n - e) = n := by omega
+  calc
+    m ^ e = m ^ e * 1 := by simp
+    _ ≤ m ^ e * m ^ (n - e) :=
+      Nat.mul_le_mul_left _ (hone (n - e))
+    _ = m ^ (e + (n - e)) := (pow_add m e (n - e)).symm
+    _ = m ^ n := by rw [heq]
+
+/-- Every intermediate power m^e for e≤2k+1 is bounded by the final
+power occurring in an actual length-P Machin arctangent term. -/
+theorem mordellPiOddPowerPrefix_fits
+    (P k m e : ℕ) (hmPos : 1 ≤ m) (hm : m ≤ 239)
+    (hk : k < P) (he : e ≤ 2 * k + 1) :
+    m ^ e <
+      2 ^ (mordellNatBitWidth 239 * (2 * P + 1)) := by
+  have hprefix := mordellNatPow_exp_mono m e (2 * k + 1) hmPos he
+  have hfinal := mordellPiOddPower_fits P k m hm hk
+  exact lt_of_le_of_lt hprefix hfinal
+
 /-- Width of the denominator (2k+1)*m^(2k+1) in an atanInvFx term. -/
 def mordellPiAtanDenominatorBitBudget (P : ℕ) : ℕ :=
   mordellNatBitWidth (2 * P + 1) +
