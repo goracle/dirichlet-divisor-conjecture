@@ -126,7 +126,7 @@ theorem mordellHRealInputFx_error (p P j : ℕ) :
   have h := mordellRealRatFx_error p
     (mordellHInputNumerator P j) (mordellHInputDenominator P j) hden
   have hfrac :
-      ((mordellHInputNumerator p P j : ℤ) : ℝ) /
+      ((mordellHInputNumerator P j : ℤ) : ℝ) /
           (mordellHInputDenominator P j : ℝ) =
         ((piFx P : ℝ) / 2 ^ P) ^ j / (j.factorial : ℝ) := by
     unfold mordellHInputNumerator mordellHInputDenominator
@@ -160,14 +160,14 @@ theorem mordellGRealInputFx_error (p P sn sd k : ℕ) (hsd : 0 < sd) :
     (mordellGInputNumerator P sn k) (mordellGInputDenominator P sd k) hden
   have hsdR : (0 : ℝ) < sd := by exact_mod_cast hsd
   have hfrac :
-      ((mordellGInputNumerator p P sn k : ℤ) : ℝ) /
+      ((mordellGInputNumerator P sn k : ℤ) : ℝ) /
           (mordellGInputDenominator P sd k : ℝ) =
         (-((piFx P : ℝ) / 2 ^ P) * ((sn : ℝ) / sd)) ^ k /
           (k.factorial : ℝ) := by
     unfold mordellGInputNumerator mordellGInputDenominator
     push_cast
     rw [← neg_mul, mul_pow, neg_pow, div_pow, div_pow, pow_mul]
-    field_simp
+    field_simp [ne_of_gt hsdR]
     <;> ring_nf
   rw [hfrac] at h
   simpa [mordellGRealInputFx] using h
