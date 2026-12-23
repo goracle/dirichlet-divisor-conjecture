@@ -96,7 +96,9 @@ theorem mordellUseWatsonRat_sound
     have hlhs : 0 < (4 * (N : ℝ) + 2) * (2 : ℝ) ^ P * (vd : ℝ) ^ 2 * (sn : ℝ) := by
       positivity
     have hI2 : (4 * (N : ℝ) + 2) * (2 : ℝ) ^ P * (vd : ℝ) ^ 2 * (sn : ℝ) ≤
-        L * ((vn : ℝ) ^ 2 * (sd : ℝ)) := hIntR
+        L * ((vn : ℝ) ^ 2 * (sd : ℝ)) := by
+      simp only [L]
+      linarith [hIntR]
     linarith
   have hIntProduct :
       (4 * (N : ℝ) + 2) *
@@ -190,7 +192,7 @@ theorem mordellWIntegerCeilUpper_spec
   have hpiFxR : 0 < (piFx P : ℝ) := by
     have hmul : 2 * (2 : ℝ) ^ P ≤ (piFx P : ℝ) :=
       (le_div_iff₀ hpow).1 hpiHat
-    positivity
+    linarith
   have hpiFx : 0 < piFx P := by exact_mod_cast hpiFxR
   have hnat :
       ((Int.toNat (piFx P) : ℕ) : ℝ) = (piFx P : ℝ) := by
