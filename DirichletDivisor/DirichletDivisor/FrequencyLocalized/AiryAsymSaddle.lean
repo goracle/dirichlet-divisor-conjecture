@@ -96,5 +96,57 @@ theorem airy_eval_real_saddle_asym (c η4 η3 η0 y0 s δ1 δ2 U1 U2 : ℝ) (j :
     _ ≤ (‖A‖ + ‖B - S‖) + ‖C‖ := by gcongr; exact norm_add_le _ _
     _ ≤ ε := by linarith [hA, hC, hsaddle]
 
+/-- **Convex-saddle evaluator, asymmetric radii.** Conjugate of the concave one for the negated
+phase `(-c,-η4,-η3,-η0)`. -/
+theorem airy_eval_convex_saddle_asym (c η4 η3 η0 y0 s δ1 δ2 U1 U2 : ℝ) (j : ℕ)
+    (hp : 3 * c * y0 + η4 = s)
+    (hq : 3 * c * y0 ^ 2 + 2 * η4 * y0 + η3 = 0) (hs : 0 < s) (hδ1 : 0 < δ1) (hδ2 : 0 < δ2)
+    (hδU : δ1 ≤ U1) (hδU2 : δ2 ≤ U2)
+    (hcU : 3 * |c| * U1 ≤ s) (hcU2 : 3 * |c| * U2 ≤ s)
+    (hc1 : 5 * |c| * δ1 ≤ s) (hc2 : 5 * |c| * δ2 ≤ s) (ha : 0 ≤ y0 - U1)
+    (T T' T2 T2' : ℝ) (n nE n2 nE2 : ℕ)
+    (hn : 0 < n) (hnE : 0 < nE) (hn2 : 0 < n2) (hnE2 : 0 < nE2)
+    (hT : 0 < T) (hTR : T ≤ δ2 * Real.sqrt 2) (hz : 2 * Real.pi * |c| * T ^ 3 ≤ 1)
+    (hT' : 0 < T') (hT'K : T' ≤ δ2)
+    (hQ : 4 * Real.pi * s * T' ^ 2 + 2 * Real.pi * |c| * T' ^ 3 ≤ 1)
+    (hT2 : 0 < T2) (hT2R : T2 ≤ δ1 * Real.sqrt 2) (hz2 : 2 * Real.pi * |c| * T2 ^ 3 ≤ 1)
+    (hT2' : 0 < T2') (hT2'K : T2' ≤ δ1)
+    (hQ2 : 4 * Real.pi * s * T2' ^ 2 + 2 * Real.pi * |c| * T2' ^ 3 ≤ 1)
+    (ε : ℝ)
+    (ht1 : 2 * (y0 - δ1) ^ j * (3 / (2 * Real.pi * (s * δ1))) ≤ ε / 4)
+    (ht2 : 2 * (y0 + U2) ^ j * (3 / (2 * Real.pi * (s * δ2))) ≤ ε / 4)
+    (hsum : ∑ i ∈ Finset.range (j + 1),
+          ‖(((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i))‖ *
+            (saddleTotalErr i (-(-c)) s δ1 (δ1 * Real.sqrt 2) T2 T2' n2 nE2 +
+              saddleTotalErr i (-c) s δ2 (δ2 * Real.sqrt 2) T T' n nE) ≤ ε / 2) :
+    ‖(∫ y in (y0 - U1)..(y0 + U2), airyPhaseTerm c η4 η3 η0 j y) -
+        starRingEnd ℂ (Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+            (((-c) * y0 ^ 3 + (-η4) * y0 ^ 2 + (-η3) * y0 + (-η0) : ℝ) : ℂ)) *
+          ∑ i ∈ Finset.range (j + 1),
+            (((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i)) *
+              ((-1 : ℂ) ^ i * saddleTotalApprox i (-(-c)) s δ1 n2 nE2 +
+                saddleTotalApprox i (-c) s δ2 n nE))‖ ≤ ε := by
+  have h := airy_eval_real_saddle_asym (-c) (-η4) (-η3) (-η0) y0 s δ1 δ2 U1 U2 j
+    (by linarith) (by linarith) hs hδ1 hδ2 hδU hδU2
+    (by simpa [abs_neg] using hcU) (by simpa [abs_neg] using hcU2)
+    (by simpa [abs_neg] using hc1) (by simpa [abs_neg] using hc2) ha
+    T T' T2 T2' n nE n2 nE2 hn hnE hn2 hnE2 hT hTR (by simpa [abs_neg] using hz) hT' hT'K
+    (by simpa [abs_neg] using hQ) hT2 hT2R (by simpa [abs_neg] using hz2) hT2' hT2'K
+    (by simpa [abs_neg] using hQ2) ε ht1 ht2 hsum
+  rw [airy_integral_neg_conj] at h
+  set I := ∫ y in (y0 - U1)..(y0 + U2), airyPhaseTerm c η4 η3 η0 j y
+  set E := Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+            (((-c) * y0 ^ 3 + (-η4) * y0 ^ 2 + (-η3) * y0 + (-η0) : ℝ) : ℂ)) *
+          ∑ i ∈ Finset.range (j + 1),
+            (((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i)) *
+              ((-1 : ℂ) ^ i * saddleTotalApprox i (-(-c)) s δ1 n2 nE2 +
+                saddleTotalApprox i (-c) s δ2 n nE)
+  have e : starRingEnd ℂ (I - starRingEnd ℂ E) = starRingEnd ℂ I - E := by simp
+  calc ‖I - starRingEnd ℂ E‖ = ‖starRingEnd ℂ (I - starRingEnd ℂ E)‖ :=
+        (RCLike.norm_conj _).symm
+    _ = ‖starRingEnd ℂ I - E‖ := by rw [e]
+    _ ≤ ε := h
+
+
 end ThreeTen
 end DirichletDivisor
