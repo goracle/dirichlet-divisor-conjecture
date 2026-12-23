@@ -148,7 +148,7 @@ theorem i2CellFn_continuous (A : ℂ) (r p q : ℝ) (k N : ℕ) :
 theorem i2Lam_cell (c η4 η3 η0 a b : ℝ) (j : ℕ) (A : ℂ) (r p q : ℝ) (k N : ℕ) :
     i2Lam c η4 η3 η0 a b j (i2CellFn A r p q k N) =
       A * ∑ m ∈ Finset.range N, momentCoef k m * i2Ay c η4 η3 η0 a b j r p q m := by
-  rw [i2CellFn_eq, i2Lam_const_mul, i2Lam_sum _ _ _ _ _ _ _ _
+  rw [i2CellFn_eq, i2Lam_const_mul, i2Lam_sum c η4 η3 η0 a b j _ _
     (fun m _ => continuous_const.mul (i2TermFn_continuous r p q m))]
   congr 1
   refine Finset.sum_congr rfl (fun m _ => ?_)
@@ -181,7 +181,7 @@ theorem i2Lam_frac (c η4 η3 η0 a b : ℝ) (j : ℕ) (A B : ℂ) (r f p q : �
     i2Lam c η4 η3 η0 a b j (i2FracFn A B r f p q k N) =
       (A * B) * ∑ m ∈ Finset.range N,
         (momentCoef k m * (f : ℂ) ^ m) * i2Ay c η4 η3 η0 a b j r p q m := by
-  rw [i2FracFn_eq, i2Lam_const_mul, i2Lam_sum _ _ _ _ _ _ _ _
+  rw [i2FracFn_eq, i2Lam_const_mul, i2Lam_sum c η4 η3 η0 a b j _ _
     (fun m _ => continuous_const.mul (i2TermFn_continuous r p q m))]
   congr 1
   refine Finset.sum_congr rfl (fun m _ => ?_)
