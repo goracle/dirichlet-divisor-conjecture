@@ -140,5 +140,102 @@ theorem mordellEFxEffectiveRoundedProductCount_entire_le
   exact GFx.entireFxRoundedProductCount_le
     (mordellEntireCutoff sn sd vn vd m)
 
+
+/-! ### Fixed-point Taylor-remainder rounded-product count
+
+The coefficient table is intended to be materialized as a persistent
+triangular table: each new row is generated once from the preceding row.
+The count below is for that row-by-row algorithm. It does not charge repeated
+recomputation of old rows by a naive evaluator of the recursive table
+expression; an implementation that fails to retain the table must add that
+recomputation cost.
+
+The factorial/rate weight for coefficient j uses j+1 rounded products to
+form the reciprocal-rate power, one to multiply by j!, and the weighted
+sum uses one more to multiply coefficient by weight.
+-/
+
+/-- Rounded products in one coefficient-convolution update at index n:
+the finite convolution contains exactly n+1 rounded products. -/
+def mordellCoefRecStepRoundedProductCount (n : ℕ) : ℕ := n + 1
+
+/-- Total products to materialize the persistent coefficient table through
+stage N, generating each new diagonal entry exactly once. -/
+def mordellCoefTableBuildRoundedProductCount : ℕ → ℕ
+  | 0 => 0
+  | N + 1 => mordellCoefTableBuildRoundedProductCount N + (N + 1)
+
+/-- The next coefficient-table stage adds exactly one convolution update. -/
+theorem mordellCoefTableBuildRoundedProductCount_succ (N : ℕ) :
+    mordellCoefTableBuildRoundedProductCount (N + 1) =
+      mordellCoefTableBuildRoundedProductCount N +
+        mordellCoefRecStepRoundedProductCount N := by
+  rfl
+
+/-- Materializing the coefficient table once costs at most N² rounded
+products. -/
+theorem mordellCoefTableBuildRoundedProductCount_le (N : ℕ) :
+    mordellCoefTableBuildRoundedProductCount N ≤ N ^ 2 := by
+  induction N with
+  | zero =>
+      simp [mordellCoefTableBuildRoundedProductCount]
+  | succ N ih =>
+      simp only [mordellCoefTableBuildRoundedProductCount]
+      nlinarith
+
+/-- Rounded products in the reciprocal-rate power and factorial product
+for a single remainder weight of index j. -/
+def mordellRapproxWeightRoundedProductCount (j : ℕ) : ℕ :=
+  (j + 1) + 1
+
+/-- Add the final coefficient-times-weight product used by the weighted sum.
+The j-th weight-plus-accumulation therefore costs j+3 products. -/
+def mordellRapproxWeightAndAccumRoundedProductCount : ℕ → ℕ
+  | 0 => 0
+  | Jr + 1 =>
+      mordellRapproxWeightAndAccumRoundedProductCount Jr +
+        (mordellRapproxWeightRoundedProductCount Jr + 1)
+
+/-- Incremental cost for adding the next remainder index. -/
+theorem mordellRapproxWeightAndAccumRoundedProductCount_succ (Jr : ℕ) :
+    mordellRapproxWeightAndAccumRoundedProductCount (Jr + 1) =
+      mordellRapproxWeightAndAccumRoundedProductCount Jr + (Jr + 3) := by
+  simp [mordellRapproxWeightAndAccumRoundedProductCount,
+    mordellRapproxWeightRoundedProductCount]
+  omega
+
+/-- Weight generation and weighted accumulation through Jr costs at most
+Jr²+2Jr rounded products. -/
+theorem mordellRapproxWeightAndAccumRoundedProductCount_le (Jr : ℕ) :
+    mordellRapproxWeightAndAccumRoundedProductCount Jr ≤ Jr ^ 2 + 2 * Jr := by
+  induction Jr with
+  | zero =>
+      simp [mordellRapproxWeightAndAccumRoundedProductCount]
+  | succ Jr ih =>
+      rw [mordellRapproxWeightAndAccumRoundedProductCount_succ]
+      nlinarith
+
+/-- Combined product budget for the row-by-row coefficient table, all
+factorial/rate weights, and the weighted remainder sum. This is a structural
+GFx product count; the integer/rational construction and operand bit widths
+remain separate. -/
+def mordellRemainderRoundedProductCount (Jr : ℕ) : ℕ :=
+  mordellCoefTableBuildRoundedProductCount Jr +
+    mordellRapproxWeightAndAccumRoundedProductCount Jr
+
+theorem mordellRemainderRoundedProductCount_le (Jr : ℕ) :
+    mordellRemainderRoundedProductCount Jr ≤
+      2 * Jr ^ 2 + 2 * Jr := by
+  unfold mordellRemainderRoundedProductCount
+  calc
+    mordellCoefTableBuildRoundedProductCount Jr +
+        mordellRapproxWeightAndAccumRoundedProductCount Jr
+      ≤ Jr ^ 2 + (Jr ^ 2 + 2 * Jr) :=
+        Nat.add_le_add
+          (mordellCoefTableBuildRoundedProductCount_le Jr)
+          (mordellRapproxWeightAndAccumRoundedProductCount_le Jr)
+    _ = 2 * Jr ^ 2 + 2 * Jr := by ring
+
+
 end ThreeTen
 end DirichletDivisor
