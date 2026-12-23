@@ -30,6 +30,7 @@ theorem mordellGFxConj_val (p : ℕ) (a : GFx) :
   apply Complex.ext
   · simp [GFx.val, mordellGFxConj]
   · simp [GFx.val, mordellGFxConj]
+    ring
 
 /-- The fixed-point word for the alternating finite E-sum and its signed
 recursive-remainder word. Its decoded value is exactly the complex half-line
@@ -48,13 +49,77 @@ theorem mordellHalfEffectiveWord_val
   have hsign (l : ℕ) :
       (-1 : ℂ) ^ l = (↑((-1 : ℤ) ^ l) : ℂ) := by
     norm_cast
+  have htermRe (l : ℕ) :
+      ((-1 : ℂ) ^ l * GFx.val p (eHat l)).re =
+        (((-1 : ℤ) ^ l : ℤ) : ℝ) * (eHat l).re / 2 ^ p := by
+    rw [hsign]
+    simp [GFx.val, Complex.mul_re]
+  have htermIm (l : ℕ) :
+      ((-1 : ℂ) ^ l * GFx.val p (eHat l)).im =
+        (((-1 : ℤ) ^ l : ℤ) : ℝ) * (eHat l).im / 2 ^ p := by
+    rw [hsign]
+    simp [GFx.val, Complex.mul_im]
+  have hremRe :
+      ((-1 : ℂ) ^ K * GFx.val p rHat).re =
+        (((-1 : ℤ) ^ K : ℤ) : ℝ) * rHat.re / 2 ^ p := by
+    rw [hsign]
+    simp [GFx.val, Complex.mul_re]
+  have hremIm :
+      ((-1 : ℂ) ^ K * GFx.val p rHat).im =
+        (((-1 : ℤ) ^ K : ℤ) : ℝ) * rHat.im / 2 ^ p := by
+    rw [hsign]
+    simp [GFx.val, Complex.mul_im]
+  have hsumRe :
+      (∑ l ∈ Finset.range K,
+          (((-1 : ℤ) ^ l * (eHat l).re : ℤ) : ℝ)) =
+        ∑ l ∈ Finset.range K,
+          (((-1 : ℤ) ^ l : ℤ) : ℝ) * (eHat l).re := by
+    apply Finset.sum_congr rfl
+    intro l hl
+    push_cast
+    <;> ring
+  have hsumIm :
+      (∑ l ∈ Finset.range K,
+          (((-1 : ℤ) ^ l * (eHat l).im : ℤ) : ℝ)) =
+        ∑ l ∈ Finset.range K,
+          (((-1 : ℤ) ^ l : ℤ) : ℝ) * (eHat l).im := by
+    apply Finset.sum_congr rfl
+    intro l hl
+    push_cast
+    <;> ring
+  have hsignKRe :
+      (((-1 : ℤ) ^ K * rHat.re : ℤ) : ℝ) =
+        (((-1 : ℤ) ^ K : ℤ) : ℝ) * rHat.re := by
+    push_cast
+    <;> ring
+  have hsignKIm :
+      (((-1 : ℤ) ^ K * rHat.im : ℤ) : ℝ) =
+        (((-1 : ℤ) ^ K : ℤ) : ℝ) * rHat.im := by
+    push_cast
+    <;> ring
   apply Complex.ext
-  · simp [GFx.val, mordellHalfEffectiveWord, mordellHalfEffectiveFx,
-      Complex.mul_re, Complex.mul_im, hsign, Finset.sum_div] <;>
-      push_cast <;> ring
-  · simp [GFx.val, mordellHalfEffectiveWord, mordellHalfEffectiveFx,
-      Complex.mul_re, Complex.mul_im, hsign, Finset.sum_div] <;>
-      push_cast <;> ring
+  · change
+      ((2 * (∑ l ∈ Finset.range K, (-1 : ℤ) ^ l * (eHat l).re) +
+          (-1 : ℤ) ^ K * rHat.re : ℤ) : ℝ) / 2 ^ p =
+        2 * ∑ l ∈ Finset.range K,
+            ((-1 : ℂ) ^ l * GFx.val p (eHat l)).re +
+          ((-1 : ℂ) ^ K * GFx.val p rHat).re
+    rw [Int.cast_add, Int.cast_mul, Int.cast_sum, hsumRe, hsignKRe]
+    rw [Finset.sum_div]
+    rw [htermRe]
+    <;> field_simp
+    <;> ring
+  · change
+      ((2 * (∑ l ∈ Finset.range K, (-1 : ℤ) ^ l * (eHat l).im) +
+          (-1 : ℤ) ^ K * rHat.im : ℤ) : ℝ) / 2 ^ p =
+        2 * ∑ l ∈ Finset.range K,
+            ((-1 : ℂ) ^ l * GFx.val p (eHat l)).im +
+          ((-1 : ℂ) ^ K * GFx.val p rHat).im
+    rw [Int.cast_add, Int.cast_mul, Int.cast_sum, hsumIm, hsignKIm]
+    rw [Finset.sum_div]
+    rw [htermIm]
+    <;> field_simp
+    <;> ring
 
 /-- The two one-sided integer words paired before multiplication by theta. -/
 def mordellHalfPairEffectiveWord
@@ -185,7 +250,6 @@ theorem mordellKPairEffectiveWord_error
         (starRingEnd ℂ) (mordellTheta * H) := by
     unfold mordellK
     rw [mordellInt_split (2 * τ) u hσ]
-    rfl
   have hconjNorm :
       ‖GFx.val p
           (mordellKPairEffectiveWord q P K ePlus eMinus rPlus rMinus) -
@@ -269,7 +333,7 @@ theorem mordellThetaBoundaryTermPairEffectiveFx_error
   have hK :
       ‖mordellK τ u‖ ≤ B := by
     unfold mordellK
-    rw [mordellInt_split (2 * τ) u (by dsimp; linarith),
+    rw [mordellInt_split (2 * τ) u (by linarith),
       RCLike.norm_conj, norm_mul, mordellTheta_eq_unitPhase_eighth,
       unitPhase_norm, one_mul]
     simpa [u] using hB
