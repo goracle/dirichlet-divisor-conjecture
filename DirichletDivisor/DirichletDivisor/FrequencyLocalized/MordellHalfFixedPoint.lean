@@ -152,7 +152,7 @@ coefficient table and factorial/reciprocal-rate weight words are supplied by
 the existing rational fixed-point remainder theorem; only the shifted E
 sample stream remains as an explicit input. -/
 theorem mordellHalfEffectiveFx_error_to_recursiveApprox_concreteRemainder
-    (p P Q N Jr sn sd : ℕ) (σ u : ℝ) (K : ℕ)
+    (p P Q m N Jr sn sd : ℕ) (σ u : ℝ) (K : ℕ)
     (hsd : 0 < sd) (hσ : σ = (sn : ℝ) / sd) (hJr : Jr ≤ N)
     (hP : 10 ≤ P) (vn : ℤ) (vd : ℕ)
     (hvn : 0 < vn) (hvd : 0 < vd)
@@ -161,11 +161,11 @@ theorem mordellHalfEffectiveFx_error_to_recursiveApprox_concreteRemainder
     (hδE : ∀ l, l < K → 0 ≤ δE l)
     (hE : ∀ l, l < K →
       ‖GFx.val p (eHat l) -
-          Eapprox σ (u + (2 * (l : ℝ) + 1) / 2) N N‖ ≤ δE l) :
+          Eapprox σ (u + (2 * (l : ℝ) + 1) / 2) m N‖ ≤ δE l) :
     ‖mordellHalfEffectiveFx p K eHat
         (mordellRapproxConcreteSumFx p P Jr sn sd
           (fun j => mordellRapproxWeightFxRat p P Q vn vd j)) -
-        halfApproxRecursive σ u K N N Jr‖ ≤
+        halfApproxRecursive σ u K m N Jr‖ ≤
       2 * ∑ l ∈ Finset.range K, δE l +
         (Jr : ℝ) *
           (1 / 2 ^ p +
@@ -188,7 +188,7 @@ theorem mordellHalfEffectiveFx_error_to_recursiveApprox_concreteRemainder
     dsimp [δR]
     exact (norm_nonneg _).trans hR
   exact mordellHalfEffectiveFx_error_to_recursiveApprox
-    p K Jr σ u N N eHat
+    p K Jr σ u m N eHat
     (mordellRapproxConcreteSumFx p P Jr sn sd
       (fun j => mordellRapproxWeightFxRat p P Q vn vd j))
     δE δR hδE hδR hE hR
