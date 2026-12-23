@@ -27,7 +27,7 @@ namespace ThreeTen
 /-- The Watson and entire-series primitive-operation bounds, with
 the entire cutoff replaced by the linear cap forced by selector failure. -/
 def mordellHalflineEPrimitiveOperationParameterEnvelope
-    (p P Q m N sd M : ℕ) : ℕ :=
+    (p P Q m N : ℕ) : ℕ :=
   max
     (19 * N ^ 2 + 2 * N + 16 +
       2 * mordellPiConstructionPrimitiveOperations P +
@@ -39,11 +39,11 @@ def mordellHalflineEPrimitiveOperationParameterEnvelope
 /-- Every exact effective E-call primitive envelope with vn≤M is
 bounded by the larger of the Watson and selector-failure entire bounds. -/
 theorem mordellEFxEffectiveFullPrimitiveOperationEnvelope_le_parameter
-    (p P Q m N sn sd vn vd M : ℕ) (hvn : vn ≤ M) :
+    (p P Q m N sn sd vn vd : ℕ) :
     mordellEFxEffectiveFullPrimitiveOperationEnvelope
       p P Q m N sn sd vn vd ≤
     mordellHalflineEPrimitiveOperationParameterEnvelope
-      p P Q m N sd M := by
+      p P Q m N := by
   unfold mordellHalflineEPrimitiveOperationParameterEnvelope
   cases hsel : mordellWatsonSafeSelector N sn sd vn vd with
   | true =>
@@ -97,13 +97,11 @@ theorem mordellHalflineParameterEPrimitiveEnvelopeMax_le_explicit
     mordellHalflineParameterEPrimitiveEnvelopeMax
       p P Q m N sn sd un ud K ≤
     mordellHalflineEPrimitiveOperationParameterEnvelope
-      p P Q m N sd
-      (mordellHalflineShiftNumeratorParameterBound un ud K) := by
+      p P Q m N := by
   apply mordellRemainderNatRangeMax_le_of_forall_le
   intro vn hvn
   exact mordellEFxEffectiveFullPrimitiveOperationEnvelope_le_parameter
     p P Q m N sn sd vn (2 * ud)
-    (mordellHalflineShiftNumeratorParameterBound un ud K) hvn
 
 /-! ## Substitute both parameter envelopes into the schoolbook estimate -/
 
@@ -119,8 +117,7 @@ theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_explicit
       Cword p P Q m N sn sd un ud K vn vd Jr ≤
       (2 * K) *
         mordellHalflineEPrimitiveOperationParameterEnvelope
-          p P Q m N sd
-          (mordellHalflineShiftNumeratorParameterBound un ud K) *
+          p P Q m N *
         Cword *
         (mordellHalflineEFullWorkspaceParameterEnvelope
           p P Q m N sn sd
@@ -153,8 +150,7 @@ theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_explicit
           p P Q m N sn sd un ud K * Cword ≤
       (2 * K) *
         mordellHalflineEPrimitiveOperationParameterEnvelope
-          p P Q m N sd
-          (mordellHalflineShiftNumeratorParameterBound un ud K) *
+          p P Q m N *
         Cword := by
     calc
       _ = ((2 * K) *
@@ -162,8 +158,7 @@ theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_explicit
             p P Q m N sn sd un ud K) * Cword := by ring
       _ ≤ ((2 * K) *
           mordellHalflineEPrimitiveOperationParameterEnvelope
-            p P Q m N sd
-            (mordellHalflineShiftNumeratorParameterBound un ud K)) *
+            p P Q m N) *
           Cword :=
         Nat.mul_le_mul_right Cword
           (Nat.mul_le_mul_left (2 * K) hOp)
@@ -177,8 +172,7 @@ theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_explicit
           p P Q m N sn sd un ud K) ^ 2 ≤
       (2 * K) *
         mordellHalflineEPrimitiveOperationParameterEnvelope
-          p P Q m N sd
-          (mordellHalflineShiftNumeratorParameterBound un ud K) *
+          p P Q m N *
         Cword *
         (mordellHalflineEFullWorkspaceParameterEnvelope
           p P Q m N sn sd
@@ -204,8 +198,7 @@ theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_explicit
     _ ≤
         (2 * K) *
           mordellHalflineEPrimitiveOperationParameterEnvelope
-            p P Q m N sd
-            (mordellHalflineShiftNumeratorParameterBound un ud K) *
+            p P Q m N *
           Cword *
           (mordellHalflineEFullWorkspaceParameterEnvelope
             p P Q m N sn sd
