@@ -4791,3 +4791,50 @@ remainder bit-time theorem.
 `MordellHalflineSampleBitCost.lean` source and its existing umbrella
 import are on `main`, but require a fresh targeted and full Lake build.
 No completion percentage increase is recorded.
+
+
+## 2026-12-23 low-mode: literal remainder constructor operation audit
+
+Added `MordellRemainderConstructorOperationCost.lean` and registered it in
+`FrequencyLocalized.lean`.
+
+This opens up the previously charged constructor envelopes into source-level
+integer-word operation counts:
+
+- An H coefficient word separately charges its `piFx), powers
+  `piFx^j) and `2^(P*j)), factorial `j!), denominator product,
+  scale-p numerator product, four `rdivG) primitives, and parity/phase
+  index work.
+- A G coefficient word charges the five k-length power/factorial chains,
+  the `2^(P*k)) chain, two numerator products, two denominator products,
+  the scale-p product, four `rdivG) primitives, and parity/index work,
+  where `k=j/2).
+- The persistent table's constructor call structure is explicit: one
+  Gaussian input at the initial stage and one at each subsequent stage;
+  each row requests all of its cosh inputs. The H-call total is bounded
+  conservatively by `Jr^2), avoiding a reliance on triangular-sum
+  simplification.
+- Each factorial/rate weight constructor pays for a fresh `piFx),
+  `ratInvRe) construction, coordinate negation, exact factorial word,
+  dyadic scale and final factorial-scale product. No sharing across
+  weights is assumed.
+
+The module proves that these literal counts are covered by the already
+registered per-word envelopes and gives a closed polynomial upper bound
+for the whole source-level remainder operation count:
+
+`(17*Jr^2 + 53*Jr)`
+`+ (Jr + 1 + Jr^2) * (8*P^2 + 10*P + 3 + P*Jr + 5*Jr + p + 12)`
+`+ Jr * (8*P^2 + 10*P + 3 + 3*p + P + 2*Q + Jr + 14)`.
+
+It then converts this explicit count to schoolbook bit cost using the
+concrete `mordellRemainderFullWorkspaceBitBudget` derived in the previous
+workspace layer. Thus the remainder's `Wrem) is no longer a free
+parameter in this new theorem.
+
+**Validation state:** the user's latest green build validates the
+half-line aggregate and the concrete coefficient/weight/full remainder
+workspace modules. The new literal-constructor operation module and its
+umbrella import are now on `main` and need the targeted plus full Lake
+build. No completion percentage increase is recorded until that build is
+green.
