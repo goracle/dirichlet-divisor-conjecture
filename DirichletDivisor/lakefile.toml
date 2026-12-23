@@ -25,5 +25,10 @@ name = "TauCeti"
 git = "https://github.com/TauCetiProject/TauCeti"
 rev = "5eceea9073037a033fd61c84f586d182422eb7f2"
 
+[[require]]
+name = "SubexponentialDeterministicFactoring"
+git = "https://github.com/IsaacRudich/SubexponentialDeterministicFactoring"
+rev = "c91cc3f4947caca8977e81a5d14244f73b5ae2b1"
+
 [[lean_lib]]
 name = "DirichletDivisor"

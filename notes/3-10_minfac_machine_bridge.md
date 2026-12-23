@@ -1101,3 +1101,14 @@ This is exactly the single-call theorem needed here: one fixed finite-alphabet b
 Crucially, the companion repository proves only one `Nat.minFac` call; its README explicitly leaves repeated full factorization unformalized. This repository supplies that missing repeated-call/full-factorization TM2 wrapper, including termination, decoded output, product correctness, and timed composition. The two formal developments therefore cover complementary halves of the factoring construction.
 
 Do not describe the subexponential theorem as unproved. Describe the local high-band theorem as awaiting a compatible import/port of an already-proved companion theorem.
+## Update 2026-12-22: external factoring proof added as a Lake dependency
+
+`SubexponentialDeterministicFactoring` (IsaacRudich, pinned at
+c91cc3f4947caca8977e81a5d14244f73b5ae2b1) is now a `[[require]]` in
+`DirichletDivisor/lakefile.toml`; nothing is copied into this repo. The new
+`HighBandMinFacFromFactoring.lean` proves
+`highBand_minFac_machine_subexponential : ∃ M : HighBandMinFacMachine,
+HighBandSubexponentialBitTime M.machine.time` from `Factoring.subexponentialRate`.
+Run `lake update SubexponentialDeterministicFactoring` to refresh the manifest.
+The dependency was written against Mathlib v4.35.0, ours is newer, so it may
+need compatibility fixes. The proof is AI-generated and not human-audited.
