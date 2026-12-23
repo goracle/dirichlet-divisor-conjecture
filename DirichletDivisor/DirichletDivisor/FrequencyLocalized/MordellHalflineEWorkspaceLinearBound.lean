@@ -163,8 +163,7 @@ theorem mordellWatsonCoreWorkspaceBitBudget_le_linear
         _ ≤ (N + 1) * X + X :=
           Nat.add_le_add_left hBX _
         _ = (N + 2) * X := by ring
-    simpa [mordellWatsonSumBitBudget, mordellWatsonPowerBitBudget,
-      initialWidth, factorWidth, rhoWidth] using htmp
+    exact htmp
   have hChainMul :
       mordellGFxMulRWorkspaceBitBudget p chainWidth factorWidth ≤
         (N + 6) * X := by
