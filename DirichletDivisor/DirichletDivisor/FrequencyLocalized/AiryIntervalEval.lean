@@ -89,5 +89,57 @@ theorem airy_no_saddle_any (c η4 η3 η0 a b : ℝ) (j : ℕ) (hab : a ≤ b) (
       calc _ ≤ 2 * m ^ j * Kc + 2 * b ^ j * Kc := this
         _ ≤ 4 * (max m b) ^ j * Kc := by nlinarith [pow_nonneg hb0 j, pow_nonneg hm0 j]
 
+
+/-- **Double root, interval left of the window.** -/
+theorem airy_dr_left_of_window (c η4 η3 η0 m δ a b : ℝ) (j : ℕ) (hc : c ≠ 0)
+    (hη4 : η4 = -(3 * c * m)) (hη3 : η3 = 3 * c * m ^ 2) (hδ : 0 < δ)
+    (ha : 0 ≤ a) (hab : a ≤ b) (hbm : b ≤ m - δ) :
+    ‖∫ y in a..b, airyPhaseTerm c η4 η3 η0 j y‖ ≤
+      4 * (m - δ) ^ j * (3 / (2 * Real.pi * (3 * |c| * δ ^ 2))) := by
+  have hcont := airyPhaseTerm_continuous c η4 η3 η0 j
+  have hI : ∀ x y : ℝ, IntervalIntegrable (airyPhaseTerm c η4 η3 η0 j) MeasureTheory.volume x y :=
+    fun x y => hcont.intervalIntegrable x y
+  have hs := intervalIntegral.integral_add_adjacent_intervals (hI a b) (hI b (m - δ))
+  have h1 := airy_dr_tail_left c η4 η3 η0 m δ a j hc hη4 hη3 hδ (hab.trans hbm) ha
+  have h2 := airy_dr_tail_left c η4 η3 η0 m δ b j hc hη4 hη3 hδ hbm (ha.trans hab)
+  have hb0 : 0 ≤ b := ha.trans hab
+  have hp : b ^ j ≤ (m - δ) ^ j := pow_le_pow_left₀ hb0 hbm j
+  have heq : (∫ y in a..b, airyPhaseTerm c η4 η3 η0 j y) =
+      (∫ y in a..(m - δ), airyPhaseTerm c η4 η3 η0 j y) -
+        ∫ y in b..(m - δ), airyPhaseTerm c η4 η3 η0 j y := by
+    rw [← hs]; ring
+  rw [heq]
+  refine (norm_sub_le _ _).trans ?_
+  have hK : 0 ≤ 3 / (2 * Real.pi * (3 * |c| * δ ^ 2)) := by
+    have : 0 < |c| := abs_pos.2 hc
+    positivity
+  linarith
+
+/-- **Double root, interval right of the window.** -/
+theorem airy_dr_right_of_window (c η4 η3 η0 m δ a b : ℝ) (j : ℕ) (hc : c ≠ 0)
+    (hη4 : η4 = -(3 * c * m)) (hη3 : η3 = 3 * c * m ^ 2) (hδ : 0 < δ)
+    (hab : a ≤ b) (hma : m + δ ≤ a) (hq : 0 ≤ m + δ) :
+    ‖∫ y in a..b, airyPhaseTerm c η4 η3 η0 j y‖ ≤
+      4 * b ^ j * (3 / (2 * Real.pi * (3 * |c| * δ ^ 2))) := by
+  have hcont := airyPhaseTerm_continuous c η4 η3 η0 j
+  have hI : ∀ x y : ℝ, IntervalIntegrable (airyPhaseTerm c η4 η3 η0 j) MeasureTheory.volume x y :=
+    fun x y => hcont.intervalIntegrable x y
+  have hs := intervalIntegral.integral_add_adjacent_intervals (hI (m + δ) a) (hI a b)
+  have ha : 0 ≤ a := hq.trans hma
+  have h1 := airy_dr_tail_right c η4 η3 η0 m δ a j hc hη4 hη3 hδ hma hq
+  have h2 := airy_dr_tail_right c η4 η3 η0 m δ b j hc hη4 hη3 hδ (hma.trans hab) hq
+  have hb0 : 0 ≤ b := ha.trans hab
+  have hp : a ^ j ≤ b ^ j := pow_le_pow_left₀ ha hab j
+  have heq : (∫ y in a..b, airyPhaseTerm c η4 η3 η0 j y) =
+      (∫ y in (m + δ)..b, airyPhaseTerm c η4 η3 η0 j y) -
+        ∫ y in (m + δ)..a, airyPhaseTerm c η4 η3 η0 j y := by
+    rw [← hs]; ring
+  rw [heq]
+  refine (norm_sub_le _ _).trans ?_
+  have hK : 0 ≤ 3 / (2 * Real.pi * (3 * |c| * δ ^ 2)) := by
+    have : 0 < |c| := abs_pos.2 hc
+    positivity
+  nlinarith [mul_le_mul_of_nonneg_right hp hK]
+
 end ThreeTen
 end DirichletDivisor
