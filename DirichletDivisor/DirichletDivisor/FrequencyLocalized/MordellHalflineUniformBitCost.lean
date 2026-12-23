@@ -90,7 +90,7 @@ theorem mordellHalflinePositiveEPrimitiveEnvelope_le_max
           p P Q m N sn sd
           (mordellHalfPositiveShiftNumerator un ud i) (2 * ud))
       (Nat.le_of_lt hell))
-    (Nat.le_trans (Nat.le_max_left _ _) le_rfl)
+    (Nat.le_max_left _ _)
 
 theorem mordellHalflineNegativeEPrimitiveEnvelope_le_max
     (p P Q m N sn sd : ℕ) (un : ℤ) (ud K ell : ℕ)
@@ -107,7 +107,7 @@ theorem mordellHalflineNegativeEPrimitiveEnvelope_le_max
           p P Q m N sn sd
           (mordellHalfNegativeShiftNumerator un ud i) (2 * ud))
       (Nat.le_of_lt hell))
-    (le_trans (Nat.le_max_right _ _) le_rfl)
+    (Nat.le_max_right _ _)
 
 theorem mordellHalflinePositiveEWorkspace_le_max
     (p P Q m N sn sd : ℕ) (un : ℤ) (ud K ell : ℕ)
