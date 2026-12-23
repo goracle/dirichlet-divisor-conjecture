@@ -293,7 +293,7 @@ theorem mordellRemainderLiteralSourcePrimitiveOperations_le_polynomial
       mordellRemainderPolynomialOperationEnvelope
     have h3 := Nat.mul_le_mul_left (Jr + 1 + Jr ^ 2) hcoef
     have h4 := Nat.mul_le_mul_left Jr hweight
-    omega
+    exact Nat.add_le_add (Nat.add_le_add_left h3 _) h4
   exact hmain.trans h2
 
 /-! ## Schoolbook bit cost at the explicit remainder workspace -/
