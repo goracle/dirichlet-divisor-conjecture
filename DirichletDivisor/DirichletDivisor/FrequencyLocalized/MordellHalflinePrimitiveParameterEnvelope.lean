@@ -131,8 +131,8 @@ envelope and an explicit complete workspace envelope, each depending only
 on the outer sample parameters. The remainder contribution retains its
 already-derived concrete workspace expression. -/
 theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_explicit
-    (Cword p P Q m N sn sd : ℕ) (un : ℤ) (ud K : ℕ)
-    (vn : ℤ) (vd Jr : ℕ) :
+    (Cword p P Q m N sn sd : ℕ) (hsd : 0 < sd)
+    (un : ℤ) (ud K : ℕ) (vn : ℤ) (vd Jr : ℕ) :
     mordellHalfAndRemainderLiteralUniformSchoolbookBitCost
       Cword p P Q m N sn sd un ud K vn vd Jr ≤
       (2 * K) *
@@ -154,7 +154,7 @@ theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_explicit
         p P Q m N)
   have hW :=
     mordellHalflineParameterEWorkspaceMax_le_explicit
-      p P Q m N sn sd un ud K
+      p P Q m N sn sd hsd un ud K
   have hWsq :
       (mordellHalflineParameterEWorkspaceMax
         p P Q m N sn sd un ud K) ^ 2 ≤
