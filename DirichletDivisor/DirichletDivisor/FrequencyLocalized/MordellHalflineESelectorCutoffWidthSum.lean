@@ -201,7 +201,7 @@ theorem mordellHalflineSelectorWorkspaceParameterEnvelope_le_widthSum
           (mordellHalflineSelectorWorkspaceEnvelopePieces N sn sd M vd) ≤
         mordellHalflineSelectorWorkspaceExplicitWidthSum N sn sd M vd := by
     unfold mordellHalflineSelectorWorkspaceEnvelopePieces
-    dsimp only
+    first | dsimp only | skip
     rw [mordellNatBitWidthSumBudget_list15]
     unfold mordellHalflineSelectorWorkspaceExplicitWidthSum
     omega
@@ -342,7 +342,7 @@ theorem mordellFalseSelectorCutoffWorkspaceParameterEnvelope_le_widthSum
         mordellFalseSelectorCutoffWorkspaceExplicitWidthSum
           N sn sd vd m := by
     unfold mordellFalseSelectorCutoffWorkspaceEnvelopePieces
-    dsimp only
+    first | dsimp only | skip
     rw [mordellNatBitWidthSumBudget_list14]
     unfold mordellFalseSelectorCutoffWorkspaceExplicitWidthSum
     omega
