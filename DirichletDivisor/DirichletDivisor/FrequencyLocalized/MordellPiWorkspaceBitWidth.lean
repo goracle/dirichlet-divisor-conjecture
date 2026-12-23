@@ -280,7 +280,7 @@ theorem mordellPiWorkspace_components_le (P : ℕ) :
 fits the same Machin workspace. This theorem is uniform over both actual
 Machin bases m=5 and m=239. -/
 theorem mordellAtanInvFx_rawWorkspace_fits
-    (P m : ℕ) (hm : m ≤ 239) :
+    (P m : ℕ) (hmPos : 1 ≤ m) (hm : m ≤ 239) :
     ∀ k, ∀ hk : k < P,
       (2 * k + 1) < 2 ^ mordellPiWorkspaceBitBudget P ∧
       m ^ (2 * k + 1) < 2 ^ mordellPiWorkspaceBitBudget P ∧
@@ -292,7 +292,11 @@ theorem mordellAtanInvFx_rawWorkspace_fits
       ((-1 : ℤ) ^ k).natAbs < 2 ^ mordellPiWorkspaceBitBudget P ∧
       ((-1 : ℤ) ^ k *
         ((2 ^ P / ((2 * k + 1) * m ^ (2 * k + 1)) : ℕ) : ℤ)).natAbs <
-          2 ^ mordellPiWorkspaceBitBudget P := by
+          2 ^ mordellPiWorkspaceBitBudget P ∧
+      (∀ e, e ≤ 2 * k + 1 →
+        m ^ e < 2 ^ mordellPiWorkspaceBitBudget P) ∧
+      (∀ e, e ≤ P →
+        2 ^ e < 2 ^ mordellPiWorkspaceBitBudget P) := by
   intro k hk
   obtain ⟨hDividend, hIndex, hPower, hDenom, hTerm, hSum, hPi⟩ :=
     mordellPiWorkspace_components_le P
@@ -314,13 +318,27 @@ theorem mordellAtanInvFx_rawWorkspace_fits
     rw [pow_succ]
     have hp : 0 < 2 ^ P := by positivity
     nlinarith
+  have hpowPrefixes : ∀ e, e ≤ 2 * k + 1 →
+      m ^ e < 2 ^ mordellPiWorkspaceBitBudget P := by
+    intro e he
+    exact liftNat
+      (mordellPiOddPowerPrefix_fits P k m e hmPos hm hk he)
+      hPower
+  have hdyadicPrefixes : ∀ e, e ≤ P →
+      2 ^ e < 2 ^ mordellPiWorkspaceBitBudget P := by
+    intro e he
+    have hle : 2 ^ e ≤ 2 ^ P :=
+      Nat.pow_le_pow_right (by norm_num) he
+    exact lt_of_le_of_lt hle (liftNat hdividend hDividend)
   exact ⟨liftNat hidx hIndex,
     liftNat hpow hPower,
     liftNat hden hDenom,
     liftNat hdividend hDividend,
     liftNat hquot hDividend,
     liftInt hsign (by omega),
-    liftInt hsigned hTerm⟩
+    liftInt hsigned hTerm,
+    hpowPrefixes,
+    hdyadicPrefixes⟩
 
 /-- The final piFx word and every intermediate signed partial sum fit the
 same Machin workspace. -/
