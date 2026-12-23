@@ -294,8 +294,10 @@ theorem mordellEFxEffectiveCoreWorkspaceBitBudget_le_parameter
   cases hsel : mordellWatsonSafeSelector N sn sd vn vd with
   | true =>
       simp [mordellEFxEffectiveCoreWorkspaceBitBudget, hsel]
-      exact mordellWatsonCoreWorkspaceBitBudget_le_parameter
-        p P Q N sn sd vd vn M
+      exact le_trans
+        (mordellWatsonCoreWorkspaceBitBudget_le_parameter
+          p P Q N sn sd vd vn M)
+        (Nat.le_max_left _ _)
   | false =>
       have hcut :=
         mordellEntireCutoff_le_parameter sn sd vn vd M m hvn
