@@ -47,7 +47,7 @@ structure MidEvaluatorFamily where
   hK0 : 0 ≤ K0
   hcost0 : ∀ N, 0 ≤ cost N
   hcost : ∀ N : ℕ, 2 ^ 36 ≤ N → cost N ≤ K0 * (Real.log (N : ℝ)) ^ j
-  hacc : ∀ N Y : ℕ, 2 ^ 36 ≤ N → 0 < Y →
+  hacc : ∀ N Y : ℕ, 2 ^ 36 ≤ N → 0 < Y → Y ≤ N →
     ∀ h ∈ Finset.Icc 1 (cubicCutoff N), ∀ p ∈ cubicDyadicBlocks N Y,
       ∀ m ≤ cubicShellMomentDegree N,
       ‖eval N (cubicBlockLength N p.1) (cubicBlockLength N p.1) m
@@ -60,7 +60,7 @@ structure MidEvaluatorFamily where
 /-- **Middle band closed, given an evaluator family.**  The weighted oracle error of the middle
 band is `≤ 1/N`. -/
 theorem MidEvaluatorFamily.oracle_error_le_inv (F : MidEvaluatorFamily)
-    (N Y : ℕ) (hN : 2 ^ 36 ≤ N) (hY : 0 < Y) :
+    (N Y : ℕ) (hN : 2 ^ 36 ≤ N) (hY : 0 < Y) (hYN : Y ≤ N) :
     ∑ h ∈ Finset.Icc 1 (cubicCutoff N), (1 / (h : ℝ) ^ 2) *
         ∑ p ∈ cubicDyadicBlocks N Y,
           ‖cubicShellOracleBlock (F.eval N) N p.1 h p.2 (cubicBlockLength N p.1) -
@@ -77,7 +77,7 @@ theorem MidEvaluatorFamily.oracle_error_le_inv (F : MidEvaluatorFamily)
     unfold midEvalEps
     exact div_nonneg zero_le_one (mul_pos (mul_pos hNr hCc) hS).le
   exact cubicShell_oracle_error_le_inv_closed (F.eval N) (midEvalEps N Y) N Y hN
-    (Finset.Icc 1 (cubicCutoff N)) (Finset.Subset.refl _) hε0 (F.hacc N Y hN hY)
+    (Finset.Icc 1 (cubicCutoff N)) (Finset.Subset.refl _) hε0 (F.hacc N Y hN hY hYN)
     (oracle_eps_sufficient N hN0 (midEvalEps N Y)
       (2 * (Y : ℝ) * Real.exp (2 * Real.pi * (1 / 2 + 2)))
       (6 * ((Nat.log 2 Y : ℝ) + 1) * cubicScale N) hCc hS
