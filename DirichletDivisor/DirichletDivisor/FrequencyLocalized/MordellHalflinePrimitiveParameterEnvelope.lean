@@ -36,6 +36,30 @@ def mordellHalflineEPrimitiveOperationParameterEnvelope
       4 * mordellFalseSelectorEntireCutoffParameterBound N m +
       mordellPiConstructionPrimitiveOperations P + 3 * p + P + 25 + 19)
 
+/-- The explicit sum of the Watson and selector-failure operation
+bounds. This is a polynomial expression in N and m (besides the fixed
+precision parameters), with no branch maximum. -/
+def mordellHalflineEPrimitiveOperationPolynomialEnvelope
+    (p P Q m N : ℕ) : ℕ :=
+  (19 * N ^ 2 + 2 * N + 16 +
+    2 * mordellPiConstructionPrimitiveOperations P +
+    2 * p + 2 * P + 2 * Q + 24 + 11) +
+  (28 * (mordellFalseSelectorEntireCutoffParameterBound N m) ^ 2 +
+    4 * mordellFalseSelectorEntireCutoffParameterBound N m +
+    mordellPiConstructionPrimitiveOperations P + 3 * p + P + 25 + 19)
+
+/-- Replacing the branch maximum by the sum gives a direct polynomial
+operation envelope. -/
+theorem mordellHalflineEPrimitiveOperationParameterEnvelope_le_polynomial
+    (p P Q m N : ℕ) :
+    mordellHalflineEPrimitiveOperationParameterEnvelope
+      p P Q m N ≤
+    mordellHalflineEPrimitiveOperationPolynomialEnvelope
+      p P Q m N := by
+  unfold mordellHalflineEPrimitiveOperationParameterEnvelope
+    mordellHalflineEPrimitiveOperationPolynomialEnvelope
+  exact max_le (Nat.le_add_right _ _) (Nat.le_add_left _ _)
+
 /-- Every exact effective E-call primitive envelope, at any shifted
 numerator, is bounded by the larger of the two branch operation bounds. -/
 theorem mordellEFxEffectiveFullPrimitiveOperationEnvelope_le_parameter
