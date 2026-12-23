@@ -613,3 +613,177 @@ theorem mordellGaussCoefInputFx_error_finite
 
 end ThreeTen
 end DirichletDivisor
+
+
+/-- A single explicit finite-cutoff error envelope for every cosh input index.
+Odd indices are exactly zero; even indices use the Machin perturbation estimate above. -/
+noncomputable def mordellHCoefInputErrorBound (p P N : ℕ) : ℝ :=
+  1 / 2 ^ (p + 1) +
+    (N : ℝ) * mordellPiApproxBound P ^ N * mordellPiApproxError P
+
+/-- A single explicit finite-cutoff error envelope for every Gaussian input index. -/
+noncomputable def mordellGaussCoefInputErrorBound
+    (p P N sn sd : ℕ) : ℝ :=
+  1 / 2 ^ (p + 1) +
+    (N : ℝ) * mordellGaussianPiApproxBound P sn sd ^ N *
+      mordellGaussianPiApproxError P sn sd
+
+/-- Concrete norm envelope for the exact cosh coefficients through index N. -/
+noncomputable def mordellHCoefFiniteNormBound (N : ℕ) : ℝ :=
+  2 * (Real.pi + 1) ^ N
+
+/-- Concrete Cauchy norm envelope for the exact recursive coefficients through index N. -/
+noncomputable def mordellCoefRecFiniteNormBound (σ : ℝ) (N : ℕ) : ℝ :=
+  2 * Real.exp (Real.pi * σ / 16) * 4 ^ N
+
+/-- Every fixed-point cosh input through N has the stated error, including odd zero entries. -/
+theorem mordellHCoefInputFx_error_finite_all
+    (p P N j : ℕ) (hjN : j ≤ N) :
+    ‖GFx.val p (mordellHCoefInputFx p P j) - mordellHcoef j‖ ≤
+      mordellHCoefInputErrorBound p P N := by
+  by_cases hj : Even j
+  · exact mordellHCoefInputFx_error_finite p P N j hj hjN
+  · have hword : mordellHCoefInputFx p P j = GFx.gzero := by
+      simp [mordellHCoefInputFx, hj]
+    have hcoef : mordellHcoef j = 0 := by
+      simp [mordellHcoef, hj]
+    rw [hword, hcoef]
+    simp [mordellHCoefInputErrorBound, GFx.val_gzero]
+    positivity
+
+/-- Every fixed-point Gaussian input through N has the stated error, including odd zero entries. -/
+theorem mordellGaussCoefInputFx_error_finite_all
+    (σ : ℝ) (p P N sn sd j : ℕ) (hsd : 0 < sd)
+    (hσ : σ = (sn : ℝ) / sd) (hjN : j / 2 ≤ N) :
+    ‖GFx.val p (mordellGaussCoefInputFx p P sn sd j) -
+        mordellGaussCoef σ j‖ ≤
+      mordellGaussCoefInputErrorBound p P N sn sd := by
+  by_cases hj : Even j
+  · exact mordellGaussCoefInputFx_error_finite
+      σ p P N sn sd j hsd hσ hj hjN
+  · have hword : mordellGaussCoefInputFx p P sn sd j = GFx.gzero := by
+      simp [mordellGaussCoefInputFx, hj]
+    have hcoef : mordellGaussCoef σ j = 0 := by
+      simp [mordellGaussCoef, hj]
+    rw [hword, hcoef]
+    simp [mordellGaussCoefInputErrorBound, GFx.val_gzero]
+    positivity
+
+/-- A finite-index absolute bound for the exact cosh Taylor coefficients. -/
+theorem mordellHcoef_norm_le_finite
+    (N j : ℕ) (hjN : j ≤ N) :
+    ‖mordellHcoef j‖ ≤ mordellHCoefFiniteNormBound N := by
+  by_cases hj : Even j
+  · simp only [mordellHcoef, if_pos hj]
+    have hA : ‖mordellA‖ = Real.pi := by
+      rw [mordellA, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_pos Real.pi_pos, mordellTheta_norm_eq_one, mul_one]
+    have hfact : (1 : ℝ) ≤ (j.factorial : ℝ) := by
+      exact_mod_cast Nat.succ_le_of_lt (Nat.factorial_pos j)
+    have hpowPi :
+        Real.pi ^ j ≤ (Real.pi + 1) ^ j := by
+      exact pow_le_pow_left₀ (le_of_lt Real.pi_pos) (by linarith) j
+    have hpowN : (Real.pi + 1) ^ j ≤ (Real.pi + 1) ^ N := by
+      exact pow_le_pow_right₀ (by linarith [Real.pi_pos]) hjN
+    have hnorm :
+        ‖mordellA ^ j / (j.factorial : ℂ)‖ =
+          Real.pi ^ j / (j.factorial : ℝ) := by
+      rw [norm_div, norm_pow, hA]
+      simp
+    rw [hnorm]
+    calc
+      Real.pi ^ j / (j.factorial : ℝ) ≤ Real.pi ^ j :=
+        div_le_self (by positivity) hfact
+      _ ≤ (Real.pi + 1) ^ j := hpowPi
+      _ ≤ (Real.pi + 1) ^ N := hpowN
+      _ ≤ 2 * (Real.pi + 1) ^ N := by
+        have hbase : 0 ≤ (Real.pi + 1) ^ N := by positivity
+        linarith
+  · simp [mordellHcoef, hj, mordellHCoefFiniteNormBound]
+    positivity
+
+/-- The recursive Mordell coefficients inherit the existing Cauchy bound on every finite range. -/
+theorem mordellCoefRec_norm_le_finite
+    (σ : ℝ) (hσ : 0 ≤ σ) (N k : ℕ) (hkN : k ≤ N) :
+    ‖mordellCoefRec σ k‖ ≤ mordellCoefRecFiniteNormBound σ N := by
+  rw [mordellCoefRec_eq]
+  have h := norm_mordellCoef_le σ hσ k
+  have hpow : (4 : ℝ) ^ k ≤ 4 ^ N := by
+    exact pow_le_pow_right₀ (by norm_num) hkN
+  calc
+    ‖mordellCoef σ k‖ ≤
+        2 * Real.exp (Real.pi * σ / 16) * 4 ^ k := h
+    _ ≤ 2 * Real.exp (Real.pi * σ / 16) * 4 ^ N :=
+      mul_le_mul_of_nonneg_left hpow (by positivity)
+    _ = mordellCoefRecFiniteNormBound σ N := rfl
+
+/-- The finite-cutoff fixed-point Mordell table, instantiated with the actual integer
+constructors. This is the coefficient-generation certificate used by the low-mode evaluator:
+all hypotheses are discharged from the Machin π bound, the rational σ input, and the existing
+Cauchy coefficient estimate. -/
+theorem mordellCoefFxTable_error_concrete
+    (σ : ℝ) (p P N sn sd : ℕ) (hsd : 0 < sd)
+    (hσ : σ = (sn : ℝ) / sd) :
+    ∀ n ≤ N, ∀ k, k ≤ n →
+      ‖GFx.val p
+          (mordellCoefFxTable p
+            (mordellGaussCoefInputFx p P sn sd)
+            (mordellHCoefInputFx p P) n k) -
+        mordellCoefRec σ k‖ ≤
+          mordellCoefFxErrorBudget p
+            (mordellGaussCoefInputErrorBound p P N sn sd)
+            (mordellGaussCoefInputErrorBound p P N sn sd)
+            (mordellHCoefInputErrorBound p P N)
+            (mordellHCoefFiniteNormBound N)
+            (mordellCoefRecFiniteNormBound σ N) n := by
+  let δg := mordellGaussCoefInputErrorBound p P N sn sd
+  let δh := mordellHCoefInputErrorBound p P N
+  let Bh := mordellHCoefFiniteNormBound N
+  let Bc := mordellCoefRecFiniteNormBound σ N
+  have hσ_nonneg : 0 ≤ σ := by
+    rw [hσ]
+    positivity
+  have hδg : 0 ≤ δg := by
+    dsimp [δg, mordellGaussCoefInputErrorBound]
+    positivity
+  have hδh : 0 ≤ δh := by
+    dsimp [δh, mordellHCoefInputErrorBound]
+    positivity
+  have hBh : 0 ≤ Bh := by
+    dsimp [Bh, mordellHCoefFiniteNormBound]
+    positivity
+  have hBc : 0 ≤ Bc := by
+    dsimp [Bc, mordellCoefRecFiniteNormBound]
+    positivity
+  have hinit :
+      ‖GFx.val p (mordellGaussCoefInputFx p P sn sd 0) -
+        mordellCoefRec σ 0‖ ≤ δg := by
+    have hzero := mordellGaussCoefInputFx_error_finite_all
+      σ p P N sn sd 0 hsd hσ (by omega)
+    simpa [δg, mordellCoefRec, mordellCoefRecSeq,
+      mordellGaussCoef, mordellGt] using hzero
+  have hg : ∀ n, n < N →
+      ‖GFx.val p (mordellGaussCoefInputFx p P sn sd (n + 1)) -
+        mordellGaussCoef σ (n + 1)‖ ≤ δg := by
+    intro n hn
+    exact mordellGaussCoefInputFx_error_finite_all
+      σ p P N sn sd (n + 1) hsd hσ (by omega)
+  have hh : ∀ i, i < N →
+      ‖GFx.val p (mordellHCoefInputFx p P (i + 1)) -
+        mordellHcoef (i + 1)‖ ≤ δh := by
+    intro i hi
+    exact mordellHCoefInputFx_error_finite_all
+      p P N (i + 1) (by omega)
+  have hhnorm : ∀ i, i < N → ‖mordellHcoef (i + 1)‖ ≤ Bh := by
+    intro i hi
+    exact mordellHcoef_norm_le_finite N (i + 1) (by omega)
+  have hcnorm : ∀ k, k ≤ N → ‖mordellCoefRec σ k‖ ≤ Bc := by
+    intro k hk
+    exact mordellCoefRec_norm_le_finite σ hσ_nonneg N k hk
+  simpa [δg, δh, Bh, Bc] using
+    (mordellCoefFxTable_error_finite σ p N
+      (mordellGaussCoefInputFx p P sn sd)
+      (mordellHCoefInputFx p P)
+      δg δg δh Bh Bc
+      hδg hδg hδh hBh hBc
+      hinit hg hh hhnorm hcnorm)
