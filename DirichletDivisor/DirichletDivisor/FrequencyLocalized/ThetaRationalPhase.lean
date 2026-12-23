@@ -55,7 +55,7 @@ theorem thetaPrefactorPhase_nonempty (S D : ℕ) (z τ : ℝ)
     have hu0 : (u : ℝ) ≤ 0 := le_of_not_gt h
     have hquot : (u : ℝ) / (2 * (v : ℝ)) ≤ 0 :=
       div_nonpos_of_nonpos_of_nonneg hu0 (by positivity)
-    rw [← hτEq] at hτ0
+    rw [hτEq] at hτ0
     linarith
   have huInt : 0 < u := by exact_mod_cast huR
   have huCast : (u.toNat : ℤ) = u :=
@@ -200,7 +200,7 @@ theorem thetaTauRat_natRep_nonempty (D : ℕ) (τ : ℝ) (hτ : ThetaTauRat D τ
     have hu0 : (u : ℝ) ≤ 0 := le_of_not_gt h
     have hquot : (u : ℝ) / (2 * (v : ℝ)) ≤ 0 :=
       div_nonpos_of_nonpos_of_nonneg hu0 (by positivity)
-    rw [← hτEq] at hτ0
+    rw [hτEq] at hτ0
     linarith
   have huInt : 0 < u := by exact_mod_cast huR
   have huCast : (u.toNat : ℤ) = u := Int.toNat_of_nonneg huInt.le
