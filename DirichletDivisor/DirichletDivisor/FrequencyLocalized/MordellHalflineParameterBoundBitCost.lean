@@ -254,15 +254,14 @@ theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_parameter
         Cword *
         (mordellRemainderFullWorkspaceBitBudget
           p P Q sn sd vn vd Jr) ^ 2 := by
-  have hUniform :=
-    mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le
-      Cword p P Q m N sn sd un ud K vn vd Jr
   have hE :=
     mordellHalfBothEStreamsFullSchoolbookBitCost_le_parameter
       Cword p P Q m N sn sd un ud K
+  have hR :=
+    mordellRemainderLiteralSourceSchoolbookBitCost_le
+      Cword p P Q sn sd vn vd Jr
   unfold mordellHalfAndRemainderLiteralUniformSchoolbookBitCost
-    at hUniform ⊢
-  exact le_trans hUniform (Nat.add_le_add_right hE _)
+  exact Nat.add_le_add hE hR
 
 end ThreeTen
 end DirichletDivisor
