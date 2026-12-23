@@ -4521,3 +4521,41 @@ remainder tables. No completion percentage increase is claimed.
 `MordellECoreWorkspace.lean`. The new
 `MordellECoreWorkspaceCost.lean` source and umbrella import are on
 `main`, but still need the targeted and full local Lake build.
+
+
+## 2026-12-23 low-mode: Machin-pi and rational E input operation costs
+
+Added `MordellPiWordOperationCost.lean` and registered it in the
+`FrequencyLocalized.lean` umbrella.
+
+The module follows the literal `atanInvFx` and `piFx` source definitions.
+It charges each `atanInvFx P m P` summand for rebuilding `2^P), the
+power `m^(2k+1)`, the sign power, denominator/division arithmetic, signed
+term multiplication, and accumulation. The resulting bounds are:
+
+- one arctangent sum: at most `P * (4*P+5)` word operations;
+- one literal Machin `piFx P`: at most `8*P^2 + 10*P + 3`.
+
+The source does not cache `piFx P` across its separate constructor calls.
+The Watson branch pays for two Machin constructions (`rhoRe` and
+`ratInvRe`); the entire-series branch pays for one (`wFxRat`).
+
+The module also adds operation ledgers for the rational `rhoRe`,
+`ratInvRe`, and `wFxRat` constructors, the `sqrt2Fx` input, and the
+two `sqrtRatFx` initial words. It composes these with the iterative E-core
+count to obtain a branch-dependent input-plus-core operation bound and a
+parametric schoolbook `Cword * W^2` conversion.
+
+**Remaining:** the `W` in this new constructor-plus-core conversion is
+still a contract. The next width module must bound the actual Machin
+intermediates (especially `m^(2k+1)), denominator, partial signed sums,
+and final `piFx`), then combine that with the rational-constructor
+intermediates. Nat selector/cutoff arithmetic and aggregation over the
+low-mode sample/remainder tables are also still separate.
+
+**Validation state:** the source and umbrella import are on `main`.
+The user's prior green build validates through
+`MordellECoreWorkspace.lean`; the newer
+`MordellECoreWorkspaceCost.lean` and
+`MordellPiWordOperationCost.lean` still require local Lake validation.
+No completion percentage increase is recorded.
