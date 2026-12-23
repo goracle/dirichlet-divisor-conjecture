@@ -156,7 +156,8 @@ theorem mordellHalflineEPrimitiveClosedPolynomialEnvelope_le_30000_square
   have hp : p ≤ T := by dsimp [T, mordellHalflineEPrimitiveParameterSum]; omega
   have hQ : Q ≤ T := by dsimp [T, mordellHalflineEPrimitiveParameterSum]; omega
   have hT : 1 ≤ T := by dsimp [T, mordellHalflineEPrimitiveParameterSum]; omega
-  have hT2 : 1 ≤ T ^ 2 := by nlinarith
+  have hTle : T ≤ T ^ 2 := by nlinarith
+  have hT2 : 1 ≤ T ^ 2 := le_trans hT hTle
   have hN2 : N ^ 2 ≤ T ^ 2 := Nat.pow_le_pow_left hN 2
   have hP2 : P ^ 2 ≤ T ^ 2 := Nat.pow_le_pow_left hP 2
   have hL :
@@ -175,9 +176,7 @@ theorem mordellHalflineEPrimitiveClosedPolynomialEnvelope_le_30000_square
       _ = 1024 * T ^ 2 := by ring
   have hLsmall :
       mordellFalseSelectorEntireCutoffParameterBound N m ≤ 32 * T ^ 2 :=
-    le_trans hL (by
-      have : T ≤ T ^ 2 := by nlinarith
-      exact Nat.mul_le_mul_left 32 this)
+    le_trans hL (Nat.mul_le_mul_left 32 hTle)
   unfold mordellHalflineEPrimitiveClosedPolynomialEnvelope
   calc
     _ ≤
@@ -198,9 +197,9 @@ theorem mordellHalflineEPrimitiveClosedPolynomialEnvelope_le_30000_square
                     (Nat.mul_le_mul_left 28 hL2'))
                   (Nat.mul_le_mul_left 4 hLsmall))
                 (Nat.mul_le_mul_left 24 hP2))
-              (Nat.mul_le_mul_left 33 (le_trans hP hT2)))
-            (Nat.mul_le_mul_left 5 (le_trans hp hT2)))
-          (Nat.mul_le_mul_left 2 (le_trans hQ hT2)))
+              (Nat.mul_le_mul_left 33 (le_trans hP hTle)))
+            (Nat.mul_le_mul_left 5 (le_trans hp hTle)))
+          (Nat.mul_le_mul_left 2 (le_trans hQ hTle)))
         (Nat.mul_le_mul_left 104 hT2)
     _ = 28989 * T ^ 2 := by ring
     _ ≤ 30000 * T ^ 2 := by omega
