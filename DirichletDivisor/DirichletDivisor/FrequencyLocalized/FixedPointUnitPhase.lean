@@ -140,7 +140,7 @@ theorem ratUnitPhaseAngle_error (q P : ℕ) (a b : ℤ) (hb : 0 < b) :
           2 * (((piFx P : ℝ) / 2 ^ P - Real.pi) * ((r : ℝ) / (b : ℝ))) := by ring
     rw [heq, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
     calc
-      2 * |(piFx P : ℝ / 2 ^ P) - Real.pi| * |(r : ℝ) / (b : ℝ)|
+      2 * |((piFx P : ℝ) / 2 ^ P) - Real.pi| * |(r : ℝ) / (b : ℝ)|
           ≤ 2 * (20 * ((P : ℝ) + 1) / 2 ^ P) * (1 / 2) := by
             gcongr
       _ = 20 * ((P : ℝ) + 1) / 2 ^ P := by ring
@@ -194,10 +194,19 @@ theorem ratUnitPhaseFx_error
             Complex.exp (Complex.I * ((2 * Real.pi * r : ℝ) : ℂ)) =
           Complex.exp (Complex.I * ((2 * Real.pi * r : ℝ) : ℂ)) *
             (Complex.exp z - 1) := by
-      rw [← Complex.exp_add]
-      congr 1
-      push_cast
-      ring
+      calc
+        Complex.exp (Complex.I * (s : ℂ)) -
+            Complex.exp (Complex.I * ((2 * Real.pi * r : ℝ) : ℂ)) =
+          Complex.exp (Complex.I * ((2 * Real.pi * r : ℝ) : ℂ) + z) -
+            Complex.exp (Complex.I * ((2 * Real.pi * r : ℝ) : ℂ)) := by
+              congr 1
+              dsimp [z]
+              push_cast
+              ring
+        _ = Complex.exp (Complex.I * ((2 * Real.pi * r : ℝ) : ℂ)) *
+              (Complex.exp z - 1) := by
+              rw [Complex.exp_add]
+              ring
     rw [hphaseCentered, hphaseExp, hdiff, norm_mul, GFx.norm_exp_I_mul, one_mul]
     have hnormle : ‖z‖ ≤ ε := by
       rw [hzNorm]
