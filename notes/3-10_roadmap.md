@@ -3274,3 +3274,21 @@ This is the phase-factor bridge only. It does not yet evaluate the
 1/sqrt(2τ) amplitude or assemble the fixed-point thetaPrefactor and
 thetaBoundary values, and it does not close the full low-mode bit-cost
 certificate. Awaiting local full-build validation.
+
+## 2026-12-23 low-mode: complete prefactor word and boundary multiplication
+
+ThetaRationalPhase.lean now goes beyond converting phases. From the rational
+normalized data it constructs the amplitude 1/sqrt(2τ) using sqrtRatFx,
+forms the full fixed-point theta prefactor with one rounded multiplication,
+and proves an error bound combining amplitude, phase, and multiplication
+rounding.
+
+It also supplies the exact i/2 word and a boundary-term multiplication stage.
+Given a fixed-point word approximating the appropriate Mordell-kernel
+boundary value, the phase × kernel × i/2 calculation has a proved error
+ledger. This is the interface to a future fixed-point Mordell-kernel
+constructor; it does not itself construct that kernel word.
+
+The module is imported by FrequencyLocalized.lean. The new code is
+source-added and awaits the user's local build; concrete kernel-word
+construction and bit-operation accounting remain open.
