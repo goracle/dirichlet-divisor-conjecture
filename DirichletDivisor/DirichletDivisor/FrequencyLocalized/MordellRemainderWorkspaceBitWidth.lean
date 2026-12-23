@@ -710,8 +710,8 @@ theorem mordellRemainderCoefficientInputIntermediateWords_fit
     (∀ k, k ≤ j →
       (mordellHInputNumerator P k).natAbs <
         2 ^ mordellRemainderCoefficientInputWorkspaceBitBudget p P sn sd Jr) ∧
-    mordellHCoefInputIntermediateWords_fit p P Jr j hj ∧
-    mordellGaussCoefInputIntermediateWords_fit p P sn sd Jr j hj := by
+    type_of% (mordellHCoefInputIntermediateWords_fit p P Jr j hj) ∧
+    type_of% (mordellGaussCoefInputIntermediateWords_fit p P sn sd Jr j hj) := by
   let W := mordellRemainderCoefficientInputWorkspaceBitBudget p P sn sd Jr
   have hH : mordellHCoefInputWorkspaceBitBudget p P Jr ≤ W := by
     dsimp [W, mordellRemainderCoefficientInputWorkspaceBitBudget]
