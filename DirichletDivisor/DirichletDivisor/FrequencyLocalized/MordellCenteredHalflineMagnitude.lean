@@ -223,14 +223,11 @@ theorem mordellCenteredShiftMagnitude_le_two
     (hx : |x| ≤ 2) :
     mordellCenteredShiftMagnitude R.shift ≤ 2 := by
   have hshiftReal : |(R.shift : ℝ)| ≤ 5 / 2 := by
-    have hrepr :
-        (R.shift : ℝ) =
-          x - (R.numerator : ℝ) / (R.denominator : ℝ) := by
-      rw [R.value_eq]
-      ring
-    rw [hrepr]
-    exact (abs_sub_le _ _).trans
-      (add_le_add hx R.centered_abs_le)
+    have h1 := abs_le.mp hx
+    have h2 := abs_le.mp R.centered_abs_le
+    have h3 := R.value_eq
+    rw [abs_le]
+    constructor <;> linarith
   have hshiftUpper : R.shift ≤ 2 := by
     by_contra h
     have h3 : (3 : ℤ) ≤ R.shift := by omega
@@ -247,7 +244,7 @@ theorem mordellCenteredShiftMagnitude_le_two
       abs_of_nonpos (by linarith)
     rw [habs] at hshiftReal
     linarith
-  have habsInt : abs R.shift ≤ 2 := by omega
+  have habsInt : abs R.shift ≤ 2 := abs_le.2 ⟨hshiftLower, hshiftUpper⟩
   have hmag := mordellCenteredShiftMagnitude_cast R.shift
   have hmagInt :
       (mordellCenteredShiftMagnitude R.shift : ℤ) ≤ 2 := by
@@ -300,7 +297,7 @@ magnitude bound is at most 8/√(2τ), after inserting the explicit Gaussian
 half-line oracle. -/
 theorem mordellKernelBoundarySignedConcreteMagnitudeBound_le_of_arg_abs_le
     (S D boundaryM boundaryN : ℕ) (z τ : ℝ)
-    (hz : ThetaZRat S z) (hτ : ThetaTauRat D τ)
+    (hz : ThetaZRat S z) (hτ : ThetaTauRat D τ) (hτpos : 0 < τ)
     (harg : |mordellKernelBoundaryArg boundaryM boundaryN z τ| ≤ 2) :
     mordellKernelBoundarySignedConcreteMagnitudeBound
         S D boundaryM boundaryN z τ hz hτ (4 / Real.sqrt (2 * τ)) ≤
@@ -316,14 +313,14 @@ theorem mordellKernelBoundarySignedConcreteMagnitudeBound_le_of_arg_abs_le
       (mordellCenteredShiftMagnitude R.shift : ℝ) *
         (2 / Real.sqrt (2 * τ)) ≤
       8 / Real.sqrt (2 * τ)
-  have hroot : 0 < Real.sqrt (2 * τ) := Real.sqrt_pos.2 (by positivity)
+  have hroot : 0 < Real.sqrt (2 * τ) := Real.sqrt_pos.2 (by linarith)
   calc
     4 / Real.sqrt (2 * τ) +
         (mordellCenteredShiftMagnitude R.shift : ℝ) *
           (2 / Real.sqrt (2 * τ))
         ≤ 4 / Real.sqrt (2 * τ) + 2 * (2 / Real.sqrt (2 * τ)) := by
           exact add_le_add_left
-            (mul_le_mul_of_nonneg_right hshiftR (by positivity)) _
+            (mul_le_mul_of_nonneg_right hshiftR (div_nonneg (by norm_num) hroot.le)) _
     _ = 8 / Real.sqrt (2 * τ) := by ring
 
 /-- Rationality of τ turns the preceding magnitude bound into the simple
@@ -353,13 +350,14 @@ theorem mordellKernelBoundarySignedConcreteMagnitudeBound_le_sqrtD
     (div_le_iff₀ hroot).2 hprodRoot
   have hboundary :=
     mordellKernelBoundarySignedConcreteMagnitudeBound_le_of_arg_abs_le
-      S D boundaryM boundaryN z τ hz hτ harg
+      S D boundaryM boundaryN z τ hz hτ hτpos harg
   calc
     mordellKernelBoundarySignedConcreteMagnitudeBound
         S D boundaryM boundaryN z τ hz hτ (4 / Real.sqrt (2 * τ))
         ≤ 8 / Real.sqrt (2 * τ) := hboundary
-    _ ≤ 8 * Real.sqrt (D : ℝ) := by
-      exact mul_le_mul_of_nonneg_left hrecip (by norm_num)
+    _ = 8 * (1 / Real.sqrt (2 * τ)) := by ring
+    _ ≤ 8 * Real.sqrt (D : ℝ) :=
+      mul_le_mul_of_nonneg_left hrecip (by norm_num)
 
 
 /-- The nonzero theta-boundary kernel has the uniform 8√D magnitude bound

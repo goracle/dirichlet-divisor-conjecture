@@ -44,7 +44,7 @@ theorem nearBudget_le (K s D e l T : ℕ) (ρ W a b t x₀ w z h R : ℝ) (k₀ 
   have hbin : ∀ r : ℕ, ∑ i ∈ range (r + 1), ((r.choose i : ℕ) : ℝ) * |x₀| ^ (r - i) =
       (|x₀| + 1) ^ r := by
     intro r
-    rw [add_comm, add_pow]
+    rw [show |x₀| + 1 = 1 + |x₀| from add_comm _ _, add_pow]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [one_pow, one_mul, mul_comm]
   have hcoef : ∀ r : ℕ, ‖(2 * (Real.pi : ℂ) * Complex.I * (t : ℂ)) ^ r / (r.factorial : ℂ)‖ =
@@ -72,7 +72,9 @@ theorem nearBudget_le (K s D e l T : ℕ) (ρ W a b t x₀ w z h R : ℝ) (k₀ 
     _ = ζ * ∑ r ∈ range T, (2 * Real.pi * |t| * (|x₀| + 1)) ^ r / (r.factorial : ℝ) := by
         rw [Finset.mul_sum]
         refine Finset.sum_congr rfl fun r _ => ?_
-        rw [mul_pow]
+        have hmp : (2 * Real.pi * |t| * (|x₀| + 1)) ^ r =
+            (2 * Real.pi * |t|) ^ r * (|x₀| + 1) ^ r := mul_pow _ _ _
+        rw [hmp]
         ring
     _ ≤ ζ * Real.exp (2 * Real.pi * |t| * (|x₀| + 1)) :=
         mul_le_mul_of_nonneg_left
