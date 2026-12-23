@@ -74,6 +74,52 @@ theorem mordellRemainderRateInvFx_coordinates_fits
       (show (-(ratInvRe p P Q vn vd)).natAbs <
         2 ^ mordellRatInvNumeratorBitBudget p P Q vd by simpa using h)
 
+/-- The exact numerator and denominator multiplication trees used by
+ratInvRe, with the actual signed rational numerator vn. -/
+theorem mordellRemainderRateInvProductTemporaries_fits
+    (p P Q : ℕ) (vn : ℤ) (vd : ℕ) :
+    mordellIntMul4Chain_fits
+      (2 ^ p : ℤ) (sqrt2Fx Q : ℤ) (2 ^ P : ℤ) (vd : ℤ)
+      (mordellIntBitWidth (2 ^ p : ℤ))
+      (mordellIntBitWidth (sqrt2Fx Q : ℤ))
+      (mordellIntBitWidth (2 ^ P : ℤ))
+      (mordellIntBitWidth (vd : ℤ))
+      (mordellIntBitWidth_spec (2 ^ p : ℤ))
+      (mordellIntBitWidth_spec (sqrt2Fx Q : ℤ))
+      (mordellIntBitWidth_spec (2 ^ P : ℤ))
+      (mordellIntBitWidth_spec (vd : ℤ)) ∧
+    mordellIntMul4Chain_fits
+      (4 : ℤ) (2 ^ Q : ℤ) (piFx P) vn
+      (mordellIntBitWidth (4 : ℤ))
+      (mordellIntBitWidth (2 ^ Q : ℤ))
+      (mordellIntBitWidth (piFx P))
+      (mordellIntBitWidth vn)
+      (mordellIntBitWidth_spec (4 : ℤ))
+      (mordellIntBitWidth_spec (2 ^ Q : ℤ))
+      (mordellIntBitWidth_spec (piFx P))
+      (mordellIntBitWidth_spec vn) := by
+  exact ⟨
+    mordellIntMul4Chain_fits
+      (2 ^ p : ℤ) (sqrt2Fx Q : ℤ) (2 ^ P : ℤ) (vd : ℤ)
+      (mordellIntBitWidth (2 ^ p : ℤ))
+      (mordellIntBitWidth (sqrt2Fx Q : ℤ))
+      (mordellIntBitWidth (2 ^ P : ℤ))
+      (mordellIntBitWidth (vd : ℤ))
+      (mordellIntBitWidth_spec (2 ^ p : ℤ))
+      (mordellIntBitWidth_spec (sqrt2Fx Q : ℤ))
+      (mordellIntBitWidth_spec (2 ^ P : ℤ))
+      (mordellIntBitWidth_spec (vd : ℤ)),
+    mordellIntMul4Chain_fits
+      (4 : ℤ) (2 ^ Q : ℤ) (piFx P) vn
+      (mordellIntBitWidth (4 : ℤ))
+      (mordellIntBitWidth (2 ^ Q : ℤ))
+      (mordellIntBitWidth (piFx P))
+      (mordellIntBitWidth vn)
+      (mordellIntBitWidth_spec (4 : ℤ))
+      (mordellIntBitWidth_spec (2 ^ Q : ℤ))
+      (mordellIntBitWidth_spec (piFx P))
+      (mordellIntBitWidth_spec vn)⟩
+
 /-- Raw input-constructor certificate for ratInvFx, with a shared
 source-derived W covering pi, sqrt2, all scale-power prefixes, both
 rational product trees, and the rounded division. -/
@@ -86,8 +132,7 @@ theorem mordellRemainderRateInvInputRawWorkspace_fits
     mordellAtanInvFx_rawWorkspace_fits P 5 (by norm_num) (by omega) ∧
     mordellAtanInvFx_rawWorkspace_fits P 239 (by norm_num) (by omega) ∧
     mordellSqrt2Fx_rawWorkspace_fits Q ∧
-    mordellWatsonEInputProductTemporaries_fits p P Q 1 1
-      vn.natAbs vd ∧
+    mordellRemainderRateInvProductTemporaries_fits p P Q vn vd ∧
     mordellRdivG_rawTemporaries_fit_under
       (2 ^ p * (sqrt2Fx Q : ℤ) * 2 ^ P * (vd : ℤ))
       (4 * 2 ^ Q * piFx P * vn)
@@ -114,8 +159,8 @@ theorem mordellRemainderRateInvInputRawWorkspace_fits
   have hraw239 :=
     mordellAtanInvFx_rawWorkspace_fits P 239 (by norm_num) (by omega)
   have hsqrt := mordellSqrt2Fx_rawWorkspace_fits Q
-  have hproducts := mordellWatsonEInputProductTemporaries_fits
-    p P Q 1 1 vn.natAbs vd
+  have hproducts := mordellRemainderRateInvProductTemporaries_fits
+    p P Q vn vd
   have hpiPos : 0 < piFx P := mordellPiFx_pos P hP
   have hden : (0 : ℤ) < 4 * 2 ^ Q * piFx P * vn := by positivity
   have hdiv := mordellRdivG_rawTemporaries_fit_under
@@ -264,7 +309,7 @@ words, and the final factorial-times-rate mulR for every index <Jr. -/
 def mordellRemainderWeightStreamWorkspaceBitBudget
     (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ) : ℕ :=
   mordellRemainderRateInvInputWorkspaceBitBudget
-      p P Q vn.natAbs vd +
+      p P Q vn vd +
     mordellRemainderRateInvChainBitBudget p P Q vn vd Jr +
     mordellRemainderRateInvChainMulWorkspaceBitBudget
       p P Q vn vd Jr +
