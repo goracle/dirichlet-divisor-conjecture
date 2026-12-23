@@ -183,7 +183,7 @@ theorem mordellHalflineSelectorWorkspaceParameterEnvelope_le_widthSum
         mordellHalflineSelectorWorkspaceExplicitWidthSum N sn sd M vd := by
     simp [pieces, mordellHalflineSelectorWorkspaceExplicitWidthSum,
       mordellHalflineSelectorWorkspaceEnvelopePieces,
-      mordellNatBitWidthSumBudget]
+      mordellNatBitWidthSumBudget, h4, h3]
     omega
   calc
     mordellHalflineSelectorWorkspaceParameterEnvelope N sn sd M vd
@@ -306,7 +306,7 @@ theorem mordellFalseSelectorCutoffWorkspaceParameterEnvelope_le_widthSum
           N sn sd vd m := by
     simp [pieces, mordellFalseSelectorCutoffWorkspaceExplicitWidthSum,
       mordellFalseSelectorCutoffWorkspaceEnvelopePieces,
-      mordellNatBitWidthSumBudget]
+      mordellNatBitWidthSumBudget, h2, h4, h8]
     omega
   calc
     mordellFalseSelectorCutoffWorkspaceParameterEnvelope N sn sd vd m
