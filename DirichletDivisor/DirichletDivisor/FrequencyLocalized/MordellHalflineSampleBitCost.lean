@@ -513,5 +513,106 @@ theorem mordellHalfAndRemainderTableWeightSchoolbookBitCost_le
       Cword Wrem Jr)
 
 
+
+/-! ## Literal coefficient-input and factorial/rate constructor charges -/
+
+/-- Upper bound for the primitive operations in one call to either
+`mordellHCoefInputFx` or `mordellGaussCoefInputFx`, at any index
+j≤Jr. The count assumes no sharing of `piFx P` between calls.
+
+For the H word it includes piFx^j, 2^(P*j), j!, the two numerator/
+denominator products, the scale-p numerator product, rdivG, and the
+even-index phase work. For the G word it includes (-1)^k, piFx^k,
+sn^k, 2^(P*k), sd^k, k!, their products, the scale-p numerator,
+rdivG, and the parity/index work. The latter expression is the larger
+envelope and is used for both streams. -/
+def mordellCoefInputWordPrimitiveOperationEnvelope
+    (p P Jr : ℕ) : ℕ :=
+  mordellPiConstructionPrimitiveOperations P +
+    P * Jr + 5 * Jr + p + 12
+
+/-- Calls to the Gaussian input constructor: the initial g₀ word and one
+new g_(n+1) word at each persistent coefficient-table stage. -/
+def mordellCoefGaussianInputCallCount (Jr : ℕ) : ℕ :=
+  Jr + 1
+
+/-- Calls to the cosh input constructor: stage n uses h₁ through h_(n+1),
+so a literal non-memoized execution makes 1+...+Jr calls. -/
+def mordellCoefCoshInputCallCount (Jr : ℕ) : ℕ :=
+  Jr * (Jr + 1) / 2
+
+/-- Primitive-operation upper bound for all Gaussian and cosh coefficient
+input calls made by the persistent triangular table. It deliberately
+charges each function call independently, including its own piFx word. -/
+def mordellCoefInputConstructorPrimitiveOperations
+    (p P Jr : ℕ) : ℕ :=
+  (mordellCoefGaussianInputCallCount Jr +
+    mordellCoefCoshInputCallCount Jr) *
+    mordellCoefInputWordPrimitiveOperationEnvelope p P Jr
+
+/-- A weight index j calls ratInvFx once, including its own piFx and
+sqrt2Fx/rational constructor; builds the one-word initial scale and exact
+factorial word; and performs the factorial scale multiplication. The
+j+1 reciprocal-rate chain and its two later rounded products are already
+counted in mordellRemainderTableAndWeightPrimitiveOperations. -/
+def mordellRemainderWeightConstructorPrimitiveOperationEnvelope
+    (p P Q Jr : ℕ) : ℕ :=
+  mordellPiConstructionPrimitiveOperations P +
+    3 * p + P + 2 * Q + Jr + 14
+
+/-- Literal per-index weight-constructor charge over all Jr weights.
+No rateInv or piFx caching is assumed between distinct indices. -/
+def mordellRemainderWeightConstructorPrimitiveOperations
+    (p P Q Jr : ℕ) : ℕ :=
+  Jr * mordellRemainderWeightConstructorPrimitiveOperationEnvelope
+    p P Q Jr
+
+/-- Full primitive-operation ledger for the concrete persistent
+remainder table and weighted sum. It includes the rounded-product and
+exact-addition core, every literal coefficient-input constructor call,
+and every literal per-index rational factorial/rate constructor. -/
+def mordellRemainderFullPrimitiveOperations
+    (p P Q Jr : ℕ) : ℕ :=
+  mordellRemainderTableAndWeightPrimitiveOperations Jr +
+    mordellCoefInputConstructorPrimitiveOperations p P Jr +
+    mordellRemainderWeightConstructorPrimitiveOperations p P Q Jr
+
+/-- Expand the full remainder ledger into its three separately auditable
+components. -/
+theorem mordellRemainderFullPrimitiveOperations_eq
+    (p P Q Jr : ℕ) :
+    mordellRemainderFullPrimitiveOperations p P Q Jr =
+      (17 * Jr ^ 2 + 53 * Jr) +
+      (mordellCoefGaussianInputCallCount Jr +
+        mordellCoefCoshInputCallCount Jr) *
+        mordellCoefInputWordPrimitiveOperationEnvelope p P Jr +
+      Jr * mordellRemainderWeightConstructorPrimitiveOperationEnvelope
+        p P Q Jr := by
+  unfold mordellRemainderFullPrimitiveOperations
+    mordellCoefInputConstructorPrimitiveOperations
+    mordellRemainderWeightConstructorPrimitiveOperations
+  rw [mordellRemainderTableAndWeightPrimitiveOperations_eq]
+  rfl
+
+/-- The full remainder's schoolbook bit-cost model under a Wrem-bit
+contract covering coefficient powers/denominators, pi and rate inputs,
+factorials, and all rounded-product temporaries. -/
+def mordellRemainderFullSchoolbookBitCost
+    (Cword Wrem p P Q Jr : ℕ) : ℕ :=
+  mordellRemainderFullPrimitiveOperations p P Q Jr *
+    (Cword * Wrem ^ 2)
+
+/-- Full remainder bit-cost bound with the repeated constructor costs
+included. Wrem is still explicit pending the raw width certificate for
+the coefficient and factorial/rate construction trees. -/
+theorem mordellRemainderFullSchoolbookBitCost_le
+    (Cword Wrem p P Q Jr : ℕ) :
+    mordellRemainderFullSchoolbookBitCost Cword Wrem p P Q Jr ≤
+      mordellRemainderFullPrimitiveOperations p P Q Jr *
+        Cword * Wrem ^ 2 := by
+  unfold mordellRemainderFullSchoolbookBitCost
+  ring
+
+
 end ThreeTen
 end DirichletDivisor
