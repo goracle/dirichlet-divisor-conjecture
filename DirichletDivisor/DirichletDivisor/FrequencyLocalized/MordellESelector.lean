@@ -308,8 +308,6 @@ theorem mordellEFxEffective_entire_arithmetic_error
       mordellEntireCutoff sn sd vn vd m -
           ⌈2 * mordellW ((sn : ℝ) / sd) ((vn : ℝ) / vd)⌉₊ = m' := by
     rw [← hJ, ← hK]
-    dsimp [m']
-    rfl
   have hPrefix :
       ⌈2 * mordellW σ v⌉₊ + m' =
         mordellEntireCutoff sn sd vn vd m := by
@@ -423,8 +421,6 @@ theorem mordellEFxEffective_error_to_mordellE
         mordellEntireCutoff sn sd vn vd m -
             ⌈2 * mordellW ((sn : ℝ) / sd) ((vn : ℝ) / vd)⌉₊ = m' := by
       rw [← hJ, ← hK]
-      dsimp [m']
-      rfl
     have harith' :
         ‖GFx.val p (mordellEFxEffective p P Q sn sd vn vd m N) -
             entireApprox σ v m'‖ ≤
