@@ -253,5 +253,120 @@ theorem mordellHcoef_even (k : ℕ) :
   rw [mul_pow, htheta]
   ring
 
+
+/-- Absolute power perturbation bound, with a common base bound M ≥ 1. -/
+theorem mordell_abs_pow_sub_le
+    (x y M ε : ℝ) (hM : 1 ≤ M) (hε : 0 ≤ ε)
+    (hx : |x| ≤ M) (hy : |y| ≤ M) (hxy : |x - y| ≤ ε) :
+    ∀ k : ℕ, |x ^ k - y ^ k| ≤ (k : ℝ) * M ^ k * ε := by
+  intro k
+  induction k with
+  | zero =>
+      simp
+  | succ k ih =>
+      have hsplit : x ^ (k + 1) - y ^ (k + 1) =
+          x ^ k * (x - y) + (x ^ k - y ^ k) * y := by ring
+      have hxk : |x ^ k| ≤ M ^ k := by
+        rw [abs_pow]
+        exact pow_le_pow_left₀ (abs_nonneg x) hx k
+      have hfirst : |x ^ k| * |x - y| ≤ M ^ k * ε :=
+        mul_le_mul hxk hxy (abs_nonneg _) (by positivity)
+      have hsecond :
+          |x ^ k - y ^ k| * |y| ≤ (k : ℝ) * M ^ k * ε * M :=
+        mul_le_mul ih hy (abs_nonneg _) (by linarith)
+      have hfactor : 1 + (k : ℝ) * M ≤ ((k + 1 : ℕ) : ℝ) * M := by
+        have hk0 : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
+        nlinarith [mul_nonneg (sub_nonneg.mpr hM) hk0]
+      rw [hsplit, abs_add, abs_mul, abs_mul]
+      calc
+        |x ^ k| * |x - y| + |x ^ k - y ^ k| * |y|
+            ≤ M ^ k * ε + (k : ℝ) * M ^ k * ε * M :=
+              add_le_add hfirst hsecond
+        _ = M ^ k * ε * (1 + (k : ℝ) * M) := by ring
+        _ ≤ M ^ k * ε * (((k + 1 : ℕ) : ℝ) * M) :=
+              mul_le_mul_of_nonneg_left hfactor (mul_nonneg (by positivity) hε)
+        _ = ((k + 1 : ℕ) : ℝ) * M ^ (k + 1) * ε := by
+              rw [pow_succ]
+              push_cast
+              ring
+
+/-- The certified absolute error of the Machin approximation before the final scale-p rounding. -/
+noncomputable def mordellPiApproxError (P : ℕ) : ℝ :=
+  20 * ((P : ℝ) + 1) / 2 ^ P
+
+/-- A common ≥1 bound for both π and the rational Machin approximation. -/
+noncomputable def mordellPiApproxBound (P : ℕ) : ℝ :=
+  1 + Real.pi + mordellPiApproxError P
+
+theorem mordellPiApproxError_nonneg (P : ℕ) :
+    0 ≤ mordellPiApproxError P := by
+  positivity
+
+theorem mordellPiApproxBound_ge_one (P : ℕ) :
+    1 ≤ mordellPiApproxBound P := by
+  unfold mordellPiApproxBound
+  have := mordellPiApproxError_nonneg P
+  linarith [Real.pi_pos]
+
+theorem mordellPiHat_abs_le (P : ℕ) :
+    |(piFx P : ℝ) / 2 ^ P| ≤ mordellPiApproxBound P := by
+  have hpi := piFx_error P
+  have he : 0 ≤ mordellPiApproxError P := mordellPiApproxError_nonneg P
+  have hdecomp :
+      (piFx P : ℝ) / 2 ^ P =
+        ((piFx P : ℝ) / 2 ^ P - Real.pi) + Real.pi := by ring
+  rw [hdecomp]
+  calc
+    |((piFx P : ℝ) / 2 ^ P - Real.pi) + Real.pi|
+        ≤ |(piFx P : ℝ) / 2 ^ P - Real.pi| + |Real.pi| := abs_add _ _
+    _ ≤ mordellPiApproxError P + Real.pi := by
+          rw [abs_of_pos Real.pi_pos]
+          exact add_le_add hpi le_rfl
+    _ ≤ mordellPiApproxBound P := by
+          unfold mordellPiApproxBound
+          linarith
+
+/-- The finite-cutoff perturbation of π^j/j! caused by the rational Machin word. -/
+theorem mordellPiFactorialPower_error
+    (P N j : ℕ) (hj : j ≤ N) :
+    |((piFx P : ℝ) / 2 ^ P) ^ j / (j.factorial : ℝ) -
+        (Real.pi ^ j) / (j.factorial : ℝ)| ≤
+      (N : ℝ) * mordellPiApproxBound P ^ N * mordellPiApproxError P := by
+  let x : ℝ := (piFx P : ℝ) / 2 ^ P
+  let M : ℝ := mordellPiApproxBound P
+  let ε : ℝ := mordellPiApproxError P
+  have hM : 1 ≤ M := by exact mordellPiApproxBound_ge_one P
+  have hε : 0 ≤ ε := by exact mordellPiApproxError_nonneg P
+  have hx : |x| ≤ M := by simpa [x, M, mordellPiApproxBound] using mordellPiHat_abs_le P
+  have hy : |Real.pi| ≤ M := by
+    rw [abs_of_pos Real.pi_pos]
+    unfold M mordellPiApproxBound
+    linarith [mordellPiApproxError_nonneg P]
+  have hxy : |x - Real.pi| ≤ ε := by
+    simpa [x, ε, mordellPiApproxError] using piFx_error P
+  have hpow := mordell_abs_pow_sub_le x Real.pi M ε hM hε hx hy hxy j
+  have hfact : (1 : ℝ) ≤ (j.factorial : ℝ) := by
+    exact_mod_cast (Nat.one_le_factorial j)
+  have hfactpos : (0 : ℝ) < (j.factorial : ℝ) := lt_of_lt_of_le zero_lt_one hfact
+  have hjR : (j : ℝ) ≤ N := by exact_mod_cast hj
+  have hpowM : M ^ j ≤ M ^ N := by
+    exact pow_le_pow_right₀ hM hj
+  have hprod : (j : ℝ) * M ^ j ≤ (N : ℝ) * M ^ N := by
+    exact mul_le_mul hjR hpowM (by positivity) (by positivity)
+  have hprodε :
+      (j : ℝ) * M ^ j * ε ≤ (N : ℝ) * M ^ N * ε :=
+    mul_le_mul_of_nonneg_right hprod hε
+  calc
+    |x ^ j / (j.factorial : ℝ) - Real.pi ^ j / (j.factorial : ℝ)|
+        = |x ^ j - Real.pi ^ j| / (j.factorial : ℝ) := by
+            rw [← sub_div, abs_div, abs_of_pos hfactpos]
+    _ ≤ ((j : ℝ) * M ^ j * ε) / (j.factorial : ℝ) :=
+          div_le_div_of_nonneg_right hpow hfactpos.le
+    _ ≤ (j : ℝ) * M ^ j * ε :=
+          div_le_self (by positivity) hfact
+    _ ≤ (N : ℝ) * M ^ N * ε := hprodε
+    _ = (N : ℝ) * mordellPiApproxBound P ^ N * mordellPiApproxError P := by
+          rfl
+
 end ThreeTen
 end DirichletDivisor
