@@ -2,6 +2,7 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.CubicParamExplicit
 public import DirichletDivisor.FrequencyLocalized.CubicNearRange
+public import DirichletDivisor.FrequencyLocalized.CubicIntervalAssembly
 
 @[expose] public section
 
@@ -47,5 +48,27 @@ theorem far_regime_data (s : ℕ) (hs : 1 ≤ s) (t : ℝ) (ht : 2 * (s : ℝ) �
     have h := abs_sub_abs_le_abs_sub t (k : ℝ)
     rw [abs_of_nonneg (Nat.cast_nonneg k : (0 : ℝ) ≤ k)] at h
     linarith
+
+/-- **Explicit far regime (`|t| ≥ 2s`).**  With centre and radius `(s-1)/2`, the pole ratio is
+`ρ = R/|t-k₀| ≤ 1/3`, the halving time is `m = 1` and `W = 1`: a single far evaluation is
+within `η` as soon as `(K, D, e)` meets the explicit conditions at target `η/(1+c)` for each
+pole order. -/
+theorem far_regime_explicit (K s D e l : ℕ) (hK : 0 < K) (hsK : s ≤ K) (hs1 : 1 ≤ s)
+    (a b t w z : ℝ) (ht : 2 * (s : ℝ) ≤ |t|) (η : ℝ) (hη : 0 < η)
+    (hP : ∀ i ∈ Finset.range (l + 1),
+      ExplicitParams s (l - i + 1) ((((s : ℝ) - 1) / 2) / |t - ((s : ℝ) - 1) / 2|) (1 / (1 : ℝ))
+        (t : ℂ) ((((s : ℝ) - 1) / 2 : ℝ) : ℂ) (η / (1 + farWeightSum l w z)) K D e 1) :
+    ‖(∫ x in w..z, quadSumF s a b x * (((x : ℂ)) ^ l * unitPhase (t * x))) -
+        farEval K s D e l t w z ((((s : ℝ) - 1) / 2 : ℝ) : ℂ)
+          ⌊(a - z) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋ ⌊(a - w) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋‖ ≤ η := by
+  obtain ⟨hR, hd, hρ, hδ⟩ := far_regime_data s hs1 t ht
+  have hs1' : (1 : ℝ) ≤ s := by exact_mod_cast hs1
+  have hR0 : 0 ≤ ((s : ℝ) - 1) / 2 := by linarith
+  obtain ⟨h0, h1, -⟩ := pole_ratio_bound s t (((s : ℝ) - 1) / 2) (((s : ℝ) - 1) / 2) hR0 hR hd
+  refine (far_piece_eval_error_of_dist K s D e l hK hsK a b t w z (((s : ℝ) - 1) / 2)
+    (((s : ℝ) - 1) / 2) 1 hR0 hR hd one_pos hδ
+    ⌊(a - z) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋ ⌊(a - w) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋).trans ?_
+  exact far_budget_explicit s l _ (1 / (1 : ℝ)) h0 h1 1 (by simpa using hρ.trans (by norm_num))
+    (by norm_num) a b t w z _ (pole_tau_ne t _ _ hR0 hd) η hη K D e hP
 
 end DirichletDivisor.ThreeTen
