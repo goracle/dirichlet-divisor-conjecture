@@ -188,3 +188,26 @@ The umbrella imports ThetaRationalPhase.lean. The amplitude, complete
 prefactor word, boundary multiplication and their explicit error ledgers
 are source-added but still await local Lean validation. No evaluator
 bit-cost certificate is claimed.
+
+## 2026-12-23: concrete integer words for the Mordell h/g inputs
+
+Added MordellCoefFixedPointInputs.lean and imported it into the frequency-localized
+umbrella. The input streams expected by mordellCoefFxTable are no longer just
+arbitrary functions:
+
+- The Gaussian input g_(2k) is formed by one rounded integer division of
+  (-1)^k*piFx(P)^k*sn^k*2^p by
+  2^(P*k)*sd^k*k!, for the exact rational parameter sigma=sn/sd.
+- The cosh input h_j is zero at odd j. At j=2k it is formed from
+  piFx(P)^j*2^p divided by 2^(P*j)*j!, followed by the exact four-cycle
+  component rotation i^k.
+
+The module also proves a general real-rational-to-GFx conversion estimate:
+one rounded integer division contributes at most 2^(-(p+1)) to the
+represented real value. The h/g real input words are proved to equal the
+corresponding expressions with pi replaced by the Machin rational piHat.
+The remaining analytic input-error step is to propagate
+|piHat-pi| through those powers with uniform bounds on the finite
+coefficient range, then feed the resulting finite error budgets into the
+persistent coefficient-table theorem. No full Mordell remainder or
+low-mode bit-cost certificate is claimed yet.
