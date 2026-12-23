@@ -146,5 +146,81 @@ theorem fft_state_int_bound (T p : ℕ) (w : ℕ → ZMod (2 ^ T) → GFx) (ε W
           2 ^ p :=
   gfx_abs_le_of_norm_le p _ _ (fft_state_word_bound T p w ε W hε hw x0 hW k i)
 
+theorem fftFactors_flatMap_length (l : List ℕ) :
+    (l.flatMap fun i => [FFTFactor.bfly (i + 1), FFTFactor.tw (i + 1)]).length =
+      2 * l.length := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    simp only [List.flatMap_cons, List.length_append, ih, List.length_cons]
+    omega
+
+theorem fftFactors_length (T : ℕ) : (fftFactors T).length = 2 * T + 1 := by
+  unfold fftFactors
+  rw [List.length_append, fftFactors_flatMap_length]
+  simp
+
+/-- **Explicit power-of-two width of the FFT.**  If the input words have value sup-norm at most
+the natural number `X`, the twiddle accuracy satisfies `ε · 2^{2T+1} X ≤ 1` and `ε ≤ 1`, then every
+word (real and imaginary part) of every intermediate FFT state has absolute value at most
+`2^(p + 2(2T+1) + ⌈log₂ (X + 2(2T+1))⌉)`: that is `p + 4T + 2 + clog₂(X + 4T + 2)` bits. -/
+theorem fft_int_bound_pow2 (T p : ℕ) (w : ℕ → ZMod (2 ^ T) → GFx) (ε : ℝ) (X : ℕ)
+    (hε : 0 ≤ ε) (hε1 : ε ≤ 1) (hεW : ε * (2 ^ (2 * T + 1) * (X : ℝ)) ≤ 1)
+    (hw : ∀ n, 1 ≤ n → n ≤ T → ∀ i, ‖GFx.val p (w n i) - TauCeti.twiddleMatrix T n i i‖ ≤ ε)
+    (x0 : ZMod (2 ^ T) → GFx) (hX : ‖gfxEv p x0‖ ≤ (X : ℝ)) (k : ℕ) (i : ZMod (2 ^ T)) :
+    |((fxEvalMX ((fftMachinePairs T p w).drop k) x0 i).re : ℝ)| ≤
+        2 ^ (p + 2 * (2 * T + 1) + Nat.clog 2 (X + 2 * (2 * T + 1))) ∧
+      |((fxEvalMX ((fftMachinePairs T p w).drop k) x0 i).im : ℝ)| ≤
+        2 ^ (p + 2 * (2 * T + 1) + Nat.clog 2 (X + 2 * (2 * T + 1))) := by
+  set n : ℕ := 2 * T + 1 with hn
+  have hX0 : (0 : ℝ) ≤ X := Nat.cast_nonneg X
+  have hW : 2 ^ (fftFactors T).length * ‖gfxEv p x0‖ ≤ 2 ^ n * (X : ℝ) := by
+    rw [fftFactors_length]
+    exact mul_le_mul_of_nonneg_left hX (by positivity)
+  have h := fft_state_int_bound T p w ε (2 ^ n * (X : ℝ)) hε hw x0 hW k i
+  rw [fftFactors_length] at h
+  have hsum : ∑ j ∈ Finset.range n, (2 + ε) ^ j ≤ (n : ℝ) * 3 ^ n := by
+    calc ∑ j ∈ Finset.range n, (2 + ε) ^ j ≤ ∑ j ∈ Finset.range n, (3 : ℝ) ^ n :=
+          Finset.sum_le_sum fun j hj =>
+            (pow_le_pow_left₀ (by positivity) (by linarith) j).trans
+              (pow_le_pow_right₀ (by norm_num) (Finset.mem_range.1 hj).le)
+      _ = (n : ℝ) * 3 ^ n := by simp
+  have hp1 : (1 : ℝ) / 2 ^ p ≤ 1 :=
+    (div_le_one (by positivity)).2 (one_le_pow₀ (by norm_num))
+  have hcoef : 1 / 2 ^ p + ε * (2 ^ n * (X : ℝ)) ≤ 2 := by linarith
+  have hS0 : 0 ≤ ∑ j ∈ Finset.range n, (2 + ε) ^ j :=
+    Finset.sum_nonneg fun j _ => by positivity
+  have hprod : (1 / 2 ^ p + ε * (2 ^ n * (X : ℝ))) * ∑ j ∈ Finset.range n, (2 + ε) ^ j ≤
+      2 * ((n : ℝ) * 3 ^ n) :=
+    mul_le_mul hcoef hsum hS0 (by norm_num)
+  have h23 : (2 : ℝ) ^ n ≤ 3 ^ n := pow_le_pow_left₀ (by norm_num) (by norm_num) n
+  have h34 : (3 : ℝ) ^ n ≤ 4 ^ n := pow_le_pow_left₀ (by norm_num) (by norm_num) n
+  have hB : 2 ^ n * (X : ℝ) + (1 / 2 ^ p + ε * (2 ^ n * (X : ℝ))) *
+        ∑ j ∈ Finset.range n, (2 + ε) ^ j ≤ 2 ^ (2 * n) * 2 ^ Nat.clog 2 (X + 2 * n) := by
+    have hc : (X : ℝ) + 2 * n ≤ 2 ^ Nat.clog 2 (X + 2 * n) := by
+      have := Nat.le_pow_clog (b := 2) (by norm_num) (X + 2 * n)
+      exact_mod_cast this
+    have h4 : (4 : ℝ) ^ n = 2 ^ (2 * n) := by
+      rw [pow_mul]; norm_num
+    have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    calc 2 ^ n * (X : ℝ) + (1 / 2 ^ p + ε * (2 ^ n * (X : ℝ))) *
+          ∑ j ∈ Finset.range n, (2 + ε) ^ j
+        ≤ 3 ^ n * (X : ℝ) + 2 * ((n : ℝ) * 3 ^ n) :=
+          add_le_add (mul_le_mul_of_nonneg_right h23 hX0) hprod
+      _ = 3 ^ n * ((X : ℝ) + 2 * n) := by ring
+      _ ≤ 4 ^ n * ((X : ℝ) + 2 * n) :=
+          mul_le_mul_of_nonneg_right h34 (by positivity)
+      _ ≤ 4 ^ n * 2 ^ Nat.clog 2 (X + 2 * n) :=
+          mul_le_mul_of_nonneg_left hc (by positivity)
+      _ = 2 ^ (2 * n) * 2 ^ Nat.clog 2 (X + 2 * n) := by rw [h4]
+  have hfin : (2 ^ n * (X : ℝ) + (1 / 2 ^ p + ε * (2 ^ n * (X : ℝ))) *
+        ∑ j ∈ Finset.range n, (2 + ε) ^ j) * 2 ^ p ≤
+      2 ^ (p + 2 * n + Nat.clog 2 (X + 2 * n)) := by
+    calc _ ≤ (2 ^ (2 * n) * 2 ^ Nat.clog 2 (X + 2 * n)) * 2 ^ p :=
+          mul_le_mul_of_nonneg_right hB (by positivity)
+      _ = 2 ^ (p + 2 * n + Nat.clog 2 (X + 2 * n)) := by
+          rw [← pow_add, ← pow_add]; congr 1; ring
+  exact ⟨h.1.trans hfin, h.2.trans hfin⟩
+
 end ThreeTen
 end DirichletDivisor
