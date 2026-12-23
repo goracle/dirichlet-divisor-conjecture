@@ -563,11 +563,11 @@ noncomputable def mordellRapproxWeightFxRatErrorSum
 
 /-- Exact norm envelope for one analytic factorial/rate weight, using
 the bound ‖rate⁻¹‖ ≤ 1/(6v). -/
-def mordellRapproxWeightNormBound (u : ℝ) (K j : ℕ) : ℝ :=
+noncomputable def mordellRapproxWeightNormBound (u : ℝ) (K j : ℕ) : ℝ :=
   (j.factorial : ℝ) * (1 / (6 * (u + K))) ^ (j + 1)
 
 /-- Uniform norm envelope summed over the finite Taylor range. -/
-def mordellRapproxWeightFxRatNormSum
+noncomputable def mordellRapproxWeightFxRatNormSum
     (Jr : ℕ) (u : ℝ) (K : ℕ) : ℝ :=
   ∑ j ∈ Finset.range Jr, mordellRapproxWeightNormBound u K j
 
