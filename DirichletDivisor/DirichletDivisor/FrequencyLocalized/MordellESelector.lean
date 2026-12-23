@@ -459,7 +459,7 @@ theorem mordellWatsonFxBudget_of_power_precision
   have hcross : (4 * (N : ℝ) + 2) * σ ≤ Real.pi * v ^ 2 := by
     have hWatson' : 4 * (N : ℝ) + 2 ≤ Real.pi * v ^ 2 / σ := by
       simpa [mordellW] using hWatson
-    exact (div_le_iff₀ hσ).1 hWatson'
+    exact (le_div_iff₀ hσ).1 hWatson'
   have hratio : (N : ℝ) * σ / v ^ 2 ≤ Real.pi / 4 := by
     rw [div_le_iff₀ hv2]
     nlinarith [hcross]
@@ -473,7 +473,7 @@ theorem mordellWatsonFxBudget_of_power_precision
     have heq :
         2 * (N : ℝ) * (1 / 2 : ℝ) ^ (p + 1) =
           (N : ℝ) / (2 : ℝ) ^ p := by
-      rw [pow_succ]
+      rw [pow_succ, one_div, inv_pow]
       field_simp
       <;> ring
     rw [heq]
