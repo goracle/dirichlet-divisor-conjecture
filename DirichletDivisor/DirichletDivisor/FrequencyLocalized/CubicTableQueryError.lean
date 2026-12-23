@@ -28,26 +28,26 @@ namespace DirichletDivisor
 namespace ThreeTen
 
 /-- Coefficientwise domination `‖P_m‖ ≤ R_m`. -/
-def CoeffDom (P R : ℝ[X]) : Prop := ∀ m, ‖P.coeff m‖ ≤ R.coeff m
+def RealCoeffDom (P R : ℝ[X]) : Prop := ∀ m, ‖P.coeff m‖ ≤ R.coeff m
 
-theorem CoeffDom.nonneg {P R : ℝ[X]} (h : CoeffDom P R) (m : ℕ) : 0 ≤ R.coeff m :=
+theorem RealCoeffDom.nonneg {P R : ℝ[X]} (h : RealCoeffDom P R) (m : ℕ) : 0 ≤ R.coeff m :=
   le_trans (norm_nonneg _) (h m)
 
-theorem CoeffDom.mul {P P' R R' : ℝ[X]} (h : CoeffDom P R) (h' : CoeffDom P' R') :
-    CoeffDom (P * P') (R * R') := by
+theorem RealCoeffDom.mul {P P' R R' : ℝ[X]} (h : RealCoeffDom P R) (h' : RealCoeffDom P' R') :
+    RealCoeffDom (P * P') (R * R') := by
   intro m
   rw [Polynomial.coeff_mul, Polynomial.coeff_mul]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun x _ => ?_)
   rw [norm_mul]
   exact mul_le_mul (h x.1) (h' x.2) (norm_nonneg _) (h.nonneg _)
 
-theorem CoeffDom.add {P P' R R' : ℝ[X]} (h : CoeffDom P R) (h' : CoeffDom P' R') :
-    CoeffDom (P + P') (R + R') := by
+theorem RealCoeffDom.add {P P' R R' : ℝ[X]} (h : RealCoeffDom P R) (h' : RealCoeffDom P' R') :
+    RealCoeffDom (P + P') (R + R') := by
   intro m
   rw [Polynomial.coeff_add, Polynomial.coeff_add]
   exact (norm_add_le _ _).trans (add_le_add (h m) (h' m))
 
-theorem CoeffDom.pow {P R : ℝ[X]} (h : CoeffDom P R) (n : ℕ) : CoeffDom (P ^ n) (R ^ n) := by
+theorem RealCoeffDom.pow {P R : ℝ[X]} (h : RealCoeffDom P R) (n : ℕ) : RealCoeffDom (P ^ n) (R ^ n) := by
   induction n with
   | zero =>
     intro m
@@ -57,23 +57,23 @@ theorem CoeffDom.pow {P R : ℝ[X]} (h : CoeffDom P R) (n : ℕ) : CoeffDom (P ^
     rw [pow_succ, pow_succ]
     exact ih.mul h
 
-theorem coeffDom_monomial (a : ℝ) (k : ℕ) : CoeffDom (C a * X ^ k) (C |a| * X ^ k) := by
+theorem realCoeffDom_monomial (a : ℝ) (k : ℕ) : RealCoeffDom (C a * X ^ k) (C |a| * X ^ k) := by
   intro m
   rw [Polynomial.coeff_C_mul_X_pow, Polynomial.coeff_C_mul_X_pow]
   split_ifs <;> simp
 
-theorem coeffDom_cubicOffset (a b c : ℝ) :
-    CoeffDom (cubicOffsetPoly a b c) (cubicOffsetPoly |a| |b| |c|) := by
-  have h1 := coeffDom_monomial a 1
+theorem realCoeffDom_cubicOffset (a b c : ℝ) :
+    RealCoeffDom (cubicOffsetPoly a b c) (cubicOffsetPoly |a| |b| |c|) := by
+  have h1 := realCoeffDom_monomial a 1
   rw [pow_one] at h1
   unfold cubicOffsetPoly
-  exact (h1.add (coeffDom_monomial b 2)).add (coeffDom_monomial c 3)
+  exact (h1.add (realCoeffDom_monomial b 2)).add (realCoeffDom_monomial c 3)
 
 /-- The `ℓ¹` mass of the first `3n+1` coefficients of `Qⁿ`. -/
 theorem cubicOffset_pow_l1_le (a b c : ℝ) (n : ℕ) :
     ∑ r ∈ Finset.range (3 * n + 1), ‖((cubicOffsetPoly a b c) ^ n).coeff r‖ ≤
       (|a| + |b| + |c|) ^ n := by
-  have hd := (coeffDom_cubicOffset a b c).pow n
+  have hd := (realCoeffDom_cubicOffset a b c).pow n
   have h1 : ∑ r ∈ Finset.range (3 * n + 1), ‖((cubicOffsetPoly a b c) ^ n).coeff r‖ ≤
       ∑ r ∈ Finset.range (3 * n + 1), ((cubicOffsetPoly |a| |b| |c|) ^ n).coeff r :=
     Finset.sum_le_sum fun r _ => hd r
