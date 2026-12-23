@@ -67,7 +67,7 @@ theorem coeff_succ_pow (δ₁ δ₂ δ₃ : ℝ) (n r : ℕ) :
         if k ≤ r then P.coeff (r - k) * a else 0 := by
     intro P a k
     rw [← mul_assoc, Polynomial.coeff_mul_X_pow', Polynomial.coeff_mul_C]
-    split_ifs <;> rfl
+    try (split_ifs <;> rfl)
   conv_lhs => rw [pow_succ]
   conv_lhs => rw [hQ]
   rw [mul_add, mul_add, Polynomial.coeff_add, Polynomial.coeff_add, key, key, key]
