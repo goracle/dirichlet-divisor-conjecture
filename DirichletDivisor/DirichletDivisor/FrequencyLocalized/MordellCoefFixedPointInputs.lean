@@ -270,21 +270,26 @@ theorem mordell_abs_pow_sub_le
         rw [abs_pow]
         exact pow_le_pow_left₀ (abs_nonneg x) hx k
       have hfirst : |x ^ k| * |x - y| ≤ M ^ k * ε :=
-        mul_le_mul hxk hxy (abs_nonneg _) (by positivity)
+        mul_le_mul hxk hxy (abs_nonneg _) (pow_nonneg (by linarith) k)
       have hsecond :
           |x ^ k - y ^ k| * |y| ≤ (k : ℝ) * M ^ k * ε * M :=
-        mul_le_mul ih hy (abs_nonneg _) (by linarith)
+        mul_le_mul ih hy (abs_nonneg _)
+          (mul_nonneg (mul_nonneg (Nat.cast_nonneg k) (pow_nonneg (by linarith) k)) hε)
       have hfactor : 1 + (k : ℝ) * M ≤ ((k + 1 : ℕ) : ℝ) * M := by
         have hk0 : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
+        push_cast
         nlinarith [mul_nonneg (sub_nonneg.mpr hM) hk0]
-      rw [hsplit, abs_add, abs_mul, abs_mul]
+      rw [hsplit]
+      refine (abs_add_le _ _).trans ?_
+      rw [abs_mul, abs_mul]
       calc
         |x ^ k| * |x - y| + |x ^ k - y ^ k| * |y|
             ≤ M ^ k * ε + (k : ℝ) * M ^ k * ε * M :=
               add_le_add hfirst hsecond
         _ = M ^ k * ε * (1 + (k : ℝ) * M) := by ring
         _ ≤ M ^ k * ε * (((k + 1 : ℕ) : ℝ) * M) :=
-              mul_le_mul_of_nonneg_left hfactor (mul_nonneg (by positivity) hε)
+              mul_le_mul_of_nonneg_left hfactor
+                (mul_nonneg (pow_nonneg (by linarith) k) hε)
         _ = ((k + 1 : ℕ) : ℝ) * M ^ (k + 1) * ε := by
               rw [pow_succ]
               push_cast
@@ -300,6 +305,7 @@ noncomputable def mordellPiApproxBound (P : ℕ) : ℝ :=
 
 theorem mordellPiApproxError_nonneg (P : ℕ) :
     0 ≤ mordellPiApproxError P := by
+  unfold mordellPiApproxError
   positivity
 
 theorem mordellPiApproxBound_ge_one (P : ℕ) :
@@ -318,7 +324,7 @@ theorem mordellPiHat_abs_le (P : ℕ) :
   rw [hdecomp]
   calc
     |((piFx P : ℝ) / 2 ^ P - Real.pi) + Real.pi|
-        ≤ |(piFx P : ℝ) / 2 ^ P - Real.pi| + |Real.pi| := abs_add _ _
+        ≤ |(piFx P : ℝ) / 2 ^ P - Real.pi| + |Real.pi| := abs_add_le _ _
     _ ≤ mordellPiApproxError P + Real.pi := by
           rw [abs_of_pos Real.pi_pos]
           exact add_le_add hpi le_rfl
@@ -346,7 +352,7 @@ theorem mordellPiFactorialPower_error
     simpa [x, ε, mordellPiApproxError] using piFx_error P
   have hpow := mordell_abs_pow_sub_le x Real.pi M ε hM hε hx hy hxy j
   have hfact : (1 : ℝ) ≤ (j.factorial : ℝ) := by
-    exact_mod_cast (Nat.one_le_factorial j)
+    exact_mod_cast Nat.succ_le_of_lt (Nat.factorial_pos j)
   have hfactpos : (0 : ℝ) < (j.factorial : ℝ) := lt_of_lt_of_le zero_lt_one hfact
   have hjR : (j : ℝ) ≤ N := by exact_mod_cast hj
   have hpowM : M ^ j ≤ M ^ N := by

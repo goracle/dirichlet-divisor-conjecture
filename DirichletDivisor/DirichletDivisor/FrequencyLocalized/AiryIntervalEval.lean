@@ -24,7 +24,7 @@ namespace ThreeTen
 theorem airy_curv_sign_right (c η4 a b : ℝ) (hc : c ≠ 0) (ham : -η4 / (3 * c) ≤ a) :
     (∀ x ∈ Set.Icc a b, 0 ≤ 6 * c * x + 2 * η4) ∨
       (∀ x ∈ Set.Icc a b, 6 * c * x + 2 * η4 ≤ 0) := by
-  have hη : η4 = -(3 * c * (-η4 / (3 * c))) := by field_simp; ring
+  have hη : η4 = -(3 * c * (-η4 / (3 * c))) := by field_simp
   have hcurv : ∀ x : ℝ, 6 * c * x + 2 * η4 = 6 * c * (x - (-η4 / (3 * c))) := fun x => by
     nth_rewrite 1 [hη]; ring
   rcases lt_or_gt_of_ne hc with hn | hp
@@ -42,7 +42,7 @@ theorem airy_curv_sign_right (c η4 a b : ℝ) (hc : c ≠ 0) (ham : -η4 / (3 *
 theorem airy_curv_sign_left (c η4 a b : ℝ) (hc : c ≠ 0) (hmb : b ≤ -η4 / (3 * c)) :
     (∀ x ∈ Set.Icc a b, 0 ≤ 6 * c * x + 2 * η4) ∨
       (∀ x ∈ Set.Icc a b, 6 * c * x + 2 * η4 ≤ 0) := by
-  have hη : η4 = -(3 * c * (-η4 / (3 * c))) := by field_simp; ring
+  have hη : η4 = -(3 * c * (-η4 / (3 * c))) := by field_simp
   have hcurv : ∀ x : ℝ, 6 * c * x + 2 * η4 = 6 * c * (x - (-η4 / (3 * c))) := fun x => by
     nth_rewrite 1 [hη]; ring
   rcases lt_or_gt_of_ne hc with hn | hp
