@@ -347,8 +347,10 @@ theorem mordellEFxEffectiveCoreAndInputWorkspaceBitBudget_le_parameter
     mordellHalflineECoreAndInputWorkspaceParameterEnvelope
   exact max_le_max hcore hinput
 
-/-- The full effective E workspace, including selector and cutoff
-temporaries, is bounded by an explicit expression in M. -/
+/-- The full effective E workspace is bounded by a max of the
+core/input envelope, selector envelope, and the branch-sensitive
+false-selector cutoff envelope. The raw cutoff workspace no longer
+depends on M. -/
 def mordellHalflineEFullWorkspaceParameterEnvelope
     (p P Q m N sn sd M vd : ℕ) : ℕ :=
   max
@@ -357,13 +359,15 @@ def mordellHalflineEFullWorkspaceParameterEnvelope
     (max
       (mordellHalflineSelectorWorkspaceParameterEnvelope
         N sn sd M vd)
-      (mordellHalflineCutoffWorkspaceParameterEnvelope
-        sn sd M vd m))
+      (mordellFalseSelectorCutoffWorkspaceParameterEnvelope
+        N sn sd vd m))
 
 /-- Pointwise full-workspace domination for every sample numerator
-vn≤M, retaining both dispatcher branches. -/
+vn≤M. In the fallback branch, positivity of sd lets selector failure
+bound every cutoff-constructor word independently of M. -/
 theorem mordellEFxEffectiveFullWorkspaceBitBudget_le_parameter
-    (p P Q m N sn sd vn vd M : ℕ) (hvn : vn ≤ M) :
+    (p P Q m N sn sd vn vd M : ℕ) (hsd : 0 < sd)
+    (hvn : vn ≤ M) :
     mordellEFxEffectiveFullWorkspaceBitBudget
       p P Q m N sn sd vn vd ≤
     mordellHalflineEFullWorkspaceParameterEnvelope
@@ -373,17 +377,28 @@ theorem mordellEFxEffectiveFullWorkspaceBitBudget_le_parameter
   have hselector :=
     mordellWatsonSelectorWorkspaceBitBudget_le_parameter
       N sn sd vn M vd hvn
-  have hcutoff :=
-    mordellEntireCutoffWorkspaceBitBudget_le_parameter
-      sn sd vn vd m M hvn
-  unfold mordellEFxEffectiveFullWorkspaceBitBudget
-    mordellHalflineEFullWorkspaceParameterEnvelope
-  exact max_le_max hcore (max_le_max hselector hcutoff)
+  cases hsel : mordellWatsonSafeSelector N sn sd vn vd with
+  | true =>
+      unfold mordellEFxEffectiveFullWorkspaceBitBudget
+      rw [hsel]
+      unfold mordellHalflineEFullWorkspaceParameterEnvelope
+      exact max_le_max hcore
+        (max_le_max hselector (Nat.zero_le _))
+  | false =>
+      have hcutoff :=
+        mordellEntireCutoffWorkspaceBitBudget_le_of_selector_false
+          N sn sd vn vd m hsd hsel
+      unfold mordellEFxEffectiveFullWorkspaceBitBudget
+      rw [hsel]
+      unfold mordellHalflineEFullWorkspaceParameterEnvelope
+      exact max_le_max hcore (max_le_max hselector hcutoff)
 
 /-- The maximum complete E workspace over all numerators up to the
-half-line parameter M is now bounded by one explicit parameter formula. -/
+half-line parameter M is now bounded by one explicit parameter formula.
+The positive denominator hypothesis is the one used by the analytic
+half-line evaluator and is needed to exploit selector failure. -/
 theorem mordellHalflineParameterEWorkspaceMax_le_explicit
-    (p P Q m N sn sd : ℕ) (un : ℤ) (ud K : ℕ) :
+    (p P Q m N sn sd : ℕ) (hsd : 0 < sd) (un : ℤ) (ud K : ℕ) :
     mordellHalflineParameterEWorkspaceMax
       p P Q m N sn sd un ud K ≤
     mordellHalflineEFullWorkspaceParameterEnvelope
@@ -395,7 +410,7 @@ theorem mordellHalflineParameterEWorkspaceMax_le_explicit
   simpa [mordellEFxEffectiveSampleWorkspace] using
     (mordellEFxEffectiveFullWorkspaceBitBudget_le_parameter
       p P Q m N sn sd vn (2 * ud)
-      (mordellHalflineShiftNumeratorParameterBound un ud K) hvn)
+      (mordellHalflineShiftNumeratorParameterBound un ud K) hsd hvn)
 
 end ThreeTen
 end DirichletDivisor
