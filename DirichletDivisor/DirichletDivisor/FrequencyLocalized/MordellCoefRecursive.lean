@@ -102,7 +102,14 @@ theorem mordellCoefRecSeq_succ_head_eq (σ : ℝ) (n : ℕ)
               mordellHcoef (i + 1) * mordellCoef σ (n - i) := by ring
       _ = mordellGaussCoef σ (n + 1) -
             ∑ i ∈ Finset.range (n + 1),
-              mordellHcoef (i + 1) * mordellCoef σ (n - i) := by rw [hconv']
+              mordellHcoef (i + 1) * mordellCoef σ (n - i) := by
+        rw [show
+          mordellCoef σ (n + 1) +
+              (∑ i ∈ Finset.range (n + 1),
+                mordellHcoef (i + 1) * mordellCoef σ (n - i)) =
+            (∑ i ∈ Finset.range (n + 1),
+                mordellHcoef (i + 1) * mordellCoef σ (n - i)) +
+              mordellCoef σ (n + 1) by ring, hconv']
   rw [hrecSum, hformula]
 
 /-- Every entry at a finite stage is the corresponding analytic Taylor coefficient. -/
