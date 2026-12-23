@@ -489,6 +489,244 @@ def mordellRemainderCoefficientInputWorkspaceBitBudget
     (mordellHCoefInputWorkspaceBitBudget p P Jr)
     (mordellGaussCoefInputWorkspaceBitBudget p P sn sd Jr)
 
+/-- Any signed integer word in a finite range fits the binary width
+stored by mordellRemainderIntRangeMax, and hence by any larger workspace. -/
+theorem mordellRemainderIntRangeWord_fits
+    (n j W : ℕ) (f : ℕ → ℤ) (hj : j ≤ n)
+    (hW : mordellRemainderIntRangeMax n f ≤ W) :
+    (f j).natAbs < 2 ^ W := by
+  have hbits := mordellRemainderIntRangeMax_ge n j f hj
+  exact lt_of_lt_of_le (mordellIntBitWidth_spec (f j))
+    (mordellTwoPow_mono (le_trans hbits hW))
+
+/-- A natural-valued finite range maximum bounds every member of the
+range. This is used for the per-index rdivG workspace budgets. -/
+theorem mordellRemainderNatRangeValue_le
+    (n j : ℕ) (f : ℕ → ℕ) (hj : j ≤ n) :
+    f j ≤ mordellRemainderNatRangeMax n f :=
+  mordellRemainderNatRangeMax_ge n j f hj
+
+/-! ## All literal intermediate words in the H coefficient input -/
+
+/-- Every power, factorial, numerator/denominator product, scale prefix,
+and rdivG workspace parameter used by the actual H coefficient input
+constructor fits its finite-range workspace. -/
+theorem mordellHCoefInputIntermediateWords_fit
+    (p P Jr j : ℕ) (hj : j ≤ Jr) :
+    let W := mordellHCoefInputWorkspaceBitBudget p P Jr
+    ((piFx P) ^ j).natAbs < 2 ^ W ∧
+    ((2 : ℤ) ^ (P * j)).natAbs < 2 ^ W ∧
+    (j.factorial : ℤ).natAbs < 2 ^ W ∧
+    (mordellHInputNumerator P j).natAbs < 2 ^ W ∧
+    (mordellHInputDenominator P j).natAbs < 2 ^ W ∧
+    (mordellHInputNumerator P j * (2 : ℤ) ^ p).natAbs < 2 ^ W ∧
+    ((2 : ℤ) ^ p).natAbs < 2 ^ W ∧
+    mordellRdivGWorkspaceBitBudget
+      (mordellIntBitWidth
+        (mordellHInputNumerator P j * (2 : ℤ) ^ p))
+      (mordellIntBitWidth (mordellHInputDenominator P j)) ≤ W := by
+  let W := mordellHCoefInputWorkspaceBitBudget p P Jr
+  have hPiMax : mordellRemainderIntRangeMax Jr
+      (fun i => (piFx P) ^ i) ≤ W := by
+    dsimp [W, mordellHCoefInputWorkspaceBitBudget]
+    omega
+  have hDyadicMax : mordellRemainderIntRangeMax (P * Jr)
+      (fun i => (2 : ℤ) ^ i) ≤ W := by
+    dsimp [W, mordellHCoefInputWorkspaceBitBudget]
+    omega
+  have hFactMax : mordellRemainderIntRangeMax Jr
+      (fun i => (i.factorial : ℤ)) ≤ W := by
+    dsimp [W, mordellHCoefInputWorkspaceBitBudget]
+    omega
+  have hNumMax : mordellRemainderIntRangeMax Jr
+      (mordellHInputNumerator P) ≤ W := by
+    dsimp [W, mordellHCoefInputWorkspaceBitBudget]
+    omega
+  have hDenMax : mordellRemainderIntRangeMax Jr
+      (mordellHInputDenominator P) ≤ W := by
+    dsimp [W, mordellHCoefInputWorkspaceBitBudget]
+    omega
+  have hScaleMax : mordellRemainderIntRangeMax p
+      (fun i => (2 : ℤ) ^ i) ≤ W := by
+    dsimp [W, mordellHCoefInputWorkspaceBitBudget]
+    omega
+  have hScaledNumMax : mordellRemainderIntRangeMax Jr
+      (fun k => mordellHInputNumerator P k * (2 : ℤ) ^ p) ≤ W := by
+    dsimp [W, mordellHCoefInputWorkspaceBitBudget]
+    omega
+  have hDivMax : mordellRemainderNatRangeMax Jr
+      (fun k =>
+        mordellRdivGWorkspaceBitBudget
+          (mordellIntBitWidth
+            (mordellHInputNumerator P k * (2 : ℤ) ^ p))
+          (mordellIntBitWidth (mordellHInputDenominator P k))) ≤ W := by
+    dsimp [W, mordellHCoefInputWorkspaceBitBudget]
+    omega
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact mordellRemainderIntRangeWord_fits Jr j W
+      (fun i => (piFx P) ^ i) hj hPiMax
+  · exact mordellRemainderIntRangeWord_fits (P * Jr) (P * j) W
+      (fun i => (2 : ℤ) ^ i) (Nat.mul_le_mul_left P hj) hDyadicMax
+  · exact mordellRemainderIntRangeWord_fits Jr j W
+      (fun i => (i.factorial : ℤ)) hj hFactMax
+  · exact mordellRemainderIntRangeWord_fits Jr j W
+      (mordellHInputNumerator P) hj hNumMax
+  · exact mordellRemainderIntRangeWord_fits Jr j W
+      (mordellHInputDenominator P) hj hDenMax
+  · exact mordellRemainderIntRangeWord_fits Jr j W
+      (fun k => mordellHInputNumerator P k * (2 : ℤ) ^ p) hj hScaledNumMax
+  · exact mordellRemainderIntRangeWord_fits p p W
+      (fun i => (2 : ℤ) ^ i) le_rfl hScaleMax
+  · exact le_trans
+      (mordellRemainderNatRangeValue_le Jr j
+        (fun k =>
+          mordellRdivGWorkspaceBitBudget
+            (mordellIntBitWidth
+              (mordellHInputNumerator P k * (2 : ℤ) ^ p))
+            (mordellIntBitWidth (mordellHInputDenominator P k))) hj)
+      hDivMax
+
+/-! ## All literal intermediate words in the Gaussian coefficient input -/
+
+/-- Every sign, Machin/rational power, factorial, numerator and denominator
+product prefix, scale word, and rdivG workspace parameter used by the
+actual Gaussian coefficient constructor fits its finite-range workspace. -/
+theorem mordellGaussCoefInputIntermediateWords_fit
+    (p P sn sd Jr j : ℕ) (hj : j ≤ Jr) :
+    let W := mordellGaussCoefInputWorkspaceBitBudget p P sn sd Jr
+    ((-1 : ℤ) ^ (j / 2)).natAbs < 2 ^ W ∧
+    ((piFx P) ^ (j / 2)).natAbs < 2 ^ W ∧
+    ((sn : ℤ) ^ (j / 2)).natAbs < 2 ^ W ∧
+    ((2 : ℤ) ^ (P * (j / 2))).natAbs < 2 ^ W ∧
+    ((sd : ℤ) ^ (j / 2)).natAbs < 2 ^ W ∧
+    ((j / 2).factorial : ℤ).natAbs < 2 ^ W ∧
+    (((-1 : ℤ) ^ (j / 2)) * (piFx P) ^ (j / 2)).natAbs < 2 ^ W ∧
+    (mordellGInputNumerator P sn (j / 2)).natAbs < 2 ^ W ∧
+    (((2 : ℤ) ^ (P * (j / 2))) * (sd : ℤ) ^ (j / 2)).natAbs < 2 ^ W ∧
+    (mordellGInputDenominator P sd (j / 2)).natAbs < 2 ^ W ∧
+    ((2 : ℤ) ^ p).natAbs < 2 ^ W ∧
+    (mordellGInputNumerator P sn (j / 2) * (2 : ℤ) ^ p).natAbs <
+      2 ^ W ∧
+    mordellRdivGWorkspaceBitBudget
+      (mordellIntBitWidth
+        (mordellGInputNumerator P sn (j / 2) * (2 : ℤ) ^ p))
+      (mordellIntBitWidth (mordellGInputDenominator P sd (j / 2))) ≤ W := by
+  let W := mordellGaussCoefInputWorkspaceBitBudget p P sn sd Jr
+  let k := j / 2
+  have hk : k ≤ Jr := by omega
+  have hSignMax : mordellRemainderIntRangeMax Jr
+      (fun i => (-1 : ℤ) ^ i) ≤ W := by
+    dsimp [W, mordellGaussCoefInputWorkspaceBitBudget]
+    omega
+  have hPiMax : mordellRemainderIntRangeMax Jr
+      (fun i => (piFx P) ^ i) ≤ W := by
+    dsimp [W, mordellGaussCoefInputWorkspaceBitBudget]
+    omega
+  have hSnMax : mordellRemainderIntRangeMax Jr
+      (fun i => (sn : ℤ) ^ i) ≤ W := by
+    dsimp [W, mordellGaussCoefInputWorkspaceBitBudget]
+    omega
+  have hDyadicMax : mordellRemainderIntRangeMax (P * Jr)
+      (fun i => (2 : ℤ) ^ i) ≤ W := by
+    dsimp [W, mordellGaussCoefInputWorkspaceBitBudget]
+    omega
+  have hSdMax : mordellRemainderIntRangeMax Jr
+      (fun i => (sd : ℤ) ^ i) ≤ W := by
+    dsimp [W, mordellGaussCoefInputWorkspaceBitBudget]
+    omega
+  have hFactMax : mordellRemainderIntRangeMax Jr
+      (fun i => (i.factorial : ℤ)) ≤ W := by
+    dsimp [W, mordellGaussCoefInputWorkspaceBitBudget]
+    omega
+  have hSignPiMax : mordellRemainderIntRangeMax Jr
+      (fun i => (-1 : ℤ) ^ i * (piFx P) ^ i) ≤ W := by
+    dsimp [W, mordellGaussCoefInputWorkspaceBitBudget]
+    omega
+  have hNumMax : mordellRemainderIntRangeMax Jr
+      (mordellGInputNumerator P sn) ≤ W := by
+    dsimp [W, mordellGaussCoefInputWorkspaceBitBudget]
+    omega
+  have hDenPrefixMax : mordellRemainderIntRangeMax Jr
+      (fun i => (2 : ℤ) ^ (P * i) * (sd : ℤ) ^ i) ≤ W := by
+    dsimp [W, mordellGaussCoefInputWorkspaceBitBudget]
+    omega
+  have hDenMax : mordellRemainderIntRangeMax Jr
+      (mordellGInputDenominator P sd) ≤ W := by
+    dsimp [W, mordellGaussCoefInputWorkspaceBitBudget]
+    omega
+  have hScaleMax : mordellRemainderIntRangeMax p
+      (fun i => (2 : ℤ) ^ i) ≤ W := by
+    dsimp [W, mordellGaussCoefInputWorkspaceBitBudget]
+    omega
+  have hScaledNumMax : mordellRemainderIntRangeMax Jr
+      (fun i => mordellGInputNumerator P sn i * (2 : ℤ) ^ p) ≤ W := by
+    dsimp [W, mordellGaussCoefInputWorkspaceBitBudget]
+    omega
+  have hDivMax : mordellRemainderNatRangeMax Jr
+      (fun q =>
+        mordellRdivGWorkspaceBitBudget
+          (mordellIntBitWidth
+            (mordellGInputNumerator P sn (q / 2) * (2 : ℤ) ^ p))
+          (mordellIntBitWidth (mordellGInputDenominator P sd (q / 2)))) ≤ W := by
+    dsimp [W, mordellGaussCoefInputWorkspaceBitBudget]
+    omega
+  have hRangeValue (f : ℕ → ℤ) (hmax : mordellRemainderIntRangeMax Jr f ≤ W) :
+      (f k).natAbs < 2 ^ W :=
+    mordellRemainderIntRangeWord_fits Jr k W f hk hmax
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact hRangeValue (fun i => (-1 : ℤ) ^ i) hSignMax
+  · exact hRangeValue (fun i => (piFx P) ^ i) hPiMax
+  · exact hRangeValue (fun i => (sn : ℤ) ^ i) hSnMax
+  · exact mordellRemainderIntRangeWord_fits (P * Jr) (P * k) W
+      (fun i => (2 : ℤ) ^ i) (Nat.mul_le_mul_left P hk) hDyadicMax
+  · exact hRangeValue (fun i => (sd : ℤ) ^ i) hSdMax
+  · exact hRangeValue (fun i => (i.factorial : ℤ)) hFactMax
+  · exact hRangeValue (fun i => (-1 : ℤ) ^ i * (piFx P) ^ i) hSignPiMax
+  · exact hRangeValue (mordellGInputNumerator P sn) hNumMax
+  · exact hRangeValue (fun i => (2 : ℤ) ^ (P * i) * (sd : ℤ) ^ i)
+      hDenPrefixMax
+  · exact hRangeValue (mordellGInputDenominator P sd) hDenMax
+  · exact mordellRemainderIntRangeWord_fits p p W
+      (fun i => (2 : ℤ) ^ i) le_rfl hScaleMax
+  · exact hRangeValue
+      (fun i => mordellGInputNumerator P sn i * (2 : ℤ) ^ p) hScaledNumMax
+  · exact le_trans
+      (mordellRemainderNatRangeValue_le Jr j
+        (fun q =>
+          mordellRdivGWorkspaceBitBudget
+            (mordellIntBitWidth
+              (mordellGInputNumerator P sn (q / 2) * (2 : ℤ) ^ p))
+            (mordellIntBitWidth (mordellGInputDenominator P sd (q / 2)))) hj)
+      hDivMax
+
+/-- One common coefficient-input workspace bounds every literal
+intermediate of both H and G constructors. -/
+theorem mordellRemainderCoefficientInputIntermediateWords_fit
+    (p P sn sd Jr j : ℕ) (hj : j ≤ Jr) :
+    mordellHCoefInputWorkspaceBitBudget p P Jr ≤
+      mordellRemainderCoefficientInputWorkspaceBitBudget p P sn sd Jr ∧
+    mordellGaussCoefInputWorkspaceBitBudget p P sn sd Jr ≤
+      mordellRemainderCoefficientInputWorkspaceBitBudget p P sn sd Jr ∧
+    (∀ k, k ≤ j →
+      (mordellHInputNumerator P k).natAbs <
+        2 ^ mordellRemainderCoefficientInputWorkspaceBitBudget p P sn sd Jr) ∧
+    mordellHCoefInputIntermediateWords_fit p P Jr j hj ∧
+    mordellGaussCoefInputIntermediateWords_fit p P sn sd Jr j hj := by
+  let W := mordellRemainderCoefficientInputWorkspaceBitBudget p P sn sd Jr
+  have hH : mordellHCoefInputWorkspaceBitBudget p P Jr ≤ W := by
+    dsimp [W, mordellRemainderCoefficientInputWorkspaceBitBudget]
+    exact Nat.le_max_left _ _
+  have hG : mordellGaussCoefInputWorkspaceBitBudget p P sn sd Jr ≤ W := by
+    dsimp [W, mordellRemainderCoefficientInputWorkspaceBitBudget]
+    exact Nat.le_max_right _ _
+  refine ⟨hH, hG, ?_, ?_, ?_⟩
+  · intro k hk
+    have h :=
+      mordellHCoefInputIntermediateWords_fit p P Jr k hk
+    exact lt_of_lt_of_le h.2.2.2.1 (mordellTwoPow_mono hH)
+  · exact mordellHCoefInputIntermediateWords_fit p P Jr j hj
+  · exact mordellGaussCoefInputIntermediateWords_fit p P sn sd Jr j hj
+
 /-- The exact four-cycle phase rotation never increases the
 maximum coordinate magnitude. -/
 theorem mordellIPhaseFx_natAbs_le
