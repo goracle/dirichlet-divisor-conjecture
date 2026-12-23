@@ -45,8 +45,9 @@ theorem mordellNatPow_lt_of_base_lt
             calc
               _ = 2 ^ (A * n + A) := (pow_add 2 (A * n) A).symm
               _ = 2 ^ (A * (n + 1)) := by rw [Nat.mul_succ]
-  obtain ⟨r, hr⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt he)
-  rw [hr, pow_succ]
+  let r := e - 1
+  have hr : r + 1 = e := Nat.sub_add_cancel he
+  rw [← hr, pow_succ]
   calc
     m ^ r * m ≤ 2 ^ (A * r) * m :=
       Nat.mul_le_mul_right m (hle r)
