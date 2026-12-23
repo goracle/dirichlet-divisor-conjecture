@@ -426,7 +426,7 @@ theorem mordellRemainderNatRangeMax_ge
 and factorial prefixes are represented by range maxima. The final
 numerator/denominator products, scale-p numerator, rdivG workspace, and
 both phase-rotated coordinates are included explicitly. -/
-noncomputable def mordellHCoefInputWorkspaceBitBudget
+def mordellHCoefInputWorkspaceBitBudget
     (p P Jr : ℕ) : ℕ :=
   mordellPiWorkspaceBitBudget P +
     mordellRemainderIntRangeMax Jr (fun i => (piFx P) ^ i) +
@@ -448,7 +448,7 @@ The index in the source is k=j/2; the range maxima conservatively include
 all k≤Jr. This covers the sign, Machin and rational powers, dyadic scale,
 factorial, both numerator and denominator product prefixes, rdivG, and
 the final real Gaussian input word. -/
-noncomputable def mordellGaussCoefInputWorkspaceBitBudget
+def mordellGaussCoefInputWorkspaceBitBudget
     (p P sn sd Jr : ℕ) : ℕ :=
   mordellPiWorkspaceBitBudget P +
     mordellRemainderIntRangeMax Jr (fun k => (-1 : ℤ) ^ k) +
@@ -475,7 +475,7 @@ noncomputable def mordellGaussCoefInputWorkspaceBitBudget
 
 /-- One actual coefficient-input workspace covers both H and G words
 through index Jr. -/
-noncomputable def mordellRemainderCoefficientInputWorkspaceBitBudget
+def mordellRemainderCoefficientInputWorkspaceBitBudget
     (p P sn sd Jr : ℕ) : ℕ :=
   max
     (mordellHCoefInputWorkspaceBitBudget p P Jr)
@@ -562,7 +562,7 @@ theorem mordellHRealInputFx_coordinate_fits
 /-- The Gaussian real rational input word is bounded by the corresponding
 quotient width; its imaginary coordinate is exactly zero. -/
 theorem mordellGRealInputFx_coordinate_fits
-    (p P sn sd k W : ℕ)
+    (p P sn sd k W : ℕ) (hsd : 0 < sd)
     (hW : mordellRdivGWorkspaceBitBudget
       (mordellIntBitWidth
         (mordellGInputNumerator P sn k * (2 : ℤ) ^ p))
@@ -577,6 +577,7 @@ theorem mordellGRealInputFx_coordinate_fits
     (mordellIntBitWidth (mordellGInputDenominator P sd k))
     (by
       unfold mordellGInputDenominator
+      have hsdZ : (0 : ℤ) < (sd : ℤ) := by exact_mod_cast hsd
       positivity)
     (mordellIntBitWidth_spec _)
     (mordellIntBitWidth_spec _)
@@ -683,7 +684,7 @@ theorem mordellRemainderCoefficientInputs_rawWorkspace_fits
           (mordellHRealInputFx p P j).im.natAbs < 2 ^ HW :=
     max_lt_iff.mpr ⟨hHreal.1, hHreal.2⟩
   have hGreal := mordellGRealInputFx_coordinate_fits
-    p P sn sd (j / 2) GW hGraw
+    p P sn sd (j / 2) GW hsd hGraw
   have hGre :
       (mordellGaussCoefInputFx p P sn sd j).re.natAbs < 2 ^ GW := by
     by_cases he : Even j
