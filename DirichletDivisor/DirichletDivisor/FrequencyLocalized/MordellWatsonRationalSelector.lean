@@ -1,7 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.MordellKernelEval
-public import DirichletDivisor.FrequencyLocalized.FixedPointPi
+public import DirichletDivisor.FrequencyLocalized.FixedPointWatsonInputs
 
 @[expose] public section
 
@@ -145,6 +145,123 @@ theorem mordellUseWatsonRat_false_not_certified
   have htrue := (mordellUseWatsonRat_eq_true P N sn sd vn vd).2 h
   rw [hselect] at htrue
   cases htrue
+
+
+/-- A natural quotient enlarged by one is a safe integer upper bound for
+the real quotient. -/
+def mordellNatDivUpper (a b : ℕ) : ℕ := a / b + 1
+
+theorem mordellNatDivUpper_mul_ge (a b : ℕ) (hb : 0 < b) :
+    a ≤ mordellNatDivUpper a b * b := by
+  have hdiv := Nat.div_add_mod a b
+  have hmod := Nat.mod_lt a hb
+  unfold mordellNatDivUpper
+  omega
+
+/-- Integer upper bound for 2w = 2πv²/σ. The π numerator uses the certified
+upper bound piFx P + 20(P+1), and the final division is natural-number
+division followed by one extra unit. -/
+def mordellWIntegerCeilUpper
+    (P vn vd sn sd : ℕ) : ℕ :=
+  mordellNatDivUpper
+    (2 * (Int.toNat (piFx P) + 20 * (P + 1)) * vn ^ 2 * sd)
+    (2 ^ P * vd ^ 2 * sn)
+
+/-- The rational integer upper bound dominates the analytic value 2w.
+This supplies the truncation-length input for a computable entire-series
+branch without evaluating a real ceiling. -/
+theorem mordellWIntegerCeilUpper_spec
+    (P vn vd sn sd : ℕ) (hP : 10 ≤ P)
+    (hsn : 0 < sn) (hsd : 0 < sd) (hvd : 0 < vd) :
+    2 * mordellW ((sn : ℝ) / sd) ((vn : ℝ) / vd) ≤
+      (mordellWIntegerCeilUpper P vn vd sn sd : ℝ) := by
+  have hsnR : (0 : ℝ) < sn := by exact_mod_cast hsn
+  have hsdR : (0 : ℝ) < sd := by exact_mod_cast hsd
+  have hvdR : (0 : ℝ) < vd := by exact_mod_cast hvd
+  have hpow : (0 : ℝ) < (2 : ℝ) ^ P := by positivity
+  have hpiHat := piHat_ge_two P hP
+  have hpiFxR : 0 < (piFx P : ℝ) := by
+    have hmul : 2 * (2 : ℝ) ^ P ≤ (piFx P : ℝ) :=
+      (le_div_iff₀ hpow).1 hpiHat
+    positivity
+  have hpiFx : 0 < piFx P := by exact_mod_cast hpiFxR
+  have hnat :
+      ((Int.toNat (piFx P) : ℕ) : ℝ) = (piFx P : ℝ) := by
+    have hz := Int.toNat_of_nonneg (le_of_lt hpiFx)
+    exact_mod_cast hz
+  have hpiUpper : Real.pi ≤
+      ((Int.toNat (piFx P) + 20 * (P + 1) : ℕ) : ℝ) /
+        (2 : ℝ) ^ P := by
+    have hErr := (abs_le.mp (piFx_error P)).1
+    have hbase :
+        Real.pi ≤ (piFx P : ℝ) / (2 : ℝ) ^ P +
+          20 * ((P : ℝ) + 1) / (2 : ℝ) ^ P := by
+      linarith
+    have hU :
+        ((Int.toNat (piFx P) + 20 * (P + 1) : ℕ) : ℝ) =
+          (piFx P : ℝ) + 20 * ((P : ℝ) + 1) := by
+      rw [Nat.cast_add, hnat]
+      push_cast
+      ring
+    rw [hU, add_div]
+    exact hbase
+  let R : ℝ :=
+    ((vn : ℝ) ^ 2 * (sd : ℝ)) /
+      ((vd : ℝ) ^ 2 * (sn : ℝ))
+  have hR : 0 ≤ R := by
+    dsimp [R]
+    positivity
+  have hW :
+      mordellW ((sn : ℝ) / sd) ((vn : ℝ) / vd) = Real.pi * R := by
+    dsimp [R]
+    unfold mordellW
+    field_simp [ne_of_gt hsnR, ne_of_gt hvdR]
+    <;> ring
+  let a : ℕ := 2 * (Int.toNat (piFx P) + 20 * (P + 1)) * vn ^ 2 * sd
+  let b : ℕ := 2 ^ P * vd ^ 2 * sn
+  have hb : 0 < b := by
+    dsimp [b]
+    exact Nat.mul_pos (Nat.mul_pos (by positivity) (Nat.pow_pos hvd))
+      hsn
+  have hdivNat := mordellNatDivUpper_mul_ge a b hb
+  have haCast :
+      (a : ℝ) =
+        2 * ((Int.toNat (piFx P) + 20 * (P + 1) : ℕ) : ℝ) *
+          (vn : ℝ) ^ 2 * (sd : ℝ) := by
+    dsimp [a]
+    push_cast
+    ring
+  have hbCast :
+      (b : ℝ) =
+        (2 : ℝ) ^ P * (vd : ℝ) ^ 2 * (sn : ℝ) := by
+    dsimp [b]
+    push_cast
+    ring
+  have hbR : 0 < (b : ℝ) := by exact_mod_cast hb
+  have hdivReal :
+      (a : ℝ) / (b : ℝ) ≤
+        (mordellNatDivUpper a b : ℝ) :=
+    (div_le_iff₀ hbR).2 (by exact_mod_cast hdivNat)
+  have habRatio :
+      (a : ℝ) / (b : ℝ) =
+        ((Int.toNat (piFx P) + 20 * (P + 1) : ℕ) : ℝ) /
+          (2 : ℝ) ^ P * (2 * R) := by
+    rw [haCast, hbCast]
+    dsimp [R]
+    field_simp [ne_of_gt hsnR, ne_of_gt hvdR]
+    <;> ring
+  calc
+    2 * mordellW ((sn : ℝ) / sd) ((vn : ℝ) / vd)
+        = 2 * (Real.pi * R) := by rw [hW]
+    _ ≤ 2 *
+        ((((Int.toNat (piFx P) + 20 * (P + 1) : ℕ) : ℝ) /
+          (2 : ℝ) ^ P) * R) :=
+      mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_right hpiUpper hR) (by norm_num)
+    _ = (a : ℝ) / (b : ℝ) := by rw [habRatio]; ring
+    _ ≤ (mordellNatDivUpper a b : ℝ) := hdivReal
+    _ = (mordellWIntegerCeilUpper P vn vd sn sd : ℝ) := by
+      simp [mordellWIntegerCeilUpper, a, b]
 
 end ThreeTen
 end DirichletDivisor
