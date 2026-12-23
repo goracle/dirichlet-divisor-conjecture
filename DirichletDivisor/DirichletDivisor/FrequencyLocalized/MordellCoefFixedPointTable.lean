@@ -189,8 +189,8 @@ theorem mordellCoefFxTable_error_finite
       ‖GFx.val p (gHat (n + 1)) - mordellGaussCoef σ (n + 1)‖ ≤ δg)
     (hh : ∀ i, i < N →
       ‖GFx.val p (hHat (i + 1)) - mordellHcoef (i + 1)‖ ≤ δh)
-    (hhnorm : ∀ i, i < N, ‖mordellHcoef (i + 1)‖ ≤ Bh)
-    (hcnorm : ∀ k, k ≤ N, ‖mordellCoefRec σ k‖ ≤ Bc) :
+    (hhnorm : ∀ i, i < N → ‖mordellHcoef (i + 1)‖ ≤ Bh)
+    (hcnorm : ∀ k, k ≤ N → ‖mordellCoefRec σ k‖ ≤ Bc) :
     ∀ n ≤ N, ∀ k, k ≤ n →
       ‖GFx.val p (mordellCoefFxTable p gHat hHat n k) -
         mordellCoefRec σ k‖ ≤
