@@ -50,7 +50,9 @@ theorem unitPhase_rat_centered (a b : ℤ) (hb : 0 < b) :
     unitPhase ((a : ℝ) / (b : ℝ)) =
       unitPhase ((centeredResidue a b : ℝ) / (b : ℝ)) := by
   have hbR : (b : ℝ) ≠ 0 := by exact_mod_cast hb.ne'
-  have hdiv : a = b * (a / b) + a % b := by omega
+  have hdiv : a = b * (a / b) + a % b := by
+    have h := Int.mul_ediv_add_emod a b
+    first | linarith | omega
   have hdivR : (a : ℝ) = (b : ℝ) * (a / b : ℤ) + (a % b : ℤ) := by
     exact_mod_cast hdiv
   have hquot :
@@ -114,7 +116,6 @@ theorem ratUnitPhaseAngle_error (q P : ℕ) (a b : ℤ) (hb : 0 < b) :
     push_cast
     rw [pow_succ]
     field_simp
-    ring
   have hratio : |(r : ℝ) / (b : ℝ)| ≤ 1 / 2 := by
     rw [abs_div, abs_of_pos hbR]
     have hr : 2 * |(r : ℝ)| ≤ (b : ℝ) := by
@@ -130,8 +131,7 @@ theorem ratUnitPhaseAngle_error (q P : ℕ) (a b : ℤ) (hb : 0 < b) :
         (ratUnitPhaseAngle q P a b : ℝ) / 2 ^ q -
             2 * ((piFx P : ℝ) / 2 ^ P) * ((r : ℝ) / (b : ℝ)) =
           ((ratUnitPhaseAngle q P a b : ℝ) - (num : ℝ) / (den : ℝ)) / 2 ^ q := by
-      rw [hscale]
-      ring
+      rw [sub_div, hscale]
     rw [hdiff, abs_div, abs_of_pos (by positivity : (0 : ℝ) < 2 ^ q)]
     calc
       |(ratUnitPhaseAngle q P a b : ℝ) - (num : ℝ) / (den : ℝ)| / 2 ^ q
@@ -150,8 +150,8 @@ theorem ratUnitPhaseAngle_error (q P : ℕ) (a b : ℤ) (hb : 0 < b) :
     rw [heq]
     simp only [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
     calc
-      2 * |((piFx P : ℝ) / 2 ^ P) - Real.pi| * |(r : ℝ) / (b : ℝ)|
-          ≤ 2 * (20 * ((P : ℝ) + 1) / 2 ^ P) * (1 / 2) := by
+      2 * (|((piFx P : ℝ) / 2 ^ P) - Real.pi| * |(r : ℝ) / (b : ℝ)|)
+          ≤ 2 * ((20 * ((P : ℝ) + 1) / 2 ^ P) * (1 / 2)) := by
             gcongr
       _ = 20 * ((P : ℝ) + 1) / 2 ^ P := by ring
   exact (abs_sub_le _ _ _).trans (add_le_add hroundScaled hπpart)
@@ -200,6 +200,9 @@ theorem ratUnitPhaseAngle_abs_le_four
       _ ≤ 2 * Real.pi * (1 / 2) := by
         exact mul_le_mul_of_nonneg_left hr (by positivity)
       _ = Real.pi := by ring
+  have hang : |(ratUnitPhaseAngle q P a b : ℝ) / 2 ^ q - 2 * Real.pi * r| ≤ 1 / 2 := by
+    refine le_trans ?_ herr
+    simpa [r] using ratUnitPhaseAngle_error q P a b hb
   have hscaled :
       |(ratUnitPhaseAngle q P a b : ℝ) / 2 ^ q| ≤ 1 / 2 + Real.pi := by
     calc
@@ -208,8 +211,7 @@ theorem ratUnitPhaseAngle_abs_le_four
               |2 * Real.pi * r| := by
                 simpa using abs_sub_le
                   ((ratUnitPhaseAngle q P a b : ℝ) / 2 ^ q) (2 * Real.pi * r) 0
-      _ ≤ 1 / 2 + Real.pi := add_le_add herr htrue
-      _ < 4 := by nlinarith [Real.pi_lt_d4]
+      _ ≤ 1 / 2 + Real.pi := add_le_add hang htrue
   have hscaled' :
       |(ratUnitPhaseAngle q P a b : ℝ) / 2 ^ q| ≤ 4 :=
     hscaled.trans (le_of_lt (by nlinarith [Real.pi_lt_d4]))
@@ -257,7 +259,7 @@ theorem ratUnitPhaseFx_error
   let z : ℂ := Complex.I * ((s - 2 * Real.pi * r : ℝ) : ℂ)
   have hzNorm : ‖z‖ = |s - 2 * Real.pi * r| := by
     dsimp [z]
-    simp [Complex.norm_mul, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs]
+    rw [norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs]
   have hsum :
       (∑ m ∈ Finset.range 1, z ^ m / (m.factorial : ℂ)) = 1 := by
     simp
@@ -276,10 +278,11 @@ theorem ratUnitPhaseFx_error
             Complex.exp (Complex.I * ((2 * Real.pi * r : ℝ) : ℂ)) =
           Complex.exp (Complex.I * ((2 * Real.pi * r : ℝ) : ℂ) + z) -
             Complex.exp (Complex.I * ((2 * Real.pi * r : ℝ) : ℂ)) := by
-              congr 1
-              dsimp [z]
-              push_cast
-              ring
+              rw [show Complex.I * (s : ℂ) =
+                  Complex.I * ((2 * Real.pi * r : ℝ) : ℂ) + z by
+                dsimp [z]
+                push_cast
+                ring]
         _ = Complex.exp (Complex.I * ((2 * Real.pi * r : ℝ) : ℂ)) *
               (Complex.exp z - 1) := by
               rw [Complex.exp_add]
@@ -302,7 +305,7 @@ theorem ratUnitPhaseFx_error
         ≤ ‖GFx.val (q + 2) (ratUnitPhaseFx q P a b) -
             Complex.exp (Complex.I * (s : ℂ))‖ +
           ‖Complex.exp (Complex.I * (s : ℂ)) -
-            unitPhase ((a : ℝ) / (b : ℝ))‖ := norm_sub_le _ _ _
+            unitPhase ((a : ℝ) / (b : ℝ))‖ := norm_sub_le_norm_sub_add_norm_sub _ _ _
     _ ≤ (18 * (((q + 2 : ℕ) : ℝ) + 4) + 4) / 2 ^ (q + 2) +
         ε * Real.exp ε := add_le_add hwide' hExpDiff
     _ = _ := by rfl
