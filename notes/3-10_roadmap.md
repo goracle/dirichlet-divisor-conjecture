@@ -5052,3 +5052,49 @@ through `MordellHalflineSelectorParameterEnvelope.lean`. The newer
 `MordellHalflinePrimitiveParameterEnvelope.lean`, and their umbrella
 imports are on `main` and need targeted builds followed by full
 `lake build`. No completion-percentage increase is claimed.
+
+
+## 2026-12-23 low-mode: selector-failure linear cutoff
+
+Added `MordellHalflineBranchCutoffBound.lean` and registered it in
+`FrequencyLocalized.lean`.
+
+A branch-sensitive inequality is now formalized. If the executable
+Watson selector returns false, then either (v_n=0), or
+[
+3v_n^2s_d < (4N+2)v_d^2s_n.
+]
+In the positive-(v_n) case this implies
+[
+\frac{8v_n^2s_d}{v_d^2s_n}<8(4N+2),
+]
+so the actual entire-series cutoff satisfies
+[
+K_{\mathrm{cut}}\le 8(4N+2)+m=32N+16+m.
+]
+The proof uses the quotient identity (\lfloor a/b\rfloor b\le a)
+and does not need separate positivity hypotheses on the rational inputs.
+
+This is an important sharpening of the generic
+(8M^2s_d+1+m) cap from the earlier parameter-only cutoff audit:
+
+- `MordellHalflineEWorkspaceParameterEnvelope.lean` now evaluates the
+  entire-series **core** at the linear cutoff cap (32N+16+m), while
+  retaining (M) for numerator-dependent input widths.
+- `MordellHalflinePrimitiveParameterEnvelope.lean` now bounds the
+  entire primitive-operation branch by the same linear cutoff cap.
+- Consequently the half-line primitive-operation maximum is bounded by
+  an explicit formula in (p,P,Q,N,m) alone; it no longer depends on
+  (M), (u_n), (u_d), or the individual sample numerator.
+
+The complete workspace envelope still uses the conservative
+(M)-dependent raw selector/cutoff workspace for the arithmetic that
+forms the cutoff numerator and denominator. That is distinct from the
+entire-series core truncation length and remains the next workspace
+refinement.
+
+**Validation state:** the user's latest reported green build validated
+the selector/cutoff envelope module. The new branch-cutoff module and
+updated workspace/primitive envelope modules are on `main`, registered
+in `FrequencyLocalized.lean`, and need targeted builds followed by
+full `lake build`. No completion-percentage increase is claimed.
