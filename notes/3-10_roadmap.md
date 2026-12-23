@@ -4302,6 +4302,41 @@ intermediate-width certificates, not yet a bit-operation-time theorem and
 not yet the propagation of widths through the subsequent `GFx.mulR`
 chains.
 
-**Validation state:** source and umbrella registration are pushed to
-`main`; the new module awaits the user's targeted and full local Lake
-build. No low-mode completion increase is recorded until validation.
+**Validation state:** the user subsequently confirmed the full repository
+build is green, including the corrected constructor-width module.
+
+## 2026-12-23 low-mode: GFx multiplication and accumulation width propagation
+
+Added `MordellGFxMulBitWidth.lean` and registered it in the
+`FrequencyLocalized.lean` umbrella.
+
+The new source-level bridge exposes the exact width growth of the core
+Gaussian fixed-point operations:
+
+- `mordellGFxMulR_fits`: if both coordinates of the left and right inputs
+  fit in (A) and (B) bits respectively, both output coordinates of
+  `GFx.mulR` fit in (A+B+1) bits. The proof factors the actual real and
+  imaginary bilinear numerators, then applies the existing contraction
+  bound for power-of-two rounded division.
+- `mordellGFxChain_fits`: a chain of (n) rounded products, with every
+  factor bounded by (B) bits per coordinate and initial coordinates
+  bounded by (A), fits in (A+n(B+1)) bits per coordinate.
+- `mordellGFxSumFx_fits`: exact accumulation of (N) terms whose
+  coordinates each fit in (W) bits fits in (W+operatorname{bitWidth}(N))
+  bits. This charges the number of terms logarithmically rather than
+  repeatedly adding a carry bit for every summand.
+
+The source also includes reusable integer triangle inequalities and exact
+coordinate identities for `sumFx`.
+
+**Scope:** these are generic arithmetic propagation theorems. The next
+integration step is to instantiate them on the actual Watson factors and
+entire-series even/odd ratios, including their index-dependent widths, then
+carry the resulting bounds through the final E-stream and remainder
+accumulations. They do not yet assign a Turing-machine time to each
+integer addition, multiplication, or division.
+
+**Validation state:** the new module and umbrella import are on `main`;
+the user has not yet run the targeted or full Lake build for this module.
+No low-mode completion increase is recorded pending validation and
+specialization to the actual evaluator chains.
