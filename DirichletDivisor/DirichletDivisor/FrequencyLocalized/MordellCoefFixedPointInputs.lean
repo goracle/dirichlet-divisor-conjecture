@@ -635,7 +635,7 @@ theorem mordellHCoefInputFx_error_finite_all
     exact add_nonneg (by positivity)
       (mul_nonneg
         (mul_nonneg (Nat.cast_nonneg N)
-          (pow_nonneg (mordellPiApproxBound_ge_one P).le N))
+          (pow_nonneg (le_trans (by norm_num) (mordellPiApproxBound_ge_one P) N))
         (mordellPiApproxError_nonneg P))
 
 /-- Every fixed-point Gaussian input through N has the stated error, including odd zero entries. -/
@@ -658,7 +658,7 @@ theorem mordellGaussCoefInputFx_error_finite_all
     exact add_nonneg (by positivity)
       (mul_nonneg
         (mul_nonneg (Nat.cast_nonneg N)
-          (pow_nonneg (mordellGaussianPiApproxBound_ge_one P sn sd).le N))
+          (pow_nonneg (le_trans (by norm_num) (mordellGaussianPiApproxBound_ge_one P sn sd) N))
         (mordellGaussianPiApproxError_nonneg P sn sd))
 
 /-- A finite-index absolute bound for the exact cosh Taylor coefficients. -/
