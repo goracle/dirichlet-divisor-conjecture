@@ -306,7 +306,7 @@ theorem mordellEFxEffective_entire_arithmetic_error
     exact hmrel
   rw [← hK]
   simpa [mordellEntireFxEffectiveArithmeticErrorBound, K, σ, v, εw, E0,
-    O0, oWord, α] using hEntire
+    O0, oWord, α, hK] using hEntire
 
 /-- End-to-end error bound for the fully effective fixed-point E evaluator.
 The Watson branch pays the existing Watson-tail bound. The entire fallback
