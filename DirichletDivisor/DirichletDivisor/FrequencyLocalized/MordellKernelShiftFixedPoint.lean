@@ -90,7 +90,8 @@ noncomputable def mordellKShiftGaussianFx
   GFx.negTwoI
     (thetaPrefactorFx q P S D (x + 1 / 2) τ hx hτ hτ0 hτ4)
 
-/-- Decoding the Gaussian correction word is an exact negative-two-i rotation and scaling. -/
+/-- Decoding the Gaussian correction word is an exact negative-two-i
+rotation and scaling of the represented theta-prefactor word. -/
 theorem mordellKShiftGaussianFx_val
     (q P S D : ℕ) (τ x : ℝ)
     (hx : ThetaZRat S (x + 1 / 2))
@@ -98,7 +99,8 @@ theorem mordellKShiftGaussianFx_val
     GFx.val (q + 2)
         (mordellKShiftGaussianFx q P S D τ x hx hτ hτ0 hτ4) =
       -2 * Complex.I *
-        thetaPrefactor (x + 1 / 2) τ := by
+        GFx.val (q + 2)
+          (thetaPrefactorFx q P S D (x + 1 / 2) τ hx hτ hτ0 hτ4) := by
   rw [mordellKShiftGaussianFx, GFx.val_negTwoI]
 
 /-- Certified error for the fixed-point Gaussian correction. The exact
@@ -117,7 +119,7 @@ theorem mordellKShiftGaussianFx_error
   have hpref := thetaPrefactorFx_error q P S D (x + 1 / 2) τ
     hx hτ hτ0 hτ4 hq hP
   rw [mordellKShiftGaussianFx_val,
-    mordellKShiftGaussian_eq_negTwoI_thetaPrefactor τ x hτ]
+    mordellKShiftGaussian_eq_negTwoI_thetaPrefactor τ x hτ0]
   calc
     ‖(-2 * Complex.I *
           GFx.val (q + 2)
