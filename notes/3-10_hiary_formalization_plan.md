@@ -458,7 +458,7 @@ build is to connect the minFac machine's subexponential bit-time premise to
 the explicit factoring-machine assumptions in the main analytic theorem.
 
 
-## 2026-12-22: middle-band six-grid table prefactor and shell budget (source-added; awaiting build)
+## 2026-12-22: middle-band six-grid table prefactor and shell budget (initial result user-build-green)
 
 New module **FrequencyLocalized/MidHiaryTableBudget.lean** composes the existing
 CubicTableSixGrid and CubicTableBudget results without modifying Claude's
@@ -497,8 +497,10 @@ shellwise *grid-cardinality* ledger conditional on the displayed
 CubicTableSixGrid. It is not the full Hiary table implementation or a
 certified storage-in-bits / FFT runtime theorem. In particular, FFT fill,
 six-variable interpolation/query operation counts, and R5 certified
-bit arithmetic remain open. The source and umbrella import are committed;
-the user must run lake build before this addition is considered validated.
+bit arithmetic remain open. The source and umbrella import are committed. The user subsequently
+reported a green full-repository build, validating this initial
+prefactor/shell-budget result. The follow-up actual-count theorem below is a
+separate source addition and still needs its own local build validation.
 
 
 ## 2026-12-22 follow-up: sum the actual six-grid cardinalities
