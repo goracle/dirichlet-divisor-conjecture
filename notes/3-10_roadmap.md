@@ -4059,3 +4059,11 @@ witnesses needed by the next recursion level.
 and full Lake builds are still required. No progress percentage is increased
 until the user validates it. The Claude-owned middle-mode files remain
 untouched.
+
+**First compile repair:** the user reported two errors. The rational
+`2τ` witness is now derived by applying `congrArg (fun x => 2*x)` to the
+dependent `ThetaTauNatRep.value_eq`, avoiding an invalid rewrite through
+the witness's own type. The final error estimate now rewrites the exact
+shortening identity inside the already-proved generic step estimate, rather
+than attempting to rewrite the target expression in the goal. These repairs
+are pushed to `main`; targeted and full builds remain pending.
