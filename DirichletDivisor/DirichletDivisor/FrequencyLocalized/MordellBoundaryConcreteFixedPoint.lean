@@ -283,19 +283,23 @@ theorem mordellThetaBoundaryConcreteWord_error
   have hPlus' :
       ‖mordellHalfEffectiveFx (q + 2) K ePlus rPlus -
           mordellHalf (2 * τ) u‖ ≤ εPlus := by
-    simpa [ePlus, rPlus, εPlus,
-      mordellHalfPositiveConcreteEStream,
-      mordellHalfPositiveConcreteRemainder,
-      mordellHalfPositiveConcreteErrorBound,
-      vnPlus] using hPlus
+    first
+      | exact hPlus
+      | (simpa [ePlus, rPlus, εPlus,
+              mordellHalfPositiveConcreteEStream,
+              mordellHalfPositiveConcreteRemainder,
+              mordellHalfPositiveConcreteErrorBound,
+              vnPlus] using hPlus)
   have hMinus' :
       ‖mordellHalfEffectiveFx (q + 2) K eMinus rMinus -
           mordellHalf (2 * τ) (-u)‖ ≤ εMinus := by
-    simpa [eMinus, rMinus, εMinus,
-      mordellHalfNegativeConcreteEStream,
-      mordellHalfNegativeConcreteRemainder,
-      mordellHalfNegativeConcreteErrorBound,
-      vnMinus] using hMinus
+    first
+      | exact hMinus
+      | (simpa [eMinus, rMinus, εMinus,
+              mordellHalfNegativeConcreteEStream,
+              mordellHalfNegativeConcreteRemainder,
+              mordellHalfNegativeConcreteErrorBound,
+              vnMinus] using hMinus)
   have hboundary :=
     mordellThetaBoundaryTermPairEffectiveFx_error
       q P S D boundaryM boundaryN K z τ hz hτ

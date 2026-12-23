@@ -30,7 +30,7 @@ theorem airy_cR_of_five (c δ s : ℝ) (hδ : 0 < δ) (h : 5 * |c| * δ ≤ s) :
     calc |c| * (δ * Real.sqrt 2) = (|c| * δ) * Real.sqrt 2 := by ring
       _ ≤ (|c| * δ) * (3 / 2) :=
         mul_le_mul_of_nonneg_left hsq (mul_nonneg (abs_nonneg c) hδ.le)
-  nlinarith
+  nlinarith [mul_nonneg (abs_nonneg c) hδ.le]
 
 theorem airy_eval_real_saddle_asym (c η4 η3 η0 y0 s δ1 δ2 U1 U2 : ℝ) (j : ℕ)
     (hp : 3 * c * y0 + η4 = -s)
