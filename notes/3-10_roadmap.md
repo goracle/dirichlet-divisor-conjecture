@@ -3893,3 +3893,32 @@ can be negative. The next formal step is the downward version of the
 Mordell integer-shift recurrence, followed by a signed-shift fixed-point
 composer consuming this centered representation. Middle-mode files remain
 untouched.
+
+
+## 2026-12-23 low-mode: reverse Mordell shift evaluator
+
+The user confirmed the centered rational boundary representative builds green.
+The reverse recurrence and its fixed-point implementation are now in
+`MordellKernelNegativeShiftFixedPoint.lean`, registered in the umbrella.
+
+The reverse one-step identity is derived directly from the existing forward
+step-1 relation:
+[
+K_\tau(x-1)=G_\tau(x-1)-K_\tau(x).
+]
+Iterating it gives
+[
+K_\tau(v-b)=(-1)^bK_\tau(v)+
+\sum_{j<b}(-1)^{b-1-j}G_\tau(v-j-1).
+]
+The module supplies the matching finite fixed-point accumulation word and
+proves the same linear error propagation as the positive-shift case. It
+constructs each descending Gaussian word using rationality of
+(v-j-1+1/2), derived by an integer translate followed by a half translate.
+
+**Validation:** the reverse recurrence, fixed-point word, family constructor,
+and error theorem are pushed to `main`; targeted and full Lake builds await
+local validation. With both shift directions available, the next composition
+can consume the centered boundary representative for either sign of its
+integer quotient, then apply the concrete rational half-line streams at the
+centered argument. Middle-mode work remains untouched.
