@@ -124,7 +124,7 @@ def mordellEntireEInputConstructorPrimitiveOperations
     (p P : ℕ) : ℕ :=
   mordellPiConstructionPrimitiveOperations P +
     mordellWFxRatConstructorPrimitiveOperations p P +
-    mordellSqrtRatFxConstructorPrimitiveOperations p +
+    mordellSqrtRatFxConstructorPrimitiveOperations p + 1 +
     (mordellSqrtRatFxConstructorPrimitiveOperations p + 7)
 
 /-- Closed form for the Watson constructor count. -/
