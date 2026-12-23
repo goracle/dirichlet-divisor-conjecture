@@ -4267,3 +4267,41 @@ The legacy `mordellEFx` remains unchanged for compatibility.
 length), then switch the positive/reflected half-line streams to this
 integer-only constructor. The current commit does not yet claim that the
 complete E stream is computable/validated end-to-end.
+
+
+## 2026-12-23 low-mode: rational E constructor width bridge
+
+The user confirmed a full repository build green through
+`MordellEIntegerBitWidth.lean`. Added
+`MordellEConstructorBitWidth.lean` and registered it in the
+`FrequencyLocalized.lean` umbrella.
+
+The new module adds a signed-integer width convention and a generic
+multiplication-width calculus. Its key division lemma proves that
+`GFx.rdivG x d` has natural absolute value at most `x.natAbs` whenever
+`d>0`; the rounding operation therefore does not increase the numerator's
+binary width.
+
+That lemma is instantiated on the exact source expressions for all three
+rational E constructors:
+- `rhoRe`: numerator and denominator width budgets, plus an output-width
+  bound under the certified positive-`piFx` and positive-divisor hypotheses;
+- `ratInvRe`: numerator and denominator width budgets, plus an output-width
+  bound on the Watson branch;
+- `wFxRat`: numerator and denominator width budgets, plus an output-width
+  bound for the entire-series branch.
+
+The module also bounds `sqrtRatFx` and `sqrt2Fx` outputs from their natural
+radicands. In particular, both initial integer square-root words used by
+the entire-series evaluator now have explicit width bounds.
+
+**Scope:** the current rational-constructor budgets retain the actual
+`mordellIntBitWidth (piFx P)` as an operand. This isolates, rather than
+hides, the still-separate Machin-`piFx` word-generation cost. These are
+intermediate-width certificates, not yet a bit-operation-time theorem and
+not yet the propagation of widths through the subsequent `GFx.mulR`
+chains.
+
+**Validation state:** source and umbrella registration are pushed to
+`main`; the new module awaits the user's targeted and full local Lake
+build. No low-mode completion increase is recorded until validation.
