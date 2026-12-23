@@ -157,11 +157,16 @@ theorem thetaEvalFixedPointConcreteStep_error
   have hsn : 0 < T.numerator := T.numerator_pos
   have hsd : 0 < T.denominator := T.denominator_pos
   have hσrat : 2 * τ = (T.numerator : ℝ) / (T.denominator : ℝ) := by
-    rw [T.value_eq]
-    have hd : (T.denominator : ℝ) ≠ 0 := by
-      exact_mod_cast T.denominator_pos.ne'
-    field_simp [hd]
-    <;> ring
+    calc
+      2 * τ =
+          2 * ((T.numerator : ℝ) /
+            (2 * (T.denominator : ℝ))) :=
+        congrArg (fun x : ℝ => 2 * x) T.value_eq
+      _ = (T.numerator : ℝ) / (T.denominator : ℝ) := by
+        have hd : (T.denominator : ℝ) ≠ 0 := by
+          exact_mod_cast T.denominator_pos.ne'
+        field_simp [hd]
+        <;> ring
   have hMNraw :=
     mordellThetaBoundarySignedConcreteWord_error
       q P Q C N Jr K S D mDual n z τ hz hτRat hτpos hτ4
@@ -212,9 +217,10 @@ theorem thetaEvalFixedPointConcreteStep_error
           thetaPrefactorFxTotalErrorBound q P τ) * εprevious +
         thetaPrefactorFxTotalErrorBound q P τ * (mDual : ℝ) +
         εMN + ε00
-  rw [thetaEvalFixedPointConcreteStep, htarget]
-  simpa [thetaEvalFixedPointConcreteBoundaryErrorBound,
-    εMN, ε00, mDual] using hstep
+  rw [htarget] at hstep
+  simpa [thetaEvalFixedPointConcreteStep,
+    thetaEvalFixedPointConcreteBoundaryErrorBound,
+    boundaryMNHat, boundary00Hat, εMN, ε00, mDual] using hstep
 
 end ThreeTen
 end DirichletDivisor
