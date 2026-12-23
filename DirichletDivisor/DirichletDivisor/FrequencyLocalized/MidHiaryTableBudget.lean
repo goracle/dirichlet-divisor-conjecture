@@ -246,7 +246,7 @@ theorem mid_hiary_table_shell_sum_le
 For each shell, let `Q j` be its cubic-key cap and `K j` its shortened
 sum length.  The logarithmic choice
 `mu = log_{K j}(max 1 (Q j))` gives
-`K j ^ mu = max 1 (Q j)).  If the three table-dimension inequalities
+`K j ^ mu = max 1 (Q j)`.  If the three table-dimension inequalities
 `M^3 <= Nt`, `M <= Lambda * Nt`, and
 `Nt <= Lambda * K^mu` hold, the actual six-grid point count is bounded
 by the shell envelope already summed in
@@ -269,11 +269,15 @@ theorem mid_hiary_actual_six_grid_shell_sum_le
             0 ≤ Q j ∧
             Q j ≤ K j ∧
             Q j ≤ 2 * (N : ℝ) ^ (11 / 30 : ℝ) / X j ∧
-            1 ≤ M j ∧
-            (M j) ^ 3 ≤ Nt j ∧
-            M j ≤ midHiaryLambda (ν j) * Nt j ∧
-            Nt j ≤ midHiaryLambda (ν j) *
-              (K j) ^ Real.logb (K j) (max 1 (Q j))) →
+            ∃ μ : ℝ,
+              0 ≤ μ ∧
+                μ ≤ 1 ∧
+                Q j ≤ (K j) ^ μ ∧
+                (K j) ^ (4 * μ) = (max 1 (Q j)) ^ 4 ∧
+                1 ≤ M j ∧
+                (M j) ^ 3 ≤ Nt j ∧
+                M j ≤ midHiaryLambda (ν j) * Nt j ∧
+                Nt j ≤ midHiaryLambda (ν j) * (K j) ^ μ) →
         (∑ j ∈ Finset.range J, 105 ^ 6 * (Nt j) ^ 3 * M j) ≤
           (N : ℝ) ^ (3 / 10 : ℝ) := by
   obtain ⟨N₀, hN₀, hbudget⟩ :=
@@ -292,7 +296,8 @@ theorem mid_hiary_actual_six_grid_shell_sum_le
             (max 1 (2 * (N : ℝ) ^ (11 / 30 : ℝ) / X j)) ^ 4 := by
     intro j hj
     rcases htable j hj with
-      ⟨hK, hQ0, hQK, hQcap, hM, hMN, hMΛ, hNtΛ⟩
+      ⟨hK, hQ0, _hQK, hQcap, μ, _hμ0, _hμ1, _hQμ,
+        hKfour, hM, hMN, hMΛ, hNtΛ⟩
     have hν1 : 1 ≤ ν j := (hν j hj).1
     have hΛ : 1 ≤ midHiaryLambda (ν j) := by
       dsimp [midHiaryLambda]
@@ -302,20 +307,17 @@ theorem mid_hiary_actual_six_grid_shell_sum_le
         1 = 1 * 1 := by ring
         _ ≤ (50 : ℝ) ^ 4 * (ν j) ^ 6 :=
           mul_le_mul h50 hνpow (by norm_num) (by positivity)
-    have hKpos : 0 < K j := by linarith
-    have hQmaxpos : 0 < max 1 (Q j) := by positivity
-    have hKpow :
-        (K j) ^ Real.logb (K j) (max 1 (Q j)) = max 1 (Q j) :=
-      Real.rpow_logb hKpos hK.ne' hQmaxpos
-    have hNt :
-        Nt j ≤ midHiaryLambda (ν j) * max 1 (Q j) := by
+    have hKnonneg : 0 ≤ K j := le_of_lt (lt_trans zero_lt_one hK)
+    have hKmu4 :
+        ((K j) ^ μ) ^ 4 = (max 1 (Q j)) ^ 4 := by
       calc
-        Nt j ≤ midHiaryLambda (ν j) *
-            (K j) ^ Real.logb (K j) (max 1 (Q j)) := hNtΛ
-        _ = midHiaryLambda (ν j) * max 1 (Q j) := by rw [hKpow]
+        ((K j) ^ μ) ^ 4 =
+            (K j) ^ (4 * μ) :=
+          (rpow_four_mul_eq (K j) μ hKnonneg).symm
+        _ = (max 1 (Q j)) ^ 4 := hKfour
     have hXpos : 0 < X j := by
-      have hNpos : 0 < (N : ℝ) := by linarith
-      have hNpow : 0 < (N : ℝ) ^ (3 / 10 : ℝ) := Real.rpow_pos_of_pos hNpos _
+      have hNpos : 0 < (N : ℝ) := by positivity
+      have hNpow : 0 < (N : ℝ) ^ (3 / 10 : ℝ) := by positivity
       have h2pow : 0 < (2 : ℝ) ^ j := by positivity
       exact lt_of_lt_of_le (mul_pos h2pow hNpow) (hX j)
     have hQmax :
@@ -326,20 +328,19 @@ theorem mid_hiary_actual_six_grid_shell_sum_le
         (max 1 (Q j)) ^ 4 ≤
           (max 1 (2 * (N : ℝ) ^ (11 / 30 : ℝ) / X j)) ^ 4 :=
       pow_le_pow_left₀ (by positivity) hQmax 4
-    have hΛ0 : 0 ≤ midHiaryLambda (ν j) := by linarith
-    have hpre : 0 ≤ midHiaryGridPrefactor (midHiaryLambda (ν j)) :=
-      mul_nonneg (by norm_num) (pow_nonneg hΛ0 5)
     have hcount :=
       mid_hiary_six_grid_count_le (M j) (Nt j)
-        (midHiaryLambda (ν j)) (max 1 (Q j))
-        hM hMN hΛ hMΛ hNt
+        (midHiaryLambda (ν j)) ((K j) ^ μ)
+        hM hMN hΛ hMΛ hNtΛ
     calc
       105 ^ 6 * (Nt j) ^ 3 * M j
           ≤ midHiaryGridPrefactor (midHiaryLambda (ν j)) *
-              (max 1 (Q j)) ^ 4 := hcount
+              ((K j) ^ μ) ^ 4 := hcount
+      _ = midHiaryGridPrefactor (midHiaryLambda (ν j)) *
+            (max 1 (Q j)) ^ 4 := by rw [hKmu4]
       _ ≤ midHiaryGridPrefactor (midHiaryLambda (ν j)) *
             (max 1 (2 * (N : ℝ) ^ (11 / 30 : ℝ) / X j)) ^ 4 :=
-          mul_le_mul_of_nonneg_left hQpow hpre
+          mul_le_mul_of_nonneg_left hQpow (by positivity)
   calc
     (∑ j ∈ Finset.range J, 105 ^ 6 * (Nt j) ^ 3 * M j)
         ≤ ∑ j ∈ Finset.range J,
