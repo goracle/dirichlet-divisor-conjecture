@@ -222,7 +222,8 @@ theorem mordellWatsonCoreWorkspaceBitBudget_le_linear
 multiplication, division, addition, and accumulation workspaces are
 bounded by a linear function of Kcut times the same base width. -/
 theorem mordellEntireCoreWorkspaceBitBudget_le_linear
-    (p P Q m N K M vd sn sd : ℕ) :
+    (p P Q m N K M vd sn sd : ℕ)
+    (hK : K ≤ mordellFalseSelectorEntireCutoffParameterBound N m) :
     mordellEntireCoreWorkspaceBitBudget p P K M vd sn sd ≤
       (K + 7) *
         (mordellHalflineEWorkspaceBaseOperandBitBudget
@@ -251,13 +252,23 @@ theorem mordellEntireCoreWorkspaceBitBudget_le_linear
   have hRatio : ratioWidth ≤ B := by
     dsimp [B, ratioWidth, mordellHalflineEWorkspaceBaseOperandBitBudget]
     omega
-  have hDen : denominatorWidth ≤ B := by
-    dsimp [B, denominatorWidth,
-      mordellHalflineEWorkspaceBaseOperandBitBudget]
-    omega
-  have hKwidth : mordellNatBitWidth K ≤ B := by
+  have hDenCap :
+      mordellEntireRatioDenominatorBitBudget K ≤
+        mordellEntireRatioDenominatorBitBudget
+          (mordellFalseSelectorEntireCutoffParameterBound N m) :=
+    mordellEntireRatioDenominatorBitBudget_mono hK
+  have hDenCap' :
+      mordellEntireRatioDenominatorBitBudget
+        (mordellFalseSelectorEntireCutoffParameterBound N m) ≤ B := by
     dsimp [B, mordellHalflineEWorkspaceBaseOperandBitBudget]
     omega
+  have hDen : denominatorWidth ≤ B := by
+    exact le_trans hDenCap (by simpa [denominatorWidth] using hDenCap')
+  have hKwidth :
+      mordellNatBitWidth K ≤ B := by
+    exact le_trans (mordellNatBitWidth_monotone hK) (by
+      dsimp [B, mordellHalflineEWorkspaceBaseOperandBitBudget]
+      omega)
   have hPow : mordellIntBitWidth (2 ^ p : ℤ) ≤ B := by
     dsimp [B, mordellHalflineEWorkspaceBaseOperandBitBudget]
     omega
@@ -376,7 +387,7 @@ theorem mordellHalflineEFullWorkspaceParameterEnvelope_le_linear
       le_trans hWatson h
   have hEntire :=
     mordellEntireCoreWorkspaceBitBudget_le_linear
-      p P Q m N K M vd sn sd
+      p P Q m N K M vd sn sd (by rfl)
   have hEntire' :
       mordellEntireCoreWorkspaceBitBudget p P K M vd sn sd ≤
         (K + 8) * X := by
