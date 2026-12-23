@@ -4019,3 +4019,12 @@ The user-confirmed green build predates this new module, so the targeted build
 and full `lake build` are still required. No completion percentage is
 increased pending local validation. Claude's middle-mode files and the
 confirmed high-mode chain remain untouched.
+
+**First compile repair:** the initial user build reported four local issues.
+The correction norm now uses `RCLike.norm_ofReal` (the Complex-specific name
+is not available in this Lean/mathlib version); the two propagated magnitude
+inequalities are discharged in their matching additive order; and the
+opaque boundary-argument definition is rewritten explicitly before passing
+the shifted error and magnitude bounds to `thetaBoundaryTermFx_error`.
+These source repairs are pushed to `main`; the module still awaits a fresh
+targeted build and full project build.
