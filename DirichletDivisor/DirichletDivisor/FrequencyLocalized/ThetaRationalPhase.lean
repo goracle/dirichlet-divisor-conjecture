@@ -331,8 +331,7 @@ theorem thetaBoundaryHalfImagFx_val (p : ℕ) (hp : 1 ≤ p) :
     GFx.val p (thetaBoundaryHalfImagFx p) = Complex.I / 2 := by
   apply Complex.ext
   · simp [GFx.val, thetaBoundaryHalfImagFx]
-  · simp only [GFx.val, thetaBoundaryHalfImagFx, Complex.div_re, Complex.div_im,
-      Complex.I_re, Complex.I_im, zero_mul, zero_add, one_pow, zero_sub]
+  · change ((2 : ℤ) ^ (p - 1) : ℝ) / (2 : ℝ) ^ p = (1 : ℝ) / 2
     have hp' : p = (p - 1) + 1 := by omega
     rw [hp', pow_succ]
     push_cast
@@ -353,7 +352,7 @@ theorem thetaBoundaryTermFx_error
     (q P S D m n : ℕ) (z τ : ℝ) (K : ℝ → ℂ) (kHat : GFx)
     (hz : ThetaZRat S z) (hτ : ThetaTauRat D τ)
     (hq : 5 ≤ q) (hP : 10 ≤ P)
-    (δK B : ℝ) (hδK : 0 ≤ δK) (hB : 0 ≤ B)
+    (δK B : ℝ)
     (hk : ‖GFx.val (q + 2) kHat -
       K (z + (2 * (n : ℝ) - 1) * τ - (m : ℝ) + 1 / 2)‖ ≤ δK)
     (hK : ‖K (z + (2 * (n : ℝ) - 1) * τ - (m : ℝ) + 1 / 2)‖ ≤ B) :
@@ -376,7 +375,6 @@ theorem thetaBoundaryTermFx_error
   let halfWord : GFx := thetaBoundaryHalfImagFx p
   let halfVal : ℂ := GFx.val p halfWord
   have hp : 1 ≤ p := by dsimp [p]; omega
-  have hδ0 : 0 ≤ δ := by positivity
   have hε0 : 0 ≤ ε := by
     dsimp [ε, thetaRationalPhaseError]
     positivity
@@ -439,7 +437,7 @@ theorem thetaBoundaryTermFx_error
     rw [hhalf]
     change thetaBoundaryR K z τ (m : ℝ) (n : ℝ) = _
     unfold thetaBoundaryR thetaBoundaryPhaseArg
-    dsimp [u]
+    dsimp [ph, u]
     ring
   calc
     ‖GFx.val p (thetaBoundaryTermFx q P S D m n z τ hz hτ kHat) -
