@@ -447,6 +447,11 @@ theorem mordellFactorialRateWeightFx_error
     simpa using hround
   have hfac : GFx.val p f = (j.factorial : ℂ) := by
     exact mordellFactorialWord_val p j
+  have hroundFac :
+      ‖GFx.val p (GFx.mulR p f w) -
+          (j.factorial : ℂ) * GFx.val p w‖ ≤ 1 / 2 ^ p := by
+    rw [← hfac]
+    exact hround'
   have hsplit :
       GFx.val p (GFx.mulR p f w) -
           (j.factorial : ℂ) * r ^ (j + 1) =
@@ -466,7 +471,7 @@ theorem mordellFactorialRateWeightFx_error
           rw [norm_mul, hfac]
           have hfactnorm : ‖(j.factorial : ℂ)‖ = (j.factorial : ℝ) := by simp
           rw [hfactnorm]
-          exact add_le_add hround'
+          exact add_le_add hroundFac
             (mul_le_mul_of_nonneg_left hpow (by positivity))
 
 /-- Convert the original quotient form of the remainder weight to a
