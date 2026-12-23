@@ -141,5 +141,68 @@ theorem airy_dr_right_of_window (c η4 η3 η0 m δ a b : ℝ) (j : ℕ) (hc : c
     positivity
   nlinarith [mul_le_mul_of_nonneg_right hp hK]
 
+
+/-- **Double root, general interval meeting the window.** -/
+theorem airy_dr_meets_window (c η4 η3 η0 m δ a b : ℝ) (j : ℕ) (hc : c ≠ 0)
+    (hη4 : η4 = -(3 * c * m)) (hη3 : η3 = 3 * c * m ^ 2) (hδ : 0 < δ)
+    (ha : 0 ≤ a) (hab : a ≤ b) (hq : 0 ≤ m + δ) (haq : a ≤ m + δ) (hpb : m - δ ≤ b) :
+    ‖∫ y in a..b, airyPhaseTerm c η4 η3 η0 j y‖ ≤
+      2 * (max (m - δ) 0) ^ j * (3 / (2 * Real.pi * (3 * |c| * δ ^ 2))) +
+      (m + δ) ^ j * (2 * δ) +
+      2 * b ^ j * (3 / (2 * Real.pi * (3 * |c| * δ ^ 2))) := by
+  have hcont := airyPhaseTerm_continuous c η4 η3 η0 j
+  have hI : ∀ x y : ℝ, IntervalIntegrable (airyPhaseTerm c η4 η3 η0 j) MeasureTheory.volume x y :=
+    fun x y => hcont.intervalIntegrable x y
+  have hK : 0 ≤ 3 / (2 * Real.pi * (3 * |c| * δ ^ 2)) := by
+    have : 0 < |c| := abs_pos.2 hc
+    positivity
+  have hb0 : 0 ≤ b := ha.trans hab
+  set a1 := max a (m - δ) with ha1
+  set b1 := min b (m + δ) with hb1
+  have hpq : m - δ ≤ m + δ := by linarith
+  have ha1b1 : a1 ≤ b1 := max_le (le_min hab haq) (le_min hpb hpq)
+  have ha1ge : a ≤ a1 := le_max_left _ _
+  have ha1p : m - δ ≤ a1 := le_max_right _ _
+  have hb1le : b1 ≤ m + δ := min_le_right _ _
+  have hb1b : b1 ≤ b := min_le_left _ _
+  have hsplit : (∫ y in a..b, airyPhaseTerm c η4 η3 η0 j y) =
+      (∫ y in a..a1, airyPhaseTerm c η4 η3 η0 j y) +
+      (∫ y in a1..b1, airyPhaseTerm c η4 η3 η0 j y) +
+      (∫ y in b1..b, airyPhaseTerm c η4 η3 η0 j y) := by
+    rw [intervalIntegral.integral_add_adjacent_intervals (hI a a1) (hI a1 b1),
+      intervalIntegral.integral_add_adjacent_intervals (hI a b1) (hI b1 b)]
+  have hmaxnn : 0 ≤ (max (m - δ) 0) ^ j := pow_nonneg (le_max_right _ _) j
+  have hA : ‖∫ y in a..a1, airyPhaseTerm c η4 η3 η0 j y‖ ≤
+      2 * (max (m - δ) 0) ^ j * (3 / (2 * Real.pi * (3 * |c| * δ ^ 2))) := by
+    rcases le_total (m - δ) a with h | h
+    · have : a1 = a := max_eq_left h
+      rw [this, intervalIntegral.integral_same, norm_zero]
+      positivity
+    · have : a1 = m - δ := max_eq_right h
+      rw [this]
+      have hp0 : 0 ≤ m - δ := ha.trans h
+      have := airy_dr_tail_left c η4 η3 η0 m δ a j hc hη4 hη3 hδ h ha
+      rwa [max_eq_left hp0]
+  have hC : ‖∫ y in b1..b, airyPhaseTerm c η4 η3 η0 j y‖ ≤
+      2 * b ^ j * (3 / (2 * Real.pi * (3 * |c| * δ ^ 2))) := by
+    rcases le_total b (m + δ) with h | h
+    · have : b1 = b := min_eq_left h
+      rw [this, intervalIntegral.integral_same, norm_zero]
+      positivity
+    · have : b1 = m + δ := min_eq_right h
+      rw [this]
+      exact airy_dr_tail_right c η4 η3 η0 m δ b j hc hη4 hη3 hδ h hq
+  have hB : ‖∫ y in a1..b1, airyPhaseTerm c η4 η3 η0 j y‖ ≤ (m + δ) ^ j * (2 * δ) := by
+    have h := airy_trivial_bound c η4 η3 η0 a1 b1 j ha1b1 (ha.trans ha1ge)
+    refine h.trans ?_
+    have hb10 : 0 ≤ b1 := (ha.trans ha1ge).trans ha1b1
+    exact mul_le_mul (pow_le_pow_left₀ hb10 hb1le j) (by linarith) (by linarith)
+      (pow_nonneg hq j)
+  rw [hsplit]
+  refine (norm_add_le _ _).trans ?_
+  have := norm_add_le (∫ y in a..a1, airyPhaseTerm c η4 η3 η0 j y)
+    (∫ y in a1..b1, airyPhaseTerm c η4 η3 η0 j y)
+  linarith
+
 end ThreeTen
 end DirichletDivisor
