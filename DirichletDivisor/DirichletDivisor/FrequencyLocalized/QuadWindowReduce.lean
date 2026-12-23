@@ -98,7 +98,7 @@ theorem quadWindow_pos_reduce (α β θ c K w : ℝ) (j : ℕ) (hβ : 0 < β) (h
               (∫ y in a..((α - 2 * β * w) - g2) / θ,
                 airyPhaseTerm c (θ ^ 2 / (4 * β))
                   ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
-                  ((α - 2 * β * w) ^ 2 / (4 * β)) j y))))‖ ≤
+                  ((α - 2 * β * w) ^ 2 / (4 * β)) j y)))‖ ≤
       (2 * (K ^ j * quadOuterSideRate β g1) * K + K ^ j * (4 / Real.sqrt β) * (2 * g1 / |θ|)) +
       (2 * (K ^ j * quadOuterSideRate β g2) * K + K ^ j * (4 / Real.sqrt β) * (2 * g2 / |θ|)) := by
   have h1 := quadOuter_linear_split_posθ_budgetLin 0 α β θ c K j hβ hK hθ g1 a d hg1 ha hab1 hbd1 hdK
