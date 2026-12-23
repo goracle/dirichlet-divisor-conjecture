@@ -167,6 +167,69 @@ theorem mordellGFxMulR_rawTemporaries_fits
   exact ⟨hRRW, hIIW, hRIW, hIRW, hReNumW, hImNumW,
     hReBiasW, hImBiasW, hDenW, hOutRe, hOutIm⟩
 
+/-- A complete recursive GFx chain has a uniform raw-temporary
+workspace bound.  Every multiplication step uses the maximal chain output
+width and the uniform factor width; the companion result gives the
+coordinate bounds at every chain depth. -/
+theorem mordellGFxChain_rawWorkspace_fits
+    (p : ℕ) (ch : ℕ → GFx) (T0 : GFx) (A B N : ℕ)
+    (hT0Re : T0.re.natAbs < 2 ^ A)
+    (hT0Im : T0.im.natAbs < 2 ^ A)
+    (hch : ∀ n < N,
+      (ch n).re.natAbs < 2 ^ B ∧ (ch n).im.natAbs < 2 ^ B) :
+    (∀ n ≤ N,
+      (GFx.chainFx p ch T0 n).re.natAbs <
+          2 ^ mordellGFxChainBitBudget A B N ∧
+      (GFx.chainFx p ch T0 n).im.natAbs <
+          2 ^ mordellGFxChainBitBudget A B N) ∧
+    (∀ n < N,
+      mordellGFxMulR_rawTemporaries_fits p
+        (GFx.chainFx p ch T0 n) (ch n)
+        (mordellGFxChainBitBudget A B N) B
+        (by
+          have h := mordellGFxChain_fits p ch T0 A B N
+            hT0Re hT0Im hch n (Nat.le_of_lt ‹n < N›)
+          exact lt_of_lt_of_le h.1
+            (mordellTwoPow_mono (by
+              unfold mordellGFxChainBitBudget
+              exact Nat.add_le_add_left
+                (Nat.mul_le_mul_right (B + 1)
+                  (Nat.le_of_lt ‹n < N›)) A)))
+        (by
+          have h := mordellGFxChain_fits p ch T0 A B N
+            hT0Re hT0Im hch n (Nat.le_of_lt ‹n < N›)
+          exact lt_of_lt_of_le h.2
+            (mordellTwoPow_mono (by
+              unfold mordellGFxChainBitBudget
+              exact Nat.add_le_add_left
+                (Nat.mul_le_mul_right (B + 1)
+                  (Nat.le_of_lt ‹n < N›)) A)))
+        (hch n ‹n < N›).1 (hch n ‹n < N›).2) := by
+  have hchain := mordellGFxChain_fits p ch T0 A B N
+    hT0Re hT0Im hch
+  have huniform : ∀ n ≤ N,
+      mordellGFxChainBitBudget A B n ≤
+        mordellGFxChainBitBudget A B N := by
+    intro n hn
+    unfold mordellGFxChainBitBudget
+    exact Nat.add_le_add_left
+      (Nat.mul_le_mul_right (B + 1) hn) A
+  refine ⟨?_, ?_⟩
+  · intro n hn
+    have h := hchain n hn
+    have hmono := mordellTwoPow_mono (huniform n hn)
+    exact ⟨lt_of_lt_of_le h.1 hmono, lt_of_lt_of_le h.2 hmono⟩
+  · intro n hn
+    have hprev := hchain n (Nat.le_of_lt hn)
+    have hfactor := hch n hn
+    have hmono := mordellTwoPow_mono (huniform n (Nat.le_of_lt hn))
+    exact mordellGFxMulR_rawTemporaries_fits p
+      (GFx.chainFx p ch T0 n) (ch n)
+      (mordellGFxChainBitBudget A B N) B
+      (lt_of_lt_of_le hprev.1 hmono)
+      (lt_of_lt_of_le hprev.2 hmono)
+      hfactor.1 hfactor.2
+
 /-! ## Literal rounded division and its temporaries -/
 
 /-- Workspace width for rdivG x d when x and d have respective widths
