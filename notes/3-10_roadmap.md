@@ -5870,3 +5870,19 @@ present. Static checks found the new endpoint, stream equality, and no
 `sorry`/`admit`. The user confirmed the previous explicit polynomial
 workspace green; this reciprocal-rate normalization still requires the
 targeted module build and full `lake build`.
+
+
+2026-12-23 low-mode: explicit reciprocal-rate rational input widths
+
+- Added exact numerator and denominator product-tree width expressions for
+  the literal `ratInvFx` constructor. The (2^p), (2^P), and (2^Q)
+  leaves now contribute (p+1), (P+1), and (Q+1) directly.
+- Added an explicit rounded-division workspace using the exact
+  `max (A+1) B + 1` shape of `rdivG`.
+- Proved the dyadic-reduced rate-input workspace is exactly equal to this
+  expression. The remaining non-dyadic leaves are still represented by
+  their actual `sqrt2Fx`, `piFx`, and rational-data integer widths.
+- This is an exact workspace normalization, not yet a closed asymptotic
+  bound for the Machin-pi and square-root constructors.
+- Code commit: `101e346f540414033de860f8a7e54b31f8553d58`.
+- Static review only; run the targeted module and full `lake build`.
