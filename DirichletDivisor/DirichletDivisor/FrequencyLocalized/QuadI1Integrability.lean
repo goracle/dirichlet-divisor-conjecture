@@ -57,10 +57,13 @@ theorem quad_I1_hi2_of_bdy (c η4 η3 η0 α1 θ β w a b : ℝ) (j R : ℕ)
               quadPhase (α1 - θ * y) β (w : ℂ) -
             quadIbpK (α1 - θ * y) β (quadIbpH (α1 - θ * y) β) r 0 *
               quadPhase (α1 - θ * y) β ((0 : ℝ) : ℂ))) =
-      fun y : ℝ => ∑ r ∈ Finset.range R, (-1 : ℂ) ^ r *
+      ∑ r ∈ Finset.range R, (fun y : ℝ => (-1 : ℂ) ^ r *
         (((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) * quadBdy α1 θ β w r y -
-          ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) * quadBdy α1 θ β 0 r y) := by
+          ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) * quadBdy α1 θ β 0 r y)) := by
     funext y
+    first
+      | rw [Finset.sum_apply]
+      | simp only [Finset.sum_apply]
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun r _ => ?_)
     unfold quadBdy
