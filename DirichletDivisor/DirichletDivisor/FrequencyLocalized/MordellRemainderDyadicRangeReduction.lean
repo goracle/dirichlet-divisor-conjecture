@@ -200,25 +200,14 @@ theorem mordellRemainderCoefficientInputWorkspaceBitBudget_le_dyadicReduced
     mordellRemainderCoefficientInputWorkspaceBitBudget p P sn sd Jr ≤
       mordellRemainderCoefficientInputDyadicReducedWorkspaceBitBudget
         p P sn sd Jr := by
-  apply max_le
-  · exact mordellHCoefInputWorkspaceBitBudget_le_dyadicReduced p P Jr
-  · exact mordellGaussCoefInputWorkspaceBitBudget_le_dyadicReduced
-      p P sn sd Jr
+  unfold mordellRemainderCoefficientInputWorkspaceBitBudget
+    mordellRemainderCoefficientInputDyadicReducedWorkspaceBitBudget
+  exact max_le_max
+    (mordellHCoefInputWorkspaceBitBudget_le_dyadicReduced p P Jr)
+    (mordellGaussCoefInputWorkspaceBitBudget_le_dyadicReduced
+      p P sn sd Jr)
 
 /-! ## Monotonicity of the persistent coefficient-table budget -/
-
-/-- Raw rounded-product workspace is monotone in both coordinate widths. -/
-theorem mordellGFxMulRWorkspaceBitBudget_mono
-    (p A B A' B' : ℕ) (hA : A ≤ A') (hB : B ≤ B') :
-    mordellGFxMulRWorkspaceBitBudget p A B ≤
-      mordellGFxMulRWorkspaceBitBudget p A' B' := by
-  unfold mordellGFxMulRWorkspaceBitBudget
-  apply Nat.add_le_add_right
-  apply max_le
-  · apply max_le
-    · omega
-    · exact le_rfl
-  · exact le_rfl
 
 /-- Rounded-product output width is monotone in both input widths. -/
 theorem mordellGFxMulBitBudget_mono
@@ -254,9 +243,7 @@ theorem mordellRemainderCoefficientTableFullWorkspaceBitBudget_mono_inputs
       mordellRemainderCoefficientMulWorkspaceBitBudget p G H Jr ≤
         mordellRemainderCoefficientMulWorkspaceBitBudget p G' H' Jr := by
     unfold mordellRemainderCoefficientMulWorkspaceBitBudget
-    exact mordellGFxMulRWorkspaceBitBudget_mono p H
-      (mordellRemainderCoefficientTableBitBudget G H Jr) H'
-      (mordellRemainderCoefficientTableBitBudget G' H' Jr) hH hTable
+    exact mordellGFxMulRWorkspaceBitBudget_mono p hH hTable
   have hTerm :=
     mordellGFxMulBitBudget_mono H
       (mordellRemainderCoefficientTableBitBudget G H Jr) H'
@@ -268,8 +255,8 @@ theorem mordellRemainderCoefficientTableFullWorkspaceBitBudget_mono_inputs
       mordellRemainderCoefficientTermBitBudget
     exact Nat.add_le_add_right hTerm _
   unfold mordellRemainderCoefficientTableFullWorkspaceBitBudget
-  exact max_le (max_le hG hH)
-    (max_le hTable (max_le hMul hRow))
+  exact max_le_max (max_le_max hG hH)
+    (max_le_max hTable (max_le_max hMul hRow))
 
 /-- Concrete persistent-table workspace after replacing the dyadic
 maxima in both literal coefficient-input constructors. -/
@@ -333,13 +320,14 @@ theorem mordellRemainderWeightStreamWorkspaceBitBudget_le_dyadicReduced
       p P Q vn vd
   have hFactor :=
     mordellRemainderFactorialWordBitBudget_le_dyadicReduced p Jr
-  have hMulRaw :=
-    mordellGFxMulRWorkspaceBitBudget_mono p
-      (mordellRemainderFactorialWordBitBudget p Jr)
-      (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
-      (mordellRemainderFactorialWordDyadicReducedBitBudget p Jr)
-      (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
-      hFactor le_rfl
+  have hMulRaw :
+      mordellGFxMulRWorkspaceBitBudget p
+          (mordellRemainderFactorialWordBitBudget p Jr)
+          (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr) ≤
+        mordellGFxMulRWorkspaceBitBudget p
+          (mordellRemainderFactorialWordDyadicReducedBitBudget p Jr)
+          (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr) :=
+    mordellGFxMulRWorkspaceBitBudget_mono p hFactor le_rfl
   have hMulOut :=
     mordellGFxMulBitBudget_mono
       (mordellRemainderFactorialWordBitBudget p Jr)
@@ -387,14 +375,7 @@ theorem mordellRemainderFullWorkspaceBitBudget_le_dyadicReduced
   have hWeight :=
     mordellRemainderWeightStreamWorkspaceBitBudget_le_dyadicReduced
       p P Q vn vd Jr
-  have hMul := mordellGFxMulRWorkspaceBitBudget_mono p
-    (mordellRemainderConcreteCoefficientTableFullWorkspaceBitBudget
-      p P sn sd Jr)
-    (mordellRemainderWeightStreamWorkspaceBitBudget p P Q vn vd Jr)
-    (mordellRemainderConcreteCoefficientTableDyadicReducedWorkspaceBitBudget
-      p P sn sd Jr)
-    (mordellRemainderWeightStreamDyadicReducedWorkspaceBitBudget
-      p P Q vn vd Jr) hTable hWeight
+  have hMul := mordellGFxMulRWorkspaceBitBudget_mono p hTable hWeight
   have hTerm := mordellGFxMulBitBudget_mono
     (mordellRemainderConcreteCoefficientTableFullWorkspaceBitBudget
       p P sn sd Jr)
@@ -419,6 +400,7 @@ theorem mordellRemainderFullWorkspaceBitBudget_le_dyadicReduced
         mordellNatBitWidth Jr) ≤
     mordellRemainderFullDyadicReducedWorkspaceBitBudget
       p P Q sn sd vn vd Jr
+  unfold mordellRemainderFullDyadicReducedWorkspaceBitBudget
   omega
 
 end ThreeTen
