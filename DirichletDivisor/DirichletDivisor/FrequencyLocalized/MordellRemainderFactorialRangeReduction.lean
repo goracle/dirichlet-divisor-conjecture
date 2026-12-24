@@ -92,6 +92,7 @@ theorem mordellRemainderFactorialWordDyadicReducedBitBudget_le_factorialReduced
     mordellRemainderFactorialWordDyadicReducedBitBudget p Jr ≤
       mordellRemainderFactorialWordFactorialReducedBitBudget p Jr := by
   have hfact := mordellRemainderIntRangeMax_factorial_le Jr
+  unfold mordellRemainderFactorialRangeWidthBudget at hfact
   unfold mordellRemainderFactorialWordDyadicReducedBitBudget
     mordellRemainderFactorialWordFactorialReducedBitBudget
     mordellRemainderFactorialRangeWidthBudget
@@ -284,7 +285,13 @@ theorem mordellRemainderWeightStreamDyadicReducedWorkspaceBitBudget_le_factorial
   have hFactor :=
     mordellRemainderFactorialWordDyadicReducedBitBudget_le_factorialReduced
       p Jr
-  have hMulRaw :=
+  have hMulRaw :
+      mordellGFxMulRWorkspaceBitBudget p
+          (mordellRemainderFactorialWordDyadicReducedBitBudget p Jr)
+          (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr) ≤
+        mordellGFxMulRWorkspaceBitBudget p
+          (mordellRemainderFactorialWordFactorialReducedBitBudget p Jr)
+          (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr) :=
     mordellGFxMulRWorkspaceBitBudget_mono p hFactor le_rfl
   have hMulOut :=
     mordellGFxMulBitBudget_mono
