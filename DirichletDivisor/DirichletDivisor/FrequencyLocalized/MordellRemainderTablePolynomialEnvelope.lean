@@ -269,7 +269,9 @@ theorem mordellRemainderCoefficientTablePolynomialFullWorkspaceBitBudget_le_expl
         p G H Jr := by
   unfold mordellRemainderCoefficientTablePolynomialFullWorkspaceBitBudget
     mordellRemainderCoefficientTablePolynomialExplicitFullWorkspaceBitBudget
-  rw [mordellGFxMulRWorkspaceBitBudget_eq_explicit]
+    mordellGFxMulRWorkspaceExplicitBitBudget
+  rw [mordellIntBitWidth_two_pow, mordellIntBitWidth_two_pow]
+  omega
 
 /-- Complete Wrem envelope with both the persistent-table polynomial
 and all three raw rounded-product precision widths normalized. The
@@ -309,8 +311,6 @@ theorem mordellRemainderFullPolynomialTableWorkspaceBitBudget_le_explicit
         p P sn sd Jr)
       (mordellRemainderCoefficientInputRdivFullyReducedWorkspaceBitBudget
         p P sn sd Jr) Jr
-  have hMul :=
-    mordellGFxMulRWorkspaceBitBudget_mono p hTable le_rfl
   have hTerm :=
     mordellGFxMulBitBudget_mono
       (mordellRemainderCoefficientTablePolynomialFullWorkspaceBitBudget p
@@ -394,8 +394,11 @@ theorem mordellRemainderFullWorkspaceBitBudget_le_explicitPolynomial
       mordellRemainderFullExplicitPolynomialWorkspaceBitBudget
         p P Q sn sd vn vd Jr :=
   le_trans
-    (mordellRemainderFullWorkspaceBitBudget_le_polynomialTable
-      p P Q sn sd vn vd Jr)
+    (le_trans
+      (mordellRemainderFullWorkspaceBitBudget_le_rdivFullyReduced
+        p P Q sn sd vn vd Jr)
+      (mordellRemainderFullRdivFullyReducedWorkspaceBitBudget_le_polynomialTable
+        p P Q sn sd vn vd Jr))
     (mordellRemainderFullPolynomialTableWorkspaceBitBudget_le_explicit
       p P Q sn sd vn vd Jr)
 
