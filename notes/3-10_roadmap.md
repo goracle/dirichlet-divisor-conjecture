@@ -1,3 +1,27 @@
+## 2026-12-23 low-mode: polynomial table bound propagated through full Wrem
+
+Added `mordellRemainderFullPolynomialTableWorkspaceBitBudget` and
+`mordellRemainderFullRdivFullyReducedWorkspaceBitBudget_le_polynomialTable`
+to `MordellRemainderTablePolynomialEnvelope.lean`.
+
+This substitutes the concrete polynomial table envelope into the
+fully-reduced complete remainder workspace. The bound explicitly carries
+the factorial-reduced reciprocal-rate weight stream, the final raw
+rounded Gaussian multiplication, and the outer sum-prefix width
+`mordellNatBitWidth Jr`. Thus the recursive coefficient-table budget
+has been removed from the complete source-derived Wrem envelope.
+
+The result is not yet a closed polynomial in the original analytic
+parameters: the H/G rational-input width and factorial/rate stream
+expressions are still present as explicit sub-budgets. Next reduce those
+remaining sub-budgets to the selected low-mode parameter schedule, then
+simplify the resulting full expression.
+
+**Validation:** source theorem and roadmap update are committed to
+`main`; the user's green build validates the preceding concrete-table
+polynomial bridge. The newly added full-Wrem theorem still needs a
+targeted build and full `lake build`.
+
 ## 2026-12-23 low-mode: concrete remainder-table polynomial bridge
 
 The full table envelope is now propagated to the actual H/G rational
