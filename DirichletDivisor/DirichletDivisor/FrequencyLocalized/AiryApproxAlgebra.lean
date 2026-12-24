@@ -31,6 +31,7 @@ theorem airyApprox_add_adjacent (c η4 η3 η0 : ℝ) (j : ℕ) (A M B ε1 ε2 :
   obtain ⟨v2, hv2⟩ := h2
   refine ⟨v1 + v2, ?_⟩
   have hadd := intervalIntegral.integral_add_adjacent_intervals
+    (μ := MeasureTheory.volume)
     ((airyPhaseTerm_continuous c η4 η3 η0 j).intervalIntegrable A M)
     ((airyPhaseTerm_continuous c η4 η3 η0 j).intervalIntegrable M B)
   rw [← hadd]
