@@ -642,8 +642,8 @@ theorem mordellRemainderRateInvInputWorkspaceBitBudget_eq_explicit
   rw [mordellRatInvNumeratorBitBudget_eq_explicit,
     mordellRatInvDenominatorBitBudget_eq_explicit,
     mordellRemainderIntRangeMax_two_pow_eq,
-    mordellRemainderIntRangeMax_two_pow,
-    mordellRemainderIntRangeMax_two_pow]
+    mordellRemainderIntRangeMax_two_pow_eq,
+    mordellRemainderIntRangeMax_two_pow_eq]
   rfl
 
 /-- The source-defined reciprocal-rate constructor workspace is
