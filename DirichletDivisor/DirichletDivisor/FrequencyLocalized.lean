@@ -95,6 +95,7 @@ import DirichletDivisor.FrequencyLocalized.QuadI1ExpansionLocal
 import DirichletDivisor.FrequencyLocalized.QuadI1FullLocal
 import DirichletDivisor.FrequencyLocalized.ApproxPartition
 import DirichletDivisor.FrequencyLocalized.QuadI1WindowHyps
+import DirichletDivisor.FrequencyLocalized.QuadI1Integrability
 import DirichletDivisor.FrequencyLocalized.QuadI1MassChain
 import DirichletDivisor.FrequencyLocalized.QuadI1FullMass
 import DirichletDivisor.FrequencyLocalized.AiryPieces
