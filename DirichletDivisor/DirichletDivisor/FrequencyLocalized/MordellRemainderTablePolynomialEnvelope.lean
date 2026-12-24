@@ -399,5 +399,120 @@ theorem mordellRemainderFullWorkspaceBitBudget_le_explicitPolynomial
     (mordellRemainderFullPolynomialTableWorkspaceBitBudget_le_explicit
       p P Q sn sd vn vd Jr)
 
+
+/-! ## Explicit reciprocal-rate chain and factorial/rate stream -/
+
+/-- Exact rate-inverse chain width with the initial dyadic word
+normalized to its p+1-bit value. -/
+def mordellRemainderRateInvChainExplicitBitBudget
+    (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ) : ℕ :=
+  mordellGFxChainBitBudget
+    (p + 1)
+    (mordellRatInvNumeratorBitBudget p P Q vd)
+    (Jr + 1)
+
+theorem mordellRemainderRateInvChainBitBudget_eq_explicit
+    (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ) :
+    mordellRemainderRateInvChainBitBudget p P Q vn vd Jr =
+      mordellRemainderRateInvChainExplicitBitBudget
+        p P Q vn vd Jr := by
+  unfold mordellRemainderRateInvChainBitBudget
+    mordellRemainderRateInvChainExplicitBitBudget
+  rw [mordellIntBitWidth_two_pow]
+
+/-- Exact raw multiplication workspace for the last step of the
+reciprocal-rate power chain. -/
+def mordellRemainderRateInvChainExplicitMulWorkspaceBitBudget
+    (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ) : ℕ :=
+  mordellGFxMulRWorkspaceExplicitBitBudget p
+    (mordellRemainderRateInvChainExplicitBitBudget
+      p P Q vn vd Jr)
+    (mordellRatInvNumeratorBitBudget p P Q vd)
+
+theorem mordellRemainderRateInvChainMulWorkspaceBitBudget_eq_explicit
+    (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ) :
+    mordellRemainderRateInvChainMulWorkspaceBitBudget
+        p P Q vn vd Jr =
+      mordellRemainderRateInvChainExplicitMulWorkspaceBitBudget
+        p P Q vn vd Jr := by
+  unfold mordellRemainderRateInvChainMulWorkspaceBitBudget
+    mordellRemainderRateInvChainExplicitMulWorkspaceBitBudget
+  rw [mordellRemainderRateInvChainBitBudget_eq_explicit,
+    mordellGFxMulRWorkspaceBitBudget_eq_explicit]
+
+/-- Factorial/rate stream with both the chain's initial dyadic width
+and every raw rounded-product dyadic workspace written explicitly. -/
+def mordellRemainderWeightStreamExplicitWorkspaceBitBudget
+    (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ) : ℕ :=
+  mordellRemainderRateInvInputDyadicReducedWorkspaceBitBudget
+      p P Q vn vd +
+    mordellRemainderRateInvChainExplicitBitBudget p P Q vn vd Jr +
+    mordellRemainderRateInvChainExplicitMulWorkspaceBitBudget
+      p P Q vn vd Jr +
+    mordellRemainderFactorialWordFactorialReducedBitBudget p Jr +
+    mordellGFxMulRWorkspaceExplicitBitBudget p
+      (mordellRemainderFactorialWordFactorialReducedBitBudget p Jr)
+      (mordellRemainderRateInvChainExplicitBitBudget p P Q vn vd Jr) +
+    mordellGFxMulBitBudget
+      (mordellRemainderFactorialWordFactorialReducedBitBudget p Jr)
+      (mordellRemainderRateInvChainExplicitBitBudget p P Q vn vd Jr)
+
+/-- The factorial-reduced stream and the explicit stream are equal:
+the only changes are exact identities for the width of 2^p and the
+raw rounded-product precision operands. -/
+theorem mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget_eq_explicit
+    (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ) :
+    mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget
+        p P Q vn vd Jr =
+      mordellRemainderWeightStreamExplicitWorkspaceBitBudget
+        p P Q vn vd Jr := by
+  unfold mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget
+    mordellRemainderWeightStreamExplicitWorkspaceBitBudget
+  rw [mordellRemainderRateInvChainBitBudget_eq_explicit,
+    mordellRemainderRateInvChainMulWorkspaceBitBudget_eq_explicit,
+    mordellGFxMulRWorkspaceBitBudget_eq_explicit]
+
+/-- Complete Wrem envelope after making the coefficient-table, rate
+chain, and all rounded-product precision widths explicit. -/
+def mordellRemainderFullExplicitWorkspaceBitBudget
+    (p P Q : ℕ) (sn sd : ℕ) (vn : ℤ) (vd Jr : ℕ) : ℕ :=
+  let G :=
+    mordellRemainderCoefficientInputRdivFullyReducedWorkspaceBitBudget
+      p P sn sd Jr
+  let Wtable :=
+    mordellRemainderCoefficientTablePolynomialExplicitFullWorkspaceBitBudget
+      p G G Jr
+  let Wweight :=
+    mordellRemainderWeightStreamExplicitWorkspaceBitBudget
+      p P Q vn vd Jr
+  Wtable + Wweight +
+    mordellGFxMulRWorkspaceExplicitBitBudget p Wtable Wweight +
+    (mordellGFxMulBitBudget Wtable Wweight + mordellNatBitWidth Jr)
+
+/-- The explicit polynomial Wrem envelope is exactly the new envelope:
+the reciprocal-rate stream normalization is definitionally justified by
+the exact power-of-two bit-width identities. -/
+theorem mordellRemainderFullExplicitPolynomialWorkspaceBitBudget_eq_explicit
+    (p P Q : ℕ) (sn sd : ℕ) (vn : ℤ) (vd Jr : ℕ) :
+    mordellRemainderFullExplicitPolynomialWorkspaceBitBudget
+        p P Q sn sd vn vd Jr =
+      mordellRemainderFullExplicitWorkspaceBitBudget
+        p P Q sn sd vn vd Jr := by
+  unfold mordellRemainderFullExplicitPolynomialWorkspaceBitBudget
+    mordellRemainderFullExplicitWorkspaceBitBudget
+  rw [mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget_eq_explicit]
+
+/-- The original source-derived Wrem is bounded by the fully explicit
+workspace with polynomial table growth and an explicit reciprocal-rate
+chain. -/
+theorem mordellRemainderFullWorkspaceBitBudget_le_fullyExplicit
+    (p P Q : ℕ) (sn sd : ℕ) (vn : ℤ) (vd Jr : ℕ) :
+    mordellRemainderFullWorkspaceBitBudget p P Q sn sd vn vd Jr ≤
+      mordellRemainderFullExplicitWorkspaceBitBudget
+        p P Q sn sd vn vd Jr := by
+  rw [← mordellRemainderFullExplicitPolynomialWorkspaceBitBudget_eq_explicit]
+  exact mordellRemainderFullWorkspaceBitBudget_le_explicitPolynomial
+    p P Q sn sd vn vd Jr
+
 end ThreeTen
 end DirichletDivisor
