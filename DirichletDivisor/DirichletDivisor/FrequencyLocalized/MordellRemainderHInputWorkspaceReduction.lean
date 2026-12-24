@@ -52,9 +52,12 @@ theorem mordellRemainderHInputDenominatorBitWidth_le
       mordellRemainderHInputDenominatorRangeWidthBudget P Jr := by
   have htwo : ((2 : ℤ) ^ (P * j)).natAbs < 2 ^ (P * j + 1) := by
     rw [Int.natAbs_pow]
-    have hp : 0 < 2 ^ (P * j) := by positivity
-    rw [pow_succ]
-    omega
+    have hpow : (2 : ℕ) ^ (P * j) < 2 ^ (P * j + 1) := by
+      have hp : 0 < 2 ^ (P * j) := by positivity
+      calc
+        2 ^ (P * j) < 2 ^ (P * j) + 2 ^ (P * j) := by omega
+        _ = 2 ^ (P * j + 1) := by rw [pow_succ]; ring
+    exact_mod_cast hpow
   have hfactWidth := mordellRemainderFactorialIntBitWidth_le j Jr hj
   have hfact :
       ((j.factorial : ℤ)).natAbs <
@@ -69,6 +72,7 @@ theorem mordellRemainderHInputDenominatorBitWidth_le
       mordellIntMulBitBudget (P * j + 1)
         (mordellRemainderFactorialRangeWidthBudget Jr) ≤
       mordellRemainderHInputDenominatorRangeWidthBudget P Jr := by
+    have hPj : P * j ≤ P * Jr := Nat.mul_le_mul_left P hj
     unfold mordellIntMulBitBudget
       mordellRemainderHInputDenominatorRangeWidthBudget
     omega
@@ -180,6 +184,9 @@ theorem mordellRemainderNatRangeMax_hScaledRdiv_le
 def mordellHCoefInputRdivReducedWorkspaceBitBudget
     (p P Jr : ℕ) : ℕ :=
   mordellPiWorkspaceBitBudget P +
+    mordellRemainderPiPowerRangeWidthBudget P Jr +
+    (P * Jr + 1) +
+    mordellRemainderFactorialRangeWidthBudget Jr +
     mordellRemainderHInputNumeratorRangeWidthBudget P Jr +
     mordellRemainderHInputDenominatorRangeWidthBudget P Jr +
     (p + 1) +

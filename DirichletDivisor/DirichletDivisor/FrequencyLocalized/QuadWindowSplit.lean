@@ -99,8 +99,12 @@ theorem lemma55_large_beta_low (α β θ c K w g : ℝ) (j : ℕ) (hβ : 0 < β)
     quadWindow_below_approx α β θ c K w j hβ hK g g ((α + g) / θ) K hg hg ht0 htK le_rfl
       (below_cond_of_left α θ g ((α + g) / θ) K hθ htK (by linarith))
       (below_cond_of_left (α - 2 * β * w) θ g ((α + g) / θ) K hθ htK (by linarith))
-  have hint1 := (quadOuterTerm_continuousLin 0 α β θ c w j).intervalIntegrable 0 ((α + g) / θ)
-  have hint2 := (quadOuterTerm_continuousLin 0 α β θ c w j).intervalIntegrable ((α + g) / θ) K
+  have hint1 : IntervalIntegrable (quadOuterTermLin 0 α β θ c w j) MeasureTheory.volume
+      0 ((α + g) / θ) :=
+    (quadOuterTerm_continuousLin 0 α β θ c w j).intervalIntegrable 0 ((α + g) / θ)
+  have hint2 : IntervalIntegrable (quadOuterTermLin 0 α β θ c w j) MeasureTheory.volume
+      ((α + g) / θ) K :=
+    (quadOuterTerm_continuousLin 0 α β θ c w j).intervalIntegrable ((α + g) / θ) K
   have hcomb := approx_two_adjacent (quadOuterTermLin 0 α β θ c w j) 0 ((α + g) / θ) K
     _ _ hint1 hint2 hunif hbelow
   rw [sub_zero] at hcomb
@@ -136,10 +140,14 @@ theorem lemma55_large_beta_high (α β θ c K w g εA : ℝ) (j : ℕ) (hβ : 0 
       ‖(∫ y in ((α - 2 * β * w) - g) / θ..K, quadOuterTermLin 0 α β θ c w j y) - v‖ ≤
         K ^ j * (4 / Real.sqrt β) * (K - ((α - 2 * β * w) - g) / θ) :=
     quadOuterLin_window_approx α β θ c w (((α - 2 * β * w) - g) / θ) K j hβ hs0 hsK
-  have hint1 := (quadOuterTerm_continuousLin 0 α β θ c w j).intervalIntegrable 0
-    (((α - 2 * β * w) - g) / θ)
-  have hint2 := (quadOuterTerm_continuousLin 0 α β θ c w j).intervalIntegrable
-    (((α - 2 * β * w) - g) / θ) K
+  have hint1 : IntervalIntegrable (quadOuterTermLin 0 α β θ c w j) MeasureTheory.volume
+      0 (((α - 2 * β * w) - g) / θ) :=
+    (quadOuterTerm_continuousLin 0 α β θ c w j).intervalIntegrable 0
+      (((α - 2 * β * w) - g) / θ)
+  have hint2 : IntervalIntegrable (quadOuterTermLin 0 α β θ c w j) MeasureTheory.volume
+      (((α - 2 * β * w) - g) / θ) K :=
+    (quadOuterTerm_continuousLin 0 α β θ c w j).intervalIntegrable
+      (((α - 2 * β * w) - g) / θ) K
   have hcomb := approx_two_adjacent (quadOuterTermLin 0 α β θ c w j) 0
     (((α - 2 * β * w) - g) / θ) K _ _ hint1 hint2 hfar hunif
   rw [sub_zero] at hcomb
