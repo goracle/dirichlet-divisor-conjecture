@@ -64,7 +64,9 @@ theorem quad_I2_region_closed (c η4 η3 η0 β w p q a b Y ρ ε : ℝ) (j T N 
         ((⌊w⌋₊ : ℝ) + 1) * Real.exp (2 * Real.pi * |β| * (1 + w) ^ 2) *
           (ε * Real.exp (2 * Real.pi * (|q| + |p|))) := by
   obtain ⟨v, hv⟩ := quad_I2_region c η4 η3 η0 β w p q a b Y ρ ε j T N hab hw hY hρ hT hN hε hA
-  refine ⟨v, hv.trans (add_le_add_left (i2AiryMass_le β w p q T N ε hε hw) _)⟩
+  refine ⟨v, hv.trans ?_⟩
+  have hmass := i2AiryMass_le β w p q T N ε hε hw
+  linarith
 
 end ThreeTen
 end DirichletDivisor
