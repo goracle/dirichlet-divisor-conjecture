@@ -113,15 +113,15 @@ the unweighted-in-`x`-power ones (`j` and `j + 1`, power `r` and `r - 1`) and tw
 integrals. -/
 theorem quadOuterTermPow_integral_succ (η α β θ c w K : ℝ) (hβ : β ≠ 0) (j r : ℕ) :
     (∫ y in (0 : ℝ)..K, quadOuterTermPow η α β θ c w j (r + 1) y) =
-      ((α : ℂ) / (2 * (β : ℂ))) * ∫ y in (0 : ℝ)..K, quadOuterTermPow η α β θ c w j r y
+      ((α : ℂ) / (2 * (β : ℂ))) * (∫ y in (0 : ℝ)..K, quadOuterTermPow η α β θ c w j r y)
         + (-((θ : ℂ) / (2 * (β : ℂ)))) *
-            ∫ y in (0 : ℝ)..K, quadOuterTermPow η α β θ c w (j + 1) r y
+            (∫ y in (0 : ℝ)..K, quadOuterTermPow η α β θ c w (j + 1) r y)
         + (-(1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) * (w : ℂ) ^ r) *
-            ∫ y in (0 : ℝ)..K, airyPhaseTerm c 0 (η - θ * w) (α * w - β * w ^ 2) j y
+            (∫ y in (0 : ℝ)..K, airyPhaseTerm c 0 (η - θ * w) (α * w - β * w ^ 2) j y)
         + ((1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) * (0 : ℂ) ^ r) *
-            ∫ y in (0 : ℝ)..K, airyPhaseTerm c 0 η 0 j y
+            (∫ y in (0 : ℝ)..K, airyPhaseTerm c 0 η 0 j y)
         + ((r : ℂ) / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) *
-            ∫ y in (0 : ℝ)..K, quadOuterTermPow η α β θ c w j (r - 1) y := by
+            (∫ y in (0 : ℝ)..K, quadOuterTermPow η α β θ c w j (r - 1) y) := by
   have c1 := quadOuterTermPow_continuous η α β θ c w j r
   have c2 := quadOuterTermPow_continuous η α β θ c w (j + 1) r
   have c3 := quadOuterTermPow_continuous η α β θ c w j (r - 1)
@@ -138,13 +138,13 @@ theorem quadOuterTermPow_integral_succ (η α β θ c w K : ℝ) (hβ : β ≠ 0
             quadOuterTermPow η α β θ c w j (r - 1) y :=
     funext (quadOuterTermPow_succ η α β θ c w hβ j r)
   rw [hfun]
-  have i1 := (c1.intervalIntegrable (0 : ℝ) K).const_mul ((α : ℂ) / (2 * (β : ℂ)))
-  have i2 := (c2.intervalIntegrable (0 : ℝ) K).const_mul (-((θ : ℂ) / (2 * (β : ℂ))))
-  have i3 := (a1.intervalIntegrable (0 : ℝ) K).const_mul
+  have i1 := (c1.intervalIntegrable (μ := MeasureTheory.volume) (0 : ℝ) K).const_mul ((α : ℂ) / (2 * (β : ℂ)))
+  have i2 := (c2.intervalIntegrable (μ := MeasureTheory.volume) (0 : ℝ) K).const_mul (-((θ : ℂ) / (2 * (β : ℂ))))
+  have i3 := (a1.intervalIntegrable (μ := MeasureTheory.volume) (0 : ℝ) K).const_mul
     (-(1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) * (w : ℂ) ^ r)
-  have i4 := (a2.intervalIntegrable (0 : ℝ) K).const_mul
+  have i4 := (a2.intervalIntegrable (μ := MeasureTheory.volume) (0 : ℝ) K).const_mul
     ((1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) * (0 : ℂ) ^ r)
-  have i5 := (c3.intervalIntegrable (0 : ℝ) K).const_mul
+  have i5 := (c3.intervalIntegrable (μ := MeasureTheory.volume) (0 : ℝ) K).const_mul
     ((r : ℂ) / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ)))
   rw [intervalIntegral.integral_add (((i1.add i2).add i3).add i4) i5,
     intervalIntegral.integral_add ((i1.add i2).add i3) i4,
