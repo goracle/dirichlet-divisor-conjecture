@@ -5340,3 +5340,51 @@ the `N^(3/10+o(1))` bound.
 module and umbrella import are committed to `main` and need a targeted
 build followed by full `lake build`. No completion-percentage increase
 is claimed.
+
+
+## 2026-12-23 low-mode: remove the shift cap from the complete E operand sum
+
+Added `MordellHalflineEShiftInputWorkspaceBound.lean` and registered it
+in `FrequencyLocalized.lean`.
+
+The module propagates
+`M = 2*|u_n| + (2*K+1)*u_d` only through its binary-width bound
+`bitWidth(M) <= bitWidth(u_n)+bitWidth(u_d)+bitWidth(K)+9`.
+It then removes M from all remaining E-side operand terms:
+
+- The Watson selector width sum is rewritten using the shift-input
+  width budget.
+- Both Watson rational rounded-division operand sums are bounded using
+  that width and the explicit Machin-pi / sqrt(2) output bounds.
+- The entire-series wFx numerator and rounded-division sum are bounded
+  using the same shift-input width.
+- The entire-series initial square-root and radicand-product sum uses
+  the already-established shift-input envelope.
+- The entire-series start and ratio coordinate widths are bounded
+  directly in terms of the shift-input width.
+
+The new definition
+`mordellHalflineEWorkspaceShiftInputOperandSumBudget` contains no
+derived shift-cap value M. The theorem
+`mordellHalflineEWorkspaceSelectorCutoffReducedOperandSumBudget_le_shiftInput`
+proves that it dominates the previous selector/cutoff-reduced operand
+sum at the exact half-line cap. Finally,
+`mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_shiftInputOperandSum`
+carries that substitution into the complete half-line/remainder
+schoolbook estimate; the remainder workspace term is unchanged.
+
+This removes the artificial M from the E operand-sum bound. It does not
+yet instantiate the original rational widths or precision parameters in
+the final low-mode schedule.
+
+**Remaining:** simplify the remaining primitive rational widths in the
+new shift-input envelope, reduce the concrete remainder workspace to
+primitive input widths, then apply the selected parameter schedule,
+integrate the small-`tau` branch, and close the global low-mode
+evaluator bound. No `N^(3/10+o(1))` conclusion is claimed yet.
+
+**Validation state:** the user's latest green build validates
+`MordellHalflineEShiftWidthBound.lean`. The new M-free operand-sum
+module and umbrella import are committed to `main` and need a
+targeted build followed by full `lake build`. No completion-percentage
+increase is claimed.
