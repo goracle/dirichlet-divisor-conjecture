@@ -129,10 +129,10 @@ theorem lemma55_large_beta_sharp_neg (α β θ c K w ε εA : ℝ) (j : ℕ) (h�
           refine approx_mono _ _ _ ?_ h1
           linarith
       · -- `0 < α + g`, so the beneath cut is negative
-        have htneg : (α + g) / θ < 0 := by
+        have htneg : (α + g) / θ ≤ 0 := by
           have heq : (α + g) / θ = -((α + g) / (-θ)) := by field_simp
           rw [heq]
-          have : (0:ℝ) < (α + g) / (-θ) := div_pos (by linarith) hnegθ
+          have hq : (0:ℝ) ≤ (α + g) / (-θ) := div_nonneg hag hnegθ.le
           linarith
         rcases lt_or_ge ((α - 2 * β * w) - g) (θ * K) with hsbig | hsK
         · -- short: the far cut is past `K` too, so the whole range is inside the transition

@@ -381,9 +381,6 @@ theorem mordellRemainderFullPolynomialTableWorkspaceBitBudget_le_explicit
             p P Q vn vd Jr) :=
         mordellGFxMulRWorkspaceBitBudget_eq_explicit p _ _
       _ ≤ _ := hFinalMul
-  unfold mordellRemainderFullPolynomialTableWorkspaceBitBudget
-    mordellRemainderFullExplicitPolynomialWorkspaceBitBudget
-  dsimp
   omega
 
 /-- The original source-derived remainder workspace is bounded by the
