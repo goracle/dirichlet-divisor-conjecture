@@ -51,5 +51,85 @@ theorem mordellRemainderCoefficientTableBitBudget_le_polynomial
       unfold mordellRemainderCoefficientTablePolynomialBitBudget at *
       nlinarith
 
+
+/-- Closed polynomial envelope for the complete persistent-table
+workspace, including raw rounded-multiplication temporaries and every
+partial convolution-row sum. The two dyadic widths are retained exactly;
+all dependence on the recursive table is replaced by its quadratic
+polynomial envelope. -/
+def mordellRemainderCoefficientTablePolynomialFullWorkspaceBitBudget
+    (p G H Jr : ℕ) : ℕ :=
+  max (max G H)
+    (max
+      (mordellRemainderCoefficientTablePolynomialBitBudget G H Jr)
+      (max
+        (max
+          (max
+            (H + mordellRemainderCoefficientTablePolynomialBitBudget G H Jr + 2)
+            (mordellIntBitWidth (2 ^ p : ℤ)))
+          (mordellIntBitWidth (2 ^ (p + 1) : ℤ)) + 1)
+        (H + mordellRemainderCoefficientTablePolynomialBitBudget G H Jr +
+          1 + mordellNatBitWidth Jr)))
+
+/-- The raw multiplication-row workspace is bounded after replacing the
+recursive coefficient width by its polynomial envelope. -/
+theorem mordellRemainderCoefficientMulWorkspaceBitBudget_le_polynomial
+    (p G H Jr : ℕ) :
+    mordellRemainderCoefficientMulWorkspaceBitBudget p G H Jr ≤
+      max
+        (max
+          (H + mordellRemainderCoefficientTablePolynomialBitBudget G H Jr + 2)
+          (mordellIntBitWidth (2 ^ p : ℤ)))
+        (mordellIntBitWidth (2 ^ (p + 1) : ℤ)) + 1 := by
+  have hC :=
+    mordellRemainderCoefficientTableBitBudget_le_polynomial G H Jr
+  unfold mordellRemainderCoefficientMulWorkspaceBitBudget
+    mordellGFxMulRWorkspaceBitBudget
+  exact Nat.succ_le_succ
+    (max_le_max
+      (max_le_max (by omega) le_rfl) le_rfl)
+
+/-- The convolution term width is bounded by the same polynomial table
+width plus the H-input width and one signed-product carry bit. -/
+theorem mordellRemainderCoefficientTermBitBudget_le_polynomial
+    (G H Jr : ℕ) :
+    mordellRemainderCoefficientTermBitBudget G H Jr ≤
+      H + mordellRemainderCoefficientTablePolynomialBitBudget G H Jr + 1 := by
+  have hC :=
+    mordellRemainderCoefficientTableBitBudget_le_polynomial G H Jr
+  unfold mordellRemainderCoefficientTermBitBudget mordellGFxMulBitBudget
+  omega
+
+/-- Every partial row sum has a polynomial width bound. -/
+theorem mordellRemainderCoefficientRowSumBitBudget_le_polynomial
+    (G H Jr : ℕ) :
+    mordellRemainderCoefficientRowSumBitBudget G H Jr ≤
+      H + mordellRemainderCoefficientTablePolynomialBitBudget G H Jr +
+        1 + mordellNatBitWidth Jr := by
+  have hterm :=
+    mordellRemainderCoefficientTermBitBudget_le_polynomial G H Jr
+  unfold mordellRemainderCoefficientRowSumBitBudget
+  omega
+
+/-- The full source-derived table workspace is bounded by one explicit
+polynomial envelope. This includes input words, retained table entries,
+all eleven raw mulR temporaries, and all row-sum prefixes. -/
+theorem mordellRemainderCoefficientTableFullWorkspaceBitBudget_le_polynomial
+    (p G H Jr : ℕ) :
+    mordellRemainderCoefficientTableFullWorkspaceBitBudget p G H Jr ≤
+      mordellRemainderCoefficientTablePolynomialFullWorkspaceBitBudget
+        p G H Jr := by
+  have hC :=
+    mordellRemainderCoefficientTableBitBudget_le_polynomial G H Jr
+  have hMul :=
+    mordellRemainderCoefficientMulWorkspaceBitBudget_le_polynomial
+      p G H Jr
+  have hRow :=
+    mordellRemainderCoefficientRowSumBitBudget_le_polynomial G H Jr
+  unfold mordellRemainderCoefficientTableFullWorkspaceBitBudget
+    mordellRemainderCoefficientTablePolynomialFullWorkspaceBitBudget
+  exact max_le_max le_rfl
+    (max_le_max hC (max_le_max hMul hRow))
+
 end ThreeTen
 end DirichletDivisor
