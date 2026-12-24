@@ -297,5 +297,41 @@ theorem quadPowInt_norm_le (η α β θ c w K : ℝ) (A T κ W Λ E ρ : ℝ)
         simp only [powBound]; rw [pow_succ]; ring
       linarith [t1, t2, t3, t4, t5, e]
 
+
+/-- A linear phase `e(ℓx)` just shifts the linear coefficient of the quadratic phase. -/
+theorem quadPhase_mul_linear (a β ℓ : ℝ) (x : ℂ) :
+    quadPhase a β x * Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((ℓ : ℂ) * x)) =
+      quadPhase (a + ℓ) β x := by
+  unfold quadPhase
+  rw [← Complex.exp_add]
+  refine congrArg Complex.exp ?_
+  push_cast
+  ring
+
+/-- **The (4.21)-shape**: the `x^r e(ℓx)`-weighted outer term is the plain weighted term with the
+linear coefficient `α` shifted to `α + ℓ`. -/
+theorem quadOuterTermPow_linear (η α β θ c w ℓ : ℝ) (j r : ℕ) (y : ℝ) :
+    (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+        ((c : ℂ) * (y : ℂ) ^ 3 + (η : ℂ) * (y : ℂ)))) *
+      ∫ x in (0 : ℝ)..w, (x : ℂ) ^ r * (quadPhase (α - θ * y) β (x : ℂ) *
+        Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((ℓ : ℂ) * (x : ℂ)))) =
+      quadOuterTermPow η (α + ℓ) β θ c w j r y := by
+  unfold quadOuterTermPow
+  congr 1
+  refine intervalIntegral.integral_congr (fun x _ => ?_)
+  rw [quadPhase_mul_linear]
+  have : (α - θ * y) + ℓ = (α + ℓ) - θ * y := by ring
+  rw [this]
+
+/-- Integrated form of the (4.21)-shape, reduced by `quadOuterTermPow_integral_eq`. -/
+theorem quadOuterTermPow_linear_integral (η α β θ c w K ℓ : ℝ) (hβ : β ≠ 0) (j r : ℕ) :
+    (∫ y in (0 : ℝ)..K, (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+        ((c : ℂ) * (y : ℂ) ^ 3 + (η : ℂ) * (y : ℂ)))) *
+      ∫ x in (0 : ℝ)..w, (x : ℂ) ^ r * (quadPhase (α - θ * y) β (x : ℂ) *
+        Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((ℓ : ℂ) * (x : ℂ))))) =
+      quadPowInt η (α + ℓ) β θ c w K r j := by
+  rw [← quadOuterTermPow_integral_eq η (α + ℓ) β θ c w K hβ r j]
+  exact intervalIntegral.integral_congr (fun y _ => quadOuterTermPow_linear η α β θ c w ℓ j r y)
+
 end ThreeTen
 end DirichletDivisor
