@@ -60,35 +60,42 @@ theorem ysplit_closed (K1 α1 θ D : ℝ) (hK : 0 ≤ K1) (hθ : 0 < θ) (hD : 0
     linarith
   · -- right window
     intro hposK y hy
-    have hhieq : hi = min K1 v := by
-      rcases lt_or_ge lo (min K1 v) with h | h
-      · rw [hhi, max_eq_right h.le]
-      · exfalso
-        rw [hhi, max_eq_left h] at hposK
-        have hmv : lo ≤ min K1 v := by
-          rw [hlo]
-          refine max_le ?_ ?_
-          · exact le_min hK (by linarith [hθv, hθu, huv])
-          · exact min_le_min (le_refl K1) huv
-        linarith
-    have hhiv : hi ≤ v := by rw [hhieq]; exact min_le_right _ _
-    have hhiK1 : min K1 v < K1 := by rw [← hhieq]; exact hposK
-    have hvK : v < K1 ∨ K1 < K1 := by
-      rcases min_lt_iff.mp hhiK1 with h | h
-      · exact Or.inr h
-      · exact Or.inl h
-    have hvlt : v < K1 := by
-      rcases hvK with h | h
-      · exact h
-      · exact absurd h (lt_irrefl K1)
-    have hhieqv : hi = v := by
-      rw [hhieq]
-      exact min_eq_right hvlt.le
-    have hyh : hi ≤ y := hy.1
-    have hθy : α1 + D ≤ θ * y := by
-      have h1 : θ * hi ≤ θ * y := mul_le_mul_of_nonneg_left hyh hθ.le
-      rw [hhieqv] at h1
-      linarith [hθv]
+    have hyhi : hi ≤ y := hy.1
+    have hgoal : α1 + D ≤ θ * y := by
+      rcases lt_or_ge lo (min K1 v) with hc | hc
+      · have hhieq : hi = min K1 v := by rw [hhi, max_eq_right hc.le]
+        rcases lt_or_ge v K1 with hvk | hvk
+        · have hhiv : hi = v := by rw [hhieq, min_eq_right hvk.le]
+          have h1 : θ * hi ≤ θ * y := mul_le_mul_of_nonneg_left hyhi hθ.le
+          rw [hhiv] at h1
+          linarith [hθv]
+        · exfalso
+          have hmin : min K1 v = K1 := min_eq_left hvk
+          rw [hhieq, hmin] at hposK
+          exact absurd hposK (lt_irrefl K1)
+      · have hhieq : hi = lo := by rw [hhi, max_eq_left hc]
+        rcases min_le_iff.mp hc with hv' | hu'
+        · exfalso
+          rw [hhieq] at hposK
+          linarith
+        · rcases lt_or_ge 0 (min K1 u) with hmu | hmu
+          · have hloeq : lo = min K1 u := by rw [hlo, max_eq_right hmu.le]
+            have hlou : lo ≤ u := by rw [hloeq]; exact min_le_right _ _
+            have hlv : lo = v := le_antisymm (le_trans hlou huv) hu'
+            have h1 : θ * lo ≤ θ * y := by
+              refine mul_le_mul_of_nonneg_left ?_ hθ.le
+              rw [← hhieq]; exact hyhi
+            rw [hlv] at h1
+            linarith [hθv]
+          · have hloz : lo = 0 := by rw [hlo, max_eq_left hmu]
+            have hv0 : v ≤ 0 := by rw [hloz] at hu'; exact hu'
+            have hy0 : 0 ≤ y := by
+              have h2 := hyhi
+              rw [hhieq, hloz] at h2
+              exact h2
+            have h1 : θ * v ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hθ.le hv0
+            have h2 : 0 ≤ θ * y := mul_nonneg hθ.le hy0
+            linarith [hθv]
     rw [abs_of_nonpos (by linarith)]
     linarith
   · -- middle window
@@ -107,20 +114,15 @@ theorem ysplit_closed (K1 α1 θ D : ℝ) (hK : 0 ≤ K1) (hθ : 0 < θ) (hD : 0
     have hlow : α1 - D ≤ θ * y := by
       rcases lt_or_ge 0 (min K1 u) with h | h
       · have hloeq : lo = min K1 u := by rw [hlo, max_eq_right h.le]
-        have hlou : lo ≤ u := by
-          rw [hloeq]
-          rcases lt_or_ge u K1 with h' | h'
-          · exact min_le_right _ _
-          · have hmin : min K1 u = K1 := min_eq_left h'
-            exfalso
-            have : hi ≤ lo := by
-              rw [hloeq, hmin]
-              exact hhiK
-            linarith
-        have h1 : θ * lo ≤ θ * y := mul_le_mul_of_nonneg_left hy.1 hθ.le
-        have h2 : θ * lo ≤ θ * u := mul_le_mul_of_nonneg_left hlou hθ.le
-        have h3 : θ * u = α1 - D := hθu
-        nlinarith
+        rcases lt_or_ge u K1 with h' | h'
+        · have hlou : lo = u := by rw [hloeq, min_eq_right h'.le]
+          have h1 : θ * lo ≤ θ * y := mul_le_mul_of_nonneg_left hy.1 hθ.le
+          rw [hlou] at h1
+          linarith [hθu]
+        · exfalso
+          have hmin : min K1 u = K1 := min_eq_left h'
+          have hle : hi ≤ lo := by rw [hloeq, hmin]; exact hhiK
+          linarith
       · have hloz : lo = 0 := by rw [hlo, max_eq_left h]
         have huneg : u ≤ 0 ∨ K1 ≤ 0 := by
           rcases min_le_iff.mp h with h' | h'
