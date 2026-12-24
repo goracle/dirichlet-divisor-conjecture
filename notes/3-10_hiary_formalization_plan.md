@@ -852,3 +852,20 @@ approximant error on the disc. Needed: (i) a complex-u version of `hasDerivAt_mo
 disc (the Watson/entire evaluators are already analytic in v, so they are candidates), (iv) the
 Cauchy-estimate lemma in Mathlib form (`Complex.norm_iteratedDeriv_le` or the circle-integral
 bound).
+
+## 2026-12-24 (evening): coefficient gap CLOSED; Mordell boundary term done end to end
+
+Supersedes the "Open gap" paragraph above. Chain (all in `FrequencyLocalized/`, 0 sorry, umbrella green):
+- `MordellComplexDisc`, `MordellComplexCauchy`: complex-u moment `mordellMomentC` is entire; Cauchy bound `n!·C/rⁿ`
+  on `iteratedDeriv n`.
+- `MordellTruncTail`, `MordellTailChoice`, `MordellTailTaylor`: tail `{|y|>Y}` entire; `Y = O(√log(1/η))`.
+- `MordellYLipschitz`, `MordellYDeriv`, `RiemannSumError`, `MordellQuadrature`: y-Lipschitz constant
+  `L=(2πσY+2πU+π√2)e^{(πU)²/(πσ/2)}`, Riemann sum error `L(b-a)²/(2N)`, moment = Riemann sum + tail + quadrature.
+- `MordellCoeffQuadrature`: Taylor coefficient `n` of the Riemann sum at `a` is `h Σ_i (-2πθ y_i)^n g(a,y_i)`
+  (explicit); `M₀` vs sum: `‖·‖ ≤ n!E/rⁿ`.
+- `MordellPolyApprox`: uniform `‖M₀(z) - T_n[P](z)‖ ≤ (C_M qⁿ + E)/(1-q)` on `‖z-a‖ ≤ s<r`, `q=s/r`.
+- `MordellAssembly`: `∫₀^w M₀(a+αx)·quadPhase` vs `quadPolyInner` of the explicit polynomial, error `B·w`.
+- `MordellParams`: for every `η>0` explicit `Y, n, N` give error `≤ η·w` (existence; sizes: `Y~√log(1/η)`,
+  `n~log(1/η)/log(1/q)`, `N ≥ L(Y)(2Y)²/(2ε)`, `ε=η(1-q)/3`).
+Remaining in Phase 2: bit-cost model for these sums (L carries `e^{(π(|a|+r))²/(πσ/2)}`, so the regime of `a, r`
+matters); Phase 1 `α₀`-scaling iteration (4.5)–(4.9); glue of (4.24) to the per-`k` Lemma 5.5 family sums.
