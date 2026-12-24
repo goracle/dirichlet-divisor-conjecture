@@ -418,6 +418,66 @@ def mordellRemainderFullFactorialReducedWorkspaceBitBudget
         p P Q vn vd Jr) +
       mordellNatBitWidth Jr)
 
+/-- Complete Wrem after replacing the recursive rate-chain width and
+its multiplication workspace by their explicit parameter expressions. -/
+def mordellRemainderFullParameterFactorialReducedWorkspaceBitBudget
+    (p P Q : ℕ) (sn sd : ℕ) (vn : ℤ) (vd Jr : ℕ) : ℕ :=
+  mordellRemainderConcreteCoefficientTableFactorialReducedWorkspaceBitBudget
+      p P sn sd Jr +
+    mordellRemainderWeightStreamParameterFactorialReducedWorkspaceBitBudget
+      p P Q vn vd Jr +
+    mordellGFxMulRWorkspaceBitBudget p
+      (mordellRemainderConcreteCoefficientTableFactorialReducedWorkspaceBitBudget
+        p P sn sd Jr)
+      (mordellRemainderWeightStreamParameterFactorialReducedWorkspaceBitBudget
+        p P Q vn vd Jr) +
+    (mordellGFxMulBitBudget
+      (mordellRemainderConcreteCoefficientTableFactorialReducedWorkspaceBitBudget
+        p P sn sd Jr)
+      (mordellRemainderWeightStreamParameterFactorialReducedWorkspaceBitBudget
+        p P Q vn vd Jr) +
+      mordellNatBitWidth Jr)
+
+/-- The full factorial-reduced Wrem is dominated by the envelope with
+explicit reciprocal-rate chain parameters. -/
+theorem mordellRemainderFullFactorialReducedWorkspaceBitBudget_le_parameter
+    (p P Q : ℕ) (sn sd : ℕ) (vn : ℤ) (vd Jr : ℕ) :
+    mordellRemainderFullFactorialReducedWorkspaceBitBudget
+        p P Q sn sd vn vd Jr ≤
+      mordellRemainderFullParameterFactorialReducedWorkspaceBitBudget
+        p P Q sn sd vn vd Jr := by
+  have hWeight :=
+    mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget_le_parameter
+      p P Q vn vd Jr
+  have hMul :=
+    mordellGFxMulRWorkspaceBitBudget_mono p le_rfl hWeight
+  have hTerm :=
+    mordellGFxMulBitBudget_mono
+      (mordellRemainderConcreteCoefficientTableFactorialReducedWorkspaceBitBudget
+        p P sn sd Jr)
+      (mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget
+        p P Q vn vd Jr)
+      (mordellRemainderConcreteCoefficientTableFactorialReducedWorkspaceBitBudget
+        p P sn sd Jr)
+      (mordellRemainderWeightStreamParameterFactorialReducedWorkspaceBitBudget
+        p P Q vn vd Jr) le_rfl hWeight
+  unfold mordellRemainderFullFactorialReducedWorkspaceBitBudget
+    mordellRemainderFullParameterFactorialReducedWorkspaceBitBudget
+  omega
+
+/-- The original source-derived Wrem is dominated by the parameterized
+factorial-reduced envelope, including the explicit rate-chain costs. -/
+theorem mordellRemainderFullWorkspaceBitBudget_le_parameterFactorialReduced
+    (p P Q : ℕ) (sn sd : ℕ) (vn : ℤ) (vd Jr : ℕ) :
+    mordellRemainderFullWorkspaceBitBudget p P Q sn sd vn vd Jr ≤
+      mordellRemainderFullParameterFactorialReducedWorkspaceBitBudget
+        p P Q sn sd vn vd Jr :=
+  le_trans
+    (mordellRemainderFullWorkspaceBitBudget_le_factorialReduced
+      p P Q sn sd vn vd Jr)
+    (mordellRemainderFullFactorialReducedWorkspaceBitBudget_le_parameter
+      p P Q sn sd vn vd Jr)
+
 /-- The complete literal remainder workspace is dominated by the
 factorial-reduced envelope, including the final weighted products and all
 outer partial-sum accumulators. -/
