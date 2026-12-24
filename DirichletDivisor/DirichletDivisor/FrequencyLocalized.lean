@@ -89,6 +89,7 @@ import DirichletDivisor.FrequencyLocalized.PolyCoeffMass
 import DirichletDivisor.FrequencyLocalized.InvPowerMass
 import DirichletDivisor.FrequencyLocalized.InvPowerRecentre
 import DirichletDivisor.FrequencyLocalized.AiryRecentreIntegral
+import DirichletDivisor.FrequencyLocalized.QuadI1Recentre
 import DirichletDivisor.FrequencyLocalized.QuadI1MassChain
 import DirichletDivisor.FrequencyLocalized.QuadI1FullMass
 import DirichletDivisor.FrequencyLocalized.AiryPieces
