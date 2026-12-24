@@ -544,11 +544,11 @@ theorem mordellRemainderWeightStream_rawWorkspace_fits
     hOutput, fun j hj => hraw j hj, fun j hj => hround j hj⟩
 
 
-/-- The literal sqrt2 constructor workspace simplifies to a linear
-parameter bound: its output width is twice the radicand width, and
-therefore dominates the radicand itself. -/
+/-- The literal sqrt2 constructor workspace simplifies to a linear parameter bound.  The product
+budget adds the two factor widths -- `width 2 = 2` and `width (4^Q) = 2Q+1` -- so the workspace is
+`max (2Q+1) (2Q+3) = 2Q+3`, and it dominates the radicand width. -/
 theorem mordellSqrt2FxWorkspaceBitBudget_eq_linear (Q : ℕ) :
-    mordellSqrt2FxWorkspaceBitBudget Q = 4 * Q + 2 := by
+    mordellSqrt2FxWorkspaceBitBudget Q = 2 * Q + 3 := by
   unfold mordellSqrt2FxWorkspaceBitBudget
     mordellSqrt2FxBitBudget mordellNatMulBitBudget
   omega

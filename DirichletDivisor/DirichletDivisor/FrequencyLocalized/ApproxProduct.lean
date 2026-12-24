@@ -24,7 +24,7 @@ product scaled by the *other* factor's magnitude, which is what the ledger has t
 quadratic sum's magnitude is up to `K+1`, so the cubic side's accuracy has to be `K+1` times finer
 than the target — a `log` in the bit budget, not a new idea.
 
-`quadSumF_norm_le` is the elementary magnitude bound on the quadratic factor; the magnitude of
+`CubicXSplit.quadSumF_norm_le` already bounds the quadratic factor; the magnitude of
 `cubicEMMain` is left as a hypothesis here, since its sharp form belongs with the ledger
 (`cubicIntegrand_iteratedDeriv_norm_le` is what will supply it).
 -/
@@ -52,8 +52,9 @@ theorem approx_mul (X Y : ℂ) (dX dY BX BY : ℝ)
       _ ≤ dX * BY := mul_le_mul_of_nonneg_left hBY hdX0
       _ = BY * dX := by ring
   have hvXnorm : ‖vX‖ ≤ BX + dX := by
-    have h := norm_sub_norm_le X vX
-    have h2 : ‖X‖ - ‖vX‖ ≤ ‖X - vX‖ := h
+    have h := norm_sub_norm_le vX X
+    have hrev : ‖vX - X‖ = ‖X - vX‖ := norm_sub_rev vX X
+    rw [hrev] at h
     linarith
   have h2 : ‖vX * (Y - vY)‖ ≤ (BX + dX) * dY := by
     rw [norm_mul]
@@ -62,22 +63,13 @@ theorem approx_mul (X Y : ℂ) (dX dY BX BY : ℝ)
       _ ≤ (BX + dX) * dY := mul_le_mul_of_nonneg_right hvXnorm hdY
   exact le_trans (norm_add_le _ _) (add_le_add h1 h2)
 
-/-- The quadratic factor has magnitude at most the number of terms. -/
-theorem quadSumF_norm_le (n : ℕ) (a b x : ℝ) : ‖quadSumF n a b x‖ ≤ (n : ℝ) := by
-  unfold quadSumF
-  calc ‖∑ m ∈ range n, unitPhase ((a - x) * (m : ℝ) + b * (m : ℝ) ^ 2)‖
-      ≤ ∑ m ∈ range n, ‖unitPhase ((a - x) * (m : ℝ) + b * (m : ℝ) ^ 2)‖ := norm_sum_le _ _
-    _ = ∑ m ∈ range n, (1:ℝ) :=
-        Finset.sum_congr rfl (fun m _ => unitPhase_norm _)
-    _ = (n : ℝ) := by simp
-
 /-- **The decoupled `x`-integrand, evaluated pointwise.**
 
 The quadratic band supplies `hQ` at accuracy `εQ`; the cubic side is
 `cubicEMMain_approx_closed`.  The cubic accuracy enters multiplied by `n`, the quadratic side's
 magnitude, and the quadratic accuracy multiplied by the cubic side's magnitude bound `BM`. -/
 theorem decoupled_integrand_approx (K j M n : ℕ) (a b x c εQ εM BM : ℝ)
-    (hK : 0 < K) (hεM : 0 < εM) (hεQ : 0 ≤ εQ)
+    (hK : 0 < K) (hεM : 0 < εM) (_hεQ : 0 ≤ εQ)
     (hBM : ‖cubicEMMain K j M x c‖ ≤ BM)
     (hQ : ∃ v : ℂ, ‖quadSumF n a b x - v‖ ≤ εQ) :
     ∃ v : ℂ, ‖quadSumF n a b x * cubicEMMain K j M x c - v‖ ≤
