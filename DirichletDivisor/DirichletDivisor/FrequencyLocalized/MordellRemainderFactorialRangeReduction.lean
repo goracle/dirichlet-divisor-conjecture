@@ -417,11 +417,13 @@ theorem mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget_le_parame
           p P Q vn vd ≤
         mordellRemainderRateInvInputParameterWorkspaceBitBudget
           p P Q vn vd := by
-    exact le_trans
-      (mordellRemainderRateInvInputDyadicReducedWorkspaceBitBudget_le_explicit
-        p P Q vn vd)
-      (mordellRemainderRateInvInputExplicitWorkspaceBitBudget_le_parameter
-        p P Q vn vd)
+    unfold mordellRemainderRateInvInputDyadicReducedWorkspaceBitBudget
+      mordellRemainderRateInvInputParameterWorkspaceBitBudget
+      mordellRemainderRateInvInputExplicitWorkspaceBitBudget
+    rw [mordellRatInvNumeratorBitBudget_eq_explicit,
+      mordellRatInvDenominatorBitBudget_eq_explicit,
+      mordellSqrt2FxWorkspaceBitBudget_eq_linear]
+    omega
   omega
 
 /-! ## Complete concrete remainder workspace -/
