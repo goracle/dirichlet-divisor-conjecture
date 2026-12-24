@@ -58,16 +58,12 @@ theorem approx_three_adjacent (f : ℝ → ℂ) (A M1 M2 B : ℝ) (e1 e2 e3 : �
       ((∫ y in A..M1, f y) - v1) + ((∫ y in M1..M2, f y) - v2) +
         ((∫ y in M2..B, f y) - v3) := by ring
   rw [e]
-  calc ‖((∫ y in A..M1, f y) - v1) + ((∫ y in M1..M2, f y) - v2) +
-        ((∫ y in M2..B, f y) - v3)‖
-      ≤ ‖((∫ y in A..M1, f y) - v1) + ((∫ y in M1..M2, f y) - v2)‖ +
-          ‖(∫ y in M2..B, f y) - v3‖ := norm_add_le _ _
-    _ ≤ (‖(∫ y in A..M1, f y) - v1‖ + ‖(∫ y in M1..M2, f y) - v2‖) +
-          ‖(∫ y in M2..B, f y) - v3‖ := by
-        exact add_le_add_right (norm_add_le _ _) _
-    _ ≤ e1 + e2 + e3 := by
-        have := add_le_add (add_le_add hv1 hv2) hv3
-        linarith
+  set X : ℂ := (∫ y in A..M1, f y) - v1 with hX
+  set Y : ℂ := (∫ y in M1..M2, f y) - v2 with hY
+  set Z : ℂ := (∫ y in M2..B, f y) - v3 with hZ
+  have t1 : ‖X + Y + Z‖ ≤ ‖X + Y‖ + ‖Z‖ := norm_add_le (X + Y) Z
+  have t2 : ‖X + Y‖ ≤ ‖X‖ + ‖Y‖ := norm_add_le X Y
+  linarith
 
 end ThreeTen
 end DirichletDivisor
