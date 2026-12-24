@@ -5505,6 +5505,41 @@ now explicitly normalizes the rho numerator identity before arithmetic
 discharge. The total-cost corollary no longer simplifies through large
 workspace definitions: it applies the preceding pi-reduced estimate
 directly, then uses monotonicity of addition, squaring, and multiplication.
-The source is repaired and statically checked, but this repair still
-requires a targeted build and full `lake build`.
+The user subsequently reported a green full build, validating this
+repair on the current mainline source.
 
+
+
+## 2026-12-23 low-mode: dyadic range reduction in the concrete remainder workspace
+
+Added `MordellRemainderDyadicRangeReduction.lean` and registered it in
+`FrequencyLocalized.lean`.
+
+The source-derived remainder workspace contains finite recursive maxima
+of widths of the dyadic words (2^i). The new generic upper-bound lemmas
+for the signed and natural finite-range maxima, together with the exact
+identity `bitWidth(2^i)=i+1`, remove every *pure dyadic range maximum*
+from the H/G coefficient-input workspaces, the reciprocal-rate input
+workspace, and the factorial scaling word.
+
+The reduction is propagated structurally:
+- the H and G constructor envelopes are replaced by dyadic-reduced input
+  envelopes, then combined into a reduced common coefficient-input width;
+- monotonicity of the persistent coefficient-table recurrence and its
+  raw-product/row-sum workspace carries that bound to the concrete table;
+- the reciprocal-rate input and factorial/rate stream receive corresponding
+  reduced envelopes;
+- a final monotonicity argument proves that the new complete remainder
+  workspace dominates the original `mordellRemainderFullWorkspaceBitBudget`,
+  including its final weighted products and outer sum prefixes.
+
+This is deliberately a first reduction layer: factorial-prefix maxima,
+rational coefficient-product maxima, and mixed dyadic/denominator products
+remain explicit. The module does not yet give a polylogarithmic bound for
+the complete remainder workspace or instantiate the low-mode parameter
+schedule.
+
+**Validation state:** the user reported a green full build after the E-side
+rational-width repair. The new dyadic-reduction module and umbrella import
+are now committed to `main`; they still need a targeted build followed by
+full `lake build`. No completion-percentage increase is claimed.
