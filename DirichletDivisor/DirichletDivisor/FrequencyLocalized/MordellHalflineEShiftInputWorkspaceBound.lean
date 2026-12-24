@@ -511,19 +511,11 @@ theorem mordellHalflineEWorkspaceSelectorCutoffReducedOperandSumBudget_le_shiftI
       mordellEntireStartBitBudget p M sd ≤
         mordellHalflineEEntireStartShiftWidthBudget
           p shiftWidth (mordellNatBitWidth sd) := by
-    have hMsd :=
-      mordellHalflineShiftNumeratorMulSd_bitWidth_le un ud K sd
-    have hMsd' :
-        mordellNatBitWidth (M * sd) ≤
-          shiftWidth + mordellNatBitWidth sd := by
-      exact hMsd
     have hMsdSq :=
       mordellHalflineShiftNumeratorSqMulSd_bitWidth_le un ud K sd
     unfold mordellEntireStartBitBudget
       mordellSqrtRatFxBitBudget mordellNatMulBitBudget
       mordellHalflineEEntireStartShiftWidthBudget
-    have hsdCast := mordellIntBitWidth_natCast_eq sd
-    rw [hsdCast]
     omega
   have hRatio :
       mordellEntireRatioBitBudget p P M vd sn sd ≤
