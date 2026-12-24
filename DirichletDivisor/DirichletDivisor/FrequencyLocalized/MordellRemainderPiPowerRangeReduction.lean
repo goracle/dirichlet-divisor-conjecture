@@ -28,30 +28,35 @@ theorem mordellRemainderPiPowerIntBitWidth_le
     (j Jr P : ℕ) (hj : j ≤ Jr) :
     mordellIntBitWidth ((piFx P) ^ j) ≤
       mordellRemainderPiPowerRangeWidthBudget P Jr := by
-  let w := mordellIntBitWidth (piFx P)
-  have hbase : (piFx P).natAbs < 2 ^ w :=
+  have hbase : (piFx P).natAbs < 2 ^ mordellIntBitWidth (piFx P) :=
     mordellIntBitWidth_spec (piFx P)
-  have hpow : (piFx P).natAbs ^ j ≤ (2 ^ w) ^ j :=
+  have hpow : (piFx P).natAbs ^ j ≤ (2 ^ mordellIntBitWidth (piFx P)) ^ j :=
     Nat.pow_le_pow_left (Nat.le_of_lt hbase) j
-  have hfactorial : ((piFx P) ^ j).natAbs ≤ 2 ^ (j * w) := by
+  have hfactorial :
+      ((piFx P) ^ j).natAbs ≤ 2 ^ (j * mordellIntBitWidth (piFx P)) := by
     rw [Int.natAbs_pow]
     calc
-      (piFx P).natAbs ^ j ≤ (2 ^ w) ^ j := hpow
-      _ = 2 ^ (w * j) := by rw [← pow_mul]
-      _ = 2 ^ (j * w) := by rw [Nat.mul_comm]
-  have hpositive : 0 < 2 ^ (j * w) := by positivity
-  have hstrict : ((piFx P) ^ j).natAbs < 2 ^ (j * w + 1) := by
+      (piFx P).natAbs ^ j ≤ (2 ^ mordellIntBitWidth (piFx P)) ^ j := hpow
+      _ = 2 ^ (mordellIntBitWidth (piFx P) * j) := by rw [← pow_mul]
+      _ = 2 ^ (j * mordellIntBitWidth (piFx P)) := by rw [Nat.mul_comm]
+  have hpositive : 0 < 2 ^ (j * mordellIntBitWidth (piFx P)) := by positivity
+  have hstrict :
+      ((piFx P) ^ j).natAbs < 2 ^ (j * mordellIntBitWidth (piFx P) + 1) := by
     calc
-      ((piFx P) ^ j).natAbs ≤ 2 ^ (j * w) := hfactorial
-      _ < 2 ^ (j * w) + 2 ^ (j * w) := by omega
-      _ = 2 ^ (j * w + 1) := by rw [pow_succ]; ring
+      ((piFx P) ^ j).natAbs ≤ 2 ^ (j * mordellIntBitWidth (piFx P)) := hfactorial
+      _ < 2 ^ (j * mordellIntBitWidth (piFx P)) +
+            2 ^ (j * mordellIntBitWidth (piFx P)) := by omega
+      _ = 2 ^ (j * mordellIntBitWidth (piFx P) + 1) := by rw [pow_succ]; ring
   have hwidth :
-      mordellNatBitWidth (((piFx P) ^ j).natAbs) ≤ j * w + 1 :=
+      mordellNatBitWidth (((piFx P) ^ j).natAbs) ≤
+        j * mordellIntBitWidth (piFx P) + 1 :=
     mordellNatBitWidth_le_of_lt_pow (by omega) hstrict
-  have hmono : j * w ≤ Jr * w := Nat.mul_le_mul_right w hj
+  have hmono :
+      j * mordellIntBitWidth (piFx P) ≤ Jr * mordellIntBitWidth (piFx P) :=
+    Nat.mul_le_mul hj (le_refl (mordellIntBitWidth (piFx P)))
+  unfold mordellRemainderPiPowerRangeWidthBudget
   change mordellNatBitWidth (((piFx P) ^ j).natAbs) ≤
     Jr * mordellIntBitWidth (piFx P) + 1
-  dsimp [w, mordellRemainderPiPowerRangeWidthBudget]
   omega
 
 /-- The finite recursive maximum of piFx powers is bounded by one
@@ -221,7 +226,17 @@ theorem mordellRemainderFullFactorialReducedWorkspaceBitBudget_le_piReduced
   have hTable :=
     mordellRemainderConcreteCoefficientTableFactorialReducedWorkspaceBitBudget_le_piReduced
       p P sn sd Jr
-  have hMul :=
+  have hMul :
+      mordellGFxMulRWorkspaceBitBudget p
+          (mordellRemainderConcreteCoefficientTableFactorialReducedWorkspaceBitBudget
+            p P sn sd Jr)
+          (mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget
+            p P Q vn vd Jr) ≤
+        mordellGFxMulRWorkspaceBitBudget p
+          (mordellRemainderConcreteCoefficientTablePiReducedWorkspaceBitBudget
+            p P sn sd Jr)
+          (mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget
+            p P Q vn vd Jr) :=
     mordellGFxMulRWorkspaceBitBudget_mono p hTable le_rfl
   have hTerm := mordellGFxMulBitBudget_mono
     (mordellRemainderConcreteCoefficientTableFactorialReducedWorkspaceBitBudget
