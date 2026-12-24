@@ -22,8 +22,12 @@ namespace ThreeTen
 theorem mordellNatBitWidth_succ_le (n : ℕ) :
     mordellNatBitWidth (n + 1) ≤ n + 2 := by
   unfold mordellNatBitWidth
-  have hlog : Nat.log 2 (n + 1) ≤ n + 1 :=
-    Nat.log_le_self (by norm_num)
+  have hlog : Nat.log 2 (n + 1) ≤ n + 1 := by
+    first
+    | exact Nat.log_le_self 2 (n + 1)
+    | exact Nat.log_le_self (b := 2) (n := n + 1)
+    | exact Nat.log_le_self _ _
+    | exact Nat.le_of_lt_succ (Nat.lt_succ_of_le (Nat.log_le_self 2 (n + 1)))
   omega
 
 /-- Closed quadratic envelope for every stage of the persistent table.
