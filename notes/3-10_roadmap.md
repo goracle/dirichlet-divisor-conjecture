@@ -5841,3 +5841,32 @@ global low-mode evaluator or the `N^(3/10+o(1))` conclusion.
 import already covers this module. The user confirmed the preceding
 polynomial-table Wrem bound green; this new exact-width layer still
 requires the targeted module build and full `lake build`.
+
+
+## 2026-12-23 low-mode: explicit reciprocal-rate chain workspace
+
+Extended `MordellRemainderTablePolynomialEnvelope.lean` to normalize
+the factorial/rate stream itself. The initial rate-chain word has exact
+width `p+1`, so
+`mordellRemainderRateInvChainBitBudget_eq_explicit` replaces its
+`mordellIntBitWidth (2^p)` term by that expression. The chain's raw
+rounded-multiplication workspace is then normalized by the same exact
+`2^p`/`2^(p+1)` width identities used for the table and final product.
+
+This gives
+`mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget_eq_explicit`
+and the complete endpoint
+`mordellRemainderFullWorkspaceBitBudget_le_fullyExplicit`.
+The remaining rate-input rational numerator/denominator and rounded-
+division budgets are retained exactly; no analytic asymptotic estimate
+has yet been substituted for them. The coefficient-table recurrence,
+factorial range, pure dyadic maxima, pi-power maxima, mixed product
+maxima, complete G numerator/denominator maxima, scaled numerator
+maxima, and G/H rounded-division maxima have already been propagated
+through the Wrem envelope.
+
+**Validation:** code committed to `main`; umbrella import was already
+present. Static checks found the new endpoint, stream equality, and no
+`sorry`/`admit`. The user confirmed the previous explicit polynomial
+workspace green; this reciprocal-rate normalization still requires the
+targeted module build and full `lake build`.
