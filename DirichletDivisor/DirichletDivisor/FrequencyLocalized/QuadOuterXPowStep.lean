@@ -198,5 +198,104 @@ theorem quadOuterTermPow_integral_eq (η α β θ c w K : ℝ) (hβ : β ≠ 0) 
       have e : r + 1 - 1 = r := by omega
       rw [e, ih r (by omega) j]
 
+
+theorem norm_add_four_le (a b c d : ℂ) : ‖a + b + c + d‖ ≤ ‖a‖ + ‖b‖ + ‖c‖ + ‖d‖ := by
+  have h1 := norm_add_le (a + b + c) d
+  have h2 := norm_add_le (a + b) c
+  have h3 := norm_add_le a b
+  linarith
+
+theorem norm_add_five_le (a b c d e : ℂ) :
+    ‖a + b + c + d + e‖ ≤ ‖a‖ + ‖b‖ + ‖c‖ + ‖d‖ + ‖e‖ := by
+  have h1 := norm_add_le (a + b + c + d) e
+  have := norm_add_four_le a b c d
+  linarith
+
+/-- The growth bound for the recursion: `A ≥ ‖α/2β‖`, `T ≥ ‖θ/2β‖`, `κ ≥ ‖1/(4πiβ)‖`, `W ≥ |w|`,
+`Λ`, `E` bound the unweighted and endpoint integrals (up to `ρ^j`). -/
+noncomputable def powBound (A T κ W Λ E ρ : ℝ) : ℕ → ℝ
+  | 0 => Λ
+  | 1 => (A + T * ρ) * Λ + 2 * κ * E
+  | r + 2 => (A + T * ρ) * powBound A T κ W Λ E ρ (r + 1) + κ * W ^ (r + 1) * E
+      + ((r : ℝ) + 1) * κ * powBound A T κ W Λ E ρ r
+
+/-- **Size of the reduced weighted integral.** -/
+theorem quadPowInt_norm_le (η α β θ c w K : ℝ) (A T κ W Λ E ρ : ℝ)
+    (hA0 : 0 ≤ A) (hT0 : 0 ≤ T) (hκ0 : 0 ≤ κ) (hE0 : 0 ≤ E)
+    (hA : ‖(α : ℂ) / (2 * (β : ℂ))‖ ≤ A) (hT : ‖(θ : ℂ) / (2 * (β : ℂ))‖ ≤ T)
+    (hκ : ‖1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))‖ ≤ κ) (hw : |w| ≤ W)
+    (hL : ∀ j : ℕ, ‖∫ y in (0 : ℝ)..K, quadOuterTermLin η α β θ c w j y‖ ≤ Λ * ρ ^ j)
+    (hEw : ∀ j : ℕ, ‖∫ y in (0 : ℝ)..K,
+      airyPhaseTerm c 0 (η - θ * w) (α * w - β * w ^ 2) j y‖ ≤ E * ρ ^ j)
+    (hE0' : ∀ j : ℕ, ‖∫ y in (0 : ℝ)..K, airyPhaseTerm c 0 η 0 j y‖ ≤ E * ρ ^ j) :
+    ∀ r j : ℕ, ‖quadPowInt η α β θ c w K r j‖ ≤ powBound A T κ W Λ E ρ r * ρ ^ j := by
+  intro r
+  induction r using Nat.strong_induction_on with
+  | _ r ih =>
+    intro j
+    match r, ih with
+    | 0, _ => simpa [quadPowInt, powBound] using hL j
+    | 1, ih =>
+      have x1 := ih 0 (by omega) j
+      have x2 := ih 0 (by omega) (j + 1)
+      simp only [powBound] at x1 x2
+      simp only [quadPowInt]
+      refine (norm_add_four_le _ _ _ _).trans ?_
+      have t1 : ‖(α : ℂ) / (2 * (β : ℂ)) * quadPowInt η α β θ c w K 0 j‖ ≤ A * (Λ * ρ ^ j) := by
+        rw [norm_mul]; exact mul_le_mul hA x1 (norm_nonneg _) hA0
+      have t2 : ‖(-((θ : ℂ) / (2 * (β : ℂ)))) * quadPowInt η α β θ c w K 0 (j + 1)‖ ≤
+          T * (Λ * ρ ^ (j + 1)) := by
+        rw [norm_mul, norm_neg]; exact mul_le_mul hT x2 (norm_nonneg _) hT0
+      have t3 : ‖(-(1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ)))) *
+          (∫ y in (0 : ℝ)..K, airyPhaseTerm c 0 (η - θ * w) (α * w - β * w ^ 2) j y)‖ ≤
+          κ * (E * ρ ^ j) := by
+        rw [norm_mul, norm_neg]; exact mul_le_mul hκ (hEw j) (norm_nonneg _) hκ0
+      have t4 : ‖(1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) *
+          (∫ y in (0 : ℝ)..K, airyPhaseTerm c 0 η 0 j y)‖ ≤ κ * (E * ρ ^ j) := by
+        rw [norm_mul]; exact mul_le_mul hκ (hE0' j) (norm_nonneg _) hκ0
+      refine (add_le_add (add_le_add (add_le_add t1 t2) t3) t4).trans (le_of_eq ?_)
+      simp only [powBound]
+      rw [pow_succ]; ring
+    | r + 2, ih =>
+      have x1 := ih (r + 1) (by omega) j
+      have x2 := ih (r + 1) (by omega) (j + 1)
+      have x3 := ih r (by omega) j
+      simp only [quadPowInt]
+      refine (norm_add_five_le _ _ _ _ _).trans ?_
+      have t1 : ‖(α : ℂ) / (2 * (β : ℂ)) * quadPowInt η α β θ c w K (r + 1) j‖ ≤
+          A * (powBound A T κ W Λ E ρ (r + 1) * ρ ^ j) := by
+        rw [norm_mul]; exact mul_le_mul hA x1 (norm_nonneg _) hA0
+      have t2 : ‖(-((θ : ℂ) / (2 * (β : ℂ)))) * quadPowInt η α β θ c w K (r + 1) (j + 1)‖ ≤
+          T * (powBound A T κ W Λ E ρ (r + 1) * ρ ^ (j + 1)) := by
+        rw [norm_mul, norm_neg]; exact mul_le_mul hT x2 (norm_nonneg _) hT0
+      have hwp : ‖(w : ℂ) ^ (r + 1)‖ ≤ W ^ (r + 1) := by
+        rw [norm_pow, Complex.norm_real, Real.norm_eq_abs]
+        exact pow_le_pow_left₀ (abs_nonneg _) hw _
+      have t3 : ‖(-(1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) * (w : ℂ) ^ (r + 1)) *
+          (∫ y in (0 : ℝ)..K, airyPhaseTerm c 0 (η - θ * w) (α * w - β * w ^ 2) j y)‖ ≤
+          (κ * W ^ (r + 1)) * (E * ρ ^ j) := by
+        rw [norm_mul, norm_mul, norm_neg]
+        exact mul_le_mul (mul_le_mul hκ hwp (norm_nonneg _) hκ0) (hEw j) (norm_nonneg _)
+          (mul_nonneg hκ0 (pow_nonneg ((abs_nonneg w).trans hw) _))
+      have t4 : ‖((1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) * (0 : ℂ) ^ (r + 1)) *
+          (∫ y in (0 : ℝ)..K, airyPhaseTerm c 0 η 0 j y)‖ ≤ 0 := by
+        rw [zero_pow (by omega)]; simp
+      have hd : ‖(((r + 1 : ℕ) : ℂ)) / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))‖ ≤
+          ((r : ℝ) + 1) * κ := by
+        rw [div_eq_mul_one_div, norm_mul, Complex.norm_natCast]
+        push_cast
+        exact mul_le_mul_of_nonneg_left hκ (by positivity)
+      have t5 : ‖(((r + 1 : ℕ) : ℂ) / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) *
+          quadPowInt η α β θ c w K r j‖ ≤
+          (((r : ℝ) + 1) * κ) * (powBound A T κ W Λ E ρ r * ρ ^ j) := by
+        rw [norm_mul]; exact mul_le_mul hd x3 (norm_nonneg _) (by positivity)
+      have e : powBound A T κ W Λ E ρ (r + 2) * ρ ^ j =
+          A * (powBound A T κ W Λ E ρ (r + 1) * ρ ^ j) +
+          T * (powBound A T κ W Λ E ρ (r + 1) * ρ ^ (j + 1)) +
+          (κ * W ^ (r + 1)) * (E * ρ ^ j) + 0 +
+          (((r : ℝ) + 1) * κ) * (powBound A T κ W Λ E ρ r * ρ ^ j) := by
+        simp only [powBound]; rw [pow_succ]; ring
+      linarith [t1, t2, t3, t4, t5, e]
+
 end ThreeTen
 end DirichletDivisor
