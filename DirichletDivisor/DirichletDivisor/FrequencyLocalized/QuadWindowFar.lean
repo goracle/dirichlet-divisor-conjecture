@@ -106,17 +106,17 @@ theorem quadWindow_far_approx (α β θ c K w εA : ℝ) (j : ℕ) (hβ : 0 < β
     (g1 g2 a d : ℝ) (hg1 : 0 < g1) (hg2 : 0 < g2) (ha : 0 ≤ a) (had : a ≤ d) (hdK : d ≤ K)
     (hfar1 : ∀ y ∈ Set.uIcc a d, g1 ≤ α - θ * y)
     (hfar2 : ∀ y ∈ Set.uIcc a d, g2 ≤ (α - 2 * β * w) - θ * y)
-    (hA1 : ∀ p q : ℝ, AiryApprox c (θ ^ 2 / (4 * β)) ((0 + -(α * θ) / (2 * β)))
-      (α ^ 2 / (4 * β)) j p q εA)
-    (hA2 : ∀ p q : ℝ, AiryApprox c (θ ^ 2 / (4 * β))
+    (hA1 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
+      ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j p q εA)
+    (hA2 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
       ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
       ((α - 2 * β * w) ^ 2 / (4 * β)) j p q εA) :
     ∃ v : ℂ, ‖(∫ y in a..d, quadOuterTermLin 0 α β θ c w j y) - v‖ ≤
       (quadFarErr β g1 K j (d - a) + quadFarErr β g2 K j (d - a)) +
         4 * ‖fresnelInf β‖ * εA := by
   have hE := quadWindow_far_reduce α β θ c K w j hβ hK g1 g2 a d hg1 hg2 ha had hdK hfar1 hfar2
-  obtain ⟨v1, hv1⟩ := hA1 a d
-  obtain ⟨v2, hv2⟩ := hA2 a d
+  obtain ⟨v1, hv1⟩ := hA1 a d ha had hdK
+  obtain ⟨v2, hv2⟩ := hA2 a d ha had hdK
   set F : ℂ := fresnelInf β with hFdef
   set X : ℂ := Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α * w - β * w ^ 2 : ℝ) : ℂ))
     with hXdef

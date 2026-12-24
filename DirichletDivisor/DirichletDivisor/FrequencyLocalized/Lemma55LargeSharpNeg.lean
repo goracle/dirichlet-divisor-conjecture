@@ -50,9 +50,9 @@ theorem lemma55_large_beta_sharp_neg (α β θ c K w ε εA : ℝ) (j : ℕ) (h�
     (hθ : θ < 0) (hw : 0 ≤ w) (hε : 0 < ε) (hεA : 0 ≤ εA)
     (h4 : 4 * Real.sqrt β ≤ K * |θ|)
     (hcond : 64 * K ^ (2 * j + 6) ≤ ε ^ 2 * (K * Real.sqrt β * |θ|))
-    (hA1 : ∀ p q : ℝ, AiryApprox c (θ ^ 2 / (4 * β)) ((0 + -(α * θ) / (2 * β)))
-      (α ^ 2 / (4 * β)) j p q εA)
-    (hA2 : ∀ p q : ℝ, AiryApprox c (θ ^ 2 / (4 * β))
+    (hA1 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
+      ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j p q εA)
+    (hA2 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
       ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
       ((α - 2 * β * w) ^ 2 / (4 * β)) j p q εA) :
     ∃ g : ℝ, 0 < g ∧ ∃ v : ℂ,

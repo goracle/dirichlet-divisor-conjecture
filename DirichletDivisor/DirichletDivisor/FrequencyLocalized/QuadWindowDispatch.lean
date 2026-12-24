@@ -62,9 +62,9 @@ Every position of the transition points is covered by one of the five window eva
 bound stated here dominates all five. -/
 theorem lemma55_large_beta_dispatch (α β θ c K w g εA : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
     (hθ : 0 < θ) (hw : 0 ≤ w) (hg : 0 < g) (hεA : 0 ≤ εA)
-    (hA1 : ∀ p q : ℝ, AiryApprox c (θ ^ 2 / (4 * β)) ((0 + -(α * θ) / (2 * β)))
-      (α ^ 2 / (4 * β)) j p q εA)
-    (hA2 : ∀ p q : ℝ, AiryApprox c (θ ^ 2 / (4 * β))
+    (hA1 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
+      ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j p q εA)
+    (hA2 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
       ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
       ((α - 2 * β * w) ^ 2 / (4 * β)) j p q εA) :
     ∃ v : ℂ, ‖(∫ y in (0:ℝ)..K, quadOuterTermLin 0 α β θ c w j y) - v‖ ≤

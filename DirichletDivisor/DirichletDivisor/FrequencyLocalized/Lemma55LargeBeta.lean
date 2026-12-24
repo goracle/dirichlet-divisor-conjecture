@@ -105,9 +105,9 @@ theorem lemma55_large_beta_pos (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 0 
     (hw : 0 ≤ w) (hε : 0 < ε) (hθ : 0 < θ) (h4 : 4 * Real.sqrt β ≤ K * |θ|)
     (hcond : 64 * K ^ (2 * j + 6) ≤ ε ^ 2 * (K * Real.sqrt β * |θ|))
     (hεA : 0 ≤ εA)
-    (hA1 : ∀ a b : ℝ, AiryApprox c (θ ^ 2 / (4 * β)) ((0 + -(α * θ) / (2 * β)))
-      (α ^ 2 / (4 * β)) j a b εA)
-    (hA2 : ∀ a b : ℝ, AiryApprox c (θ ^ 2 / (4 * β))
+    (hA1 : ∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
+      ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j a b εA)
+    (hA2 : ∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
       ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
       ((α - 2 * β * w) ^ 2 / (4 * β)) j a b εA) :
     ∃ g : ℝ, 0 < g ∧

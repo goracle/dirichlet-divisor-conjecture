@@ -91,9 +91,9 @@ theorem lemma55_large_beta_low_neg (α β θ c K w g : ℝ) (j : ℕ) (hβ : 0 <
 theorem lemma55_large_beta_high_neg (α β θ c K w g εA : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
     (hθ : θ < 0) (hw : 0 ≤ w) (hg : 0 < g)
     (hs0 : 0 ≤ ((α - 2 * β * w) - g) / θ) (hsK : ((α - 2 * β * w) - g) / θ ≤ K)
-    (hA1 : ∀ p q : ℝ, AiryApprox c (θ ^ 2 / (4 * β)) ((0 + -(α * θ) / (2 * β)))
-      (α ^ 2 / (4 * β)) j p q εA)
-    (hA2 : ∀ p q : ℝ, AiryApprox c (θ ^ 2 / (4 * β))
+    (hA1 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
+      ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j p q εA)
+    (hA2 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
       ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
       ((α - 2 * β * w) ^ 2 / (4 * β)) j p q εA) :
     ∃ v : ℂ, ‖(∫ y in (0:ℝ)..K, quadOuterTermLin 0 α β θ c w j y) - v‖ ≤
@@ -135,9 +135,9 @@ theorem lemma55_large_beta_high_neg (α β θ c K w g εA : ℝ) (j : ℕ) (hβ 
 `lemma55_large_beta_dispatch`; only the hypothesis on `θ` differs. -/
 theorem lemma55_large_beta_dispatch_neg (α β θ c K w g εA : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
     (hθ : θ < 0) (hw : 0 ≤ w) (hg : 0 < g) (hεA : 0 ≤ εA)
-    (hA1 : ∀ p q : ℝ, AiryApprox c (θ ^ 2 / (4 * β)) ((0 + -(α * θ) / (2 * β)))
-      (α ^ 2 / (4 * β)) j p q εA)
-    (hA2 : ∀ p q : ℝ, AiryApprox c (θ ^ 2 / (4 * β))
+    (hA1 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
+      ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j p q εA)
+    (hA2 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
       ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
       ((α - 2 * β * w) ^ 2 / (4 * β)) j p q εA) :
     ∃ v : ℂ, ‖(∫ y in (0:ℝ)..K, quadOuterTermLin 0 α β θ c w j y) - v‖ ≤

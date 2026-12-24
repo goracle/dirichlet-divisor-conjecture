@@ -45,9 +45,9 @@ theorem quadWindow_pos_approx (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 0 <
     (hε : 0 < ε) (hθ : 0 < θ) (h4 : 4 * Real.sqrt β ≤ K * |θ|)
     (hcond : 64 * K ^ (2 * j + 6) ≤ ε ^ 2 * (K * Real.sqrt β * |θ|))
     (_hεA : 0 ≤ εA)
-    (hA1 : ∀ a b : ℝ, AiryApprox c (θ ^ 2 / (4 * β)) ((0 + -(α * θ) / (2 * β)))
-      (α ^ 2 / (4 * β)) j a b εA)
-    (hA2 : ∀ a b : ℝ, AiryApprox c (θ ^ 2 / (4 * β))
+    (hA1 : ∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
+      ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j a b εA)
+    (hA2 : ∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
       ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
       ((α - 2 * β * w) ^ 2 / (4 * β)) j a b εA) :
     ∃ g : ℝ, 0 < g ∧ ∀ a d : ℝ,
@@ -59,8 +59,20 @@ theorem quadWindow_pos_approx (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 0 <
   refine ⟨g, hg, ?_⟩
   intro a d ha hleft hright hleft' hright' hd
   have hE := hmain a d ha hleft hright hleft' hright' hd
-  obtain ⟨v1, hv1⟩ := hA1 a ((α - g) / θ)
-  obtain ⟨v2, hv2⟩ := hA2 a (((α - 2 * β * w) - g) / θ)
+  have hgk1 : (α - g) / θ ≤ K := by
+    have h1 : (α - g) / θ ≤ (α + g) / θ := by
+      first
+      | gcongr
+      | (rw [div_le_div_iff hθ hθ]; nlinarith)
+    linarith
+  have hgk2 : ((α - 2 * β * w) - g) / θ ≤ K := by
+    have h1 : ((α - 2 * β * w) - g) / θ ≤ ((α - 2 * β * w) + g) / θ := by
+      first
+      | gcongr
+      | (rw [div_le_div_iff hθ hθ]; nlinarith)
+    linarith
+  obtain ⟨v1, hv1⟩ := hA1 a ((α - g) / θ) ha hleft hgk1
+  obtain ⟨v2, hv2⟩ := hA2 a (((α - 2 * β * w) - g) / θ) ha hleft' hgk2
   set F : ℂ := fresnelInf β with hFdef
   set X : ℂ := Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α * w - β * w ^ 2 : ℝ) : ℂ))
     with hXdef
@@ -103,9 +115,9 @@ theorem quadWindow_neg_approx (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 0 <
     (hε : 0 < ε) (hθ : θ < 0) (h4 : 4 * Real.sqrt β ≤ K * |θ|)
     (hcond : 64 * K ^ (2 * j + 6) ≤ ε ^ 2 * (K * Real.sqrt β * |θ|))
     (_hεA : 0 ≤ εA)
-    (hA1 : ∀ a b : ℝ, AiryApprox c (θ ^ 2 / (4 * β)) ((0 + -(α * θ) / (2 * β)))
-      (α ^ 2 / (4 * β)) j a b εA)
-    (hA2 : ∀ a b : ℝ, AiryApprox c (θ ^ 2 / (4 * β))
+    (hA1 : ∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
+      ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j a b εA)
+    (hA2 : ∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
       ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
       ((α - 2 * β * w) ^ 2 / (4 * β)) j a b εA) :
     ∃ g : ℝ, 0 < g ∧ ∀ a d : ℝ,
@@ -117,8 +129,29 @@ theorem quadWindow_neg_approx (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 0 <
   refine ⟨g, hg, ?_⟩
   intro a d ha hleft hright hleft' hright' hd
   have hE := hmain a d ha hleft hright hleft' hright' hd
-  obtain ⟨v1, hv1⟩ := hA1 ((α - g) / θ) d
-  obtain ⟨v2, hv2⟩ := hA2 (((α - 2 * β * w) - g) / θ) d
+  have hnegθ : (0:ℝ) < -θ := by linarith
+  have h0a : (0:ℝ) ≤ (α - g) / θ := by
+    have e1 : (α + g) / θ = -((α + g) / (-θ)) := by field_simp
+    have e2 : (α - g) / θ = -((α - g) / (-θ)) := by field_simp
+    have h2 : (α - g) / (-θ) ≤ (α + g) / (-θ) := by
+      first
+      | gcongr
+      | (rw [div_le_div_iff hnegθ hnegθ]; nlinarith)
+    rw [e2]
+    rw [e1] at hleft
+    linarith
+  have h0b : (0:ℝ) ≤ ((α - 2 * β * w) - g) / θ := by
+    have e1 : ((α - 2 * β * w) + g) / θ = -(((α - 2 * β * w) + g) / (-θ)) := by field_simp
+    have e2 : ((α - 2 * β * w) - g) / θ = -(((α - 2 * β * w) - g) / (-θ)) := by field_simp
+    have h2 : ((α - 2 * β * w) - g) / (-θ) ≤ ((α - 2 * β * w) + g) / (-θ) := by
+      first
+      | gcongr
+      | (rw [div_le_div_iff hnegθ hnegθ]; nlinarith)
+    rw [e2]
+    rw [e1] at hleft'
+    linarith
+  obtain ⟨v1, hv1⟩ := hA1 ((α - g) / θ) d h0a hright hd
+  obtain ⟨v2, hv2⟩ := hA2 (((α - 2 * β * w) - g) / θ) d h0b hright' hd
   set F : ℂ := fresnelInf β with hFdef
   set X : ℂ := Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α * w - β * w ^ 2 : ℝ) : ℂ))
     with hXdef
