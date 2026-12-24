@@ -577,6 +577,9 @@ theorem mordellPiWorkspaceBitBudget_le_parameter
     mordellPiWorkspaceParameterBitBudget
     mordellPiAtanDenominatorBitBudget
     mordellPiAtanSumBitBudget mordellPiFxBitBudget
+  -- `mordellPiFxBitBudget` expands to an expression that mentions `mordellPiAtanSumBitBudget`
+  -- again, and `unfold` has already passed that constant, so clear the new occurrences.
+  unfold mordellPiAtanSumBitBudget
   rw [h239]
   simp only [Nat.max_le]
   omega
