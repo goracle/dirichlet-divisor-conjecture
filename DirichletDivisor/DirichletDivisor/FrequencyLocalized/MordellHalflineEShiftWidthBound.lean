@@ -61,6 +61,7 @@ theorem mordellHalflineShiftNumeratorParameterBound_bitWidth_le
         mordellNatBitWidth_add_le (2 * K) 1
       _ ≤ (2 + mordellNatBitWidth K) + 1 + 2 := by
         have h := mordellNatBitWidth_mul_le 2 K
+        rw [h1]
         omega
       _ = mordellNatBitWidth K + 5 := by omega
   have hprod :
