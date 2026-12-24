@@ -79,7 +79,7 @@ theorem mordellHalflineShiftNumeratorParameterBound_bitWidth_le
       mordellNatBitWidth_add_le _ _
     _ ≤ (2 + mordellIntBitWidth un) +
         (mordellNatBitWidth K + 5 + mordellNatBitWidth ud) + 2 := by
-      exact Nat.add_le_add_right (Nat.add_le_add h2un hprod) 2
+      omega
     _ ≤ mordellIntBitWidth un + mordellNatBitWidth ud +
         mordellNatBitWidth K + 9 := by omega
 
@@ -121,6 +121,8 @@ theorem mordellSqrtRatFxWorkspaceBitBudget_le_sum
         mordellNatBitWidth n * (2 * p + 1) +
         mordellNatBitWidth d := by
   unfold mordellSqrtRatFxWorkspaceBitBudget mordellNatMulBitBudget
+  have hle : mordellNatBitWidth n ≤ mordellNatBitWidth n * (2 * p + 1) :=
+    Nat.le_mul_of_pos_right _ (by omega)
   omega
 
 /-! ## Expand both entire-series initial square-root constructors -/
@@ -241,8 +243,8 @@ theorem mordellEntireEInitialWorkspaceBitBudget_le_shiftWidthEnvelope
   have hRawVdsnSq :
       mordellNatBitWidth ((vd * sn) ^ 2) ≤
         2 * (mordellNatBitWidth vd + mordellNatBitWidth sn) := hvdsnSq
-  unfold mordellHalflineEWorkspaceEntireInitialSumBudget
-    mordellHalflineEInitialShiftWidthEnvelope at hInitialSum ⊢
+  unfold mordellHalflineEWorkspaceEntireInitialSumBudget at hInitialSum
+  unfold mordellHalflineEInitialShiftWidthEnvelope
   omega
 
 /-- The entire-series initial workspace over the actual half-line shift
