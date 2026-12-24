@@ -543,5 +543,15 @@ theorem mordellRemainderWeightStream_rawWorkspace_fits
     hComponents.2.2.1, hComponents.2.2.2.1, hComponents.2.2.2.2,
     hOutput, fun j hj => hraw j hj, fun j hj => hround j hj⟩
 
+
+/-- The literal sqrt2 constructor workspace simplifies to a linear
+parameter bound: its output width is twice the radicand width, and
+therefore dominates the radicand itself. -/
+theorem mordellSqrt2FxWorkspaceBitBudget_eq_linear (Q : ℕ) :
+    mordellSqrt2FxWorkspaceBitBudget Q = 4 * Q + 2 := by
+  unfold mordellSqrt2FxWorkspaceBitBudget
+    mordellSqrt2FxBitBudget mordellNatMulBitBudget
+  omega
+
 end ThreeTen
 end DirichletDivisor
