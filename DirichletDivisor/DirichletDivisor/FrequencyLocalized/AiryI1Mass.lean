@@ -12,9 +12,10 @@ set_option linter.style.whitespace false
 The `I₁` reduction (`quad_I1_eps`) is `∑_{r<R} (-1)^r (quadI1Approx at w − quadI1Approx at 0)`, and
 each `quadI1Approx` carries the prefactor `quadIbpC β r / (2πi)` and the Taylor weights `coef'`.
 
-* `quadIbpC_norm`: `‖quadIbpC β r‖ = (|β|/π)^r ∏_{t<r} (2t+1)` — exact.
-* `quadIbpC_norm_le`: `≤ (2r|β|/π)^r`.
-* `quadI1Sum_approx`: the whole `I₁` combination, given a bound `Cmass` on each `∑_u ‖coef' u‖`.
+`QuadIbp` already supplies the prefactor growth (`quadIbpC_norm_succ`, `quadIbpC_norm_le`:
+`‖quadIbpC β R‖ ≤ (2R|β|/π)^R`, and `quadIbpC_div_le`), so only the assembly is needed here:
+`quadI1Sum_approx` evaluates the whole `I₁` combination, given a bound `Cmass` on each
+`∑_u ‖coef' u‖`.
 
 The `coef'` families come from the existential in `quad_bdy_y_eval`, which does not currently
 expose a bound on `∑_u ‖coef' u‖`; `Cmass` is therefore a hypothesis here.  Supplying it needs a
@@ -39,49 +40,6 @@ theorem approx_mono (X : ℂ) (d d' : ℝ) (hdd : d ≤ d') (h : ∃ v : ℂ, �
     ∃ v : ℂ, ‖X - v‖ ≤ d' := by
   obtain ⟨v, hv⟩ := h
   exact ⟨v, hv.trans hdd⟩
-
-theorem quadIbpC_norm (β : ℝ) (r : ℕ) :
-    ‖quadIbpC β r‖ = (|β| / Real.pi) ^ r * ∏ t ∈ Finset.range r, ((2 * t + 1 : ℕ) : ℝ) := by
-  induction r with
-  | zero => simp [quadIbpC]
-  | succ k ih =>
-    have hπ := Real.pi_pos
-    have hnum : ‖((2 * (k : ℂ) + 1) * (2 * (β : ℂ)))‖ = ((2 * k + 1 : ℕ) : ℝ) * (2 * |β|) := by
-      have h1 : (2 * (k : ℂ) + 1) = (((2 * k + 1 : ℕ) : ℝ) : ℂ) := by push_cast; ring
-      rw [h1, norm_mul, Complex.norm_real, Real.norm_eq_abs,
-        abs_of_nonneg (by positivity : (0 : ℝ) ≤ ((2 * k + 1 : ℕ) : ℝ))]
-      congr 1
-      have h2 : (2 * (β : ℂ)) = ((2 * β : ℝ) : ℂ) := by push_cast; ring
-      rw [h2, Complex.norm_real, Real.norm_eq_abs, abs_mul,
-        abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
-    have hden : ‖(2 * (Real.pi : ℂ) * Complex.I)‖ = 2 * Real.pi := by
-      have h : 2 * (Real.pi : ℂ) * Complex.I = ((2 * Real.pi : ℝ) : ℂ) * Complex.I := by
-        push_cast; ring
-      rw [h, norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs,
-        abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2 * Real.pi)]
-    rw [quadIbpC, norm_div, norm_mul, ih, hnum, hden, Finset.prod_range_succ]
-    field_simp
-    ring
-  
-theorem quadIbpC_norm_le (β : ℝ) (r : ℕ) :
-    ‖quadIbpC β r‖ ≤ (2 * (r : ℝ) * |β| / Real.pi) ^ r := by
-  have hπ := Real.pi_pos
-  have hprod : ∏ t ∈ Finset.range r, ((2 * t + 1 : ℕ) : ℝ) ≤ (2 * (r : ℝ)) ^ r := by
-    calc ∏ t ∈ Finset.range r, ((2 * t + 1 : ℕ) : ℝ)
-        ≤ ∏ _t ∈ Finset.range r, (2 * (r : ℝ)) := by
-          refine Finset.prod_le_prod (fun t _ => by positivity) (fun t ht => ?_)
-          have htr : (t : ℝ) < (r : ℝ) := by exact_mod_cast Finset.mem_range.mp ht
-          push_cast
-          linarith
-      _ = (2 * (r : ℝ)) ^ r := by rw [Finset.prod_const, Finset.card_range]
-  rw [quadIbpC_norm]
-  have hb : (2 * (r : ℝ) * |β| / Real.pi) ^ r = (|β| / Real.pi) ^ r * (2 * (r : ℝ)) ^ r := by
-    rw [← mul_pow]
-    congr 1
-    field_simp
-    ring
-  rw [hb]
-  exact mul_le_mul_of_nonneg_left hprod (by positivity)
 
 /-- The whole `I₁` combination, evaluated. -/
 theorem quadI1Sum_approx (c η4 η3 η0 α1 θ β w a b : ℝ) (j R : ℕ)
