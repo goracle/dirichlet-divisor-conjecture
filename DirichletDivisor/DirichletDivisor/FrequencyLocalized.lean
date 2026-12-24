@@ -128,6 +128,7 @@ import DirichletDivisor.FrequencyLocalized.QuadSumFTheta
 import DirichletDivisor.FrequencyLocalized.QuadXPowRecurrence
 import DirichletDivisor.FrequencyLocalized.QuadOuterXPowStep
 import DirichletDivisor.FrequencyLocalized.QuadOuterPolyWeight
+import DirichletDivisor.FrequencyLocalized.MordellKernelDeriv
 import DirichletDivisor.FrequencyLocalized.QuadI1MassChain
 import DirichletDivisor.FrequencyLocalized.QuadI1FullMass
 import DirichletDivisor.FrequencyLocalized.AiryPieces
