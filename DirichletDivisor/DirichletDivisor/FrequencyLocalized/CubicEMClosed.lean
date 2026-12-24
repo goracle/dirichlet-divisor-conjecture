@@ -72,7 +72,7 @@ theorem cubicEMMain_approx_closed (K j M : ℕ) (x c ε : ℝ) (hK : 0 < K) (hε
   have h := cubicEMMain_approx K j M x c ε 0 hK hε hD
   refine approx_mono _ _ _ ?_ h
   have hzero : ∑ s ∈ Finset.Ico 1 M,
-      ‖(((bernoulli (2 * s) / (2 * s)! : ℝ)) : ℂ)‖ * (0:ℝ) = 0 := by
+      ‖(((_root_.bernoulli (2 * s) / (2 * s)! : ℝ)) : ℂ)‖ * (0:ℝ) = 0 := by
     simp
   rw [hzero]
   linarith
