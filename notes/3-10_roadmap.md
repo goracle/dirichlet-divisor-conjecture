@@ -1,3 +1,18 @@
+## 2026-12-23 low-mode: concrete remainder-table polynomial bridge
+
+The full table envelope is now propagated to the actual H/G rational
+coefficient-table constructor. The theorem
+`mordellRemainderConcreteCoefficientTableRdivFullyReducedWorkspaceBitBudget_le_polynomial`
+instantiates the polynomial table bound at the common fully reduced
+H/G input width, so the concrete persistent table no longer carries the
+recursive table-workspace budget.
+
+The remaining step in this branch is to propagate this concrete table
+polynomial through the factorial/rate weight stream, the final rounded
+Gaussian product, and the outer accumulation in the complete Wrem
+workspace. The current result is a polynomial bound for the table
+contribution only, not yet for the complete remainder.
+
 ## 2026-12-23 low-mode: full coefficient-table polynomial workspace
 
 Extended `MordellRemainderTablePolynomialEnvelope.lean` with a closed
