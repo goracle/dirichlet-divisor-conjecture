@@ -145,10 +145,14 @@ theorem i2MomMass_le (w p q : ℝ) (s N : ℕ) (ε : ℝ) (hε : 0 ≤ ε) (hw :
               mul_le_mul_of_nonneg_left (i2MomMassInner_le p q k N ε hε) (by positivity)
           _ = (1 ^ k * ((n : ℕ) : ℝ) ^ (s - k) * (s.choose k : ℝ)) * E := by
               rw [one_pow]; ring
-      refine (Finset.sum_le_sum hk).trans (le_of_eq ?_) |>.trans ?_
-      · rw [← Finset.sum_mul, ← add_pow]
-      · refine mul_le_mul_of_nonneg_right ?_ hE0
-        exact pow_le_pow_left₀ (by positivity) (by linarith) s
+      calc ∑ k ∈ Finset.range (s + 1),
+            ‖((s.choose k : ℂ) * (n : ℂ) ^ (s - k))‖ * i2MomMassInner p q k N ε
+          ≤ ∑ k ∈ Finset.range (s + 1),
+              (1 ^ k * ((n : ℕ) : ℝ) ^ (s - k) * (s.choose k : ℝ)) * E := Finset.sum_le_sum hk
+        _ = (1 + ((n : ℕ) : ℝ)) ^ s * E := by rw [← Finset.sum_mul, ← add_pow]
+        _ ≤ (1 + w) ^ s * E :=
+            mul_le_mul_of_nonneg_right
+              (pow_le_pow_left₀ (by positivity) (by linarith) s) hE0
     refine (Finset.sum_le_sum hrow).trans (le_of_eq ?_)
     rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   have hpart2 : (∑ k ∈ Finset.range (s + 1),
@@ -177,10 +181,18 @@ theorem i2MomMass_le (w p q : ℝ) (s N : ℕ) (ε : ℝ) (hε : 0 ≤ ε) (hw :
             apply mul_le_mul_of_nonneg_right _ hE0
             exact mul_le_mul_of_nonneg_left hfk (by positivity)
         _ = ((w - (⌊w⌋₊ : ℝ)) ^ k * (⌊w⌋₊ : ℝ) ^ (s - k) * (s.choose k : ℝ)) * E := by ring
-    refine (Finset.sum_le_sum hk).trans (le_of_eq ?_) |>.trans ?_
-    · rw [← Finset.sum_mul, ← add_pow]
-    · refine mul_le_mul_of_nonneg_right ?_ hE0
-      exact pow_le_pow_left₀ (by positivity) (by linarith) s
+    calc ∑ k ∈ Finset.range (s + 1),
+          ‖(((s.choose k : ℂ) * ((⌊w⌋₊ : ℝ) : ℂ) ^ (s - k)) *
+            (((w - ⌊w⌋₊ : ℝ) : ℂ) ^ (k + 1)))‖ * i2MomMassFrac w p q k N ε
+        ≤ ∑ k ∈ Finset.range (s + 1),
+            ((w - (⌊w⌋₊ : ℝ)) ^ k * (⌊w⌋₊ : ℝ) ^ (s - k) * (s.choose k : ℝ)) * E :=
+          Finset.sum_le_sum hk
+      _ = (w - (⌊w⌋₊ : ℝ) + (⌊w⌋₊ : ℝ)) ^ s * E := by rw [← Finset.sum_mul, ← add_pow]
+      _ ≤ (1 + w) ^ s * E := by
+          have he : w - (⌊w⌋₊ : ℝ) + (⌊w⌋₊ : ℝ) = w := by ring
+          rw [he]
+          exact mul_le_mul_of_nonneg_right
+            (pow_le_pow_left₀ hw (by linarith) s) hE0
   calc _ ≤ (⌊w⌋₊ : ℝ) * ((1 + w) ^ s * E) + (1 + w) ^ s * E := add_le_add hpart1 hpart2
     _ = ((⌊w⌋₊ : ℝ) + 1) * (1 + w) ^ s * E := by ring
 
@@ -209,7 +221,7 @@ theorem i2AiryMass_le (β w p q : ℝ) (T N : ℕ) (ε : ℝ) (hε : 0 ≤ ε) (
             ((2 * Real.pi * |β| * (1 + w) ^ 2) ^ t / (t.factorial : ℝ)) := by
           rw [i2CT_norm, hb, hpow]
           field_simp
-          ring
+          try ring
   refine (Finset.sum_le_sum hstep).trans ?_
   rw [← Finset.mul_sum]
   calc ((⌊w⌋₊ : ℝ) + 1) * E *

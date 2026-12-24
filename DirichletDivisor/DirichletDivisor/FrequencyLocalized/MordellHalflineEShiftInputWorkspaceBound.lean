@@ -40,7 +40,8 @@ theorem mordellIntBitWidth_piFx_le_parameterEnvelope (P : ℕ) :
       mordellNatBitWidth (piFx P).natAbs ≤ mordellPiFxBitBudget P :=
     mordellNatBitWidth_le_of_lt_pow hpowBudget (mordellPiFx_fits P)
   exact le_trans hwidth (by
-    unfold mordellIntBitWidth mordellHalflineEWorkspacePiParameterEnvelope
+    unfold mordellPiFxBitBudget mordellPiAtanSumBitBudget
+      mordellHalflineEWorkspacePiParameterEnvelope
     omega)
 
 /-- The sqrt(2) output has at most 3(Q+1) bits. -/
@@ -58,7 +59,7 @@ theorem mordellIntBitWidth_sqrt2Fx_le_parameterEnvelope (Q : ℕ) :
         mordellNatBitWidth (sqrt2Fx Q) := by
     simp [mordellIntBitWidth]
   rw [hcast]
-  unfold mordellSqrt2FxBitBudget mordellNatMulBitBudget
+  unfold mordellSqrt2FxBitBudget mordellNatMulBitBudget at hwidth
   omega
 
 /-- A rounded division workspace is bounded by the sum of its two operand
@@ -235,8 +236,8 @@ theorem mordellHalflineEWorkspaceEntireInitialSumBudget_le_shiftInput
   unfold mordellHalflineEWorkspaceEntireInitialSumBudget
     mordellHalflineEInitialShiftInputSumBudget
   unfold mordellHalflineEInitialShiftWidthEnvelope
-  unfold mordellHalflineEInitialEvenRootShiftWidthBudget
-    mordellHalflineEInitialOddRootShiftWidthBudget at hEven hOdd
+  unfold mordellHalflineEInitialEvenRootShiftWidthBudget at hEven
+  unfold mordellHalflineEInitialOddRootShiftWidthBudget at hOdd
   omega
 
 /-- Entire-series input workspace with all M-dependent widths replaced
@@ -263,10 +264,10 @@ theorem mordellRhoDenominatorBitBudget_le_shiftInput
         2 * shiftWidth := by
   have hpi := mordellIntBitWidth_piFx_le_parameterEnvelope P
   have hcast := mordellIntBitWidth_natCast_eq M
+  have hcastSd := mordellIntBitWidth_natCast_eq sd
   have h2 : mordellIntBitWidth (2 : ℤ) = 2 := by
     norm_num [mordellIntBitWidth, mordellNatBitWidth]
   unfold mordellRhoDenominatorBitBudget
-  rw [hcast, h2]
   omega
 
 /-- The reciprocal-rate denominator width is bounded by the shift-input
@@ -514,6 +515,7 @@ theorem mordellHalflineEWorkspaceSelectorCutoffReducedOperandSumBudget_le_shiftI
     unfold mordellEntireStartBitBudget
       mordellSqrtRatFxBitBudget mordellNatMulBitBudget
       mordellHalflineEEntireStartShiftWidthBudget
+    dsimp only [M]
     omega
   have hRatio :
       mordellEntireRatioBitBudget p P M vd sn sd ≤
@@ -527,7 +529,7 @@ theorem mordellHalflineEWorkspaceSelectorCutoffReducedOperandSumBudget_le_shiftI
     exact Nat.add_le_add_right hWFx _
   unfold mordellHalflineEWorkspaceSelectorCutoffReducedOperandSumBudget
     mordellHalflineEWorkspaceShiftInputOperandSumBudget
-  dsimp [M, shiftWidth]
+  dsimp only [M, shiftWidth] at *
   omega
 
 /-- The complete half-line/remainder schoolbook estimate with every
@@ -581,6 +583,7 @@ theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_shiftInputOper
     _ = (2 * K) * 30000 *
         mordellHalflineEPrimitiveParameterSum p P Q m N ^ 2 *
         Cword *
+        (mordellFalseSelectorEntireCutoffParameterBound N m + 8) ^ 2 *
         (mordellHalflineEWorkspaceShiftInputOperandSumBudget
           p P Q m N sn sd un ud K (2 * ud) + 1) ^ 2 +
       mordellRemainderPolynomialOperationEnvelope p P Q Jr *
