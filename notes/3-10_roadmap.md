@@ -5837,7 +5837,7 @@ the next reduction target. This is still a workspace bound, not the
 global low-mode evaluator or the `N^(3/10+o(1))` conclusion.
 
 **Validation:** committed to `main` in commit
-`fcbee728a0ce95b19e82ba7d60f05250c387a1bd`. The existing umbrella
+`501f0dbf3e334c756928b84a1964d1553ddae2c2`. The existing umbrella
 import already covers this module. The user confirmed the preceding
 polynomial-table Wrem bound green; this new exact-width layer still
 requires the targeted module build and full `lake build`.
