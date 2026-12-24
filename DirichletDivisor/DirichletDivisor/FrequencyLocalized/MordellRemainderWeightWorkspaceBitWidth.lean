@@ -553,5 +553,60 @@ theorem mordellSqrt2FxWorkspaceBitBudget_eq_linear (Q : ℕ) :
     mordellSqrt2FxBitBudget mordellNatMulBitBudget
   omega
 
+
+
+/-! ## Linearized transcendental constructor workspace -/
+
+/-- A single explicit upper bound for the complete literal Machin-pi
+workspace. It covers the odd indices, powers of 239, denominator
+products, dyadic dividends, signed partial sums, and final piFx word. -/
+def mordellPiWorkspaceParameterBitBudget (P : ℕ) : ℕ :=
+  20 * (P + 1) +
+    2 * mordellNatBitWidth (2 * P + 1) +
+    2 * mordellNatBitWidth P + 10
+
+/-- The full Machin workspace is bounded by a linear expression in P
+and the two remaining logarithmic index widths. -/
+theorem mordellPiWorkspaceBitBudget_le_parameter
+    (P : ℕ) :
+    mordellPiWorkspaceBitBudget P ≤
+      mordellPiWorkspaceParameterBitBudget P := by
+  have h239 : mordellNatBitWidth 239 = 8 := by
+    norm_num [mordellNatBitWidth]
+  unfold mordellPiWorkspaceBitBudget
+    mordellPiWorkspaceParameterBitBudget
+    mordellPiAtanDenominatorBitBudget
+    mordellPiAtanSumBitBudget mordellPiFxBitBudget
+  simp only [Nat.max_le]
+  omega
+
+/-- Reciprocal-rate input workspace after replacing the two
+transcendental constructor workspaces by explicit parameter bounds.
+The rounded-division and rational product-tree terms remain exact. -/
+def mordellRemainderRateInvInputParameterWorkspaceBitBudget
+    (p P Q : ℕ) (vn : ℤ) (vd : ℕ) : ℕ :=
+  mordellPiWorkspaceParameterBitBudget P +
+    (2 * Q + 3) +
+    (max
+      (mordellRatInvNumeratorExplicitBitBudget p P Q vd + 1)
+      (mordellRatInvDenominatorExplicitBitBudget P Q vn) + 1) +
+    (p + 1) + (P + 1) + (Q + 1)
+
+/-- The exact reciprocal-rate input workspace is dominated by the
+parameterized constructor envelope. This eliminates both the nested
+Machin maximum and the sqrt2 constructor workspace from the endpoint. -/
+theorem mordellRemainderRateInvInputExplicitWorkspaceBitBudget_le_parameter
+    (p P Q : ℕ) (vn : ℤ) (vd : ℕ) :
+    mordellRemainderRateInvInputExplicitWorkspaceBitBudget
+        p P Q vn vd ≤
+      mordellRemainderRateInvInputParameterWorkspaceBitBudget
+        p P Q vn vd := by
+  unfold mordellRemainderRateInvInputExplicitWorkspaceBitBudget
+    mordellRemainderRateInvInputParameterWorkspaceBitBudget
+  have hpi := mordellPiWorkspaceBitBudget_le_parameter P
+  have hsqrt := mordellSqrt2FxWorkspaceBitBudget_eq_linear Q
+  rw [hsqrt]
+  omega
+
 end ThreeTen
 end DirichletDivisor
