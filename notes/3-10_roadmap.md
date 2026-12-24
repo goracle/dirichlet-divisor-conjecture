@@ -1,3 +1,27 @@
+## 2026-12-23 low-mode: scaled Gaussian numerator workspace reduction
+
+Added `MordellRemainderGScaledNumeratorReduction.lean` and registered
+it in `FrequencyLocalized.lean`.
+
+The G-input constructor multiplies its already factor-reduced Gaussian
+numerator by (2^p) before rounded division. The new pointwise width
+lemma combines the numerator envelope with the exact (p+1)-bit scale
+using the signed-integer multiplication fit theorem. Its finite-maximum
+corollary removes the scaled-numerator range maximum from the G-input
+workspace. The smaller envelope is propagated through the common H/G
+input, persistent coefficient table, and complete weighted remainder
+workspace. The endpoint is
+`mordellRemainderFullWorkspaceBitBudget_le_scaledNumeratorReduced`.
+
+The rounded-division workspace range maximum is now the remaining
+explicit range maximum in this G-input layer. This module does not yet
+supply its uniform bound or an asymptotic estimate for the complete
+remainder workspace.
+
+**Validation:** source and umbrella import are committed to `main`.
+The new module needs a targeted Lake build and full `lake build`;
+compilation is not claimed in this workflow.
+
 # Roadmap: deterministic $N^{3/10+o(1)}$ divisor-sum algorithm
 
 > **Authoritative status (2026-12-20).** The user has confirmed a full
