@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.AiryFamilySum
+public import DirichletDivisor.FrequencyLocalized.QuadI2Final
 
 @[expose] public section
 
