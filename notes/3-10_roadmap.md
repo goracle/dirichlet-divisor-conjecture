@@ -5388,3 +5388,39 @@ evaluator bound. No `N^(3/10+o(1))` conclusion is claimed yet.
 module and umbrella import are committed to `main` and need a
 targeted build followed by full `lake build`. No completion-percentage
 increase is claimed.
+
+## 2026-12-23 low-mode: exact fixed power-of-two operand widths
+
+Added `MordellHalflineEPowerWidthReduction.lean` and registered it in
+`FrequencyLocalized.lean`.
+
+The new module proves the exact identities
+`mordellNatBitWidth (2^k) = k+1` and
+`mordellIntBitWidth (2^k : ℤ) = k+1`. It substitutes these identities
+through every fixed power-of-two term in the M-free E operand envelope:
+the Watson rate numerator/denominator inputs, the entire-series rate
+inputs, the wFx numerator, the direct ratio/chain operands, and the
+final precision-scale operand. The new
+`mordellHalflineEWorkspaceShiftPowerReducedOperandSumBudget` is
+definitionally equal to the preceding shift-input budget after those
+exact normalizations, and
+`mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_powerReducedOperandSum`
+carries the normalized expression into the complete cost estimate.
+
+The Machin-pi part is also reduced one step further:
+`bitWidth(2P+1) <= bitWidth(P)+5`, yielding the explicit workspace
+envelope `20*(P+1)+2*bitWidth(P)+5`.
+
+**Remaining:** substitute this reduced pi envelope through the E sum,
+then reduce the remaining derived rational/product widths and the
+concrete remainder workspace. Afterward instantiate the chosen low-mode
+precision/parameter schedule, integrate the small-(tau) branch, and close
+the global low-mode evaluator theorem. This is still an explicit
+operand/workspace bound, not an `N^(3/10+o(1))` conclusion.
+
+**Validation state:** the user's latest green build validates
+`MordellHalflineEShiftInputWorkspaceBound.lean`. The new power-width
+module and its umbrella import are committed to `main` and need a
+targeted build followed by full `lake build`. No completion-percentage
+increase is claimed.
+
