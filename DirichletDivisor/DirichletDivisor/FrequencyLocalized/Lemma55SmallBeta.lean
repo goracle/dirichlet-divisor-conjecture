@@ -19,9 +19,13 @@ can collapse to a point — for `α₁ < D` the left one does, for `α₁ > θK�
 `θK₁ < D` the middle can — and `approx_window_or_degenerate` discharges those cases, which is why
 the three bounds coming out of `ysplit_closed` are conditional.
 
-The two error aggregates are named here (`i1RegionErr`, `i2RegionErr`) purely so the statement of
-`lemma55_small_beta` stays readable; they unfold definitionally to the bounds the region lemmas
-produce.
+The assembly itself never looks at the sign of `θ`: the region lemmas need only `|θ| = 1`.  So
+`lemma55_small_beta_core` takes the split points and their three conditional bounds as hypotheses,
+and the sign enters only through which split lemma feeds it — `ysplit_closed` for `θ > 0`,
+`ysplit_closed_neg` for `θ < 0`.  `lemma55_small_beta_abs` joins the two under `|θ| = 1`.
+
+The two error aggregates are named here (`i1RegionErr`, `i2RegionErr`) purely so the statements stay
+readable; they unfold definitionally to the bounds the region lemmas produce.
 -/
 
 namespace DirichletDivisor
@@ -100,36 +104,37 @@ theorem i2RegionErr_nonneg (β w p q Y ρ ε : ℝ) (j T N : ℕ) (len : ℝ)
   exact mul_nonneg (mul_nonneg (by positivity) (Real.exp_pos _).le)
     (mul_nonneg hε (Real.exp_pos _).le)
 
-/-! ## The packaged lemma -/
+/-! ## The assembly, for any split -/
 
-/-- **Lemma 5.5 in the range `β ≤ L`, as one statement.**
+/-- **Lemma 5.5 in the range `β ≤ L`, given a split.**
 
 The cubic-phase integral against the inner quadratic integral is evaluated over the whole range
-`[0, K₁]`: the two far windows by the `I₁` expansion, the near window by the `I₂` moment
-expansion.  `hA` is the Airy contract — the `(5.27)` evaluator on *every* subwindow of `[0, K₁]`,
-which `airyApprox_bounded_sel` supplies — and `hPK` the single partition hypothesis, `K₁/P ≤ δ`,
-which dominates the per-window requirement on both outer windows. -/
-theorem lemma55_small_beta (c η4 η3 η0 α1 θ β w δ K1 ε : ℝ) (j R m P T N : ℕ)
-    (hθ1 : |θ| = 1) (hθ : 0 < θ) (hK : 0 ≤ K1) (hw : 0 ≤ w) (hδ1 : 1 ≤ δ) (hP : 0 < P)
+`[0, K₁]`: the two far windows by the `I₁` expansion, the near window by the `I₂` moment expansion.
+`hA` is the Airy contract — the `(5.27)` evaluator on *every* subwindow of `[0, K₁]`, which
+`airyApprox_bounded_sel` supplies — and `hPK` the single partition hypothesis, `K₁/P ≤ δ`, which
+dominates the per-window requirement on both outer windows, since `lo ≤ K₁` and `K₁ - hi ≤ K₁`.
+
+Nothing here constrains the sign of `θ`, so the same statement serves both signs. -/
+theorem lemma55_small_beta_core (c η4 η3 η0 α1 θ β w δ K1 ε lo hi : ℝ) (j R m P T N : ℕ)
+    (hθ1 : |θ| = 1) (hK : 0 ≤ K1) (hw : 0 ≤ w) (hδ1 : 1 ≤ δ) (hP : 0 < P)
     (hε : 0 ≤ ε) (hPK : K1 / (P : ℝ) ≤ δ)
     (hT : 4 * Real.pi * |β| * w ^ 2 ≤ (T : ℝ) + 1)
     (hN : 4 * Real.pi * (δ + 2 * |β| * w) ≤ (N : ℝ) + 1)
+    (hlo0 : 0 ≤ lo) (hlohi : lo ≤ hi) (hhiK : hi ≤ K1)
+    (hL : 0 < lo → ∀ y ∈ Set.Icc (0 : ℝ) lo, δ + 2 * |β| * w ≤ |α1 - θ * y|)
+    (hRt : hi < K1 → ∀ y ∈ Set.Icc hi K1, δ + 2 * |β| * w ≤ |α1 - θ * y|)
+    (hM : lo < hi → ∀ y ∈ Set.Icc lo hi, |α1 - θ * y| ≤ δ + 2 * |β| * w)
     (hA : ∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ K1 → ∀ (r : ℝ) (i : ℕ),
       AiryApprox c η4 (η3 + r * (-θ)) (η0 + r * α1) (j + i) a b ε) :
-    ∃ lo hi : ℝ, 0 ≤ lo ∧ lo ≤ hi ∧ hi ≤ K1 ∧
-      hi - lo ≤ 2 * (δ + 2 * |β| * w) / θ ∧
-      ∃ v : ℂ, ‖(∫ y in (0:ℝ)..K1, ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) *
-            ∫ x in (0 : ℝ)..w, quadPhase (α1 - θ * y) β (x : ℂ)) - v‖ ≤
-        i1RegionErr α1 θ β w δ 0 lo j R m P +
-          i2RegionErr β w α1 (-θ) K1 (δ + 2 * |β| * w) ε j T N (hi - lo) +
-          i1RegionErr α1 θ β w δ hi K1 j R m P := by
+    ∃ v : ℂ, ‖(∫ y in (0:ℝ)..K1, ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) *
+          ∫ x in (0 : ℝ)..w, quadPhase (α1 - θ * y) β (x : ℂ)) - v‖ ≤
+      i1RegionErr α1 θ β w δ 0 lo j R m P +
+        i2RegionErr β w α1 (-θ) K1 (δ + 2 * |β| * w) ε j T N (hi - lo) +
+        i1RegionErr α1 θ β w δ hi K1 j R m P := by
   have hδ0 : (0:ℝ) ≤ δ := by linarith
   have hβw : (0:ℝ) ≤ 2 * |β| * w := mul_nonneg (by positivity) hw
   have hD0 : (0:ℝ) ≤ δ + 2 * |β| * w := by linarith
   have hPpos : (0:ℝ) < (P : ℝ) := by exact_mod_cast hP
-  obtain ⟨lo, hi, hlo0, hlohi, hhiK, hlen, hL, hRt, hM⟩ :=
-    ysplit_closed K1 α1 θ (δ + 2 * |β| * w) hK hθ hD0
-  refine ⟨lo, hi, hlo0, hlohi, hhiK, hlen, ?_⟩
   -- `K₁ ≤ δP`, the form the per-window partition hypothesis needs.
   have hKP : K1 ≤ δ * (P : ℝ) := by
     first
@@ -200,6 +205,96 @@ theorem lemma55_small_beta (c η4 η3 η0 α1 θ β w δ K1 ε : ℝ) (j R m P T
     (quad_I1_hi1 c η4 η3 η0 α1 θ β w lo hi j)
     (quad_I1_hi1 c η4 η3 η0 α1 θ β w hi K1 j)
     hleft hmid hright
+
+/-! ## The two signs, and the two joined -/
+
+/-- **Lemma 5.5 for `β ≤ L`, positive slope.** -/
+theorem lemma55_small_beta (c η4 η3 η0 α1 θ β w δ K1 ε : ℝ) (j R m P T N : ℕ)
+    (hθ1 : |θ| = 1) (hθ : 0 < θ) (hK : 0 ≤ K1) (hw : 0 ≤ w) (hδ1 : 1 ≤ δ) (hP : 0 < P)
+    (hε : 0 ≤ ε) (hPK : K1 / (P : ℝ) ≤ δ)
+    (hT : 4 * Real.pi * |β| * w ^ 2 ≤ (T : ℝ) + 1)
+    (hN : 4 * Real.pi * (δ + 2 * |β| * w) ≤ (N : ℝ) + 1)
+    (hA : ∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ K1 → ∀ (r : ℝ) (i : ℕ),
+      AiryApprox c η4 (η3 + r * (-θ)) (η0 + r * α1) (j + i) a b ε) :
+    ∃ lo hi : ℝ, 0 ≤ lo ∧ lo ≤ hi ∧ hi ≤ K1 ∧
+      hi - lo ≤ 2 * (δ + 2 * |β| * w) / |θ| ∧
+      ∃ v : ℂ, ‖(∫ y in (0:ℝ)..K1, ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) *
+            ∫ x in (0 : ℝ)..w, quadPhase (α1 - θ * y) β (x : ℂ)) - v‖ ≤
+        i1RegionErr α1 θ β w δ 0 lo j R m P +
+          i2RegionErr β w α1 (-θ) K1 (δ + 2 * |β| * w) ε j T N (hi - lo) +
+          i1RegionErr α1 θ β w δ hi K1 j R m P := by
+  have hδ0 : (0:ℝ) ≤ δ := by linarith
+  have hβw : (0:ℝ) ≤ 2 * |β| * w := mul_nonneg (by positivity) hw
+  have hD0 : (0:ℝ) ≤ δ + 2 * |β| * w := by linarith
+  obtain ⟨lo, hi, hlo0, hlohi, hhiK, hlen, hL, hRt, hM⟩ :=
+    ysplit_closed K1 α1 θ (δ + 2 * |β| * w) hK hθ hD0
+  refine ⟨lo, hi, hlo0, hlohi, hhiK, ?_, ?_⟩
+  · rw [abs_of_pos hθ]
+    exact hlen
+  · exact lemma55_small_beta_core c η4 η3 η0 α1 θ β w δ K1 ε lo hi j R m P T N
+      hθ1 hK hw hδ1 hP hε hPK hT hN hlo0 hlohi hhiK hL hRt hM hA
+
+/-- **Lemma 5.5 for `β ≤ L`, negative slope.**  Same statement; only the split lemma changes. -/
+theorem lemma55_small_beta_neg (c η4 η3 η0 α1 θ β w δ K1 ε : ℝ) (j R m P T N : ℕ)
+    (hθ1 : |θ| = 1) (hθ : θ < 0) (hK : 0 ≤ K1) (hw : 0 ≤ w) (hδ1 : 1 ≤ δ) (hP : 0 < P)
+    (hε : 0 ≤ ε) (hPK : K1 / (P : ℝ) ≤ δ)
+    (hT : 4 * Real.pi * |β| * w ^ 2 ≤ (T : ℝ) + 1)
+    (hN : 4 * Real.pi * (δ + 2 * |β| * w) ≤ (N : ℝ) + 1)
+    (hA : ∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ K1 → ∀ (r : ℝ) (i : ℕ),
+      AiryApprox c η4 (η3 + r * (-θ)) (η0 + r * α1) (j + i) a b ε) :
+    ∃ lo hi : ℝ, 0 ≤ lo ∧ lo ≤ hi ∧ hi ≤ K1 ∧
+      hi - lo ≤ 2 * (δ + 2 * |β| * w) / |θ| ∧
+      ∃ v : ℂ, ‖(∫ y in (0:ℝ)..K1, ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) *
+            ∫ x in (0 : ℝ)..w, quadPhase (α1 - θ * y) β (x : ℂ)) - v‖ ≤
+        i1RegionErr α1 θ β w δ 0 lo j R m P +
+          i2RegionErr β w α1 (-θ) K1 (δ + 2 * |β| * w) ε j T N (hi - lo) +
+          i1RegionErr α1 θ β w δ hi K1 j R m P := by
+  have hδ0 : (0:ℝ) ≤ δ := by linarith
+  have hβw : (0:ℝ) ≤ 2 * |β| * w := mul_nonneg (by positivity) hw
+  have hD0 : (0:ℝ) ≤ δ + 2 * |β| * w := by linarith
+  obtain ⟨lo, hi, hlo0, hlohi, hhiK, hlen, hL, hRt, hM⟩ :=
+    ysplit_closed_neg K1 α1 θ (δ + 2 * |β| * w) hK hθ hD0
+  refine ⟨lo, hi, hlo0, hlohi, hhiK, ?_, ?_⟩
+  · rw [abs_of_neg hθ]
+    exact hlen
+  · exact lemma55_small_beta_core c η4 η3 η0 α1 θ β w δ K1 ε lo hi j R m P T N
+      hθ1 hK hw hδ1 hP hε hPK hT hN hlo0 hlohi hhiK hL hRt hM hA
+
+/-- **Lemma 5.5 for `β ≤ L`, either slope.**  With `|θ| = 1` the near window has length at most
+`2(δ + 2|β|w)`, whichever way `θ` points. -/
+theorem lemma55_small_beta_abs (c η4 η3 η0 α1 θ β w δ K1 ε : ℝ) (j R m P T N : ℕ)
+    (hθ1 : |θ| = 1) (hK : 0 ≤ K1) (hw : 0 ≤ w) (hδ1 : 1 ≤ δ) (hP : 0 < P)
+    (hε : 0 ≤ ε) (hPK : K1 / (P : ℝ) ≤ δ)
+    (hT : 4 * Real.pi * |β| * w ^ 2 ≤ (T : ℝ) + 1)
+    (hN : 4 * Real.pi * (δ + 2 * |β| * w) ≤ (N : ℝ) + 1)
+    (hA : ∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ K1 → ∀ (r : ℝ) (i : ℕ),
+      AiryApprox c η4 (η3 + r * (-θ)) (η0 + r * α1) (j + i) a b ε) :
+    ∃ lo hi : ℝ, 0 ≤ lo ∧ lo ≤ hi ∧ hi ≤ K1 ∧
+      hi - lo ≤ 2 * (δ + 2 * |β| * w) ∧
+      ∃ v : ℂ, ‖(∫ y in (0:ℝ)..K1, ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) *
+            ∫ x in (0 : ℝ)..w, quadPhase (α1 - θ * y) β (x : ℂ)) - v‖ ≤
+        i1RegionErr α1 θ β w δ 0 lo j R m P +
+          i2RegionErr β w α1 (-θ) K1 (δ + 2 * |β| * w) ε j T N (hi - lo) +
+          i1RegionErr α1 θ β w δ hi K1 j R m P := by
+  have hne : θ ≠ 0 := by
+    intro h
+    rw [h, abs_zero] at hθ1
+    norm_num at hθ1
+  have hsplit : ∃ lo hi : ℝ, 0 ≤ lo ∧ lo ≤ hi ∧ hi ≤ K1 ∧
+      hi - lo ≤ 2 * (δ + 2 * |β| * w) / |θ| ∧
+      ∃ v : ℂ, ‖(∫ y in (0:ℝ)..K1, ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) *
+            ∫ x in (0 : ℝ)..w, quadPhase (α1 - θ * y) β (x : ℂ)) - v‖ ≤
+        i1RegionErr α1 θ β w δ 0 lo j R m P +
+          i2RegionErr β w α1 (-θ) K1 (δ + 2 * |β| * w) ε j T N (hi - lo) +
+          i1RegionErr α1 θ β w δ hi K1 j R m P := by
+    rcases lt_or_gt_of_ne hne with hneg | hpos
+    · exact lemma55_small_beta_neg c η4 η3 η0 α1 θ β w δ K1 ε j R m P T N
+        hθ1 hneg hK hw hδ1 hP hε hPK hT hN hA
+    · exact lemma55_small_beta c η4 η3 η0 α1 θ β w δ K1 ε j R m P T N
+        hθ1 hpos hK hw hδ1 hP hε hPK hT hN hA
+  obtain ⟨lo, hi, hlo0, hlohi, hhiK, hlen, hv⟩ := hsplit
+  rw [hθ1, div_one] at hlen
+  exact ⟨lo, hi, hlo0, hlohi, hhiK, hlen, hv⟩
 
 end ThreeTen
 end DirichletDivisor

@@ -148,5 +148,30 @@ theorem ysplit_closed (K1 α1 θ D : ℝ) (hK : 0 ≤ K1) (hθ : 0 < θ) (hD : 0
     rw [abs_le]
     constructor <;> linarith
 
+/-- **The `y`-split for a negative slope.**  Only `ysplit_closed` needs the sign of `θ`; the region
+evaluators do not.  Reflecting `(α₁, θ) ↦ (-α₁, -θ)` leaves `|α₁ - θy|` unchanged, so the positive
+case already carries the negative one. -/
+theorem ysplit_closed_neg (K1 α1 θ D : ℝ) (hK : 0 ≤ K1) (hθ : θ < 0) (hD : 0 ≤ D) :
+    ∃ lo hi : ℝ, 0 ≤ lo ∧ lo ≤ hi ∧ hi ≤ K1 ∧ hi - lo ≤ 2 * D / (-θ) ∧
+      (0 < lo → ∀ y ∈ Set.Icc (0 : ℝ) lo, D ≤ |α1 - θ * y|) ∧
+      (hi < K1 → ∀ y ∈ Set.Icc hi K1, D ≤ |α1 - θ * y|) ∧
+      (lo < hi → ∀ y ∈ Set.Icc lo hi, |α1 - θ * y| ≤ D) := by
+  have hθ' : 0 < -θ := by linarith
+  obtain ⟨lo, hi, hlo0, hlohi, hhiK, hlen, hL, hR, hM⟩ :=
+    ysplit_closed K1 (-α1) (-θ) D hK hθ' hD
+  have habs : ∀ y : ℝ, |(-α1) - (-θ) * y| = |α1 - θ * y| := by
+    intro y
+    rw [show (-α1) - (-θ) * y = -(α1 - θ * y) from by ring, abs_neg]
+  refine ⟨lo, hi, hlo0, hlohi, hhiK, hlen, ?_, ?_, ?_⟩
+  · intro hpos y hy
+    rw [← habs y]
+    exact hL hpos y hy
+  · intro hpos y hy
+    rw [← habs y]
+    exact hR hpos y hy
+  · intro hlt y hy
+    rw [← habs y]
+    exact hM hlt y hy
+
 end ThreeTen
 end DirichletDivisor
