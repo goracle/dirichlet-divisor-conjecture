@@ -37,8 +37,9 @@ theorem mordellRemainderGScaledNumeratorBitWidth_le
     mordellRemainderGInputNumeratorBitWidth_le k P sn Jr hk
   have hnumFit :
       (mordellGInputNumerator P sn k).natAbs <
-        2 ^ mordellRemainderGInputNumeratorRangeWidthBudget P sn Jr :=
-    mordellIntBitWidth_spec _
+        2 ^ mordellRemainderGInputNumeratorRangeWidthBudget P sn Jr := by
+    exact (mordellIntBitWidth_spec _).trans_le
+      (Nat.pow_le_pow_right (by norm_num) hnumWidth)
   have hscaleFit : ((2 : ℤ) ^ p).natAbs < 2 ^ (p + 1) := by
     rw [Int.natAbs_pow]
     norm_num
