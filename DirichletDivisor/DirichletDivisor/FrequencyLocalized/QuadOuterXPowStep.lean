@@ -153,5 +153,50 @@ theorem quadOuterTermPow_integral_succ (η α β θ c w K : ℝ) (hβ : β ≠ 0
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
     intervalIntegral.integral_const_mul]
 
+
+/-- The reduced value of the weighted outer integral: defined by the recurrence from the unweighted
+integrals `∫ quadOuterTermLin` and the two Airy endpoint integrals only. -/
+noncomputable def quadPowInt (η α β θ c w K : ℝ) : ℕ → ℕ → ℂ
+  | 0, j => ∫ y in (0 : ℝ)..K, quadOuterTermLin η α β θ c w j y
+  | 1, j => ((α : ℂ) / (2 * (β : ℂ))) * quadPowInt η α β θ c w K 0 j
+        + (-((θ : ℂ) / (2 * (β : ℂ)))) * quadPowInt η α β θ c w K 0 (j + 1)
+        + (-(1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ)))) *
+            (∫ y in (0 : ℝ)..K, airyPhaseTerm c 0 (η - θ * w) (α * w - β * w ^ 2) j y)
+        + (1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) *
+            (∫ y in (0 : ℝ)..K, airyPhaseTerm c 0 η 0 j y)
+  | r + 2, j => ((α : ℂ) / (2 * (β : ℂ))) * quadPowInt η α β θ c w K (r + 1) j
+        + (-((θ : ℂ) / (2 * (β : ℂ)))) * quadPowInt η α β θ c w K (r + 1) (j + 1)
+        + (-(1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) * (w : ℂ) ^ (r + 1)) *
+            (∫ y in (0 : ℝ)..K, airyPhaseTerm c 0 (η - θ * w) (α * w - β * w ^ 2) j y)
+        + ((1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) * (0 : ℂ) ^ (r + 1)) *
+            (∫ y in (0 : ℝ)..K, airyPhaseTerm c 0 η 0 j y)
+        + (((r + 1 : ℕ) : ℂ) / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) *
+            quadPowInt η α β θ c w K r j
+
+/-- **Reduction of the `x^r`-weighted outer integral** to the unweighted Lemma 5.5 integrals and
+Airy endpoint integrals. -/
+theorem quadOuterTermPow_integral_eq (η α β θ c w K : ℝ) (hβ : β ≠ 0) :
+    ∀ r j : ℕ, (∫ y in (0 : ℝ)..K, quadOuterTermPow η α β θ c w j r y) =
+      quadPowInt η α β θ c w K r j := by
+  intro r
+  induction r using Nat.strong_induction_on with
+  | _ r ih =>
+    intro j
+    match r, ih with
+    | 0, _ =>
+      simp only [quadPowInt]
+      exact intervalIntegral.integral_congr (fun y _ => quadOuterTermPow_zero η α β θ c w j y)
+    | 1, ih =>
+      have h := quadOuterTermPow_integral_succ η α β θ c w K hβ j 0
+      simp only [quadPowInt]
+      rw [h, ih 0 (by omega) j, ih 0 (by omega) (j + 1)]
+      simp [quadPowInt]
+    | r + 2, ih =>
+      have h := quadOuterTermPow_integral_succ η α β θ c w K hβ j (r + 1)
+      simp only [quadPowInt]
+      rw [h, ih (r + 1) (by omega) j, ih (r + 1) (by omega) (j + 1)]
+      have e : r + 1 - 1 = r := by omega
+      rw [e, ih r (by omega) j]
+
 end ThreeTen
 end DirichletDivisor
