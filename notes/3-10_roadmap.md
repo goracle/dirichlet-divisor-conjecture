@@ -5587,3 +5587,8 @@ After the user-confirmed green build through the factorial-prefix reduction, com
 \]
 
 then replaces the pure piFx-power maxima in both H and G coefficient-input workspaces. The smaller common input is propagated through the persistent coefficient table and the complete weighted remainder workspace, including the final mulR temporaries and sum-prefix accumulator. The full source-derived Wrem is now bounded by `mordellRemainderFullPiReducedWorkspaceBitBudget`, with dyadic, factorial-prefix, and pure piFx-power maxima eliminated. Other rational coefficient-product maxima remain. This source addition awaits the next local Lean build confirmation; no local compiler is available in this workflow.
+
+
+## 2026-12-23 mixed rational-product remainder reduction
+
+After the user-confirmed green build through the pure piFx-power reduction, commit f6ca417 adds `MordellRemainderMixedProductRangeReduction.lean`. It replaces the G-input finite maxima for `(-1)^k * (piFx P)^k` and `2^(P*k) * sd^k` by explicit exponent/base-width budgets. The smaller G coefficient input is propagated through the common H/G input envelope, persistent coefficient table, and complete Wrem workspace, including final weighted multiplication temporaries and the partial-sum accumulator. The full source-derived remainder workspace is bounded by `mordellRemainderFullMixedReducedWorkspaceBitBudget`. Other rational numerator/denominator and rounded-division maxima remain. This module awaits local Lean validation; no local compiler is available in this workflow.
