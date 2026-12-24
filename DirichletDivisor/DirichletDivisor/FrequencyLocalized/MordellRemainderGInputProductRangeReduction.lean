@@ -57,7 +57,13 @@ theorem mordellRemainderGInputNumeratorBitWidth_le
     (mordellRemainderSignPiProductRangeWidthBudget P Jr)
     (mordellRemainderIntRangeMax Jr (fun i => (sn : ℤ) ^ i))
     hleftFit hrightFit
-  have hwidth := mordellNatBitWidth_le_of_lt_pow (by omega) hprod
+  have hne :
+      mordellIntMulBitBudget
+          (mordellRemainderSignPiProductRangeWidthBudget P Jr)
+          (mordellRemainderIntRangeMax Jr (fun i => (sn : ℤ) ^ i)) ≠ 0 := by
+    unfold mordellIntMulBitBudget mordellRemainderSignPiProductRangeWidthBudget
+    omega
+  have hwidth := mordellNatBitWidth_le_of_lt_pow hne hprod
   unfold mordellGInputNumerator
     mordellRemainderGInputNumeratorRangeWidthBudget
   exact hwidth
@@ -75,7 +81,7 @@ theorem mordellRemainderGInputDenominatorBitWidth_le
         2 ^ mordellRemainderDyadicSdProductRangeWidthBudget P sd Jr := by
     exact (mordellIntBitWidth_spec _).trans_le
       (Nat.pow_le_pow_right (by norm_num) hleft)
-  have hrightMax := mordellRemainderIntRangeMax_factorial_le Jr
+  have hrightMax := mordellRemainderFactorialIntBitWidth_le k Jr hk
   have hrightFit :
       ((k.factorial : ℤ)).natAbs <
         2 ^ mordellRemainderFactorialRangeWidthBudget Jr := by
@@ -87,7 +93,13 @@ theorem mordellRemainderGInputDenominatorBitWidth_le
     (mordellRemainderDyadicSdProductRangeWidthBudget P sd Jr)
     (mordellRemainderFactorialRangeWidthBudget Jr)
     hleftFit hrightFit
-  have hwidth := mordellNatBitWidth_le_of_lt_pow (by omega) hprod
+  have hne :
+      mordellIntMulBitBudget
+          (mordellRemainderDyadicSdProductRangeWidthBudget P sd Jr)
+          (mordellRemainderFactorialRangeWidthBudget Jr) ≠ 0 := by
+    unfold mordellIntMulBitBudget mordellRemainderDyadicSdProductRangeWidthBudget
+    omega
+  have hwidth := mordellNatBitWidth_le_of_lt_pow hne hprod
   unfold mordellGInputDenominator
     mordellRemainderGInputDenominatorRangeWidthBudget
   exact hwidth
