@@ -5541,3 +5541,37 @@ schedule.
 rational-width repair. The new dyadic-reduction module and umbrella import
 are now committed to `main`; they still need a targeted build followed by
 full `lake build`. No completion-percentage increase is claimed.
+
+
+## 2026-12-23 low-mode: factorial-prefix width reduction in the concrete remainder
+
+Added `MordellRemainderFactorialRangeReduction.lean` and registered it in
+`FrequencyLocalized.lean`.
+
+Using `Nat.factorial_le_pow`, the module proves that every factorial
+prefix through (J_r) fits the single explicit width
+`Jr * bitWidth(Jr) + 1`. The proof uses
+(j! \le j^j \le 2^{j\,bitWidth(j)}), then monotonicity of binary width
+and multiplication for (j\le J_r). This removes the recursive maximum
+over all factorial-prefix widths.
+
+The estimate is propagated through:
+- the exact factorial-times-rate weight word;
+- the H and G rational coefficient-input workspace envelopes;
+- the common H/G input width and persistent coefficient-table workspace;
+- the complete factorial/rate weight stream, including its final raw
+  rounded multiplication;
+- the full concrete remainder workspace, including the final
+  coefficient-times-weight product and all outer sum prefixes.
+
+The new final comparison theorem is
+`mordellRemainderFullWorkspaceBitBudget_le_factorialReduced`.
+The remaining pi-power, input-numerator/denominator, and mixed
+rational-product range maxima are intentionally retained for subsequent
+reductions. This does not yet instantiate the low-mode parameter schedule
+or prove the (N^{3/10+o(1)}) target.
+
+**Validation state:** the user confirmed the dyadic remainder reduction
+module and full build green. This factorial-range module and its umbrella
+import are committed to `main`; targeted and full Lake builds are still
+required. No completion-percentage increase is claimed.
