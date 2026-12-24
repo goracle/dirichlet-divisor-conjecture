@@ -825,3 +825,30 @@ The Watson series is rational in `u`, not polynomial in `x`; a Taylor-on-subinte
 (b) `ThetaNormalize` shifts `z` by integers; with `z = a + alpha x` the shifts change at breakpoints in `x`.
 (c) Phase 1 `alpha0`-scaling iteration (4.5)-(4.9); glue of (4.24) to the per-`k` Lemma 5.5 family sums.
 Mid band estimate after this audit: about 65-70% (Phase 2 was missing from every earlier table, but its core identity is proved).
+
+## 2026-12-24 (later): Mordell Taylor pipeline; coefficient gap
+
+Proved (all in `FrequencyLocalized/`, 0 sorry, umbrella green):
+- `MordellKernelDeriv`: `∂_u` of the k-th moment `∫ mordellMomentG k` is `∫ mordellMomentG (k+1)`
+  on `|u| < U`; dominating function `mordellDom k` (Gaussian times `|y|^k`).
+- `MordellMomentBound`: `∫ mordellDom k` in closed Gamma form.
+- `TaylorChainRemainder`: remainder bound from a chain of `HasDerivAt`, by induction on order.
+- `MordellTaylorBound` / `MordellKernelLink`: Taylor remainder for `M_0` and for the kernel
+  `mordellK τ` itself, with remainder `C_n (x-a)^n / n!`.
+- `MordellQuadApprox`: `M_0(u₀+αx)` as a degree-n polynomial in x on `[0,w]`, integrated against
+  `quadPhase` (ContinuousOn version of `quadPoly_approx_err`).
+- `MordellTermDecay`: `T_n = C_n c^n/n!` has ratio `K/(n+2)`, so `T_n ≤ η` for some n.
+
+Open gap (found while checking the coefficients): the Taylor coefficients are the u-derivatives
+`M_k(a)`, not the values. `mordellKApprox` (Watson / entire series, `MordellKernelEval`) is
+only controlled in value (`mordellK_approx_err`); a value bound does NOT bound u-derivatives of the
+approximant, so it cannot be used as the coefficient source as it stands.
+
+Planned route: Cauchy estimates. `K(u)` extends analytically in `u` to a complex disc around `a`
+(the integrand `e^{-πσy²-2πuθy}/cosh(πθy)` is entire in u for each y, dominated for |Im u| small).
+Cauchy: `|K^{(k)}(a)| ≤ k! · sup_{disc} |K| / r^k`, and the same bound transfers to a uniform
+approximant error on the disc. Needed: (i) a complex-u version of `hasDerivAt_mordellMomentG`
+(holomorphy in u), (ii) a sup bound on the disc, (iii) an approximant with value error on the
+disc (the Watson/entire evaluators are already analytic in v, so they are candidates), (iv) the
+Cauchy-estimate lemma in Mathlib form (`Complex.norm_iteratedDeriv_le` or the circle-integral
+bound).
