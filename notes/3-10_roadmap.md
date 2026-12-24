@@ -1,3 +1,26 @@
+## 2026-12-23 low-mode: full coefficient-table polynomial workspace
+
+Extended `MordellRemainderTablePolynomialEnvelope.lean` with a closed
+polynomial envelope for the complete persistent coefficient-table
+workspace, not just the recurrence's final entry width.
+
+The new bound propagates the quadratic coefficient-width envelope through
+the literal `GFx.mulR` raw-temporary workspace and the row's partial
+`sumFx` accumulator. It retains the exact dyadic operand widths and gives
+`mordellRemainderCoefficientTableFullWorkspaceBitBudget_le_polynomial`,
+covering input coordinates, all retained table entries, all eleven raw
+rounded-multiplication temporaries, and every row-sum prefix.
+
+The explicit full-workspace envelope is
+`mordellRemainderCoefficientTablePolynomialFullWorkspaceBitBudget`.
+This closes the polynomialization of the persistent table layer. Next,
+substitute this bound into the fully reduced H/G constructor envelope and
+propagate it through the weighted remainder multiplication workspace.
+
+**Validation:** source and theorem are committed to `main`; run the
+targeted Lake build and full `lake build`. Compilation is not claimed
+until the user's local build confirms it.
+
 ## 2026-12-23 low-mode: persistent-table polynomial envelope
 
 Added `MordellRemainderTablePolynomialEnvelope.lean` and registered it
