@@ -5424,3 +5424,37 @@ module and its umbrella import are committed to `main` and need a
 targeted build followed by full `lake build`. No completion-percentage
 increase is claimed.
 
+## 2026-12-23 low-mode: reduced Machin-pi workspace through the E envelope
+
+Added `MordellHalflineEPiWorkspaceReduction.lean` and registered it in
+`FrequencyLocalized.lean`.
+
+The prior power-width module reduced each fixed `bitWidth(2^k)` term and
+proved the Machin-pi constructor envelope is at most
+`20*(P+1)+2*bitWidth(P)+5`. This module now substitutes that smaller
+expression at every occurrence in the complete E operand sum:
+
+- all three Machin-pi occurrences in the Watson rational-input workspace;
+- both occurrences in the entire-series rational-input workspace;
+- the wFx numerator used by the entire-series rational division;
+- the entire-series ratio coordinate, which reuses that numerator.
+
+The new `mordellHalflineEWorkspaceShiftPiReducedOperandSumBudget`
+dominates the previous power-reduced E sum. The new theorem
+`mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_piReducedOperandSum`
+propagates the reduction through the complete half-line/remainder
+schoolbook estimate; the concrete remainder term is unchanged.
+
+**Remaining:** reduce the other derived rational/product widths in the
+E input constructors and core, then simplify the concrete remainder
+workspace. After those pieces, instantiate the actual low-mode parameter
+schedule, integrate the small-(tau) branch, and close the global evaluator
+bound. This remains a parameterized schoolbook estimate, not yet the
+`N^(3/10+o(1))` conclusion.
+
+**Validation state:** the user confirmed the preceding
+`MordellHalflineEPowerWidthReduction.lean` and full build green. The new
+pi-workspace reduction module and its umbrella import are committed to
+`main` and need a targeted build followed by full `lake build`. No
+completion-percentage increase is claimed.
+
