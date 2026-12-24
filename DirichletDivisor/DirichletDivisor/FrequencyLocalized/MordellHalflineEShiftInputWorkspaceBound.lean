@@ -263,8 +263,10 @@ theorem mordellRhoDenominatorBitBudget_le_shiftInput
         2 * shiftWidth := by
   have hpi := mordellIntBitWidth_piFx_le_parameterEnvelope P
   have hcast := mordellIntBitWidth_natCast_eq M
+  have h2 : mordellIntBitWidth (2 : ℤ) = 2 := by
+    norm_num [mordellIntBitWidth, mordellNatBitWidth]
   unfold mordellRhoDenominatorBitBudget
-  rw [hcast]
+  rw [hcast, h2]
   omega
 
 /-- The reciprocal-rate denominator width is bounded by the shift-input
@@ -277,8 +279,14 @@ theorem mordellRatInvDenominatorBitBudget_le_shiftInput
         shiftWidth := by
   have hpi := mordellIntBitWidth_piFx_le_parameterEnvelope P
   have hcast := mordellIntBitWidth_natCast_eq M
+  have h4 : mordellIntBitWidth (4 : ℤ) = 3 := by
+    norm_num [mordellIntBitWidth, mordellNatBitWidth]
+  have hpowQ :
+      mordellIntBitWidth (2 ^ Q : ℤ) =
+        mordellNatBitWidth (2 ^ Q) :=
+    mordellIntBitWidth_natCast_eq (2 ^ Q)
   unfold mordellRatInvDenominatorBitBudget
-  rw [hcast]
+  rw [hcast, h4, hpowQ]
   omega
 
 /-- The two Watson rounded divisions are bounded by their explicit
@@ -379,9 +387,16 @@ theorem mordellEntireEInputWorkspaceBitBudget_le_shiftInput
     mordellRdivGWorkspaceBitBudget_le_sum
       (mordellWFxRatNumeratorBitBudget p P M sd)
       (mordellWFxRatDenominatorBitBudget P vd sn)
-  have hinit :=
+  have hinitSum :=
     mordellEntireInitialWorkspaceSum_le_shiftInput
       p P M vd sn sd shiftWidth hM
+  have hinitMax :=
+    mordellEntireEInitialWorkspaceBitBudget_le_sum p M vd sn sd
+  have hinit :
+      mordellEntireEInitialWorkspaceBitBudget p M vd sn sd ≤
+        mordellHalflineEInitialShiftInputSumBudget
+          p shiftWidth vd sn sd :=
+    le_trans hinitMax hinitSum
   unfold mordellEntireEInputWorkspaceBitBudget
     mordellHalflineEEntireInputShiftWidthBudget
   apply max_le
