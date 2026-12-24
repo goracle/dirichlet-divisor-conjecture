@@ -1,3 +1,29 @@
+## 2026-12-23 low-mode: Gaussian rounded-division workspace reduction
+
+Added `MordellRemainderGRdivWorkspaceReduction.lean` and registered
+it in `FrequencyLocalized.lean`.
+
+The literal rounded-division workspace is
+`max (A + 1) B + 1`, where A and B are the numerator and denominator
+bit widths. The scaled-numerator reduction supplies a uniform A bound,
+and the product-reduced denominator theorem supplies a uniform B bound.
+The new pointwise theorem therefore bounds every Gaussian rdiv workspace
+by one explicit max of those two factorized envelopes. Its finite-range
+corollary removes the final `mordellRemainderNatRangeMax` from the
+Gaussian coefficient-input workspace.
+
+That reduction is propagated through the common H/G coefficient input,
+the persistent coefficient table, and the complete weighted remainder
+workspace. The new endpoint is
+`mordellRemainderFullWorkspaceBitBudget_le_rdivReduced`. Thus the
+Gaussian G-input layer now has no remaining finite range maxima for its
+scaled numerator or rounded-division workspace. This is a workspace
+envelope reduction, not yet the final asymptotic bound for Wrem.
+
+**Validation:** source and umbrella import are committed to `main`.
+The new module needs a targeted Lake build and full `lake build`;
+compilation is not claimed in this workflow.
+
 ## 2026-12-23 low-mode: scaled Gaussian numerator workspace reduction
 
 Added `MordellRemainderGScaledNumeratorReduction.lean` and registered
