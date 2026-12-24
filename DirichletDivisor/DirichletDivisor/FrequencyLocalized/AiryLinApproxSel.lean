@@ -110,7 +110,10 @@ theorem airyLinApprox_sub_sel_le (c η4 η3 η0 a b M : ℝ) (j n nm : ℕ) (hnm
         ≤ (2 * Real.pi) ^ m / (m.factorial : ℝ) * ((|c| + |η4|) ^ m * (T * |b - a|)) :=
           mul_le_mul_of_nonneg_left hb (by positivity)
       _ = (2 * Real.pi * (|c| + |η4|)) ^ m / (m.factorial : ℝ) * (T * |b - a|) := by
-          rw [mul_pow]; ring
+          have hbase : (2 * Real.pi * (|c| + |η4|)) ^ m =
+              (2 * Real.pi) ^ m * (|c| + |η4|) ^ m := mul_pow _ _ m
+          rw [hbase]
+          ring
   refine (norm_sum_le _ _).trans ((Finset.sum_le_sum hstep).trans ?_)
   rw [← Finset.sum_mul]
   refine mul_le_mul_of_nonneg_right ?_ hD0
