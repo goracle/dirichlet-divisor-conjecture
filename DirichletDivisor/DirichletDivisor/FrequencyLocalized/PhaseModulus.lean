@@ -91,7 +91,12 @@ theorem quadSumF_sub_norm_le (n : ℕ) (a b y t : ℝ) :
         ((a - t) * (m : ℝ) + b * (m : ℝ) ^ 2)| = (m : ℝ) * |y - t| := by
       have hre : ((a - y) * (m : ℝ) + b * (m : ℝ) ^ 2) -
           ((a - t) * (m : ℝ) + b * (m : ℝ) ^ 2) = (t - y) * (m : ℝ) := by ring
-      rw [hre, abs_mul, abs_of_nonneg (Nat.cast_nonneg m), abs_sub_comm]
+      rw [hre, abs_mul, abs_sub_comm t y]
+      have hcast : |((m : ℕ) : ℝ)| = (m : ℝ) := by
+        first
+        | exact Nat.abs_cast m
+        | exact abs_of_nonneg (by positivity)
+      rw [hcast]
       ring
     rw [harg] at h
     have hstep : 4 * Real.pi * ((m : ℝ) * |y - t|) ≤ 4 * Real.pi * ((n : ℝ) * |y - t|) := by

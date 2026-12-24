@@ -623,7 +623,12 @@ theorem mordellRemainderIntRangeMax_two_pow_eq (n : ℕ) :
     mordellRemainderIntRangeMax n (fun i => (2 : ℤ) ^ i) = n + 1 := by
   induction n with
   | zero =>
-      simp [mordellRemainderIntRangeMax, mordellIntBitWidth_two_pow_local]
+      have h1 : mordellIntBitWidth (1 : ℤ) = 1 := by
+        unfold mordellIntBitWidth mordellNatBitWidth
+        first
+        | norm_num
+        | simp [Nat.log_one_right]
+      simp [mordellRemainderIntRangeMax, h1]
   | succ n ih =>
       rw [mordellRemainderIntRangeMax, ih,
         mordellIntBitWidth_two_pow_local]
