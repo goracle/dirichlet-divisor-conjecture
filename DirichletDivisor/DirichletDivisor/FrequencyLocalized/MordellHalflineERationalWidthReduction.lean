@@ -207,6 +207,7 @@ theorem mordellHalflineEWorkspaceShiftPiReducedOperandSumBudget_le_primitiveWidt
   unfold mordellHalflineEWorkspaceShiftPiReducedOperandSumBudget
     mordellHalflineEWorkspaceShiftPrimitiveWidthOperandSumBudget
   dsimp only [W, cutoff] at *
+  simp only [mordellRhoNumeratorBitBudget_eq_primitiveWidth] at *
   omega
 
 /-! ## Carry the primitive-width expression through the total cost -/
@@ -228,45 +229,64 @@ theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_primitiveWidth
         Cword *
         (mordellRemainderFullWorkspaceBitBudget
           p P Q sn sd vn vd Jr) ^ 2 := by
-  let E := mordellHalflineEWorkspaceShiftPiReducedOperandSumBudget
-    p P Q m N sn sd un ud K vd
-  let S := mordellHalflineEWorkspaceShiftPrimitiveWidthOperandSumBudget
-    p P Q m N sn sd un ud K vd
-  let A := (2 * K) * 30000 *
-    mordellHalflineEPrimitiveParameterSum p P Q m N ^ 2 *
-    Cword * (mordellFalseSelectorEntireCutoffParameterBound N m + 8) ^ 2
-  let R := mordellRemainderPolynomialOperationEnvelope p P Q Jr *
-    Cword * (mordellRemainderFullWorkspaceBitBudget
-      p P Q sn sd vn vd Jr) ^ 2
-  have hES : E ≤ S := by
-    exact mordellHalflineEWorkspaceShiftPiReducedOperandSumBudget_le_primitiveWidth
+  have hES :=
+    mordellHalflineEWorkspaceShiftPiReducedOperandSumBudget_le_primitiveWidth
       p P Q m N sn sd un ud K vd
-  have hE1 : E + 1 ≤ S + 1 := Nat.add_le_add_right hES 1
-  have hSq : (E + 1) ^ 2 ≤ (S + 1) ^ 2 :=
+  have hE1 :
+      mordellHalflineEWorkspaceShiftPiReducedOperandSumBudget
+          p P Q m N sn sd un ud K vd + 1 ≤
+        mordellHalflineEWorkspaceShiftPrimitiveWidthOperandSumBudget
+          p P Q m N sn sd un ud K vd + 1 :=
+    Nat.add_le_add_right hES 1
+  have hSq :
+      (mordellHalflineEWorkspaceShiftPiReducedOperandSumBudget
+          p P Q m N sn sd un ud K vd + 1) ^ 2 ≤
+        (mordellHalflineEWorkspaceShiftPrimitiveWidthOperandSumBudget
+          p P Q m N sn sd un ud K vd + 1) ^ 2 :=
     Nat.pow_le_pow_left hE1 2
-  have hMul : A * (E + 1) ^ 2 ≤ A * (S + 1) ^ 2 :=
-    Nat.mul_le_mul_left A hSq
+  have hMul :
+      ((2 * K) * 30000 *
+        mordellHalflineEPrimitiveParameterSum p P Q m N ^ 2 *
+        Cword *
+        (mordellFalseSelectorEntireCutoffParameterBound N m + 8) ^ 2) *
+        (mordellHalflineEWorkspaceShiftPiReducedOperandSumBudget
+          p P Q m N sn sd un ud K vd + 1) ^ 2 ≤
+      ((2 * K) * 30000 *
+        mordellHalflineEPrimitiveParameterSum p P Q m N ^ 2 *
+        Cword *
+        (mordellFalseSelectorEntireCutoffParameterBound N m + 8) ^ 2) *
+        (mordellHalflineEWorkspaceShiftPrimitiveWidthOperandSumBudget
+          p P Q m N sn sd un ud K vd + 1) ^ 2 :=
+    Nat.mul_le_mul_left _ hSq
   have hBase :=
     mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_piReducedOperandSum
       Cword p P Q m N sn sd hsd un ud K vn vd Jr
   calc
     mordellHalfAndRemainderLiteralUniformSchoolbookBitCost
         Cword p P Q m N sn sd un ud K vn vd Jr
-      ≤ A * (E + 1) ^ 2 + R := by
-        simpa only [A, E, R] using hBase
-    _ ≤ A * (S + 1) ^ 2 + R :=
-      Nat.add_le_add_right hMul R
-    _ = (2 * K) * 30000 *
-        mordellHalflineEPrimitiveParameterSum p P Q m N ^ 2 *
-        Cword *
-        (mordellFalseSelectorEntireCutoffParameterBound N m + 8) ^ 2 *
-        (mordellHalflineEWorkspaceShiftPrimitiveWidthOperandSumBudget
-          p P Q m N sn sd un ud K vd + 1) ^ 2 +
-      mordellRemainderPolynomialOperationEnvelope p P Q Jr *
-        Cword *
-        (mordellRemainderFullWorkspaceBitBudget
-          p P Q sn sd vn vd Jr) ^ 2 := by
-        rfl
+      ≤
+        (2 * K) * 30000 *
+          mordellHalflineEPrimitiveParameterSum p P Q m N ^ 2 *
+          Cword *
+          (mordellFalseSelectorEntireCutoffParameterBound N m + 8) ^ 2 *
+          (mordellHalflineEWorkspaceShiftPiReducedOperandSumBudget
+            p P Q m N sn sd un ud K vd + 1) ^ 2 +
+        mordellRemainderPolynomialOperationEnvelope p P Q Jr *
+          Cword *
+          (mordellRemainderFullWorkspaceBitBudget
+            p P Q sn sd vn vd Jr) ^ 2 := hBase
+    _ ≤
+        (2 * K) * 30000 *
+          mordellHalflineEPrimitiveParameterSum p P Q m N ^ 2 *
+          Cword *
+          (mordellFalseSelectorEntireCutoffParameterBound N m + 8) ^ 2 *
+          (mordellHalflineEWorkspaceShiftPrimitiveWidthOperandSumBudget
+            p P Q m N sn sd un ud K vd + 1) ^ 2 +
+        mordellRemainderPolynomialOperationEnvelope p P Q Jr *
+          Cword *
+          (mordellRemainderFullWorkspaceBitBudget
+            p P Q sn sd vn vd Jr) ^ 2 := by
+        exact Nat.add_le_add hMul le_rfl
 
 end ThreeTen
 end DirichletDivisor
