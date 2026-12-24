@@ -612,5 +612,83 @@ theorem mordellRemainderRateInvInputExplicitWorkspaceBitBudget_le_parameter
   rw [hsqrt]
   omega
 
+
+
+/-! ## Exact dyadic-range reduction and the complete weight-stream envelope -/
+
+/-- The largest width among the dyadic words through exponent n is
+exactly n+1. This removes the three recursively defined range maxima
+from the reciprocal-rate constructor workspace. -/
+theorem mordellRemainderIntRangeMax_two_pow_eq (n : ℕ) :
+    mordellRemainderIntRangeMax n (fun i => (2 : ℤ) ^ i) = n + 1 := by
+  induction n with
+  | zero =>
+      simp [mordellRemainderIntRangeMax, mordellIntBitWidth_two_pow_local]
+  | succ n ih =>
+      rw [mordellRemainderIntRangeMax, ih,
+        mordellIntBitWidth_two_pow_local]
+      omega
+
+/-- The explicit reciprocal-rate workspace is definitionally exact
+after reducing the three dyadic range maxima and the rational product
+leaf widths. -/
+theorem mordellRemainderRateInvInputWorkspaceBitBudget_eq_explicit
+    (p P Q : ℕ) (vn : ℤ) (vd : ℕ) :
+    mordellRemainderRateInvInputWorkspaceBitBudget p P Q vn vd =
+      mordellRemainderRateInvInputExplicitWorkspaceBitBudget
+        p P Q vn vd := by
+  unfold mordellRemainderRateInvInputWorkspaceBitBudget
+    mordellRemainderRateInvInputExplicitWorkspaceBitBudget
+  rw [mordellRatInvNumeratorBitBudget_eq_explicit,
+    mordellRatInvDenominatorBitBudget_eq_explicit,
+    mordellRemainderIntRangeMax_two_pow_eq,
+    mordellRemainderIntRangeMax_two_pow,
+    mordellRemainderIntRangeMax_two_pow]
+  rfl
+
+/-- The source-defined reciprocal-rate constructor workspace is
+bounded by the fully parameterized Machin/sqrt2/rational envelope. -/
+theorem mordellRemainderRateInvInputWorkspaceBitBudget_le_parameter
+    (p P Q : ℕ) (vn : ℤ) (vd : ℕ) :
+    mordellRemainderRateInvInputWorkspaceBitBudget p P Q vn vd ≤
+      mordellRemainderRateInvInputParameterWorkspaceBitBudget
+        p P Q vn vd := by
+  rw [mordellRemainderRateInvInputWorkspaceBitBudget_eq_explicit]
+  exact mordellRemainderRateInvInputExplicitWorkspaceBitBudget_le_parameter
+    p P Q vn vd
+
+/-- Full source-derived factorial/rate stream with its reciprocal-rate
+constructor replaced by the parameter-only constructor envelope. The
+remaining chain and factorial-prefix maxima are retained exactly. -/
+def mordellRemainderWeightStreamParameterWorkspaceBitBudget
+    (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ) : ℕ :=
+  mordellRemainderRateInvInputParameterWorkspaceBitBudget
+      p P Q vn vd +
+    mordellRemainderRateInvChainBitBudget p P Q vn vd Jr +
+    mordellRemainderRateInvChainMulWorkspaceBitBudget
+      p P Q vn vd Jr +
+    mordellRemainderFactorialWordBitBudget p Jr +
+    mordellGFxMulRWorkspaceBitBudget p
+      (mordellRemainderFactorialWordBitBudget p Jr)
+      (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr) +
+    mordellGFxMulBitBudget
+      (mordellRemainderFactorialWordBitBudget p Jr)
+      (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
+
+/-- The complete literal weight-stream workspace is bounded by the
+parameterized constructor envelope plus its unchanged power-chain,
+factorial, and final-product costs. -/
+theorem mordellRemainderWeightStreamWorkspaceBitBudget_le_parameter
+    (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ) :
+    mordellRemainderWeightStreamWorkspaceBitBudget
+        p P Q vn vd Jr ≤
+      mordellRemainderWeightStreamParameterWorkspaceBitBudget
+        p P Q vn vd Jr := by
+  unfold mordellRemainderWeightStreamWorkspaceBitBudget
+    mordellRemainderWeightStreamParameterWorkspaceBitBudget
+  have h := mordellRemainderRateInvInputWorkspaceBitBudget_le_parameter
+    p P Q vn vd
+  omega
+
 end ThreeTen
 end DirichletDivisor
