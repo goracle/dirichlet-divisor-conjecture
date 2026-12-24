@@ -45,10 +45,10 @@ theorem ysplit_closed (K1 α1 θ D : ℝ) (hK : 0 ≤ K1) (hθ : 0 < θ) (hD : 0
   · -- left window
     intro hpos y hy
     have hminpos : 0 < min K1 u := by
-      rcases le_or_lt (min K1 u) 0 with h | h
+      rcases lt_or_ge 0 (min K1 u) with h | h
+      · exact h
       · rw [hlo, max_eq_left h] at hpos
         exact absurd hpos (lt_irrefl 0)
-      · exact h
     have hloeq : lo = min K1 u := by rw [hlo, max_eq_right hminpos.le]
     have hlou : lo ≤ u := by rw [hloeq]; exact min_le_right _ _
     have hyl : y ≤ lo := hy.2
@@ -61,16 +61,16 @@ theorem ysplit_closed (K1 α1 θ D : ℝ) (hK : 0 ≤ K1) (hθ : 0 < θ) (hD : 0
   · -- right window
     intro hposK y hy
     have hhieq : hi = min K1 v := by
-      rcases le_or_lt (min K1 v) lo with h | h
+      rcases lt_or_ge lo (min K1 v) with h | h
+      · rw [hhi, max_eq_right h.le]
       · exfalso
         rw [hhi, max_eq_left h] at hposK
-        have : lo ≤ min K1 v := by
+        have hmv : lo ≤ min K1 v := by
           rw [hlo]
           refine max_le ?_ ?_
           · exact le_min hK (by linarith [hθv, hθu, huv])
           · exact min_le_min (le_refl K1) huv
         linarith
-      · rw [hhi, max_eq_right h.le]
     have hhiv : hi ≤ v := by rw [hhieq]; exact min_le_right _ _
     have hhiK1 : min K1 v < K1 := by rw [← hhieq]; exact hposK
     have hvK : v < K1 ∨ K1 < K1 := by
@@ -94,63 +94,55 @@ theorem ysplit_closed (K1 α1 θ D : ℝ) (hK : 0 ≤ K1) (hθ : 0 < θ) (hD : 0
   · -- middle window
     intro hlt y hy
     have hhieq : hi = min K1 v := by
-      rcases le_or_lt (min K1 v) lo with h | h
+      rcases lt_or_ge lo (min K1 v) with h | h
+      · rw [hhi, max_eq_right h.le]
       · exfalso
         rw [hhi, max_eq_left h] at hlt
         exact absurd hlt (lt_irrefl lo)
-      · rw [hhi, max_eq_right h.le]
     have hhiv : hi ≤ v := by rw [hhieq]; exact min_le_right _ _
-    have hup : α1 - D ≤ θ * y := by
-      have h1 : θ * y ≤ θ * hi := mul_le_mul_of_nonneg_left hy.2 hθ.le
-      have h2 : θ * hi ≤ θ * v := mul_le_mul_of_nonneg_left hhiv hθ.le
-      linarith [hθv]
     have hdown : θ * y ≤ α1 + D := by
       have h1 : θ * y ≤ θ * hi := mul_le_mul_of_nonneg_left hy.2 hθ.le
       have h2 : θ * hi ≤ θ * v := mul_le_mul_of_nonneg_left hhiv hθ.le
       linarith [hθv]
     have hlow : α1 - D ≤ θ * y := by
-      rcases le_or_lt (min K1 u) 0 with h | h
+      rcases lt_or_ge 0 (min K1 u) with h | h
+      · have hloeq : lo = min K1 u := by rw [hlo, max_eq_right h.le]
+        have hlou : lo ≤ u := by
+          rw [hloeq]
+          rcases lt_or_ge u K1 with h' | h'
+          · exact min_le_right _ _
+          · have hmin : min K1 u = K1 := min_eq_left h'
+            exfalso
+            have : hi ≤ lo := by
+              rw [hloeq, hmin]
+              exact hhiK
+            linarith
+        have h1 : θ * lo ≤ θ * y := mul_le_mul_of_nonneg_left hy.1 hθ.le
+        have h2 : θ * lo ≤ θ * u := mul_le_mul_of_nonneg_left hlou hθ.le
+        have h3 : θ * u = α1 - D := hθu
+        nlinarith
       · have hloz : lo = 0 := by rw [hlo, max_eq_left h]
-        have hu0 : u ≤ 0 ∨ K1 ≤ 0 := by
+        have huneg : u ≤ 0 ∨ K1 ≤ 0 := by
           rcases min_le_iff.mp h with h' | h'
           · exact Or.inr h'
           · exact Or.inl h'
         have hK1pos : 0 < K1 := by
-          rcases hu0 with _ | hK0
-          · by_contra hcon
-            push Not at hcon
-            have : hi ≤ 0 := le_trans hhiK hcon
-            rw [hloz] at hlt
-            linarith
-          · by_contra hcon
-            push Not at hcon
-            have : hi ≤ 0 := le_trans hhiK hcon
-            rw [hloz] at hlt
-            linarith
-        have huneg : u ≤ 0 := by
-          rcases hu0 with h' | h'
+          by_contra hcon
+          push Not at hcon
+          have hle : hi ≤ 0 := le_trans hhiK hcon
+          rw [hloz] at hlt
+          linarith
+        have hu0 : u ≤ 0 := by
+          rcases huneg with h' | h'
           · exact h'
           · linarith
-        have hy0 : 0 ≤ y := by rw [← hloz]; exact hy.1
-        have : θ * u ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hθ.le huneg
-        have hα : α1 - D ≤ 0 := by linarith [hθu]
-        have : 0 ≤ θ * y := mul_nonneg hθ.le hy0
-        linarith
-      · have hloeq : lo = min K1 u := by rw [hlo, max_eq_right h.le]
-        have hlou : lo ≤ u ∨ lo = K1 := by
-          rw [hloeq]
-          rcases le_or_lt K1 u with h' | h'
-          · exact Or.inr (min_eq_left h')
-          · exact Or.inl (min_le_right _ _)
-        rcases hlou with h' | h'
-        · have h1 : θ * lo ≤ θ * u := mul_le_mul_of_nonneg_left h' hθ.le
-          have h2 : θ * lo ≤ θ * y := mul_le_mul_of_nonneg_left hy.1 hθ.le
-          have h3 : lo ≤ u := h'
-          have h4 : θ * u = α1 - D := hθu
-          nlinarith [mul_le_mul_of_nonneg_left hy.1 hθ.le]
-        · exfalso
-          have : hi ≤ lo := by rw [h']; exact hhiK
-          linarith
+        have hy0 : 0 ≤ y := by
+          have := hy.1
+          rw [hloz] at this
+          exact this
+        have h1 : θ * u ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hθ.le hu0
+        have h2 : 0 ≤ θ * y := mul_nonneg hθ.le hy0
+        linarith [hθu]
     rw [abs_le]
     constructor <;> linarith
 

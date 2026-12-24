@@ -34,6 +34,7 @@ theorem mordellRhoNumeratorBitBudget_eq_primitiveWidth
   unfold mordellRhoNumeratorBitBudget
     mordellHalflineERhoNumeratorPrimitiveWidthBudget
   simp only [mordellIntBitWidth_two_pow, mordellIntBitWidth_natCast_eq]
+  omega
 
 /-- Primitive-input expression bounding the reciprocal-rate numerator. -/
 def mordellHalflineERatInvNumeratorPrimitiveWidthBudget
@@ -162,7 +163,7 @@ def mordellHalflineEWorkspaceShiftPrimitiveWidthOperandSumBudget
     mordellHalflineEEntireStartShiftWidthBudget
       p shiftWidth (mordellNatBitWidth sd) +
     mordellHalflineEEntireRatioShiftPiReducedWidthBudget
-      p P shiftWidth (mordellNatBitWidth sd) +
+      p P shiftWidth sd +
     (mordellNatBitWidth cutoff + 6) +
     (mordellNatBitWidth N + mordellNatBitWidth m + 13) +
     (p + 2)
@@ -252,7 +253,7 @@ theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_primitiveWidth
     mordellHalfAndRemainderLiteralUniformSchoolbookBitCost
         Cword p P Q m N sn sd un ud K vn vd Jr
       ≤ A * (E + 1) ^ 2 + R := by
-        simpa [A, E, R] using hBase
+        simpa only [A, E, R] using hBase
     _ ≤ A * (S + 1) ^ 2 + R :=
       Nat.add_le_add_right hMul R
     _ = (2 * K) * 30000 *
