@@ -5498,3 +5498,13 @@ green. The new primitive rational-width module and umbrella import are
 committed to `main` and need a targeted build followed by `lake build`.
 No completion-percentage increase is claimed.
 
+**2026-12-23 proof repair after local validation diagnostics:** the first
+build attempt for `MordellHalflineERationalWidthReduction.lean` exposed
+two issues in the newly added comparison layer. The aggregate inequality
+now explicitly normalizes the rho numerator identity before arithmetic
+discharge. The total-cost corollary no longer simplifies through large
+workspace definitions: it applies the preceding pi-reduced estimate
+directly, then uses monotonicity of addition, squaring, and multiplication.
+The source is repaired and statically checked, but this repair still
+requires a targeted build and full `lake build`.
+
