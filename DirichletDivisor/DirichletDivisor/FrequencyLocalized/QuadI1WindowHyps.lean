@@ -39,8 +39,8 @@ theorem uniformNode_mem (A B : ℝ) (P : ℕ) (hAB : A ≤ B) (k : ℕ) (hk : k 
     have hk0 : k = 0 := by omega
     subst hk0
     unfold uniformNode
-    simp
-    exact ⟨le_refl A, hAB⟩
+    simp only [Nat.cast_zero, zero_mul, add_zero]
+    exact Set.mem_Icc.mpr ⟨le_refl A, hAB⟩
 
 theorem uniformWindow_subset (A B : ℝ) (P : ℕ) (hAB : A ≤ B) (k : ℕ) (hk : k < P) :
     Set.Icc (uniformNode A B P k) (uniformNode A B P (k + 1)) ⊆ Set.Icc A B := by
@@ -59,7 +59,7 @@ theorem uniformCentre_mem (A B : ℝ) (P : ℕ) (hAB : A ≤ B) (k : ℕ) (hk : 
   constructor <;> push_cast <;> nlinarith
 
 /-- The two pole distances at a window centre, and the window-radius bounds. -/
-theorem i1_window_pole_bounds (α1 θ β w δ A B : ℝ) (P : ℕ) (hP : 0 < P) (hAB : A ≤ B)
+theorem i1_window_pole_bounds (α1 θ β w δ A B : ℝ) (P : ℕ) (_hP : 0 < P) (hAB : A ≤ B)
     (hw : 0 ≤ w) (hδ1 : 1 ≤ δ)
     (hD : ∀ y ∈ Set.Icc A B, δ + 2 * |β| * w ≤ |α1 - θ * y|)
     (hh : (B - A) / (P : ℝ) ≤ δ) (k : ℕ) (hk : k < P) :

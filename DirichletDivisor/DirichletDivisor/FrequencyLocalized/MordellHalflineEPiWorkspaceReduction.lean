@@ -121,8 +121,11 @@ theorem mordellHalflineEEntireRatioShiftPowerWidthBudget_le_piReduced
   have hWFx :=
     mordellHalflineEWFxNumeratorShiftPowerWidthBudget_le_piReduced
       p P shiftWidth sdWidth
+  unfold mordellHalflineEWFxNumeratorShiftPowerWidthBudget at hWFx
   unfold mordellHalflineEEntireRatioShiftWidthBudget
     mordellHalflineEEntireRatioShiftPiReducedWidthBudget
+    mordellHalflineEWFxNumeratorShiftWidthBudget
+  have hpow := mordellIntBitWidth_two_pow p
   omega
 
 /-! ## The complete pi-reduced E operand sum -/
@@ -167,19 +170,18 @@ theorem mordellHalflineEWorkspaceShiftPowerReducedOperandSumBudget_le_piReduced
         p P Q m N sn sd un ud K vd ≤
       mordellHalflineEWorkspaceShiftPiReducedOperandSumBudget
         p P Q m N sn sd un ud K vd := by
-  let W := mordellHalflineEShiftNumeratorWidthBudget un ud K
   have hWatson :=
     mordellHalflineEWatsonInputShiftPowerWidthBudget_le_piReduced
-      p P Q sn sd W vd
+      p P Q sn sd (mordellHalflineEShiftNumeratorWidthBudget un ud K) vd
   have hEntire :=
     mordellHalflineEEntireInputShiftPowerWidthBudget_le_piReduced
-      p P W vd sn sd
+      p P (mordellHalflineEShiftNumeratorWidthBudget un ud K) vd sn sd
   have hWFx :=
     mordellHalflineEWFxNumeratorShiftPowerWidthBudget_le_piReduced
-      p P W sd
+      p P (mordellHalflineEShiftNumeratorWidthBudget un ud K) sd
   have hRatio :=
     mordellHalflineEEntireRatioShiftPowerWidthBudget_le_piReduced
-      p P W (mordellNatBitWidth sd)
+      p P (mordellHalflineEShiftNumeratorWidthBudget un ud K) sd
   unfold mordellHalflineEWorkspaceShiftPowerReducedOperandSumBudget
     mordellHalflineEWorkspaceShiftPiReducedOperandSumBudget
   dsimp only
