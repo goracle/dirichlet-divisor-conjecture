@@ -348,6 +348,7 @@ theorem mordellRemainderFullPolynomialTableWorkspaceBitBudget_le_explicit
           (mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget
             p P Q vn vd Jr) := by
     unfold mordellGFxMulRWorkspaceExplicitBitBudget
+    apply Nat.add_le_add_right
     exact max_le_max (max_le_max (by omega) le_rfl) le_rfl
   have hFinalRaw :
       mordellGFxMulRWorkspaceBitBudget p
