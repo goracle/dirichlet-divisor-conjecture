@@ -577,6 +577,7 @@ theorem mordellPiWorkspaceBitBudget_le_parameter
     mordellPiWorkspaceParameterBitBudget
     mordellPiAtanDenominatorBitBudget
     mordellPiAtanSumBitBudget mordellPiFxBitBudget
+  rw [h239]
   simp only [Nat.max_le]
   omega
 
