@@ -1,0 +1,157 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.QuadXPowRecurrence
+public import DirichletDivisor.FrequencyLocalized.QuadOuterLin
+public import DirichletDivisor.FrequencyLocalized.QuadOuterAiry
+
+@[expose] public section
+
+set_option linter.style.whitespace false
+
+/-!
+# The `x^r`-weighted outer integral of Lemma 5.5, reduced to the unweighted one
+
+Hiary's remainder terms (4.20)–(4.22) put `x^r` in front of the Gaussian in the `x`-integral.  With
+
+  `T j r y = (y^j e(c y³ + η y)) · ∫₀ʷ x^r e((α - θy) x - β x²) dx`
+
+(`quadOuterTermPow`; `r = 0` is `quadOuterTermLin`), `QuadXPowRecurrence.quadPhase_xpow_succ` with
+`a = α - θ y` gives, pointwise in `y`,
+
+  `T j (r+1) = (α/2β) T j r - (θ/2β) T (j+1) r - c₀ w^r A_w + c₀ 0^r A_0 + (r c₀) T j (r-1)`,
+
+`c₀ = 1/(4πiβ)`, where `A_w`, `A_0` are `airyPhaseTerm`s: the endpoint `x = w` contributes the pure
+cubic phase `y^j e(c y³ + (η - θw) y + (αw - βw²))` and `x = 0` contributes `y^j e(c y³ + η y)`.
+Integrating over `y ∈ [0, K]` expresses the weighted integral through the unweighted ones (with
+`j` raised by at most one per step) and two (5.27) integrals — exactly what the existing Lemma 5.5
+and Airy evaluators compute.
+-/
+
+open Complex MeasureTheory intervalIntegral
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+/-- The outer integrand with an `x^r` weight in the inner integral. -/
+noncomputable def quadOuterTermPow (η α β θ c w : ℝ) (j r : ℕ) (y : ℝ) : ℂ :=
+  (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+      ((c : ℂ) * (y : ℂ) ^ 3 + (η : ℂ) * (y : ℂ)))) *
+    ∫ x in (0 : ℝ)..w, (x : ℂ) ^ r * quadPhase (α - θ * y) β (x : ℂ)
+
+theorem quadOuterTermPow_zero (η α β θ c w : ℝ) (j : ℕ) (y : ℝ) :
+    quadOuterTermPow η α β θ c w j 0 y = quadOuterTermLin η α β θ c w j y := by
+  unfold quadOuterTermPow quadOuterTermLin
+  simp
+
+theorem quadOuterTermPow_continuous (η α β θ c w : ℝ) (j r : ℕ) :
+    Continuous (quadOuterTermPow η α β θ c w j r) := by
+  have hjoint : Continuous (Function.uncurry fun (y x : ℝ) =>
+      (x : ℂ) ^ r * quadPhase (α - θ * y) β (x : ℂ)) := by
+    unfold quadPhase
+    fun_prop
+  have hinner : Continuous fun y : ℝ =>
+      ∫ x in (0 : ℝ)..w, (x : ℂ) ^ r * quadPhase (α - θ * y) β (x : ℂ) := by
+    first
+      | exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+          (f := fun y x => (x : ℂ) ^ r * quadPhase (α - θ * y) β (x : ℂ)) hjoint 0 w
+      | exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous
+          (f := fun y x => (x : ℂ) ^ r * quadPhase (α - θ * y) β (x : ℂ)) (a₀ := 0) hjoint
+          continuous_const
+  have hfac : Continuous fun y : ℝ => ((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+      ((c : ℂ) * (y : ℂ) ^ 3 + (η : ℂ) * (y : ℂ))) := by
+    fun_prop
+  exact hfac.mul hinner
+
+/-- The `x = w` endpoint: `y^j e(cy³ + ηy) · e((α-θy)w - βw²)` is a pure cubic phase. -/
+theorem outer_endpoint_w (η α β θ c w : ℝ) (j : ℕ) (y : ℝ) :
+    (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+        ((c : ℂ) * (y : ℂ) ^ 3 + (η : ℂ) * (y : ℂ)))) * quadPhase (α - θ * y) β (w : ℂ) =
+      airyPhaseTerm c 0 (η - θ * w) (α * w - β * w ^ 2) j y := by
+  unfold airyPhaseTerm quadPhase
+  rw [mul_assoc, ← Complex.exp_add]
+  refine congrArg₂ _ rfl (congrArg Complex.exp ?_)
+  push_cast
+  ring
+
+/-- The `x = 0` endpoint: `quadPhase _ _ 0 = 1`. -/
+theorem outer_endpoint_zero (η α β θ c : ℝ) (j : ℕ) (y : ℝ) :
+    (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+        ((c : ℂ) * (y : ℂ) ^ 3 + (η : ℂ) * (y : ℂ)))) * quadPhase (α - θ * y) β 0 =
+      airyPhaseTerm c 0 η 0 j y := by
+  unfold airyPhaseTerm quadPhase
+  rw [mul_assoc, ← Complex.exp_add]
+  refine congrArg₂ _ rfl (congrArg Complex.exp ?_)
+  push_cast
+  ring
+
+/-- **The recurrence, pointwise in `y`.** -/
+theorem quadOuterTermPow_succ (η α β θ c w : ℝ) (hβ : β ≠ 0) (j r : ℕ) (y : ℝ) :
+    quadOuterTermPow η α β θ c w j (r + 1) y =
+      ((α : ℂ) / (2 * (β : ℂ))) * quadOuterTermPow η α β θ c w j r y
+        + (-((θ : ℂ) / (2 * (β : ℂ)))) * quadOuterTermPow η α β θ c w (j + 1) r y
+        + (-(1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) * (w : ℂ) ^ r) *
+            airyPhaseTerm c 0 (η - θ * w) (α * w - β * w ^ 2) j y
+        + ((1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) * (0 : ℂ) ^ r) *
+            airyPhaseTerm c 0 η 0 j y
+        + ((r : ℂ) / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) *
+            quadOuterTermPow η α β θ c w j (r - 1) y := by
+  have hw := outer_endpoint_w η α β θ c w j y
+  have h0 := outer_endpoint_zero η α β θ c j y
+  set ey : ℂ := ((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+    ((c : ℂ) * (y : ℂ) ^ 3 + (η : ℂ) * (y : ℂ))) with hey
+  have hey1 : ((y : ℂ) ^ (j + 1)) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+      ((c : ℂ) * (y : ℂ) ^ 3 + (η : ℂ) * (y : ℂ))) = (y : ℂ) * ey := by
+    rw [hey]; ring
+  unfold quadOuterTermPow
+  rw [hey1, quadPhase_xpow_succ (α - θ * y) β w hβ r]
+  push_cast
+  linear_combination (-(1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) * (w : ℂ) ^ r) * hw
+    + ((1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) * (0 : ℂ) ^ r) * h0
+
+/-- **The recurrence, integrated over `[0, K]`.**  The weighted outer integral is a combination of
+the unweighted-in-`x`-power ones (`j` and `j + 1`, power `r` and `r - 1`) and two (5.27)
+integrals. -/
+theorem quadOuterTermPow_integral_succ (η α β θ c w K : ℝ) (hβ : β ≠ 0) (j r : ℕ) :
+    (∫ y in (0 : ℝ)..K, quadOuterTermPow η α β θ c w j (r + 1) y) =
+      ((α : ℂ) / (2 * (β : ℂ))) * ∫ y in (0 : ℝ)..K, quadOuterTermPow η α β θ c w j r y
+        + (-((θ : ℂ) / (2 * (β : ℂ)))) *
+            ∫ y in (0 : ℝ)..K, quadOuterTermPow η α β θ c w (j + 1) r y
+        + (-(1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) * (w : ℂ) ^ r) *
+            ∫ y in (0 : ℝ)..K, airyPhaseTerm c 0 (η - θ * w) (α * w - β * w ^ 2) j y
+        + ((1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) * (0 : ℂ) ^ r) *
+            ∫ y in (0 : ℝ)..K, airyPhaseTerm c 0 η 0 j y
+        + ((r : ℂ) / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) *
+            ∫ y in (0 : ℝ)..K, quadOuterTermPow η α β θ c w j (r - 1) y := by
+  have c1 := quadOuterTermPow_continuous η α β θ c w j r
+  have c2 := quadOuterTermPow_continuous η α β θ c w (j + 1) r
+  have c3 := quadOuterTermPow_continuous η α β θ c w j (r - 1)
+  have a1 := airyPhaseTerm_continuous c 0 (η - θ * w) (α * w - β * w ^ 2) j
+  have a2 := airyPhaseTerm_continuous c 0 η 0 j
+  have hfun : quadOuterTermPow η α β θ c w j (r + 1) = fun y : ℝ =>
+      ((α : ℂ) / (2 * (β : ℂ))) * quadOuterTermPow η α β θ c w j r y
+        + (-((θ : ℂ) / (2 * (β : ℂ)))) * quadOuterTermPow η α β θ c w (j + 1) r y
+        + (-(1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) * (w : ℂ) ^ r) *
+            airyPhaseTerm c 0 (η - θ * w) (α * w - β * w ^ 2) j y
+        + ((1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) * (0 : ℂ) ^ r) *
+            airyPhaseTerm c 0 η 0 j y
+        + ((r : ℂ) / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) *
+            quadOuterTermPow η α β θ c w j (r - 1) y :=
+    funext (quadOuterTermPow_succ η α β θ c w hβ j r)
+  rw [hfun]
+  have i1 := (c1.intervalIntegrable (0 : ℝ) K).const_mul ((α : ℂ) / (2 * (β : ℂ)))
+  have i2 := (c2.intervalIntegrable (0 : ℝ) K).const_mul (-((θ : ℂ) / (2 * (β : ℂ))))
+  have i3 := (a1.intervalIntegrable (0 : ℝ) K).const_mul
+    (-(1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) * (w : ℂ) ^ r)
+  have i4 := (a2.intervalIntegrable (0 : ℝ) K).const_mul
+    ((1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) * (0 : ℂ) ^ r)
+  have i5 := (c3.intervalIntegrable (0 : ℝ) K).const_mul
+    ((r : ℂ) / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ)))
+  rw [intervalIntegral.integral_add (((i1.add i2).add i3).add i4) i5,
+    intervalIntegral.integral_add ((i1.add i2).add i3) i4,
+    intervalIntegral.integral_add (i1.add i2) i3, intervalIntegral.integral_add i1 i2,
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_const_mul]
+
+end ThreeTen
+end DirichletDivisor
