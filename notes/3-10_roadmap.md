@@ -5624,3 +5624,28 @@ polylogarithmic Wrem or the global low-mode evaluator bound.
 **Validation state:** the new module and umbrella import are committed to
 `main`; targeted and full Lake builds are required. No local Lean
 compiler is available in this workflow, so compilation is not claimed.
+
+
+## 2026-12-23 low-mode: propagate Gaussian product reductions through Wrem
+
+Added `MordellRemainderGInputWorkspaceProductReduction.lean` and
+registered it in `FrequencyLocalized.lean`.
+
+The new G-input workspace replaces the complete numerator and
+denominator range maxima with the factorized budgets proved in
+`MordellRemainderGInputProductRangeReduction.lean`. A monotonicity
+theorem shows that this envelope dominates the previous mixed-reduced
+G-input workspace. The reduction is then propagated through the common
+H/G coefficient-input envelope, the persistent coefficient table, and
+the complete weighted remainder multiplication/accumulation. The
+resulting endpoint is
+`mordellRemainderFullWorkspaceBitBudget_le_productReduced`.
+
+The scaled numerator range maximum and the rounded-division workspace
+maximum remain unchanged in this layer. In particular, this is a
+structural workspace reduction, not yet an asymptotic Wrem estimate or
+the final low-mode evaluator theorem.
+
+**Validation:** module and umbrella import committed to `main`.
+Static checks and Lake builds remain to be run; compilation is not
+claimed in this workflow.
