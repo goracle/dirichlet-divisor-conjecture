@@ -62,13 +62,13 @@ theorem quadWindow_pos_approx (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 0 <
   have hgk1 : (α - g) / θ ≤ K := by
     have h1 : (α - g) / θ ≤ (α + g) / θ := by
       first
-      | gcongr
+      | (gcongr <;> linarith)
       | (rw [div_le_div_iff hθ hθ]; nlinarith)
     linarith
   have hgk2 : ((α - 2 * β * w) - g) / θ ≤ K := by
     have h1 : ((α - 2 * β * w) - g) / θ ≤ ((α - 2 * β * w) + g) / θ := by
       first
-      | gcongr
+      | (gcongr <;> linarith)
       | (rw [div_le_div_iff hθ hθ]; nlinarith)
     linarith
   obtain ⟨v1, hv1⟩ := hA1 a ((α - g) / θ) ha hleft hgk1
@@ -135,7 +135,7 @@ theorem quadWindow_neg_approx (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 0 <
     have e2 : (α - g) / θ = -((α - g) / (-θ)) := by field_simp
     have h2 : (α - g) / (-θ) ≤ (α + g) / (-θ) := by
       first
-      | gcongr
+      | (gcongr <;> linarith)
       | (rw [div_le_div_iff hnegθ hnegθ]; nlinarith)
     rw [e2]
     rw [e1] at hleft
@@ -145,7 +145,7 @@ theorem quadWindow_neg_approx (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 0 <
     have e2 : ((α - 2 * β * w) - g) / θ = -(((α - 2 * β * w) - g) / (-θ)) := by field_simp
     have h2 : ((α - 2 * β * w) - g) / (-θ) ≤ ((α - 2 * β * w) + g) / (-θ) := by
       first
-      | gcongr
+      | (gcongr <;> linarith)
       | (rw [div_le_div_iff hnegθ hnegθ]; nlinarith)
     rw [e2]
     rw [e1] at hleft'
