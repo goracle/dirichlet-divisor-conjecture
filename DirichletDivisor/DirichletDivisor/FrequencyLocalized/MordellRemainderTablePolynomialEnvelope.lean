@@ -402,60 +402,22 @@ theorem mordellRemainderFullWorkspaceBitBudget_le_explicitPolynomial
 
 /-! ## Explicit reciprocal-rate chain and factorial/rate stream -/
 
-/-- Exact rate-inverse chain width with the initial dyadic word
-normalized to its p+1-bit value. -/
-def mordellRemainderRateInvChainExplicitBitBudget
-    (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ) : ℕ :=
-  mordellGFxChainBitBudget
-    (p + 1)
-    (mordellRatInvNumeratorBitBudget p P Q vd)
-    (Jr + 1)
-
-theorem mordellRemainderRateInvChainBitBudget_eq_explicit
-    (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ) :
-    mordellRemainderRateInvChainBitBudget p P Q vn vd Jr =
-      mordellRemainderRateInvChainExplicitBitBudget
-        p P Q vn vd Jr := by
-  unfold mordellRemainderRateInvChainBitBudget
-    mordellRemainderRateInvChainExplicitBitBudget
-  rw [mordellIntBitWidth_two_pow]
-
-/-- Exact raw multiplication workspace for the last step of the
-reciprocal-rate power chain. -/
-def mordellRemainderRateInvChainExplicitMulWorkspaceBitBudget
-    (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ) : ℕ :=
-  mordellGFxMulRWorkspaceExplicitBitBudget p
-    (mordellRemainderRateInvChainExplicitBitBudget
-      p P Q vn vd Jr)
-    (mordellRatInvNumeratorBitBudget p P Q vd)
-
-theorem mordellRemainderRateInvChainMulWorkspaceBitBudget_eq_explicit
-    (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ) :
-    mordellRemainderRateInvChainMulWorkspaceBitBudget
-        p P Q vn vd Jr =
-      mordellRemainderRateInvChainExplicitMulWorkspaceBitBudget
-        p P Q vn vd Jr := by
-  unfold mordellRemainderRateInvChainMulWorkspaceBitBudget
-    mordellRemainderRateInvChainExplicitMulWorkspaceBitBudget
-  rw [mordellRemainderRateInvChainBitBudget_eq_explicit,
-    mordellGFxMulRWorkspaceBitBudget_eq_explicit]
-
 /-- Factorial/rate stream with both the chain's initial dyadic width
 and every raw rounded-product dyadic workspace written explicitly. -/
 def mordellRemainderWeightStreamExplicitWorkspaceBitBudget
     (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ) : ℕ :=
   mordellRemainderRateInvInputDyadicReducedWorkspaceBitBudget
       p P Q vn vd +
-    mordellRemainderRateInvChainExplicitBitBudget p P Q vn vd Jr +
+    mordellRemainderRateInvChainExplicitBitBudget p P Q vd Jr +
     mordellRemainderRateInvChainExplicitMulWorkspaceBitBudget
-      p P Q vn vd Jr +
+      p P Q vd Jr +
     mordellRemainderFactorialWordFactorialReducedBitBudget p Jr +
     mordellGFxMulRWorkspaceExplicitBitBudget p
       (mordellRemainderFactorialWordFactorialReducedBitBudget p Jr)
-      (mordellRemainderRateInvChainExplicitBitBudget p P Q vn vd Jr) +
+      (mordellRemainderRateInvChainExplicitBitBudget p P Q vd Jr) +
     mordellGFxMulBitBudget
       (mordellRemainderFactorialWordFactorialReducedBitBudget p Jr)
-      (mordellRemainderRateInvChainExplicitBitBudget p P Q vn vd Jr)
+      (mordellRemainderRateInvChainExplicitBitBudget p P Q vd Jr)
 
 /-- The factorial-reduced stream and the explicit stream are equal:
 the only changes are exact identities for the width of 2^p and the
