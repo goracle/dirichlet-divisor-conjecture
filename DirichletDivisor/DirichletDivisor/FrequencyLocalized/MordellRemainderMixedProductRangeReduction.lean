@@ -39,8 +39,9 @@ theorem mordellRemainderSignPiProductBitWidth_le
     norm_num
   have hpi := mordellRemainderPiPowerIntBitWidth_le k Jr P hk
   have hpiFit : ((piFx P) ^ k).natAbs <
-      2 ^ mordellRemainderPiPowerRangeWidthBudget P Jr :=
-    mordellIntBitWidth_spec ((piFx P) ^ k)
+      2 ^ mordellRemainderPiPowerRangeWidthBudget P Jr := by
+    exact (mordellIntBitWidth_spec ((piFx P) ^ k)).trans_le
+      (Nat.pow_le_pow_right (by norm_num) hpi)
   have hprod := mordellIntMul_fits
     ((-1 : ℤ) ^ k) ((piFx P) ^ k) 1
     (mordellRemainderPiPowerRangeWidthBudget P Jr)
