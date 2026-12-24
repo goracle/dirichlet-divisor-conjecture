@@ -154,7 +154,6 @@ theorem mordellHalflineEWorkspaceShiftInputOperandSumBudget_eq_powerReduced
     mordellHalflineEEntireInputShiftPowerWidthBudget
     mordellHalflineEWFxNumeratorShiftPowerWidthBudget
   simp only [mordellIntBitWidth_two_pow, mordellNatBitWidth_two_pow]
-  omega
 
 /-! ## Propagate the normalized widths to the total schoolbook estimate -/
 
