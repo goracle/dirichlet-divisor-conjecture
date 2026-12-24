@@ -185,11 +185,14 @@ theorem iteratedDeriv_cubicIntegrand_x_expand (K j : ℕ) (x c : ℝ) (m : ℕ) 
     iteratedDeriv m (cubicIntegrand K j x c) y =
       ∑ l ∈ range (m + 1), (x : ℂ) ^ l *
         ((cubicPX K j c m l).eval (y : ℂ) * unitPhase (c * y ^ 3 + x * y)) := by
-  rw [iteratedDeriv_cubicIntegrand K j x c m, cubicP_eq_sum_x_pow K j x c m]
-  rw [Polynomial.eval_finset_sum]
-  rw [Finset.sum_mul]
+  -- `congrFun` plus the stated type beta-reduces the pointwise form, so the later rewrites see
+  -- `eval ↑y (…)` with no bound variable
+  have h : iteratedDeriv m (cubicIntegrand K j x c) y =
+      (cubicP K j x c m).eval (y : ℂ) * unitPhase (c * y ^ 3 + x * y) :=
+    congrFun (iteratedDeriv_cubicIntegrand K j x c m) y
+  rw [h, cubicP_eq_sum_x_pow K j x c m, Polynomial.eval_finsetSum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun l _ => ?_
-  rw [eval_mul, eval_C]
+  rw [Polynomial.eval_mul, Polynomial.eval_C]
   ring
 
 /-- Degree bound for the coefficients, the same as for `cubicP` itself. -/
@@ -215,7 +218,9 @@ theorem cubicPX_natDegree_le (K j : ℕ) (c : ℝ) (m : ℕ) :
       omega
     have hD : ∀ i : ℕ, (derivative (cubicPX K j c m i)).natDegree ≤ 2 * (m + 1) + j := by
       intro i
-      have := (natDegree_derivative_le (cubicPX K j c m i)).trans (ih i)
+      -- `natDegree_derivative_le : natDegree (derivative p) ≤ natDegree p - 1`
+      have h1 := natDegree_derivative_le (cubicPX K j c m i)
+      have h2 := ih i
       omega
     match l with
     | 0 =>
@@ -269,28 +274,45 @@ theorem cubicPX_cubW_le (K j : ℕ) (hK : 0 < K) (c : ℝ) (m : ℕ) :
       positivity
     have hd2 : 2 * (m + 1) + j = d + 2 := by omega
     have hfac0 : 0 ≤ 2 * Real.pi * (1 + 3 * |c| * (K : ℝ) ^ 2) + (d : ℝ) / K := by positivity
+    -- degree facts, stated against the `set` variable `d` so that no atom is `2 * m + j`
+    have hdegP : ∀ i : ℕ, (cubicPX K j c m i).natDegree ≤ d := fun i =>
+      cubicPX_natDegree_le K j c m i
+    have hdegD : ∀ i : ℕ, (derivative (cubicPX K j c m i)).natDegree ≤ d := by
+      intro i
+      have h1 := natDegree_derivative_le (cubicPX K j c m i)
+      have h2 := hdegP i
+      omega
+    have hdd : d ≤ d + 2 := by omega
     -- the two structural pieces common to both branches
     have hXpart : ∀ i : ℕ, cubW (K : ℝ) (d + 2)
         (C (2 * (Real.pi : ℂ) * Complex.I) *
           (C (3 * (c : ℂ)) * (X ^ 2 * cubicPX K j c m i)))
         ≤ 2 * Real.pi * (3 * |c| * (K : ℝ) ^ 2) * B := by
       intro i
-      rw [cubW_C_mul, cubW_C_mul, cubW_X_sq_mul, hpi, h3c,
-        cubW_eq_of_natDegree_le (K : ℝ) (cubicPX_natDegree_le K j c m i) (by omega)]
-      have := ih i
-      nlinarith [Real.pi_pos, cubW_nonneg hκ.le d (cubicPX K j c m i), sq_nonneg (K : ℝ)]
+      have e : cubW (K : ℝ) (d + 2)
+          (C (2 * (Real.pi : ℂ) * Complex.I) *
+            (C (3 * (c : ℂ)) * (X ^ 2 * cubicPX K j c m i)))
+          = 2 * Real.pi * (3 * |c| * ((K : ℝ) ^ 2 * cubW (K : ℝ) d (cubicPX K j c m i))) := by
+        rw [cubW_C_mul, cubW_C_mul, cubW_X_sq_mul, hpi, h3c]
+      refine e.trans_le ?_
+      have h0 : 0 ≤ 2 * Real.pi * (3 * |c|) := by positivity
+      calc 2 * Real.pi * (3 * |c| * ((K : ℝ) ^ 2 * cubW (K : ℝ) d (cubicPX K j c m i)))
+          = (2 * Real.pi * (3 * |c|)) * ((K : ℝ) ^ 2 * cubW (K : ℝ) d (cubicPX K j c m i)) := by
+            ring
+        _ ≤ (2 * Real.pi * (3 * |c|)) * ((K : ℝ) ^ 2 * B) :=
+            mul_le_mul_of_nonneg_left
+              (mul_le_mul_of_nonneg_left (ih i) (sq_nonneg (K : ℝ))) h0
+        _ = 2 * Real.pi * (3 * |c| * (K : ℝ) ^ 2) * B := by ring
     have hDpart : ∀ i : ℕ, cubW (K : ℝ) (d + 2) (derivative (cubicPX K j c m i))
         ≤ ((d : ℝ) / K) * B := by
       intro i
-      rw [cubW_eq_of_natDegree_le (K : ℝ)
-        ((natDegree_derivative_le _).trans (cubicPX_natDegree_le K j c m i) : _ ≤ d) (by omega)]
-      refine (cubW_derivative_le hκ (cubicPX_natDegree_le K j c m i)).trans ?_
+      rw [cubW_eq_of_natDegree_le (K : ℝ) (hdegD i) hdd]
+      refine (cubW_derivative_le hκ (hdegP i)).trans ?_
       exact mul_le_mul_of_nonneg_left (ih i) (by positivity)
     have hCpart : ∀ i : ℕ, cubW (K : ℝ) (d + 2)
         (C (2 * (Real.pi : ℂ) * Complex.I) * cubicPX K j c m i) ≤ 2 * Real.pi * B := by
       intro i
-      rw [cubW_C_mul, hpi,
-        cubW_eq_of_natDegree_le (K : ℝ) (cubicPX_natDegree_le K j c m i) (by omega)]
+      rw [cubW_C_mul, hpi, cubW_eq_of_natDegree_le (K : ℝ) (hdegP i) hdd]
       exact mul_le_mul_of_nonneg_left (ih i) (by positivity)
     rw [hd2, prod_range_succ, ← hB]
     have hgoal : B * (2 * Real.pi * (1 + 3 * |c| * (K : ℝ) ^ 2) + (2 * (m : ℝ) + j) / (K : ℝ))
@@ -309,8 +331,16 @@ theorem cubicPX_cubW_le (K j : ℕ) (hK : 0 < K) (c : ℝ) (m : ℕ) :
       linarith
     | l + 1 =>
       simp only [cubicPX]
-      refine le_trans (cubW_add_le _ hκ.le _ _ _) ?_
-      refine le_trans (add_le_add_left (cubW_add_le _ hκ.le _ _ _) _) ?_
+      -- split the three summands with two explicit `cubW_add_le` instances (no unifier search)
+      have hs1 := cubW_add_le (K : ℝ) hκ.le (d + 2)
+        (C (2 * (Real.pi : ℂ) * Complex.I) * cubicPX K j c m l)
+        (C (2 * (Real.pi : ℂ) * Complex.I) *
+            (C (3 * (c : ℂ)) * (X ^ 2 * cubicPX K j c m (l + 1))) +
+          derivative (cubicPX K j c m (l + 1)))
+      have hs2 := cubW_add_le (K : ℝ) hκ.le (d + 2)
+        (C (2 * (Real.pi : ℂ) * Complex.I) *
+            (C (3 * (c : ℂ)) * (X ^ 2 * cubicPX K j c m (l + 1))))
+        (derivative (cubicPX K j c m (l + 1)))
       rw [hgoal]
       have h1 := hCpart l
       have h2 := hXpart (l + 1)
