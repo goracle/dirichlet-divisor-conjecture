@@ -349,6 +349,37 @@ theorem mordellRemainderFullPolynomialTableWorkspaceBitBudget_le_explicit
             p P Q vn vd Jr) := by
     unfold mordellGFxMulRWorkspaceExplicitBitBudget
     exact max_le_max (max_le_max (by omega) le_rfl) le_rfl
+  have hFinalRaw :
+      mordellGFxMulRWorkspaceBitBudget p
+          (mordellRemainderCoefficientTablePolynomialFullWorkspaceBitBudget
+            p
+            (mordellRemainderCoefficientInputRdivFullyReducedWorkspaceBitBudget
+              p P sn sd Jr)
+            (mordellRemainderCoefficientInputRdivFullyReducedWorkspaceBitBudget
+              p P sn sd Jr) Jr)
+          (mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget
+            p P Q vn vd Jr) ≤
+        mordellGFxMulRWorkspaceExplicitBitBudget p
+          (mordellRemainderCoefficientTablePolynomialExplicitFullWorkspaceBitBudget
+            p
+            (mordellRemainderCoefficientInputRdivFullyReducedWorkspaceBitBudget
+              p P sn sd Jr)
+            (mordellRemainderCoefficientInputRdivFullyReducedWorkspaceBitBudget
+              p P sn sd Jr) Jr)
+          (mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget
+            p P Q vn vd Jr) := by
+    calc
+      _ = mordellGFxMulRWorkspaceExplicitBitBudget p
+          (mordellRemainderCoefficientTablePolynomialFullWorkspaceBitBudget
+            p
+            (mordellRemainderCoefficientInputRdivFullyReducedWorkspaceBitBudget
+              p P sn sd Jr)
+            (mordellRemainderCoefficientInputRdivFullyReducedWorkspaceBitBudget
+              p P sn sd Jr) Jr)
+          (mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget
+            p P Q vn vd Jr) :=
+        mordellGFxMulRWorkspaceBitBudget_eq_explicit p _ _
+      _ ≤ _ := hFinalMul
   unfold mordellRemainderFullPolynomialTableWorkspaceBitBudget
     mordellRemainderFullExplicitPolynomialWorkspaceBitBudget
   dsimp
