@@ -28,7 +28,8 @@ theorem approx_partition (f : ℝ → ℂ) (x : ℕ → ℝ) (P : ℕ) (e : ℕ 
     ∃ v : ℂ, ‖(∫ y in (x 0)..(x P), f y) - v‖ ≤ ∑ k ∈ Finset.range P, e k := by
   classical
   have hsplit := intervalIntegral.sum_integral_adjacent_intervals
-    (a := x) (f := f) (μ := MeasureTheory.volume) (n := P) hf
+    (a := x) (f := f) (μ := MeasureTheory.volume) (n := P)
+    (fun k hk => hf k (Finset.mem_range.mpr hk))
   refine ⟨∑ k ∈ Finset.range P,
     (if hk : k ∈ Finset.range P then Classical.choose (h k hk) else 0), ?_⟩
   rw [← hsplit, ← Finset.sum_sub_distrib]
@@ -53,6 +54,7 @@ theorem uniformNode_last (A B : ℝ) (P : ℕ) (hP : 0 < P) : uniformNode A B P 
     have : (0 : ℝ) < P := by exact_mod_cast hP
     linarith
   field_simp
+  ring
 
 theorem uniformNode_mono (A B : ℝ) (P : ℕ) (hAB : A ≤ B) (k : ℕ) :
     uniformNode A B P k ≤ uniformNode A B P (k + 1) := by

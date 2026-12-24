@@ -25,12 +25,12 @@ theorem mordellNatBitWidth_two_pow (k : ℕ) :
     mordellNatBitWidth (2 ^ k) = k + 1 := by
   unfold mordellNatBitWidth
   rw [Nat.log_pow (by norm_num : 1 < 2) k]
-  omega
 
 /-- The same exact formula holds for the corresponding integer power. -/
 theorem mordellIntBitWidth_two_pow (k : ℕ) :
     mordellIntBitWidth (2 ^ k : ℤ) = k + 1 := by
-  rw [mordellIntBitWidth_natCast_eq (2 ^ k)]
+  have hc : ((2 : ℤ) ^ k) = (((2 ^ k : ℕ) : ℤ)) := by push_cast; ring
+  rw [hc, mordellIntBitWidth_natCast_eq (2 ^ k)]
   exact mordellNatBitWidth_two_pow k
 
 /-! ## A smaller form of the Machin-pi parameter envelope -/
@@ -53,7 +53,6 @@ theorem mordellNatBitWidth_two_mul_add_one_le (P : ℕ) :
       have hmul := mordellNatBitWidth_mul_le 2 P
       omega
     _ = mordellNatBitWidth P + 5 := by
-      rw [h2, h1]
       omega
 
 /-- Machin-pi constructor workspace with its derived 2P+1 width removed. -/
@@ -151,7 +150,11 @@ theorem mordellHalflineEWorkspaceShiftInputOperandSumBudget_eq_powerReduced
     mordellHalflineEWatsonInputShiftWidthBudget
     mordellHalflineEEntireInputShiftWidthBudget
     mordellHalflineEWFxNumeratorShiftWidthBudget
+    mordellHalflineEWatsonInputShiftPowerWidthBudget
+    mordellHalflineEEntireInputShiftPowerWidthBudget
+    mordellHalflineEWFxNumeratorShiftPowerWidthBudget
   simp only [mordellIntBitWidth_two_pow, mordellNatBitWidth_two_pow]
+  omega
 
 /-! ## Propagate the normalized widths to the total schoolbook estimate -/
 
