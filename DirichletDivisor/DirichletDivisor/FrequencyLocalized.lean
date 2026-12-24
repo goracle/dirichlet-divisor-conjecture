@@ -75,6 +75,7 @@ import DirichletDivisor.FrequencyLocalized.AiryWindowTaylor
 import DirichletDivisor.FrequencyLocalized.AiryLinearMoments
 import DirichletDivisor.FrequencyLocalized.AiryLinSmall
 import DirichletDivisor.FrequencyLocalized.AiryLinApproxSel
+import DirichletDivisor.FrequencyLocalized.AiryPiecesSel
 import DirichletDivisor.FrequencyLocalized.AiryPieces
 import DirichletDivisor.FrequencyLocalized.AiryDegenerate
 import DirichletDivisor.FrequencyLocalized.AiryDispatchDeg
