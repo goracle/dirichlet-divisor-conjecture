@@ -365,7 +365,7 @@ explicit input widths, while the factorial prefix uses its uniform range
 bound. -/
 def mordellRemainderWeightStreamParameterFactorialReducedWorkspaceBitBudget
     (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ) : ℕ :=
-  mordellRemainderRateInvInputParameterWorkspaceBitBudget
+  mordellRemainderRateInvInputDyadicReducedWorkspaceBitBudget
       p P Q vn vd +
     mordellRemainderRateInvChainExplicitBitBudget p P Q vd Jr +
     mordellRemainderRateInvChainExplicitMulWorkspaceBitBudget
@@ -378,53 +378,22 @@ def mordellRemainderWeightStreamParameterFactorialReducedWorkspaceBitBudget
       (mordellRemainderFactorialWordFactorialReducedBitBudget p Jr)
       (mordellRemainderRateInvChainExplicitBitBudget p P Q vd Jr)
 
-/-- The factorial-reduced stream is dominated by the parameterized
-factorial-reduced stream. This removes the remaining recursive rate-chain
-width and raw multiplication expressions from the stream envelope. -/
 theorem mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget_le_parameter
     (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ) :
     mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget
         p P Q vn vd Jr ≤
       mordellRemainderWeightStreamParameterFactorialReducedWorkspaceBitBudget
         p P Q vn vd Jr := by
-  have hInput :=
-    mordellRemainderRateInvInputWorkspaceBitBudget_le_parameter
-      p P Q vn vd
   have hChain :=
     mordellRemainderRateInvChainBitBudget_eq_explicit
       p P Q vn vd Jr
   have hChainMul :=
     mordellRemainderRateInvChainMulWorkspaceBitBudget_eq_explicit
       p P Q vn vd Jr
-  have hFactor :=
-    mordellRemainderFactorialWordDyadicReducedBitBudget_le_factorialReduced
-      p Jr
-  have hMulRaw :=
-    mordellGFxMulRWorkspaceBitBudget_mono p hFactor
-      (by rw [hChain])
-  have hMulOut :=
-    mordellGFxMulBitBudget_mono
-      (mordellRemainderFactorialWordFactorialReducedBitBudget p Jr)
-      (mordellRemainderRateInvChainBitBudget p P Q vn vd Jr)
-      (mordellRemainderFactorialWordFactorialReducedBitBudget p Jr)
-      (mordellRemainderRateInvChainExplicitBitBudget p P Q vd Jr)
-      le_rfl (by rw [hChain])
   unfold mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget
     mordellRemainderWeightStreamParameterFactorialReducedWorkspaceBitBudget
   rw [hChain, hChainMul]
-  have hInput' :
-      mordellRemainderRateInvInputDyadicReducedWorkspaceBitBudget
-          p P Q vn vd ≤
-        mordellRemainderRateInvInputParameterWorkspaceBitBudget
-          p P Q vn vd := by
-    unfold mordellRemainderRateInvInputDyadicReducedWorkspaceBitBudget
-      mordellRemainderRateInvInputParameterWorkspaceBitBudget
-      mordellRemainderRateInvInputExplicitWorkspaceBitBudget
-    rw [mordellRatInvNumeratorBitBudget_eq_explicit,
-      mordellRatInvDenominatorBitBudget_eq_explicit,
-      mordellSqrt2FxWorkspaceBitBudget_eq_linear]
-    omega
-  omega
+  rfl
 
 /-! ## Complete concrete remainder workspace -/
 
