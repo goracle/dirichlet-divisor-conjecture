@@ -730,3 +730,29 @@ Route (a) is the principled one and gives the better constant. **This is the onl
 **STRUCTURAL MISMATCH (new, important).** While drafting the packaged `lemma55_small_beta` I found that the repo's I1 machinery cannot be applied directly on the paper's I1 region. `inv_power_poly_approx` expands `(1/(alpha1 - theta y))^r` in powers of `y`, so it needs `|y| <= |alpha1 - 2 beta x0|/2`, and `quad_I1_full`'s `hα : delta + Y + 2|beta| w <= |alpha1|` is the same condition in crude form: the window must be near the origin relative to the pole. But the paper's I1 region is `{y : |alpha1 - theta y| >= 2(s+1)L}`, which for small `alpha1` includes `y` near `K1` -- there `|alpha1 - theta y| ~ |y|` is large (so the region is right) while `|y| <= |alpha1|/2` fails (so the expansion is wrong). The two conditions are not the same thing.
 **Fix (started):** recentre before expanding, exactly as on the Airy side. `alpha - theta y = alpha' - theta (y - t0)` with `alpha' = alpha - theta t0`, so the expansion in powers of `y - t0` needs only `|y - t0| <= |alpha'|/2` -- a window short compared with *its own* distance to the pole. Cutting an I1 window into pieces of length `<~ D` then always qualifies, since `|alpha1 - theta y| >= D` there. `InvPowerRecentre.inv_power_poly_approx_mass_centre` does this step (proved from `inv_power_poly_approx_mass` on the shifted interval plus the algebraic identity).
 **Remaining for the packaged lemma:** recentred versions of the three wrapper layers (the boundary term carries `(y-t0)^u`, so the Airy side must use `airy_recentre`/`airyPieceApprox`, which already exist), then the window partition of each I1 piece, then assembly over the `ysplit` windows with `airyApprox_three`. This is the next concrete block, and it is bookkeeping of a kind already done once (the Airy pieces), not new analysis.
+
+## Audit of the `β ≥ L` range (2026-12-23)
+
+My earlier "~40%, these are bounds not evaluations" reading of the `β ≥ L` files was wrong on the
+most important file.  `QuadWindowReduce.quadWindow_pos_eps` / `_neg_eps` are **evaluation
+reductions**, not bounds: they replace the inner Fresnel integral by its half-line value and leave
+
+    2 F∞ ∫ airyPhaseTerm c (θ²/4β) η₃ η₀ j  −  e(αw − βw²) · 2 F∞ ∫ airyPhaseTerm c (θ²/4β) η₃' η₀' j
+
+with error `2(ε/K²)`, where `F∞ = fresnelInf β`.  Both remaining integrals are exactly the
+`airyPhaseTerm` shape that `AiryApprox` / `airyApprox_bounded_sel` evaluates.  So the large-`β`
+range was never short of analysis — it was short of the *composition* with the Airy evaluator.
+
+`QuadWindowEvaluate.lean` supplies that composition (`quadWindow_pos_approx`,
+`quadWindow_neg_approx`): error `2(ε/K²) + 4‖F∞‖·εA`, with `‖F∞‖ = √(π/(2πβ))/2` via
+`fresnelInf_norm`.  Note `‖F∞‖ ~ β^{-1/2}`, so in this range the Airy accuracy `εA` is *amplified*
+by only `β^{-1/2} ≤ 1` — the opposite of the `I₂` situation in `β ≤ L`, where the weight mass
+reaches `e^{2π|β|}` and forces `ε ∼ e^{−cν}`.  The large-`β` range is therefore the cheap one in
+bits, which is worth remembering when the ledger is assembled.
+
+The Airy contract has to be quantified over the *endpoints* (the cut `g` is produced by the
+reduction, so it cannot appear in a hypothesis) and instantiated at the two fixed `(η₃, η₀)` pairs.
+
+Revised estimate for `β ≥ L`: the window reduction plus this composition covers the body of
+`I₄`–`I₇`; what remains there is the range bookkeeping (which `(a, d)` windows tile `[0, K]`, and
+the `g`-gap between them), not new analysis.
