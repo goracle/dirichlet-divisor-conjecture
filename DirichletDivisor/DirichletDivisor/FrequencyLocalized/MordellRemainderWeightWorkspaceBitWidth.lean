@@ -212,6 +212,63 @@ theorem mordellRemainderRateInvInputRawWorkspace_fits
   exact ⟨hpi, hraw5, hraw239, hsqrt, hproducts, hdiv,
     hprefP, hprefBigP, hprefQ, hrate.1, hrate.2⟩
 
+/-- Exact reciprocal-rate numerator width with the two dyadic leaves
+written as exponent-plus-one widths. The sqrt2 and rational-denominator
+leaf widths remain source-derived. -/
+def mordellRatInvNumeratorExplicitBitBudget
+    (p P Q : ℕ) (vd : ℕ) : ℕ :=
+  (p + 1) + mordellIntBitWidth (sqrt2Fx Q : ℤ) +
+    (P + 1) + mordellIntBitWidth (vd : ℤ)
+
+/-- Exact reciprocal-rate denominator width with its dyadic leaf
+written as exponent-plus-one. -/
+def mordellRatInvDenominatorExplicitBitBudget
+    (P Q : ℕ) (vn : ℤ) : ℕ :=
+  mordellIntBitWidth (4 : ℤ) + (Q + 1) +
+    mordellIntBitWidth (piFx P) + mordellIntBitWidth vn
+
+theorem mordellRatInvNumeratorBitBudget_eq_explicit
+    (p P Q : ℕ) (vd : ℕ) :
+    mordellRatInvNumeratorBitBudget p P Q vd =
+      mordellRatInvNumeratorExplicitBitBudget p P Q vd := by
+  unfold mordellRatInvNumeratorBitBudget
+    mordellRatInvNumeratorExplicitBitBudget
+  rw [mordellIntBitWidth_two_pow, mordellIntBitWidth_two_pow]
+
+theorem mordellRatInvDenominatorBitBudget_eq_explicit
+    (P Q : ℕ) (vn : ℤ) :
+    mordellRatInvDenominatorBitBudget P Q vn =
+      mordellRatInvDenominatorExplicitBitBudget P Q vn := by
+  unfold mordellRatInvDenominatorBitBudget
+    mordellRatInvDenominatorExplicitBitBudget
+  rw [mordellIntBitWidth_two_pow]
+
+/-- Explicit rounded-division workspace for the reciprocal-rate
+constructor, with both product-tree leaf widths and the rdivG max
+written directly. -/
+def mordellRemainderRateInvInputExplicitWorkspaceBitBudget
+    (p P Q : ℕ) (vn : ℤ) (vd : ℕ) : ℕ :=
+  mordellPiWorkspaceBitBudget P +
+    mordellSqrt2FxWorkspaceBitBudget Q +
+    (max
+      (mordellRatInvNumeratorExplicitBitBudget p P Q vd + 1)
+      (mordellRatInvDenominatorExplicitBitBudget P Q vn) + 1) +
+    (p + 1) + (P + 1) + (Q + 1)
+
+/-- The reduced source workspace is exactly the explicit rational
+product-tree and rounded-division expression. -/
+theorem mordellRemainderRateInvInputDyadicReducedWorkspaceBitBudget_eq_explicit
+    (p P Q : ℕ) (vn : ℤ) (vd : ℕ) :
+    mordellRemainderRateInvInputDyadicReducedWorkspaceBitBudget
+        p P Q vn vd =
+      mordellRemainderRateInvInputExplicitWorkspaceBitBudget
+        p P Q vn vd := by
+  unfold mordellRemainderRateInvInputDyadicReducedWorkspaceBitBudget
+    mordellRemainderRateInvInputExplicitWorkspaceBitBudget
+    mordellRdivGWorkspaceBitBudget
+  rw [mordellRatInvNumeratorBitBudget_eq_explicit,
+    mordellRatInvDenominatorBitBudget_eq_explicit]
+
 /-! ## Exact one word and the rate-inverse power chain -/
 
 /-- The recursive rate-inverse power implementation is exactly a
