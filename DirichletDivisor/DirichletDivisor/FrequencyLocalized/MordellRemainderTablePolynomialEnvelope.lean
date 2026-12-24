@@ -152,5 +152,58 @@ theorem mordellRemainderConcreteCoefficientTableRdivFullyReducedWorkspaceBitBudg
     (mordellRemainderCoefficientInputRdivFullyReducedWorkspaceBitBudget
       p P sn sd Jr) Jr
 
+
+/-- Complete remainder workspace after replacing the concrete persistent
+table by its polynomial envelope. The weight-stream constructor remains
+the exact factorial-reduced source budget; the final raw rounded product
+and its outer sum-prefix width are included explicitly. -/
+def mordellRemainderFullPolynomialTableWorkspaceBitBudget
+    (p P Q : ℕ) (sn sd : ℕ) (vn : ℤ) (vd Jr : ℕ) : ℕ :=
+  let Wtable :=
+    mordellRemainderCoefficientTablePolynomialFullWorkspaceBitBudget p
+      (mordellRemainderCoefficientInputRdivFullyReducedWorkspaceBitBudget
+        p P sn sd Jr)
+      (mordellRemainderCoefficientInputRdivFullyReducedWorkspaceBitBudget
+        p P sn sd Jr) Jr
+  let Wweight :=
+    mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget
+      p P Q vn vd Jr
+  Wtable + Wweight +
+    mordellGFxMulRWorkspaceBitBudget p Wtable Wweight +
+    (mordellGFxMulBitBudget Wtable Wweight +
+      mordellNatBitWidth Jr)
+
+/-- The full fully-reduced remainder workspace is bounded by the
+polynomial-table envelope, including the final rounded multiplication
+and every outer accumulation prefix. -/
+theorem mordellRemainderFullRdivFullyReducedWorkspaceBitBudget_le_polynomialTable
+    (p P Q : ℕ) (sn sd : ℕ) (vn : ℤ) (vd Jr : ℕ) :
+    mordellRemainderFullRdivFullyReducedWorkspaceBitBudget
+      p P Q sn sd vn vd Jr ≤
+    mordellRemainderFullPolynomialTableWorkspaceBitBudget
+      p P Q sn sd vn vd Jr := by
+  have hTable :=
+    mordellRemainderConcreteCoefficientTableRdivFullyReducedWorkspaceBitBudget_le_polynomial
+      p P sn sd Jr
+  have hMul :=
+    mordellGFxMulRWorkspaceBitBudget_mono p hTable le_rfl
+  have hTerm :=
+    mordellGFxMulBitBudget_mono
+      (mordellRemainderConcreteCoefficientTableRdivFullyReducedWorkspaceBitBudget
+        p P sn sd Jr)
+      (mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget
+        p P Q vn vd Jr)
+      (mordellRemainderCoefficientTablePolynomialFullWorkspaceBitBudget p
+        (mordellRemainderCoefficientInputRdivFullyReducedWorkspaceBitBudget
+          p P sn sd Jr)
+        (mordellRemainderCoefficientInputRdivFullyReducedWorkspaceBitBudget
+          p P sn sd Jr) Jr)
+      (mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget
+        p P Q vn vd Jr) hTable le_rfl
+  unfold mordellRemainderFullRdivFullyReducedWorkspaceBitBudget
+    mordellRemainderFullPolynomialTableWorkspaceBitBudget
+  dsimp
+  omega
+
 end ThreeTen
 end DirichletDivisor
