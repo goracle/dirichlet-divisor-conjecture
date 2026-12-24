@@ -5812,3 +5812,32 @@ the final low-mode evaluator theorem.
 **Validation:** module and umbrella import committed to `main`.
 Static checks and Lake builds remain to be run; compilation is not
 claimed in this workflow.
+
+
+## 2026-12-23 low-mode: explicit precision form for the polynomial remainder workspace
+
+Extended `MordellRemainderTablePolynomialEnvelope.lean` with an exact
+normal form for every raw rounded-Gaussian-multiplication workspace:
+`mordellGFxMulRWorkspaceExplicitBitBudget` replaces the two widths of
+`2^p` and `2^(p+1)` by their exact values `p+1` and `p+2`.
+
+The polynomial persistent-table envelope now has an explicit variant
+whose raw multiplication component contains no binary-width calls on
+powers of two. This is propagated through the final coefficient-times-
+weight multiplication and the outer accumulation width, yielding
+`mordellRemainderFullExplicitPolynomialWorkspaceBitBudget` and the
+endpoint
+`mordellRemainderFullWorkspaceBitBudget_le_explicitPolynomial`.
+
+The coefficient table is now bounded by a quadratic polynomial in its
+common reduced input width and `Jr`; all rounded-product precision-scale
+widths in this envelope are explicit. The factorial-reduced reciprocal-
+rate stream remains source-exact, and its chain/input sub-budgets are
+the next reduction target. This is still a workspace bound, not the
+global low-mode evaluator or the `N^(3/10+o(1))` conclusion.
+
+**Validation:** committed to `main` in commit
+`fcbee728a0ce95b19e82ba7d60f05250c387a1bd`. The existing umbrella
+import already covers this module. The user confirmed the preceding
+polynomial-table Wrem bound green; this new exact-width layer still
+requires the targeted module build and full `lake build`.
