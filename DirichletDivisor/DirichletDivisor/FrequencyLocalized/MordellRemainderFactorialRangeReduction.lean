@@ -109,6 +109,48 @@ theorem mordellRemainderFactorialWordBitBudget_le_factorialReduced
     (mordellRemainderFactorialWordDyadicReducedBitBudget_le_factorialReduced
       p Jr)
 
+/-- The rate-inverse chain width with its two constructor leaves
+written as explicit parameter widths. -/
+def mordellRemainderRateInvChainExplicitBitBudget
+    (p P Q : ℕ) (vd Jr : ℕ) : ℕ :=
+  mordellGFxChainBitBudget
+    (p + 1)
+    (mordellRatInvNumeratorExplicitBitBudget p P Q vd)
+    (Jr + 1)
+
+/-- The recursive chain's source-derived width is exactly the explicit
+linear expression; no hidden integer-width computation remains. -/
+theorem mordellRemainderRateInvChainBitBudget_eq_explicit
+    (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ) :
+    mordellRemainderRateInvChainBitBudget p P Q vn vd Jr =
+      mordellRemainderRateInvChainExplicitBitBudget p P Q vd Jr := by
+  unfold mordellRemainderRateInvChainBitBudget
+    mordellRemainderRateInvChainExplicitBitBudget
+    mordellGFxChainBitBudget
+  rw [mordellIntBitWidth_two_pow_local,
+    mordellRatInvNumeratorBitBudget_eq_explicit]
+
+/-- Raw multiplication workspace for the rate-inverse chain after
+substituting its explicit chain and factor widths. -/
+def mordellRemainderRateInvChainExplicitMulWorkspaceBitBudget
+    (p P Q : ℕ) (vd Jr : ℕ) : ℕ :=
+  mordellGFxMulRWorkspaceBitBudget p
+    (mordellRemainderRateInvChainExplicitBitBudget p P Q vd Jr)
+    (mordellRatInvNumeratorExplicitBitBudget p P Q vd)
+
+/-- The literal chain multiplication workspace is exactly its explicit
+parameter form. -/
+theorem mordellRemainderRateInvChainMulWorkspaceBitBudget_eq_explicit
+    (p P Q : ℕ) (vn : ℤ) (vd Jr : ℕ) :
+    mordellRemainderRateInvChainMulWorkspaceBitBudget
+        p P Q vn vd Jr =
+      mordellRemainderRateInvChainExplicitMulWorkspaceBitBudget
+        p P Q vd Jr := by
+  unfold mordellRemainderRateInvChainMulWorkspaceBitBudget
+    mordellRemainderRateInvChainExplicitMulWorkspaceBitBudget
+  rw [mordellRemainderRateInvChainBitBudget_eq_explicit,
+    mordellRatInvNumeratorBitBudget_eq_explicit]
+
 /-! ## H/G rational coefficient-input workspaces -/
 
 /-- H-input workspace with the factorial-prefix maximum replaced by the
