@@ -133,6 +133,7 @@ import DirichletDivisor.FrequencyLocalized.MordellMomentBound
 import DirichletDivisor.FrequencyLocalized.TaylorChainRemainder
 import DirichletDivisor.FrequencyLocalized.MordellTaylorBound
 import DirichletDivisor.FrequencyLocalized.MordellQuadApprox
+import DirichletDivisor.FrequencyLocalized.MordellTermDecay
 import DirichletDivisor.FrequencyLocalized.QuadI1MassChain
 import DirichletDivisor.FrequencyLocalized.QuadI1FullMass
 import DirichletDivisor.FrequencyLocalized.AiryPieces
