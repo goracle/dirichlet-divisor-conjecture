@@ -5592,3 +5592,35 @@ then replaces the pure piFx-power maxima in both H and G coefficient-input works
 ## 2026-12-23 mixed rational-product remainder reduction
 
 After the user-confirmed green build through the pure piFx-power reduction, commit f6ca417 adds `MordellRemainderMixedProductRangeReduction.lean`. It replaces the G-input finite maxima for `(-1)^k * (piFx P)^k` and `2^(P*k) * sd^k` by explicit exponent/base-width budgets. The smaller G coefficient input is propagated through the common H/G input envelope, persistent coefficient table, and complete Wrem workspace, including final weighted multiplication temporaries and the partial-sum accumulator. The full source-derived remainder workspace is bounded by `mordellRemainderFullMixedReducedWorkspaceBitBudget`. Other rational numerator/denominator and rounded-division maxima remain. This module awaits local Lean validation; no local compiler is available in this workflow.
+
+
+## 2026-12-23 low-mode: complete Gaussian numerator/denominator range reduction
+
+Added `MordellRemainderGInputProductRangeReduction.lean` and registered it
+in `FrequencyLocalized.lean`.
+
+The source definitions factor the Gaussian rational inputs exactly as
+
+- numerator: `((-1)^k * piFx(P)^k) * sn^k`;
+- denominator: `(2^(P*k) * sd^k) * k!`.
+
+The first factor of each product already has an explicit range-width
+budget from the mixed-product reduction; the remaining numerator power
+uses its existing finite range maximum, while the factorial prefix uses
+the explicit factorial budget. The new pointwise theorems
+`mordellRemainderGInputNumeratorBitWidth_le` and
+`mordellRemainderGInputDenominatorBitWidth_le` combine these factors
+using the signed-integer multiplication fit lemma. Their finite-maximum
+corollaries eliminate both complete G-input numerator and denominator
+range maxima.
+
+This is the factor-level reduction only. The next step is to substitute
+the two new bounds into the mixed-reduced G workspace, then propagate
+that smaller input through the common H/G coefficient envelope, table,
+and complete Wrem. The remaining scaled-numerator and rounded-division
+workspace maxima are still present; this does not yet establish the
+polylogarithmic Wrem or the global low-mode evaluator bound.
+
+**Validation state:** the new module and umbrella import are committed to
+`main`; targeted and full Lake builds are required. No local Lean
+compiler is available in this workflow, so compilation is not claimed.
