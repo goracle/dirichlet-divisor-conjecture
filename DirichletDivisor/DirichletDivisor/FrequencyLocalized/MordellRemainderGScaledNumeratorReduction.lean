@@ -43,6 +43,9 @@ theorem mordellRemainderGScaledNumeratorBitWidth_le
   have hscaleFit : ((2 : ℤ) ^ p).natAbs < 2 ^ (p + 1) := by
     rw [Int.natAbs_pow]
     norm_num
+    have hp : 0 < 2 ^ p := by positivity
+    rw [pow_succ]
+    omega
   have hprod := mordellIntMul_fits
     (mordellGInputNumerator P sn k) ((2 : ℤ) ^ p)
     (mordellRemainderGInputNumeratorRangeWidthBudget P sn Jr)
