@@ -66,8 +66,11 @@ theorem quad_I1_hi2_of_bdy (c η4 η3 η0 α1 θ β w a b : ℝ) (j R : ℕ)
     unfold quadBdy
     ring
   rw [hfun]
-  refine IntervalIntegrable.sum _ (fun r hr => ?_)
-  exact (((hiw r hr).sub (hi0 r hr)).const_mul _)
+  exact IntervalIntegrable.sum (Finset.range R)
+    (f := fun r y => (-1 : ℂ) ^ r *
+      (((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) * quadBdy α1 θ β w r y -
+        ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) * quadBdy α1 θ β 0 r y))
+    (fun r hr => ((hiw r hr).sub (hi0 r hr)).const_mul _)
 
 end ThreeTen
 end DirichletDivisor
