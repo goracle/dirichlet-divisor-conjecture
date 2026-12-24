@@ -5575,3 +5575,15 @@ or prove the (N^{3/10+o(1)}) target.
 module and full build green. This factorial-range module and its umbrella
 import are committed to `main`; targeted and full Lake builds are still
 required. No completion-percentage increase is claimed.
+
+
+## 2026-12-23 piFx power-range workspace reduction
+
+After the user-confirmed green build through the factorial-prefix reduction, commit f25ea34 adds `MordellRemainderPiPowerRangeReduction.lean`. It proves the uniform bound
+
+\[
+\max_{0\le j\le J_r}\operatorname{bitWidth}(\pi_F(P)^j)
+\le J_r\operatorname{bitWidth}(\pi_F(P))+1,
+\]
+
+then replaces the pure piFx-power maxima in both H and G coefficient-input workspaces. The smaller common input is propagated through the persistent coefficient table and the complete weighted remainder workspace, including the final mulR temporaries and sum-prefix accumulator. The full source-derived Wrem is now bounded by `mordellRemainderFullPiReducedWorkspaceBitBudget`, with dyadic, factorial-prefix, and pure piFx-power maxima eliminated. Other rational coefficient-product maxima remain. This source addition awaits the next local Lean build confirmation; no local compiler is available in this workflow.
