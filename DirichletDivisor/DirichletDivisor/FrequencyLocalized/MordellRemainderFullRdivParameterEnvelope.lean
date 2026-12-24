@@ -51,7 +51,17 @@ theorem mordellRemainderFullRdivFullyReducedWorkspaceBitBudget_le_parameter
   have hWeight :=
     mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget_le_parameter
       p P Q vn vd Jr
-  have hMul :=
+  have hMul :
+      mordellGFxMulRWorkspaceBitBudget p
+          (mordellRemainderConcreteCoefficientTableRdivFullyReducedWorkspaceBitBudget
+            p P sn sd Jr)
+          (mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget
+            p P Q vn vd Jr) ≤
+        mordellGFxMulRWorkspaceBitBudget p
+          (mordellRemainderConcreteCoefficientTableRdivFullyReducedWorkspaceBitBudget
+            p P sn sd Jr)
+          (mordellRemainderWeightStreamParameterFactorialReducedWorkspaceBitBudget
+            p P Q vn vd Jr) :=
     mordellGFxMulRWorkspaceBitBudget_mono p le_rfl hWeight
   have hTerm :=
     mordellGFxMulBitBudget_mono

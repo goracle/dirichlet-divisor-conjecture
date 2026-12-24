@@ -49,10 +49,15 @@ noncomputable def cubicWeight (K j : ℕ) (c : ℝ) (y : ℝ) : ℂ :=
 /-- **Exact factorization of the `x`-dependence.** -/
 theorem cubicIntegrand_factor_x (K j : ℕ) (x c y : ℝ) :
     cubicIntegrand K j x c y = cubicWeight K j c y * unitPhase (x * y) := by
+  have hexp : Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((c * y ^ 3 + x * y : ℝ) : ℂ)) =
+      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((c * y ^ 3 : ℝ) : ℂ)) *
+        Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((x * y : ℝ) : ℂ)) := by
+    rw [← Complex.exp_add]
+    congr 1
+    push_cast
+    ring
   unfold cubicIntegrand cubicWeight unitPhase
-  rw [mul_assoc, ← Complex.exp_add]
-  congr 2
-  push_cast
+  rw [hexp]
   ring
 
 /-- The weight has modulus at most one on `[0, K]`. -/
@@ -99,8 +104,9 @@ theorem cubicIntegrand_integral_sub_norm_le (K j : ℕ) (c x t : ℝ) (hK : 0 < 
         rw [hre, abs_mul, abs_of_nonneg hy0]
       rw [harg] at h
       have hstep : 4 * Real.pi * (|x - t| * y) ≤ 4 * Real.pi * (|x - t| * (K : ℝ)) := by
-        have habs : (0:ℝ) ≤ |x - t| := abs_nonneg _
-        nlinarith [Real.pi_pos]
+        have hmul : |x - t| * y ≤ |x - t| * (K : ℝ) :=
+          mul_le_mul_of_nonneg_left hyK (abs_nonneg _)
+        exact mul_le_mul_of_nonneg_left hmul (by positivity)
       calc ‖unitPhase (x * y) - unitPhase (t * y)‖ ≤ 4 * Real.pi * (|x - t| * y) := h
         _ ≤ 4 * Real.pi * (|x - t| * (K : ℝ)) := hstep
         _ = 4 * Real.pi * (K : ℝ) * |x - t| := by ring
@@ -157,11 +163,9 @@ theorem cubicEMMain_sub_norm_le (K j M : ℕ) (c x t D : ℝ) (hK : 0 < K)
       (A + B + C + E) - (A' + B' + C' + E') = (A - A') + (B - B') + (C - C') + (E - E') := by
     intro A B C E A' B' C' E'
     ring
-  rw [hsplit]
-  rw [h0, sub_self]
+  rw [hsplit, h0, sub_self, add_zero]
   refine le_trans (norm_add_le _ _) ?_
-  refine le_trans (add_le_add (le_trans (norm_add_le _ _)
-    (add_le_add (le_trans (norm_add_le _ _) (add_le_add hI (le_of_eq (by simp)))) hKe)) hBern) ?_
+  refine le_trans (add_le_add (le_trans (norm_add_le _ _) (add_le_add hI hKe)) hBern) ?_
   linarith
 
 end ThreeTen
