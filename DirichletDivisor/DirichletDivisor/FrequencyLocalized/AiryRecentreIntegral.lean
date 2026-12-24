@@ -46,6 +46,7 @@ theorem airyPhaseTerm_recentre_integral (c η4 η3 η0 t0 a b : ℝ) (K : ℕ) :
   unfold airyPhaseTerm
   rw [hsub, airyPhase_recentre c η4 η3 η0 t0 u]
   unfold airyPhase
+  rfl
 
 theorem pow_eq_shift_binom (t0 y : ℝ) (j : ℕ) :
     ((y : ℝ) : ℂ) ^ j =
