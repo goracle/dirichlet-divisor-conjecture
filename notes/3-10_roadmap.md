@@ -5458,3 +5458,43 @@ pi-workspace reduction module and its umbrella import are committed to
 `main` and need a targeted build followed by full `lake build`. No
 completion-percentage increase is claimed.
 
+## 2026-12-23 low-mode: primitive rational-width reduction in the E envelope
+
+Added `MordellHalflineERationalWidthReduction.lean` and registered it in
+`FrequencyLocalized.lean`.
+
+The new module replaces the remaining derived rational and index widths
+in the pi-reduced E operand sum with original-input width expressions:
+
+- The rho numerator width is written exactly as
+  `(p+1)+bitWidth(sn)+(P+1)+2*bitWidth(vd)`.
+- The reciprocal-rate numerator is bounded by
+  `(p+1)+3*(Q+1)+(P+1)+bitWidth(vd)`.
+- The Watson odd-index factor adds at most
+  `bitWidth(N)+5` to the rho width.
+- The entire-series even/odd ratio denominator adds at most six bits
+  to the width of its cutoff index.
+- The false-selector cutoff itself has width at most
+  `bitWidth(N)+bitWidth(m)+13`.
+
+The resulting
+`mordellHalflineEWorkspaceShiftPrimitiveWidthOperandSumBudget`
+dominates the pi-reduced envelope, and
+`mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_primitiveWidthOperandSum`
+propagates it into the full half-line/remainder schoolbook estimate.
+The original `sn` and `sd` inputs are retained throughout the definitions
+and the theorem; the remainder contribution is unchanged.
+
+**Remaining:** simplify the E core's remaining linear-in-cutoff/precision
+workspace terms, then reduce the concrete remainder workspace itself.
+Afterward instantiate the selected low-mode schedule, integrate the
+small-(tau) branch, and close the global evaluator theorem. This remains
+an explicit schoolbook cost estimate, not yet the
+`N^(3/10+o(1))` conclusion.
+
+**Validation state:** the user confirmed the preceding
+`MordellHalflineEPiWorkspaceReduction.lean` and full repository build
+green. The new primitive rational-width module and umbrella import are
+committed to `main` and need a targeted build followed by `lake build`.
+No completion-percentage increase is claimed.
+
