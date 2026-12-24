@@ -700,3 +700,22 @@ So the only gap was evaluating those (5.27) integrals; `airyApprox_bounded_sel` 
 **Remaining for Lemma 5.5 `beta <= L`:** bound the weight masses and orders in the paper's ranges (`R`, `m'`, `coef'` from `exists_expansion_order`/`exists_taylor_order`; `T`, `N`, `i2CT`, `momentCoef` for I2) and check they are polylog; then one packaged `lemma55_small_beta_explicit`.
 **Remaining elsewhere:** `beta >= L` (`I4`-`I7`: rotated Gaussian, `QuadOuter*`/`QuadFresnel*`, not yet mapped to the y-side), Lemma 5.6 tail, bit/rounding cost of the Airy ingredients, final `G` via `midEvaluatorFamily_of_ledger`.
 **Re-estimate: mid band about 80%.** The jump is from finding I1/I2 already reduced; the arithmetic-cost and `beta >= L` sides are the bulk of what is left.
+
+## 2026-12-23 (evening): I1/I2 weight masses; the one real gap on the beta <= L side
+**Done (awaiting build unless noted):**
+* `AiryI2Mass`: generic composition (`approx_weighted_sum`, `approx_sum`, `approx_add`) + `i2AiryMom_approx`, `i2AiryP_approx` (mass functions `i2MomMass`, `i2AiryMass`). Hypothesis is universally quantified over the shift `r` and order offset `i`, so one application of `airyApprox_bounded_sel` discharges it.
+* `AiryI2MassBound`: closed form. `||i2CT beta t|| = (2 pi |beta|)^t/t!` (exact), `||momentCoef k m|| <= (2 pi)^m/m!`, and
+  `i2AiryMass beta w p q T N eps <= (floor w + 1) * exp(2 pi |beta| (1+w)^2) * exp(2 pi (|p|+|q|)) * eps`.
+  **Consequence (precision, not cost):** since `hT` forces `T >~ 4 pi |beta| w^2`, the partial sum really does reach `e^{2 pi |beta|}`; in the `beta <= L` regime that is `e^{O(nu)}`. So the per-integral accuracy must be `eps ~ e^{-c nu}`, i.e. `O(nu)` extra bits per word. That is inside the paper's `O(nu^2)` bit budget, but the bit ledger must carry `eps` exponentially small, not `1/poly`.
+* `AiryI1Mass`: `approx_sub`, `approx_mono`, `quadI1Sum_approx` (the full `sum_{r<R} (-1)^r (Approx_w - Approx_0)` within `sum_r 2 ||quadIbpC beta r/(2 pi i)|| Cmass eps`). NOTE: `QuadIbp` already had `quadIbpC_norm_succ`, `quadIbpC_norm_le` (`<= (2R|beta|/pi)^R`) and `quadIbpC_div_le` (geometric under `4R|beta| <= pi delta^2`) -- I duplicated these and removed mine. **Grep before writing norm/growth lemmas for existing Quad* definitions.**
+* `PolyWeightDegree`: `poly_weight_pow_deg` adds `m' <= r m + 1` to `poly_weight_pow` (the coefficient count, needed for the I1 operation count).
+
+**THE GAP (I1 accuracy mass).** `quadI1Sum_approx` takes `Cmass` as a hypothesis: a bound on `sum_{u<m'} ||coef' u||` for the Taylor weights of `(1/(alpha - theta y))^r`. Those come from
+`inv_power_poly_approx` -> `poly_weight_pow m (fun u => theta^u/alpha^(u+1)) r`, i.e. the coefficients of `p^r` where `p = sum_{u<m} (theta^u/alpha^(u+1)) X^u`. The true bound is the l^1-submultiplicativity one:
+`mass(p^r) <= mass(p)^r = (sum_{u<m} 1/|alpha|^{u+1})^r <= (1/(|alpha|-1))^r` for `|alpha| >= 2`, which is the same size as the sup-norm bound `(2/|alpha|)^r`, so nothing is lost by it.
+Two routes, neither attempted yet:
+ (a) **l^1 submultiplicativity for `Polynomial C`**: `polyMass q D := sum_{u<=D} ||q.coeff u||`, then `polyMass (p*q) <= polyMass p * polyMass q` from `Polynomial.coeff_mul` + an antidiagonal/triangle-into-square rearrangement, then induct on `r`. Main cost is the double-sum reindexing (`Finset.sum_nbij'` or `sum_sigma`), ~60 lines, some Mathlib-name risk.
+ (b) **Cauchy estimate**: `||coeff u|| <= sup_{|y|=1} |p^r(y)| <= (1/(|alpha|-1))^r`, so `mass <= (r(m-1)+1)(1/(|alpha|-1))^r`. Cheaper if Mathlib has a polynomial Cauchy-coefficient bound; I did not find one.
+Route (a) is the principled one and gives the better constant. **This is the only non-bookkeeping item left on the `beta <= L` side.**
+
+**Still open elsewhere:** `beta >= L` (`I4`-`I7`, rotated Gaussian; `QuadOuter*`/`QuadFresnel*` not yet mapped to the y-side), Lemma 5.6 tail, the bit/rounding ledger for the Airy ingredients (now known to need `eps ~ e^{-c nu}`), final `G` via `midEvaluatorFamily_of_ledger`.
