@@ -146,6 +146,7 @@ import DirichletDivisor.FrequencyLocalized.RiemannSumError
 import DirichletDivisor.FrequencyLocalized.MordellQuadrature
 import DirichletDivisor.FrequencyLocalized.MordellCoeffQuadrature
 import DirichletDivisor.FrequencyLocalized.MordellPolyApprox
+import DirichletDivisor.FrequencyLocalized.MordellAssembly
 import DirichletDivisor.FrequencyLocalized.QuadI1MassChain
 import DirichletDivisor.FrequencyLocalized.QuadI1FullMass
 import DirichletDivisor.FrequencyLocalized.AiryPieces
