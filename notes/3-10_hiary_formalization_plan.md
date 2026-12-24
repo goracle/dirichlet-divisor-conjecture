@@ -793,3 +793,35 @@ Correction to the earlier estimate: "Lemma 5.6 tail, unmapped" was wrong as a de
 left.  Lemma 5.6 appears in the repo only as the uniform/tail bounds in `QuadFresnel`
 (`quad_uniform_interval_le`, `quad_tail_converges`), both of which are done and are what the
 `β ≥ L` windows already use.
+
+## 2026-12-24: correction to the 12-23 "remaining" lists; Phase 2 of the main term (read against arXiv 0711.5005 and 0711.5002)
+
+**Stale items.** The "Remaining for Lemma 5.5 `beta <= L`" and "THE GAP / STRUCTURAL MISMATCH" lists above are out of date.
+Done and committed since: `QuadI1Recentre`, `QuadI1RecentreBdy`, `QuadI1Region`, `YSplitClosed`, `Lemma55SmallBeta`
+(`lemma55_small_beta_abs`, both slopes), the `QuadWindow*` range analysis, `Lemma55LargeBand`, `Lemma55FamilySum`.
+Grep for an existing file before writing one (a rewrite of `QuadI1Recentre` was nearly done from the stale note).
+
+**How the paper gets from `∫_x F·Q` to Lemma 5.5 (0711.5005 §4, pp. 22-31).**
+1. Phase 1, (4.5)-(4.9): halve `N`, double `alpha_0 = 2^-m`; reach `(1/N^j) ∬ y^j e(cy^3 - xy) F(K; a0 + alpha0 x, b0)`.
+   `quadSumF` is hard-wired to `alpha0 = 1`; the scaled iteration is not formalized.
+2. Phase 2, (4.10)-(4.24): quadratic van der Corput on `F(K; a0 + alpha0 x, b0)` with `x` continuous.  Output (4.14):
+   Gaussian `D e(-alpha1 x - alpha2 x^2)`, shorter sum `F(K_m; a_m + alpha_m x, b_m)`, remainders `R_l`.  Stopping rule C1-C3.
+   Remainder forms (4.20)-(4.22), treated in (4.23) via Taylor on dyadic subintervals.  Source of (4.13): Lemma 6.6/6.7 of
+   0711.5002 (the theta paper), whose proof is a one-line pointer to its section 3.
+3. Section 4.3, (4.26)-(4.39): per-`k` Lemma 5.5 for tail terms; Lemma 5.6 extends bulk terms to `(-inf, inf)`; (4.29) Gaussian;
+   saddle `y_k`; this is `CubicSaddle*` / Airy in the repo.
+
+**What the repo already has for Phase 2.**  `TruncatedThetaReduction.thetaSum_reduction` is the *exact* (Kuznetsov) form of (4.13):
+for all real `z`, `tau > 0`, all lengths `n, m`:
+`thetaSum n z tau = P(z,tau) thetaSum m (z/2tau) (-1/4tau) + B(m,n) - B(0,0)`, `B = (i/2) e(m/2+(n-1/2)(z+tau(n-1/2))) K(z+(2n-1)tau-m+1/2)`.
+No `eps` loss and no floor condition (C3 is a Hiary artifact).  `mordellKApprox` + `mordellK_approx_err` evaluate `K(u)` for real `u`.
+`QuadSumFTheta` (new): `quadSumF n a b x = thetaSum n (a-x) b`; `quadSumF_reduction` (every `x`); `thetaPrefactor_affine`
+(the `e(-alpha1 x - alpha2 x^2)` of (4.14)); `thetaBoundaryR_affine` (`const * e((n-1/2) alpha x) * K(u0 + alpha x)`).
+
+**Still open for Phase 2.**
+(a) `x`-side of the remainder: `K(u0 + alpha x)` must become Hiary's (4.20)-(4.22) shapes (`x^m`, `x^m e(alpha x K)`, Gaussians, (4.21)
+integrals) on subintervals, so that Lemma 5.5 (which currently has only a pure `quadPhase` inner integral, no `x^r` weight) applies.
+The Watson series is rational in `u`, not polynomial in `x`; a Taylor-on-subintervals step like (4.23) is needed.
+(b) `ThetaNormalize` shifts `z` by integers; with `z = a + alpha x` the shifts change at breakpoints in `x`.
+(c) Phase 1 `alpha0`-scaling iteration (4.5)-(4.9); glue of (4.24) to the per-`k` Lemma 5.5 family sums.
+Mid band estimate after this audit: about 65-70% (Phase 2 was missing from every earlier table, but its core identity is proved).
