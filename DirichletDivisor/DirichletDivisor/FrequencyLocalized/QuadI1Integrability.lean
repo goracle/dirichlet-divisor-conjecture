@@ -23,15 +23,16 @@ theorem quad_I1_hi1 (c η4 η3 η0 α1 θ β w a b : ℝ) (j : ℕ) :
     IntervalIntegrable
       (fun y => ((y : ℂ) ^ j * airyPhase c η4 η3 η0 y) *
         ∫ x in (0 : ℝ)..w, quadPhase (α1 - θ * y) β (x : ℂ)) MeasureTheory.volume a b := by
-  have hjoint : Continuous (fun pr : ℝ × ℝ => quadPhase (α1 - θ * pr.1) β (pr.2 : ℂ)) := by
+  have hjoint : Continuous (Function.uncurry fun (y x : ℝ) =>
+      quadPhase (α1 - θ * y) β (x : ℂ)) := by
     unfold quadPhase
     fun_prop
-  have hpar : Continuous (fun y : ℝ => ∫ x in (0 : ℝ)..w, quadPhase (α1 - θ * y) β (x : ℂ)) := by
+  have hpar : Continuous fun y : ℝ => ∫ x in (0 : ℝ)..w, quadPhase (α1 - θ * y) β (x : ℂ) := by
     first
       | exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-          hjoint continuous_const
+          (f := fun y x => quadPhase (α1 - θ * y) β (x : ℂ)) hjoint 0 w
       | exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous
-          hjoint continuous_const
+          (f := fun y x => quadPhase (α1 - θ * y) β (x : ℂ)) (a₀ := 0) hjoint continuous_const
   exact ((((by fun_prop : Continuous fun y : ℝ => (y : ℂ) ^ j)).mul
     (airyPhase_continuous c η4 η3 η0)).mul hpar).intervalIntegrable a b
 
@@ -63,8 +64,6 @@ theorem quad_I1_hi2_of_bdy (c η4 η3 η0 α1 θ β w a b : ℝ) (j R : ℕ)
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun r _ => ?_)
     unfold quadBdy
-    have hz : quadPhase (α1 - θ * y) β ((0 : ℝ) : ℂ) =
-        quadPhase (α1 - θ * y) β ((0 : ℝ) : ℂ) := rfl
     ring
   rw [hfun]
   refine IntervalIntegrable.sum _ (fun r hr => ?_)
