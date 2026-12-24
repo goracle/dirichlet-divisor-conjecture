@@ -756,3 +756,40 @@ reduction, so it cannot appear in a hypothesis) and instantiated at the two fixe
 Revised estimate for `β ≥ L`: the window reduction plus this composition covers the body of
 `I₄`–`I₇`; what remains there is the range bookkeeping (which `(a, d)` windows tile `[0, K]`, and
 the `g`-gap between them), not new analysis.
+
+## What stands between the Airy evaluator and `PaperCubicAccuracy` (2026-12-23, later)
+
+Traced the consumer side to its root.  `midEvaluatorFamily_of_paper` needs exactly one thing from
+me: `∀ N ≥ 2^36, PaperCubicAccuracy (G N) (midEvalEps N N / 2)`, where
+
+    PaperCubicAccuracy G ε := ∀ L j a b c, 0 < L → 0 ≤ a < 1 → 0 ≤ b < 1 → 0 ≤ c ≤ 1/L² →
+      ‖G L j a b c - paperCubicSum L j a b c‖ ≤ ε
+
+and `paperCubicSum L j a b c = ∑_{k≤L} (k/L)^j e(ak + bk² + ck³)`.  Nothing outside
+`CubicHalfRecombine` mentions `paperCubicSum`, so the sum-to-integral reduction is the gap — but it
+is *not* missing, it is the `CubicXSplit` route:
+
+    paperCubicSum  →  ∫_x quadSumF(a,b,x) · cubicSumW(j,x,c) dx     (frequency decoupling)
+                   →  ∫_x quadSumF(a,b,x) · cubicEMMain(K,j,M,x,c)  (`cubic_integral_EM_split'`)
+
+and `cubicEMMain K j M x c = ∫₀^K (y/K)^j e(cy³+xy) dy + endpoints + Bernoulli terms`.
+
+**That main integral is my `(5.27)` integral.**  `(y/K)^j e(cy³+xy) = airyPhaseTerm c 0 x 0 j y / K^j`,
+so the parameters are `η₄ = 0`, `η₃ = x`, `η₀ = 0` on `[0, K]`, and since `airyApprox_bounded_sel`
+takes `H` and `Δ` as free arguments (`H := 0`, `Δ := K`), the main term is computable to any `ε > 0`.
+`CubicEMAiryBridge.lean` makes that join: `cubicIntegrand_eq_airy`,
+`cubicIntegrand_integral_eq_airy`, `cubicIntegrand_integral_approx`.
+
+So the mid band's remaining work is three pieces, none of them new analysis:
+
+1. the two endpoint terms and `2M` Bernoulli derivative terms of `cubicEMMain` — closed-form
+   derivatives of `(y/K)^j e(cy³+xy)` at `0` and `K`, needing an ops count and rounding only;
+2. `quadSumF`, which belongs to the quadratic band (`PaperQuadAccuracy`), not to me;
+3. the `x`-integral assembly over `[u, v]`, for which `CubicIntervalAssembly`
+   (`integral_partition_eval_error`, `near/far_partition_eval_error`) already has the partition
+   machinery.
+
+Correction to the earlier estimate: "Lemma 5.6 tail, unmapped" was wrong as a description of what is
+left.  Lemma 5.6 appears in the repo only as the uniform/tail bounds in `QuadFresnel`
+(`quad_uniform_interval_le`, `quad_tail_converges`), both of which are done and are what the
+`β ≥ L` windows already use.
