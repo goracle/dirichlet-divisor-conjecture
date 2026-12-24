@@ -233,14 +233,14 @@ theorem mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_primitiveWidth
         Cword *
         (mordellFalseSelectorEntireCutoffParameterBound N m + 8) ^ 2 *
         (mordellHalflineEWorkspaceShiftPrimitiveWidthOperandSumBudget
-          p P Q m N sn sd un ud K vd + 1) ^ 2 +
+          p P Q m N sn sd un ud K (2 * ud) + 1) ^ 2 +
       mordellRemainderPolynomialOperationEnvelope p P Q Jr *
         Cword *
         (mordellRemainderFullWorkspaceBitBudget
           p P Q sn sd vn vd Jr) ^ 2 := by
   have hES :=
     mordellHalflineEWorkspaceShiftPiReducedOperandSumBudget_le_primitiveWidth
-      p P Q m N sn sd un ud K vd
+      p P Q m N sn sd un ud K (2 * ud)
   have hBase :=
     mordellHalfAndRemainderLiteralUniformSchoolbookBitCost_le_piReducedOperandSum
       Cword p P Q m N sn sd hsd un ud K vn vd Jr
