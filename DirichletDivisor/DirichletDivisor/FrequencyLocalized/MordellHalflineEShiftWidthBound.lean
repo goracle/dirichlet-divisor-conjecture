@@ -78,8 +78,7 @@ theorem mordellHalflineShiftNumeratorParameterBound_bitWidth_le
       mordellNatBitWidth_add_le _ _
     _ ≤ (2 + mordellIntBitWidth un) +
         (mordellNatBitWidth K + 5 + mordellNatBitWidth ud) + 2 := by
-      exact Nat.add_le_add (Nat.add_le_add_right h2un _)
-        (by omega)
+      exact Nat.add_le_add_right (Nat.add_le_add h2un hprod) 2
     _ ≤ mordellIntBitWidth un + mordellNatBitWidth ud +
         mordellNatBitWidth K + 9 := by omega
 
