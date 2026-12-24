@@ -5895,3 +5895,31 @@ targeted module build and full `lake build`.
 - The reciprocal-rate input workspace can now replace its remaining sqrt2 constructor maximum by a linear expression. The Machin-pi workspace is the remaining constructor width to reduce.
 - Code commit: 14ef90f15ef2193921d2290a9be86e1255ac6cfc.
 - Static review only; run the targeted module and full lake build locally.
+
+
+## 2026-12-23 low-mode: parameterized Machin and sqrt2 remainder-input workspace
+
+Extended `MordellRemainderWeightWorkspaceBitWidth.lean` with a single
+parameter envelope for the complete literal Machin-pi workspace:
+`20*(P+1) + 2*bitWidth(2*P+1) + 2*bitWidth(P) + 10`.
+The bound covers the raw odd-index and power words, denominator products,
+dyadic dividends, signed terms and partial sums, and final `piFx` output;
+it is not merely a bound on the returned approximation.
+
+The exact sqrt2 constructor workspace in the current source is
+`2*Q+3). Substituting both constructor bounds into the explicit
+reciprocal-rate input workspace gives
+`mordellRemainderRateInvInputParameterWorkspaceBitBudget`.
+The rational numerator/denominator product-tree and rounded-division
+terms are retained exactly. No new module was created, so the existing
+umbrella import remains sufficient.
+
+Code commits:
+- `eed2a827b19e23a965b4f453c03631f920f17d4a` — parameterized
+  constructor workspace endpoint.
+- `b03ef37b2ce0adb2f245eec1cdf2144f550178ab` — explicit rewrite of
+  the Machin base-width constant in the proof.
+
+**Validation:** static source review only; run the targeted
+`MordellRemainderWeightWorkspaceBitWidth` build and full `lake build`.
+No compilation is claimed here.
