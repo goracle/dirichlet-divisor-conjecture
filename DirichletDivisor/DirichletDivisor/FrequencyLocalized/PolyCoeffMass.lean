@@ -92,7 +92,15 @@ theorem coeff_pow_norm_le (p : Polynomial ℂ) (d : ℕ) (hd : p.natDegree ≤ d
 theorem coefPoly_coeff_norm_le (m : ℕ) (c : ℕ → ℂ) (Mc : ℝ) (hMc : 0 ≤ Mc)
     (hc : ∀ u, ‖c u‖ ≤ Mc) (i : ℕ) :
     ‖(∑ u ∈ Finset.range m, Polynomial.C (c u) * Polynomial.X ^ u).coeff i‖ ≤ Mc := by
-  rw [Polynomial.finset_sum_coeff]
+  have hsplit : (∑ u ∈ Finset.range m, Polynomial.C (c u) * Polynomial.X ^ u).coeff i =
+      ∑ u ∈ Finset.range m, (Polynomial.C (c u) * Polynomial.X ^ u).coeff i := by
+    first
+      | exact Polynomial.finset_sum_coeff _ _ _
+      | exact Polynomial.coeff_finset_sum _ _ _
+      | simpa using map_sum (Polynomial.lcoeff ℂ i)
+          (fun u => Polynomial.C (c u) * Polynomial.X ^ u) (Finset.range m)
+      | simp
+  rw [hsplit]
   simp only [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, mul_ite, mul_one, mul_zero]
   rw [Finset.sum_ite_eq]
   by_cases hi : i ∈ Finset.range m
