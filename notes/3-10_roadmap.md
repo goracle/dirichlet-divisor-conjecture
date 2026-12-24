@@ -1,3 +1,32 @@
+## 2026-12-23 low-mode: H-input workspace range reduction
+
+Added `MordellRemainderHInputWorkspaceReduction.lean` and registered
+it in `FrequencyLocalized.lean`.
+
+For the literal even-cosh rational input, the numerator is
+`piFx(P)^j` and the denominator is `2^(P*j) * j!`. The module
+reuses the existing pi-power and factorial-prefix bounds, proves a
+product-width bound for the denominator, and combines the numerator
+with the exact (2^p) scale. Applying the exact rounded-division
+workspace formula yields a uniform H-side rdiv envelope.
+
+The finite maxima for the H numerator, H denominator, scaled H
+numerator, and H rounded-division workspace are all bounded by explicit
+width budgets. The reduced H envelope is propagated through the common
+H/G input, persistent coefficient table, and complete weighted
+remainder workspace. The endpoint is
+`mordellRemainderFullWorkspaceBitBudget_le_rdivFullyReduced`.
+
+Together with the prior G-input reduction, the H/G coefficient-input
+layer now has no remaining finite range maxima in either rational
+constructor. This is still a workspace-envelope result; the asymptotic
+collapse of the resulting expressions and the full low-mode evaluator
+schedule remain separate obligations.
+
+**Validation:** source and umbrella import are committed to `main`.
+Run a targeted Lake build and full `lake build`; compilation is not
+claimed in this workflow.
+
 ## 2026-12-23 low-mode: Gaussian rounded-division workspace reduction
 
 Added `MordellRemainderGRdivWorkspaceReduction.lean` and registered
