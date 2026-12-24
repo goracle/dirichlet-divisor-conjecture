@@ -89,11 +89,16 @@ theorem mordellFalseSelectorEntireCutoffParameterBound_bitWidth_le
         mordellNatBitWidth N + mordellNatBitWidth m + 13 := by
   have h4 : mordellNatBitWidth 4 = 3 := by
     norm_num [mordellNatBitWidth]
+  have h2 : mordellNatBitWidth 2 = 2 := by
+    norm_num [mordellNatBitWidth]
   have h4N :
       mordellNatBitWidth (4 * N) ≤
         3 + mordellNatBitWidth N := by
-    rw [h4]
-    exact mordellNatBitWidth_mul_le 4 N
+    calc
+      mordellNatBitWidth (4 * N) ≤
+          mordellNatBitWidth 4 + mordellNatBitWidth N :=
+        mordellNatBitWidth_mul_le 4 N
+      _ = 3 + mordellNatBitWidth N := by rw [h4]
   have h4N2 :
       mordellNatBitWidth (4 * N + 2) ≤
         mordellNatBitWidth N + 7 := by
@@ -200,7 +205,7 @@ theorem mordellHalflineEWorkspaceShiftPiReducedOperandSumBudget_le_primitiveWidt
     mordellFalseSelectorEntireCutoffParameterBound_bitWidth_le N m
   unfold mordellHalflineEWorkspaceShiftPiReducedOperandSumBudget
     mordellHalflineEWorkspaceShiftPrimitiveWidthOperandSumBudget
-  dsimp only
+  dsimp only [W, cutoff] at *
   omega
 
 /-! ## Carry the primitive-width expression through the total cost -/
