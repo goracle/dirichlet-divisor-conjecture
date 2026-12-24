@@ -103,6 +103,7 @@ import DirichletDivisor.FrequencyLocalized.ApproxThree
 import DirichletDivisor.FrequencyLocalized.Lemma55SmallBeta
 import DirichletDivisor.FrequencyLocalized.QuadWindowEvaluate
 import DirichletDivisor.FrequencyLocalized.Lemma55LargeBeta
+import DirichletDivisor.FrequencyLocalized.QuadWindowFar
 import DirichletDivisor.FrequencyLocalized.QuadI1MassChain
 import DirichletDivisor.FrequencyLocalized.QuadI1FullMass
 import DirichletDivisor.FrequencyLocalized.AiryPieces
