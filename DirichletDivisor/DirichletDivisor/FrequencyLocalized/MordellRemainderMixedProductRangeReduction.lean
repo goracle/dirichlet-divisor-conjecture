@@ -39,18 +39,27 @@ theorem mordellRemainderSignPiProductBitWidth_le
     norm_num
   have hpi := mordellRemainderPiPowerIntBitWidth_le k Jr P hk
   have hpiFit : ((piFx P) ^ k).natAbs <
-      2 ^ mordellRemainderPiPowerRangeWidthBudget P Jr := by
-    exact (mordellIntBitWidth_spec ((piFx P) ^ k)).trans_le
+      2 ^ mordellRemainderPiPowerRangeWidthBudget P Jr :=
+    (mordellIntBitWidth_spec ((piFx P) ^ k)).trans_le
       (Nat.pow_le_pow_right (by norm_num) hpi)
   have hprod := mordellIntMul_fits
     ((-1 : ℤ) ^ k) ((piFx P) ^ k) 1
     (mordellRemainderPiPowerRangeWidthBudget P Jr)
     hsign hpiFit
-  have hwidth := mordellNatBitWidth_le_of_lt_pow
-    (by omega) hprod
-  unfold mordellRemainderSignPiProductRangeWidthBudget
-    mordellRemainderPiPowerRangeWidthBudget
-  omega
+  have hbud :
+      mordellIntMulBitBudget 1 (mordellRemainderPiPowerRangeWidthBudget P Jr) =
+        mordellRemainderSignPiProductRangeWidthBudget P Jr := by
+    unfold mordellIntMulBitBudget mordellRemainderPiPowerRangeWidthBudget
+      mordellRemainderSignPiProductRangeWidthBudget
+    omega
+  rw [hbud] at hprod
+  have hne : mordellRemainderSignPiProductRangeWidthBudget P Jr ≠ 0 := by
+    unfold mordellRemainderSignPiProductRangeWidthBudget
+    omega
+  have hgoal := mordellNatBitWidth_le_of_lt_pow hne hprod
+  first
+  | exact hgoal
+  | (unfold mordellIntBitWidth; exact hgoal)
 
 /-- The mixed 2^(P*k)*sd^k product has the stated uniform width. -/
 theorem mordellRemainderDyadicSdProductBitWidth_le
@@ -92,14 +101,32 @@ theorem mordellRemainderDyadicSdProductBitWidth_le
     ((2 : ℤ) ^ (P * k)) ((sd : ℤ) ^ k)
     (P * k + 1) (k * mordellIntBitWidth (sd : ℤ) + 1)
     htwo hsdPow
-  have hwidth := mordellNatBitWidth_le_of_lt_pow
-    (by omega) hprod
-  have hPk : P * k ≤ P * Jr := Nat.mul_le_mul_left P hk
+  -- `(Pk+1) + (k w + 1) ≤ Jr(P + w) + 2`, with every product written in one orientation so
+  -- that `omega` sees the same atoms on both sides.
+  have hPk : P * k ≤ Jr * P := by
+    calc
+      P * k = k * P := Nat.mul_comm P k
+      _ ≤ Jr * P := Nat.mul_le_mul hk (le_refl P)
   have hkw : k * mordellIntBitWidth (sd : ℤ) ≤
       Jr * mordellIntBitWidth (sd : ℤ) :=
-    Nat.mul_le_mul_right _ hk
-  unfold mordellRemainderDyadicSdProductRangeWidthBudget
-  omega
+    Nat.mul_le_mul hk (le_refl _)
+  have hexp : Jr * (P + mordellIntBitWidth (sd : ℤ)) =
+      Jr * P + Jr * mordellIntBitWidth (sd : ℤ) := by ring
+  have hle :
+      mordellIntMulBitBudget (P * k + 1) (k * mordellIntBitWidth (sd : ℤ) + 1) ≤
+        mordellRemainderDyadicSdProductRangeWidthBudget P sd Jr := by
+    unfold mordellIntMulBitBudget mordellRemainderDyadicSdProductRangeWidthBudget
+    omega
+  have hne : mordellRemainderDyadicSdProductRangeWidthBudget P sd Jr ≠ 0 := by
+    unfold mordellRemainderDyadicSdProductRangeWidthBudget
+    omega
+  have hfit : ((2 : ℤ) ^ (P * k) * (sd : ℤ) ^ k).natAbs <
+      2 ^ mordellRemainderDyadicSdProductRangeWidthBudget P sd Jr :=
+    hprod.trans_le (Nat.pow_le_pow_right (by norm_num) hle)
+  have hgoal := mordellNatBitWidth_le_of_lt_pow hne hfit
+  first
+  | exact hgoal
+  | (unfold mordellIntBitWidth; exact hgoal)
 
 /-- Finite maximum of the sign/pi product widths. -/
 theorem mordellRemainderIntRangeMax_signPiProduct_le
@@ -242,7 +269,17 @@ theorem mordellRemainderFullPiReducedWorkspaceBitBudget_le_mixedReduced
   have hTable :=
     mordellRemainderConcreteCoefficientTablePiReducedWorkspaceBitBudget_le_mixedReduced
       p P sn sd Jr
-  have hMul :=
+  have hMul :
+      mordellGFxMulRWorkspaceBitBudget p
+          (mordellRemainderConcreteCoefficientTablePiReducedWorkspaceBitBudget
+            p P sn sd Jr)
+          (mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget
+            p P Q vn vd Jr) ≤
+        mordellGFxMulRWorkspaceBitBudget p
+          (mordellRemainderConcreteCoefficientTableMixedReducedWorkspaceBitBudget
+            p P sn sd Jr)
+          (mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget
+            p P Q vn vd Jr) :=
     mordellGFxMulRWorkspaceBitBudget_mono p hTable le_rfl
   have hTerm := mordellGFxMulBitBudget_mono
     (mordellRemainderConcreteCoefficientTablePiReducedWorkspaceBitBudget
