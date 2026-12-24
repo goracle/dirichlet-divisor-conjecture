@@ -118,6 +118,7 @@ import DirichletDivisor.FrequencyLocalized.QuadratureRect
 import DirichletDivisor.FrequencyLocalized.PhaseModulus
 import DirichletDivisor.FrequencyLocalized.Lemma55FamilySum
 import DirichletDivisor.FrequencyLocalized.CubicEMMagnitude
+import DirichletDivisor.FrequencyLocalized.CubicEMXModulus
 import DirichletDivisor.FrequencyLocalized.QuadI1MassChain
 import DirichletDivisor.FrequencyLocalized.QuadI1FullMass
 import DirichletDivisor.FrequencyLocalized.AiryPieces
