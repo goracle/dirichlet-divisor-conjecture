@@ -49,7 +49,9 @@ theorem mordellRemainderPiPowerIntBitWidth_le
       mordellNatBitWidth (((piFx P) ^ j).natAbs) ≤ j * w + 1 :=
     mordellNatBitWidth_le_of_lt_pow (by omega) hstrict
   have hmono : j * w ≤ Jr * w := Nat.mul_le_mul_right w hj
-  dsimp [w, mordellRemainderPiPowerRangeWidthBudget] at *
+  change mordellNatBitWidth (((piFx P) ^ j).natAbs) ≤
+    Jr * mordellIntBitWidth (piFx P) + 1
+  dsimp [w, mordellRemainderPiPowerRangeWidthBudget]
   omega
 
 /-- The finite recursive maximum of piFx powers is bounded by one
