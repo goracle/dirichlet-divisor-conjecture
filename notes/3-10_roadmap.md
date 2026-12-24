@@ -5492,11 +5492,9 @@ small-(tau) branch, and close the global evaluator theorem. This remains
 an explicit schoolbook cost estimate, not yet the
 `N^(3/10+o(1))` conclusion.
 
-**Validation state:** the user confirmed the preceding
-`MordellHalflineEPiWorkspaceReduction.lean` and full repository build
-green. The new primitive rational-width module and umbrella import are
-committed to `main` and need a targeted build followed by `lake build`.
-No completion-percentage increase is claimed.
+**Validation state:** the user subsequently reported a green full
+repository build, validating the primitive rational-width module and its
+umbrella registration. No completion-percentage increase is claimed.
 
 **2026-12-23 proof repair after local validation diagnostics:** the first
 build attempt for `MordellHalflineERationalWidthReduction.lean` exposed
