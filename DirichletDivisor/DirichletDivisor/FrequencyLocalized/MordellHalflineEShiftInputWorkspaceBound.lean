@@ -236,8 +236,8 @@ theorem mordellHalflineEWorkspaceEntireInitialSumBudget_le_shiftInput
   unfold mordellHalflineEWorkspaceEntireInitialSumBudget
     mordellHalflineEInitialShiftInputSumBudget
   unfold mordellHalflineEInitialShiftWidthEnvelope
-  unfold mordellHalflineEInitialEvenRootShiftWidthBudget at hEven
-  unfold mordellHalflineEInitialOddRootShiftWidthBudget at hOdd
+  unfold mordellHalflineEInitialEvenRootShiftWidthBudget at hEven ⊢
+  unfold mordellHalflineEInitialOddRootShiftWidthBudget at hOdd ⊢
   omega
 
 /-- Entire-series input workspace with all M-dependent widths replaced
