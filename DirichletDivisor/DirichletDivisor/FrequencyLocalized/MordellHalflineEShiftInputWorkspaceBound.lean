@@ -298,7 +298,8 @@ theorem mordellHalflineEWorkspaceWatsonInputSumBudget_le_shiftInput
       p P Q sn sd M vd ≤
     mordellHalflineEWatsonInputShiftWidthBudget
       p P Q sn sd shiftWidth vd := by
-  have hpi := mordellPiWorkspaceBitBudget_le_parameterEnvelope P
+  have hsqrt :=
+    mordellSqrt2FxWorkspaceBitBudget_le_parameterEnvelope Q
   have hrhoDen :=
     mordellRhoDenominatorBitBudget_le_shiftInput P sd M shiftWidth hM
   have hrateDen :=
@@ -388,7 +389,6 @@ theorem mordellHalflineEWorkspaceEntireInputSumBudget_le_shiftInput
       p P M vd sn sd ≤
     mordellHalflineEEntireInputShiftWidthBudget
       p P shiftWidth vd sn sd := by
-  have hpi := mordellPiWorkspaceBitBudget_le_parameterEnvelope P
   have hnum :=
     mordellWFxRatNumeratorBitBudget_le_shiftInput p P M sd shiftWidth hM
   have hden :
