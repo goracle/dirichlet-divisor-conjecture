@@ -131,5 +131,26 @@ theorem mordellRemainderCoefficientTableFullWorkspaceBitBudget_le_polynomial
   exact max_le_max le_rfl
     (max_le_max hC (max_le_max hMul hRow))
 
+
+/-- The concrete H/G-rational-input coefficient table inherits the
+polynomial full-workspace bound after the two constructor envelopes have
+been unified by the existing max-based reduced input budget. -/
+theorem mordellRemainderConcreteCoefficientTableRdivFullyReducedWorkspaceBitBudget_le_polynomial
+    (p P sn sd Jr : ℕ) :
+    mordellRemainderConcreteCoefficientTableRdivFullyReducedWorkspaceBitBudget
+      p P sn sd Jr ≤
+    mordellRemainderCoefficientTablePolynomialFullWorkspaceBitBudget p
+      (mordellRemainderCoefficientInputRdivFullyReducedWorkspaceBitBudget
+        p P sn sd Jr)
+      (mordellRemainderCoefficientInputRdivFullyReducedWorkspaceBitBudget
+        p P sn sd Jr) Jr := by
+  unfold mordellRemainderConcreteCoefficientTableRdivFullyReducedWorkspaceBitBudget
+  exact mordellRemainderCoefficientTableFullWorkspaceBitBudget_le_polynomial
+    p
+    (mordellRemainderCoefficientInputRdivFullyReducedWorkspaceBitBudget
+      p P sn sd Jr)
+    (mordellRemainderCoefficientInputRdivFullyReducedWorkspaceBitBudget
+      p P sn sd Jr) Jr
+
 end ThreeTen
 end DirichletDivisor
