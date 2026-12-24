@@ -1,3 +1,25 @@
+## 2026-12-23 low-mode: persistent-table polynomial envelope
+
+Added `MordellRemainderTablePolynomialEnvelope.lean` and registered it
+in `FrequencyLocalized.lean`.
+
+The persistent coefficient-table recurrence adds
+`H + mordellNatBitWidth (n+1) + 2` bits at stage (n+1).
+Using `Nat.log_le_self`, the increment is at most (H+n+3).
+Summing this coarse bound through cutoff (J_r) gives the explicit
+quadratic envelope
+`G + Jr * (H + Jr + 3)`, formalized by
+`mordellRemainderCoefficientTableBitBudget_le_polynomial`.
+
+This is deliberately a coarse polynomial bound, not yet the sharp
+(J_r(H+\log J_r)) estimate. Its purpose is to replace the recursive
+table-width budget by a closed expression that can be substituted into
+the table's raw multiplication and row-sum workspace envelopes. Next,
+propagate this polynomial envelope through the full table workspace
+and then the weighted remainder workspace.
+
+**Validation:** source and umbrella import are committed to `main`;
+run the targeted Lake build and full `lake build`.
 ## 2026-12-23 low-mode: H-input workspace range reduction
 
 Added `MordellRemainderHInputWorkspaceReduction.lean` and registered
