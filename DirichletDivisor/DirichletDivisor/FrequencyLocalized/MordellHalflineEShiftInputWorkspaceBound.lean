@@ -289,14 +289,15 @@ theorem mordellRatInvDenominatorBitBudget_le_shiftInput
   rw [hcast, h4, hpowQ]
   omega
 
-/-- The two Watson rounded divisions are bounded by their explicit
-shift-input operand sums. -/
-theorem mordellWatsonEInputWorkspaceBitBudget_le_shiftInput
+/-- The full Watson rational-input constructor sum is bounded by
+its explicit shift-input operand sum. -/
+theorem mordellHalflineEWorkspaceWatsonInputSumBudget_le_shiftInput
     (p P Q sn sd M vd shiftWidth : ℕ)
     (hM : mordellNatBitWidth M ≤ shiftWidth) :
-    mordellWatsonEInputWorkspaceBitBudget p P Q sn sd M vd ≤
-      mordellHalflineEWatsonInputShiftWidthBudget
-        p P Q sn sd shiftWidth vd := by
+    mordellHalflineEWorkspaceWatsonInputSumBudget
+      p P Q sn sd M vd ≤
+    mordellHalflineEWatsonInputShiftWidthBudget
+      p P Q sn sd shiftWidth vd := by
   have hpi := mordellPiWorkspaceBitBudget_le_parameterEnvelope P
   have hrhoDen :=
     mordellRhoDenominatorBitBudget_le_shiftInput P sd M shiftWidth hM
@@ -321,20 +322,35 @@ theorem mordellWatsonEInputWorkspaceBitBudget_le_shiftInput
     mordellRdivGWorkspaceBitBudget_le_sum
       (mordellRatInvNumeratorBitBudget p P Q vd)
       (mordellRatInvDenominatorBitBudget P Q (M : ℤ))
-  unfold mordellWatsonEInputWorkspaceBitBudget
+  have hrhoBound :
+      mordellRdivGWorkspaceBitBudget
+          (mordellRhoNumeratorBitBudget p P (sn : ℤ) vd)
+          (mordellRhoDenominatorBitBudget P sd (M : ℤ)) ≤
+        mordellRhoNumeratorBitBudget p P (sn : ℤ) vd +
+          (2 + mordellNatBitWidth sd +
+            mordellHalflineEWorkspacePiParameterEnvelope P +
+            2 * shiftWidth) + 2 := by
+    calc
+      _ ≤ mordellRhoNumeratorBitBudget p P (sn : ℤ) vd +
+          mordellRhoDenominatorBitBudget P sd (M : ℤ) + 2 := hrhoDiv
+      _ ≤ _ := by omega
+  have hrateBound :
+      mordellRdivGWorkspaceBitBudget
+          (mordellRatInvNumeratorBitBudget p P Q vd)
+          (mordellRatInvDenominatorBitBudget P Q (M : ℤ)) ≤
+        (mordellIntBitWidth (2 ^ p : ℤ) +
+          3 * (Q + 1) + mordellIntBitWidth (2 ^ P : ℤ) +
+          mordellNatBitWidth vd) +
+        (3 + mordellNatBitWidth (2 ^ Q) +
+          mordellHalflineEWorkspacePiParameterEnvelope P +
+          shiftWidth) + 2 := by
+    calc
+      _ ≤ mordellRatInvNumeratorBitBudget p P Q vd +
+          mordellRatInvDenominatorBitBudget P Q (M : ℤ) + 2 := hrateDiv
+      _ ≤ _ := by omega
+  unfold mordellHalflineEWorkspaceWatsonInputSumBudget
     mordellHalflineEWatsonInputShiftWidthBudget
-  apply max_le
-  · exact le_trans hpi (by omega)
-  · apply max_le
-    · have h := Nat.add_le_add_left hrhoDen
-        (mordellRhoNumeratorBitBudget p P (sn : ℤ) vd)
-      omega
-    · apply max_le
-      · have h := Nat.add_le_add hrateNum hrateDen
-        omega
-      · exact le_trans
-          (mordellSqrt2FxWorkspaceBitBudget_le_parameterEnvelope Q)
-          (by omega)
+  omega
 
 /-- The entire-series initial workspace sum, including every raw
 radicand-product word, is bounded by the shift-input envelope. -/
@@ -363,14 +379,15 @@ theorem mordellWFxRatNumeratorBitBudget_le_shiftInput
   rw [hcast, hsd]
   omega
 
-/-- The entire-series rounded division and both initial roots are
-bounded by their explicit shift-input sum. -/
-theorem mordellEntireEInputWorkspaceBitBudget_le_shiftInput
+/-- The full entire-series rational-input constructor sum is
+bounded by its explicit shift-input operand sum. -/
+theorem mordellHalflineEWorkspaceEntireInputSumBudget_le_shiftInput
     (p P M vd sn sd shiftWidth : ℕ)
     (hM : mordellNatBitWidth M ≤ shiftWidth) :
-    mordellEntireEInputWorkspaceBitBudget p P M vd sn sd ≤
-      mordellHalflineEEntireInputShiftWidthBudget
-        p P shiftWidth vd sn sd := by
+    mordellHalflineEWorkspaceEntireInputSumBudget
+      p P M vd sn sd ≤
+    mordellHalflineEEntireInputShiftWidthBudget
+      p P shiftWidth vd sn sd := by
   have hpi := mordellPiWorkspaceBitBudget_le_parameterEnvelope P
   have hnum :=
     mordellWFxRatNumeratorBitBudget_le_shiftInput p P M sd shiftWidth hM
@@ -387,24 +404,24 @@ theorem mordellEntireEInputWorkspaceBitBudget_le_shiftInput
     mordellRdivGWorkspaceBitBudget_le_sum
       (mordellWFxRatNumeratorBitBudget p P M sd)
       (mordellWFxRatDenominatorBitBudget P vd sn)
+  have hdivBound :
+      mordellRdivGWorkspaceBitBudget
+          (mordellWFxRatNumeratorBitBudget p P M sd)
+          (mordellWFxRatDenominatorBitBudget P vd sn) ≤
+        mordellHalflineEWFxNumeratorShiftWidthBudget
+          p P shiftWidth sd +
+        (mordellIntBitWidth (2 ^ P : ℤ) +
+          2 * mordellNatBitWidth vd + mordellNatBitWidth sn) + 2 := by
+    calc
+      _ ≤ mordellWFxRatNumeratorBitBudget p P M sd +
+          mordellWFxRatDenominatorBitBudget P vd sn + 2 := hdiv
+      _ ≤ _ := by omega
   have hinitSum :=
     mordellEntireInitialWorkspaceSum_le_shiftInput
       p P M vd sn sd shiftWidth hM
-  have hinitMax :=
-    mordellEntireEInitialWorkspaceBitBudget_le_sum p M vd sn sd
-  have hinit :
-      mordellEntireEInitialWorkspaceBitBudget p M vd sn sd ≤
-        mordellHalflineEInitialShiftInputSumBudget
-          p shiftWidth vd sn sd :=
-    le_trans hinitMax hinitSum
-  unfold mordellEntireEInputWorkspaceBitBudget
+  unfold mordellHalflineEWorkspaceEntireInputSumBudget
     mordellHalflineEEntireInputShiftWidthBudget
-  apply max_le
-  · exact le_trans hpi (by omega)
-  · apply max_le
-    · have h := Nat.add_le_add hnum hden
-      omega
-    · exact le_trans hinit (by omega)
+  omega
 
 /-! ## Remove the shift cap from every term in the E operand sum -/
 
@@ -470,10 +487,10 @@ theorem mordellHalflineEWorkspaceSelectorCutoffReducedOperandSumBudget_le_shiftI
   have hM : mordellNatBitWidth M ≤ shiftWidth := by
     exact mordellHalflineShiftNumeratorParameterBound_bitWidth_le un ud K
   have hWatson :=
-    mordellWatsonEInputWorkspaceBitBudget_le_shiftInput
+    mordellHalflineEWorkspaceWatsonInputSumBudget_le_shiftInput
       p P Q sn sd M vd shiftWidth hM
   have hEntire :=
-    mordellEntireEInputWorkspaceBitBudget_le_shiftInput
+    mordellHalflineEWorkspaceEntireInputSumBudget_le_shiftInput
       p P M vd sn sd shiftWidth hM
   have hSelector :=
     mordellHalflineSelectorWorkspaceExplicitWidthSum_le_shiftInput
@@ -512,8 +529,11 @@ theorem mordellHalflineEWorkspaceSelectorCutoffReducedOperandSumBudget_le_shiftI
       mordellEntireRatioBitBudget p P M vd sn sd ≤
         mordellHalflineEEntireRatioShiftWidthBudget
           p P shiftWidth sd := by
+    have h2 : mordellIntBitWidth (2 : ℤ) = 2 := by
+      norm_num [mordellIntBitWidth, mordellNatBitWidth]
     unfold mordellEntireRatioBitBudget
       mordellHalflineEEntireRatioShiftWidthBudget
+    rw [h2]
     exact Nat.add_le_add_right hWFx _
   unfold mordellHalflineEWorkspaceSelectorCutoffReducedOperandSumBudget
     mordellHalflineEWorkspaceShiftInputOperandSumBudget
