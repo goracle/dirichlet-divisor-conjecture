@@ -869,3 +869,16 @@ Supersedes the "Open gap" paragraph above. Chain (all in `FrequencyLocalized/`, 
   `n~log(1/η)/log(1/q)`, `N ≥ L(Y)(2Y)²/(2ε)`, `ε=η(1-q)/3`).
 Remaining in Phase 2: bit-cost model for these sums (L carries `e^{(π(|a|+r))²/(πσ/2)}`, so the regime of `a, r`
 matters); Phase 1 `α₀`-scaling iteration (4.5)–(4.9); glue of (4.24) to the per-`k` Lemma 5.5 family sums.
+
+## 2026-12-24 (night): sigma-uniform Mordell pipeline; evaluator decision pending
+
+New files: `MordellUniform` (‖cosh(πθy)‖ ≥ e^{π|y|√2/2}/4; ‖g‖ ≤ 4e^{-c|y|}, c=π(√2/2-2U); ‖g'‖ ≤ 4(2πσY+2πU+π√2)),
+`MordellUniformQuad` (tail 8e^{-cY}/c, Lipschitz, quadrature error), `MordellPolyApproxUnif`, `MordellAssemblyUnif`
+(`mordellMomentC_quadPoly_eta_unif`: explicit Y,n,N for any η, error ≤ ηw, no e^{2πR²/σ} factor).
+Requires working radius |a|+r < √2/4 (≈0.354).
+Cost (evaluations of g): n = O(log(1/η)/log(1/q)), Y = O(log(1/η)), N = O(Y²(σY+1)/η).
+**Problem:** left Riemann sum gives N ~ 1/η; target needs η polynomially small in the sum length, so N would be
+polynomial in it. Need a geometrically convergent rule. Options: (1) trapezoid on the line (error ~ e^{-2πd/h}, strip
+half-width d ≈ √2/4 from poles of 1/cosh(πθy)); Lean proof via Mathlib Poisson summation or contour shift, heavy;
+(2) Gauss/Clenshaw-Curtis on [-Y,Y] with Bernstein-ellipse bound; (3) closed forms for the u-Taylor coefficients at a=0
+(Euler-number type) and perturb in σ. Decide before building the bit-cost model.
