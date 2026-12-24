@@ -127,6 +127,7 @@ theorem quadSumF_mul_iteratedDerivWithin_integral_eq (K j n m : ℕ) (hK : 0 < K
     funext fun x => by rw [cubicIntegrand_iteratedDerivWithin_eq K j hK x c m hy]
   rw [hfun, quadSumF_mul_cubicP_integral_eq K j n m a b c y w z]
   unfold emEndpointL53
+  rfl
 
 /-- Continuity in `x` of the Euler–Maclaurin main integral, extracted so that the four pieces of
 `cubicEMMain` can be integrated separately. -/
@@ -207,6 +208,7 @@ theorem quadSumF_mul_cubicEMMain_integral_eq (K j M n : ℕ) (hK : 0 < K) (a b c
     simp only [h1]
     rw [intervalIntegral.integral_smul, intervalIntegral.integral_const_mul]
     unfold l53Obj
+    rfl
   -- the `K` endpoint: `f(K) = e(cK³)·e(Kx)`
   have hC : (∫ x in w..z, quadSumF n a b x * ((2 : ℝ)⁻¹ • cubicIntegrand K j x c (K : ℝ)))
       = (2 : ℝ)⁻¹ • (unitPhase (c * (K : ℝ) ^ 3) * l53Obj n 0 a b (K : ℝ) w z) := by
@@ -221,6 +223,7 @@ theorem quadSumF_mul_cubicEMMain_integral_eq (K j M n : ℕ) (hK : 0 < K) (a b c
     simp only [h1]
     rw [intervalIntegral.integral_smul, intervalIntegral.integral_const_mul]
     unfold l53Obj
+    rfl
   -- the Bernoulli sum, term by term
   have hD : (∫ x in w..z, quadSumF n a b x * ∑ s ∈ Ico 1 M, (_root_.bernoulli (2 * s) / (2 * s)! : ℝ) •
         (iteratedDerivWithin (2 * s - 1) (cubicIntegrand K j x c) (Set.Icc (0 : ℝ) (K : ℝ)) (K : ℝ) -
@@ -249,7 +252,7 @@ theorem quadSumF_mul_cubicEMMain_integral_eq (K j M n : ℕ) (hK : 0 < K) (a b c
             - quadSumF n a b x * iteratedDerivWithin (2 * s - 1) (cubicIntegrand K j x c)
               (Set.Icc (0 : ℝ) (K : ℝ)) 0)) MeasureTheory.volume w z := by
       intro s _
-      exact ((iDK s).sub (iD0 s)).smul _
+      exact ((iDK s).sub (iD0 s)).smul ((_root_.bernoulli (2 * s) / (2 * s)! : ℝ))
     simp only [hmul]
     rw [intervalIntegral.integral_finsetSum hintD]
     refine Finset.sum_congr rfl fun s _ => ?_
