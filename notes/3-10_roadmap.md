@@ -5923,3 +5923,36 @@ Code commits:
 **Validation:** static source review only; run the targeted
 `MordellRemainderWeightWorkspaceBitWidth` build and full `lake build`.
 No compilation is claimed here.
+
+
+## 2026-12-23 low-mode: close the reciprocal-rate and weight-stream constructor envelope
+
+Extended `MordellRemainderWeightWorkspaceBitWidth.lean` to reduce the
+three recursive dyadic range maxima in the literal `ratInvFx`
+constructor. The new lemma
+`mordellRemainderIntRangeMax_two_pow_eq` proves that the maximum
+signed-integer width of (2^0,\ldots,2^n) is exactly (n+1).
+Together with the existing exact rational leaf-width identities, this
+gives
+`mordellRemainderRateInvInputWorkspaceBitBudget_eq_explicit`.
+The source-defined constructor workspace is now proved bounded by the
+parameterized Machin/sqrt2/rational envelope.
+
+Added
+`mordellRemainderWeightStreamParameterWorkspaceBitBudget` and
+`mordellRemainderWeightStreamWorkspaceBitBudget_le_parameter`.
+This propagates the constructor reduction through the complete
+factorial/rate stream while deliberately retaining the source-exact
+rounded power-chain, factorial-prefix, and final multiplication costs.
+The next reduction target is therefore the remaining chain/factorial
+range maxima, after which this stream bound can be substituted into the
+polynomial-table Wrem envelope.
+
+Code commits:
+- `59842b4c164fd53019dc6c3a92c7f6c9e9cb3d26` — dyadic range
+  reduction and weight-stream parameter envelope.
+- `3ffb14d6e8710deda746ce69e57bc9e5a8b3157a` — corrected the exact
+  dyadic-range rewrite references.
+
+**Validation:** source edits committed; targeted and full builds still
+need to be run after this change.
