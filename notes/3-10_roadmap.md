@@ -5886,3 +5886,12 @@ targeted module build and full `lake build`.
   bound for the Machin-pi and square-root constructors.
 - Code commit: `101e346f540414033de860f8a7e54b31f8553d58`.
 - Static review only; run the targeted module and full `lake build`.
+
+
+## 2026-12-23 low-mode: linear sqrt2 constructor workspace
+
+- Added an exact simplification of the literal sqrt2Fx workspace: mordellSqrt2FxWorkspaceBitBudget Q = 4 * Q + 2.
+- This follows from the source-derived square-root output width 2 * (2 * Q + 1), which dominates the radicand width 2 * Q + 1; no asymptotic assumption or cached computation is introduced.
+- The reciprocal-rate input workspace can now replace its remaining sqrt2 constructor maximum by a linear expression. The Machin-pi workspace is the remaining constructor width to reduce.
+- Code commit: 14ef90f15ef2193921d2290a9be86e1255ac6cfc.
+- Static review only; run the targeted module and full lake build locally.
