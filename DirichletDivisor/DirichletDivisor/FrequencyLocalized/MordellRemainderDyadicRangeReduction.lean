@@ -403,5 +403,19 @@ theorem mordellRemainderFullWorkspaceBitBudget_le_dyadicReduced
   unfold mordellRemainderFullDyadicReducedWorkspaceBitBudget
   omega
 
+/-- The reduced source workspace is exactly the explicit rational
+product-tree and rounded-division expression. -/
+theorem mordellRemainderRateInvInputDyadicReducedWorkspaceBitBudget_eq_explicit
+    (p P Q : ℕ) (vn : ℤ) (vd : ℕ) :
+    mordellRemainderRateInvInputDyadicReducedWorkspaceBitBudget
+        p P Q vn vd =
+      mordellRemainderRateInvInputExplicitWorkspaceBitBudget
+        p P Q vn vd := by
+  unfold mordellRemainderRateInvInputDyadicReducedWorkspaceBitBudget
+    mordellRemainderRateInvInputExplicitWorkspaceBitBudget
+    mordellRdivGWorkspaceBitBudget
+  rw [mordellRatInvNumeratorBitBudget_eq_explicit,
+    mordellRatInvDenominatorBitBudget_eq_explicit]
+
 end ThreeTen
 end DirichletDivisor

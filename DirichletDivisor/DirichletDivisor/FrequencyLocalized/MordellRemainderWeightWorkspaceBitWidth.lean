@@ -227,13 +227,28 @@ def mordellRatInvDenominatorExplicitBitBudget
   mordellIntBitWidth (4 : ℤ) + (Q + 1) +
     mordellIntBitWidth (piFx P) + mordellIntBitWidth vn
 
+/-- `mordellIntBitWidth (2^k) = k + 1`, proved here because the Halfline chain's copy of this
+fact lives downstream of this file. -/
+theorem mordellIntBitWidth_two_pow_local (k : ℕ) :
+    mordellIntBitWidth ((2 : ℤ) ^ k) = k + 1 := by
+  unfold mordellIntBitWidth mordellNatBitWidth
+  have hnat : ((2 : ℤ) ^ k).natAbs = 2 ^ k := by
+    rw [Int.natAbs_pow]
+    norm_num
+  rw [hnat]
+  have hlog : Nat.log 2 (2 ^ k) = k := by
+    first
+    | exact Nat.log_pow (by norm_num) k
+    | simp [Nat.log_pow]
+  rw [hlog]
+
 theorem mordellRatInvNumeratorBitBudget_eq_explicit
     (p P Q : ℕ) (vd : ℕ) :
     mordellRatInvNumeratorBitBudget p P Q vd =
       mordellRatInvNumeratorExplicitBitBudget p P Q vd := by
   unfold mordellRatInvNumeratorBitBudget
     mordellRatInvNumeratorExplicitBitBudget
-  rw [mordellIntBitWidth_two_pow, mordellIntBitWidth_two_pow]
+  rw [mordellIntBitWidth_two_pow_local, mordellIntBitWidth_two_pow_local]
 
 theorem mordellRatInvDenominatorBitBudget_eq_explicit
     (P Q : ℕ) (vn : ℤ) :
@@ -241,7 +256,7 @@ theorem mordellRatInvDenominatorBitBudget_eq_explicit
       mordellRatInvDenominatorExplicitBitBudget P Q vn := by
   unfold mordellRatInvDenominatorBitBudget
     mordellRatInvDenominatorExplicitBitBudget
-  rw [mordellIntBitWidth_two_pow]
+  rw [mordellIntBitWidth_two_pow_local]
 
 /-- Explicit rounded-division workspace for the reciprocal-rate
 constructor, with both product-tree leaf widths and the rdivG max
@@ -255,19 +270,6 @@ def mordellRemainderRateInvInputExplicitWorkspaceBitBudget
       (mordellRatInvDenominatorExplicitBitBudget P Q vn) + 1) +
     (p + 1) + (P + 1) + (Q + 1)
 
-/-- The reduced source workspace is exactly the explicit rational
-product-tree and rounded-division expression. -/
-theorem mordellRemainderRateInvInputDyadicReducedWorkspaceBitBudget_eq_explicit
-    (p P Q : ℕ) (vn : ℤ) (vd : ℕ) :
-    mordellRemainderRateInvInputDyadicReducedWorkspaceBitBudget
-        p P Q vn vd =
-      mordellRemainderRateInvInputExplicitWorkspaceBitBudget
-        p P Q vn vd := by
-  unfold mordellRemainderRateInvInputDyadicReducedWorkspaceBitBudget
-    mordellRemainderRateInvInputExplicitWorkspaceBitBudget
-    mordellRdivGWorkspaceBitBudget
-  rw [mordellRatInvNumeratorBitBudget_eq_explicit,
-    mordellRatInvDenominatorBitBudget_eq_explicit]
 
 /-! ## Exact one word and the rate-inverse power chain -/
 
