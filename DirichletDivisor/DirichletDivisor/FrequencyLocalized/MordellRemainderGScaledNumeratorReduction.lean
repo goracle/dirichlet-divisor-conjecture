@@ -187,7 +187,18 @@ theorem mordellRemainderFullProductReducedWorkspaceBitBudget_le_scaledNumeratorR
   have hTable :=
     mordellRemainderConcreteCoefficientTableProductReducedWorkspaceBitBudget_le_scaledNumeratorReduced
       p P sn sd Jr
-  have hMul := mordellGFxMulRWorkspaceBitBudget_mono p hTable le_rfl
+  have hMul :
+      mordellGFxMulRWorkspaceBitBudget p
+          (mordellRemainderConcreteCoefficientTableProductReducedWorkspaceBitBudget
+            p P sn sd Jr)
+          (mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget
+            p P Q vn vd Jr) ≤
+        mordellGFxMulRWorkspaceBitBudget p
+          (mordellRemainderConcreteCoefficientTableScaledNumeratorReducedWorkspaceBitBudget
+            p P sn sd Jr)
+          (mordellRemainderWeightStreamFactorialReducedWorkspaceBitBudget
+            p P Q vn vd Jr) :=
+    mordellGFxMulRWorkspaceBitBudget_mono p hTable le_rfl
   have hTerm := mordellGFxMulBitBudget_mono
     (mordellRemainderConcreteCoefficientTableProductReducedWorkspaceBitBudget
       p P sn sd Jr)
