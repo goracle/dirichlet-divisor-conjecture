@@ -53,7 +53,7 @@ noncomputable def cubicEMMainBound (K j M : ℕ) (x c : ℝ) : ℝ :=
   (K : ℝ) + 1 +
     ∑ s ∈ Finset.Ico 1 M, ‖(((bernoulli (2 * s) / (2 * s)! : ℝ)) : ℂ)‖ *
       (2 * (2 * Real.pi * (|x| + 3 * |c| * (K : ℝ) ^ 2) +
-        (2 * (2 * s - 1) + j) / (K : ℝ)) ^ (2 * s - 1))
+        (2 * ((2 * s - 1 : ℕ) : ℝ) + (j : ℝ)) / (K : ℝ)) ^ (2 * s - 1))
 
 /-- **Magnitude of the Euler–Maclaurin main term.** -/
 theorem cubicEMMain_norm_le (K j M : ℕ) (x c : ℝ) (hK : 0 < K) :
@@ -102,7 +102,7 @@ theorem cubicEMMain_norm_le (K j M : ℕ) (x c : ℝ) (hK : 0 < K) :
             (Icc (0 : ℝ) (K : ℝ)) 0)‖ ≤
       ∑ s ∈ Finset.Ico 1 M, ‖(((bernoulli (2 * s) / (2 * s)! : ℝ)) : ℂ)‖ *
         (2 * (2 * Real.pi * (|x| + 3 * |c| * (K : ℝ) ^ 2) +
-          (2 * (2 * s - 1) + j) / (K : ℝ)) ^ (2 * s - 1)) := by
+          (2 * ((2 * s - 1 : ℕ) : ℝ) + (j : ℝ)) / (K : ℝ)) ^ (2 * s - 1)) := by
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum ?_)
     intro s _
     rw [norm_smul, Real.norm_eq_abs]
