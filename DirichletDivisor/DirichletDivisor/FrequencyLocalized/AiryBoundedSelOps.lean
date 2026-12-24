@@ -81,30 +81,39 @@ theorem airyBoundedSelOps_le (j n nm P : ℕ) :
   exact Nat.mul_le_mul_left _ (Nat.add_le_add_right (airyPieceSelOps_le j n nm) 10)
 
 /-- Crude single-power envelope: with `S = j + n + nm + P + 1` the whole evaluator costs at most
-`100 S^5` operations. -/
+`110 S^5` operations. -/
 theorem airyBoundedSelOps_le_pow (j n nm P : ℕ) :
-    airyBoundedSelOps j n nm P ≤ 100 * (j + n + nm + P + 1) ^ 5 := by
+    airyBoundedSelOps j n nm P ≤ 110 * (j + n + nm + P + 1) ^ 5 := by
   set S := j + n + nm + P + 1 with hS
   have hj : j + 1 ≤ S := by omega
   have hn : n ≤ S := by omega
   have hP : P ≤ S := by omega
+  have hS1 : 1 ≤ S := by omega
+  have hS2 : 1 ≤ S ^ 2 := Nat.one_le_pow _ _ (by omega)
+  have hS3 : 1 ≤ S ^ 3 := Nat.one_le_pow _ _ (by omega)
+  have hS4 : 1 ≤ S ^ 4 := Nat.one_le_pow _ _ (by omega)
   have hinner : 20 * (j + 3 * n + 1) + 20 * nm + 20 ≤ 80 * S := by omega
   have h1 : n * (20 * (j + 3 * n + 1) + 20 * nm + 20) + 10 ≤ 90 * S ^ 2 := by
-    have h := Nat.mul_le_mul hn hinner
-    have hS1 : 1 ≤ S := by omega
-    nlinarith [Nat.one_le_iff_ne_zero.mpr (by omega : S ≠ 0)]
+    calc n * (20 * (j + 3 * n + 1) + 20 * nm + 20) + 10 ≤ S * (80 * S) + 10 :=
+          Nat.add_le_add_right (Nat.mul_le_mul hn hinner) 10
+      _ = 80 * S ^ 2 + 10 := by ring
+      _ ≤ 90 * S ^ 2 := by omega
   have h2 : n * (n * (20 * (j + 3 * n + 1) + 20 * nm + 20) + 10) + 10 ≤ 100 * S ^ 3 := by
-    have h := Nat.mul_le_mul hn h1
-    nlinarith [Nat.one_le_iff_ne_zero.mpr (by omega : S ≠ 0)]
+    calc n * (n * (20 * (j + 3 * n + 1) + 20 * nm + 20) + 10) + 10 ≤ S * (90 * S ^ 2) + 10 :=
+          Nat.add_le_add_right (Nat.mul_le_mul hn h1) 10
+      _ = 90 * S ^ 3 + 10 := by ring
+      _ ≤ 100 * S ^ 3 := by omega
   have h3 : (j + 1) * (n * (n * (20 * (j + 3 * n + 1) + 20 * nm + 20) + 10) + 10) + 10 ≤
-      100 * S ^ 4 := by
-    have h := Nat.mul_le_mul hj h2
-    nlinarith [Nat.one_le_iff_ne_zero.mpr (by omega : S ≠ 0)]
+      110 * S ^ 4 := by
+    calc (j + 1) * (n * (n * (20 * (j + 3 * n + 1) + 20 * nm + 20) + 10) + 10) + 10
+        ≤ S * (100 * S ^ 3) + 10 := Nat.add_le_add_right (Nat.mul_le_mul hj h2) 10
+      _ = 100 * S ^ 4 + 10 := by ring
+      _ ≤ 110 * S ^ 4 := by omega
   calc airyBoundedSelOps j n nm P
       ≤ P * ((j + 1) * (n * (n * (20 * (j + 3 * n + 1) + 20 * nm + 20) + 10) + 10) + 10) :=
         airyBoundedSelOps_le j n nm P
-    _ ≤ S * (100 * S ^ 4) := Nat.mul_le_mul hP h3
-    _ = 100 * S ^ 5 := by ring
+    _ ≤ S * (110 * S ^ 4) := Nat.mul_le_mul hP h3
+    _ = 110 * S ^ 5 := by ring
 
 end ThreeTen
 end DirichletDivisor
