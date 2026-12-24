@@ -23,7 +23,7 @@ namespace DirichletDivisor
 namespace ThreeTen
 
 /-- The derivative coefficient `c(y) = -(2πθy)`. -/
-noncomputable def mordellC (y : ℝ) : ℂ := -(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ))
+noncomputable def mordellDerivC (y : ℝ) : ℂ := -(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ))
 
 theorem norm_mordellTheta_one : ‖mordellTheta‖ = 1 := by
   unfold mordellTheta
@@ -31,16 +31,16 @@ theorem norm_mordellTheta_one : ‖mordellTheta‖ = 1 := by
     push_cast; ring
   rw [h, Complex.norm_exp_ofReal_mul_I]
 
-theorem norm_mordellC (y : ℝ) : ‖mordellC y‖ = 2 * Real.pi * |y| := by
-  unfold mordellC
+theorem norm_mordellC (y : ℝ) : ‖mordellDerivC y‖ = 2 * Real.pi * |y| := by
+  unfold mordellDerivC
   rw [norm_neg, norm_mul, norm_mul, norm_mul, norm_mordellTheta_one, mul_one]
   rw [show ((2 : ℂ)) = ((2 : ℝ) : ℂ) by norm_num, show ((Real.pi : ℝ) : ℂ) = ((Real.pi : ℝ) : ℂ) from rfl,
     Complex.norm_real, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
     Real.norm_eq_abs, abs_of_pos Real.pi_pos, abs_of_pos (by norm_num : (0:ℝ) < 2)]
 
 /-- The Gaussian-times-`c^k` integrand, with the cosh denominator. -/
-noncomputable def mordellG (k : ℕ) (σ u : ℝ) (y : ℝ) : ℂ :=
-  (mordellC y) ^ k * mordellNum σ u y /
+noncomputable def mordellMomentG (k : ℕ) (σ u : ℝ) (y : ℝ) : ℂ :=
+  (mordellDerivC y) ^ k * mordellNum σ u y /
     Complex.cosh ((Real.pi : ℂ) * mordellTheta * (y : ℂ))
 
 theorem mordellNum_eq_exp_split (σ u y : ℝ) :
@@ -55,31 +55,31 @@ theorem mordellNum_eq_exp_split (σ u y : ℝ) :
 
 /-- `∂_u` of the numerator. -/
 theorem hasDerivAt_mordellNum (σ y u : ℝ) :
-    HasDerivAt (fun v : ℝ => mordellNum σ v y) (mordellC y * mordellNum σ u y) u := by
+    HasDerivAt (fun v : ℝ => mordellNum σ v y) (mordellDerivC y * mordellNum σ u y) u := by
   have hfun : (fun v : ℝ => mordellNum σ v y) = fun v : ℝ =>
-      Complex.exp (((-(Real.pi * σ * y ^ 2) : ℝ) : ℂ) + (v : ℂ) * mordellC y) := by
+      Complex.exp (((-(Real.pi * σ * y ^ 2) : ℝ) : ℂ) + (v : ℂ) * mordellDerivC y) := by
     funext v
-    unfold mordellNum mordellC
+    unfold mordellNum mordellDerivC
     congr 1
     push_cast
     ring
   have hnum : mordellNum σ u y = Complex.exp (((-(Real.pi * σ * y ^ 2) : ℝ) : ℂ) +
-      (u : ℂ) * mordellC y) := congrFun hfun u
+      (u : ℂ) * mordellDerivC y) := congrFun hfun u
   rw [hfun]
   have h1 : HasDerivAt (fun v : ℝ => (v : ℂ)) 1 u := by
     simpa using (hasDerivAt_id u).ofReal_comp
-  have h2 := ((h1.mul_const (mordellC y)).const_add
+  have h2 := ((h1.mul_const (mordellDerivC y)).const_add
     (((-(Real.pi * σ * y ^ 2) : ℝ) : ℂ))).cexp
   convert h2 using 1
   rw [one_mul, hnum]
   ring
 
 theorem hasDerivAt_mordellG (k : ℕ) (σ u y : ℝ) :
-    HasDerivAt (fun v : ℝ => mordellG k σ v y) (mordellG (k + 1) σ u y) u := by
-  unfold mordellG
+    HasDerivAt (fun v : ℝ => mordellMomentG k σ v y) (mordellMomentG (k + 1) σ u y) u := by
+  unfold mordellMomentG
   have hcos : Complex.cosh ((Real.pi : ℂ) * mordellTheta * (y : ℂ)) ≠ 0 :=
     cosh_mordell_ne_zero y
-  have h := ((hasDerivAt_mordellNum σ y u).const_mul ((mordellC y) ^ k)).div_const
+  have h := ((hasDerivAt_mordellNum σ y u).const_mul ((mordellDerivC y) ^ k)).div_const
     (Complex.cosh ((Real.pi : ℂ) * mordellTheta * (y : ℂ)))
   convert h using 1
   rw [pow_succ]
@@ -87,10 +87,10 @@ theorem hasDerivAt_mordellG (k : ℕ) (σ u y : ℝ) :
 
 /-- Continuity in `y`. -/
 theorem continuous_mordellG (k : ℕ) (σ u : ℝ) :
-    Continuous fun y : ℝ => mordellG k σ u y := by
-  unfold mordellG
-  have hc : Continuous fun y : ℝ => mordellC y := by
-    unfold mordellC; fun_prop
+    Continuous fun y : ℝ => mordellMomentG k σ u y := by
+  unfold mordellMomentG
+  have hc : Continuous fun y : ℝ => mordellDerivC y := by
+    unfold mordellDerivC; fun_prop
   have hn : Continuous fun y : ℝ => mordellNum σ u y := by
     unfold mordellNum; fun_prop
   refine Continuous.div ((hc.pow k).mul hn) ?_ ?_
@@ -115,9 +115,9 @@ theorem norm_mordellNum_le (σ U u y : ℝ) (hu : |u| ≤ U) :
 
 /-- Pointwise bound for `G k` on `|u| ≤ U`. -/
 theorem norm_mordellG_le (k : ℕ) (σ U u y : ℝ) (hu : |u| ≤ U) :
-    ‖mordellG k σ u y‖ ≤ (2 * Real.pi * |y|) ^ k *
+    ‖mordellMomentG k σ u y‖ ≤ (2 * Real.pi * |y|) ^ k *
       Real.exp (-(Real.pi * σ * y ^ 2) + 2 * Real.pi * U * |y|) := by
-  unfold mordellG
+  unfold mordellMomentG
   rw [norm_div, norm_mul, norm_pow, norm_mordellC]
   have hc : 1 ≤ ‖Complex.cosh ((Real.pi : ℂ) * mordellTheta * (y : ℂ))‖ := one_le_norm_cosh_mordell y
   have hN := norm_mordellNum_le σ U u y hu
@@ -155,13 +155,13 @@ noncomputable def mordellDom (k : ℕ) (σ U y : ℝ) : ℝ :=
     Real.exp ((Real.pi * U) ^ 2 / (Real.pi * σ / 2))
 
 theorem mordellG_norm_le_dom (k : ℕ) (σ U u y : ℝ) (hσ : 0 < σ) (hu : |u| ≤ U) :
-    ‖mordellG k σ u y‖ ≤ mordellDom k σ U y := by
+    ‖mordellMomentG k σ u y‖ ≤ mordellDom k σ U y := by
   have h1 := norm_mordellG_le k σ U u y hu
   have e2 : Real.exp (-(Real.pi * σ * y ^ 2) + 2 * Real.pi * U * |y|) ≤
       Real.exp (-(Real.pi * σ / 2) * y ^ 2) * Real.exp ((Real.pi * U) ^ 2 / (Real.pi * σ / 2)) := by
     rw [← Real.exp_add]
     exact Real.exp_le_exp.mpr (exp_gauss_absorb σ U y hσ)
-  calc ‖mordellG k σ u y‖
+  calc ‖mordellMomentG k σ u y‖
       ≤ (2 * Real.pi * |y|) ^ k * Real.exp (-(Real.pi * σ * y ^ 2) + 2 * Real.pi * U * |y|) := h1
     _ ≤ (2 * Real.pi * |y|) ^ k *
           (Real.exp (-(Real.pi * σ / 2) * y ^ 2) * Real.exp ((Real.pi * U) ^ 2 / (Real.pi * σ / 2))) :=
@@ -183,8 +183,8 @@ theorem integrable_mordellDom (k : ℕ) (σ U : ℝ) (hσ : 0 < σ) :
 
 /-- **Differentiation under the integral sign** for the `k`-th Mordell moment, on `|u0| < U`. -/
 theorem hasDerivAt_mordellD (k : ℕ) (σ U u0 : ℝ) (hσ : 0 < σ) (hu0 : |u0| < U) :
-    HasDerivAt (fun v : ℝ => ∫ y : ℝ, mordellG k σ v y)
-      (∫ y : ℝ, mordellG (k + 1) σ u0 y) u0 := by
+    HasDerivAt (fun v : ℝ => ∫ y : ℝ, mordellMomentG k σ v y)
+      (∫ y : ℝ, mordellMomentG (k + 1) σ u0 y) u0 := by
   have hball : Metric.ball (0 : ℝ) U ∈ nhds u0 := by
     apply Metric.isOpen_ball.mem_nhds
     simpa [Real.dist_eq] using hu0
