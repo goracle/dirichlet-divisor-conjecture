@@ -5301,3 +5301,42 @@ evaluator theorem. No `N^(3/10+o(1))` conclusion is claimed yet.
 reduction module and its umbrella import are committed to `main` and
 need a targeted build followed by full `lake build`. No
 completion-percentage increase is claimed.
+
+
+## 2026-12-23 low-mode: shift-cap width for the entire-series initial workspace
+
+Added `MordellHalflineEShiftWidthBound.lean` and registered it in
+`FrequencyLocalized.lean`.
+
+For the exact half-line shift cap
+`M = 2*|u_n| + (2*K+1)*u_d`, the module proves
+
+`bitWidth(M) <= bitWidth(u_n) + bitWidth(u_d) + bitWidth(K) + 9`.
+
+It then propagates that bound through the entire-series initial-value
+construction. The square-root workspaces for
+`sqrtRatFx(p, sd, 4*sn)` and
+`sqrtRatFx(p, (M*sd)^2, 2*(vd*sn)^2)`, together with all three
+materialized radicand-product words, are bounded by
+`mordellHalflineEInitialShiftWidthEnvelope`. The new theorem
+`mordellEntireEInitialWorkspaceBitBudget_le_shiftInputs` therefore
+removes the derived shift-cap value M from this part of the workspace
+bound: only the original numerator, denominator, shift limit, and their
+binary widths remain.
+
+A generic `sqrtRatFx` workspace-to-sum inequality and explicit product
+and square width lemmas are also provided for reuse in the remaining
+rational-constructor reductions.
+
+**Remaining:** remove M from the Watson/entire rational input workspaces,
+the selector-width sum, and the E ratio/chain widths using the same
+shift-cap bit-width estimate. Then simplify the remainder workspace,
+apply the actual low-mode parameter schedule, integrate the small-`tau`
+branch, and close the global evaluator theorem. This does not yet prove
+the `N^(3/10+o(1))` bound.
+
+**Validation state:** the user's latest green build validates
+`MordellHalflineESelectorCutoffWidthSum.lean`. The new shift-width
+module and umbrella import are committed to `main` and need a targeted
+build followed by full `lake build`. No completion-percentage increase
+is claimed.
