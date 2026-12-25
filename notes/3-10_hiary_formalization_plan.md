@@ -991,3 +991,15 @@ hLambda condition 4M+j <= K/4, (c) cost accounting (O(log K) levels x O(nu) term
 V k in the boundary stop with the real nearEval sums.  Audit estimate for the middle modes overall:
 ~55% by effort / ~70% by statement count; the remaining weight is the cost field of
 MidEvaluatorFamily, the edge bands, Lemma 5.6 and global assembly.
+
+### Lemma 5.3 as formalized covers only short sums in its closed-parameter form (2026-12-24)
+
+`lemma53_closed` (explicit `nearKb/nearDb/nearEb` sizes, hence the cost ledger `CubicLemma53Cost`)
+needs `s + 1 <= l + 1` where `F = quadSumF (s+1) ..`, i.e. the quadratic sum length `s+1` is at most the
+weight degree `l + 1`.  The Phase 1 pieces integrate `F(K_i; a, b; alpha_i x)` with `K_i` up to `K`
+terms and weights `l <= 2M = O(log K)`, so that closed form does NOT apply there.  What does apply is
+the existential `lemma53_near_accuracy` / `boundary_near_accuracy` (no `s <= l`; `K >= s` only), which is
+what `phase1_main_boundary_nearEval` uses.  Consequently the cost field for the Phase 1 endpoint tables
+`T` is genuinely open: Hiary's "O(nu) weighted quadratic sums evaluated by Theorem 2.1" has to be
+expressed through `QuadraticPrefixMoment` + the quadratic evaluator with explicit counts, not through
+`CubicLemma53Cost`.  Accuracy of `T` is fine (`CubicPhase1Table` + `lemma53_near_accuracy`).
