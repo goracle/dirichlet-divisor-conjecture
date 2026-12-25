@@ -938,3 +938,14 @@ which is a (complex-slope) quadPhase integrand, not a polynomial weight.
 Plan: (A) middle band omega in [margin, 1-margin]: current Chebyshev chain (done);
 (B) end bands: expand `halfApprox` terms as x-exponentials and feed Lemma 5.5 with complex linear
 phase (needs quadPhase with complex alpha: check QuadOuter* generality) -- NOT started.
+
+### Why the edge is genuinely singular (checked in the repo)
+halfApprox = 2 sum_{l<K} (-1)^l E(sigma, u+(2l+1)/2) + R, with E(sigma,v) = int_0^inf exp(-pi sigma y^2 -
+2 pi v theta y) dy ~ 1/rate(v) = 1/(2 pi v theta) (Watson series in `watsonApprox`, leading term 1/rate).
+So K(u) has a near-pole 1/(2 pi theta (u+1/2)) at the l=0 term (and the mirror one at u->+1/2) for small sigma:
+this is why no sigma-uniform polynomial bound exists as |u| -> 1/2.  The fix is to peel the l=0 (and
+mirror) Watson terms analytically, i.e. approximate the SMOOTH remainder K(u) - 2 (E(u+1/2)+..) by
+Chebyshev (analytic in a wider strip, to be proven) and keep the explicit 1/rate-type singular piece as a
+rational weight in x (Hiary's (4.21)/(4.23) Taylor on dyadic subintervals handles exactly 1/(x+An)).
+Next concrete lemma to prove: sigma-uniform bound for M0(u) - 2 conj-theta-weighted E(sigma,u+1/2) on a
+strip reaching past u=-1/2.
