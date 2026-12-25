@@ -1003,3 +1003,18 @@ what `phase1_main_boundary_nearEval` uses.  Consequently the cost field for the 
 `T` is genuinely open: Hiary's "O(nu) weighted quadratic sums evaluated by Theorem 2.1" has to be
 expressed through `QuadraticPrefixMoment` + the quadratic evaluator with explicit counts, not through
 `CubicLemma53Cost`.  Accuracy of `T` is fine (`CubicPhase1Table` + `lemma53_near_accuracy`).
+
+### Where the Phase 1 Lead really meets Lemma 5.5 (paper check, 2026-12-24)
+
+Paper 0711.5005 §4.3 (4.15)-(4.18) and Lemma 5.5 (5.21): the integral handled by Lemma 5.5 is
+`(1/K1^j) ∫_0^K1 y^j e(c y^3 + eta y) ∫_0^w e((alpha - theta y) x - beta x^2) dx dy`, i.e. the x-integral
+carries a *Gaussian* factor `e(-beta x^2)`.  It arises only AFTER the second phase has applied the
+quadratic-reciprocity step (4.13) m0 times to `F(K; a0 + alpha0 x, b0)`, producing terms
+`D_l e(-alpha_{1,l} x - alpha_{2,l} x^2) R(K_l, a_l + alpha_l x, b_l)`.  The linear-phase expansion
+`l53G_quadSumF_expand` (CubicPhase1Expand) matches (4.17) only at m0 = 0 (alpha_2 = 0, short sum,
+boundary C2), where Lemma 5.5 is used term by term; the formalization instead uses Lemma 5.3 near
+accuracy there, which is fine.  For the main loop (C1 fails, K_m0 > Lambda) the Lead must be produced by
+iterating the reciprocity step on G0 = F(K; a + alpha x, b) BEFORE any x-expansion; the resulting
+Lemma 5.5 integrals have beta = alpha_{2,m0}.  The existing Phase 2 files (`quadOuterTermLin`,
+`Lemma55*`) are the right target; the missing glue is the (4.13)-(4.16) iteration with its D_l,
+alpha_{1,l}, alpha_{2,l} bookkeeping and stopping rule C1-C3 (not yet formalized), plus the remainders R_m.
