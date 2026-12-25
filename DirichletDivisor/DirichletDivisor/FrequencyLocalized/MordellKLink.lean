@@ -2,6 +2,7 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.MordellChebOracle
 public import DirichletDivisor.FrequencyLocalized.MordellKernelEval
+public import DirichletDivisor.FrequencyLocalized.MordellKernelParams
 
 @[expose] public section
 
@@ -86,6 +87,60 @@ theorem mordellK_phase2_poly (τ a w α aa β : ℝ) (n : ℕ) (hn : 0 < n) (hτ
     ring
   rw [e]
   exact (norm_oracle_sub_moment τ _ Kn m N Jr hτ hu1 hu2).trans (hδ j hj)
+
+theorem norm_oracle_sub_moment_params (τ u : ℝ) (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4)
+    (hu0 : -(1 / 2) ≤ u) (hu1 : u ≤ 1 / 2) (p L : ℕ) (hL : 1 ≤ 2 ^ L * (2 * τ)) :
+    ‖(starRingEnd ℂ) mordellTheta * (starRingEnd ℂ)
+        (mordellKApprox τ u (11 * (p + 7)) (7 * (p + L + 4 + 11 * (p + 7)) + (6 + 11 * (p + 7)))
+          (p + L + 4 + 11 * (p + 7)) (p + 7)) - mordellMomentC (2 * τ) (u : ℂ)‖ ≤
+      (1 / 2 : ℝ) ^ p := by
+  rw [mordellMomentC_eq_conj_K, ← mul_sub, norm_mul, ← map_sub]
+  have hθ : ‖(starRingEnd ℂ) mordellTheta‖ = 1 := by
+    rw [RCLike.norm_conj, norm_mordellTheta_one]
+  rw [hθ, one_mul, RCLike.norm_conj]
+  exact mordellK_params τ u hτ hτ4 hu0 hu1 p L hL
+
+/-- **Phase 2 boundary polynomial at accuracy `2^{-p}` per node**, with all evaluator parameters
+linear in `p + L` (`2^{-L} ≤ 2τ`). -/
+theorem mordellK_phase2_poly_params (τ a w α aa β : ℝ) (n : ℕ) (hn : 0 < n) (hτ : 0 < τ)
+    (hτ4 : τ ≤ 1 / 4) (hα : 0 ≤ α) (hw : 0 < w)
+    (hU : 2 * (|a| + 9 / 8 * (α * w)) < Real.sqrt 2 / 2) (p L : ℕ)
+    (hL : 1 ≤ 2 ^ L * (2 * τ)) :
+    ‖(∫ x in (0 : ℝ)..w, mordellMomentC (2 * τ) ((a + α * x : ℝ) : ℂ) * quadPhase aa β (x : ℂ)) -
+        quadPolyInner aa β w
+          (fun r => (∑ k ∈ range n, C (chebSampleV n
+              (fun j => (starRingEnd ℂ) mordellTheta * (starRingEnd ℂ)
+                (mordellKApprox τ (a + α * w * chebNode n j) (11 * (p + 7))
+                  (7 * (p + L + 4 + 11 * (p + 7)) + (6 + 11 * (p + 7)))
+                  (p + L + 4 + 11 * (p + 7)) (p + 7))) k) * chebP k).coeff r / (w : ℂ) ^ r)
+          ((∑ k ∈ range n, C (chebSampleV n
+              (fun j => (starRingEnd ℂ) mordellTheta * (starRingEnd ℂ)
+                (mordellKApprox τ (a + α * w * chebNode n j) (11 * (p + 7))
+                  (7 * (p + L + 4 + 11 * (p + 7)) + (6 + 11 * (p + 7)))
+                  (p + L + 4 + 11 * (p + 7)) (p + 7))) k) * chebP k).natDegree + 1)‖ ≤
+      (12 * (8 / mordellDecayRate (|a| + 9 / 8 * (α * w))) * (1 / 2 : ℝ) ^ n +
+        2 * n * (1 / 2 : ℝ) ^ p) * w := by
+  refine mordellMomentC_oracle_quadPoly (2 * τ) a w α aa β n hn (by linarith) hα hw hU _
+    ((1 / 2 : ℝ) ^ p) ?_
+  intro j hj
+  have hx := chebNode_mem n j
+  have hαw : 0 ≤ α * w := mul_nonneg hα hw.le
+  have hnode : α * w * chebNode n j ≤ α * w := by nlinarith [hx.2]
+  have hnode0 : 0 ≤ α * w * chebNode n j := mul_nonneg hαw hx.1
+  have hs : Real.sqrt 2 < 2 := by
+    rw [Real.sqrt_lt' (by norm_num)]; norm_num
+  have h9 : 0 ≤ α * w := hαw
+  have hb : |a| + α * w < 1 / 2 := by
+    nlinarith [abs_nonneg a]
+  have e : mordellSampleFn (2 * τ) a (α * w) ((chebNode n j : ℝ) : ℂ) =
+      mordellMomentC (2 * τ) ((a + α * w * chebNode n j : ℝ) : ℂ) := by
+    unfold mordellSampleFn
+    congr 1
+    push_cast
+    ring
+  rw [e]
+  exact norm_oracle_sub_moment_params τ _ hτ hτ4 (by linarith [neg_abs_le a])
+    (by linarith [le_abs_self a]) p L hL
 
 end ThreeTen
 end DirichletDivisor
