@@ -179,6 +179,7 @@ import DirichletDivisor.FrequencyLocalized.CubicPhase1Boundary
 import DirichletDivisor.FrequencyLocalized.CubicPhase1EM
 import DirichletDivisor.FrequencyLocalized.CubicPhase1Levels
 import DirichletDivisor.FrequencyLocalized.CubicPhase1Rescale
+import DirichletDivisor.FrequencyLocalized.CubicPhase1EMEndpoints
 import DirichletDivisor.FrequencyLocalized.QuadI1MassChain
 import DirichletDivisor.FrequencyLocalized.QuadI1FullMass
 import DirichletDivisor.FrequencyLocalized.AiryPieces
