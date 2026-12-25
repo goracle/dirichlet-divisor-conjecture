@@ -882,3 +882,22 @@ polynomial in it. Need a geometrically convergent rule. Options: (1) trapezoid o
 half-width d ≈ √2/4 from poles of 1/cosh(πθy)); Lean proof via Mathlib Poisson summation or contour shift, heavy;
 (2) Gauss/Clenshaw-Curtis on [-Y,Y] with Bernstein-ellipse bound; (3) closed forms for the u-Taylor coefficients at a=0
 (Euler-number type) and perturb in σ. Decide before building the bit-cost model.
+
+## 2026-12-24 (late): evaluator decision RESOLVED — Chebyshev value-only route
+
+Supersedes the "evaluator decision pending" section and the Riemann-sum/Taylor chain
+(MordellQuadrature, MordellCoeffQuadrature, MordellPolyApprox*, MordellAssembly*), which stay
+as unused fallback.
+
+Chain (all 0 sorry, on main):
+- `ChebInterp` (root): Chebyshev-node interpolation, `chebInterp_error` ≤ 12·M·2^{-n} on [0,1].
+- `MordellChebApprox` / `MordellChebSample`: M₀(a+αx) analytic on a Bernstein ellipse
+  (needs 2(|a|+9/8·αw) < √2/2) ⇒ node-sample polynomial Q within 12(8/c)2^{-n}.
+- `MordellChebOracle`: node values only need accuracy δ; error grows by 2nδ.
+- `MordellKLink`: M₀(2τ,u) = conj θ · conj K(τ,u); `mordellK_phase2_poly_params` plugs in
+  `mordellKApprox` with `mordellK_params` (K,m,N,Jr linear in p+L). Final error
+  (12(8/c)2^{-n} + 2n·2^{-p})·w, so n,p = O(log 1/ε).
+
+Remaining: bit-cost model; Phase 1 α₀-scaling (4.5)–(4.9); glue of (4.24) to Lemma 5.5
+`quadPowInt` per-k sums (needs monomial coefficient size, i.e. ℓ¹ bound for the sample-based
+polynomial, not yet proven); ThetaNormalize integer-shift breakpoints for z=a+αx.
