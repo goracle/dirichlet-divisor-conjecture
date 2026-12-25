@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.CubicPhase1EM
+public import DirichletDivisor.FrequencyLocalized.CubicEMMainContinuous
 
 @[expose] public section
 
@@ -37,6 +38,17 @@ theorem phase1_level_EM_hyp (Λ Kreal c₀ : ℝ) (hΛ : 48 ≤ Λ) (hc : 0 ≤ 
     calc phase1c c₀ i * (K : ℝ) ^ 2 ≤ phase1c c₀ i * phase1N Kreal i ^ 2 := by gcongr
       _ ≤ 1 / Λ := hcN
       _ ≤ 1 / 48 := by gcongr
+
+/-- `cubicS_EM_split` with the integrability hypothesis discharged by `cubicEMMain_continuous`. -/
+theorem cubicS_EM_split' (G : ℝ → ℂ) (hG : Continuous G) (B : ℝ)
+    (hB : ∀ x : ℝ, |x| ≤ 3 / 4 → ‖G x‖ ≤ B) (K j : ℕ) (hK : 4 ≤ K) (c : ℝ)
+    (hc : |c| * (K : ℝ) ^ 2 ≤ 1 / 48) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < Real.exp (-1))
+    {M : ℕ} (hM1 : 1 ≤ M) (hM : 8 * Real.log ((K : ℝ) / ε) ≤ (M : ℝ))
+    (hΛ : 4 * (M : ℝ) + j ≤ (K : ℝ) / 4) {u v : ℝ} (hu : |u| ≤ 3 / 4) (hv : |v| ≤ 3 / 4) :
+    ‖((K : ℂ) ^ j)⁻¹ * cubicS G (K + 1) j c u v -
+        ∫ x in u..v, G x * cubicEMMain K j M x c‖ ≤ B * ε * |v - u| :=
+  cubicS_EM_split G hG B hB K j hK c hc hε0 hε1 hM1 hM hΛ hu hv
+    ((hG.mul (cubicEMMain_continuous K j M (by omega) c)).intervalIntegrable _ _)
 
 end ThreeTen
 end DirichletDivisor
