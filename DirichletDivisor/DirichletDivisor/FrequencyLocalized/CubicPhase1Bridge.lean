@@ -54,5 +54,69 @@ theorem phase1_level_len_cond (Λ c₀ : ℝ) (R s : ℕ) (hΛ : 48 ≤ Λ) (hc 
   obtain ⟨h4, hcK⟩ := phase1_level_EM_hyp Λ _ c₀ hΛ hc m hmin i hi K hKN
   exact ⟨K, hK, h4, by simpa [phase1c] using hcK⟩
 
+/-- **Level `i` edge pieces, all side conditions discharged.**  There is `K` with
+`2^(R-i)·s = K+1` such that, for any parameters and evaluator data, `K^{-j}·phase1Edge i` is
+approximated as in `phase1_edge_error`. -/
+theorem phase1_level_edge_error (G₀ : ℝ → ℂ) (hG : Continuous G₀) (B : ℝ)
+    (hB : ∀ x, ‖G₀ x‖ ≤ B) (Λ c₀ : ℝ) (R s j : ℕ) (hΛ : 48 ≤ Λ) (hc : 0 ≤ c₀) (m : ℕ)
+    (hmin : ∀ i < m, ¬(phase1N (((2 ^ R * s : ℕ)) : ℝ) i < Λ ∨
+      1 / Λ < phase1c c₀ i * phase1N (((2 ^ R * s : ℕ)) : ℝ) i ^ 2))
+    (i : ℕ) (hi : i < m) (hiR : i ≤ R) :
+    ∃ K : ℕ, 2 ^ (R - i) * s = K + 1 ∧ 4 ≤ K ∧
+      ∀ (ε : ℝ) (hε0 : 0 < ε) (hε1 : ε < Real.exp (-1)) (M : ℕ) (hM1 : 1 ≤ M)
+        (hM : 8 * Real.log ((K : ℝ) / ε) ≤ (M : ℝ)) (hΛ' : 4 * (M : ℝ) + j ≤ (K : ℝ) / 4)
+        (η δ : ℝ) (T₁ T₃ : ℝ → ℕ → ℂ) (L₁ L₃ : ℂ)
+        (hT10 : ∀ l ≤ 2 * M, ‖T₁ 0 l - l53G (phase1G G₀ i) l 0 (-1 / 2) (-1 / 4)‖ ≤ η)
+        (hT1K : ∀ l ≤ 2 * M,
+          ‖T₁ (K : ℝ) l - l53G (phase1G G₀ i) l (K : ℝ) (-1 / 2) (-1 / 4)‖ ≤ η)
+        (hL1 : ‖L₁ - ∫ x in (-1 / 2 : ℝ)..(-1 / 4), phase1G G₀ i x *
+          (∫ y in (0 : ℝ)..(K : ℝ), cubicIntegrand K j x (8 ^ i * c₀) y)‖ ≤ δ)
+        (hT30 : ∀ l ≤ 2 * M, ‖T₃ 0 l - l53G (phase1G G₀ i) l 0 (1 / 4) (1 / 2)‖ ≤ η)
+        (hT3K : ∀ l ≤ 2 * M,
+          ‖T₃ (K : ℝ) l - l53G (phase1G G₀ i) l (K : ℝ) (1 / 4) (1 / 2)‖ ≤ η)
+        (hL3 : ‖L₃ - ∫ x in (1 / 4 : ℝ)..(1 / 2), phase1G G₀ i x *
+          (∫ y in (0 : ℝ)..(K : ℝ), cubicIntegrand K j x (8 ^ i * c₀) y)‖ ≤ δ),
+        ‖((K : ℂ) ^ j)⁻¹ * phase1Edge G₀ R s j c₀ i -
+            ((L₁ + cubicEndpointsApprox K j M (8 ^ i * c₀) T₁) +
+              (L₃ + cubicEndpointsApprox K j M (8 ^ i * c₀) T₃))‖ ≤
+          2 * (B * ε * (1 / 4) + η * cubicEndpointsWeight K j M (8 ^ i * c₀) + δ) := by
+  obtain ⟨K, hlen, h4, hcK⟩ := phase1_level_len_cond Λ c₀ R s hΛ hc m hmin i hi hiR
+  refine ⟨K, hlen, h4, fun ε hε0 hε1 M hM1 hM hΛ' η δ T₁ T₃ L₁ L₃ hT10 hT1K hL1 hT30 hT3K hL3 => ?_⟩
+  have := phase1_edge_error (phase1G G₀ i) (phase1G_continuous G₀ hG i) B
+    (fun x _ => phase1G_norm_le G₀ B hB i x) K j h4 (8 ^ i * c₀) hcK hε0 hε1 hM1 hM hΛ' η δ
+    T₁ T₃ L₁ L₃ hT10 hT1K hL1 hT30 hT3K hL3
+  unfold phase1Edge
+  rw [hlen]
+  exact this
+
+/-- **Level `i` piece `S₄`, all side conditions discharged.** -/
+theorem phase1_level_four_error (G₀ : ℝ → ℂ) (hG : Continuous G₀) (B : ℝ)
+    (hB : ∀ x, ‖G₀ x‖ ≤ B) (Λ c₀ : ℝ) (R s j : ℕ) (hΛ : 48 ≤ Λ) (hc : 0 ≤ c₀) (m : ℕ)
+    (hmin : ∀ i < m, ¬(phase1N (((2 ^ R * s : ℕ)) : ℝ) i < Λ ∨
+      1 / Λ < phase1c c₀ i * phase1N (((2 ^ R * s : ℕ)) : ℝ) i ^ 2))
+    (i : ℕ) (hi : i < m) (hiR : i ≤ R) :
+    ∃ K : ℕ, 2 ^ (R - i) * s = K + 1 ∧ 4 ≤ K ∧
+      ∀ (ε : ℝ) (hε0 : 0 < ε) (hε1 : ε < Real.exp (-1)) (M : ℕ) (hM1 : 1 ≤ M)
+        (hM : 8 * Real.log ((K : ℝ) / ε) ≤ (M : ℝ)) (hΛ' : 4 * (M : ℝ) + j ≤ (K : ℝ) / 4)
+        (η δ : ℝ) (T : ℝ → ℕ → ℂ) (L : ℂ)
+        (hT0 : ∀ l ≤ 2 * M,
+          ‖T 0 l - l53G (fun y => phase1G G₀ i (y - 1 / 2)) l 0 (1 / 4) (3 / 4)‖ ≤ η)
+        (hTK : ∀ l ≤ 2 * M,
+          ‖T (K : ℝ) l - l53G (fun y => phase1G G₀ i (y - 1 / 2)) l (K : ℝ) (1 / 4) (3 / 4)‖ ≤ η)
+        (hL : ‖L - ∫ x in (1 / 4 : ℝ)..(3 / 4), phase1G G₀ i (x - 1 / 2) *
+          (∫ y in (0 : ℝ)..(K : ℝ), cubicIntegrand K j x (8 ^ i * c₀) y)‖ ≤ δ),
+        ‖((K : ℂ) ^ j)⁻¹ * phase1Four G₀ R s j c₀ i -
+            (L + cubicEndpointsApprox K j M (8 ^ i * c₀) T)‖ ≤
+          B * ε * (1 / 2) + η * cubicEndpointsWeight K j M (8 ^ i * c₀) + δ := by
+  obtain ⟨K, hlen, h4, hcK⟩ := phase1_level_len_cond Λ c₀ R s hΛ hc m hmin i hi hiR
+  refine ⟨K, hlen, h4, fun ε hε0 hε1 M hM1 hM hΛ' η δ T L hT0 hTK hL => ?_⟩
+  have := phase1_four_error (fun y => phase1G G₀ i (y - 1 / 2))
+    ((phase1G_continuous G₀ hG i).comp (continuous_id.sub continuous_const)) B
+    (fun x _ => phase1G_norm_le G₀ B hB i _) K j h4 (8 ^ i * c₀) hcK hε0 hε1 hM1 hM hΛ' η δ
+    T L hT0 hTK hL
+  unfold phase1Four
+  rw [hlen]
+  exact this
+
 end ThreeTen
 end DirichletDivisor
