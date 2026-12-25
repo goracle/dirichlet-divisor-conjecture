@@ -186,6 +186,7 @@ import DirichletDivisor.FrequencyLocalized.CubicPhase1Level
 import DirichletDivisor.FrequencyLocalized.CubicPhase1Bridge
 import DirichletDivisor.FrequencyLocalized.CubicPhase1Stop2
 import DirichletDivisor.FrequencyLocalized.CubicPhase1Table
+import DirichletDivisor.FrequencyLocalized.CubicPhase1Lead
 import DirichletDivisor.FrequencyLocalized.QuadI1MassChain
 import DirichletDivisor.FrequencyLocalized.QuadI1FullMass
 import DirichletDivisor.FrequencyLocalized.AiryPieces
