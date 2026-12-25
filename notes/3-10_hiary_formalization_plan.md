@@ -901,3 +901,24 @@ Chain (all 0 sorry, on main):
 Remaining: bit-cost model; Phase 1 α₀-scaling (4.5)–(4.9); glue of (4.24) to Lemma 5.5
 `quadPowInt` per-k sums (needs monomial coefficient size, i.e. ℓ¹ bound for the sample-based
 polynomial, not yet proven); ThetaNormalize integer-shift breakpoints for z=a+αx.
+
+## 2026-12-24 (night): Phase 2 glue chain done; the |u| -> 1/2 edge problem
+
+Done (0 sorry, on main): ChebSampleL1 (l1 bound of sampled poly), QuadOuterPolyGlue
+(`quadOuter_poly_glue`: weight within eps of poly on [0,w] => double integral within eps*w*K^(j+1)
+of sum p_r quadPowInt), MordellPhase2Outer/Final (+ `Re` strip-radius versions):
+`mordell_outer_evaluator_glue(_re)` with the concrete `mordellKApprox` oracle, node error 2^-p.
+MordellReStrip: only Re(u*theta) matters, so the sigma-uniform bound holds for |Re(u theta)| <= R,
+2R < sqrt2/2, i.e. real centres |a| < 1/2 (not sqrt2/4).
+
+OPEN DESIGN ISSUE (found while planning the breakpoint partition, item (b)):
+the uniform bound on M0(u) = conj(theta) conj K needs |Re(u theta)| < sqrt2/4, i.e. REAL |u| < 1/2
+strictly, and it genuinely degrades as |u| -> 1/2 (sigma-uniformly).  A piece [u_l,u_r] inside
+[m-1/2, m+1/2] whose Bernstein ellipse sticks out past the half-integer has no uniform bound.
+Splitting at half-integer breakpoints does not help: near a breakpoint the ellipse leaves the strip.
+Options: (1) use two overlapping m choices per piece (the reduction `thetaSum_reduction` is exact for
+ALL m, so m is free; but a piece with u within ~margin of a half-integer is handled by neither
+choice -- the real gap); (2) use the diff2 recurrence mordellK_diff2 / MordellShift to move u by
+sigma=2*tau steps, which has no integer jump; (3) check Hiary's actual stopping rule (C1-C3 in
+0711.5005 4.2): the floor condition C3 may be exactly what keeps u away from half-integers.
+Resolve before building the partition lemma.
