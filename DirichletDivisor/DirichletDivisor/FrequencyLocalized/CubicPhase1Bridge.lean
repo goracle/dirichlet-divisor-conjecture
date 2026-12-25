@@ -118,5 +118,42 @@ theorem phase1_level_four_error (G₀ : ℝ → ℂ) (hG : Continuous G₀) (B :
   rw [hlen]
   exact this
 
+theorem norm_unnormalize (Kc : ℝ) (hK : 0 < Kc) (j : ℕ) (X Y : ℂ) (e : ℝ)
+    (h : ‖((Kc : ℂ) ^ j)⁻¹ * X - Y‖ ≤ e) : ‖X - (Kc : ℂ) ^ j * Y‖ ≤ Kc ^ j * e := by
+  have hne : ((Kc : ℂ) ^ j) ≠ 0 := pow_ne_zero _ (by exact_mod_cast hK.ne')
+  have : X - (Kc : ℂ) ^ j * Y = (Kc : ℂ) ^ j * (((Kc : ℂ) ^ j)⁻¹ * X - Y) := by
+    field_simp
+  rw [this, norm_mul]
+  have hn : ‖(Kc : ℂ) ^ j‖ = Kc ^ j := by
+    rw [norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hK]
+  rw [hn]
+  exact mul_le_mul_of_nonneg_left h (by positivity)
+
+/-- **Phase 1 total error, from normalised level bounds.**  `Kc i` is the level-`i` sum length
+parameter (`K_i`); the level bounds are the `K_i^{-j}`-normalised ones of
+`phase1_level_edge_error` / `phase1_level_four_error`. -/
+theorem phase1_total_normalized (G₀ : ℝ → ℂ) (R s j : ℕ) (c : ℝ) (hG : Continuous G₀) (r : ℕ)
+    (hr : r ≤ R) (Kc : ℕ → ℝ) (hKc : ∀ i, 0 < Kc i) (Eh Fh : ℕ → ℂ) (e f : ℕ → ℝ)
+    (hE : ∀ i < r, ‖((Kc (i + 1) : ℂ) ^ j)⁻¹ * phase1Edge G₀ R s j c (i + 1) - Eh i‖ ≤ e i)
+    (hF : ∀ i < r, ‖((Kc i : ℂ) ^ j)⁻¹ * phase1Four G₀ R s j c i - Fh i‖ ≤ f i) :
+    ‖phase1Main G₀ R s j c 0 - 2 ^ (r * j) * phase1Main G₀ R s j c r -
+        ∑ i ∈ Finset.range r, 2 ^ (i * j) *
+          (2 ^ j * ((Kc (i + 1) : ℂ) ^ j * Eh i) - (Kc i : ℂ) ^ j * Fh i)‖ ≤
+      ∑ i ∈ Finset.range r, 2 ^ (i * j) * (2 ^ j * (Kc (i + 1) ^ j * e i) + Kc i ^ j * f i) := by
+  refine phase1_total_error G₀ R s j c hG r hr
+    (fun i => 2 ^ j * ((Kc (i + 1) : ℂ) ^ j * Eh i)) (fun i => (Kc i : ℂ) ^ j * Fh i)
+    (fun i => 2 ^ j * (Kc (i + 1) ^ j * e i)) (fun i => Kc i ^ j * f i) ?_ ?_
+  · intro i hi
+    have h := norm_unnormalize (Kc (i + 1)) (hKc _) j _ _ _ (hE i hi)
+    have e2 : (2 : ℂ) ^ j * phase1Edge G₀ R s j c (i + 1) - 2 ^ j * ((Kc (i + 1) : ℂ) ^ j * Eh i) =
+        2 ^ j * (phase1Edge G₀ R s j c (i + 1) - (Kc (i + 1) : ℂ) ^ j * Eh i) := by ring
+    show ‖(2 : ℂ) ^ j * phase1Edge G₀ R s j c (i + 1) - 2 ^ j * ((Kc (i + 1) : ℂ) ^ j * Eh i)‖ ≤ _
+    rw [e2, norm_mul]
+    have : ‖(2 : ℂ) ^ j‖ = 2 ^ j := by simp
+    rw [this]
+    exact mul_le_mul_of_nonneg_left h (by positivity)
+  · intro i hi
+    exact norm_unnormalize (Kc i) (hKc _) j _ _ _ (hF i hi)
+
 end ThreeTen
 end DirichletDivisor
