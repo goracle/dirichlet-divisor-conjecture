@@ -970,3 +970,24 @@ BITS of working precision (recurrence amplification), i.e. polylog bit cost, not
 operation count.  So the caveat is benign for the bit-cost model: carry a precision term
 p_extra = O(n log K) in the cost accounting.  `DyadicTaylor` (1/(A+x) Taylor) is then only needed for
 the (4.21) boundary terms.
+
+## 2026-12-24: Phase 1 (4.5)-(4.9) closed chain (Claude)
+
+New files (all built clean, 0 sorry, in the umbrella): `CubicPhase1Step` (halving identity (4.6)),
+`CubicPhase1Integral`, `CubicPhase1Recursion` (S2 recursion (4.7) with S1/S3/S4 pieces),
+`CubicPhase1Iterate` (unroll r levels), `CubicPhase1Stop` (N_m, c_m, alpha_m bookkeeping),
+`CubicPhase1Exists` (stop exists within log2 K steps, cN^2 <= 2/Lambda), `CubicPhase1Ranges` ((4.9)
+ranges, non-boundary stop), `CubicPhase1Boundary` (N_m < Lambda via Lemma 5.3 near regime),
+`CubicPhase1EM` + `CubicPhase1Levels` (EM step for general continuous G; integrability discharged;
+per-level EM hypotheses for Lambda >= 48), `CubicPhase1Rescale` (slope-alpha -> l53Obj),
+`CubicPhase1EMEndpoints` / `CubicPhase1EMApprox` (endpoint decomposition and error propagation for
+arbitrary continuous G, generated from the slope-one files), `CubicPhase1Piece`, `CubicPhase1Level`,
+`CubicPhase1Bridge` (level theorems with all side conditions discharged; `phase1_total_normalized`),
+`CubicPhase1Stop2` (boundary stop: main m = sum of boundary integrals).
+
+Still open for Phase 1: (a) evaluator data per piece (T from lemma53_closed via weighted_rescale; Lead
+from the Lemma 5.5 Airy/Mordell chain), (b) parameter choices eps, M, eta, delta per level and the
+hLambda condition 4M+j <= K/4, (c) cost accounting (O(log K) levels x O(nu) terms), (d) instantiating
+V k in the boundary stop with the real nearEval sums.  Audit estimate for the middle modes overall:
+~55% by effort / ~70% by statement count; the remaining weight is the cost field of
+MidEvaluatorFamily, the edge bands, Lemma 5.6 and global assembly.
