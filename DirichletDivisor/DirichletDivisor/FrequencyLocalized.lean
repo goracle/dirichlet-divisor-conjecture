@@ -174,6 +174,7 @@ import DirichletDivisor.FrequencyLocalized.CubicPhase1Stop
 import DirichletDivisor.FrequencyLocalized.CubicPhase1Recursion
 import DirichletDivisor.FrequencyLocalized.CubicPhase1Iterate
 import DirichletDivisor.FrequencyLocalized.CubicPhase1Exists
+import DirichletDivisor.FrequencyLocalized.CubicPhase1Ranges
 import DirichletDivisor.FrequencyLocalized.QuadI1MassChain
 import DirichletDivisor.FrequencyLocalized.QuadI1FullMass
 import DirichletDivisor.FrequencyLocalized.AiryPieces
