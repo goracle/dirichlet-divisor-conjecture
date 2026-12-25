@@ -949,3 +949,15 @@ Chebyshev (analytic in a wider strip, to be proven) and keep the explicit 1/rate
 rational weight in x (Hiary's (4.21)/(4.23) Taylor on dyadic subintervals handles exactly 1/(x+An)).
 Next concrete lemma to prove: sigma-uniform bound for M0(u) - 2 conj-theta-weighted E(sigma,u+1/2) on a
 strip reaching past u=-1/2.
+
+## 2026-12-24 (night 2): middle-band chain complete; size accounting caveat
+Done: QuadPieceSplit (recentre + equal pieces), QuadOuterPieces (`outer_pieces_glue`),
+MordellPhase2Pieces (`mordell_outer_pieces_middle`: error N(12(8/c0)2^-n + 2n 2^-p) h K^(j+1)),
+MordellPhase2Size (`piece_combination_size`: |sum_r Q.coeff r/h^r quadPowInt r j| <= S(15M(L/2)^n+3 d L^n)
+given quadPowInt r j <= B_r <= S h^r).
+CAVEAT (checked against (4.16),(4.24)-(4.25) of 0711.5005): beta = alpha_2 only satisfies 1/K^3 <= |alpha_2|,
+so T = theta/(2 beta) can be ~K^3, and the powBound recursion has growth factor (A+T rho)/h per degree.
+Over n = O(log 1/eps) = O(log K) degrees this gives S ~ (K^3 rho/h)^n = K^{O(log K)}, i.e. QUASI-polynomial,
+not polylog.  So the crude `powBound` size route cannot be the final accounting; Hiary avoids it by Taylor
+on dyadic subintervals (4.23), where the 1/(An)^r factors make successive terms decay.  The error theorems
+above are unaffected (they do not use S); only the COST/size bound needs the dyadic refinement.
