@@ -922,3 +922,19 @@ choice -- the real gap); (2) use the diff2 recurrence mordellK_diff2 / MordellSh
 sigma=2*tau steps, which has no integer jump; (3) check Hiary's actual stopping rule (C1-C3 in
 0711.5005 4.2): the floor condition C3 may be exactly what keeps u away from half-integers.
 Resolve before building the partition lemma.
+
+### Resolution attempt for the |u|->1/2 edge (read 0711.5005 §4.2, (4.13)-(4.23))
+Hiary never polynomial-approximates K near the ends of the fractional range.  He splits [-1/4,1/4)
+into <= 4 pieces [w,z) on which floor(a+alpha x+2bK) and ceil(a+alpha x) are constant, writes
+omega = {a+alpha x+2bK} = lambda + alpha x (and omega_1 = lambda' - alpha x), and expands R as an
+O(Lambda)-term combination of (4.20) x^r, x^r e(alpha x K), Gaussians; (4.21) boundary integrals;
+(4.22) omega^r exp(2 pi i omega L - 2 pi omega R) -- EXPLICIT exponentials in omega, hence in x, with
+omega in [0,1] and the 1-omega / omega_1 variants covering both ends.  (4.21) is handled by Taylor
+on dyadic subintervals (4.23) with 2b/(w1 (x+An)) -- that is where polynomial weights x^r enter.
+So: polynomial (Chebyshev) approximation of K is only justified for omega bounded away from 0 and 1
+(|u| <= 1/2 - margin).  Near the ends the right object is the explicit Mordell/Watson series
+`halfApprox` (MordellSeries/MordellHalfFixedPoint): each term is exp(linear/quadratic in u), i.e. in x,
+which is a (complex-slope) quadPhase integrand, not a polynomial weight.
+Plan: (A) middle band omega in [margin, 1-margin]: current Chebyshev chain (done);
+(B) end bands: expand `halfApprox` terms as x-exponentials and feed Lemma 5.5 with complex linear
+phase (needs quadPhase with complex alpha: check QuadOuter* generality) -- NOT started.
