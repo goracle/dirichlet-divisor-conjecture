@@ -961,3 +961,12 @@ Over n = O(log 1/eps) = O(log K) degrees this gives S ~ (K^3 rho/h)^n = K^{O(log
 not polylog.  So the crude `powBound` size route cannot be the final accounting; Hiary avoids it by Taylor
 on dyadic subintervals (4.23), where the 1/(An)^r factors make successive terms decay.  The error theorems
 above are unaffected (they do not use S); only the COST/size bound needs the dyadic refinement.
+
+### Correction to the size caveat (re-read (4.19)-(4.23))
+Hiary DOES use plain x^r weights with r <= 1000 nu(K,eps) = O(log K) on pieces [w,z) (4.20),(4.22), "by a
+direct application of lemma 5.5"; only (4.21) needs the dyadic Taylor (4.23).  So the middle-band route is
+Hiary's route.  The size bound S ~ (K^3 rho/h)^n = K^{O(log K)} = 2^{O(log^2 K)} costs only O(log^2 K) EXTRA
+BITS of working precision (recurrence amplification), i.e. polylog bit cost, not a quasi-polynomial
+operation count.  So the caveat is benign for the bit-cost model: carry a precision term
+p_extra = O(n log K) in the cost accounting.  `DyadicTaylor` (1/(A+x) Taylor) is then only needed for
+the (4.21) boundary terms.
