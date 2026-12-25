@@ -163,6 +163,7 @@ import DirichletDivisor.FrequencyLocalized.MordellPhase2Final
 import DirichletDivisor.FrequencyLocalized.MordellReStrip
 import DirichletDivisor.FrequencyLocalized.MordellPhase2OuterRe
 import DirichletDivisor.FrequencyLocalized.MordellPhase2FinalRe
+import DirichletDivisor.FrequencyLocalized.QuadPieceSplit
 import DirichletDivisor.FrequencyLocalized.QuadI1MassChain
 import DirichletDivisor.FrequencyLocalized.QuadI1FullMass
 import DirichletDivisor.FrequencyLocalized.AiryPieces
