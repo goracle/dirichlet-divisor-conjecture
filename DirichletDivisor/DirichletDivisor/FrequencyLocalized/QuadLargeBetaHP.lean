@@ -487,4 +487,69 @@ theorem lb_large_beta_final (c η : ℝ) (j : ℕ) (α s β w w' g K B εG εo �
     linarith
   linarith
 
+/-- **Large-β lemma for `θ < 0`, existence form.**  For every target `δ`, under the regime hypothesis
+`10 B K ≤ δ · (2βw)`, there are oracle accuracies `εG, εo > 0` and a depth `N` such that the Airy
+oracles at those accuracies yield the integral to within `δ`. -/
+theorem lb_large_beta_exists (c η : ℝ) (j : ℕ) (α s β w K B δ : ℝ)
+    (hs : 0 < s) (hβ : 0 < β) (hw : 0 < w) (hK : 0 ≤ K) (hB0 : 0 ≤ B) (hδ : 0 < δ)
+    (hreg : 10 * B * K ≤ δ * (2 * β * w)) :
+    ∃ (N : ℕ) (εG εo : ℝ), 0 < εG ∧ 0 < εo ∧ (
+      (∀ y ∈ Set.uIcc 0 K, ‖airyPhaseTerm c 0 η 0 j y‖ ≤ B) →
+      (∀ y ∈ Set.uIcc 0 K, ‖airyPhaseTerm c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) j y‖ ≤ B) →
+      (∀ a' b' : ℝ, a' ∈ Set.uIcc 0 K → b' ∈ Set.uIcc 0 K → a' ≤ b' →
+        AiryApprox c (s ^ 2 / (4 * β)) (η + α * s / (2 * β)) (α ^ 2 / (4 * β)) j a' b' εG) →
+      (∀ a' b' : ℝ, a' ∈ Set.uIcc 0 K → b' ∈ Set.uIcc 0 K → a' ≤ b' → ∀ m : ℕ, m < N →
+        AiryApprox c 0 η 0 (j + m) a' b' εo) →
+      (∀ a' b' : ℝ, a' ∈ Set.uIcc 0 K → b' ∈ Set.uIcc 0 K → a' ≤ b' → ∀ m : ℕ, m < N →
+        AiryApprox c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) (j + m) a' b' εo) →
+      ∃ V : ℂ, ‖(∫ y in (0 : ℝ)..K, lbTerm c η j α s β w y) - V‖ ≤ δ) := by
+  have hsq : 0 < Real.sqrt β := Real.sqrt_pos.2 hβ
+  set ε1 := δ / 40 with hε1d
+  have hε1 : 0 < ε1 := by positivity
+  set g := δ * s * Real.sqrt β / (80 * B + 1) with hgd
+  have hg : 0 < g := by positivity
+  set w' := (10 * B * K + 1) / (δ * β) with hw'd
+  have hw' : 0 < w' := by positivity
+  set σG := Real.sqrt (Real.pi / (2 * Real.pi * β)) with hσG
+  have hσG0 : 0 ≤ σG := Real.sqrt_nonneg _
+  set εG := δ / (5 * (σG + 1)) with hεGd
+  have hεG : 0 < εG := by positivity
+  obtain ⟨N0, hN0⟩ := sweep_N_exists B s (2 * (1 + s * K / g)) ε1 hB0 hs hε1
+  set N := N0
+  set εo := ε1 * (2 * Real.pi * g) /
+      ((2 * (1 + s * K / g) + 1) * (∑ k ∈ Finset.range N, (s * (1 + K) / g) ^ k + 1)) with hεod
+  have hS : 0 ≤ ∑ k ∈ Finset.range N, (s * (1 + K) / g) ^ k :=
+    Finset.sum_nonneg (fun k _ => by positivity)
+  have hεo : 0 < εo := by positivity
+  refine ⟨N, εG, εo, hεG, hεo, fun hB1 hB2 hG hor1 hor2 => ?_⟩
+  have key := lb_large_beta_final c η j α s β w w' g K B εG εo ε1 N hs hβ hw hw' hg hK hB0 hεG.le
+    hεo.le hε1 hB1 hB2 hG hor1 hor2 (fun m hm hmn => hN0 N le_rfl m hm hmn) le_rfl
+  obtain ⟨V, hV⟩ := key
+  refine ⟨V, hV.trans ?_⟩
+  have t1 : 8 * ε1 = δ / 5 := by rw [hε1d]; ring
+  have t2 : 2 * (B * K / (2 * β * w)) ≤ δ / 5 := by
+    have : B * K / (2 * β * w) ≤ δ / 10 := by
+      rw [div_le_iff₀ (by positivity)]; linarith
+    linarith
+  have t3 : 4 * (B * K / (2 * β * w')) ≤ δ / 5 := by
+    have h2 : 2 * β * w' = 2 * (10 * B * K + 1) / δ := by
+      rw [hw'd]; field_simp
+    rw [h2]
+    have : B * K / (2 * (10 * B * K + 1) / δ) ≤ δ / 20 := by
+      rw [div_le_iff₀ (by positivity)]
+      have : δ / 20 * (2 * (10 * B * K + 1) / δ) = (10 * B * K + 1) / 10 := by field_simp; ring
+      rw [this]; linarith
+    linarith
+  have t4 : 2 * (B * (2 * g / s) * (4 / Real.sqrt β)) ≤ δ / 5 := by
+    have : 2 * (B * (2 * g / s) * (4 / Real.sqrt β)) = 16 * B * (δ / (80 * B + 1)) := by
+      rw [hgd]; field_simp; ring
+    rw [this]
+    have h80 : 0 < 80 * B + 1 := by positivity
+    rw [mul_div_assoc', div_le_div_iff₀ h80 (by norm_num : (0 : ℝ) < 5)]
+    nlinarith [mul_nonneg hB0 hδ.le]
+  have t5 : σG * εG ≤ δ / 5 := by
+    rw [hεGd, mul_div_assoc', div_le_div_iff₀ (by positivity) (by norm_num : (0 : ℝ) < 5)]
+    nlinarith [mul_nonneg hσG0 hδ.le]
+  linarith
+
 end ThreeTen
