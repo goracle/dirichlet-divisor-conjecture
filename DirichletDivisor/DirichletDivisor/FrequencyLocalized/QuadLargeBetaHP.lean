@@ -360,4 +360,29 @@ theorem sweep_eo_bound (ℓ Q nmax ε1 εo : ℝ) (N : ℕ) (hℓ : 0 < ℓ) (hQ
       mul_nonneg (mul_nonneg hε.le hn) hS]
   linarith
 
+/-- Uniformisation of `sweepErr`: only `g ≤ ℓ`, `D ≤ K`, `Y ≤ K` are used. -/
+theorem sweepErr_le_uniform (B D wd ℓ σ Y εo g K : ℝ) (N : ℕ) (n : ℝ) (hB : 0 ≤ B)
+    (hD0 : 0 ≤ D) (hDK : D ≤ K) (hwd : 0 < wd) (hg : 0 < g) (hgℓ : g ≤ ℓ) (hσ : 0 < σ)
+    (hY0 : 0 ≤ Y) (hYK : Y ≤ K) (hεo : 0 ≤ εo) (hn : 0 ≤ n) :
+    B * D / (wd + ℓ) + n * (B / (σ * 2 ^ N)) +
+        n * (εo / (2 * Real.pi * ℓ) * ∑ k ∈ Finset.range N, (σ * (1 + Y) / ℓ) ^ k) ≤
+      B * K / wd + n * (B / (σ * 2 ^ N)) +
+        n * (εo / (2 * Real.pi * g) * ∑ k ∈ Finset.range N, (σ * (1 + K) / g) ^ k) := by
+  have hℓ : 0 < ℓ := hg.trans_le hgℓ
+  have h1 : B * D / (wd + ℓ) ≤ B * K / wd := by
+    apply div_le_div₀ (mul_nonneg hB (hD0.trans hDK)) (mul_le_mul_of_nonneg_left hDK hB) hwd
+      (by linarith)
+  have h3 : εo / (2 * Real.pi * ℓ) * ∑ k ∈ Finset.range N, (σ * (1 + Y) / ℓ) ^ k ≤
+      εo / (2 * Real.pi * g) * ∑ k ∈ Finset.range N, (σ * (1 + K) / g) ^ k := by
+    have ha : εo / (2 * Real.pi * ℓ) ≤ εo / (2 * Real.pi * g) :=
+      div_le_div_of_nonneg_left hεo (by positivity) (by nlinarith [Real.pi_pos])
+    have hb : ∑ k ∈ Finset.range N, (σ * (1 + Y) / ℓ) ^ k ≤
+        ∑ k ∈ Finset.range N, (σ * (1 + K) / g) ^ k := by
+      refine Finset.sum_le_sum (fun k _ => pow_le_pow_left₀ (by positivity) ?_ k)
+      have hK0 : 0 ≤ K := hY0.trans hYK
+      exact div_le_div₀ (by positivity) (mul_le_mul_of_nonneg_left (by linarith) hσ.le) hg hgℓ
+    exact mul_le_mul ha hb (Finset.sum_nonneg (fun k _ => by positivity)) (by positivity)
+  have h4 := mul_le_mul_of_nonneg_left h3 hn
+  linarith
+
 end ThreeTen
