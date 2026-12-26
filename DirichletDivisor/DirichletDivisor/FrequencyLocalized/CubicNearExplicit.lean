@@ -132,3 +132,135 @@ theorem near_partition_explicit (s l : ℕ) (hs1 : 1 ≤ s) (a b t w z R : ℝ) 
 
 end ThreeTen
 end DirichletDivisor
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+theorem tailTarget_mono (s r : ℕ) (W : ℝ) (hW0 : 0 ≤ W) {η η' : ℝ} (hη : 0 < η) (h : η ≤ η') :
+    tailTarget s r W η ≤ tailTarget s r W η' := by
+  unfold tailTarget
+  apply min_le_min le_rfl
+  have hp : 0 < 3 * (1 + (s : ℝ) * (r : ℝ) * (W + 1) ^ (r - 1)) := by positivity
+  exact div_le_div_of_nonneg_right h hp.le
+
+/-- `ExplicitParams` is monotone in the target: parameters good for `η` are good for any `η' ≥ η`. -/
+theorem ExplicitParams.mono {s r : ℕ} {ρ W : ℝ} {τ k₀ : ℂ} {η η' : ℝ} {K D e m : ℕ}
+    (hρ : ρ < 1) (hW0 : 0 ≤ W) (hτ : τ ≠ k₀) (hη : 0 < η) (h : η ≤ η')
+    (hP : ExplicitParams s r ρ W τ k₀ η K D e m) : ExplicitParams s r ρ W τ k₀ η' K D e m := by
+  obtain ⟨h1, h2, h3⟩ := hP
+  have hn : 0 < ‖τ - k₀‖ := norm_pos_iff.2 (sub_ne_zero.2 hτ)
+  have h1ρ : 0 < 1 - ρ := by linarith
+  have ht := tailTarget_pos s r W η hW0 hη
+  have ht' := tailTarget_mono s r W hW0 hη h
+  refine ⟨?_, ?_, ?_⟩
+  · refine le_trans (Nat.mul_le_mul_left _ (Nat.clog_mono_right 2 (Nat.ceil_mono ?_))) h1
+    apply one_div_le_one_div_of_le (by positivity)
+    gcongr
+  · refine le_trans (Nat.succ_le_succ (Nat.ceil_mono ?_)) h2
+    exact div_le_div_of_nonneg_left (by unfold roundConst; positivity) hη h
+  · refine le_trans (Nat.clog_mono_right 2 (Nat.ceil_mono ?_)) h3
+    exact div_le_div_of_nonneg_left (by unfold polePolyL1; positivity) hη h
+
+/-- **Uniform explicit near partition**: one worst-case weight `c0 ≥ farWeightSum` on all pieces
+(e.g. `Σ_i ‖farCoeff l i‖ 2R^i` when `|w|,|z| ≤ R`) and one `(K, D, e)` at target
+`η/(2N(1+c0))`. -/
+theorem near_partition_explicit_uniform (s l : ℕ) (hs1 : 1 ≤ s) (a b t w z R : ℝ) (hwz : w ≤ z)
+    (hR : ∀ x ∈ Set.Icc w z, |x| ≤ R) (η : ℝ) (hη : 0 < η) (m K D e : ℕ)
+    (hm : (((s : ℝ) - 1) / ((s : ℝ) + 1)) ^ m ≤ 1 / 2) (hsK : s ≤ K) (hKpos : 0 < K)
+    (N : ℕ) (hNge : ⌈Real.pi * |t| * (z - w)⌉₊ +
+      ⌈2 * (((s + 1 : ℕ) : ℝ) * R ^ l * (2 * Real.pi * |t|) * (z - w) ^ 2) / η⌉₊ + 1 ≤ N)
+    (c0 : ℝ)
+    (hc : ∀ i ∈ range N, farWeightSum l (w + (i : ℝ) * ((z - w) / N))
+          (w + ((i : ℝ) + 1) * ((z - w) / N)) ≤ c0)
+    (hP : ∀ j ∈ range (l + 1),
+      ExplicitParams s (l - j + 1) (((s : ℝ) - 1) / ((s : ℝ) + 1)) 1 (((-1 : ℝ)) : ℂ)
+        ((((s : ℝ) - 1) / 2 : ℝ) : ℂ) ((η / (2 * N)) / (1 + c0)) K D e m) :
+      ‖(∫ x in w..z, quadSumF (s + 1) a b x * (((x : ℂ)) ^ l * unitPhase (t * x))) -
+        ∑ i ∈ range N, nearEval K s D e l 1 a b t (w + ((i : ℝ) + 1 / 2) * ((z - w) / N))
+          (w + (i : ℝ) * ((z - w) / N)) (w + ((i : ℝ) + 1) * ((z - w) / N))
+          ((((s : ℝ) - 1) / 2 : ℝ) : ℂ)
+          ⌊(a + 2 * b - (w + ((i : ℝ) + 1) * ((z - w) / N))) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋
+          ⌊(a + 2 * b - (w + (i : ℝ) * ((z - w) / N))) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋‖ ≤ η := by
+  obtain ⟨hρ0, hρ1, hneg, -, -⟩ := neg_one_pole_data s hs1
+  have hN : 0 < N := by omega
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
+  refine near_partition_explicit s l hs1 a b t w z R hwz hR η hη m K D e hm hsK hKpos N hNge ?_
+  intro i hi j hj
+  have hc0 : 0 ≤ farWeightSum l (w + (i : ℝ) * ((z - w) / N)) (w + ((i : ℝ) + 1) * ((z - w) / N)) :=
+    Finset.sum_nonneg fun j _ => by positivity
+  have hcc := hc i hi
+  have hpos : 0 < (η / (2 * N)) / (1 + c0) := by
+    have : 0 ≤ c0 := hc0.trans hcc
+    positivity
+  refine ExplicitParams.mono hρ1 zero_le_one (by exact_mod_cast hneg) hpos ?_ (hP j hj)
+  apply div_le_div_of_nonneg_left (by positivity) (by positivity)
+  linarith
+
+/-- **The explicit parameters exist, with explicit formulas** (sums over the pole orders). -/
+theorem explicitParams_exists (s l : ℕ) (ρ W : ℝ) (τ k₀ : ℂ) (η : ℝ) (m : ℕ) :
+    ∃ K D e : ℕ, s ≤ K ∧ 0 < K ∧ ∀ j ∈ range (l + 1),
+      ExplicitParams s (l - j + 1) ρ W τ k₀ η K D e m := by
+  set K : ℕ := s + 1 + ∑ j ∈ range (l + 1), (⌈3 * roundConst s (l - j + 1) W / η⌉₊ + 1) with hK
+  set D : ℕ := ∑ j ∈ range (l + 1),
+    m * Nat.clog 2 ⌈1 / (tailTarget s (l - j + 1) W η * (1 - ρ) * ‖τ - k₀‖)⌉₊ with hD
+  set e : ℕ := ∑ j ∈ range (l + 1),
+    Nat.clog 2 ⌈3 * polePolyL1 K D (l - j + 1) τ k₀ / η⌉₊ with he
+  refine ⟨K, D, e, by omega, by omega, fun j hj => ⟨?_, ?_, ?_⟩⟩
+  · exact Finset.single_le_sum (f := fun j => m * Nat.clog 2
+      ⌈1 / (tailTarget s (l - j + 1) W η * (1 - ρ) * ‖τ - k₀‖)⌉₊) (fun _ _ => Nat.zero_le _) hj
+  · have := Finset.single_le_sum (f := fun j => ⌈3 * roundConst s (l - j + 1) W / η⌉₊ + 1)
+      (fun _ _ => Nat.zero_le _) hj
+    omega
+  · exact Finset.single_le_sum (f := fun j => Nat.clog 2
+      ⌈3 * polePolyL1 K D (l - j + 1) τ k₀ / η⌉₊) (fun _ _ => Nat.zero_le _) hj
+
+/-- **Lemma 5.3, near regime, with every parameter explicit** (for `1 ≤ s`, any `l`):
+`N` pieces, and a triple `(K, D, e)` given by `explicitParams_exists` at target
+`η/(2N(1+c0))`, `c0 = Σ_i ‖farCoeff l i‖ · 2R^i`. -/
+theorem lemma53_near_explicit (s l : ℕ) (hs1 : 1 ≤ s) (a b t w z R : ℝ) (hwz : w ≤ z)
+    (hR : ∀ x ∈ Set.Icc w z, |x| ≤ R) (η : ℝ) (hη : 0 < η) :
+    ∃ N m K D e : ℕ, N = ⌈Real.pi * |t| * (z - w)⌉₊ +
+      ⌈2 * (((s + 1 : ℕ) : ℝ) * R ^ l * (2 * Real.pi * |t|) * (z - w) ^ 2) / η⌉₊ + 1 ∧
+      0 < K ∧ s ≤ K ∧
+      ‖(∫ x in w..z, quadSumF (s + 1) a b x * (((x : ℂ)) ^ l * unitPhase (t * x))) -
+        ∑ i ∈ range N, nearEval K s D e l 1 a b t (w + ((i : ℝ) + 1 / 2) * ((z - w) / N))
+          (w + (i : ℝ) * ((z - w) / N)) (w + ((i : ℝ) + 1) * ((z - w) / N))
+          ((((s : ℝ) - 1) / 2 : ℝ) : ℂ)
+          ⌊(a + 2 * b - (w + ((i : ℝ) + 1) * ((z - w) / N))) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋
+          ⌊(a + 2 * b - (w + (i : ℝ) * ((z - w) / N))) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋‖ ≤ η := by
+  obtain ⟨hρ0, hρ1, hneg, -, -⟩ := neg_one_pole_data s hs1
+  obtain ⟨m, hm⟩ := exists_pow_lt_of_lt_one (by norm_num : (0 : ℝ) < 1 / 2) hρ1
+  set N : ℕ := ⌈Real.pi * |t| * (z - w)⌉₊ +
+      ⌈2 * (((s + 1 : ℕ) : ℝ) * R ^ l * (2 * Real.pi * |t|) * (z - w) ^ 2) / η⌉₊ + 1 with hN
+  have hNpos : (0 : ℝ) < N := by rw [hN]; positivity
+  set c0 : ℝ := ∑ i ∈ range (l + 1), ‖farCoeff l i‖ * (2 * R ^ i) with hc0
+  have hR0 : 0 ≤ R := (abs_nonneg w).trans (hR w ⟨le_rfl, hwz⟩)
+  have hc0nn : 0 ≤ c0 := Finset.sum_nonneg fun i _ => by positivity
+  obtain ⟨K, D, e, hsK, hKpos, hP⟩ := explicitParams_exists s l (((s : ℝ) - 1) / ((s : ℝ) + 1)) 1
+    (((-1 : ℝ)) : ℂ) ((((s : ℝ) - 1) / 2 : ℝ) : ℂ) ((η / (2 * N)) / (1 + c0)) m
+  refine ⟨N, m, K, D, e, rfl, hKpos, hsK, ?_⟩
+  refine near_partition_explicit_uniform s l hs1 a b t w z R hwz hR η hη m K D e hm.le hsK hKpos N
+    le_rfl c0 ?_ hP
+  intro i hi
+  have hi' := mem_range.mp hi
+  have hd : 0 ≤ (z - w) / N := div_nonneg (sub_nonneg.2 hwz) hNpos.le
+  have hNd : (N : ℝ) * ((z - w) / N) = z - w := by field_simp
+  have h1 : w + (i : ℝ) * ((z - w) / N) ∈ Set.Icc w z := by
+    refine ⟨by nlinarith [Nat.cast_nonneg (α := ℝ) i], ?_⟩
+    have : (i : ℝ) ≤ N := by exact_mod_cast hi'.le
+    nlinarith
+  have h2 : w + ((i : ℝ) + 1) * ((z - w) / N) ∈ Set.Icc w z := by
+    refine ⟨by nlinarith [Nat.cast_nonneg (α := ℝ) i], ?_⟩
+    have : (i : ℝ) + 1 ≤ N := by exact_mod_cast hi'
+    nlinarith
+  unfold farWeightSum
+  refine Finset.sum_le_sum fun j _ => ?_
+  have a1 := hR _ h1
+  have a2 := hR _ h2
+  have p1 : |w + (i : ℝ) * ((z - w) / N)| ^ j ≤ R ^ j := pow_le_pow_left₀ (abs_nonneg _) a1 j
+  have p2 : |w + ((i : ℝ) + 1) * ((z - w) / N)| ^ j ≤ R ^ j := pow_le_pow_left₀ (abs_nonneg _) a2 j
+  rw [mul_comm (2 : ℝ)]
+  nlinarith [norm_nonneg (farCoeff l j)]
+
+end ThreeTen
+end DirichletDivisor
