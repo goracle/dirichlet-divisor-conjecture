@@ -413,4 +413,78 @@ theorem sweep_piece_bound (B D wd ℓ σ Y εo g K ε1 : ℝ) (N n : ℕ) (hB : 
     unfold sweepErr
     linarith
 
+/-- **Large-β lemma for `θ < 0`, budgeted form.**  Given the Airy oracles at accuracy `εo`
+(with `N`, `εo` chosen from `sweep_N_exists` / the `sweep_eo_bound` formula), the integral over `[0,K]`
+is within the displayed explicit error of some `V`. -/
+theorem lb_large_beta_final (c η : ℝ) (j : ℕ) (α s β w w' g K B εG εo ε1 : ℝ) (N : ℕ)
+    (hs : 0 < s) (hβ : 0 < β) (hw : 0 < w) (hw' : 0 < w') (hg : 0 < g) (hK : 0 ≤ K)
+    (hB0 : 0 ≤ B) (hεG : 0 ≤ εG) (hεo0 : 0 ≤ εo) (hε1 : 0 < ε1)
+    (hB1 : ∀ y ∈ Set.uIcc 0 K, ‖airyPhaseTerm c 0 η 0 j y‖ ≤ B)
+    (hB2 : ∀ y ∈ Set.uIcc 0 K, ‖airyPhaseTerm c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) j y‖ ≤ B)
+    (hG : ∀ a' b' : ℝ, a' ∈ Set.uIcc 0 K → b' ∈ Set.uIcc 0 K → a' ≤ b' →
+      AiryApprox c (s ^ 2 / (4 * β)) (η + α * s / (2 * β)) (α ^ 2 / (4 * β)) j a' b' εG)
+    (hor1 : ∀ a' b' : ℝ, a' ∈ Set.uIcc 0 K → b' ∈ Set.uIcc 0 K → a' ≤ b' → ∀ m : ℕ, m < N →
+      AiryApprox c 0 η 0 (j + m) a' b' εo)
+    (hor2 : ∀ a' b' : ℝ, a' ∈ Set.uIcc 0 K → b' ∈ Set.uIcc 0 K → a' ≤ b' → ∀ m : ℕ, m < N →
+      AiryApprox c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) (j + m) a' b' εo)
+    (hN : ∀ m : ℝ, 0 ≤ m → m ≤ 2 * (1 + s * K / g) → m * (B / (s * 2 ^ N)) ≤ ε1)
+    (hεo : εo ≤ ε1 * (2 * Real.pi * g) /
+      ((2 * (1 + s * K / g) + 1) * (∑ k ∈ Finset.range N, (s * (1 + K) / g) ^ k + 1))) :
+    ∃ V : ℂ, ‖(∫ y in (0 : ℝ)..K, lbTerm c η j α s β w y) - V‖ ≤
+      8 * ε1 + 2 * (B * K / (2 * β * w)) + 4 * (B * K / (2 * β * w')) +
+        2 * (B * (2 * g / s) * (4 / Real.sqrt β)) +
+        Real.sqrt (Real.pi / (2 * Real.pi * β)) * εG := by
+  obtain ⟨q1, q2, q3, q4, o01, o12, o23, o34, o4K, P1, P2, P3, P4, P5, nA, n1, n2, nE,
+    zA, bA, zC, bC, zE, bE, V, hV⟩ :=
+    lb_large_beta_hp c η j α s β w w' g K B εG εo N hs hβ hw.le hw' hg hK hB0 hεG hεo0 hB1 hB2
+      hG hor1 hor2
+  refine ⟨V, hV.trans ?_⟩
+  have hwd : 0 < 2 * β * w := by positivity
+  have hwd' : 0 < 2 * β * w' := by positivity
+  have hq1K : q1 ≤ K := o12.trans (o23.trans (o34.trans o4K))
+  have hq2K : q2 ≤ K := o23.trans (o34.trans o4K)
+  have hq3K : q3 ≤ K := o34.trans o4K
+  have q2n : 0 ≤ q2 := o01.trans o12
+  have q3n : 0 ≤ q3 := q2n.trans o23
+  have q4n : 0 ≤ q4 := q3n.trans o34
+  have hmax : ∀ x y : ℝ, 0 ≤ x → x ≤ K → 0 ≤ y → y ≤ K → max |x| |y| ≤ K := fun x y hx hxK hy hyK => by
+    rw [abs_of_nonneg hx, abs_of_nonneg hy]; exact max_le hxK hyK
+  have hmax0 : ∀ x y : ℝ, 0 ≤ max |x| |y| := fun x y => (abs_nonneg x).trans (le_max_left _ _)
+  have sA := sweep_piece_bound B (q1 - 0) (2 * β * w) (-(α + s * q1)) s (max |q1| |0|) εo g K ε1 N nA
+    hB0 (by linarith) (by linarith) hwd hg hs (hmax0 _ _) (hmax q1 0 o01 hq1K le_rfl hK) hεo0 hε1 hN hεo
+    (by
+      rcases o01.eq_or_lt with h | h
+      · exact Or.inl ⟨zA h, by linarith⟩
+      · exact Or.inr ⟨(bA h).1, (bA h).2, by have := P1 h; linarith⟩)
+  have sC1 := sweep_piece_bound B (q3 - q2) (2 * β * w') (α + s * q2) s (max |q2| |q3|) εo g K ε1 N n1
+    hB0 (by linarith) (by linarith) hwd' hg hs (hmax0 _ _) (hmax q2 q3 q2n hq2K q3n hq3K) hεo0 hε1 hN hεo
+    (by
+      rcases o23.eq_or_lt with h | h
+      · exact Or.inl ⟨(zC h).1, by linarith⟩
+      · exact Or.inr ⟨(bC h).1, (bC h).2.1, (P3 h).1⟩)
+  have sC2 := sweep_piece_bound B (q3 - q2) (2 * β * w') (2 * β * w - (α + s * q3)) s (max |q3| |q2|) εo g K ε1 N n2
+    hB0 (by linarith) (by linarith) hwd' hg hs (hmax0 _ _) (hmax q3 q2 q3n hq3K q2n hq2K) hεo0 hε1 hN hεo
+    (by
+      rcases o23.eq_or_lt with h | h
+      · exact Or.inl ⟨(zC h).2, by linarith⟩
+      · exact Or.inr ⟨(bC h).2.2.1, (bC h).2.2.2, by have := (P3 h).2; linarith⟩)
+  have sE := sweep_piece_bound B (K - q4) (2 * β * w) (α + s * q4 - 2 * β * w) s (max |q4| |K|) εo g K ε1 N nE
+    hB0 (by linarith) (by linarith) hwd hg hs (hmax0 _ _) (hmax q4 K q4n o4K hK le_rfl) hεo0 hε1 hN hεo
+    (by
+      rcases o4K.eq_or_lt with h | h
+      · exact Or.inl ⟨zE h, by linarith⟩
+      · exact Or.inr ⟨(bE h).1, (bE h).2, by have := P5 h; linarith⟩)
+  have hsq : 0 < Real.sqrt β := Real.sqrt_pos.2 hβ
+  have c1 : B * (q2 - q1) * (4 / Real.sqrt β) ≤ B * (2 * g / s) * (4 / Real.sqrt β) :=
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left P2 hB0) (by positivity)
+  have c2 : B * (q4 - q3) * (4 / Real.sqrt β) ≤ B * (2 * g / s) * (4 / Real.sqrt β) :=
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left P4 hB0) (by positivity)
+  have rem : B * (q3 - q2) * (2 / (2 * β * w')) ≤ 2 * (B * K / (2 * β * w')) := by
+    have : B * (q3 - q2) * (2 / (2 * β * w')) = 2 * (B * (q3 - q2) / (2 * β * w')) := by ring
+    rw [this]
+    have : B * (q3 - q2) / (2 * β * w') ≤ B * K / (2 * β * w') :=
+      div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (by linarith) hB0) hwd'.le
+    linarith
+  linarith
+
 end ThreeTen
