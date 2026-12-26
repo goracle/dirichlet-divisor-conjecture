@@ -205,3 +205,16 @@ now in x with the Mordell kernel frozen by Taylor on x-subintervals of length ~1
 (ii) Taylor-freeze the kernel on subintervals with explicit remainder; (iii) Fresnel evaluation of
 ∫ coeff-product·e(quad(x)+xy)dx via `quad_half_line`/ray sweeps; (iv) sum over levels, subintervals; (v) feed
 phase1_total_explicit.
+
+### bd2 term shape and existing WP2 pieces
+
+`thetaBoundaryR K z τ m n = (i/2)·e(m/2 + (n−½)(z+τ(n−½)))·K(z+(2n−1)τ−m+½)`, z = z'_l + α_l x affine in x.
+So each `bd2` term in `schedRem` is: (product of `coeff2` prefactors, Gaussian phases quadratic in x) × (phase linear in x) ×
+K(affine in x). `MordellKernelTaylorX.mordellK_taylor_x` already gives a polynomial-in-(x−x_c) Taylor expansion of K on an
+x-subinterval with explicit error in the CENTRAL range 2(|a|+r)<√2/2 (edges |u|→1/2 not covered: that is the open
+"edge band" of WP2). Remaining for evaluation of ∫∫ y^j e(cy³)·rem(x)·e(xy): after freezing K by its Taylor polynomial the
+x-integrand is poly(x−x_c)·e(quadratic(x)+xy): a polynomial-weighted quadratic-phase x-window integral,
+which is exactly `lbTerm`-shaped with the roles of (x,y) exchanged only if the y-integral is done first; the clean route is
+to keep y outer and use the poly-weighted window lemma (`window_ray_taylor`/`airy_poly_weight_approx` already carry
+polynomial weights in the OUTER variable only), so an x-polynomial weight needs a moment version of the ray formula
+(∫₀^w x^k quadPhase) — to be built next (`rayMoment`-style, k-th moment of the half-line value).
