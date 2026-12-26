@@ -50,14 +50,14 @@ theorem lb_pieceA (c η : ℝ) (j : ℕ) (α s β w a b B εo : ℝ) (N : ℕ)
     (hor : ∀ a' b' : ℝ, a' ∈ Set.uIcc a b → b' ∈ Set.uIcc a b → a' ≤ b' → ∀ m : ℕ, m < N →
       AiryApprox c 0 η 0 (j + m) a' b' εo)
     (hp : a < b → α + s * b < 0) :
-    ∃ n : ℕ, (a < b → 1 ≤ n ∧ (3 / 2 : ℝ) ^ (n - 1) ≤ 1 + s * (b - a) / (-(α + s * b))) ∧
+    ∃ n : ℕ, (a = b → n = 0) ∧ (a < b → 1 ≤ n ∧ (3 / 2 : ℝ) ^ (n - 1) ≤ 1 + s * (b - a) / (-(α + s * b))) ∧
       ∃ V : ℂ, ‖(∫ y in a..b, lbTerm c η j α s β w y) - V‖ ≤
       sweepErr B (b - a) (2 * β * w) (-(α + s * b)) s (max |b| |a|) εo N n := by
   rcases hab.eq_or_lt with h | h
   · subst h
-    exact ⟨0, fun h => absurd h (lt_irrefl _), 0, by simp [lbTerm, sweepErr]⟩
+    exact ⟨0, fun _ => rfl, fun h => absurd h (lt_irrefl _), 0, by simp [lbTerm, sweepErr]⟩
   · obtain ⟨n, hn1, hnb, V, hV⟩ := regionA c 0 η 0 j α s β w a b B εo N hs hab hβ hw (hp h) hB0 hεo hB hor
-    exact ⟨n, fun _ => ⟨hn1, hnb⟩, V, hV⟩
+    exact ⟨n, fun h' => absurd h' h.ne, fun _ => ⟨hn1, hnb⟩, V, hV⟩
 
 theorem lb_pieceE (c η : ℝ) (j : ℕ) (α s β w a b B εo : ℝ) (N : ℕ)
     (hs : 0 < s) (hab : a ≤ b) (hβ : 0 < β) (hw : 0 ≤ w) (hB0 : 0 ≤ B) (hεo : 0 ≤ εo)
@@ -65,15 +65,15 @@ theorem lb_pieceE (c η : ℝ) (j : ℕ) (α s β w a b B εo : ℝ) (N : ℕ)
     (hor : ∀ a' b' : ℝ, a' ∈ Set.uIcc a b → b' ∈ Set.uIcc a b → a' ≤ b' → ∀ m : ℕ, m < N →
       AiryApprox c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) (j + m) a' b' εo)
     (hp : a < b → 2 * β * w < α + s * a) :
-    ∃ n : ℕ, (a < b → 1 ≤ n ∧ (3 / 2 : ℝ) ^ (n - 1) ≤ 1 + s * (b - a) / (α + s * a - 2 * β * w)) ∧
+    ∃ n : ℕ, (a = b → n = 0) ∧ (a < b → 1 ≤ n ∧ (3 / 2 : ℝ) ^ (n - 1) ≤ 1 + s * (b - a) / (α + s * a - 2 * β * w)) ∧
       ∃ V : ℂ, ‖(∫ y in a..b, lbTerm c η j α s β w y) - V‖ ≤
       sweepErr B (b - a) (2 * β * w) (α + s * a - 2 * β * w) s (max |a| |b|) εo N n := by
   rcases hab.eq_or_lt with h | h
   · subst h
-    exact ⟨0, fun h => absurd h (lt_irrefl _), 0, by simp [lbTerm, sweepErr]⟩
+    exact ⟨0, fun _ => rfl, fun h => absurd h (lt_irrefl _), 0, by simp [lbTerm, sweepErr]⟩
   · obtain ⟨n, hn1, hnb, V, hV⟩ := regionE c 0 η 0 j α s β w a b B εo N hs hab hβ hw (hp h) hB0 hεo
       (by simpa using hB) (by simpa using hor)
-    exact ⟨n, fun _ => ⟨hn1, hnb⟩, V, by simpa [sweepErr, lbTerm] using hV⟩
+    exact ⟨n, fun h' => absurd h' h.ne, fun _ => ⟨hn1, hnb⟩, V, by simpa [sweepErr, lbTerm] using hV⟩
 
 theorem lb_pieceC (c η : ℝ) (j : ℕ) (α s β w w' a b B εG εo : ℝ) (N : ℕ)
     (hs : 0 < s) (hab : a ≤ b) (hβ : 0 < β) (hw : 0 ≤ w) (hw' : 0 < w') (hB0 : 0 ≤ B)
@@ -87,7 +87,7 @@ theorem lb_pieceC (c η : ℝ) (j : ℕ) (α s β w w' a b B εG εo : ℝ) (N :
       AiryApprox c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) (j + m) a' b' εo)
     (hp : a < b → 0 < α + s * a ∧ α + s * b < 2 * β * w) :
     ∃ n1 n2 : ℕ,
-      (a < b → 1 ≤ n1 ∧ (3 / 2 : ℝ) ^ (n1 - 1) ≤ 1 + s * (b - a) / (α + s * a) ∧
+      (a = b → n1 = 0 ∧ n2 = 0) ∧ (a < b → 1 ≤ n1 ∧ (3 / 2 : ℝ) ^ (n1 - 1) ≤ 1 + s * (b - a) / (α + s * a) ∧
         1 ≤ n2 ∧ (3 / 2 : ℝ) ^ (n2 - 1) ≤ 1 + s * (b - a) / (2 * β * w - (α + s * b))) ∧
       ∃ V : ℂ, ‖(∫ y in a..b, lbTerm c η j α s β w y) - V‖ ≤
       Real.sqrt (Real.pi / (2 * Real.pi * β)) * εG +
@@ -96,14 +96,14 @@ theorem lb_pieceC (c η : ℝ) (j : ℕ) (α s β w w' a b B εG εo : ℝ) (N :
       B * (b - a) * (2 / (2 * β * w')) := by
   rcases hab.eq_or_lt with h | h
   · subst h
-    refine ⟨0, 0, fun h => absurd h (lt_irrefl _), 0, ?_⟩
+    refine ⟨0, 0, fun _ => ⟨rfl, rfl⟩, fun h => absurd h (lt_irrefl _), 0, ?_⟩
     simp only [lbTerm, intervalIntegral.integral_same, zero_sub, norm_zero, sub_self, mul_zero,
       zero_mul, zero_div, sweepErr, Nat.cast_zero, add_zero]
     positivity
   · obtain ⟨hp1, hp2⟩ := hp h
     obtain ⟨n1, n2, ⟨hn1, hb1, hn2, hb2⟩, V, hV⟩ := regionC c η j α s β w w' a b B εG εo N hs hab hβ hw hw' hp1 hp2 hB0 hεo
       hB1 hB2 hG hor1 hor2
-    exact ⟨n1, n2, fun _ => ⟨hn1, hb1, hn2, hb2⟩, V, by simpa [sweepErr, lbTerm] using hV⟩
+    exact ⟨n1, n2, fun h' => absurd h' h.ne, fun _ => ⟨hn1, hb1, hn2, hb2⟩, V, by simpa [sweepErr, lbTerm] using hV⟩
 
 theorem lb_pieceCentral (c η : ℝ) (j : ℕ) (α s β w a b B : ℝ)
     (hab : a ≤ b) (hβ : 0 < β) (hw : 0 ≤ w)
@@ -182,10 +182,10 @@ theorem lb_large_beta_hp (c η : ℝ) (j : ℕ) (α s β w w' g K B εG εo : �
       (q2 < q3 → g ≤ α + s * q2 ∧ α + s * q3 ≤ 2 * β * w - g) ∧ q4 - q3 ≤ 2 * g / s ∧
       (q4 < K → 2 * β * w + g ≤ α + s * q4) ∧
       ∃ nA n1 n2 nE : ℕ,
-        (0 < q1 → 1 ≤ nA ∧ (3 / 2 : ℝ) ^ (nA - 1) ≤ 1 + s * (q1 - 0) / (-(α + s * q1))) ∧
-        (q2 < q3 → 1 ≤ n1 ∧ (3 / 2 : ℝ) ^ (n1 - 1) ≤ 1 + s * (q3 - q2) / (α + s * q2) ∧
+        (0 = q1 → nA = 0) ∧ (0 < q1 → 1 ≤ nA ∧ (3 / 2 : ℝ) ^ (nA - 1) ≤ 1 + s * (q1 - 0) / (-(α + s * q1))) ∧
+        (q2 = q3 → n1 = 0 ∧ n2 = 0) ∧ (q2 < q3 → 1 ≤ n1 ∧ (3 / 2 : ℝ) ^ (n1 - 1) ≤ 1 + s * (q3 - q2) / (α + s * q2) ∧
           1 ≤ n2 ∧ (3 / 2 : ℝ) ^ (n2 - 1) ≤ 1 + s * (q3 - q2) / (2 * β * w - (α + s * q3))) ∧
-        (q4 < K → 1 ≤ nE ∧ (3 / 2 : ℝ) ^ (nE - 1) ≤ 1 + s * (K - q4) / (α + s * q4 - 2 * β * w)) ∧
+        (q4 = K → nE = 0) ∧ (q4 < K → 1 ≤ nE ∧ (3 / 2 : ℝ) ^ (nE - 1) ≤ 1 + s * (K - q4) / (α + s * q4 - 2 * β * w)) ∧
         ∃ V : ℂ, ‖(∫ y in (0 : ℝ)..K, lbTerm c η j α s β w y) - V‖ ≤
         (sweepErr B (q1 - 0) (2 * β * w) (-(α + s * q1)) s (max |q1| |0|) εo N nA +
           B * (q2 - q1) * (4 / Real.sqrt β) +
@@ -274,14 +274,14 @@ theorem lb_large_beta_hp (c η : ℝ) (j : ℕ) (α s β w w' g K B εG εo : �
     fun p q hp hq y hy => sub_uIcc_of_mem K p q hK hp hq hy
   have mem : ∀ x, 0 ≤ x → x ≤ K → x ∈ Set.Icc 0 K := fun x h1 h2 => ⟨h1, h2⟩
   -- pieces
-  obtain ⟨nA, hnA, VA, hVA⟩ := lb_pieceA c η j α s β w 0 q1 B εo N hs o01 hβ hw hB0 hεo
+  obtain ⟨nA, hnA0, hnA, VA, hVA⟩ := lb_pieceA c η j α s β w 0 q1 B εo N hs o01 hβ hw hB0 hεo
     (fun y hy => hB1 y (U 0 q1 (mem 0 le_rfl hK) (mem q1 o01 hq1K) y hy))
     (fun a' b' ha' hb' hle m hm => hor1 a' b' (U 0 q1 (mem 0 le_rfl hK) (mem q1 o01 hq1K) a' ha')
       (U 0 q1 (mem 0 le_rfl hK) (mem q1 o01 hq1K) b' hb') hle m hm)
     (fun h => by have := P1 h; linarith)
   obtain ⟨Vc1, hVc1⟩ := lb_pieceCentral c η j α s β w q1 q2 B o12 hβ hw
     (fun y hy => hB1 y (U q1 q2 (mem q1 o01 hq1K) (mem q2 hq2n hq2K) y hy))
-  obtain ⟨n1, n2, hnC, VC, hVC⟩ := lb_pieceC c η j α s β w w' q2 q3 B εG εo N hs o23 hβ hw hw' hB0 hεG hεo
+  obtain ⟨n1, n2, hnC0, hnC, VC, hVC⟩ := lb_pieceC c η j α s β w w' q2 q3 B εG εo N hs o23 hβ hw hw' hB0 hεG hεo
     (fun y hy => hB1 y (U q2 q3 (mem q2 hq2n hq2K) (mem q3 hq3n hq3K) y hy))
     (fun y hy => hB2 y (U q2 q3 (mem q2 hq2n hq2K) (mem q3 hq3n hq3K) y hy))
     (hG q2 q3 (U q2 q3 (mem q2 hq2n hq2K) (mem q3 hq3n hq3K) q2 Set.left_mem_uIcc)
@@ -293,12 +293,12 @@ theorem lb_large_beta_hp (c η : ℝ) (j : ℕ) (α s β w w' g K B εG εo : �
     (fun h => by have := P3 h; constructor <;> linarith [this.1, this.2])
   obtain ⟨Vc2, hVc2⟩ := lb_pieceCentral c η j α s β w q3 q4 B o34 hβ hw
     (fun y hy => hB1 y (U q3 q4 (mem q3 hq3n hq3K) (mem q4 hq4n o4K) y hy))
-  obtain ⟨nE, hnE, VE, hVE⟩ := lb_pieceE c η j α s β w q4 K B εo N hs o4K hβ hw hB0 hεo
+  obtain ⟨nE, hnE0, hnE, VE, hVE⟩ := lb_pieceE c η j α s β w q4 K B εo N hs o4K hβ hw hB0 hεo
     (fun y hy => hB2 y (U q4 K (mem q4 hq4n o4K) (mem K hK le_rfl) y hy))
     (fun a' b' ha' hb' hle m hm => hor2 a' b' (U q4 K (mem q4 hq4n o4K) (mem K hK le_rfl) a' ha')
       (U q4 K (mem q4 hq4n o4K) (mem K hK le_rfl) b' hb') hle m hm)
     (fun h => by have := P5 h; linarith)
-  refine ⟨nA, n1, n2, nE, fun h => by simpa using hnA h, hnC, hnE, ?_⟩
+  refine ⟨nA, n1, n2, nE, hnA0, fun h => by simpa using hnA h, hnC0, hnC, hnE0, hnE, ?_⟩
   have c1 := approx_add_pieces _ hfc 0 q1 q2 _ _ ⟨VA, hVA⟩ ⟨Vc1, hVc1⟩
   have c2 := approx_add_pieces _ hfc 0 q2 q3 _ _ c1 ⟨VC, hVC⟩
   have c3 := approx_add_pieces _ hfc 0 q3 q4 _ _ c2 ⟨Vc2, hVc2⟩
@@ -384,5 +384,33 @@ theorem sweepErr_le_uniform (B D wd ℓ σ Y εo g K : ℝ) (N : ℕ) (n : ℝ) 
     exact mul_le_mul ha hb (Finset.sum_nonneg (fun k _ => by positivity)) (by positivity)
   have h4 := mul_le_mul_of_nonneg_left h3 hn
   linarith
+
+/-- One sweep, fully budgeted: `sweepErr ≤ B K / wd + 2 ε1`. -/
+theorem sweep_piece_bound (B D wd ℓ σ Y εo g K ε1 : ℝ) (N n : ℕ) (hB : 0 ≤ B) (hD : 0 ≤ D)
+    (hDK : D ≤ K) (hwd : 0 < wd) (hg : 0 < g) (hσ : 0 < σ) (hY0 : 0 ≤ Y) (hYK : Y ≤ K)
+    (hεo0 : 0 ≤ εo) (hε1 : 0 < ε1)
+    (hN : ∀ m : ℝ, 0 ≤ m → m ≤ 2 * (1 + σ * K / g) → m * (B / (σ * 2 ^ N)) ≤ ε1)
+    (hεo : εo ≤ ε1 * (2 * Real.pi * g) /
+      ((2 * (1 + σ * K / g) + 1) * (∑ k ∈ Finset.range N, (σ * (1 + K) / g) ^ k + 1)))
+    (hcase : (n = 0 ∧ D = 0) ∨ (1 ≤ n ∧ (3 / 2 : ℝ) ^ (n - 1) ≤ 1 + σ * D / ℓ ∧ g ≤ ℓ)) :
+    sweepErr B D wd ℓ σ Y εo N n ≤ B * K / wd + 2 * ε1 := by
+  have hK0 : 0 ≤ K := hD.trans hDK
+  have hBK : 0 ≤ B * K / wd := by positivity
+  rcases hcase with ⟨rfl, rfl⟩ | ⟨hn1, hnb, hgℓ⟩
+  · simp only [sweepErr, mul_zero, zero_div, Nat.cast_zero, zero_mul, add_zero]
+    linarith
+  · have hℓ : 0 < ℓ := hg.trans_le hgℓ
+    have hnle : (n : ℝ) ≤ 2 * (1 + σ * K / g) := by
+      refine (piece_count_le n _ hn1 hnb).trans ?_
+      have : σ * D / ℓ ≤ σ * K / g :=
+        div_le_div₀ (by positivity) (mul_le_mul_of_nonneg_left hDK hσ.le) hg hgℓ
+      linarith
+    have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    have hu := sweepErr_le_uniform B D wd ℓ σ Y εo g K N n hB hD hDK hwd hg hgℓ hσ hY0 hYK hεo0 hn0
+    have h1 := hN n hn0 hnle
+    have h2 := sweep_eo_bound g (σ * (1 + K) / g) (2 * (1 + σ * K / g)) ε1 εo N hg
+      (by positivity) (by positivity) hε1 hεo0 hεo n hn0 hnle
+    unfold sweepErr
+    linarith
 
 end ThreeTen
