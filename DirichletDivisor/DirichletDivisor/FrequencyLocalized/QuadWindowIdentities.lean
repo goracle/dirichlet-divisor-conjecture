@@ -38,7 +38,7 @@ theorem window_reflect (α β w : ℝ) :
   refine intervalIntegral.integral_congr (fun x _ => ?_)
   exact quadPhase_reflect α β w x
 
-theorem quadPhase_shift (α β w x : ℝ) :
+theorem quadPhase_shift_edge (α β w x : ℝ) :
     quadPhase α β ((w + x : ℝ) : ℂ) = edgePhase α β w * quadPhase (α - 2 * β * w) β (x : ℂ) := by
   unfold quadPhase edgePhase
   rw [← Complex.exp_add]
@@ -67,7 +67,7 @@ theorem window_eq_halfline (α β w : ℝ) (hβ : 0 < β) :
     simp only [add_zero, add_sub_cancel] at this
     rw [← this, ← intervalIntegral.integral_const_mul]
     refine intervalIntegral.integral_congr (fun x _ => ?_)
-    exact quadPhase_shift α β w x
+    exact quadPhase_shift_edge α β w x
   have h3 : Tendsto (fun T : ℝ => (∫ x in (0 : ℝ)..w, quadPhase α β (x : ℂ)) +
       edgePhase α β w * ∫ x in (0 : ℝ)..(T - w), quadPhase (α - 2 * β * w) β (x : ℂ)) atTop
       (𝓝 ((∫ x in (0 : ℝ)..w, quadPhase α β (x : ℂ)) +
