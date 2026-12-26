@@ -54,5 +54,15 @@ theorem lemma55_small_beta_family {ι : Type*} (s : Finset ι)
   choose! lo hi v hv using hb
   exact ⟨lo, hi, approx_weighted_sum s _ wt _ (fun i hi' => ⟨v i, hv i hi'⟩)⟩
 
+/-- Bridge: `quadOuterTermLin` is the `airyPhase c 0 η 0` form used by the small-β lemma. -/
+theorem quadOuterTermLin_eq_airyPhase (η α β θ c w : ℝ) (j : ℕ) (y : ℝ) :
+    quadOuterTermLin η α β θ c w j y =
+      ((y : ℂ) ^ j * airyPhase c 0 η 0 y) *
+        ∫ x in (0 : ℝ)..w, quadPhase (α - θ * y) β (x : ℂ) := by
+  unfold quadOuterTermLin airyPhase
+  congr 3
+  push_cast
+  ring
+
 end ThreeTen
 end DirichletDivisor
