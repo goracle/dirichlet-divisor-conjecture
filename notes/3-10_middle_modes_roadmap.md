@@ -32,10 +32,12 @@ through `MordellPhase2Pieces` / `QuadOuterPolyGlue` (middle of the fractional ra
 ## 3. Open work packages (in dependency order)
 
 **WP1. Reciprocity iteration (4.13)–(4.16) → Lemma 5.5 inputs. Main missing glue.**
-Iterate the quadratic-reciprocity step on $G_0=F(K;a+\alpha x,b)$ *before* any $x$-expansion, producing terms
-$D_l\,e(-\alpha_{1,l}x-\alpha_{2,l}x^2)\,R(K_l,a_l+\alpha_l x,b_l)$ with $\beta=\alpha_{2,m_0}$. Needed: $D_l,\alpha_{1,l},\alpha_{2,l}$ bookkeeping, remainders $R_m$,
-a stopping rule. `thetaSum_reduction` is exact for all real $z$ and all lengths, with no floor condition, so Hiary's C3 is probably unnecessary; check before copying C1–C3.
-Targets: `quadOuterTermLin`, `Lemma55*`. Done when: the main loop (C1 fails, $K_{m_0}>\Lambda$) yields explicit Lemma 5.5 integrals with the ranges Lemma 5.5 requires.
+Done (`ThetaReciprocityIter`): exact one-level step with $x$ symbolic on a fixed normalisation branch (`recipLevel`: shift $\tau\to\tau-A/2$, $z\to z+A/2+J$, then `thetaSum_reduction`; yields $D\,e(-\alpha_1x)e(-\alpha_2x^2)$ and the boundary term), and the $L$-level telescoped identity (`recipIter`, with `RecipLevel.coeff`, `recipStates`). Negative $\tau$ is avoided by choosing $A$ so $\tau-A/2>0$ (`thetaSum_reduction_neg` also exists). No floor condition (C3) is needed.
+Open:
+- choose $A_l,J_l,m_l$ (the lengths $n_{l+1}$) from $x$ and prove the choice is constant on explicit $x$-subintervals (breakpoints), with $\tau'_l\in(0,1/2]$;
+- the stopping rule (C1: $\alpha_l$ too small, C2: length too small) and the count of levels $\le\log_2K$;
+- bound the products $\prod_j|D_j|$ and the boundary terms (via `thetaPrefactor_norm`, `mordellK_approx_err`);
+- match the main-loop output to the $\texttt{Lemma55*}$ integrals, with $\beta=\alpha_{2,m_0}=\sum_l\alpha_l^2/(4\tau'_l)$ and the linear/ranges Lemma 5.5 needs; targets `quadOuterTermLin`, `Lemma55*`.
 
 **WP2. $x$-side remainder shapes and the edge bands.** Depends on WP1.
 - Split $[-1/4,1/4)$ into $\le4$ pieces where floor/ceil are constant; write the remainder as $O(\Lambda)$ terms of shapes (4.20) $x^r$, $x^re(\alpha xK)$, Gaussians, (4.21) boundary integrals, (4.22) explicit exponentials in $\omega$. Plain $x^r$ weights ($r=O(\log K)$) go straight to Lemma 5.5; (4.21) needs the dyadic Taylor (4.23) (`DyadicTaylor`, $1/(A+x)$).
