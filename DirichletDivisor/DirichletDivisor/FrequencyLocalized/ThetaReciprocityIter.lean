@@ -2,6 +2,7 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.QuadSumFTheta
 public import DirichletDivisor.FrequencyLocalized.ThetaNormalize
+public import DirichletDivisor.FrequencyLocalized.ThetaRecursion
 
 @[expose] public section
 
@@ -144,6 +145,169 @@ theorem recipIter (s0 : RecipState) (d : ℕ → RecipLevel) (n : ℕ → ℕ) (
       (recipStates s0 d l).1 (recipStates s0 d l).2.1 x (n (l + 1)) (n l)
     simpa [recipSum, recipStates, RecipLevel.next, RecipLevel.coeff, RecipLevel.z', RecipLevel.τ',
       add_assoc] using this
+
+/-! ### Signed levels: `|τ'| ≤ 1/4`, so lengths halve -/
+
+/-- The state after a signed step: `(z'/(2|τ'|), α/(2|τ'|), -1/(4τ'))`. -/
+noncomputable def RecipLevel.next2 (d : RecipLevel) (s : RecipState) : RecipState :=
+  (d.z' s / (2 * |d.τ' s|), s.2.1 / (2 * |d.τ' s|), -1 / (4 * d.τ' s))
+
+/-- The prefactor of a signed step (conjugated, with `z, τ` negated, when `τ' < 0`). -/
+noncomputable def RecipLevel.coeff2 (d : RecipLevel) (s : RecipState) (x : ℝ) : ℂ :=
+  if 0 < d.τ' s then thetaPrefactor (d.z' s + s.2.1 * x) (d.τ' s)
+  else (starRingEnd ℂ) (thetaPrefactor (-(d.z' s + s.2.1 * x)) (-d.τ' s))
+
+/-- The boundary correction of a signed step. -/
+noncomputable def RecipLevel.bd2 (d : RecipLevel) (K : ℝ → ℂ) (s : RecipState) (x : ℝ)
+    (m n : ℕ) : ℂ :=
+  if 0 < d.τ' s then
+    thetaBoundary K (d.z' s + s.2.1 * x) (d.τ' s) m n -
+      thetaBoundary K (d.z' s + s.2.1 * x) (d.τ' s) 0 0
+  else
+    (starRingEnd ℂ) (thetaBoundary K (-(d.z' s + s.2.1 * x)) (-d.τ' s) m n -
+      thetaBoundary K (-(d.z' s + s.2.1 * x)) (-d.τ' s) 0 0)
+
+/-- **One signed level.**  `K` is a Mordell kernel for `|τ'|`. -/
+theorem recipLevel2 (K : ℝ → ℂ) (d : RecipLevel) (s : RecipState) (hτ : d.τ' s ≠ 0)
+    (hD1 : MordellDiff1 K |d.τ' s|) (hD2 : MordellDiff2 K |d.τ' s|) (x : ℝ) (m n : ℕ) :
+    thetaSum n (s.1 + s.2.1 * x) s.2.2 =
+      d.coeff2 s x * thetaSum m ((d.next2 s).1 + (d.next2 s).2.1 * x) (d.next2 s).2.2 +
+        d.bd2 K s x m n := by
+  have hsh : thetaSum n (s.1 + s.2.1 * x) s.2.2 = thetaSum n (d.z' s + s.2.1 * x) (d.τ' s) := by
+    have := thetaSum_affine_shift n s.1 s.2.1 s.2.2 x d.A d.J
+    simpa [RecipLevel.z', RecipLevel.τ', add_assoc] using this
+  rw [hsh]
+  by_cases hp : 0 < d.τ' s
+  · rw [abs_of_pos hp] at hD1 hD2
+    have h := thetaSum_reduction K _ hp hD1 hD2 (d.z' s + s.2.1 * x) m n
+    simp only [RecipLevel.coeff2, RecipLevel.bd2, RecipLevel.next2, if_pos hp, abs_of_pos hp]
+    rw [h]
+    congr 3
+    field_simp
+  · have hn : d.τ' s < 0 := lt_of_le_of_ne (not_lt.mp hp) hτ
+    rw [abs_of_neg hn] at hD1 hD2
+    have h := thetaSum_reduction_neg K _ hn hD1 hD2 (d.z' s + s.2.1 * x) m n
+    simp only [RecipLevel.coeff2, RecipLevel.bd2, RecipLevel.next2, if_neg hp, abs_of_neg hn]
+    rw [h]
+    have e : -(d.z' s + s.2.1 * x) / (2 * d.τ' s) =
+        d.z' s / (2 * -d.τ' s) + s.2.1 / (2 * -d.τ' s) * x := by
+      have : d.τ' s ≠ 0 := hτ
+      field_simp
+      ring
+    rw [e]
+
+/-- A level chosen from the state: `A = round(2τ)`, `J = -round(z + A/2)`. -/
+noncomputable def schedLevel (s : RecipState) : RecipLevel :=
+  ⟨round (2 * s.2.2), -round (s.1 + (round (2 * s.2.2) : ℝ) / 2)⟩
+
+theorem schedLevel_τ'_abs_le (s : RecipState) : |(schedLevel s).τ' s| ≤ 1 / 4 := by
+  have := abs_sub_round (2 * s.2.2)
+  unfold RecipLevel.τ' schedLevel
+  rw [abs_le] at this ⊢
+  dsimp only
+  constructor <;> linarith [this.1, this.2]
+
+theorem schedLevel_z'_abs_le (s : RecipState) : |(schedLevel s).z' s| ≤ 1 / 2 := by
+  have := abs_sub_round (s.1 + (round (2 * s.2.2) : ℝ) / 2)
+  unfold RecipLevel.z' schedLevel
+  dsimp only
+  push_cast
+  rw [abs_le] at this ⊢
+  constructor <;> linarith [this.1, this.2]
+
+/-- States along the scheduled iteration. -/
+noncomputable def schedStates (s0 : RecipState) : ℕ → RecipState
+  | 0 => s0
+  | l + 1 => (schedLevel (schedStates s0 l)).next2 (schedStates s0 l)
+
+/-- The next length: `m = ⌊2 n |τ'|⌋`, at most `n/2` since `|τ'| ≤ 1/4`. -/
+noncomputable def schedLen (s : RecipState) (n : ℕ) : ℕ :=
+  ⌊2 * (n : ℝ) * |(schedLevel s).τ' s|⌋₊
+
+theorem schedLen_le_half (s : RecipState) (n : ℕ) : 2 * schedLen s n ≤ n := by
+  have h := schedLevel_τ'_abs_le s
+  have h0 : (0 : ℝ) ≤ 2 * (n : ℝ) * |(schedLevel s).τ' s| := by positivity
+  have h1 : (schedLen s n : ℝ) ≤ 2 * (n : ℝ) * |(schedLevel s).τ' s| := Nat.floor_le h0
+  have h2 : (2 * schedLen s n : ℝ) ≤ n := by nlinarith [(Nat.cast_nonneg n : (0:ℝ) ≤ n)]
+  exact_mod_cast h2
+
+/-- Lengths along the schedule. -/
+noncomputable def schedLens (s0 : RecipState) (n0 : ℕ) : ℕ → ℕ
+  | 0 => n0
+  | l + 1 => schedLen (schedStates s0 l) (schedLens s0 n0 l)
+
+/-- After `l` levels the length is at most `n0 / 2^l`; so it is `0` after `log₂ n0 + 1` levels. -/
+theorem schedLens_le (s0 : RecipState) (n0 l : ℕ) : 2 ^ l * schedLens s0 n0 l ≤ n0 := by
+  induction l with
+  | zero => simp [schedLens]
+  | succ l ih =>
+    have := schedLen_le_half (schedStates s0 l) (schedLens s0 n0 l)
+    calc 2 ^ (l + 1) * schedLens s0 n0 (l + 1)
+        = 2 ^ l * (2 * schedLen (schedStates s0 l) (schedLens s0 n0 l)) := by
+          simp [schedLens, pow_succ]; ring
+      _ ≤ 2 ^ l * schedLens s0 n0 l := Nat.mul_le_mul_left _ this
+      _ ≤ n0 := ih
+
+theorem schedLens_eq_zero (s0 : RecipState) (n0 : ℕ) : schedLens s0 n0 (Nat.log 2 n0 + 1) = 0 := by
+  have h := schedLens_le s0 n0 (Nat.log 2 n0 + 1)
+  have hlt : n0 < 2 ^ (Nat.log 2 n0 + 1) := Nat.lt_pow_succ_log_self (by norm_num) n0
+  by_contra hne
+  have : 2 ^ (Nat.log 2 n0 + 1) ≤ 2 ^ (Nat.log 2 n0 + 1) * schedLens s0 n0 (Nat.log 2 n0 + 1) :=
+    Nat.le_mul_of_pos_right _ (Nat.pos_of_ne_zero hne)
+  omega
+
+/-- **The scheduled iteration, `x` symbolic.**  With `A_l = round(2τ_l)`, `J_l` rounding `z`, and
+lengths `n_{l+1} = ⌊2 n_l |τ'_l|⌋`, the top sum is a product of prefactors `coeff2` times the last
+sum plus accumulated boundary terms.  Valid whenever every `τ'_l ≠ 0` (otherwise the level is the
+degenerate geometric case). -/
+theorem schedIter (s0 : RecipState) (n0 : ℕ) (K : ℕ → ℝ → ℂ) (L : ℕ)
+    (hτ : ∀ l < L, (schedLevel (schedStates s0 l)).τ' (schedStates s0 l) ≠ 0)
+    (hD1 : ∀ l < L, MordellDiff1 (K l) |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|)
+    (hD2 : ∀ l < L, MordellDiff2 (K l) |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|)
+    (x : ℝ) :
+    thetaSum n0 (s0.1 + s0.2.1 * x) s0.2.2 =
+      (∏ l ∈ range L, (schedLevel (schedStates s0 l)).coeff2 (schedStates s0 l) x) *
+          thetaSum (schedLens s0 n0 L) ((schedStates s0 L).1 + (schedStates s0 L).2.1 * x)
+            (schedStates s0 L).2.2 +
+        ∑ l ∈ range L,
+          (∏ j ∈ range l, (schedLevel (schedStates s0 j)).coeff2 (schedStates s0 j) x) *
+            (schedLevel (schedStates s0 l)).bd2 (K l) (schedStates s0 l) x
+              (schedLens s0 n0 (l + 1)) (schedLens s0 n0 l) := by
+  have h := iter_telescope
+    (fun l => thetaSum (schedLens s0 n0 l) ((schedStates s0 l).1 + (schedStates s0 l).2.1 * x)
+      (schedStates s0 l).2.2)
+    (fun l => (schedLevel (schedStates s0 l)).coeff2 (schedStates s0 l) x)
+    (fun l => (schedLevel (schedStates s0 l)).bd2 (K l) (schedStates s0 l) x
+      (schedLens s0 n0 (l + 1)) (schedLens s0 n0 l)) L ?_
+  · simpa [schedLens, schedStates] using h
+  · intro l hl
+    exact recipLevel2 (K l) _ _ (hτ l hl) (hD1 l hl) (hD2 l hl) x _ _
+
+/-- `|coeff2| = 1/√(2|τ'|)`. -/
+theorem coeff2_norm (d : RecipLevel) (s : RecipState) (x : ℝ) :
+    ‖d.coeff2 s x‖ = 1 / Real.sqrt (2 * |d.τ' s|) := by
+  unfold RecipLevel.coeff2
+  by_cases hp : 0 < d.τ' s
+  · rw [if_pos hp, thetaPrefactor_norm, abs_of_pos hp]
+  · rw [if_neg hp, RCLike.norm_conj, thetaPrefactor_norm]
+    rcases lt_or_eq_of_le (not_lt.mp hp) with hn | hz
+    · rw [abs_of_neg hn]
+    · simp [hz]
+
+/-- After `log₂ n0 + 1` levels the last sum is empty: the top sum is the boundary terms alone. -/
+theorem schedIter_full (s0 : RecipState) (n0 : ℕ) (K : ℕ → ℝ → ℂ)
+    (hτ : ∀ l < Nat.log 2 n0 + 1, (schedLevel (schedStates s0 l)).τ' (schedStates s0 l) ≠ 0)
+    (hD1 : ∀ l < Nat.log 2 n0 + 1,
+      MordellDiff1 (K l) |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|)
+    (hD2 : ∀ l < Nat.log 2 n0 + 1,
+      MordellDiff2 (K l) |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) (x : ℝ) :
+    thetaSum n0 (s0.1 + s0.2.1 * x) s0.2.2 =
+      ∑ l ∈ range (Nat.log 2 n0 + 1),
+        (∏ j ∈ range l, (schedLevel (schedStates s0 j)).coeff2 (schedStates s0 j) x) *
+          (schedLevel (schedStates s0 l)).bd2 (K l) (schedStates s0 l) x
+            (schedLens s0 n0 (l + 1)) (schedLens s0 n0 l) := by
+  rw [schedIter s0 n0 K _ hτ hD1 hD2 x, schedLens_eq_zero, thetaSum_zero]
+  simp
 
 end ThreeTen
 end DirichletDivisor

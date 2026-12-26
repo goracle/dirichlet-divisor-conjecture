@@ -32,12 +32,12 @@ through `MordellPhase2Pieces` / `QuadOuterPolyGlue` (middle of the fractional ra
 ## 3. Open work packages (in dependency order)
 
 **WP1. Reciprocity iteration (4.13)–(4.16) → Lemma 5.5 inputs. Main missing glue.**
-Done (`ThetaReciprocityIter`): exact one-level step with $x$ symbolic on a fixed normalisation branch (`recipLevel`: shift $\tau\to\tau-A/2$, $z\to z+A/2+J$, then `thetaSum_reduction`; yields $D\,e(-\alpha_1x)e(-\alpha_2x^2)$ and the boundary term), and the $L$-level telescoped identity (`recipIter`, with `RecipLevel.coeff`, `recipStates`). Negative $\tau$ is avoided by choosing $A$ so $\tau-A/2>0$ (`thetaSum_reduction_neg` also exists). No floor condition (C3) is needed.
+Done (`ThetaReciprocityIter`, all axiom-clean): exact signed level with $x$ symbolic (`recipLevel2`: $A=\mathrm{round}(2\tau)$, $J$ rounds $z$, so $|\tau'|\le1/4$, $|z'|\le1/2$; $\tau'<0$ via conjugation); state-driven schedule (`schedLevel`, `schedStates`, lengths $n_{l+1}=\lfloor2n_l|\tau'_l|\rfloor$, so $2^l n_l\le n_0$); the telescoped identity (`schedIter`) and its terminal form (`schedIter_full`: after $\log_2n_0+1$ levels the top sum is the boundary terms alone); $\|\mathrm{coeff2}\|=1/\sqrt{2|\tau'|}$. A single schedule serves all $x$: $A_l,J_l,n_l$ do not depend on $x$ (only $z+\alpha x$ does), so no breakpoints in $x$ arise inside the iteration.
 Open:
-- choose $A_l,J_l,m_l$ (the lengths $n_{l+1}$) from $x$ and prove the choice is constant on explicit $x$-subintervals (breakpoints), with $\tau'_l\in(0,1/2]$;
-- the stopping rule (C1: $\alpha_l$ too small, C2: length too small) and the count of levels $\le\log_2K$;
-- bound the products $\prod_j|D_j|$ and the boundary terms (via `thetaPrefactor_norm`, `mordellK_approx_err`);
-- match the main-loop output to the $\texttt{Lemma55*}$ integrals, with $\beta=\alpha_{2,m_0}=\sum_l\alpha_l^2/(4\tau'_l)$ and the linear/ranges Lemma 5.5 needs; targets `quadOuterTermLin`, `Lemma55*`.
+- degenerate levels $\tau'_l=0$ (half-integer $\tau$): the sum is a geometric series; add a closed form or a stop;
+- the $x$-window: $|\alpha_l x|$ at least doubles per level ($|\alpha_{l+1}|=|\alpha_l|/(2|\tau'_l|)\ge2|\alpha_l|$), so the kernel argument $z'_l+\alpha_lx+(2n-1)\tau'-m+\tfrac12$ leaves the range where $K$ is evaluated; this is the stopping rule C1 and the edge-band problem of WP2. Prove the level bound and the stop index $m_0$;
+- bound $\prod_j\|\mathrm{coeff2}_j\|=\prod(2|\tau'_j|)^{-1/2}$ and the boundary sums ($\mathrm{mordellK\_approx\_err}$);
+- split `coeff2` affinely (as `thetaPrefactor_affine`, both signs) and match the last (main-loop) sum to the $\texttt{Lemma55*}$ integrals with $\beta=\sum_l\alpha_l^2/(4|\tau'_l|)$ (sign-aware); targets `quadOuterTermLin`, `Lemma55*`.
 
 **WP2. $x$-side remainder shapes and the edge bands.** Depends on WP1.
 - Split $[-1/4,1/4)$ into $\le4$ pieces where floor/ceil are constant; write the remainder as $O(\Lambda)$ terms of shapes (4.20) $x^r$, $x^re(\alpha xK)$, Gaussians, (4.21) boundary integrals, (4.22) explicit exponentials in $\omega$. Plain $x^r$ weights ($r=O(\log K)$) go straight to Lemma 5.5; (4.21) needs the dyadic Taylor (4.23) (`DyadicTaylor`, $1/(A+x)$).
