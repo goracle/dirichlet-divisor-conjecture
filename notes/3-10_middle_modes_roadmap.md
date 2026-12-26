@@ -131,3 +131,20 @@ the answer (not just error), so M-fold IBP gives an asymptotic series Σ a_m/p^{
  3. evaluate that integral to high precision as in Sec 4.3 (saddle / contour shift / incomplete Γ),
     and the t-integral by truncation at O(ν) plus Taylor on unit pieces.
 Bricks: (1) exact ray formula; (2) swap; (3) complex-slope Airy evaluator; (4) t-quadrature.
+
+### Route (B) concrete decomposition (large β), bricks status
+
+Done: (1) `QuadRayExact` (ray identity, closing bound, `quad_ray_exact_trunc`); (2) `QuadRaySwap`
+(`interval_swap_continuous`, `ray_y_swap`).
+
+Write V(q)=∫₀^∞e(qx−βx²)dx, R(m)=∫₀^∞e(−mx−βx²)dx (m>0) = −i∫₀^∞e^{−2πmt}e^{2πiβt²}dt, and
+G(q)=e(q²/4β)e^{−iπ/4}/√(2β).  Then V(q)=R(−q) for q<0 and V(q)=G(q)−R(q) for q>0 (V(q)+V(−q)=G(q)).
+Window: ∫₀^w = V(p) − E(p)V(p−2βw), E(p)=e(pw−βw²) (linear phase in y, absorbed into η).
+Each V(q(y)), q linear in y, splits at y₀ (q(y₀)=0):
+  * |q| ≥ g (far, m=|q|≥g≥C√β·ν): ray integral truncated at T~ν/g, so βT² = O(1): e^{2πiβt²} Taylor
+    with O(ν) terms; after `ray_y_swap` the inner y-integral is Airy with COMPLEX linear coeff η+iμt.
+  * |q| < g (central, scaled length ~ν): V smooth on scale √β: Taylor in q on unit scaled pieces (Mordell-kernel
+    style), polynomial-weighted Airy y-integrals; G-part is a real quadratic-phase Airy (AiryApprox).
+Remaining bricks: (3) complex-linear-coefficient Airy evaluator (analytic in t; `CubicSaddle*` only real);
+(4) t-quadrature by Taylor of e^{2πiβt²} (+ error); (5) central-zone Taylor in q; (6) assemble into
+`lemma55_large_beta_*` at the precision phase1_total_explicit needs.
