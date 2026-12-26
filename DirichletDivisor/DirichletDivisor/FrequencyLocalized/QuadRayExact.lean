@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.GaussianContourShift
+public import DirichletDivisor.FrequencyLocalized.QuadFresnelLinear
 
 @[expose] public section
 
@@ -128,6 +129,24 @@ theorem quad_ray_exact_finite (m β K : ℝ) (hm : 0 < m) (hβ : 0 < β) (hK : 0
   have h := quad_close_integral_le m β K hm hβ hK
   simp only [add_sub_cancel_left]
   exact h
+
+/-- Tail of the decaying exponential. -/
+theorem integral_exp_tail_le (κ T K : ℝ) (hκ : 0 < κ) (hT : 0 ≤ T) (hTK : T ≤ K) :
+    ∫ t in T..K, Real.exp (-(κ * t)) ≤ Real.exp (-(κ * T)) / κ := by
+  have h := integral_exp_neg_le κ (K - T) hκ (by linarith)
+  have hsh : ∫ t in T..K, Real.exp (-(κ * t)) =
+      Real.exp (-(κ * T)) * ∫ r in (0 : ℝ)..(K - T), Real.exp (-κ * r) := by
+    have := intervalIntegral.integral_comp_add_left (fun t : ℝ => Real.exp (-(κ * t))) T
+      (a := 0) (b := K - T)
+    simp only [add_zero, add_sub_cancel] at this
+    rw [← this, ← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_congr (fun r _ => ?_)
+    rw [← Real.exp_add]; congr 1; ring
+  rw [hsh]
+  calc Real.exp (-(κ * T)) * ∫ r in (0 : ℝ)..(K - T), Real.exp (-κ * r)
+      ≤ Real.exp (-(κ * T)) * (1 / κ) :=
+        mul_le_mul_of_nonneg_left h (Real.exp_pos _).le
+    _ = _ := by ring
 
 end ThreeTen
 end DirichletDivisor
