@@ -41,21 +41,21 @@ theorem fresnelInf_norm_nonneg (β : ℝ) : 0 ≤ ‖fresnelInf β‖ := norm_no
 `hA1` and `hA2` are the Airy contract at the two parameter pairs the reduction produces; the
 endpoints are quantified because the cut `g` comes out of the reduction.  Each is supplied by
 `airyApprox_bounded_sel`, which has no root or location hypotheses. -/
-theorem quadWindow_pos_approx (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 < K)
+theorem quadWindow_pos_approx (η : ℝ) (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 < K)
     (hε : 0 < ε) (hθ : 0 < θ) (h4 : 4 * Real.sqrt β ≤ K * |θ|)
     (hcond : 64 * K ^ (2 * j + 6) ≤ ε ^ 2 * (K * Real.sqrt β * |θ|))
     (_hεA : 0 ≤ εA)
     (hA1 : ∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
-      ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j a b εA)
+      ((η + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j a b εA)
     (hA2 : ∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
-      ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
+      (((η - θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
       ((α - 2 * β * w) ^ 2 / (4 * β)) j a b εA) :
     ∃ g : ℝ, 0 < g ∧ ∀ a d : ℝ,
       0 ≤ a → a ≤ (α - g) / θ → (α + g) / θ ≤ d →
       a ≤ ((α - 2 * β * w) - g) / θ → ((α - 2 * β * w) + g) / θ ≤ d → d ≤ K →
-      ∃ v : ℂ, ‖(∫ y in a..d, quadOuterTermLin 0 α β θ c w j y) - v‖ ≤
+      ∃ v : ℂ, ‖(∫ y in a..d, quadOuterTermLin η α β θ c w j y) - v‖ ≤
         2 * (ε / K ^ 2) + 4 * ‖fresnelInf β‖ * εA := by
-  obtain ⟨g, hg, hmain⟩ := quadWindow_pos_eps α β θ c K w ε j hβ hK hε hθ h4 hcond
+  obtain ⟨g, hg, hmain⟩ := quadWindow_pos_eps η α β θ c K w ε j hβ hK hε hθ h4 hcond
   refine ⟨g, hg, ?_⟩
   intro a d ha hleft hright hleft' hright' hd
   have hE := hmain a d ha hleft hright hleft' hright' hd
@@ -77,11 +77,11 @@ theorem quadWindow_pos_approx (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 0 <
   set X : ℂ := Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α * w - β * w ^ 2 : ℝ) : ℂ))
     with hXdef
   set A1 : ℂ := ∫ y in a..(α - g) / θ,
-    airyPhaseTerm c (θ ^ 2 / (4 * β)) ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j y with hA1def
+    airyPhaseTerm c (θ ^ 2 / (4 * β)) ((η + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j y with hA1def
   set A2 : ℂ := ∫ y in a..((α - 2 * β * w) - g) / θ,
-    airyPhaseTerm c (θ ^ 2 / (4 * β)) ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
+    airyPhaseTerm c (θ ^ 2 / (4 * β)) (((η - θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
       ((α - 2 * β * w) ^ 2 / (4 * β)) j y with hA2def
-  set I : ℂ := ∫ y in a..d, quadOuterTermLin 0 α β θ c w j y with hIdef
+  set I : ℂ := ∫ y in a..d, quadOuterTermLin η α β θ c w j y with hIdef
   refine ⟨2 * F * v1 - X * (2 * F * v2), ?_⟩
   have hX : ‖X‖ = 1 := by
     rw [hXdef]
@@ -111,21 +111,21 @@ theorem quadWindow_pos_approx (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 0 <
 
 /-- **The `β ≥ L` window, evaluated — negative slope.**  Same statement; the reduction puts the
 Airy windows on the other side of the cut. -/
-theorem quadWindow_neg_approx (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 < K)
+theorem quadWindow_neg_approx (η : ℝ) (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 < K)
     (hε : 0 < ε) (hθ : θ < 0) (h4 : 4 * Real.sqrt β ≤ K * |θ|)
     (hcond : 64 * K ^ (2 * j + 6) ≤ ε ^ 2 * (K * Real.sqrt β * |θ|))
     (_hεA : 0 ≤ εA)
     (hA1 : ∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
-      ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j a b εA)
+      ((η + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j a b εA)
     (hA2 : ∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
-      ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
+      (((η - θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
       ((α - 2 * β * w) ^ 2 / (4 * β)) j a b εA) :
     ∃ g : ℝ, 0 < g ∧ ∀ a d : ℝ,
       0 ≤ a → a ≤ (α + g) / θ → (α - g) / θ ≤ d →
       a ≤ ((α - 2 * β * w) + g) / θ → ((α - 2 * β * w) - g) / θ ≤ d → d ≤ K →
-      ∃ v : ℂ, ‖(∫ y in a..d, quadOuterTermLin 0 α β θ c w j y) - v‖ ≤
+      ∃ v : ℂ, ‖(∫ y in a..d, quadOuterTermLin η α β θ c w j y) - v‖ ≤
         2 * (ε / K ^ 2) + 4 * ‖fresnelInf β‖ * εA := by
-  obtain ⟨g, hg, hmain⟩ := quadWindow_neg_eps α β θ c K w ε j hβ hK hε hθ h4 hcond
+  obtain ⟨g, hg, hmain⟩ := quadWindow_neg_eps η α β θ c K w ε j hβ hK hε hθ h4 hcond
   refine ⟨g, hg, ?_⟩
   intro a d ha hleft hright hleft' hright' hd
   have hE := hmain a d ha hleft hright hleft' hright' hd
@@ -156,11 +156,11 @@ theorem quadWindow_neg_approx (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 0 <
   set X : ℂ := Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α * w - β * w ^ 2 : ℝ) : ℂ))
     with hXdef
   set A1 : ℂ := ∫ y in (α - g) / θ..d,
-    airyPhaseTerm c (θ ^ 2 / (4 * β)) ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j y with hA1def
+    airyPhaseTerm c (θ ^ 2 / (4 * β)) ((η + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j y with hA1def
   set A2 : ℂ := ∫ y in ((α - 2 * β * w) - g) / θ..d,
-    airyPhaseTerm c (θ ^ 2 / (4 * β)) ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
+    airyPhaseTerm c (θ ^ 2 / (4 * β)) (((η - θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
       ((α - 2 * β * w) ^ 2 / (4 * β)) j y with hA2def
-  set I : ℂ := ∫ y in a..d, quadOuterTermLin 0 α β θ c w j y with hIdef
+  set I : ℂ := ∫ y in a..d, quadOuterTermLin η α β θ c w j y with hIdef
   refine ⟨2 * F * v1 - X * (2 * F * v2), ?_⟩
   have hX : ‖X‖ = 1 := by
     rw [hXdef]

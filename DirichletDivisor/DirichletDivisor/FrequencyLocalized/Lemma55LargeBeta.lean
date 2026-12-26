@@ -52,16 +52,16 @@ theorem abs_le_max_abs_endpoints (a b y : ℝ) (h1 : a ≤ y) (h2 : y ≤ b) :
 
 /-- The large-`β` integrand, pointwise: the cubic phase has modulus one and the inner Fresnel
 integral is `4/√β` on any interval. -/
-theorem quadOuterTermLin_zero_norm_le (α β θ c w Y y : ℝ) (j : ℕ) (hβ : 0 < β)
+theorem quadOuterTermLin_zero_norm_le (η : ℝ) (α β θ c w Y y : ℝ) (j : ℕ) (hβ : 0 < β)
     (hy0 : 0 ≤ y) (hy : y ≤ Y) :
-    ‖quadOuterTermLin 0 α β θ c w j y‖ ≤ Y ^ j * (4 / Real.sqrt β) := by
+    ‖quadOuterTermLin η α β θ c w j y‖ ≤ Y ^ j * (4 / Real.sqrt β) := by
   unfold quadOuterTermLin
-  have hz : (c : ℂ) * (y : ℂ) ^ 3 + ((0 : ℝ) : ℂ) * (y : ℂ) = ((c * y ^ 3 : ℝ) : ℂ) := by
+  have hz : (c : ℂ) * (y : ℂ) ^ 3 + ((η : ℝ) : ℂ) * (y : ℂ) = ((c * y ^ 3 + η * y : ℝ) : ℂ) := by
     push_cast
     ring
   rw [hz]
-  have hexp : ‖Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((c * y ^ 3 : ℝ) : ℂ))‖ = 1 :=
-    phase_norm_one (c * y ^ 3)
+  have hexp : ‖Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((c * y ^ 3 + η * y : ℝ) : ℂ))‖ = 1 :=
+    phase_norm_one (c * y ^ 3 + η * y)
   have hinner : ‖∫ x in (0 : ℝ)..w, quadPhase (α - θ * y) β (x : ℂ)‖ ≤ 4 / Real.sqrt β :=
     quad_uniform_interval_le (α - θ * y) β 0 w hβ
   rw [norm_mul, norm_mul, hexp, mul_one, norm_pow, Complex.norm_real, Real.norm_eq_abs,
@@ -71,26 +71,26 @@ theorem quadOuterTermLin_zero_norm_le (α β θ c w Y y : ℝ) (j : ℕ) (hβ : 
 
 /-- **Uniform bound on one window.**  Short windows only: the factor `(b - a)` is what makes this
 useful, so it covers an endpoint-adjacent window of length `O(g/θ)` and nothing wider. -/
-theorem quadOuterLin_window_le (α β θ c w a b : ℝ) (j : ℕ) (hβ : 0 < β)
+theorem quadOuterLin_window_le (η : ℝ) (α β θ c w a b : ℝ) (j : ℕ) (hβ : 0 < β)
     (ha : 0 ≤ a) (hab : a ≤ b) :
-    ‖∫ y in a..b, quadOuterTermLin 0 α β θ c w j y‖ ≤
+    ‖∫ y in a..b, quadOuterTermLin η α β θ c w j y‖ ≤
       b ^ j * (4 / Real.sqrt β) * (b - a) := by
   have hB : ∀ y ∈ Set.uIoc a b,
-      ‖quadOuterTermLin 0 α β θ c w j y‖ ≤ b ^ j * (4 / Real.sqrt β) := by
+      ‖quadOuterTermLin η α β θ c w j y‖ ≤ b ^ j * (4 / Real.sqrt β) := by
     intro y hy
     rw [Set.uIoc_of_le hab] at hy
     obtain ⟨hy1, hy2⟩ := hy
-    exact quadOuterTermLin_zero_norm_le α β θ c w b y j hβ (by linarith) hy2
+    exact quadOuterTermLin_zero_norm_le η α β θ c w b y j hβ (by linarith) hy2
   have hmain := intervalIntegral.norm_integral_le_of_norm_le_const hB
   rw [abs_of_nonneg (by linarith : (0 : ℝ) ≤ b - a)] at hmain
   exact hmain
 
 /-- Approximation form of the window bound. -/
-theorem quadOuterLin_window_approx (α β θ c w a b : ℝ) (j : ℕ) (hβ : 0 < β)
+theorem quadOuterLin_window_approx (η : ℝ) (α β θ c w a b : ℝ) (j : ℕ) (hβ : 0 < β)
     (ha : 0 ≤ a) (hab : a ≤ b) :
-    ∃ v : ℂ, ‖(∫ y in a..b, quadOuterTermLin 0 α β θ c w j y) - v‖ ≤
+    ∃ v : ℂ, ‖(∫ y in a..b, quadOuterTermLin η α β θ c w j y) - v‖ ≤
       b ^ j * (4 / Real.sqrt β) * (b - a) :=
-  approx_of_norm_le _ a b _ (quadOuterLin_window_le α β θ c w a b j hβ ha hab)
+  approx_of_norm_le _ a b _ (quadOuterLin_window_le η α β θ c w a b j hβ ha hab)
 
 /-! ## The stationary range -/
 
@@ -101,20 +101,20 @@ the first puts both transition points at distance `≥ g/θ` above `0`, the seco
 distance `≥ g/θ` below `K`.  Note the second condition is stated for the larger transition point
 `α/θ` and the first for the smaller `(α - 2βw)/θ`, so each implies its counterpart for the other
 point. -/
-theorem lemma55_large_beta_pos (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 < K)
+theorem lemma55_large_beta_pos (η : ℝ) (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 < K)
     (hw : 0 ≤ w) (hε : 0 < ε) (hθ : 0 < θ) (h4 : 4 * Real.sqrt β ≤ K * |θ|)
     (hcond : 64 * K ^ (2 * j + 6) ≤ ε ^ 2 * (K * Real.sqrt β * |θ|))
     (hεA : 0 ≤ εA)
     (hA1 : ∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
-      ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j a b εA)
+      ((η + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j a b εA)
     (hA2 : ∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
-      ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
+      (((η - θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
       ((α - 2 * β * w) ^ 2 / (4 * β)) j a b εA) :
     ∃ g : ℝ, 0 < g ∧
       (2 * β * w + g ≤ α → α + g ≤ θ * K →
-        ∃ v : ℂ, ‖(∫ y in (0:ℝ)..K, quadOuterTermLin 0 α β θ c w j y) - v‖ ≤
+        ∃ v : ℂ, ‖(∫ y in (0:ℝ)..K, quadOuterTermLin η α β θ c w j y) - v‖ ≤
           2 * (ε / K ^ 2) + 4 * ‖fresnelInf β‖ * εA) := by
-  obtain ⟨g, hg, hmain⟩ := quadWindow_pos_approx α β θ c K w ε εA j hβ hK hε hθ h4 hcond
+  obtain ⟨g, hg, hmain⟩ := quadWindow_pos_approx η α β θ c K w ε εA j hβ hK hε hθ h4 hcond
     hεA hA1 hA2
   refine ⟨g, hg, ?_⟩
   intro hlow hhigh

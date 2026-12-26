@@ -60,14 +60,14 @@ theorem uniform_term_le (β K a : ℝ) (j : ℕ) (hβ : 0 < β) (ha : 0 ≤ a) (
 
 Every position of the transition points is covered by one of the five window evaluators, and the
 bound stated here dominates all five. -/
-theorem lemma55_large_beta_dispatch (α β θ c K w g εA : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
+theorem lemma55_large_beta_dispatch (η : ℝ) (α β θ c K w g εA : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
     (hθ : 0 < θ) (hw : 0 ≤ w) (hg : 0 < g) (hεA : 0 ≤ εA)
     (hA1 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
-      ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j p q εA)
+      ((η + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j p q εA)
     (hA2 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
-      ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
+      (((η - θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
       ((α - 2 * β * w) ^ 2 / (4 * β)) j p q εA) :
-    ∃ v : ℂ, ‖(∫ y in (0:ℝ)..K, quadOuterTermLin 0 α β θ c w j y) - v‖ ≤
+    ∃ v : ℂ, ‖(∫ y in (0:ℝ)..K, quadOuterTermLin η α β θ c w j y) - v‖ ≤
       2 * quadFarErr β g K j K + K ^ j * (4 / Real.sqrt β) * K +
         4 * ‖fresnelInf β‖ * εA := by
   have hβw : 0 ≤ 2 * β * w := mul_nonneg (mul_nonneg (by norm_num) hβ.le) hw
@@ -83,7 +83,7 @@ theorem lemma55_large_beta_dispatch (α β θ c K w g εA : ℝ) (j : ℕ) (hβ 
       · -- the larger cut is past `K`
         rcases lt_or_ge (α - 2 * β * w - g) 0 with hsneg | hsnn
         · -- the whole range sits inside the transition region: uniform throughout
-          have h1 := quadOuterLin_window_approx α β θ c w 0 K j hβ le_rfl hK
+          have h1 := quadOuterLin_window_approx η α β θ c w 0 K j hβ le_rfl hK
           rw [sub_zero] at h1
           refine approx_mono _ _ _ ?_ h1
           linarith
@@ -94,7 +94,7 @@ theorem lemma55_large_beta_dispatch (α β θ c K w g εA : ℝ) (j : ℕ) (hβ 
             | rw [div_le_iff hθ]
             | rw [div_le_iff₀ hθ]
             linarith
-          have h1 := lemma55_large_beta_high α β θ c K w g εA j hβ hK hθ hw hg hs0 hsK hA1 hA2
+          have h1 := lemma55_large_beta_high η α β θ c K w g εA j hβ hK hθ hw hg hs0 hsK hA1 hA2
           refine approx_mono _ _ _ ?_ h1
           have hm1 : quadFarErr β g K j (((α - 2 * β * w) - g) / θ) ≤ quadFarErr β g K j K :=
             quadFarErr_mono_len β g K j _ _ hβ hg hK hsK
@@ -110,7 +110,7 @@ theorem lemma55_large_beta_dispatch (α β θ c K w g εA : ℝ) (j : ℕ) (hβ 
           | rw [div_le_iff hθ]
           | rw [div_le_iff₀ hθ]
           linarith
-        have h1 := lemma55_large_beta_low α β θ c K w g j hβ hK hθ hw hg ht0 htK
+        have h1 := lemma55_large_beta_low η α β θ c K w g j hβ hK hθ hw hg ht0 htK
         refine approx_mono _ _ _ ?_ h1
         have hm1 : ((α + g) / θ) ^ j * (4 / Real.sqrt β) * ((α + g) / θ) ≤
             K ^ j * (4 / Real.sqrt β) * K :=
@@ -119,14 +119,14 @@ theorem lemma55_large_beta_dispatch (α β θ c K w g εA : ℝ) (j : ℕ) (hβ 
           quadFarErr_mono_len β g K j _ _ hβ hg hK (by linarith)
         linarith
     · -- both transition points beneath the range
-      have h1 := quadWindow_below_approx α β θ c K w j hβ hK g g 0 K hg hg le_rfl hK le_rfl
+      have h1 := quadWindow_below_approx η α β θ c K w j hβ hK g g 0 K hg hg le_rfl hK le_rfl
         (below_cond_of_left α θ g 0 K hθ hK (by rw [mul_zero]; linarith))
         (below_cond_of_left (α - 2 * β * w) θ g 0 K hθ hK (by rw [mul_zero]; linarith))
       rw [sub_zero] at h1
       refine approx_mono _ _ _ ?_ h1
       linarith
   · -- both transition points above the range
-    have h1 := quadWindow_far_approx α β θ c K w εA j hβ hK g g 0 K hg hg le_rfl hK le_rfl
+    have h1 := quadWindow_far_approx η α β θ c K w εA j hβ hK g g 0 K hg hg le_rfl hK le_rfl
       (far_cond_of_right α θ g 0 K hθ hK (by linarith))
       (far_cond_of_right (α - 2 * β * w) θ g 0 K hθ hK (by linarith))
       hA1 hA2

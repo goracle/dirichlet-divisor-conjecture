@@ -55,19 +55,19 @@ theorem uniform_term_le_len (β K a len : ℝ) (j : ℕ) (hβ : 0 < β) (ha : 0 
   exact mul_le_mul h1 halen ha (mul_nonneg (pow_nonneg (le_trans ha haK) j) hc)
 
 /-- **Lemma 5.5 for `β ≥ L`, positive slope, over the whole range, sharply.** -/
-theorem lemma55_large_beta_sharp (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 < K)
+theorem lemma55_large_beta_sharp (η : ℝ) (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 < K)
     (hθ : 0 < θ) (hw : 0 ≤ w) (hε : 0 < ε) (hεA : 0 ≤ εA)
     (h4 : 4 * Real.sqrt β ≤ K * |θ|)
     (hcond : 64 * K ^ (2 * j + 6) ≤ ε ^ 2 * (K * Real.sqrt β * |θ|))
     (hA1 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
-      ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j p q εA)
+      ((η + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j p q εA)
     (hA2 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
-      ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
+      (((η - θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
       ((α - 2 * β * w) ^ 2 / (4 * β)) j p q εA) :
     ∃ g : ℝ, 0 < g ∧ ∃ v : ℂ,
-      ‖(∫ y in (0:ℝ)..K, quadOuterTermLin 0 α β θ c w j y) - v‖ ≤
+      ‖(∫ y in (0:ℝ)..K, quadOuterTermLin η α β θ c w j y) - v‖ ≤
         lemma55LargeErr β θ K w g ε εA j := by
-  obtain ⟨g, hg, hmain⟩ := quadWindow_pos_approx α β θ c K w ε εA j hβ hK hε hθ h4 hcond
+  obtain ⟨g, hg, hmain⟩ := quadWindow_pos_approx η α β θ c K w ε εA j hβ hK hε hθ h4 hcond
     hεA hA1 hA2
   refine ⟨g, hg, ?_⟩
   have hβw : 0 ≤ 2 * β * w := mul_nonneg (mul_nonneg (by norm_num) hβ.le) hw
@@ -98,7 +98,7 @@ theorem lemma55_large_beta_sharp (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 
             first
             | gcongr
             | (rw [div_le_div_iff hθ hθ]; nlinarith)
-          have h1 := lemma55_large_beta_low α β θ c K w g j hβ hK.le hθ hw hg ht0 htK
+          have h1 := lemma55_large_beta_low η α β θ c K w g j hβ hK.le hθ hw hg ht0 htK
           refine approx_mono _ _ _ ?_ h1
           have hm1 : ((α + g) / θ) ^ j * (4 / Real.sqrt β) * ((α + g) / θ) ≤
               K ^ j * (4 / Real.sqrt β) * ((2 * β * w + 2 * g) / θ) :=
@@ -130,7 +130,7 @@ theorem lemma55_large_beta_sharp (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 
             | rw [le_div_iff hθ]
             | rw [le_div_iff₀ hθ]
             linarith
-          have h1 := quadOuterLin_window_approx α β θ c w 0 K j hβ le_rfl hK.le
+          have h1 := quadOuterLin_window_approx η α β θ c w 0 K j hβ le_rfl hK.le
           rw [sub_zero] at h1
           refine approx_mono _ _ _ ?_ h1
           have hm1 : K ^ j * (4 / Real.sqrt β) * K ≤
@@ -156,7 +156,7 @@ theorem lemma55_large_beta_sharp (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 
               field_simp
               ring
             linarith
-          have h1 := lemma55_large_beta_high α β θ c K w g εA j hβ hK.le hθ hw hg hs0 hsK
+          have h1 := lemma55_large_beta_high η α β θ c K w g εA j hβ hK.le hθ hw hg hs0 hsK
             hA1 hA2
           refine approx_mono _ _ _ ?_ h1
           have hm1 : quadFarErr β g K j (((α - 2 * β * w) - g) / θ) ≤ quadFarErr β g K j K :=
@@ -167,14 +167,14 @@ theorem lemma55_large_beta_sharp (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 
               (mul_nonneg (pow_nonneg hK.le j) (by positivity))
           linarith
     · -- beneath throughout
-      have h1 := quadWindow_below_approx α β θ c K w j hβ hK.le g g 0 K hg hg le_rfl hK.le le_rfl
+      have h1 := quadWindow_below_approx η α β θ c K w j hβ hK.le g g 0 K hg hg le_rfl hK.le le_rfl
         (below_cond_of_left α θ g 0 K hθ hK.le (by rw [mul_zero]; linarith))
         (below_cond_of_left (α - 2 * β * w) θ g 0 K hθ hK.le (by rw [mul_zero]; linarith))
       rw [sub_zero] at h1
       refine approx_mono _ _ _ ?_ h1
       linarith
   · -- far throughout
-    have h1 := quadWindow_far_approx α β θ c K w εA j hβ hK.le g g 0 K hg hg le_rfl hK.le le_rfl
+    have h1 := quadWindow_far_approx η α β θ c K w εA j hβ hK.le g g 0 K hg hg le_rfl hK.le le_rfl
       (far_cond_of_right α θ g 0 K hθ hK.le (by linarith))
       (far_cond_of_right (α - 2 * β * w) θ g 0 K hθ hK.le (by linarith))
       hA1 hA2

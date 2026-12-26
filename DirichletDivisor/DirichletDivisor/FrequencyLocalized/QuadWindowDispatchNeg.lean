@@ -58,45 +58,45 @@ theorem below_cond_of_right (α θ g a d : ℝ) (hθ : θ < 0) (had : a ≤ d) (
 
 /-- **Transition near `0` for `θ < 0`.**  Beneath on `[0, t]`, uniform on `[t, K]` — the opposite
 order to the positive case, since the pole increases with `y`. -/
-theorem lemma55_large_beta_low_neg (α β θ c K w g : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
+theorem lemma55_large_beta_low_neg (η : ℝ) (α β θ c K w g : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
     (hθ : θ < 0) (hw : 0 ≤ w) (hg : 0 < g)
     (ht0 : 0 ≤ (α + g) / θ) (htK : (α + g) / θ ≤ K) :
-    ∃ v : ℂ, ‖(∫ y in (0:ℝ)..K, quadOuterTermLin 0 α β θ c w j y) - v‖ ≤
+    ∃ v : ℂ, ‖(∫ y in (0:ℝ)..K, quadOuterTermLin η α β θ c w j y) - v‖ ≤
       (quadFarErr β g K j ((α + g) / θ) + quadFarErr β g K j ((α + g) / θ)) +
         K ^ j * (4 / Real.sqrt β) * (K - (α + g) / θ) := by
   have hβw : 0 ≤ 2 * β * w := mul_nonneg (mul_nonneg (by norm_num) hβ.le) hw
   have hθ0 : θ ≠ 0 := ne_of_lt hθ
   have hθt : θ * ((α + g) / θ) = α + g := by field_simp
   have hbelow : ∃ v : ℂ,
-      ‖(∫ y in (0:ℝ)..(α + g) / θ, quadOuterTermLin 0 α β θ c w j y) - v‖ ≤
+      ‖(∫ y in (0:ℝ)..(α + g) / θ, quadOuterTermLin η α β θ c w j y) - v‖ ≤
         quadFarErr β g K j ((α + g) / θ - 0) + quadFarErr β g K j ((α + g) / θ - 0) :=
-    quadWindow_below_approx α β θ c K w j hβ hK g g 0 ((α + g) / θ) hg hg le_rfl ht0 htK
+    quadWindow_below_approx η α β θ c K w j hβ hK g g 0 ((α + g) / θ) hg hg le_rfl ht0 htK
       (below_cond_of_right α θ g 0 ((α + g) / θ) hθ ht0 (by linarith))
       (below_cond_of_right (α - 2 * β * w) θ g 0 ((α + g) / θ) hθ ht0 (by linarith))
   rw [sub_zero] at hbelow
   have hunif : ∃ v : ℂ,
-      ‖(∫ y in (α + g) / θ..K, quadOuterTermLin 0 α β θ c w j y) - v‖ ≤
+      ‖(∫ y in (α + g) / θ..K, quadOuterTermLin η α β θ c w j y) - v‖ ≤
         K ^ j * (4 / Real.sqrt β) * (K - (α + g) / θ) :=
-    quadOuterLin_window_approx α β θ c w ((α + g) / θ) K j hβ ht0 htK
-  have hint1 : IntervalIntegrable (quadOuterTermLin 0 α β θ c w j) MeasureTheory.volume
+    quadOuterLin_window_approx η α β θ c w ((α + g) / θ) K j hβ ht0 htK
+  have hint1 : IntervalIntegrable (quadOuterTermLin η α β θ c w j) MeasureTheory.volume
       0 ((α + g) / θ) :=
-    (quadOuterTerm_continuousLin 0 α β θ c w j).intervalIntegrable 0 ((α + g) / θ)
-  have hint2 : IntervalIntegrable (quadOuterTermLin 0 α β θ c w j) MeasureTheory.volume
+    (quadOuterTerm_continuousLin η α β θ c w j).intervalIntegrable 0 ((α + g) / θ)
+  have hint2 : IntervalIntegrable (quadOuterTermLin η α β θ c w j) MeasureTheory.volume
       ((α + g) / θ) K :=
-    (quadOuterTerm_continuousLin 0 α β θ c w j).intervalIntegrable ((α + g) / θ) K
-  exact approx_two_adjacent (quadOuterTermLin 0 α β θ c w j) 0 ((α + g) / θ) K
+    (quadOuterTerm_continuousLin η α β θ c w j).intervalIntegrable ((α + g) / θ) K
+  exact approx_two_adjacent (quadOuterTermLin η α β θ c w j) 0 ((α + g) / θ) K
     _ _ hint1 hint2 hbelow hunif
 
 /-- **Transition near `K` for `θ < 0`.**  Uniform on `[0, s]`, far on `[s, K]`. -/
-theorem lemma55_large_beta_high_neg (α β θ c K w g εA : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
+theorem lemma55_large_beta_high_neg (η : ℝ) (α β θ c K w g εA : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
     (hθ : θ < 0) (hw : 0 ≤ w) (hg : 0 < g)
     (hs0 : 0 ≤ ((α - 2 * β * w) - g) / θ) (hsK : ((α - 2 * β * w) - g) / θ ≤ K)
     (hA1 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
-      ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j p q εA)
+      ((η + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j p q εA)
     (hA2 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
-      ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
+      (((η - θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
       ((α - 2 * β * w) ^ 2 / (4 * β)) j p q εA) :
-    ∃ v : ℂ, ‖(∫ y in (0:ℝ)..K, quadOuterTermLin 0 α β θ c w j y) - v‖ ≤
+    ∃ v : ℂ, ‖(∫ y in (0:ℝ)..K, quadOuterTermLin η α β θ c w j y) - v‖ ≤
       (((α - 2 * β * w) - g) / θ) ^ j * (4 / Real.sqrt β) * (((α - 2 * β * w) - g) / θ) +
         ((quadFarErr β g K j (K - ((α - 2 * β * w) - g) / θ) +
             quadFarErr β g K j (K - ((α - 2 * β * w) - g) / θ)) + 4 * ‖fresnelInf β‖ * εA) := by
@@ -104,43 +104,43 @@ theorem lemma55_large_beta_high_neg (α β θ c K w g εA : ℝ) (j : ℕ) (hβ 
   have hθ0 : θ ≠ 0 := ne_of_lt hθ
   have hθs : θ * (((α - 2 * β * w) - g) / θ) = (α - 2 * β * w) - g := by field_simp
   have hunif : ∃ v : ℂ,
-      ‖(∫ y in (0:ℝ)..((α - 2 * β * w) - g) / θ, quadOuterTermLin 0 α β θ c w j y) - v‖ ≤
+      ‖(∫ y in (0:ℝ)..((α - 2 * β * w) - g) / θ, quadOuterTermLin η α β θ c w j y) - v‖ ≤
         (((α - 2 * β * w) - g) / θ) ^ j * (4 / Real.sqrt β) *
           (((α - 2 * β * w) - g) / θ - 0) :=
-    quadOuterLin_window_approx α β θ c w 0 (((α - 2 * β * w) - g) / θ) j hβ le_rfl hs0
+    quadOuterLin_window_approx η α β θ c w 0 (((α - 2 * β * w) - g) / θ) j hβ le_rfl hs0
   rw [sub_zero] at hunif
   have hfar : ∃ v : ℂ,
-      ‖(∫ y in ((α - 2 * β * w) - g) / θ..K, quadOuterTermLin 0 α β θ c w j y) - v‖ ≤
+      ‖(∫ y in ((α - 2 * β * w) - g) / θ..K, quadOuterTermLin η α β θ c w j y) - v‖ ≤
         (quadFarErr β g K j (K - ((α - 2 * β * w) - g) / θ) +
           quadFarErr β g K j (K - ((α - 2 * β * w) - g) / θ)) + 4 * ‖fresnelInf β‖ * εA :=
-    quadWindow_far_approx α β θ c K w εA j hβ hK g g (((α - 2 * β * w) - g) / θ) K hg hg
+    quadWindow_far_approx η α β θ c K w εA j hβ hK g g (((α - 2 * β * w) - g) / θ) K hg hg
       hs0 hsK le_rfl
       (far_cond_of_left α θ g (((α - 2 * β * w) - g) / θ) K hθ hsK (by linarith))
       (far_cond_of_left (α - 2 * β * w) θ g (((α - 2 * β * w) - g) / θ) K hθ hsK (by linarith))
       hA1 hA2
-  have hint1 : IntervalIntegrable (quadOuterTermLin 0 α β θ c w j) MeasureTheory.volume
+  have hint1 : IntervalIntegrable (quadOuterTermLin η α β θ c w j) MeasureTheory.volume
       0 (((α - 2 * β * w) - g) / θ) :=
-    (quadOuterTerm_continuousLin 0 α β θ c w j).intervalIntegrable 0
+    (quadOuterTerm_continuousLin η α β θ c w j).intervalIntegrable 0
       (((α - 2 * β * w) - g) / θ)
-  have hint2 : IntervalIntegrable (quadOuterTermLin 0 α β θ c w j) MeasureTheory.volume
+  have hint2 : IntervalIntegrable (quadOuterTermLin η α β θ c w j) MeasureTheory.volume
       (((α - 2 * β * w) - g) / θ) K :=
-    (quadOuterTerm_continuousLin 0 α β θ c w j).intervalIntegrable
+    (quadOuterTerm_continuousLin η α β θ c w j).intervalIntegrable
       (((α - 2 * β * w) - g) / θ) K
-  exact approx_two_adjacent (quadOuterTermLin 0 α β θ c w j) 0
+  exact approx_two_adjacent (quadOuterTermLin η α β θ c w j) 0
     (((α - 2 * β * w) - g) / θ) K _ _ hint1 hint2 hunif hfar
 
 /-! ## The dispatcher -/
 
 /-- **Lemma 5.5 for `β ≥ L`, negative slope, over the whole range.**  Same conclusion as
 `lemma55_large_beta_dispatch`; only the hypothesis on `θ` differs. -/
-theorem lemma55_large_beta_dispatch_neg (α β θ c K w g εA : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
+theorem lemma55_large_beta_dispatch_neg (η : ℝ) (α β θ c K w g εA : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
     (hθ : θ < 0) (hw : 0 ≤ w) (hg : 0 < g) (hεA : 0 ≤ εA)
     (hA1 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
-      ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j p q εA)
+      ((η + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j p q εA)
     (hA2 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
-      ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
+      (((η - θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
       ((α - 2 * β * w) ^ 2 / (4 * β)) j p q εA) :
-    ∃ v : ℂ, ‖(∫ y in (0:ℝ)..K, quadOuterTermLin 0 α β θ c w j y) - v‖ ≤
+    ∃ v : ℂ, ‖(∫ y in (0:ℝ)..K, quadOuterTermLin η α β θ c w j y) - v‖ ≤
       2 * quadFarErr β g K j K + K ^ j * (4 / Real.sqrt β) * K +
         4 * ‖fresnelInf β‖ * εA := by
   have hβw : 0 ≤ 2 * β * w := mul_nonneg (mul_nonneg (by norm_num) hβ.le) hw
@@ -157,7 +157,7 @@ theorem lemma55_large_beta_dispatch_neg (α β θ c K w g εA : ℝ) (j : ℕ) (
       · -- the beneath cut is negative, so work from the far cut
         rcases lt_or_ge (α - 2 * β * w - g) (θ * K) with huni | hsK'
         · -- the transition region covers the range: uniform throughout
-          have h1 := quadOuterLin_window_approx α β θ c w 0 K j hβ le_rfl hK
+          have h1 := quadOuterLin_window_approx η α β θ c w 0 K j hβ le_rfl hK
           rw [sub_zero] at h1
           refine approx_mono _ _ _ ?_ h1
           linarith
@@ -174,7 +174,7 @@ theorem lemma55_large_beta_dispatch_neg (α β θ c K w g εA : ℝ) (j : ℕ) (
             | rw [div_le_iff_of_neg hθ]
             | rw [div_le_iff_of_neg' hθ]
             linarith
-          have h1 := lemma55_large_beta_high_neg α β θ c K w g εA j hβ hK hθ hw hg hs0 hsK
+          have h1 := lemma55_large_beta_high_neg η α β θ c K w g εA j hβ hK hθ hw hg hs0 hsK
             hA1 hA2
           refine approx_mono _ _ _ ?_ h1
           have hm1 : (((α - 2 * β * w) - g) / θ) ^ j * (4 / Real.sqrt β) *
@@ -196,7 +196,7 @@ theorem lemma55_large_beta_dispatch_neg (α β θ c K w g εA : ℝ) (j : ℕ) (
           | rw [div_le_iff_of_neg hθ]
           | rw [div_le_iff_of_neg' hθ]
           linarith
-        have h1 := lemma55_large_beta_low_neg α β θ c K w g j hβ hK hθ hw hg ht0 htK
+        have h1 := lemma55_large_beta_low_neg η α β θ c K w g j hβ hK hθ hw hg ht0 htK
         refine approx_mono _ _ _ ?_ h1
         have hm1 : quadFarErr β g K j ((α + g) / θ) ≤ quadFarErr β g K j K :=
           quadFarErr_mono_len β g K j _ _ hβ hg hK htK
@@ -206,14 +206,14 @@ theorem lemma55_large_beta_dispatch_neg (α β θ c K w g εA : ℝ) (j : ℕ) (
             (mul_nonneg (pow_nonneg hK j) (by positivity))
         linarith
     · -- beneath throughout
-      have h1 := quadWindow_below_approx α β θ c K w j hβ hK g g 0 K hg hg le_rfl hK le_rfl
+      have h1 := quadWindow_below_approx η α β θ c K w j hβ hK g g 0 K hg hg le_rfl hK le_rfl
         (below_cond_of_right α θ g 0 K hθ hK (by linarith))
         (below_cond_of_right (α - 2 * β * w) θ g 0 K hθ hK (by linarith))
       rw [sub_zero] at h1
       refine approx_mono _ _ _ ?_ h1
       linarith
   · -- far throughout
-    have h1 := quadWindow_far_approx α β θ c K w εA j hβ hK g g 0 K hg hg le_rfl hK le_rfl
+    have h1 := quadWindow_far_approx η α β θ c K w εA j hβ hK g g 0 K hg hg le_rfl hK le_rfl
       (far_cond_of_left α θ g 0 K hθ hK (by rw [mul_zero]; linarith))
       (far_cond_of_left (α - 2 * β * w) θ g 0 K hθ hK (by rw [mul_zero]; linarith))
       hA1 hA2

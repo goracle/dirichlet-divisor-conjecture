@@ -33,7 +33,7 @@ open Finset
 
 /-- **A weighted family of `β ≥ L` band integrals, evaluated.** -/
 theorem lemma55_large_band_family {ι : Type*} (s : Finset ι)
-    (αf βf θf cf Kf wf εf εAf : ι → ℝ) (jf : ι → ℕ) (wt : ι → ℂ)
+    (ηf αf βf θf cf Kf wf εf εAf : ι → ℝ) (jf : ι → ℕ) (wt : ι → ℂ)
     (hβ : ∀ i ∈ s, 0 < βf i) (hK : ∀ i ∈ s, 0 < Kf i) (hθ : ∀ i ∈ s, θf i ≠ 0)
     (hw : ∀ i ∈ s, 0 ≤ wf i) (hε : ∀ i ∈ s, 0 < εf i) (hεA : ∀ i ∈ s, 0 < εAf i)
     (h4 : ∀ i ∈ s, 4 * Real.sqrt (βf i) ≤ Kf i * |θf i|)
@@ -41,23 +41,23 @@ theorem lemma55_large_band_family {ι : Type*} (s : Finset ι)
       (εf i) ^ 2 * (Kf i * Real.sqrt (βf i) * |θf i|)) :
     ∃ g : ι → ℝ, (∀ i ∈ s, 0 < g i) ∧ ∃ v : ℂ,
       ‖(∑ i ∈ s, wt i * ∫ y in (0:ℝ)..(Kf i),
-            quadOuterTermLin 0 (αf i) (βf i) (θf i) (cf i) (wf i) (jf i) y) - v‖ ≤
+            quadOuterTermLin (ηf i) (αf i) (βf i) (θf i) (cf i) (wf i) (jf i) y) - v‖ ≤
         ∑ i ∈ s, ‖wt i‖ *
           lemma55LargeErrAbs (βf i) (θf i) (Kf i) (wf i) (g i) (εf i) (εAf i) (jf i) := by
   classical
   have hband : ∀ i ∈ s, ∃ g : ℝ, 0 < g ∧ ∃ v : ℂ,
       ‖(∫ y in (0:ℝ)..(Kf i),
-          quadOuterTermLin 0 (αf i) (βf i) (θf i) (cf i) (wf i) (jf i) y) - v‖ ≤
+          quadOuterTermLin (ηf i) (αf i) (βf i) (θf i) (cf i) (wf i) (jf i) y) - v‖ ≤
         lemma55LargeErrAbs (βf i) (θf i) (Kf i) (wf i) g (εf i) (εAf i) (jf i) := by
     intro i hi
-    exact lemma55_large_beta_band_closed (αf i) (βf i) (θf i) (cf i) (Kf i) (wf i)
+    exact lemma55_large_beta_band_closed (ηf i) (αf i) (βf i) (θf i) (cf i) (Kf i) (wf i)
       (εf i) (εAf i) (jf i) (hβ i hi) (hK i hi) (hθ i hi) (hw i hi) (hε i hi) (hεA i hi)
       (h4 i hi) (hcond i hi)
   choose! g hg hv using hband
   refine ⟨g, hg, ?_⟩
   exact approx_weighted_sum s
     (fun i => ∫ y in (0:ℝ)..(Kf i),
-      quadOuterTermLin 0 (αf i) (βf i) (θf i) (cf i) (wf i) (jf i) y)
+      quadOuterTermLin (ηf i) (αf i) (βf i) (θf i) (cf i) (wf i) (jf i) y)
     wt
     (fun i => lemma55LargeErrAbs (βf i) (θf i) (Kf i) (wf i) (g i) (εf i) (εAf i) (jf i))
     hv

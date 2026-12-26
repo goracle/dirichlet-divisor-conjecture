@@ -53,45 +53,45 @@ theorem quadFarErr_nonneg (β g K : ℝ) (j : ℕ) (len : ℝ) (hβ : 0 < β) (h
 
 Same main term as `quadWindow_pos_reduce`, but the Airy integrals run over the whole of `[a, d]`
 — there is no excised gap, and correspondingly no `4/√β` term in the error. -/
-theorem quadWindow_far_reduce (α β θ c K w : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
+theorem quadWindow_far_reduce (η : ℝ) (α β θ c K w : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
     (g1 g2 a d : ℝ) (hg1 : 0 < g1) (hg2 : 0 < g2) (ha : 0 ≤ a) (had : a ≤ d) (hdK : d ≤ K)
     (hfar1 : ∀ y ∈ Set.uIcc a d, g1 ≤ α - θ * y)
     (hfar2 : ∀ y ∈ Set.uIcc a d, g2 ≤ (α - 2 * β * w) - θ * y) :
-    ‖(∫ y in a..d, quadOuterTermLin 0 α β θ c w j y) -
+    ‖(∫ y in a..d, quadOuterTermLin η α β θ c w j y) -
         ((2 * fresnelInf β *
             (∫ y in a..d,
-              airyPhaseTerm c (θ ^ 2 / (4 * β)) ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j y)) -
+              airyPhaseTerm c (θ ^ 2 / (4 * β)) ((η + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j y)) -
           Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α * w - β * w ^ 2 : ℝ) : ℂ)) *
             (2 * fresnelInf β *
               (∫ y in a..d,
                 airyPhaseTerm c (θ ^ 2 / (4 * β))
-                  ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
+                  (((η - θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
                   ((α - 2 * β * w) ^ 2 / (4 * β)) j y)))‖ ≤
       quadFarErr β g1 K j (d - a) + quadFarErr β g2 K j (d - a) := by
-  have h1 := quadOuter_pos_reduce_to_airyLin 0 α β θ c K j hβ hK a d g1 ha had hdK hg1 hfar1
-  have h2 := quadOuter_pos_reduce_to_airyLin (-(θ * w)) (α - 2 * β * w) β θ c K j hβ hK a d g2
+  have h1 := quadOuter_pos_reduce_to_airyLin η α β θ c K j hβ hK a d g1 ha had hdK hg1 hfar1
+  have h2 := quadOuter_pos_reduce_to_airyLin ((η - θ * w)) (α - 2 * β * w) β θ c K j hβ hK a d g2
     ha had hdK hg2 hfar2
-  rw [quadOuter_mainTerm_integralLin 0 α β θ c hβ.ne' j a d] at h1
-  rw [quadOuter_mainTerm_integralLin (-(θ * w)) (α - 2 * β * w) β θ c hβ.ne' j a d] at h2
-  rw [quadWindow_integral_split α β θ c w hβ j a d]
+  rw [quadOuter_mainTerm_integralLin η α β θ c hβ.ne' j a d] at h1
+  rw [quadOuter_mainTerm_integralLin ((η - θ * w)) (α - 2 * β * w) β θ c hβ.ne' j a d] at h2
+  rw [quadWindow_integral_split η α β θ c w hβ j a d]
   set E := Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α * w - β * w ^ 2 : ℝ) : ℂ)) with hE
   have hEn : ‖E‖ = 1 := by
     rw [hE]
     exact phase_norm_one (α * w - β * w ^ 2)
   set I1 := ∫ y in a..d, (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
-          ((c : ℂ) * (y : ℂ) ^ 3 + ((0 : ℝ) : ℂ) * (y : ℂ)))) *
+          ((c : ℂ) * (y : ℂ) ^ 3 + ((η : ℝ) : ℂ) * (y : ℂ)))) *
         quadHalfLineValue (α - θ * y) β with hI1
   set I2 := ∫ y in a..d, (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
-            ((c : ℂ) * (y : ℂ) ^ 3 + ((-(θ * w) : ℝ) : ℂ) * (y : ℂ)))) *
+            ((c : ℂ) * (y : ℂ) ^ 3 + (((η - θ * w) : ℝ) : ℂ) * (y : ℂ)))) *
           quadHalfLineValue ((α - 2 * β * w) - θ * y) β with hI2
   set M1 := 2 * fresnelInf β *
             ∫ y in a..d,
-              airyPhaseTerm c (θ ^ 2 / (4 * β)) ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j y
+              airyPhaseTerm c (θ ^ 2 / (4 * β)) ((η + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j y
     with hM1
   set M2 := 2 * fresnelInf β *
               ∫ y in a..d,
                 airyPhaseTerm c (θ ^ 2 / (4 * β))
-                  ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
+                  (((η - θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
                   ((α - 2 * β * w) ^ 2 / (4 * β)) j y with hM2
   have hsplit : (I1 - E * I2) - (M1 - E * M2) = (I1 - M1) - E * (I2 - M2) := by ring
   rw [hsplit]
@@ -102,30 +102,30 @@ theorem quadWindow_far_reduce (α β θ c K w : ℝ) (j : ℕ) (hβ : 0 < β) (h
 /-- **The far window, evaluated.**  The Airy contract is instantiated at the two parameter pairs
 the reduction produces; unlike the stationary case the endpoints are already known, but the
 contract is still stated for arbitrary endpoints so one hypothesis serves every window. -/
-theorem quadWindow_far_approx (α β θ c K w εA : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
+theorem quadWindow_far_approx (η : ℝ) (α β θ c K w εA : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
     (g1 g2 a d : ℝ) (hg1 : 0 < g1) (hg2 : 0 < g2) (ha : 0 ≤ a) (had : a ≤ d) (hdK : d ≤ K)
     (hfar1 : ∀ y ∈ Set.uIcc a d, g1 ≤ α - θ * y)
     (hfar2 : ∀ y ∈ Set.uIcc a d, g2 ≤ (α - 2 * β * w) - θ * y)
     (hA1 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
-      ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j p q εA)
+      ((η + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j p q εA)
     (hA2 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
-      ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
+      (((η - θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
       ((α - 2 * β * w) ^ 2 / (4 * β)) j p q εA) :
-    ∃ v : ℂ, ‖(∫ y in a..d, quadOuterTermLin 0 α β θ c w j y) - v‖ ≤
+    ∃ v : ℂ, ‖(∫ y in a..d, quadOuterTermLin η α β θ c w j y) - v‖ ≤
       (quadFarErr β g1 K j (d - a) + quadFarErr β g2 K j (d - a)) +
         4 * ‖fresnelInf β‖ * εA := by
-  have hE := quadWindow_far_reduce α β θ c K w j hβ hK g1 g2 a d hg1 hg2 ha had hdK hfar1 hfar2
+  have hE := quadWindow_far_reduce η α β θ c K w j hβ hK g1 g2 a d hg1 hg2 ha had hdK hfar1 hfar2
   obtain ⟨v1, hv1⟩ := hA1 a d ha had hdK
   obtain ⟨v2, hv2⟩ := hA2 a d ha had hdK
   set F : ℂ := fresnelInf β with hFdef
   set X : ℂ := Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α * w - β * w ^ 2 : ℝ) : ℂ))
     with hXdef
   set A1 : ℂ := ∫ y in a..d,
-    airyPhaseTerm c (θ ^ 2 / (4 * β)) ((0 + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j y with hA1def
+    airyPhaseTerm c (θ ^ 2 / (4 * β)) ((η + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j y with hA1def
   set A2 : ℂ := ∫ y in a..d,
-    airyPhaseTerm c (θ ^ 2 / (4 * β)) ((-(θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
+    airyPhaseTerm c (θ ^ 2 / (4 * β)) (((η - θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
       ((α - 2 * β * w) ^ 2 / (4 * β)) j y with hA2def
-  set I : ℂ := ∫ y in a..d, quadOuterTermLin 0 α β θ c w j y with hIdef
+  set I : ℂ := ∫ y in a..d, quadOuterTermLin η α β θ c w j y with hIdef
   refine ⟨2 * F * v1 - X * (2 * F * v2), ?_⟩
   have hX : ‖X‖ = 1 := by
     rw [hXdef]
@@ -157,16 +157,16 @@ theorem quadWindow_far_approx (α β θ c K w εA : ℝ) (j : ℕ) (hβ : 0 < β
 
 /-- **The window beneath both transition points.**  Here the integral is itself small: no main
 term, no Airy evaluation, `v = 0`. -/
-theorem quadWindow_below_small (α β θ c K w : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
+theorem quadWindow_below_small (η : ℝ) (α β θ c K w : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
     (g1 g2 a d : ℝ) (hg1 : 0 < g1) (hg2 : 0 < g2) (ha : 0 ≤ a) (had : a ≤ d) (hdK : d ≤ K)
     (hneg1 : ∀ y ∈ Set.uIcc a d, α - θ * y ≤ -g1)
     (hneg2 : ∀ y ∈ Set.uIcc a d, (α - 2 * β * w) - θ * y ≤ -g2) :
-    ‖∫ y in a..d, quadOuterTermLin 0 α β θ c w j y‖ ≤
+    ‖∫ y in a..d, quadOuterTermLin η α β θ c w j y‖ ≤
       quadFarErr β g1 K j (d - a) + quadFarErr β g2 K j (d - a) := by
-  have h1 := quadOuter_neg_piece_smallLin 0 α β θ c K j hβ hK a d g1 ha had hdK hg1 hneg1
-  have h2 := quadOuter_neg_piece_smallLin (-(θ * w)) (α - 2 * β * w) β θ c K j hβ hK a d g2
+  have h1 := quadOuter_neg_piece_smallLin η α β θ c K j hβ hK a d g1 ha had hdK hg1 hneg1
+  have h2 := quadOuter_neg_piece_smallLin ((η - θ * w)) (α - 2 * β * w) β θ c K j hβ hK a d g2
     ha had hdK hg2 hneg2
-  rw [quadWindow_integral_split α β θ c w hβ j a d]
+  rw [quadWindow_integral_split η α β θ c w hβ j a d]
   have hEn : ‖Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α * w - β * w ^ 2 : ℝ) : ℂ))‖ = 1 :=
     phase_norm_one (α * w - β * w ^ 2)
   refine (norm_sub_le _ _).trans ?_
@@ -174,14 +174,14 @@ theorem quadWindow_below_small (α β θ c K w : ℝ) (j : ℕ) (hβ : 0 < β) (
   exact add_le_add h1 h2
 
 /-- Approximation form of the beneath-range bound. -/
-theorem quadWindow_below_approx (α β θ c K w : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
+theorem quadWindow_below_approx (η : ℝ) (α β θ c K w : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
     (g1 g2 a d : ℝ) (hg1 : 0 < g1) (hg2 : 0 < g2) (ha : 0 ≤ a) (had : a ≤ d) (hdK : d ≤ K)
     (hneg1 : ∀ y ∈ Set.uIcc a d, α - θ * y ≤ -g1)
     (hneg2 : ∀ y ∈ Set.uIcc a d, (α - 2 * β * w) - θ * y ≤ -g2) :
-    ∃ v : ℂ, ‖(∫ y in a..d, quadOuterTermLin 0 α β θ c w j y) - v‖ ≤
+    ∃ v : ℂ, ‖(∫ y in a..d, quadOuterTermLin η α β θ c w j y) - v‖ ≤
       quadFarErr β g1 K j (d - a) + quadFarErr β g2 K j (d - a) :=
   approx_of_norm_le _ a d _
-    (quadWindow_below_small α β θ c K w j hβ hK g1 g2 a d hg1 hg2 ha had hdK hneg1 hneg2)
+    (quadWindow_below_small η α β θ c K w j hβ hK g1 g2 a d hg1 hg2 ha had hdK hneg1 hneg2)
 
 end ThreeTen
 end DirichletDivisor
