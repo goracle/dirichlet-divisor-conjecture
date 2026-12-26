@@ -56,5 +56,25 @@ theorem phase1_rem_integral_le (s0 : RecipState) (n0 L : ℕ) (u v c : ℝ) (Kn 
   rw [abs_of_nonneg (by simp)] at this
   simpa [mul_comm, mul_assoc, mul_left_comm] using this
 
+/-- **The rem integral is below `ε` once the sum length is large enough**:
+`n0 (35 (v-u) Kn)^2 ≤ ε² n_L` suffices. -/
+theorem phase1_rem_integral_le_eps (s0 : RecipState) (n0 L : ℕ) (u v c ε : ℝ) (Kn j : ℕ)
+    (huv : u ≤ v) (hL : 0 < schedLens s0 n0 L) (hε : 0 < ε)
+    (hx : ∀ x ∈ Set.Icc u v, ∀ l < L, |(schedStates s0 l).2.1 * x| ≤ 1 / 2)
+    (hn : (n0 : ℝ) * (35 * (v - u) * Kn) ^ 2 ≤ ε ^ 2 * (schedLens s0 n0 L : ℝ)) :
+    ‖∫ y in (0 : ℝ)..(Kn : ℝ), (((y / (Kn : ℝ) : ℝ) : ℂ) ^ j * unitPhase (c * y ^ 3)) *
+        ∫ x in u..v, schedRem s0 n0 (schedKExact s0) L x * unitPhase (x * y)‖ ≤ ε := by
+  refine (phase1_rem_integral_le s0 n0 L u v c Kn j huv hL hx).trans ?_
+  have hLp : (0 : ℝ) < schedLens s0 n0 L := by exact_mod_cast hL
+  have hd : 0 ≤ (v - u) * Kn := mul_nonneg (sub_nonneg.2 huv) (Nat.cast_nonneg _)
+  have hsq : Real.sqrt ((n0 : ℝ) / (schedLens s0 n0 L : ℝ)) * (35 * ((v - u) * Kn)) ≤ ε := by
+    rw [← Real.sqrt_sq (by positivity : 0 ≤ 35 * ((v - u) * (Kn : ℝ))),
+      ← Real.sqrt_mul (by positivity)]
+    rw [Real.sqrt_le_left hε.le]
+    rw [div_mul_eq_mul_div, div_le_iff₀ hLp]
+    nlinarith [hn]
+  calc _ = Real.sqrt ((n0 : ℝ) / (schedLens s0 n0 L : ℝ)) * (35 * ((v - u) * Kn)) := by ring
+    _ ≤ ε := hsq
+
 end ThreeTen
 end DirichletDivisor
