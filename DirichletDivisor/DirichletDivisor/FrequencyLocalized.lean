@@ -151,6 +151,7 @@ import DirichletDivisor.FrequencyLocalized.QuadOuterFlex
 import DirichletDivisor.FrequencyLocalized.QuadOuterTermNeg
 import DirichletDivisor.FrequencyLocalized.QuadRayExact
 import DirichletDivisor.FrequencyLocalized.QuadRaySwap
+import DirichletDivisor.FrequencyLocalized.QuadRayInfty
 import DirichletDivisor.FrequencyLocalized.QuadPhaseLeadFinal
 import DirichletDivisor.FrequencyLocalized.QuadXPowRecurrence
 import DirichletDivisor.FrequencyLocalized.QuadOuterXPowStep
