@@ -148,5 +148,47 @@ theorem integral_exp_tail_le (κ T K : ℝ) (hκ : 0 < κ) (hT : 0 ≤ T) (hTK :
         mul_le_mul_of_nonneg_left h (Real.exp_pos _).le
     _ = _ := by ring
 
+/-- **Truncated ray formula.**  For `0 < T ≤ K`, `∫₀^K e(-m x - βx²) dx` equals `-i ∫₀^T e^{-2πmt}e^{2πiβt²}dt`
+up to `1/(π(m+βK)) + 2K e^{-πKm} + e^{-2πmT}/(2πm)`. -/
+theorem quad_ray_exact_trunc (m β K T : ℝ) (hm : 0 < m) (hβ : 0 < β) (hK : 0 < K) (hT : 0 ≤ T)
+    (hTK : T ≤ K) :
+    ‖(∫ x in (0 : ℝ)..K, quadPhase (-m) β (x : ℂ)) -
+        (-Complex.I) * ∫ t in (0 : ℝ)..T,
+          (((Real.exp (-(2 * Real.pi * m * t)) : ℝ) : ℂ) *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((β * t ^ 2 : ℝ) : ℂ)))‖ ≤
+      1 / (Real.pi * (m + β * K)) + 2 * K * Real.exp (-(Real.pi * K * m)) +
+        Real.exp (-(2 * Real.pi * m * T)) / (2 * Real.pi * m) := by
+  have h1 := quad_ray_exact_finite m β K hm hβ hK
+  set f : ℝ → ℂ := fun t => (((Real.exp (-(2 * Real.pi * m * t)) : ℝ) : ℂ) *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((β * t ^ 2 : ℝ) : ℂ))) with hf
+  have hfc : Continuous f := by
+    simp only [hf]; fun_prop
+  have hsplit : (∫ t in (0 : ℝ)..K, f t) = (∫ t in (0 : ℝ)..T, f t) + ∫ t in T..K, f t :=
+    (intervalIntegral.integral_add_adjacent_intervals (hfc.intervalIntegrable _ _)
+      (hfc.intervalIntegrable _ _)).symm
+  have hnorm : ∀ t : ℝ, ‖f t‖ = Real.exp (-(2 * Real.pi * m * t)) := by
+    intro t
+    simp only [hf]
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+    have : ‖Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((β * t ^ 2 : ℝ) : ℂ))‖ = 1 := by
+      have e : 2 * (Real.pi : ℂ) * Complex.I * ((β * t ^ 2 : ℝ) : ℂ) =
+          ((2 * Real.pi * (β * t ^ 2) : ℝ) : ℂ) * Complex.I := by push_cast; ring
+      rw [e, Complex.norm_exp_ofReal_mul_I]
+    rw [this, mul_one]
+  have htail : ‖∫ t in T..K, f t‖ ≤ Real.exp (-(2 * Real.pi * m * T)) / (2 * Real.pi * m) := by
+    refine (intervalIntegral.norm_integral_le_integral_norm hTK).trans ?_
+    simp only [hnorm]
+    have := integral_exp_tail_le (2 * Real.pi * m) T K (by positivity) hT hTK
+    simpa [mul_assoc] using this
+  have : (∫ x in (0 : ℝ)..K, quadPhase (-m) β (x : ℂ)) - (-Complex.I) * ∫ t in (0 : ℝ)..T, f t =
+      ((∫ x in (0 : ℝ)..K, quadPhase (-m) β (x : ℂ)) - (-Complex.I) * ∫ t in (0 : ℝ)..K, f t) +
+        (-Complex.I) * ∫ t in T..K, f t := by
+    rw [hsplit]; ring
+  rw [this]
+  refine (norm_add_le _ _).trans ?_
+  have h2 : ‖(-Complex.I) * ∫ t in T..K, f t‖ ≤ Real.exp (-(2 * Real.pi * m * T)) / (2 * Real.pi * m) := by
+    rw [norm_mul]; simpa using htail
+  linarith
+
 end ThreeTen
 end DirichletDivisor
