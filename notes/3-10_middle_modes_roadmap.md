@@ -156,3 +156,16 @@ Because |e^{-x}-Σ_{k<N}(-x)^k/k!| ≤ x^N/N! for x≥0, for u≥0:
 finite sum of polynomial-weighted REAL Airy integrals y^j (y-y_i)^k e(cy³+ηy) plus an error (1/2)^N-small.  This replaces
 the 1/g first-order bounds (the precision floor) and needs NO complex-linear-coefficient Airy evaluator and no swap.
 Bricks: Taylor lemma for R (next), dyadic piecing over [g, K], assemble with G(q) (real quadratic Airy) near/past p=0.
+
+### Route (B) status after bricks 1-6 (all building, on main)
+QuadRayExact, QuadRaySwap, QuadRayInfty, QuadRayTaylor, QuadPolyWeightApprox (far_window_approx),
+QuadFarAiry (far_airy_window), QuadDyadicFar (dyadic_far_airy[_clip]).  The Taylor-in-m approach needs no
+complex-slope Airy evaluator; Airy facts enter only as real `AiryApprox` hypotheses (oracle) on arbitrary
+subintervals with polynomial weights.
+Assembly plan for θ<0, p(y)=α+s y (s=|θ|), window w, g = central half-width:
+  A: p ≤ -g      W = ∫₀^w e(px-βx²)       -> window form m=-p (dyadic, decreasing m)      [done modulo assembly]
+  E: p ≥ 2βw+g   W = E(p)·W₀(2βw-p)       -> reflection x↦w-x, then A-type with E absorbed in η
+  C: g≤p≤2βw-g   W = G(p) - V(-p) - E(p)V(p-2βw), G Gaussian (real quadratic Airy), V(-m) rays
+  B,D: |p|≤g or |p-2βw|≤g: trivial bound |W|≤4/√β, length 2g/s (g≈ε s√β/(8K^j) so error ≤ε).
+Needed identities: tail  W₀(p)=V(p)-E(p)V(p-2βw);  V(q)+V(-q)=G(q);  reflection.
+Regime needed for finite-window term B·len·W/(2βw+m): βw ≳ K^{j+1}/ε.
