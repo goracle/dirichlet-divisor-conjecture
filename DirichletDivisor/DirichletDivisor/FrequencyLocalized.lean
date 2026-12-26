@@ -153,6 +153,7 @@ import DirichletDivisor.FrequencyLocalized.QuadRayExact
 import DirichletDivisor.FrequencyLocalized.QuadRaySwap
 import DirichletDivisor.FrequencyLocalized.QuadRayInfty
 import DirichletDivisor.FrequencyLocalized.QuadRayTaylor
+import DirichletDivisor.FrequencyLocalized.QuadPolyWeightApprox
 import DirichletDivisor.FrequencyLocalized.QuadPhaseLeadFinal
 import DirichletDivisor.FrequencyLocalized.QuadXPowRecurrence
 import DirichletDivisor.FrequencyLocalized.QuadOuterXPowStep
