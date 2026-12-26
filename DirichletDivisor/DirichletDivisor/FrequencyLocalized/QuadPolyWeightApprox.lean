@@ -67,5 +67,53 @@ theorem integral_poly_weighted_approx (Φ F P : ℝ → ℂ) (a b : ℝ) (hab : 
     rw [norm_mul]
     exact mul_le_mul_of_nonneg_left (hv k hk) (norm_nonneg _)
 
+/-- **Finite window versus the ray Taylor polynomial.**  For `m0 > 0`, `u ≥ 0`, `w ≥ 0`, `β > 0`,
+`∫₀^w e(-(m0+u)x - βx²)dx` is within `(1/(√2 π) + 1/(2π))/(2βw+m0+u) + u^N/(2π m0^{N+1})`
+of the polynomial `(-i) Σ_{k<N} ((-2πu)^k/k!) rayMoment β m0 k`. -/
+theorem window_ray_taylor (m0 u β w : ℝ) (N : ℕ) (hm : 0 < m0) (hu : 0 ≤ u) (hβ : 0 < β)
+    (hw : 0 ≤ w) :
+    ‖(∫ x in (0 : ℝ)..w, quadPhase (-(m0 + u)) β (x : ℂ)) -
+        (-Complex.I) * ∑ k ∈ Finset.range N,
+          (((-(2 * Real.pi * u)) ^ k / (k.factorial : ℝ) : ℝ) : ℂ) * rayMoment β m0 k‖ ≤
+      (1 / (Real.sqrt 2 * Real.pi * (2 * β * w + (m0 + u))) +
+        1 / (2 * Real.pi * (2 * β * w + (m0 + u)))) + u ^ N / (2 * Real.pi * m0 ^ (N + 1)) := by
+  have hmu : 0 < m0 + u := by linarith
+  have h1 := quad_finite_interval_error (-(m0 + u)) β w hβ (by nlinarith)
+  have h2 := quadHalfLineValue_ray_taylor m0 u β N hm hu hβ
+  have e : 2 * β * w - -(m0 + u) = 2 * β * w + (m0 + u) := by ring
+  rw [e] at h1
+  calc _ = ‖((∫ x in (0 : ℝ)..w, quadPhase (-(m0 + u)) β (x : ℂ)) -
+          quadHalfLineValue (-(m0 + u)) β) + (quadHalfLineValue (-(m0 + u)) β -
+        (-Complex.I) * ∑ k ∈ Finset.range N,
+          (((-(2 * Real.pi * u)) ^ k / (k.factorial : ℝ) : ℝ) : ℂ) * rayMoment β m0 k)‖ := by
+        congr 1; ring
+    _ ≤ _ := (norm_add_le _ _).trans (add_le_add h1 h2)
+
+theorem rayMoment_norm_le (β m0 : ℝ) (hm : 0 < m0) (k : ℕ) :
+    ‖rayMoment β m0 k‖ ≤ (k.factorial : ℝ) / (2 * Real.pi * m0) ^ (k + 1) := by
+  unfold rayMoment
+  have hint := integrableOn_pow_mul_exp k (2 * Real.pi * m0) (by positivity)
+  have h := MeasureTheory.norm_integral_le_of_norm_le (μ := MeasureTheory.volume.restrict (Set.Ioi (0 : ℝ)))
+    (f := fun t : ℝ => ((t ^ k : ℝ) : ℂ) * rayInt β m0 t) hint
+    ((ae_restrict_iff' measurableSet_Ioi).2 (Filter.Eventually.of_forall (fun t ht => by
+      rw [norm_mul, rayInt_norm, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (pow_pos (Set.mem_Ioi.1 ht) k)])))
+  rw [integral_pow_exp_neg_Ioi k (2 * Real.pi * m0) (by positivity)] at h
+  exact h
+
+theorem ray_coeff_norm_le (β m0 : ℝ) (hm : 0 < m0) (k : ℕ) :
+    ‖(-Complex.I) * (((-(2 * Real.pi)) ^ k / (k.factorial : ℝ) : ℝ) : ℂ) * rayMoment β m0 k‖ ≤
+      1 / (2 * Real.pi * m0 ^ (k + 1)) := by
+  rw [norm_mul, norm_mul, norm_neg, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs]
+  have h := rayMoment_norm_le β m0 hm k
+  have hf : (0 : ℝ) < k.factorial := by positivity
+  calc |(-(2 * Real.pi)) ^ k / (k.factorial : ℝ)| * ‖rayMoment β m0 k‖
+      ≤ (2 * Real.pi) ^ k / (k.factorial : ℝ) * ((k.factorial : ℝ) / (2 * Real.pi * m0) ^ (k + 1)) := by
+        gcongr
+        rw [abs_div, abs_pow, abs_neg, abs_of_pos (by positivity), abs_of_pos hf]
+    _ = 1 / (2 * Real.pi * m0 ^ (k + 1)) := by
+        have : (2 * Real.pi * m0) ^ (k + 1) = (2 * Real.pi) ^ k * (2 * Real.pi * m0 ^ (k + 1)) := by
+          rw [mul_pow, pow_succ (2 * Real.pi) k]; ring
+        rw [this]; field_simp
+
 end ThreeTen
 end DirichletDivisor
