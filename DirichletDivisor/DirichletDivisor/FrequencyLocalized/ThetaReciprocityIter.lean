@@ -423,5 +423,118 @@ theorem bd2_sub_le (d : RecipLevel) (K K' : ℝ → ℂ) (s : RecipState) (x ε 
             thetaBoundary K (-(d.z' s + s.2.1 * x)) (-d.τ' s) 0 0)‖ := by congr 1; ring
       _ ≤ _ := (norm_sub_le _ _).trans (by push_cast at a b; linarith)
 
+theorem schedLens_le_pred (s0 : RecipState) (n0 l : ℕ) :
+    schedLens s0 n0 (l + 1) ≤ schedLens s0 n0 l := by
+  have := schedLen_le_half (schedStates s0 l) (schedLens s0 n0 l)
+  simp only [schedLens]
+  omega
+
+/-! ### The prefactor product with floors
+
+Paper check: `m = ⌊2n|τ'|⌋ ≤ 2n|τ'|`, so when `m > 0`, `1/√(2|τ'|) ≤ √(n/m)`.  The floor gives the
+inequality in the *right* direction; the product telescopes to `√(n₀/n_l)`.  Levels with `n_l = 0`
+contribute `bd2 K s x 0 0 = 0`, so the product is only needed while `n_l > 0`. -/
+
+theorem schedLens_succ_le (s : RecipState) (n : ℕ) :
+    (schedLen s n : ℝ) ≤ 2 * n * |(schedLevel s).τ' s| :=
+  Nat.floor_le (by positivity)
+
+/-- One factor: if the next length is positive, `‖coeff2‖ ≤ √(n/m)`. -/
+theorem coeff2_norm_le (s : RecipState) (n : ℕ) (x : ℝ) (hm : 0 < schedLen s n) :
+    ‖(schedLevel s).coeff2 s x‖ ≤ Real.sqrt ((n : ℝ) / (schedLen s n : ℝ)) := by
+  rw [coeff2_norm]
+  have hmR : (0 : ℝ) < schedLen s n := by exact_mod_cast hm
+  have hle := schedLens_succ_le s n
+  have hnR : (0 : ℝ) < n := by
+    have : 0 < n := by
+      by_contra h
+      have : n = 0 := by omega
+      simp [schedLen, this] at hm
+    exact_mod_cast this
+  have hτ : 0 < |(schedLevel s).τ' s| := by
+    by_contra h
+    have : |(schedLevel s).τ' s| = 0 := le_antisymm (not_lt.mp h) (abs_nonneg _)
+    rw [this] at hle
+    linarith
+  rw [one_div, ← Real.sqrt_inv]
+  apply Real.sqrt_le_sqrt
+  rw [inv_le_comm₀ (by positivity) (by positivity), inv_div, div_le_iff₀ hnR]
+  nlinarith
+
+/-- **Product bound with floors**: while the lengths stay positive,
+`∏_{j<l} ‖coeff2_j‖ ≤ √(n₀ / n_l)`. -/
+theorem sched_prod_le (s0 : RecipState) (n0 : ℕ) (x : ℝ) :
+    ∀ l, 0 < schedLens s0 n0 l →
+      ∏ j ∈ range l, ‖(schedLevel (schedStates s0 j)).coeff2 (schedStates s0 j) x‖ ≤
+        Real.sqrt ((n0 : ℝ) / (schedLens s0 n0 l : ℝ)) := by
+  intro l
+  induction l with
+  | zero =>
+    intro h
+    simp [schedLens] at h ⊢
+    have : (n0 : ℝ) ≠ 0 := by exact_mod_cast h.ne'
+    simp [this]
+  | succ l ih =>
+    intro hl
+    have hl' : 0 < schedLens s0 n0 l := by
+      have := schedLens_le_pred s0 n0 l
+      omega
+    rw [prod_range_succ]
+    have h1 := ih hl'
+    have h2 := coeff2_norm_le (schedStates s0 l) (schedLens s0 n0 l) x (by simpa [schedLens] using hl)
+    have hpos : (0 : ℝ) < schedLens s0 n0 l := by exact_mod_cast hl'
+    calc _ ≤ Real.sqrt ((n0 : ℝ) / (schedLens s0 n0 l : ℝ)) *
+          Real.sqrt ((schedLens s0 n0 l : ℝ) / (schedLens s0 n0 (l + 1) : ℝ)) :=
+          mul_le_mul h1 (by simpa [schedLens] using h2) (norm_nonneg _) (Real.sqrt_nonneg _)
+      _ = _ := by
+        rw [← Real.sqrt_mul (by positivity)]
+        congr 1
+        field_simp
+
+theorem bd2_zero (d : RecipLevel) (K : ℝ → ℂ) (s : RecipState) (x : ℝ) : d.bd2 K s x 0 0 = 0 := by
+  unfold RecipLevel.bd2
+  split_ifs <;> simp
+
+/-- **Total boundary error of the scheduled iteration.**  If `K'` is `ε`-accurate at the boundary
+arguments of every level with positive length, the accumulated boundary terms change by at most
+`L √n₀ ε`.  No lower bound on `|τ'_l|` is needed: the floor makes `n_l ≥ 1` do the work. -/
+theorem sched_total_error (s0 : RecipState) (n0 : ℕ) (K K' : ℕ → ℝ → ℂ) (L : ℕ) (x ε : ℝ)
+    (hε : ∀ l < L, 0 < schedLens s0 n0 l →
+      ‖(schedLevel (schedStates s0 l)).bd2 (K' l) (schedStates s0 l) x
+          (schedLens s0 n0 (l + 1)) (schedLens s0 n0 l) -
+        (schedLevel (schedStates s0 l)).bd2 (K l) (schedStates s0 l) x
+          (schedLens s0 n0 (l + 1)) (schedLens s0 n0 l)‖ ≤ ε) (hε0 : 0 ≤ ε) :
+    ‖∑ l ∈ range L, (∏ j ∈ range l, (schedLevel (schedStates s0 j)).coeff2 (schedStates s0 j) x) *
+          ((schedLevel (schedStates s0 l)).bd2 (K' l) (schedStates s0 l) x
+              (schedLens s0 n0 (l + 1)) (schedLens s0 n0 l) -
+            (schedLevel (schedStates s0 l)).bd2 (K l) (schedStates s0 l) x
+              (schedLens s0 n0 (l + 1)) (schedLens s0 n0 l))‖ ≤ L * Real.sqrt n0 * ε := by
+  refine (norm_sum_le _ _).trans ?_
+  have : ∀ l ∈ range L, ‖(∏ j ∈ range l, (schedLevel (schedStates s0 j)).coeff2 (schedStates s0 j) x) *
+          ((schedLevel (schedStates s0 l)).bd2 (K' l) (schedStates s0 l) x
+              (schedLens s0 n0 (l + 1)) (schedLens s0 n0 l) -
+            (schedLevel (schedStates s0 l)).bd2 (K l) (schedStates s0 l) x
+              (schedLens s0 n0 (l + 1)) (schedLens s0 n0 l))‖ ≤ Real.sqrt n0 * ε := by
+    intro l hl
+    have hl' := mem_range.mp hl
+    by_cases hpos : 0 < schedLens s0 n0 l
+    · rw [norm_mul, norm_prod]
+      have h1 := sched_prod_le s0 n0 x l hpos
+      have h2 := hε l hl' hpos
+      have hn : (1 : ℝ) ≤ schedLens s0 n0 l := by exact_mod_cast hpos
+      have hs : Real.sqrt ((n0 : ℝ) / (schedLens s0 n0 l : ℝ)) ≤ Real.sqrt n0 := by
+        apply Real.sqrt_le_sqrt
+        exact div_le_self (Nat.cast_nonneg _) hn
+      exact mul_le_mul (h1.trans hs) h2 (norm_nonneg _) (Real.sqrt_nonneg _)
+    · have h0 : schedLens s0 n0 l = 0 := by omega
+      have h1 : schedLens s0 n0 (l + 1) = 0 := by
+        have := schedLens_le_pred s0 n0 l
+        omega
+      rw [h0, h1, bd2_zero, bd2_zero]
+      simp
+      positivity
+  calc _ ≤ ∑ l ∈ range L, Real.sqrt n0 * ε := sum_le_sum this
+    _ = L * Real.sqrt n0 * ε := by simp; ring
+
 end ThreeTen
 end DirichletDivisor
