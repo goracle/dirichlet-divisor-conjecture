@@ -218,3 +218,6 @@ which is exactly `lbTerm`-shaped with the roles of (x,y) exchanged only if the y
 to keep y outer and use the poly-weighted window lemma (`window_ray_taylor`/`airy_poly_weight_approx` already carry
 polynomial weights in the OUTER variable only), so an x-polynomial weight needs a moment version of the ray formula
 (∫₀^w x^k quadPhase) — to be built next (`rayMoment`-style, k-th moment of the half-line value).
+Already built (do not redo): `QuadXPowRecurrence.quadPhase_xpow_succ` (the x^r-moment recurrence of the window integral in terms of lower moments plus
+boundary term) and `QuadOuterXPowStep`; the polynomial-in-x weighted window therefore reduces to W_w and edge terms with 1/β factors.
+`ThetaRemBound.bd2_norm_le` bounds each `bd2` pointwise; `CubicPhase1Boundary.boundary_near_accuracy` is the cubic-side boundary evaluator.
