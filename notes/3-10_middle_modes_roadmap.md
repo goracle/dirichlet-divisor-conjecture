@@ -97,4 +97,5 @@ re-balances to exponent $11/36\approx0.3056$ ($H=N^{1/18}$, $X_0=N^{11/36}$, $Y=
 - `QuadPhaseLead55.phase1_lead_family_approx`: lead − rem integral − w is within Σ‖C_k‖·lemma55LargeErrAbs, under the large-β hypotheses (4√β ≤ K, 64K^{2j+6} ≤ ε²K√β).
 - `QuadPhaseRemInt.phase1_rem_integral_le`: rem y-integral ≤ 35√(n0/n_L)(v-u)Kn (trivial bound; needs |α_l x|≤1/2 on [u,v]).
 - `Lemma55SmallFamily.lemma55_small_beta_family`: weighted family of small-β integrals (airyPhase form; bridging airyPhase c 0 η 0 to quadOuterTermLin is still to do). rem ≤ ε once n0(35(v-u)K)²≤ε² n_L (`phase1_rem_integral_le_eps`).
+- `CubicPhase1Total.phase1_total_explicit`: all-level Phase 1 total error with explicit K_i, M, η, δ per level; evaluator families (tables T, leads L) need only meet accuracy η_i, δ_i. Remaining WP4: supply L via phase1_lead_family_approx + rem, T via lemma53_near_explicit_cost.
 - Open: sharpening rem if the trivial bound is too weak (x-subinterval Taylor), β<L small-β branch of the family, and WP2 edge bands.
