@@ -114,7 +114,7 @@ theorem lemma55_large_beta_pos (η : ℝ) (α β θ c K w ε εA : ℝ) (j : ℕ
       (2 * β * w + g ≤ α → α + g ≤ θ * K →
         ∃ v : ℂ, ‖(∫ y in (0:ℝ)..K, quadOuterTermLin η α β θ c w j y) - v‖ ≤
           2 * (ε / K ^ 2) + 4 * ‖fresnelInf β‖ * εA) := by
-  obtain ⟨g, hg, hmain⟩ := quadWindow_pos_approx η α β θ c K w ε εA j hβ hK hε hθ h4 hcond
+  obtain ⟨g, hg, _, hmain⟩ := quadWindow_pos_approx η α β θ c K w ε εA j hβ hK hε hθ h4 hcond
     hεA hA1 hA2
   refine ⟨g, hg, ?_⟩
   intro hlow hhigh

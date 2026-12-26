@@ -183,11 +183,15 @@ theorem quadWindow_neg_reduce (η : ℝ) (α β θ c K w : ℝ) (j : ℕ) (hβ :
   rw [norm_mul, hEn, one_mul]
   exact add_le_add h1 h2
 
+/-- The budget the cut `g` satisfies: all `g`-dependent terms of the Lemma 5.5 error are `≤ ε/K²`. -/
+def quadBudgetOK (β θ K g : ℝ) (j : ℕ) (ε : ℝ) : Prop :=
+  2 * (K ^ j * quadOuterSideRate β g) * K + K ^ j * (4 / Real.sqrt β) * (2 * g / |θ|) ≤ ε / K ^ 2
+
 /-- **Lemma 5.5 reduced form with explicit error `2ε/K²`** (`θ > 0`). -/
 theorem quadWindow_pos_eps (η : ℝ) (α β θ c K w ε : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 < K)
     (hε : 0 < ε) (hθ : 0 < θ) (h4 : 4 * Real.sqrt β ≤ K * |θ|)
     (hcond : 64 * K ^ (2 * j + 6) ≤ ε ^ 2 * (K * Real.sqrt β * |θ|)) :
-    ∃ g : ℝ, 0 < g ∧ ∀ a d : ℝ,
+    ∃ g : ℝ, 0 < g ∧ quadBudgetOK β θ K g j ε ∧ ∀ a d : ℝ,
       0 ≤ a → a ≤ (α - g) / θ → (α + g) / θ ≤ d →
       a ≤ ((α - 2 * β * w) - g) / θ → ((α - 2 * β * w) + g) / θ ≤ d → d ≤ K →
       ‖(∫ y in a..d, quadOuterTermLin η α β θ c w j y) -
@@ -201,9 +205,9 @@ theorem quadWindow_pos_eps (η : ℝ) (α β θ c K w ε : ℝ) (j : ℕ) (hβ :
                   (((η - θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
                   ((α - 2 * β * w) ^ 2 / (4 * β)) j y)))‖ ≤ 2 * (ε / K ^ 2) := by
   obtain ⟨g, hg, hgβ, hb⟩ := quadOuter_budget_final β θ K ε j hβ hK hε hθ.ne' h4 hcond
-  refine ⟨g, hg, fun a d ha hab1 hbd1 hab2 hbd2 hdK => ?_⟩
   have hB : (2 * (K ^ j * quadOuterSideRate β g) * K + K ^ j * (4 / Real.sqrt β) * (2 * g / |θ|)) ≤
       ε / K ^ 2 := (quadOuter_budget_le_simple β θ K g j hβ hK.le hg hgβ).trans hb
+  refine ⟨g, hg, hB, fun a d ha hab1 hbd1 hab2 hbd2 hdK => ?_⟩
   have hmain := quadWindow_pos_reduce η α β θ c K w j hβ hK.le hθ g g a d hg hg ha hab1 hbd1 hab2 hbd2 hdK
   linarith [hmain, hB]
 
@@ -211,7 +215,7 @@ theorem quadWindow_pos_eps (η : ℝ) (α β θ c K w ε : ℝ) (j : ℕ) (hβ :
 theorem quadWindow_neg_eps (η : ℝ) (α β θ c K w ε : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 < K)
     (hε : 0 < ε) (hθ : θ < 0) (h4 : 4 * Real.sqrt β ≤ K * |θ|)
     (hcond : 64 * K ^ (2 * j + 6) ≤ ε ^ 2 * (K * Real.sqrt β * |θ|)) :
-    ∃ g : ℝ, 0 < g ∧ ∀ a d : ℝ,
+    ∃ g : ℝ, 0 < g ∧ quadBudgetOK β θ K g j ε ∧ ∀ a d : ℝ,
       0 ≤ a → a ≤ (α + g) / θ → (α - g) / θ ≤ d →
       a ≤ ((α - 2 * β * w) + g) / θ → ((α - 2 * β * w) - g) / θ ≤ d → d ≤ K →
       ‖(∫ y in a..d, quadOuterTermLin η α β θ c w j y) -
@@ -225,9 +229,9 @@ theorem quadWindow_neg_eps (η : ℝ) (α β θ c K w ε : ℝ) (j : ℕ) (hβ :
                   (((η - θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
                   ((α - 2 * β * w) ^ 2 / (4 * β)) j y)))‖ ≤ 2 * (ε / K ^ 2) := by
   obtain ⟨g, hg, hgβ, hb⟩ := quadOuter_budget_final β θ K ε j hβ hK hε hθ.ne h4 hcond
-  refine ⟨g, hg, fun a d ha hab1 hbd1 hab2 hbd2 hdK => ?_⟩
   have hB : (2 * (K ^ j * quadOuterSideRate β g) * K + K ^ j * (4 / Real.sqrt β) * (2 * g / |θ|)) ≤
       ε / K ^ 2 := (quadOuter_budget_le_simple β θ K g j hβ hK.le hg hgβ).trans hb
+  refine ⟨g, hg, hB, fun a d ha hab1 hbd1 hab2 hbd2 hdK => ?_⟩
   have hmain := quadWindow_neg_reduce η α β θ c K w j hβ hK.le hθ g g a d hg hg ha hab1 hbd1 hab2 hbd2 hdK
   linarith [hmain, hB]
 

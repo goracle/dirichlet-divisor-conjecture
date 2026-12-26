@@ -58,31 +58,47 @@ theorem lemma55_large_beta_band (η : ℝ) (α β θ c K w ε εA : ℝ) (j : �
     (hA2 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
       (((η - θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
       ((α - 2 * β * w) ^ 2 / (4 * β)) j p q εA) :
-    ∃ g : ℝ, 0 < g ∧ ∃ v : ℂ,
+    ∃ g : ℝ, 0 < g ∧ quadBudgetOK β θ K g j ε ∧ ∃ v : ℂ,
       ‖(∫ y in (0:ℝ)..K, quadOuterTermLin η α β θ c w j y) - v‖ ≤
         lemma55LargeErrAbs β θ K w g ε εA j := by
   rcases lt_or_gt_of_ne hθ with hneg | hpos
-  · obtain ⟨g, hg, v, hv⟩ := lemma55_large_beta_sharp_neg η α β θ c K w ε εA j hβ hK hneg hw hε
+  · obtain ⟨g, hg, hbud, v, hv⟩ := lemma55_large_beta_sharp_neg η α β θ c K w ε εA j hβ hK hneg hw hε
       hεA h4 hcond hA1 hA2
-    refine ⟨g, hg, v, ?_⟩
+    refine ⟨g, hg, hbud, v, ?_⟩
     unfold lemma55LargeErrAbs
     rw [abs_of_neg hneg]
     unfold lemma55LargeErrNeg at hv
     exact hv
-  · obtain ⟨g, hg, v, hv⟩ := lemma55_large_beta_sharp η α β θ c K w ε εA j hβ hK hpos hw hε
+  · obtain ⟨g, hg, hbud, v, hv⟩ := lemma55_large_beta_sharp η α β θ c K w ε εA j hβ hK hpos hw hε
       hεA h4 hcond hA1 hA2
-    refine ⟨g, hg, v, ?_⟩
+    refine ⟨g, hg, hbud, v, ?_⟩
     unfold lemma55LargeErrAbs
     rw [abs_of_pos hpos]
     unfold lemma55LargeErr at hv
     exact hv
+
+/-- Once the cut `g` meets its budget, the Lemma 5.5 error is `3ε/K²`, the Airy accuracy term, and
+the window term `8 √β w K^j/|θ|` — the only term not controlled by `ε`. -/
+theorem lemma55LargeErrAbs_le_of_budget (β θ K w g ε εA : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 < K)
+    (hbud : quadBudgetOK β θ K g j ε) :
+    lemma55LargeErrAbs β θ K w g ε εA j ≤
+      ε / K ^ 2 + K ^ j * (4 / Real.sqrt β) * (2 * β * w / |θ|) +
+        (2 * (ε / K ^ 2) + 4 * ‖fresnelInf β‖ * εA) := by
+  unfold lemma55LargeErrAbs quadBudgetOK at *
+  have h1 : quadFarErr β g K j K = K ^ j * quadOuterSideRate β g * K := by
+    unfold quadFarErr quadOuterSideRate; ring
+  have h2 : K ^ j * (4 / Real.sqrt β) * ((2 * β * w + 2 * g) / |θ|) =
+      K ^ j * (4 / Real.sqrt β) * (2 * β * w / |θ|) + K ^ j * (4 / Real.sqrt β) * (2 * g / |θ|) := by
+    rw [← mul_add, ← add_div]
+  rw [h1, h2]
+  linarith
 
 /-- **Lemma 5.5 for `β ≥ L`, either slope, with no Airy hypothesis.** -/
 theorem lemma55_large_beta_band_closed (η : ℝ) (α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 < K)
     (hθ : θ ≠ 0) (hw : 0 ≤ w) (hε : 0 < ε) (hεA : 0 < εA)
     (h4 : 4 * Real.sqrt β ≤ K * |θ|)
     (hcond : 64 * K ^ (2 * j + 6) ≤ ε ^ 2 * (K * Real.sqrt β * |θ|)) :
-    ∃ g : ℝ, 0 < g ∧ ∃ v : ℂ,
+    ∃ g : ℝ, 0 < g ∧ quadBudgetOK β θ K g j ε ∧ ∃ v : ℂ,
       ‖(∫ y in (0:ℝ)..K, quadOuterTermLin η α β θ c w j y) - v‖ ≤
         lemma55LargeErrAbs β θ K w g ε εA j :=
   lemma55_large_beta_band η α β θ c K w ε εA j hβ hK hθ hw hε hεA.le h4 hcond

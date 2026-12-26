@@ -36,7 +36,8 @@ theorem phase1_lead_family_approx (n0 : ℕ) (a0 αG b0 : ℝ) (i L : ℕ) (K : 
     (hcond : 64 * (Kn : ℝ) ^ (2 * j + 6) ≤
       ε ^ 2 * ((Kn : ℝ) * Real.sqrt (schedB (phase1State a0 αG b0 i) L) * |(-1 : ℝ)|)) :
     let s0 := phase1State a0 αG b0 i
-    ∃ g : ℕ → ℝ, (∀ k ∈ range (schedLens s0 n0 L), 0 < g k) ∧ ∃ w : ℂ,
+    ∃ g : ℕ → ℝ, (∀ k ∈ range (schedLens s0 n0 L), 0 < g k) ∧
+      (∀ k ∈ range (schedLens s0 n0 L), quadBudgetOK (schedB s0 L) (-1) (Kn : ℝ) (g k) j ε) ∧ ∃ w : ℂ,
       ‖(∫ y in (0 : ℝ)..(Kn : ℝ), (((y / (Kn : ℝ) : ℝ) : ℂ) ^ j * unitPhase (c * y ^ 3)) *
           l53G (phase1G (thetaG0 n0 a0 αG b0) i) 0 y u v) -
         (∫ y in (0 : ℝ)..(Kn : ℝ), (((y / (Kn : ℝ) : ℝ) : ℂ) ^ j * unitPhase (c * y ^ 3)) *
@@ -47,7 +48,7 @@ theorem phase1_lead_family_approx (n0 : ℕ) (a0 αG b0 : ℝ) (i L : ℕ) (K : 
             unitPhase (((schedStates s0 L).2.1 * k - schedA1 s0 L) * u - schedB s0 L * u ^ 2))‖ *
           lemma55LargeErrAbs (schedB s0 L) (-1) (Kn : ℝ) (v - u) (g k) ε εA j := by
   intro s0
-  obtain ⟨g, hg, w, hw'⟩ := lemma55_large_band_family (range (schedLens s0 n0 L))
+  obtain ⟨g, hg, hbud, w, hw'⟩ := lemma55_large_band_family (range (schedLens s0 n0 L))
     (fun _ => u) (fun k => ((schedStates s0 L).2.1 * k - schedA1 s0 L) - 2 * schedB s0 L * u)
     (fun _ => schedB s0 L) (fun _ => (-1 : ℝ)) (fun _ => c) (fun _ => (Kn : ℝ))
     (fun _ => v - u) (fun _ => ε) (fun _ => εA) (fun _ => j)
@@ -56,7 +57,7 @@ theorem phase1_lead_family_approx (n0 : ℕ) (a0 αG b0 : ℝ) (i L : ℕ) (K : 
       unitPhase (((schedStates s0 L).2.1 * k - schedA1 s0 L) * u - schedB s0 L * u ^ 2)))
     (fun _ _ => hβ) (fun _ _ => hK) (fun _ _ => by norm_num) (fun _ _ => hw)
     (fun _ _ => hε) (fun _ _ => hεA) (fun _ _ => h4) (fun _ _ => hcond)
-  refine ⟨g, hg, w, ?_⟩
+  refine ⟨g, hg, hbud, w, ?_⟩
   have hd := phase1_lead_outer_decomp n0 a0 αG b0 i L K hτ hD1 hD2 u v c Kn j
   simp only at hd
   rw [hd, add_sub_cancel_right]

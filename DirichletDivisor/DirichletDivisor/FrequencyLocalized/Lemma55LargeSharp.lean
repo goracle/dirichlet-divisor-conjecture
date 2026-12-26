@@ -64,12 +64,12 @@ theorem lemma55_large_beta_sharp (η : ℝ) (α β θ c K w ε εA : ℝ) (j : �
     (hA2 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
       (((η - θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
       ((α - 2 * β * w) ^ 2 / (4 * β)) j p q εA) :
-    ∃ g : ℝ, 0 < g ∧ ∃ v : ℂ,
+    ∃ g : ℝ, 0 < g ∧ quadBudgetOK β θ K g j ε ∧ ∃ v : ℂ,
       ‖(∫ y in (0:ℝ)..K, quadOuterTermLin η α β θ c w j y) - v‖ ≤
         lemma55LargeErr β θ K w g ε εA j := by
-  obtain ⟨g, hg, hmain⟩ := quadWindow_pos_approx η α β θ c K w ε εA j hβ hK hε hθ h4 hcond
+  obtain ⟨g, hg, hbud, hmain⟩ := quadWindow_pos_approx η α β θ c K w ε εA j hβ hK hε hθ h4 hcond
     hεA hA1 hA2
-  refine ⟨g, hg, ?_⟩
+  refine ⟨g, hg, hbud, ?_⟩
   have hβw : 0 ≤ 2 * β * w := mul_nonneg (mul_nonneg (by norm_num) hβ.le) hw
   have hθ0 : θ ≠ 0 := ne_of_gt hθ
   have hcomm : θ * K = K * θ := mul_comm θ K

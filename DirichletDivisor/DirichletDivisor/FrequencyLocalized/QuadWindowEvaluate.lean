@@ -50,13 +50,13 @@ theorem quadWindow_pos_approx (η : ℝ) (α β θ c K w ε εA : ℝ) (j : ℕ)
     (hA2 : ∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
       (((η - θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
       ((α - 2 * β * w) ^ 2 / (4 * β)) j a b εA) :
-    ∃ g : ℝ, 0 < g ∧ ∀ a d : ℝ,
+    ∃ g : ℝ, 0 < g ∧ quadBudgetOK β θ K g j ε ∧ ∀ a d : ℝ,
       0 ≤ a → a ≤ (α - g) / θ → (α + g) / θ ≤ d →
       a ≤ ((α - 2 * β * w) - g) / θ → ((α - 2 * β * w) + g) / θ ≤ d → d ≤ K →
       ∃ v : ℂ, ‖(∫ y in a..d, quadOuterTermLin η α β θ c w j y) - v‖ ≤
         2 * (ε / K ^ 2) + 4 * ‖fresnelInf β‖ * εA := by
-  obtain ⟨g, hg, hmain⟩ := quadWindow_pos_eps η α β θ c K w ε j hβ hK hε hθ h4 hcond
-  refine ⟨g, hg, ?_⟩
+  obtain ⟨g, hg, hbud, hmain⟩ := quadWindow_pos_eps η α β θ c K w ε j hβ hK hε hθ h4 hcond
+  refine ⟨g, hg, hbud, ?_⟩
   intro a d ha hleft hright hleft' hright' hd
   have hE := hmain a d ha hleft hright hleft' hright' hd
   have hgk1 : (α - g) / θ ≤ K := by
@@ -120,13 +120,13 @@ theorem quadWindow_neg_approx (η : ℝ) (α β θ c K w ε εA : ℝ) (j : ℕ)
     (hA2 : ∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ K → AiryApprox c (θ ^ 2 / (4 * β))
       (((η - θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
       ((α - 2 * β * w) ^ 2 / (4 * β)) j a b εA) :
-    ∃ g : ℝ, 0 < g ∧ ∀ a d : ℝ,
+    ∃ g : ℝ, 0 < g ∧ quadBudgetOK β θ K g j ε ∧ ∀ a d : ℝ,
       0 ≤ a → a ≤ (α + g) / θ → (α - g) / θ ≤ d →
       a ≤ ((α - 2 * β * w) + g) / θ → ((α - 2 * β * w) - g) / θ ≤ d → d ≤ K →
       ∃ v : ℂ, ‖(∫ y in a..d, quadOuterTermLin η α β θ c w j y) - v‖ ≤
         2 * (ε / K ^ 2) + 4 * ‖fresnelInf β‖ * εA := by
-  obtain ⟨g, hg, hmain⟩ := quadWindow_neg_eps η α β θ c K w ε j hβ hK hε hθ h4 hcond
-  refine ⟨g, hg, ?_⟩
+  obtain ⟨g, hg, hbud, hmain⟩ := quadWindow_neg_eps η α β θ c K w ε j hβ hK hε hθ h4 hcond
+  refine ⟨g, hg, hbud, ?_⟩
   intro a d ha hleft hright hleft' hright' hd
   have hE := hmain a d ha hleft hright hleft' hright' hd
   have hnegθ : (0:ℝ) < -θ := by linarith

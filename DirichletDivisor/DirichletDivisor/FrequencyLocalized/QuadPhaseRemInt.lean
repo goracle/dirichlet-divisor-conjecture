@@ -96,7 +96,9 @@ theorem phase1_lead_eval (n0 : ℕ) (a0 αG b0 : ℝ) (i L : ℕ)
     (hn : (n0 : ℝ) * (35 * (v - u) * Kn) ^ 2 ≤
       ε₀ ^ 2 * (schedLens (phase1State a0 αG b0 i) n0 L : ℝ)) :
     let s0 := phase1State a0 αG b0 i
-    ∃ g : ℕ → ℝ, (∀ k ∈ Finset.range (schedLens s0 n0 L), 0 < g k) ∧ ∃ w : ℂ,
+    ∃ g : ℕ → ℝ, (∀ k ∈ Finset.range (schedLens s0 n0 L), 0 < g k) ∧
+      (∀ k ∈ Finset.range (schedLens s0 n0 L),
+        quadBudgetOK (schedB s0 L) (-1) (Kn : ℝ) (g k) j ε) ∧ ∃ w : ℂ,
       ‖(∫ x in u..v, phase1G (thetaG0 n0 a0 αG b0) i x *
           (∫ y in (0 : ℝ)..(Kn : ℝ), cubicIntegrand Kn j x c y)) - w‖ ≤
         (∑ k ∈ Finset.range (schedLens s0 n0 L),
@@ -111,9 +113,9 @@ theorem phase1_lead_eval (n0 : ℕ) (a0 αG b0 : ℝ) (i L : ℕ)
       funext x; rw [phase1G_theta]; rfl
     rw [this]; exact thetaSum_affine_continuous _ _ _ _
   obtain ⟨hD1, hD2⟩ := schedKExact_diff s0 L hτ
-  obtain ⟨g, hg, w, hw⟩ := phase1_lead_family_approx n0 a0 αG b0 i L (schedKExact s0) hτ hD1 hD2
+  obtain ⟨g, hg, hbud, w, hw⟩ := phase1_lead_family_approx n0 a0 αG b0 i L (schedKExact s0) hτ hD1 hD2
     u v c Kn j ε εA hβ hK (sub_nonneg.2 huv) hε hεA h4 hcond
-  refine ⟨g, hg, w, ?_⟩
+  refine ⟨g, hg, hbud, w, ?_⟩
   rw [phase1_lead_swap _ hcG Kn j c u v huv hK.le]
   have hr := phase1_rem_integral_le_eps s0 n0 L u v c ε₀ Kn j huv hL hε₀ hx hn
   generalize (∫ y in (0 : ℝ)..(Kn : ℝ), (((y / (Kn : ℝ) : ℝ) : ℂ) ^ j * unitPhase (c * y ^ 3)) *

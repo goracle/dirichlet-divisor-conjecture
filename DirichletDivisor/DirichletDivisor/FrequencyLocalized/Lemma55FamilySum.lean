@@ -39,13 +39,14 @@ theorem lemma55_large_band_family {ι : Type*} (s : Finset ι)
     (h4 : ∀ i ∈ s, 4 * Real.sqrt (βf i) ≤ Kf i * |θf i|)
     (hcond : ∀ i ∈ s, 64 * (Kf i) ^ (2 * jf i + 6) ≤
       (εf i) ^ 2 * (Kf i * Real.sqrt (βf i) * |θf i|)) :
-    ∃ g : ι → ℝ, (∀ i ∈ s, 0 < g i) ∧ ∃ v : ℂ,
+    ∃ g : ι → ℝ, (∀ i ∈ s, 0 < g i) ∧
+      (∀ i ∈ s, quadBudgetOK (βf i) (θf i) (Kf i) (g i) (jf i) (εf i)) ∧ ∃ v : ℂ,
       ‖(∑ i ∈ s, wt i * ∫ y in (0:ℝ)..(Kf i),
             quadOuterTermLin (ηf i) (αf i) (βf i) (θf i) (cf i) (wf i) (jf i) y) - v‖ ≤
         ∑ i ∈ s, ‖wt i‖ *
           lemma55LargeErrAbs (βf i) (θf i) (Kf i) (wf i) (g i) (εf i) (εAf i) (jf i) := by
   classical
-  have hband : ∀ i ∈ s, ∃ g : ℝ, 0 < g ∧ ∃ v : ℂ,
+  have hband : ∀ i ∈ s, ∃ g : ℝ, 0 < g ∧ quadBudgetOK (βf i) (θf i) (Kf i) g (jf i) (εf i) ∧ ∃ v : ℂ,
       ‖(∫ y in (0:ℝ)..(Kf i),
           quadOuterTermLin (ηf i) (αf i) (βf i) (θf i) (cf i) (wf i) (jf i) y) - v‖ ≤
         lemma55LargeErrAbs (βf i) (θf i) (Kf i) (wf i) g (εf i) (εAf i) (jf i) := by
@@ -53,8 +54,8 @@ theorem lemma55_large_band_family {ι : Type*} (s : Finset ι)
     exact lemma55_large_beta_band_closed (ηf i) (αf i) (βf i) (θf i) (cf i) (Kf i) (wf i)
       (εf i) (εAf i) (jf i) (hβ i hi) (hK i hi) (hθ i hi) (hw i hi) (hε i hi) (hεA i hi)
       (h4 i hi) (hcond i hi)
-  choose! g hg hv using hband
-  refine ⟨g, hg, ?_⟩
+  choose! g hg hbud hv using hband
+  refine ⟨g, hg, hbud, ?_⟩
   exact approx_weighted_sum s
     (fun i => ∫ y in (0:ℝ)..(Kf i),
       quadOuterTermLin (ηf i) (αf i) (βf i) (θf i) (cf i) (wf i) (jf i) y)
