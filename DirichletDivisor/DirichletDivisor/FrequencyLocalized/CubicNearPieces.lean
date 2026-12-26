@@ -390,5 +390,58 @@ theorem explicit_D_le (s l : ℕ) (η : ℝ) (hη : 0 < η) :
         Finset.sum_le_sum this
     _ = _ := by simp
 
+theorem clog_ceil_mul_pow_le (B A : ℝ) (r : ℕ) (hB : 0 ≤ B) (hA : 0 ≤ A) :
+    Nat.clog 2 ⌈B * A ^ r⌉₊ ≤ r * Nat.clog 2 ⌈A⌉₊ + Nat.clog 2 ⌈B⌉₊ := by
+  apply Nat.clog_le_of_le_pow
+  have hA' : A ≤ (2 : ℝ) ^ Nat.clog 2 ⌈A⌉₊ := by
+    have := Nat.le_pow_clog (b := 2) (by norm_num) ⌈A⌉₊
+    have h2 : ((⌈A⌉₊ : ℕ) : ℝ) ≤ (2 : ℝ) ^ Nat.clog 2 ⌈A⌉₊ := by exact_mod_cast this
+    exact (Nat.le_ceil A).trans h2
+  have hB' : B ≤ (2 : ℝ) ^ Nat.clog 2 ⌈B⌉₊ := by
+    have := Nat.le_pow_clog (b := 2) (by norm_num) ⌈B⌉₊
+    have h2 : ((⌈B⌉₊ : ℕ) : ℝ) ≤ (2 : ℝ) ^ Nat.clog 2 ⌈B⌉₊ := by exact_mod_cast this
+    exact (Nat.le_ceil B).trans h2
+  have : B * A ^ r ≤ ((2 ^ (r * Nat.clog 2 ⌈A⌉₊ + Nat.clog 2 ⌈B⌉₊) : ℕ) : ℝ) := by
+    push_cast
+    have h1 := pow_le_pow_left₀ hA hA' r
+    calc B * A ^ r ≤ (2 : ℝ) ^ Nat.clog 2 ⌈B⌉₊ * ((2 : ℝ) ^ Nat.clog 2 ⌈A⌉₊) ^ r :=
+          mul_le_mul hB' h1 (by positivity) (by positivity)
+      _ = _ := by rw [pow_add, pow_mul', mul_comm]
+  exact Nat.ceil_le.mpr this
+
+/-- **`e = O(l² D log(K+s) + l log(1/η'))`** for the near-evaluation precision. -/
+theorem explicit_e_le (s l K D : ℕ) (hs1 : 1 ≤ s) (hK1 : 1 ≤ K) (η : ℝ) (hη : 0 < η) :
+    ∑ j ∈ range (l + 1), Nat.clog 2
+        ⌈3 * polePolyL1 K D (l - j + 1) (((-1 : ℝ)) : ℂ) ((((s : ℝ) - 1) / 2 : ℝ) : ℂ) / η⌉₊ ≤
+      (l + 1) * ((l + 1) * Nat.clog 2 ⌈((D : ℝ) + 1) * ((K : ℝ) + s) ^ D⌉₊ +
+        Nat.clog 2 ⌈3 / η⌉₊) := by
+  have hs : (1 : ℝ) ≤ s := by exact_mod_cast hs1
+  have hgap : 1 ≤ ‖(((-1 : ℝ)) : ℂ) - ((((s : ℝ) - 1) / 2 : ℝ) : ℂ)‖ := by
+    have := pole_gap_one s hs1
+    have hρ : 1 - ((s : ℝ) - 1) / ((s : ℝ) + 1) ≤ 1 := by
+      have : 0 ≤ ((s : ℝ) - 1) / ((s : ℝ) + 1) := div_nonneg (by linarith) (by linarith)
+      linarith
+    have hn : 0 ≤ ‖(((-1 : ℝ)) : ℂ) - ((((s : ℝ) - 1) / 2 : ℝ) : ℂ)‖ := norm_nonneg _
+    nlinarith
+  have hk0 : ‖((((s : ℝ) - 1) / 2 : ℝ) : ℂ)‖ ≤ s := by
+    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by linarith)]
+    linarith
+  have : ∀ j ∈ range (l + 1), Nat.clog 2
+        ⌈3 * polePolyL1 K D (l - j + 1) (((-1 : ℝ)) : ℂ) ((((s : ℝ) - 1) / 2 : ℝ) : ℂ) / η⌉₊ ≤
+      (l + 1) * Nat.clog 2 ⌈((D : ℝ) + 1) * ((K : ℝ) + s) ^ D⌉₊ + Nat.clog 2 ⌈3 / η⌉₊ := by
+    intro j hj
+    have hj' := mem_range.mp hj
+    have hL := polePolyL1_le K D (l - j + 1) s _ _ hgap hk0 hK1
+    have hA : 0 ≤ ((D : ℝ) + 1) * ((K : ℝ) + s) ^ D := by positivity
+    refine (Nat.clog_mono_right 2 (Nat.ceil_mono ?_)).trans
+      ((clog_ceil_mul_pow_le (3 / η) _ (l - j + 1) (by positivity) hA).trans ?_)
+    · rw [mul_div_right_comm]
+      gcongr
+    · have : (l - j + 1) ≤ l + 1 := by omega
+      exact add_le_add (Nat.mul_le_mul_right _ this) le_rfl
+  calc _ ≤ ∑ j ∈ range (l + 1), ((l + 1) * Nat.clog 2 ⌈((D : ℝ) + 1) * ((K : ℝ) + s) ^ D⌉₊ +
+        Nat.clog 2 ⌈3 / η⌉₊) := Finset.sum_le_sum this
+    _ = _ := by simp
+
 end ThreeTen
 end DirichletDivisor
