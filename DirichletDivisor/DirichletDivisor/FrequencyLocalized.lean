@@ -160,6 +160,7 @@ import DirichletDivisor.FrequencyLocalized.QuadWindowIdentities
 import DirichletDivisor.FrequencyLocalized.QuadDyadicRegion
 import DirichletDivisor.FrequencyLocalized.QuadRegionA
 import DirichletDivisor.FrequencyLocalized.QuadRegionC
+import DirichletDivisor.FrequencyLocalized.QuadLargeBetaHP
 import DirichletDivisor.FrequencyLocalized.QuadPhaseLeadFinal
 import DirichletDivisor.FrequencyLocalized.QuadXPowRecurrence
 import DirichletDivisor.FrequencyLocalized.QuadOuterXPowStep

@@ -1,0 +1,299 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.QuadRegionC
+
+@[expose] public section
+
+set_option linter.style.whitespace false
+
+/-!
+# High-precision large-β assembly for `θ < 0` (route (B), brick 11)
+-/
+
+open Complex MeasureTheory intervalIntegral
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+/-- Error of one ray sweep (as produced by `sweep_far_airy_clean` with slope magnitude `σ`). -/
+noncomputable def sweepErr (B D wd ℓ σ Y εo : ℝ) (N n : ℕ) : ℝ :=
+  B * D / (wd + ℓ) + n * (B / (σ * 2 ^ N)) +
+    n * (εo / (2 * Real.pi * ℓ) * ∑ k ∈ Finset.range N, (σ * (1 + Y) / ℓ) ^ k)
+
+theorem approx_add_pieces (f : ℝ → ℂ) (hf : Continuous f) (p q r : ℝ) (δ1 δ2 : ℝ)
+    (h1 : ∃ V : ℂ, ‖(∫ y in p..q, f y) - V‖ ≤ δ1)
+    (h2 : ∃ V : ℂ, ‖(∫ y in q..r, f y) - V‖ ≤ δ2) :
+    ∃ V : ℂ, ‖(∫ y in p..r, f y) - V‖ ≤ δ1 + δ2 := by
+  obtain ⟨V1, hV1⟩ := h1
+  obtain ⟨V2, hV2⟩ := h2
+  refine ⟨V1 + V2, ?_⟩
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hf.intervalIntegrable p q)
+    (hf.intervalIntegrable q r)]
+  calc ‖(∫ y in p..q, f y) + (∫ y in q..r, f y) - (V1 + V2)‖
+      = ‖((∫ y in p..q, f y) - V1) + ((∫ y in q..r, f y) - V2)‖ := by congr 1; ring
+    _ ≤ _ := (norm_add_le _ _).trans (add_le_add hV1 hV2)
+
+/-- Degenerate piece. -/
+theorem approx_degenerate (f : ℝ → ℂ) (p : ℝ) (δ : ℝ) (hδ : 0 ≤ δ) :
+    ∃ V : ℂ, ‖(∫ y in p..p, f y) - V‖ ≤ δ := ⟨0, by simpa using hδ⟩
+
+/-- The `θ<0` outer integrand `y^j e(cy³+ηy) ∫₀^w e((α+sy)x - βx²)dx`. -/
+noncomputable def lbTerm (c η : ℝ) (j : ℕ) (α s β w y : ℝ) : ℂ :=
+  airyPhaseTerm c 0 η 0 j y * ∫ x in (0 : ℝ)..w, quadPhase (α + s * y) β (x : ℂ)
+
+theorem sweepErr_zero (B wd ℓ σ Y εo : ℝ) (N : ℕ) : sweepErr B 0 wd ℓ σ Y εo N 0 = 0 := by
+  simp [sweepErr]
+
+theorem lb_pieceA (c η : ℝ) (j : ℕ) (α s β w a b B εo : ℝ) (N : ℕ)
+    (hs : 0 < s) (hab : a ≤ b) (hβ : 0 < β) (hw : 0 ≤ w) (hB0 : 0 ≤ B) (hεo : 0 ≤ εo)
+    (hB : ∀ y ∈ Set.uIcc a b, ‖airyPhaseTerm c 0 η 0 j y‖ ≤ B)
+    (hor : ∀ a' b' : ℝ, a' ∈ Set.uIcc a b → b' ∈ Set.uIcc a b → a' ≤ b' → ∀ m : ℕ, m < N →
+      AiryApprox c 0 η 0 (j + m) a' b' εo)
+    (hp : a < b → α + s * b < 0) :
+    ∃ n : ℕ, ∃ V : ℂ, ‖(∫ y in a..b, lbTerm c η j α s β w y) - V‖ ≤
+      sweepErr B (b - a) (2 * β * w) (-(α + s * b)) s (max |b| |a|) εo N n := by
+  rcases hab.eq_or_lt with h | h
+  · subst h
+    exact ⟨0, 0, by simp [lbTerm, sweepErr]⟩
+  · obtain ⟨n, -, -, V, hV⟩ := regionA c 0 η 0 j α s β w a b B εo N hs hab hβ hw (hp h) hB0 hεo hB hor
+    exact ⟨n, V, hV⟩
+
+theorem lb_pieceE (c η : ℝ) (j : ℕ) (α s β w a b B εo : ℝ) (N : ℕ)
+    (hs : 0 < s) (hab : a ≤ b) (hβ : 0 < β) (hw : 0 ≤ w) (hB0 : 0 ≤ B) (hεo : 0 ≤ εo)
+    (hB : ∀ y ∈ Set.uIcc a b, ‖airyPhaseTerm c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) j y‖ ≤ B)
+    (hor : ∀ a' b' : ℝ, a' ∈ Set.uIcc a b → b' ∈ Set.uIcc a b → a' ≤ b' → ∀ m : ℕ, m < N →
+      AiryApprox c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) (j + m) a' b' εo)
+    (hp : a < b → 2 * β * w < α + s * a) :
+    ∃ n : ℕ, ∃ V : ℂ, ‖(∫ y in a..b, lbTerm c η j α s β w y) - V‖ ≤
+      sweepErr B (b - a) (2 * β * w) (α + s * a - 2 * β * w) s (max |a| |b|) εo N n := by
+  rcases hab.eq_or_lt with h | h
+  · subst h
+    exact ⟨0, 0, by simp [lbTerm, sweepErr]⟩
+  · obtain ⟨n, -, -, V, hV⟩ := regionE c 0 η 0 j α s β w a b B εo N hs hab hβ hw (hp h) hB0 hεo
+      (by simpa using hB) (by simpa using hor)
+    exact ⟨n, V, by simpa [sweepErr, lbTerm] using hV⟩
+
+theorem lb_pieceC (c η : ℝ) (j : ℕ) (α s β w w' a b B εG εo : ℝ) (N : ℕ)
+    (hs : 0 < s) (hab : a ≤ b) (hβ : 0 < β) (hw : 0 ≤ w) (hw' : 0 < w') (hB0 : 0 ≤ B)
+    (hεG : 0 ≤ εG) (hεo : 0 ≤ εo)
+    (hB1 : ∀ y ∈ Set.uIcc a b, ‖airyPhaseTerm c 0 η 0 j y‖ ≤ B)
+    (hB2 : ∀ y ∈ Set.uIcc a b, ‖airyPhaseTerm c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) j y‖ ≤ B)
+    (hG : AiryApprox c (s ^ 2 / (4 * β)) (η + α * s / (2 * β)) (α ^ 2 / (4 * β)) j a b εG)
+    (hor1 : ∀ a' b' : ℝ, a' ∈ Set.uIcc a b → b' ∈ Set.uIcc a b → a' ≤ b' → ∀ m : ℕ, m < N →
+      AiryApprox c 0 η 0 (j + m) a' b' εo)
+    (hor2 : ∀ a' b' : ℝ, a' ∈ Set.uIcc a b → b' ∈ Set.uIcc a b → a' ≤ b' → ∀ m : ℕ, m < N →
+      AiryApprox c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) (j + m) a' b' εo)
+    (hp : a < b → 0 < α + s * a ∧ α + s * b < 2 * β * w) :
+    ∃ n1 n2 : ℕ, ∃ V : ℂ, ‖(∫ y in a..b, lbTerm c η j α s β w y) - V‖ ≤
+      Real.sqrt (Real.pi / (2 * Real.pi * β)) * εG +
+      sweepErr B (b - a) (2 * β * w') (α + s * a) s (max |a| |b|) εo N n1 +
+      sweepErr B (b - a) (2 * β * w') (2 * β * w - (α + s * b)) s (max |b| |a|) εo N n2 +
+      B * (b - a) * (2 / (2 * β * w')) := by
+  rcases hab.eq_or_lt with h | h
+  · subst h
+    refine ⟨0, 0, 0, ?_⟩
+    simp only [lbTerm, intervalIntegral.integral_same, zero_sub, norm_zero, sub_self, mul_zero,
+      zero_mul, zero_div, sweepErr, Nat.cast_zero, add_zero]
+    positivity
+  · obtain ⟨hp1, hp2⟩ := hp h
+    obtain ⟨n1, n2, V, hV⟩ := regionC c η j α s β w w' a b B εG εo N hs hab hβ hw hw' hp1 hp2 hB0 hεo
+      hB1 hB2 hG hor1 hor2
+    exact ⟨n1, n2, V, by simpa [sweepErr, lbTerm] using hV⟩
+
+theorem lb_pieceCentral (c η : ℝ) (j : ℕ) (α s β w a b B : ℝ)
+    (hab : a ≤ b) (hβ : 0 < β) (hw : 0 ≤ w)
+    (hB : ∀ y ∈ Set.uIcc a b, ‖airyPhaseTerm c 0 η 0 j y‖ ≤ B) :
+    ∃ V : ℂ, ‖(∫ y in a..b, lbTerm c η j α s β w y) - V‖ ≤ B * (b - a) * (4 / Real.sqrt β) :=
+  regionCentral c 0 η 0 j α s β w a b B hab hβ hw hB
+
+/-- Clipping to `[0,K]`. -/
+noncomputable def clip0 (K x : ℝ) : ℝ := max 0 (min K x)
+
+theorem clip0_mono (K : ℝ) {x y : ℝ} (h : x ≤ y) : clip0 K x ≤ clip0 K y := by
+  unfold clip0
+  exact max_le_max le_rfl (min_le_min le_rfl h)
+
+theorem clip0_nonneg (K x : ℝ) : 0 ≤ clip0 K x := le_max_left _ _
+
+theorem clip0_le (K x : ℝ) (hK : 0 ≤ K) : clip0 K x ≤ K :=
+  max_le hK (min_le_left _ _)
+
+theorem clip0_sub_le (K : ℝ) {x y : ℝ} (h : x ≤ y) : clip0 K y - clip0 K x ≤ y - x := by
+  unfold clip0
+  have h1 : min K y - min K x ≤ y - x := by
+    rcases le_total K x with h2 | h2
+    · rw [min_eq_left h2, min_eq_left (h2.trans h)]; linarith
+    · rw [min_eq_right h2]
+      rcases le_total K y with h3 | h3
+      · rw [min_eq_left h3]; linarith
+      · rw [min_eq_right h3]
+  rcases le_total 0 (min K x) with h4 | h4
+  · rw [max_eq_right h4]
+    have : 0 ≤ min K y := h4.trans (min_le_min le_rfl h)
+    rw [max_eq_right this]; exact h1
+  · rw [max_eq_left h4]
+    rcases le_total 0 (min K y) with h5 | h5
+    · rw [max_eq_right h5]; linarith
+    · rw [max_eq_left h5]; linarith [min_le_min (le_refl K) h]
+
+theorem clip0_ge_of_lt (K x : ℝ) (hK : 0 ≤ K) (h : clip0 K x < K) : x ≤ clip0 K x := by
+  unfold clip0 at *
+  by_cases hx : K ≤ x
+  · rw [min_eq_left hx, max_eq_right hK] at h; exact absurd h (lt_irrefl _)
+  · push_neg at hx
+    rw [min_eq_right hx.le]
+    exact le_max_right _ _
+
+theorem clip0_le_of_pos (K x : ℝ) (h : 0 < clip0 K x) : clip0 K x ≤ x := by
+  unfold clip0 at *
+  have hpos : 0 < min K x := by
+    rcases le_total 0 (min K x) with h1 | h1
+    · rcases h1.eq_or_lt with h2 | h2
+      · rw [← h2] at h; simp at h
+      · exact h2
+    · rw [max_eq_left h1] at h; exact absurd h (lt_irrefl _)
+  rw [max_eq_right hpos.le]
+  exact min_le_right _ _
+
+theorem sub_uIcc_of_mem (K p q : ℝ) (hK : 0 ≤ K) (hp : p ∈ Set.Icc 0 K) (hq : q ∈ Set.Icc 0 K) :
+    Set.uIcc p q ⊆ Set.uIcc 0 K := by
+  rw [Set.uIcc_of_le hK] at *
+  exact Set.uIcc_subset_Icc hp hq
+
+/-- **High-precision large-β lemma for `θ < 0` (assembly).** -/
+theorem lb_large_beta_hp (c η : ℝ) (j : ℕ) (α s β w w' g K B εG εo : ℝ) (N : ℕ)
+    (hs : 0 < s) (hβ : 0 < β) (hw : 0 ≤ w) (hw' : 0 < w') (hg : 0 < g) (hK : 0 ≤ K)
+    (hB0 : 0 ≤ B) (hεG : 0 ≤ εG) (hεo : 0 ≤ εo)
+    (hB1 : ∀ y ∈ Set.uIcc 0 K, ‖airyPhaseTerm c 0 η 0 j y‖ ≤ B)
+    (hB2 : ∀ y ∈ Set.uIcc 0 K, ‖airyPhaseTerm c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) j y‖ ≤ B)
+    (hG : ∀ a' b' : ℝ, a' ∈ Set.uIcc 0 K → b' ∈ Set.uIcc 0 K → a' ≤ b' →
+      AiryApprox c (s ^ 2 / (4 * β)) (η + α * s / (2 * β)) (α ^ 2 / (4 * β)) j a' b' εG)
+    (hor1 : ∀ a' b' : ℝ, a' ∈ Set.uIcc 0 K → b' ∈ Set.uIcc 0 K → a' ≤ b' → ∀ m : ℕ, m < N →
+      AiryApprox c 0 η 0 (j + m) a' b' εo)
+    (hor2 : ∀ a' b' : ℝ, a' ∈ Set.uIcc 0 K → b' ∈ Set.uIcc 0 K → a' ≤ b' → ∀ m : ℕ, m < N →
+      AiryApprox c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) (j + m) a' b' εo) :
+    ∃ q1 q2 q3 q4 : ℝ, 0 ≤ q1 ∧ q1 ≤ q2 ∧ q2 ≤ q3 ∧ q3 ≤ q4 ∧ q4 ≤ K ∧
+      (0 < q1 → α + s * q1 ≤ -g) ∧ q2 - q1 ≤ 2 * g / s ∧
+      (q2 < q3 → g ≤ α + s * q2 ∧ α + s * q3 ≤ 2 * β * w - g) ∧ q4 - q3 ≤ 2 * g / s ∧
+      (q4 < K → 2 * β * w + g ≤ α + s * q4) ∧
+      ∃ nA n1 n2 nE : ℕ, ∃ V : ℂ, ‖(∫ y in (0 : ℝ)..K, lbTerm c η j α s β w y) - V‖ ≤
+        (sweepErr B (q1 - 0) (2 * β * w) (-(α + s * q1)) s (max |q1| |0|) εo N nA +
+          B * (q2 - q1) * (4 / Real.sqrt β) +
+          (Real.sqrt (Real.pi / (2 * Real.pi * β)) * εG +
+            sweepErr B (q3 - q2) (2 * β * w') (α + s * q2) s (max |q2| |q3|) εo N n1 +
+            sweepErr B (q3 - q2) (2 * β * w') (2 * β * w - (α + s * q3)) s (max |q3| |q2|) εo N n2 +
+            B * (q3 - q2) * (2 / (2 * β * w'))) +
+          B * (q4 - q3) * (4 / Real.sqrt β)) +
+        sweepErr B (K - q4) (2 * β * w) (α + s * q4 - 2 * β * w) s (max |q4| |K|) εo N nE := by
+  have hs0 : s ≠ 0 := hs.ne'
+  set yA := (-g - α) / s with hyAd
+  set yB := (g - α) / s with hyBd
+  set yC := (2 * β * w - g - α) / s with hyCd
+  set yD := (2 * β * w + g - α) / s with hyDd
+  have hyA : α + s * yA = -g := by rw [hyAd]; field_simp; ring
+  have hyB : α + s * yB = g := by rw [hyBd]; field_simp; ring
+  have hyC : α + s * yC = 2 * β * w - g := by rw [hyCd]; field_simp; ring
+  have hyD : α + s * yD = 2 * β * w + g := by rw [hyDd]; field_simp; ring
+  have hAB : yA ≤ yB := by
+    have : s * yA ≤ s * yB := by linarith
+    exact le_of_mul_le_mul_left this hs
+  have hBA : yB - yA = 2 * g / s := by rw [hyAd, hyBd]; field_simp; ring
+  have hDC : yD - yC = 2 * g / s := by rw [hyCd, hyDd]; field_simp; ring
+  have hCD : yC ≤ yD := by have := hDC; have : 0 ≤ 2 * g / s := by positivity
+                           linarith
+  set m3 := max yB yC with hm3
+  set m4 := max m3 yD with hm4
+  have h34 : m3 ≤ m4 := le_max_left _ _
+  have hB3 : yB ≤ m3 := le_max_left _ _
+  have hC3 : yC ≤ m3 := le_max_right _ _
+  have hD4 : yD ≤ m4 := le_max_right _ _
+  set q1 := clip0 K yA with hq1
+  set q2 := clip0 K yB with hq2
+  set q3 := clip0 K m3 with hq3
+  set q4 := clip0 K m4 with hq4
+  have o01 : 0 ≤ q1 := clip0_nonneg K _
+  have o12 : q1 ≤ q2 := clip0_mono K hAB
+  have o23 : q2 ≤ q3 := clip0_mono K hB3
+  have o34 : q3 ≤ q4 := clip0_mono K h34
+  have o4K : q4 ≤ K := clip0_le K _ hK
+  have hq2n : 0 ≤ q2 := clip0_nonneg K _
+  have hq3n : 0 ≤ q3 := clip0_nonneg K _
+  have hq4n : 0 ≤ q4 := clip0_nonneg K _
+  have hq1K : q1 ≤ K := o12.trans (o23.trans (o34.trans o4K))
+  have hq2K : q2 ≤ K := o23.trans (o34.trans o4K)
+  have hq3K : q3 ≤ K := o34.trans o4K
+  have P1 : 0 < q1 → α + s * q1 ≤ -g := fun h => by
+    have := clip0_le_of_pos K yA h
+    nlinarith
+  have P2 : q2 - q1 ≤ 2 * g / s := by
+    have := clip0_sub_le K hAB
+    linarith
+  have P3 : q2 < q3 → g ≤ α + s * q2 ∧ α + s * q3 ≤ 2 * β * w - g := fun h => by
+    constructor
+    · have hlt : q2 < K := h.trans_le hq3K
+      have := clip0_ge_of_lt K yB hK hlt
+      nlinarith
+    · have hpos : 0 < q3 := hq2n.trans_lt h
+      have := clip0_le_of_pos K m3 hpos
+      have hc := max_choice yB yC
+      rw [← hm3] at hc
+      rcases hc with hc | hc
+      · exfalso
+        have : q3 = q2 := by rw [hq3, hq2, hc]
+        linarith
+      · have hq : q3 ≤ m3 := this
+        rw [hc] at hq
+        nlinarith [hyC, hq, hs]
+  have P4 : q4 - q3 ≤ 2 * g / s := by
+    have := clip0_sub_le K h34
+    have h2 : m4 - m3 ≤ 2 * g / s := by
+      have hc := max_choice m3 yD
+      rw [← hm4] at hc
+      rcases hc with hc | hc
+      · rw [hc]; have : 0 ≤ 2 * g / s := by positivity
+        linarith
+      · rw [hc]; linarith
+    linarith
+  have P5 : q4 < K → 2 * β * w + g ≤ α + s * q4 := fun h => by
+    have := clip0_ge_of_lt K m4 hK h
+    nlinarith
+  refine ⟨q1, q2, q3, q4, o01, o12, o23, o34, o4K, P1, P2, P3, P4, P5, ?_⟩
+  have hfc : Continuous (lbTerm c η j α s β w) :=
+    (airyPhaseTerm_continuous c 0 η 0 j).mul (window_cont β w α s)
+  have U : ∀ p q : ℝ, p ∈ Set.Icc 0 K → q ∈ Set.Icc 0 K → ∀ y ∈ Set.uIcc p q, y ∈ Set.uIcc 0 K :=
+    fun p q hp hq y hy => sub_uIcc_of_mem K p q hK hp hq hy
+  have mem : ∀ x, 0 ≤ x → x ≤ K → x ∈ Set.Icc 0 K := fun x h1 h2 => ⟨h1, h2⟩
+  -- pieces
+  obtain ⟨nA, VA, hVA⟩ := lb_pieceA c η j α s β w 0 q1 B εo N hs o01 hβ hw hB0 hεo
+    (fun y hy => hB1 y (U 0 q1 (mem 0 le_rfl hK) (mem q1 o01 hq1K) y hy))
+    (fun a' b' ha' hb' hle m hm => hor1 a' b' (U 0 q1 (mem 0 le_rfl hK) (mem q1 o01 hq1K) a' ha')
+      (U 0 q1 (mem 0 le_rfl hK) (mem q1 o01 hq1K) b' hb') hle m hm)
+    (fun h => by have := P1 h; linarith)
+  obtain ⟨Vc1, hVc1⟩ := lb_pieceCentral c η j α s β w q1 q2 B o12 hβ hw
+    (fun y hy => hB1 y (U q1 q2 (mem q1 o01 hq1K) (mem q2 hq2n hq2K) y hy))
+  obtain ⟨n1, n2, VC, hVC⟩ := lb_pieceC c η j α s β w w' q2 q3 B εG εo N hs o23 hβ hw hw' hB0 hεG hεo
+    (fun y hy => hB1 y (U q2 q3 (mem q2 hq2n hq2K) (mem q3 hq3n hq3K) y hy))
+    (fun y hy => hB2 y (U q2 q3 (mem q2 hq2n hq2K) (mem q3 hq3n hq3K) y hy))
+    (hG q2 q3 (U q2 q3 (mem q2 hq2n hq2K) (mem q3 hq3n hq3K) q2 Set.left_mem_uIcc)
+      (U q2 q3 (mem q2 hq2n hq2K) (mem q3 hq3n hq3K) q3 Set.right_mem_uIcc) o23)
+    (fun a' b' ha' hb' hle m hm => hor1 a' b' (U q2 q3 (mem q2 hq2n hq2K) (mem q3 hq3n hq3K) a' ha')
+      (U q2 q3 (mem q2 hq2n hq2K) (mem q3 hq3n hq3K) b' hb') hle m hm)
+    (fun a' b' ha' hb' hle m hm => hor2 a' b' (U q2 q3 (mem q2 hq2n hq2K) (mem q3 hq3n hq3K) a' ha')
+      (U q2 q3 (mem q2 hq2n hq2K) (mem q3 hq3n hq3K) b' hb') hle m hm)
+    (fun h => by have := P3 h; constructor <;> linarith [this.1, this.2])
+  obtain ⟨Vc2, hVc2⟩ := lb_pieceCentral c η j α s β w q3 q4 B o34 hβ hw
+    (fun y hy => hB1 y (U q3 q4 (mem q3 hq3n hq3K) (mem q4 hq4n o4K) y hy))
+  obtain ⟨nE, VE, hVE⟩ := lb_pieceE c η j α s β w q4 K B εo N hs o4K hβ hw hB0 hεo
+    (fun y hy => hB2 y (U q4 K (mem q4 hq4n o4K) (mem K hK le_rfl) y hy))
+    (fun a' b' ha' hb' hle m hm => hor2 a' b' (U q4 K (mem q4 hq4n o4K) (mem K hK le_rfl) a' ha')
+      (U q4 K (mem q4 hq4n o4K) (mem K hK le_rfl) b' hb') hle m hm)
+    (fun h => by have := P5 h; linarith)
+  refine ⟨nA, n1, n2, nE, ?_⟩
+  have c1 := approx_add_pieces _ hfc 0 q1 q2 _ _ ⟨VA, hVA⟩ ⟨Vc1, hVc1⟩
+  have c2 := approx_add_pieces _ hfc 0 q2 q3 _ _ c1 ⟨VC, hVC⟩
+  have c3 := approx_add_pieces _ hfc 0 q3 q4 _ _ c2 ⟨Vc2, hVc2⟩
+  have c4 := approx_add_pieces _ hfc 0 q4 K _ _ c3 ⟨VE, hVE⟩
+  obtain ⟨V, hV⟩ := c4
+  exact ⟨V, hV⟩
+
+end ThreeTen
