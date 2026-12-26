@@ -113,7 +113,10 @@ theorem regionC (c η : ℝ) (j : ℕ) (α s β w w' a b B εG εo : ℝ) (N : �
       AiryApprox c 0 η 0 (j + m) a' b' εo)
     (hor2 : ∀ a' b' : ℝ, a' ∈ Set.uIcc a b → b' ∈ Set.uIcc a b → a' ≤ b' → ∀ m : ℕ, m < N →
       AiryApprox c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) (j + m) a' b' εo) :
-    ∃ n1 n2 : ℕ, ∃ V : ℂ,
+    ∃ n1 n2 : ℕ,
+      (1 ≤ n1 ∧ (3 / 2 : ℝ) ^ (n1 - 1) ≤ 1 + s * (b - a) / (α + s * a) ∧
+        1 ≤ n2 ∧ (3 / 2 : ℝ) ^ (n2 - 1) ≤ 1 + s * (b - a) / (2 * β * w - (α + s * b))) ∧
+      ∃ V : ℂ,
       ‖(∫ y in a..b, airyPhaseTerm c 0 η 0 j y *
           ∫ x in (0 : ℝ)..w, quadPhase (α + s * y) β (x : ℂ)) - V‖ ≤
         Real.sqrt (Real.pi / (2 * Real.pi * β)) * εG +
@@ -140,7 +143,9 @@ theorem regionC (c η : ℝ) (j : ℕ) (α s β w w' a b B εG εo : ℝ) (N : �
     (fun a' b' ha' hb' hle m hm => hor2 a' b' (by rwa [Set.uIcc_comm] at ha')
       (by rwa [Set.uIcc_comm] at hb') hle m hm)
   obtain ⟨vG, hvG⟩ := hG
-  simp only [abs_neg, hs', hba, hab'] at hV1 hV2
+  simp only [abs_neg, hs', hba, hab'] at hV1 hV2 hnb1 hnb2
+  have hnb1' : (3 / 2 : ℝ) ^ (n1 - 1) ≤ 1 + s * (b - a) / (α + s * a) := by simpa [hs', hba] using hnb1
+  have hnb2' : (3 / 2 : ℝ) ^ (n2 - 1) ≤ 1 + s * (b - a) / (2 * β * w - (α + s * b)) := by simpa [hs', hab'] using hnb2
   set Tf : ℝ → ℂ := airyPhaseTerm c 0 η 0 j with hTf
   have hTc : Continuous Tf := airyPhaseTerm_continuous c 0 η 0 j
   have hWc := window_cont β w α s
@@ -209,7 +214,7 @@ theorem regionC (c η : ℝ) (j : ℕ) (α s β w w' a b B εG εo : ℝ) (N : �
         one_div_le_one_div_of_le hw'0 (by linarith)
       have : 2 / (2 * β * w') = 1 / (2 * β * w') + 1 / (2 * β * w') := by ring
       linarith
-  refine ⟨n1, n2, (uRot * ((Real.sqrt (Real.pi / (2 * Real.pi * β)) : ℝ) : ℂ)) * vG - V1 - V2', ?_⟩
+  refine ⟨n1, n2, ⟨hn1, hnb1', hn2, hnb2'⟩, (uRot * ((Real.sqrt (Real.pi / (2 * Real.pi * β)) : ℝ) : ℂ)) * vG - V1 - V2', ?_⟩
   rw [hdec, hF1, hF2, hF3]
   have hg0 : ‖uRot * ((Real.sqrt (Real.pi / (2 * Real.pi * β)) : ℝ) : ℂ)‖ =
       Real.sqrt (Real.pi / (2 * Real.pi * β)) := by
