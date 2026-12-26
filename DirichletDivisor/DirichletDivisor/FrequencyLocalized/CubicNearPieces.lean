@@ -351,5 +351,44 @@ theorem lemma53_near_explicit_ops (s l c N D : ℕ) :
     nearPartitionTOps N 1 (l + 1) D c ≤ nearCostEnvelope (N + 1 + (l + 1) + D + c) :=
   nearPartitionTOps_le_envelope _ _ _ _ _ _ (by omega) (by omega) (by omega) (by omega) (by omega)
 
+theorem tailTarget_inv_le (s r : ℕ) (η : ℝ) (hη : 0 < η) (hr : 1 ≤ r) :
+    1 / tailTarget s r 1 η ≤ 1 + 3 * (1 + (s : ℝ) * r * 2 ^ (r - 1)) / η := by
+  have hpos := tailTarget_pos s r 1 η zero_le_one hη
+  unfold tailTarget at *
+  have hc : 0 < 1 + (s : ℝ) * r * (1 + 1) ^ (r - 1) := by positivity
+  rw [one_div, ← one_div]
+  rcases le_total 1 (η / (3 * (1 + (s : ℝ) * (r : ℝ) * (1 + 1) ^ (r - 1)))) with h | h
+  · rw [min_eq_left h]; norm_num
+    have : 0 ≤ 3 * (1 + (s : ℝ) * r * 2 ^ (r - 1)) / η := by positivity
+    linarith
+  · rw [min_eq_right h, one_div_div]
+    norm_num
+    try linarith
+
+/-- **`D = O(l s log(l s 2^l / η'))`**: each pole order contributes `(s+1) clog₂ ⌈1/δ⌉`. -/
+theorem explicit_D_le (s l : ℕ) (η : ℝ) (hη : 0 < η) :
+    ∑ j ∈ range (l + 1), (s + 1) * Nat.clog 2 ⌈1 / (tailTarget s (l - j + 1) 1 η)⌉₊ ≤
+      (l + 1) * ((s + 1) * Nat.clog 2 ⌈1 + 3 * (1 + (s : ℝ) * (l + 1) * 2 ^ l) / η⌉₊) := by
+  have : ∀ j ∈ range (l + 1), (s + 1) * Nat.clog 2 ⌈1 / (tailTarget s (l - j + 1) 1 η)⌉₊ ≤
+      (s + 1) * Nat.clog 2 ⌈1 + 3 * (1 + (s : ℝ) * (l + 1) * 2 ^ l) / η⌉₊ := by
+    intro j hj
+    have hj' := mem_range.mp hj
+    refine Nat.mul_le_mul_left _ (Nat.clog_mono_right 2 (Nat.ceil_mono ?_))
+    refine (tailTarget_inv_le s (l - j + 1) η hη (by omega)).trans ?_
+    have h1 : ((l - j + 1 : ℕ) : ℝ) ≤ (l : ℝ) + 1 := by
+      have : l - j + 1 ≤ l + 1 := by omega
+      exact_mod_cast this
+    have h2 : (2 : ℝ) ^ (l - j + 1 - 1) ≤ 2 ^ l :=
+      pow_le_pow_right₀ (by norm_num) (by omega)
+    have : (s : ℝ) * ((l - j + 1 : ℕ) : ℝ) * 2 ^ (l - j + 1 - 1) ≤ (s : ℝ) * (l + 1) * 2 ^ l := by
+      gcongr
+    have h3 : 3 * (1 + (s : ℝ) * ((l - j + 1 : ℕ) : ℝ) * 2 ^ (l - j + 1 - 1)) / η ≤
+        3 * (1 + (s : ℝ) * (l + 1) * 2 ^ l) / η := by
+      gcongr
+    linarith
+  calc _ ≤ ∑ j ∈ range (l + 1), (s + 1) * Nat.clog 2 ⌈1 + 3 * (1 + (s : ℝ) * (l + 1) * 2 ^ l) / η⌉₊ :=
+        Finset.sum_le_sum this
+    _ = _ := by simp
+
 end ThreeTen
 end DirichletDivisor
