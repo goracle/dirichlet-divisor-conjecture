@@ -306,4 +306,58 @@ theorem lb_large_beta_hp (c η : ℝ) (j : ℕ) (α s β w w' g K B εG εo : �
   obtain ⟨V, hV⟩ := c4
   exact ⟨V, hV⟩
 
+theorem piece_count_le (n : ℕ) (X : ℝ) (hn : 1 ≤ n) (h : (3 / 2 : ℝ) ^ (n - 1) ≤ X) :
+    (n : ℝ) ≤ 2 * X := by
+  have hb := one_add_mul_le_pow (a := (1 / 2 : ℝ)) (by norm_num) (n - 1)
+  have : (1 : ℝ) + (n - 1 : ℕ) * (1 / 2) ≤ X := by
+    have e : (1 + (1 / 2 : ℝ)) = 3 / 2 := by norm_num
+    rw [e] at hb
+    exact hb.trans h
+  have hc : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by rw [Nat.cast_sub hn]; simp
+  rw [hc] at this
+  linarith
+
+theorem sweep_N_exists (B σ nmax ε1 : ℝ) (hB : 0 ≤ B) (hσ : 0 < σ) (hε : 0 < ε1) :
+    ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N → ∀ n : ℝ, 0 ≤ n → n ≤ nmax → n * (B / (σ * 2 ^ N)) ≤ ε1 := by
+  obtain ⟨N0, hN0⟩ := pow_unbounded_of_one_lt (|nmax| * |B| / (σ * ε1)) (by norm_num : (1 : ℝ) < 2)
+  refine ⟨N0, fun N hN n hn0 hn => ?_⟩
+  have h2 : (2 : ℝ) ^ N0 ≤ 2 ^ N := pow_le_pow_right₀ (by norm_num) hN
+  have hpos : 0 < σ * 2 ^ N := by positivity
+  have hsc : |nmax| * |B| ≤ σ * ε1 * 2 ^ N := by
+    have := (div_lt_iff₀ (by positivity : 0 < σ * ε1)).1 (hN0.trans_le h2)
+    linarith
+  calc n * (B / (σ * 2 ^ N)) ≤ |nmax| * (|B| / (σ * 2 ^ N)) := by
+        have h1 : n ≤ |nmax| := hn.trans (le_abs_self _)
+        have h3 : B / (σ * 2 ^ N) ≤ |B| / (σ * 2 ^ N) :=
+          div_le_div_of_nonneg_right (le_abs_self _) hpos.le
+        exact mul_le_mul h1 h3 (div_nonneg hB hpos.le) (abs_nonneg _)
+    _ ≤ ε1 := by
+        rw [← mul_div_assoc, div_le_iff₀ hpos]
+        linarith
+
+/-- Oracle accuracy making the Airy-oracle part of one sweep at most `ε1`. -/
+theorem sweep_eo_bound (ℓ Q nmax ε1 εo : ℝ) (N : ℕ) (hℓ : 0 < ℓ) (hQ : 0 ≤ Q) (hn : 0 ≤ nmax)
+    (hε : 0 < ε1) (hεo0 : 0 ≤ εo)
+    (hεo : εo ≤ ε1 * (2 * Real.pi * ℓ) / ((nmax + 1) * (∑ k ∈ Finset.range N, Q ^ k + 1)))
+    (n : ℝ) (hn0 : 0 ≤ n) (hnn : n ≤ nmax) :
+    n * (εo / (2 * Real.pi * ℓ) * ∑ k ∈ Finset.range N, Q ^ k) ≤ ε1 := by
+  have hS : 0 ≤ ∑ k ∈ Finset.range N, Q ^ k := Finset.sum_nonneg (fun k _ => pow_nonneg hQ k)
+  have hp : 0 < 2 * Real.pi * ℓ := by positivity
+  have hD : 0 < (nmax + 1) * (∑ k ∈ Finset.range N, Q ^ k + 1) := by positivity
+  have h1 : εo / (2 * Real.pi * ℓ) ≤ ε1 / ((nmax + 1) * (∑ k ∈ Finset.range N, Q ^ k + 1)) := by
+    rw [div_le_iff₀ hp]
+    calc εo ≤ ε1 * (2 * Real.pi * ℓ) / ((nmax + 1) * (∑ k ∈ Finset.range N, Q ^ k + 1)) := hεo
+      _ = _ := by field_simp
+  have h2 : n * (εo / (2 * Real.pi * ℓ) * ∑ k ∈ Finset.range N, Q ^ k) ≤
+      nmax * (ε1 / ((nmax + 1) * (∑ k ∈ Finset.range N, Q ^ k + 1)) *
+        ∑ k ∈ Finset.range N, Q ^ k) :=
+    mul_le_mul hnn (mul_le_mul_of_nonneg_right h1 hS) (by positivity) hn
+  refine h2.trans ?_
+  rw [div_mul_eq_mul_div, mul_div_assoc', div_le_iff₀ hD]
+  have : nmax * (ε1 * ∑ k ∈ Finset.range N, Q ^ k) ≤
+      ε1 * ((nmax + 1) * (∑ k ∈ Finset.range N, Q ^ k + 1)) := by
+    nlinarith [mul_nonneg hn hS, mul_nonneg hε.le hn, mul_nonneg hε.le hS,
+      mul_nonneg (mul_nonneg hε.le hn) hS]
+  linarith
+
 end ThreeTen
