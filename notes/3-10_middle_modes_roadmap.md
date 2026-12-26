@@ -89,3 +89,10 @@ The notes disagree on Lemma 5.6: one says the $x\to\infty$ incomplete-Gamma step
 
 **Fallback (unverified):** an elementary route (finer subblock splitting of the low-band absorption, no Hiary) costs $H^{4/3}(N/X_0)^{1/3}$ in this band and
 re-balances to exponent $11/36\approx0.3056$ ($H=N^{1/18}$, $X_0=N^{11/36}$, $Y=N^{13/36}$). It misses 3/10; keep only if WP1–2 stall.
+
+## Lead y-integral status (current)
+
+- `QuadPhaseRecentre`: recentring `[u,v] → [0,v-u]` and `phase1_lead_outer_decomp` (lead = Σ_k C_k ∫ quadOuterTermLin u … + rem integral).
+- Lemma 5.5 large-β band and `lemma55_large_band_family` are now η-general (linear phase η, was η=0).
+- `QuadPhaseLead55.phase1_lead_family_approx`: lead − rem integral − w is within Σ‖C_k‖·lemma55LargeErrAbs, under the large-β hypotheses (4√β ≤ K, 64K^{2j+6} ≤ ε²K√β).
+- Open: the `rem` y-integral (via `sched_rem_norm_le` + x-subinterval Taylor), β<L small-β branch of the family, and WP2 edge bands.
