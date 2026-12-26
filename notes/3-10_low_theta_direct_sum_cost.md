@@ -1,6 +1,6 @@
 # Low band: the direct-sum fallback in `thetaEvalAux` is not polylog (2026-12-20)
 
-Closes the caveat in `3-10_status_report_2026-12-17.md` §3.3 ("whether the 2nτ<1 case occurs in the
+Closes the caveat in `old_notes/3-10_status_report_2026-12-17.md` §3.3 ("whether the 2nτ<1 case occurs in the
 application is unchecked").
 
 ## Finding
