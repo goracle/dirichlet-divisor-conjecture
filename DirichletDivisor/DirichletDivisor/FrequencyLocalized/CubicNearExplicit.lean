@@ -198,14 +198,18 @@ theorem near_partition_explicit_uniform (s l : ℕ) (hs1 : 1 ≤ s) (a b t w z R
 
 /-- **The explicit parameters exist, with explicit formulas** (sums over the pole orders). -/
 theorem explicitParams_exists (s l : ℕ) (ρ W : ℝ) (τ k₀ : ℂ) (η : ℝ) (m : ℕ) :
-    ∃ K D e : ℕ, s ≤ K ∧ 0 < K ∧ ∀ j ∈ range (l + 1),
-      ExplicitParams s (l - j + 1) ρ W τ k₀ η K D e m := by
+    ∃ K D e : ℕ, s ≤ K ∧ 0 < K ∧
+      K = s + 1 + ∑ j ∈ range (l + 1), (⌈3 * roundConst s (l - j + 1) W / η⌉₊ + 1) ∧
+      D = ∑ j ∈ range (l + 1),
+        m * Nat.clog 2 ⌈1 / (tailTarget s (l - j + 1) W η * (1 - ρ) * ‖τ - k₀‖)⌉₊ ∧
+      e = ∑ j ∈ range (l + 1), Nat.clog 2 ⌈3 * polePolyL1 K D (l - j + 1) τ k₀ / η⌉₊ ∧
+      ∀ j ∈ range (l + 1), ExplicitParams s (l - j + 1) ρ W τ k₀ η K D e m := by
   set K : ℕ := s + 1 + ∑ j ∈ range (l + 1), (⌈3 * roundConst s (l - j + 1) W / η⌉₊ + 1) with hK
   set D : ℕ := ∑ j ∈ range (l + 1),
     m * Nat.clog 2 ⌈1 / (tailTarget s (l - j + 1) W η * (1 - ρ) * ‖τ - k₀‖)⌉₊ with hD
   set e : ℕ := ∑ j ∈ range (l + 1),
     Nat.clog 2 ⌈3 * polePolyL1 K D (l - j + 1) τ k₀ / η⌉₊ with he
-  refine ⟨K, D, e, by omega, by omega, fun j hj => ⟨?_, ?_, ?_⟩⟩
+  refine ⟨K, D, e, by omega, by omega, rfl, rfl, rfl, fun j hj => ⟨?_, ?_, ?_⟩⟩
   · exact Finset.single_le_sum (f := fun j => m * Nat.clog 2
       ⌈1 / (tailTarget s (l - j + 1) W η * (1 - ρ) * ‖τ - k₀‖)⌉₊) (fun _ _ => Nat.zero_le _) hj
   · have := Finset.single_le_sum (f := fun j => ⌈3 * roundConst s (l - j + 1) W / η⌉₊ + 1)
@@ -275,7 +279,7 @@ theorem lemma53_near_explicit (s l : ℕ) (hs1 : 1 ≤ s) (a b t w z R : ℝ) (h
   set c0 : ℝ := ∑ i ∈ range (l + 1), ‖farCoeff l i‖ * (2 * R ^ i) with hc0
   have hR0 : 0 ≤ R := (abs_nonneg w).trans (hR w ⟨le_rfl, hwz⟩)
   have hc0nn : 0 ≤ c0 := Finset.sum_nonneg fun i _ => by positivity
-  obtain ⟨K, D, e, hsK, hKpos, hP⟩ := explicitParams_exists s l (((s : ℝ) - 1) / ((s : ℝ) + 1)) 1
+  obtain ⟨K, D, e, hsK, hKpos, -, -, -, hP⟩ := explicitParams_exists s l (((s : ℝ) - 1) / ((s : ℝ) + 1)) 1
     (((-1 : ℝ)) : ℂ) ((((s : ℝ) - 1) / 2 : ℝ) : ℂ) ((η / (2 * N)) / (1 + c0)) (s + 1)
   refine ⟨N, K, D, e, rfl, hKpos, hsK, ?_⟩
   refine near_partition_explicit_uniform s l hs1 a b t w z R hwz hR η hη (s + 1) K D e hm hsK hKpos N
@@ -300,6 +304,38 @@ theorem lemma53_near_explicit (s l : ℕ) (hs1 : 1 ≤ s) (a b t w z R : ℝ) (h
   have p2 : |w + ((i : ℝ) + 1) * ((z - w) / N)| ^ j ≤ R ^ j := pow_le_pow_left₀ (abs_nonneg _) a2 j
   rw [mul_comm (2 : ℝ)]
   nlinarith [norm_nonneg (farCoeff l j)]
+
+/-- `K = O((l+1) s³ / η')`: with `W = 1` the rounding constant does not depend on the pole order. -/
+theorem explicit_K_le (s l : ℕ) (η : ℝ) (hη : 0 < η) :
+    s + 1 + ∑ j ∈ range (l + 1), (⌈3 * roundConst s (l - j + 1) 1 / η⌉₊ + 1) ≤
+      s + 1 + (l + 1) * (⌈3 * (s * (4 * Real.pi) * ((s : ℝ) + (s : ℝ) ^ 2)) / η⌉₊ + 1) := by
+  have : ∀ j ∈ range (l + 1), ⌈3 * roundConst s (l - j + 1) 1 / η⌉₊ + 1 =
+      ⌈3 * (s * (4 * Real.pi) * ((s : ℝ) + (s : ℝ) ^ 2)) / η⌉₊ + 1 := by
+    intro j _
+    unfold roundConst
+    rw [one_pow, mul_one]
+  rw [Finset.sum_congr rfl this]
+  simp
+
+/-- Size of the pole polynomial: `L ≤ ((D+1)(K+s)^D)^r` once `‖τ-k₀‖ ≥ 1`, `‖k₀‖ ≤ s`.
+So `e = O(r (D log (K+s) + log D) + log(1/η))`. -/
+theorem polePolyL1_le (K D r s : ℕ) (τ k₀ : ℂ) (hg : 1 ≤ ‖τ - k₀‖) (hk : ‖k₀‖ ≤ s) (hK1 : 1 ≤ K) :
+    polePolyL1 K D r τ k₀ ≤ (((D : ℝ) + 1) * ((K : ℝ) + s) ^ D) ^ r := by
+  unfold polePolyL1
+  apply pow_le_pow_left₀ (Finset.sum_nonneg fun j _ => by positivity)
+  have : ∀ j ∈ range (D + 1), ((K : ℝ) + ‖k₀‖) ^ j / ‖τ - k₀‖ ^ (j + 1) ≤ ((K : ℝ) + s) ^ D := by
+    intro j hj
+    have hj' := mem_range.mp hj
+    have h1 : ((K : ℝ) + ‖k₀‖) ^ j ≤ ((K : ℝ) + s) ^ j := by
+      apply pow_le_pow_left₀ (by positivity); linarith
+    have h2 : ((K : ℝ) + s) ^ j ≤ ((K : ℝ) + s) ^ D :=
+      pow_le_pow_right₀ (by have : (1 : ℝ) ≤ K := by exact_mod_cast hK1
+                            linarith [(Nat.cast_nonneg s : (0 : ℝ) ≤ s)]) (by omega)
+    have h3 : (1 : ℝ) ≤ ‖τ - k₀‖ ^ (j + 1) := one_le_pow₀ hg
+    calc _ ≤ ((K : ℝ) + ‖k₀‖) ^ j := div_le_self (by positivity) h3
+      _ ≤ _ := h1.trans h2
+  calc _ ≤ ∑ j ∈ range (D + 1), ((K : ℝ) + s) ^ D := Finset.sum_le_sum this
+    _ = _ := by simp [mul_comm]
 
 end ThreeTen
 end DirichletDivisor
