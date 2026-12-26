@@ -390,7 +390,7 @@ The finite-interval identity (2.1) puts the endpoint transition into \(\Phi_\lam
 2. Prove the K-fold identity (2.1) and coefficient formula (2.2).
 3. Prove the integral representation (2.3) and bound (2.4).
 4. Prove the global symbol lemma (4.8) for the true transformed amplitude, uniformly on the full product-frequency cutoff.
-5. Use the existing hadQ API to express q_j and prove their smoothness; then derive the endpoint package in notes/3-10_chirp_endpoint_accounting.md. For K=4, q_0,q_1,q_2 must be evaluated, while q_3 is below 1/N. The lower endpoint q_0,q_1,q_2 must be combined with the lower Fresnel tail before sinc damping; the upper endpoint corrections must fit the finite high-cone evaluator.
+5. Use the existing hadQ API to express q_j and prove their smoothness; then derive the endpoint package in notes/old_notes/3-10_chirp_endpoint_accounting.md. For K=4, q_0,q_1,q_2 must be evaluated, while q_3 is below 1/N. The lower endpoint q_0,q_1,q_2 must be combined with the lower Fresnel tail before sinc damping; the upper endpoint corrections must fit the finite high-cone evaluator.
 6. Prove the whole-interval remainder sum (5.1) and combine it with the J=5 non-stationary half.
 
 This supplies a concrete candidate for a replacement of the narrow compact-window expansion. It does not make the incomplete-Fresnel remainder or the endpoint accounting automatic; those are precisely the remaining proof obligations.

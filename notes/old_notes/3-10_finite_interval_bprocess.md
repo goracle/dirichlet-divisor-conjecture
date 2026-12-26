@@ -10,7 +10,7 @@ row. It answers the next step requested after
 [3-10_analytic_pipeline_checks.md](3-10_analytic_pipeline_checks.md) §3: produce *the
 formula that makes the endpoint computable*, rather than only the favorable row count.
 
-Scripts: `notes/q1_q2_scripts/endpoint_formula.py`, `endpoint_decay.py` (+ outputs).
+Scripts: `notes/old_notes/q1_q2_scripts/endpoint_formula.py`, `endpoint_decay.py` (+ outputs).
 
 ---
 

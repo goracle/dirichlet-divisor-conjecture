@@ -10,7 +10,7 @@ namespace DirichletDivisor
 
 /-! ## Part VII: integer-square-root displacement with symbolic parameters
 
-Generalization of `notes/4-15_proof_ledger.md` (4.1): for `u(n) = isqrt(4pn + ⌊n/D⌋)`,
+Generalization of `notes/old_notes/4-15_proof_ledger.md` (4.1): for `u(n) = isqrt(4pn + ⌊n/D⌋)`,
 `u(n0+Δ) - u(n0) ≤ 1 + Δ√(p/n0) + (Δ/D+1)/(4√(p n0))`. No numerical value of any
 parameter is used, so the `O(s)` bound follows by instantiation. -/
 

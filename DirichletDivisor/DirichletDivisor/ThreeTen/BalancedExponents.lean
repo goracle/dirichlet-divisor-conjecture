@@ -13,7 +13,7 @@ set_option linter.style.whitespace false
 `Exponents.lean` balances four costs (correction `λ`, low forest `2/3 - y`, base table
 `(3/4)(1 - 2λ)`, restricted cubic coordinate `3y - λ - 1/2`) and finds the unique point
 `(λ, y) = (3/10, 11/30)`.  That architecture charges the lens `a, b > Y` to the `m ≤ P` low
-forest, which is false asymptotically (`notes/3-10_lens_partition.md` §8: lens branch nodes
+forest, which is false asymptotically (`notes/old_notes/3-10_lens_partition.md` §8: lens branch nodes
 with `m > P`).  The lens high part is the **balanced dual region** (`k/n ∈ [1/Q, Q]`), whose
 known evaluators are Li-type tables.
 

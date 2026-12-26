@@ -44,7 +44,7 @@ there will do, and `invFn` builds one when the phase derivative happens to be
 nonvanishing everywhere.
 
 What this module does **not** do, still tracked in
-`notes/3-10_endpoint_pairing_all_orders.md`: the high-`α` row remainder
+`notes/old_notes/3-10_endpoint_pairing_all_orders.md`: the high-`α` row remainder
 (obligation O-HA) and the transition-band subtraction. Those are analytic
 estimates, not endpoint algebra, and nothing here asserts them.
 

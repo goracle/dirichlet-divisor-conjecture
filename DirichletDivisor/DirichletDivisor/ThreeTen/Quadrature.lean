@@ -9,7 +9,7 @@ set_option linter.style.whitespace false
 /-!
 # Certified trapezoid quadrature for complex-valued `C²` functions (Lemma B)
 
-`notes/3-10_stationary_phase_plan.md` §1 evaluates the boundary-band B-process integrals by
+`notes/old_notes/3-10_stationary_phase_plan.md` §1 evaluates the boundary-band B-process integrals by
 quadrature on a short window around the saddle.  This file gives the certified rule.
 
 * `trap_unit_exact` : on `[x, x + η]`,

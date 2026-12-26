@@ -8,7 +8,7 @@ namespace DirichletDivisor
 
 For the spline weight the head columns `x ≤ A` are elementary plus `splineBernS`.
 For the local correction alone they still contain `partialRiesz T A`
-(`splineQ_signed_expanded`).  See `notes/4-15_cellwise_cutoff_transfer.md`. -/
+(`splineQ_signed_expanded`).  See `notes/old_notes/4-15_cellwise_cutoff_transfer.md`. -/
 
 /-- Head columns of the spline weight: elementary terms plus the filtered Bernoulli sum.
 No `partialRiesz` term remains. -/

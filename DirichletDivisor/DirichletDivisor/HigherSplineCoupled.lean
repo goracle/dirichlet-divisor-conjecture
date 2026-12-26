@@ -10,7 +10,7 @@ open Sladkey Paired
 
 The cut list of the truncated recursion does not depend on the weight.  So one
 geometry serves every weight, and on it `Φ - q` is the unsmoothed ramp, cell by
-cell.  See §7 of `notes/4-15_cellwise_cutoff_transfer.md`. -/
+cell.  See §7 of `notes/old_notes/4-15_cellwise_cutoff_transfer.md`. -/
 
 theorem truncRun_snd_indep {R S : Type*} [AddCommMonoid R] [AddCommMonoid S]
     (F : ℤ → R) (G : ℤ → S) (n C P : ℕ) :

@@ -739,7 +739,7 @@ This is the exact geometric content behind the proposed spatial/frequency split.
 
 ### Suggested next lemma
 
-Prove a uniform summed estimate for the two nonstationary strip integrals in (10.1) on the strict central cone, with the transition bands kept separate. Then compare the square-side axis and boundary terms to the exact S2+S3 decomposition in notes/4-15_initial_strip_reciprocal_weyl.md. This is the local analytic/geometric statement needed to turn the saddle correspondence into an exact low/high interface.
+Prove a uniform summed estimate for the two nonstationary strip integrals in (10.1) on the strict central cone, with the transition bands kept separate. Then compare the square-side axis and boundary terms to the exact S2+S3 decomposition in notes/old_notes/4-15_initial_strip_reciprocal_weyl.md. This is the local analytic/geometric statement needed to turn the saddle correspondence into an exact low/high interface.
 
 
 ## 11. Exact zero-frequency axes and one-dimensional boundary rows
@@ -3603,7 +3603,7 @@ whose Dirichlet series is
 This explicitly separates the two root-boundary spines from the positive
 Farey forest. The square-divisor term is the same arithmetic family that
 appears in the integer-boundary stationary calculation in
-notes/4-15_polynomial_weight_extension.md, §10.25.
+notes/old_notes/4-15_polynomial_weight_extension.md, §10.25.
 
 For a positive-integer cutoff \(P\), let
 \[

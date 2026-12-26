@@ -15,7 +15,7 @@ open Sladkey
 the cube-root cutoff.  So roots with `m(F) > K` are still stepped there.  Here the
 top loop is stopped after `K` steps; what is left is the terminal `S3G` tail.
 
-See `notes/4-15_cellwise_cutoff_transfer.md`.
+See `notes/old_notes/4-15_cellwise_cutoff_transfer.md`.
 -/
 
 /-- The cell of a node in the original `(x, y)` coordinates. -/

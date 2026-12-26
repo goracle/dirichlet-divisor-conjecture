@@ -94,7 +94,7 @@ with `lensForest` the pruned evaluator and `P = ⌊N^{4/15}⌋`, `Y = ⌊N^{11/3
 
 ## 6. Test result (run 2026-12-09): the lens tree has cut nodes
 
-Script: `notes/q1_q2_scripts/lens_cut_test.py` (drives the real recursion via
+Script: `notes/old_notes/q1_q2_scripts/lens_cut_test.py` (drives the real recursion via
 `transfer_check.cutoff_region`; top regions with `x₄ > Y` are the lens half `x ∈ (Y, √N]`,
 i.e. integer slope steps `a₁ ≲ Q`).  `P = round(N^{4/15})`, `Y = round(N^{11/30})`:
 
@@ -438,4 +438,4 @@ Thus the degree-four/degree-five split in §10.4 is unnecessary, and the best
 stated Li-table cap estimate there is \(N^{29/96+o(1)}\), not \(N^{10/33+o(1)}\).
 It is still a fixed loss over \(3/10\), conditional on a genuine lens product cap
 \(M_{\rm lens}\le N^{1/3+o(1)}\). The bespoke rank-one/Farey route is recorded
-separately in notes/3-10_lens_bespoke_phase.md.
+separately in notes/old_notes/3-10_lens_bespoke_phase.md.

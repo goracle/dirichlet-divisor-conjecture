@@ -1957,7 +1957,7 @@ S\le s<2S,\qquad 1\le r\le\lfloor X_+/S\rfloor.
 \]
 Under a determinant-one Farey chart, \((s,r)\) is a unimodular linear function of the local product coordinates \((x,y)\), so \(s^ar^b\) becomes a bivariate polynomial of degree \(a+b\), and the factor rectangle becomes a polygon cut out by four affine inequalities. Child shears preserve those affine inequalities.
 
-The paired-rectangle identity extends pointwise from weights \(P(xy)\) to arbitrary polynomial weights \(Q(x,y)\). With the same factor window on both sides, its symmetric-difference strips vanish and the desired contribution is exactly the product band in that fixed window. Therefore the weight algebra for \(H_{a,b}\) is already covered by the mixed polynomial moments in notes/4-15_polynomial_weight_extension.md; no new high-degree summation identity is needed.
+The paired-rectangle identity extends pointwise from weights \(P(xy)\) to arbitrary polynomial weights \(Q(x,y)\). With the same factor window on both sides, its symmetric-difference strips vanish and the desired contribution is exactly the product band in that fixed window. Therefore the weight algebra for \(H_{a,b}\) is already covered by the mixed polynomial moments in notes/old_notes/4-15_polynomial_weight_extension.md; no new high-degree summation identity is needed.
 
 The missing theorem is geometric/algorithmic: clipping the existing branch triangles and terminal strips by the factor-window polygon must have a constant- or polylogarithmic moment decomposition, and the paired branch/mismatch state count must fit \(N^{4/15+o(1)}\). Affine invariance under child shears alone does not prove this total cost.
 

@@ -7,7 +7,7 @@ set_option linter.style.whitespace false
 @[expose] public section
 
 /-!
-# The compact smoothing correction (`notes/3-10_conditional_case.md` §2, eq. 2.2)
+# The compact smoothing correction (`notes/old_notes/3-10_conditional_case.md` §2, eq. 2.2)
 
 Let `ψ` be a probability measure on `ℝ`, a.e. supported in `[-L, L]`, with mean zero
 (the `r`-fold box spline `ψ_L` is one).  For the ramp `u₊ = max u 0` put

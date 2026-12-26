@@ -91,7 +91,7 @@ The older ThreeTenLedger / ThreeTenData path remains available, but is not the
 evaluator-aware specification. In particular, its hMid and hlow fields are
 independent. Do not discharge the old hMid by claiming that the m ≤ P forest
 tiles the entire lens: the exact counterexample in
-notes/3-10_lens_partition.md §8 disproves that claim.
+notes/old_notes/3-10_lens_partition.md §8 disproves that claim.
 
 For the new Arch.lean path, the remaining obligations are:
 

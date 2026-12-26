@@ -18,9 +18,9 @@ Relevant existing code:
 - `Sladkey/WeightedAlgebra.lean`: `Node.H`, the unimodular chart, and child-coordinate
   preservation.
 - `Paired/GeneralWeightPartition.lean`: the exact `branchPoly\) + child1 + child2 partition.
-- `Paired/RootStability.lean` and `notes/4-15_root_pair_stability.md`: root-level parameter
+- `Paired/RootStability.lean` and `notes/old_notes/4-15_root_pair_stability.md`: root-level parameter
   displacement bounds (not yet a descendant-uniform theorem).
-- `notes/4-15_polynomial_weight_extension.md`, §9: exact paired-rectangle and common-branch
+- `notes/old_notes/4-15_polynomial_weight_extension.md`, §9: exact paired-rectangle and common-branch
   identities, and the remaining mismatch obligation.
 
 ## 1. The three natural slice directions

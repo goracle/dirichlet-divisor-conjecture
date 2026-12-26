@@ -12,7 +12,7 @@ namespace Paired
 /-!
 # Balanced floor quotients and root-edge displacement
 
-Formalizes §2 of `notes/4-15_root_pair_stability.md`.  For a root index `r`
+Formalizes §2 of `notes/old_notes/4-15_root_pair_stability.md`.  For a root index `r`
 and threshold `n`, put `X⁻ = ⌊√(⌊n/r⌋)⌋`, `X⁺ = X⁻ + 1` and, for `x ∈ {X⁻, X⁺}`,
 `Q = r·x + ⌊n/x⌋`.  Lemma 2.1: if `r ≤ x`, then `|Q - 2√(rn)| ≤ 1`.
 Then the displacement of `Q` between two thresholds is at most

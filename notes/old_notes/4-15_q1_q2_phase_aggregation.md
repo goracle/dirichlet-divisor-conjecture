@@ -214,7 +214,7 @@ not shared across keys.
 
 ## 4. Computational test of the key-count conjecture
 
-Code: `notes/q1_q2_scripts/keycount.py`, `keycount2.py`, `validity.py`
+Code: `notes/old_notes/q1_q2_scripts/keycount.py`, `keycount2.py`, `validity.py`
 (reproducible; raw output in `out_keycount.txt`, `out_keycount2.txt`,
 `out_validity.txt`). All quantizations use `mpmath` at 40–60 decimal digits with a
 half-integer guard: any \(K^{\,j}\theta_j\) within \(10^{-14}\)–\(10^{-25}\) of a

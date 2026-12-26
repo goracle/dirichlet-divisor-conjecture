@@ -1,6 +1,6 @@
 # A bespoke attack on the lens dual: product rank one, Farey fractions, and a degenerate B-process
 
-**Status (2026-12-09): exploratory research note.** This records exact structural identities and a candidate transformation of the widened lens dual. It does not prove the R2 cut-cell identity, does not establish a faster evaluator, and does not supersede the conditional Li-table costs in notes/3-10_lens_partition.md. The point is to stop treating the new terms as a generic two-variable cubic phase: they have more arithmetic structure.
+**Status (2026-12-09): exploratory research note.** This records exact structural identities and a candidate transformation of the widened lens dual. It does not prove the R2 cut-cell identity, does not establish a faster evaluator, and does not supersede the conditional Li-table costs in notes/old_notes/3-10_lens_partition.md. The point is to stop treating the new terms as a generic two-variable cubic phase: they have more arithmetic structure.
 
 ## 1. The hypothetical balanced dual block
 
@@ -236,7 +236,7 @@ This suggests a second bespoke route: use a rank-one two-dimensional Poisson tra
 ## 6. What not to assume
 
 1. The balanced dual formula itself is conditional on the missing exact lens-cut-cell to dual identity (R2). The algebra above only reorganizes the proposed dual sum.
-2. The fixed-B ray relation in notes/q1_q2_scripts/keycount2.py is real, but out_keycount.txt shows that the old restricted-cone (q1,q2) table nearly fills its K^3 grid. A lower-dimensional coefficient family does not automatically imply fewer discrete keys. Any curve-table proposal must prove a key-count bound, not just point out a parameterization.
+2. The fixed-B ray relation in notes/old_notes/q1_q2_scripts/keycount2.py is real, but out_keycount.txt shows that the old restricted-cone (q1,q2) table nearly fills its K^3 grid. A lower-dimensional coefficient family does not automatically imply fewer discrete keys. Any curve-table proposal must prove a key-count bound, not just point out a parameterization.
 3. The sequential Poisson transform (3.3) expands the raw number of terms to roughly N^(7/10). It is only useful if the rational/Farey sum is compressed substantially.
 4. A numerical m_max about 0.08 N^(1/3) among branching lens nodes is not a theorem bounding all cut-cell contributions or all dual products.
 
@@ -251,12 +251,12 @@ The handoff should require the receiving model to:
 - distinguish the exact product/gcd regroupings from stationary-phase approximations;
 - price all boundary, nonstationary, and smoothing-transition terms;
 - test the arithmetic Farey compression against exact small/moderate-N data;
-- compare with the conditional 39/110, 9/28, and degree-five lens-cap estimates in notes/3-10_lens_partition.md;
+- compare with the conditional 39/110, 9/28, and degree-five lens-cap estimates in notes/old_notes/3-10_lens_partition.md;
 - either produce a complete N^(3/10+o(1)) evaluator under a stated cut-cell identity, or give a rigorous obstruction within the proposed algorithm families.
 
 ### Copy/paste handoff prompt
 
-You are auditing goracle/dirichlet-divisor-conjecture, especially notes/3-10_lens_partition.md and this note. Do not formalize Lean yet. The lens recursion has branching nodes with smaller product above P=N^(4/15), so the old low-forest charge does not cover the full lens. R2 proposes moving that high part to a balanced dual region.
+You are auditing goracle/dirichlet-divisor-conjecture, especially notes/old_notes/3-10_lens_partition.md and this note. Do not formalize Lean yet. The lens recursion has branching nodes with smaller product above P=N^(4/15), so the old low-forest charge does not cover the full lens. R2 proposes moving that high part to a balanced dual region.
 
 The proposed dual summand is
 \[

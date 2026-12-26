@@ -35,7 +35,7 @@ is exactly `OscRegroup.oscTrunc_regroup` (WP-B1, green):
 `oscTrunc = -(2π²)⁻¹ Σ_{n ≤ M} n⁻² Σ_{a ≤ Y} g_n(a)`. Frequency-first is already the
 formalized form, so §1 of the proposal needs no new infrastructure.
 
-This is also the object the R2 audit (`notes/R2_high_cut_to_dual_audit.md`) identified as
+This is also the object the R2 audit (`notes/old_notes/R2_high_cut_to_dual_audit.md`) identified as
 *the* bottleneck: the low-column block is the high-side cut residual, and
 `eCorr`/`eBase` are how the architecture pays for it. So the proposal is aimed at the right
 place. Write throughout \(L=N^\lambda\), \(Y=N^y\), \(H=N^\eta\).

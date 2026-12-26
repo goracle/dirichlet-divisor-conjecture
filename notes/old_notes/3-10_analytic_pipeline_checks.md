@@ -10,7 +10,7 @@ obligations in `3-10_conditional_case.md` §5–6 are now computationally de-ris
 *certified* write-ups remain to be done); the fourth — the exact partial-Riesz \(\to\)
 low-forest transfer — is structural and not settled here.
 
-Scripts (in `notes/q1_q2_scripts/`, raw outputs alongside):
+Scripts (in `notes/old_notes/q1_q2_scripts/`, raw outputs alongside):
 `identities.py`, `bprocess.py`, `bprocess2.py`, `spine_charge.py`.
 
 ---

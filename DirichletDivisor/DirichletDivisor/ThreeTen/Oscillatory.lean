@@ -10,7 +10,7 @@ set_option linter.style.whitespace false
 # Oscillatory integrals: the exact integration-by-parts step and its bound
 
 Building block for the non-stationary parts of the B-process
-(`notes/3-10_stationary_phase_plan.md`, Lemma A).  With `e(F) = exp(2πi F)`:
+(`notes/old_notes/3-10_stationary_phase_plan.md`, Lemma A).  With `e(F) = exp(2πi F)`:
 
 * `osc_ibp`       : for `q` and `F` differentiable on `[a, b]` (no sign condition),
   `∫_a^b q · 2πi F' · e(F) = q(b) e(F(b)) - q(a) e(F(a)) - ∫_a^b q' e(F)`;

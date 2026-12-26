@@ -11,7 +11,7 @@ the checkable parts on the **actual** recursion `cuberoot/weighted_sladkey.py` (
 computes \(A_n=\sum_{k\le n}(n{+}1{-}k)d(k)\), the Hoying sum / first Riesz mean, exactly),
 not the idealized mediant tree.
 
-Scripts: `notes/q1_q2_scripts/transfer_check.py`, `tree_exponent.py`, `survival_cutoff.py`.
+Scripts: `notes/old_notes/q1_q2_scripts/transfer_check.py`, `tree_exponent.py`, `survival_cutoff.py`.
 
 ---
 

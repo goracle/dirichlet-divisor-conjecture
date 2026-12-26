@@ -5,7 +5,7 @@ import DirichletDivisor.ThreeTen.Ledger
 set_option linter.style.whitespace false
 
 /-!
-# Conditional `N^{3/10+o(1)}` theorem (`notes/3-10_conditional_case.md` §7)
+# Conditional `N^{3/10+o(1)}` theorem (`notes/old_notes/3-10_conditional_case.md` §7)
 
 `ThreeTenData` packages one run of the partial-Riesz / box-spline evaluator for
 `A_n = R(n+1)` (the Hoying sum).  Its fields split into three kinds.

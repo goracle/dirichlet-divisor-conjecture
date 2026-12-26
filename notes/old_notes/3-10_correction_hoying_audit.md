@@ -195,7 +195,7 @@ The Hoying formula remains valuable: it gives a short, exact, independent specif
 
 ## 5. A better quantified target from the two-scale high-cone plan
 
-The repository's older audit **notes/4-15_positive_quadrant_riesz_cone_audit.md**, §51, already contains a different architecture from the original \(17/19\) calculation. It smooths the first Riesz mean itself, so its dual weight decays and the undamped \(-1\) tail is avoided. It keeps the spatial cone boundary fixed at \(q_0=N^{1/5}\), and uses the cubic Li-table estimate
+The repository's older audit **notes/old_notes/4-15_positive_quadrant_riesz_cone_audit.md**, §51, already contains a different architecture from the original \(17/19\) calculation. It smooths the first Riesz mean itself, so its dual weight decays and the undamped \(-1\) tail is avoided. It keeps the spatial cone boundary fixed at \(q_0=N^{1/5}\), and uses the cubic Li-table estimate
 \[
 T_{\rm high}=\widetilde O(N^{1/35}M^{5/7}),
 \qquad M=N/H^2.
@@ -240,7 +240,7 @@ The older positive-quadrant audit has tested several apparent escapes:
 - Reapplying the one-dimensional B-process to the complementary reciprocal cone returns the original high-product kink kernel (§28).
 - GCD/Farey and dilogarithm reorganizations do not, by themselves, compress the reciprocal sum (§§31–46).
 - The higher-order spline identity has an exact same-cutoff matching with the partial Riesz block (§54), but the signs do not give a free cancellation.
-- The proposed growing-order spline shortcut to \(N^{1/6+o(1)}\) was later falsified at the head columns: the local correction still contains the unsmoothed partial Riesz sum, as detailed in §60 and **notes/4-15_cellwise_cutoff_transfer.md**.
+- The proposed growing-order spline shortcut to \(N^{1/6+o(1)}\) was later falsified at the head columns: the local correction still contains the unsmoothed partial Riesz sum, as detailed in §60 and **notes/old_notes/4-15_cellwise_cutoff_transfer.md**.
 
 These are obstructions to those specific transformations, not lower bounds for arbitrary algorithms.
 

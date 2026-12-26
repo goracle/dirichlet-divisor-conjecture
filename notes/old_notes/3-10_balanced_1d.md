@@ -165,7 +165,7 @@ improve below 9/28 as d grows, or does it saturate? That is the real 3/10 test.
 
 ## §G. Li's table at general Taylor degree d: it saturates at 9/28
 
-Script: `notes/q1_q2_scripts/li_degree_d.py`. Model (worst, diagonal band a ~ b ~ √X;
+Script: `notes/old_notes/q1_q2_scripts/li_degree_d.py`. Model (worst, diagonal band a ~ b ~ √X;
 shell X = N^x; block length K = N^k): scaled coefficient A_j = √N X^{(1-j)/2} K^j;
 key choices per coordinate min(K^j, 1+A_j); table T = Σ_{j≤d} min(jk, a_j⁺); queries x − k;
 residual a_{d+1} ≤ 0; each shell may instead be enumerated at cost x; balance against
@@ -199,7 +199,7 @@ Poisson/normalisation is polylog for degree 2 and sub-table for small-cubic degr
 
 ## §H. 2-D blocks, the zeta analogy, and the missing symmetry
 
-Script: `notes/q1_q2_scripts/li_2d_blocks.py` (K×K blocks in (a, b), bivariate Taylor degree d,
+Script: `notes/old_notes/q1_q2_scripts/li_2d_blocks.py` (K×K blocks in (a, b), bivariate Taylor degree d,
 e+1 monomials of degree e, keys min(K^e, A_e) each, queries X/K²).
 
 | d | 2-D Li-type table | 2-D ideal (polylog per block) = 2/(d+3) |
@@ -242,7 +242,7 @@ primitives.
 
 ## §I. Natural coordinates on the key surface: which keys move fast, which crawl
 
-Script: `notes/q1_q2_scripts/block_key_moves.py` (N = 10^30, a = B = 10^6 = N^{1/5},
+Script: `notes/old_notes/q1_q2_scripts/block_key_moves.py` (N = 10^30, a = B = 10^6 = N^{1/5},
 K = 10^3 = N^{1/10}, exact Taylor coefficients c_j of 2√(N a (B+t)) via mpmath).
 
 Exact form: c_j = λ · binom(1/2, j) · h^j with λ = 2√(N a B), h = 1/B. So the key is

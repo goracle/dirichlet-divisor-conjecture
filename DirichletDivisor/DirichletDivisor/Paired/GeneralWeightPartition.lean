@@ -10,7 +10,7 @@ open Sladkey
 /-!
 # Node partitions for an arbitrary product-only weight
 
-§1 of `notes/4-15_polynomial_weight_extension.md`.  The strip and branch splits
+§1 of `notes/old_notes/4-15_polynomial_weight_extension.md`.  The strip and branch splits
 of a node region are partitions of point sets, so they hold for every weight
 `F (N.H u v)`.  The geometric hypotheses are the same as for the affine weight.
 -/

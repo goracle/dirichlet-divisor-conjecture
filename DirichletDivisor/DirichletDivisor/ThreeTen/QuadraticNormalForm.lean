@@ -20,7 +20,7 @@ we have `v = s − 1/s`, which inverts to `x = x₀ ((v + √(v² + 4))/2)²`, a
 `ℝ → (0, ∞)`.  Each B-process integral therefore becomes a pure chirp
 `e(−2λ) ∫ G(v) e(−λv²) dv`, and the stationary-phase expansion only has to be proved for
 the model phase `−λv²`.  This replaces the general Hörmander input
-(`notes/3-10_stationary_phase_plan.md`, "Removing the Hörmander input").
+(`notes/old_notes/3-10_stationary_phase_plan.md`, "Removing the Hörmander input").
 -/
 
 namespace DirichletDivisor

@@ -16,7 +16,7 @@ Two candidate shapes, neither connected to the FL pieces yet:
 - (a) `ThreeTenLedger`/`ArchData` (smoothed `S + Corr + Mid`, per-source `≤ 1/N` fields `hS`, `hCorr`, `hMid`). The `hMid` lens route is retired (`lens_branch_small` is false at N=10^30), so this ledger cannot be instantiated as stated.
 - (b) A new, FL-native statement: `R(N)` = exact small columns + Fourier columns A ≤ a ≤ Y (low + mid + high weights) + a forest term for a > Y + elementary pieces, each with an explicit error.
 
-Needed first: write (b) as a Lean `structure` of pieces and one identity, stating how the forest column range a > Y and the Fourier range a ≤ Y partition the Hoying sum. No theorem currently says this. Check `3-10_lens_partition.md` §9 before choosing: it shows the column split at Y does not match the split by smaller product m ≤ P, so the forest/Fourier boundary must be argued, not assumed.
+Needed first: write (b) as a Lean `structure` of pieces and one identity, stating how the forest column range a > Y and the Fourier range a ≤ Y partition the Hoying sum. No theorem currently says this. Check `old_notes/old_notes/3-10_lens_partition.md` §9 before choosing: it shows the column split at Y does not match the split by smaller product m ≤ P, so the forest/Fourier boundary must be argued, not assumed.
 
 ## 2. Work packages
 

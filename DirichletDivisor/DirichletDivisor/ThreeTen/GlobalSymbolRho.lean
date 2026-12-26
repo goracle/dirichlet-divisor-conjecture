@@ -12,7 +12,7 @@ set_option linter.style.whitespace false
 # The global symbol in the `ρ`-coordinate: derivative bounds and smoothness
 
 `symG α R ρ = P(ρ) · sinc(α ρ⁻²)^R` is `g̃_{α,R}` of
-`notes/3-10_global_symbol_rho_coordinate.md`.  This file proves
+`notes/old_notes/3-10_global_symbol_rho_coordinate.md`.  This file proves
 
 * `abs_iteratedDeriv_symG_le`: for `j ≤ R`,
   `|G^{(j)}(ρ)| ≤ C_j R^j (1+ρ)^4 (ρ⁻¹)^j` for **all** `ρ > 0`, `α ≥ 0`;

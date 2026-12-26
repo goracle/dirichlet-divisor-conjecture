@@ -9,7 +9,7 @@ arithmetic; (c) confirm that \(N^{4/15}\) remains blocked for the reason already
 The conditional analytic obligations in `3-10_conditional_case.md` §5–6 are unchanged and
 still open, so \(N^{3/10}\) stays conditional.
 
-Scripts (in `notes/q1_q2_scripts/`, raw outputs alongside):
+Scripts (in `notes/old_notes/q1_q2_scripts/`, raw outputs alongside):
 `stride_curvature.py`, `r3_vs_r4.py`, `restricted_cubic.py`, `small_shells_and_balance.py`.
 All quantizations use a certified half-integer guard; 0 ambiguities in every run.
 

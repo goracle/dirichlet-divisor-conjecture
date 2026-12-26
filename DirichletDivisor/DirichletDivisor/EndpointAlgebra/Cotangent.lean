@@ -15,7 +15,7 @@ namespace EndpointAlgebra
 # Order zero: the first-order lattice sum in closed form
 
 This discharges the `m = 1` case of §8 of
-`notes/3-10_endpoint_pairing_all_orders.md` completely and unconditionally, using
+`notes/old_notes/3-10_endpoint_pairing_all_orders.md` completely and unconditionally, using
 Mathlib's cotangent partial-fraction expansion.
 
 Mathlib's `cotTerm` is

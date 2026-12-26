@@ -131,8 +131,8 @@ Verified against `main` at `f04777a`:
   sub-cutoff by `hPolyLeft`/`hPolyRight`), while **both children do**; and the covering
   hypothesis `hCover` constrains only points with `H ≤ n`.
 - `Paired/Rectangle.lean`, `Sladkey/WeightedAlgebra.lean`,
-  `notes/4-15_three_direction_thin_slices.md`, `notes/4-15_root_pair_stability.md`,
-  `notes/3-10_conditional_case.md`: all statements quoted in the task description check
+  `notes/old_notes/4-15_three_direction_thin_slices.md`, `notes/old_notes/4-15_root_pair_stability.md`,
+  `notes/old_notes/3-10_conditional_case.md`: all statements quoted in the task description check
   out. `Sladkey/Recursion.lean` `stepCore_fallback` indeed gives only `C < N2.w` and
   `C < N2.h`, so the caution about fallback leaves is correct.
 

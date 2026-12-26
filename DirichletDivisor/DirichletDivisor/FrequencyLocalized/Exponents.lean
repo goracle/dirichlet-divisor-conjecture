@@ -7,7 +7,7 @@ set_option linter.style.whitespace false
 @[expose] public section
 
 /-!
-# The `3/10` exponent balance (`notes/3-10_conditional_case.md` §6, §8)
+# The `3/10` exponent balance (`notes/old_notes/3-10_conditional_case.md` §6, §8)
 
 Write `L = N^λ` (smoothing half-width) and `Y = N^y` (retained columns), so that
 `Q = N/Y² = N^{1-2y}` and `M = N^{1-2λ+o(1)}`.  The four cost exponents of the
@@ -157,7 +157,7 @@ theorem low_side_margin : (1 / 6 : ℝ) + eQ (11 / 30) / 2 = 3 / 10 := by
 /-! ## Degree-two reciprocal table: multiscale exponent constraints
 
 These are the LP consequences recorded in
-`notes/3-10_dyadic_frequency_position_bands.md` §3 and §8.
+`notes/old_notes/3-10_dyadic_frequency_position_bands.md` §3 and §8.
 They describe the degree-two reciprocal-column evaluator, not the
 balanced-region degree-six block evaluator above.
 -/

@@ -1,6 +1,6 @@
 # Endpoint accounting for the cutoff-free chirp recurrence
 
-**Status: exact first-endpoint identity; higher-order cost still open.** This note isolates the true endpoint terms in the divided-difference expansion from notes/3-10_incomplete_chirp_expansion.md. The main warning is that its q_0 term is not exactly the standard first Lemma A coefficient: it has an additional central-amplitude correction, which must remain paired with the incomplete Fresnel factor.
+**Status: exact first-endpoint identity; higher-order cost still open.** This note isolates the true endpoint terms in the divided-difference expansion from notes/old_notes/3-10_incomplete_chirp_expansion.md. The main warning is that its q_0 term is not exactly the standard first Lemma A coefficient: it has an additional central-amplitude correction, which must remain paired with the incomplete Fresnel factor.
 
 ## 1. Geometry at an integer endpoint
 

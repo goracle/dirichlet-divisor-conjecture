@@ -11,7 +11,7 @@ set_option linter.style.whitespace false
 
 After the exact normal form (`QuadraticNormalForm.lean`) every B-process integral is
 `e(−2λ) ∫ G(v) e(−λv²) dv`.  The elementary stationary-phase expansion of this model integral
-(`notes/3-10_stationary_phase_plan.md` §4) uses two facts, proved here:
+(`notes/old_notes/3-10_stationary_phase_plan.md` §4) uses two facts, proved here:
 
 * `integral_gauss_chirp` : the Gaussian reference `ψ₀(v) = e^{−πv²}` has the exact chirp
   integral `∫ ψ₀ e(−λv²) = (π/(π + 2πλ i))^{1/2}`  (Mathlib's `integral_gaussian_complex`);

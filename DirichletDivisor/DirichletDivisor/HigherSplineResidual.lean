@@ -7,7 +7,7 @@ namespace DirichletDivisor
 
 open Sladkey Paired
 
-/-! ## The assembled cut residual (Theorem A of `notes/4-15_cellwise_cutoff_transfer.md`) -/
+/-! ## The assembled cut residual (Theorem A of `notes/old_notes/4-15_cellwise_cutoff_transfer.md`) -/
 
 section Generic
 

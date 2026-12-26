@@ -7,7 +7,7 @@ set_option linter.style.whitespace false
 @[expose] public section
 
 /-!
-# Restricted-cone geometry and the cubic block table (`notes/3-10_conditional_case.md` §4)
+# Restricted-cone geometry and the cubic block table (`notes/old_notes/3-10_conditional_case.md` §4)
 
 On a dyadic product shell `X ≤ a b ≤ 2X` of the restricted cone `b ≥ Q a`, a contiguous
 block `b = B + j`, `0 ≤ j < K`, `t = j/K`, has phase

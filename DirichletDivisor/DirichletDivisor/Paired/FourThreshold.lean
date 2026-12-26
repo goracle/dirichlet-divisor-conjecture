@@ -14,7 +14,7 @@ namespace Paired
 /-!
 # Four cumulative thresholds suffice
 
-Formalizes the exact algebra of §7 of `notes/4-15_spine_length_charge.md`
+Formalizes the exact algebra of §7 of `notes/old_notes/4-15_spine_length_charge.md`
 (also §6.1 of the polynomial-weight note).  A product-only weight supported on
 `a < x*y ≤ b`, given by `Pm` on `(a, m]` and by `Pp` on `(m, b]`, sums to a
 signed combination of four cumulative hyperbola sums.  No paired recursion is

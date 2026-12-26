@@ -59,7 +59,7 @@ Main results:
 Nothing here is order-restricted: `j` is arbitrary, not `j ≤ 7`.
 
 Deliberately *not* in this module, and tracked in
-`notes/3-10_endpoint_pairing_all_orders.md`: the high-`α` row remainder
+`notes/old_notes/3-10_endpoint_pairing_all_orders.md`: the high-`α` row remainder
 (obligation O-HA) and the transition-band subtraction. The change of variable
 taking this sequence to the incomplete-chirp coefficients `B_j` is in
 `EndpointAlgebra.ChangeOfVar`; the lattice evaluation of the endpoint sum is in

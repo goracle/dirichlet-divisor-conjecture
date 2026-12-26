@@ -9,7 +9,7 @@ set_option linter.style.whitespace false
 /-!
 # Finite-interval chirp expansion (WP-B4, steps 1–2)
 
-Formalizes `notes/3-10_incomplete_chirp_expansion.md` §1–§2.  No compact cutoff, no Gaussian
+Formalizes `notes/old_notes/3-10_incomplete_chirp_expansion.md` §1–§2.  No compact cutoff, no Gaussian
 reference: for a derivative tower `G` (amplitude and its derivatives) and `E = chirp lam`,
 
 * `qF G = hadQ 0 (G 1)` is the divided difference `(f − f(0))/v`, with

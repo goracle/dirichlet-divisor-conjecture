@@ -1,4 +1,4 @@
-# Scripts for `notes/3-10_and_4-15_correction_region_cost.md`
+# Scripts for `notes/old_notes/3-10_and_4-15_correction_region_cost.md`
 
 Pure-Python, integer arithmetic, no dependencies. Run from this directory.
 
@@ -82,7 +82,7 @@ For [4-15_parent_vector_scaled_geometry.md](../4-15_parent_vector_scaled_geometr
 
 ## `kb.c` — fixed-\(p\) CRT-root batch geometry
 
-Companion to `notes/4-15_fixed_p_root_batch_geometry.md`. Mirrors
+Companion to `notes/old_notes/4-15_fixed_p_root_batch_geometry.md`. Mirrors
 `Sladkey/Recursion.lean` exactly (`isqrt128`, `flms`, `Vfloor`, `u4Raw`, `poststrip`,
 `C2DEF 10`), walks the \(D\)-frontier, and collects every cut cell with its
 \((p,q,K,r,k,c_1,c_2,w,h,D,\Delta_K)\).
@@ -109,7 +109,7 @@ batch then overcounts (112 points at \(N=10^{12}\)). The key must be \((p,c_1)\)
 
 ## `gc1.c` — the corrected K-free support condition
 
-Companion to `notes/4-15_global_cut_residual_arithmetic.md` §1. For every \(p\le P+1\) and a
+Companion to `notes/old_notes/4-15_global_cut_residual_arithmetic.md` §1. For every \(p\le P+1\) and a
 slab of columns per \(p\), scans the band \(z\)-interval and compares three predicates:
 `4p | t^2-z^2` (what `kb.c` used to generate candidates), `lcm(gcd(A,p),gcd(B,p)) == p` (the
 corrected support condition), and brute-force existence of a root \(r\) mod \(p\) with
@@ -138,7 +138,7 @@ Run `./gc2 1e11` for the clean case: 0 mismatches on all 102 137 forest band poi
 
 ## `cf.c` — intrinsic branch thresholds and the exact path criterion
 
-Companion to `notes/4-15_cf_cut_criterion_and_global_evaluator.md` §§1–2. Walks the retained
+Companion to `notes/old_notes/4-15_cf_cut_criterion_and_global_evaluator.md` §§1–2. Walks the retained
 \(D\)-frontier family and, at each node, compares the traversal's `stepCore` values against the
 **intrinsic** quantities computed from the Farey pair and \(n_1\) alone:
 

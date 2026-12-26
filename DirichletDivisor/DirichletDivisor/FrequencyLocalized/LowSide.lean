@@ -4,7 +4,7 @@ import DirichletDivisor.FrequencyLocalized.Costs
 set_option linter.style.whitespace false
 
 /-!
-# The low-side forest at the `3/10` frontier (`notes/3-10_conditional_case.md` §5)
+# The low-side forest at the `3/10` frontier (`notes/old_notes/3-10_conditional_case.md` §5)
 
 `Sladkey.lowProductFallback_spineLength_charge_of_endpoints` (already proved) bounds the
 branch work of the `m ≤ P` low forest by `4 √t √P (1 + log P / 2)`, where `n = t³` and the

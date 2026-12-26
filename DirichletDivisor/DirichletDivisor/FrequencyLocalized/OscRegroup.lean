@@ -20,7 +20,7 @@ set_option linter.style.whitespace false
   `Σ_{a ≤ Y} g_n(a) − ∫_1^Y g_n − (g_n(1) + g_n(Y))/2 = Σ_k 2∫_1^Y cos(2π(k+1)t) g_n(t) dt`.
 * `abs_gcolR_one_le`: the first column is negligible: `|g_n(1)| ≤ (2πnh)^{-r}`.
 
-See `notes/3-10_wp_b1_b2_audit.md`.
+See `notes/old_notes/3-10_wp_b1_b2_audit.md`.
 -/
 
 namespace DirichletDivisor

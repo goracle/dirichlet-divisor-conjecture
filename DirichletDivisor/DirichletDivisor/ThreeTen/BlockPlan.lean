@@ -40,7 +40,7 @@ says they cover the band).
 ## What is not proved here
 
 * `FastBlocks` itself — fast evaluation of these degree-6 block sums. This is the open research
-  primitive (`notes/3-10_balanced_1d.md` §G–§I); it is an explicit hypothesis.
+  primitive (`notes/old_notes/3-10_balanced_1d.md` §G–§I); it is an explicit hypothesis.
 * Accuracy: that the block outputs (degree-6 Taylor phase, smooth amplitude) sum to the balanced
   dual target within `1/N`. That is the evaluator's accuracy obligation in `Arch.lean`.
 -/

@@ -5,7 +5,7 @@ set_option linter.style.whitespace false
 /-!
 # Cost arithmetic at the `3/10` balance
 
-Parameters (`notes/3-10_conditional_case.md` (1.1)):
+Parameters (`notes/old_notes/3-10_conditional_case.md` (1.1)):
 `L = N^{3/10}`, `Q = N^{4/15}`, `M ≤ N^{2/5} · P(N)` with `P` polylogarithmic.
 
 * `shellCost N Q X` is the per-shell high-side cost of §4, eqs. (4.8)–(4.10):

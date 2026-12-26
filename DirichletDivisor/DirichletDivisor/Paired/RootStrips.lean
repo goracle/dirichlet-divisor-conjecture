@@ -9,7 +9,7 @@ namespace Paired
 /-!
 # Thin strips in the root-box symmetric difference
 
-Formalizes §3 of `notes/4-15_root_pair_stability.md`.  If the four edges of two
+Formalizes §3 of `notes/old_notes/4-15_root_pair_stability.md`.  If the four edges of two
 integer rectangles move by at most `d`, then each of the four disjoint pieces
 of `rectangle₁ \ rectangle₀` (see `rectangle_sdiff_eq_four`) has a factor
 interval with at most `d` elements; this also covers the disjoint-rectangle

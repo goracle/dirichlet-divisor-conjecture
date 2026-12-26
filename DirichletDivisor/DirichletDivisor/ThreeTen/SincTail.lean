@@ -10,7 +10,7 @@ set_option linter.style.whitespace false
 # Large-argument decay of `sinc` derivatives and `sinc` powers
 
 This is the `u ≥ 1` half of the sinc-power estimate (5) in
-`notes/3-10_global_symbol_rho_coordinate.md`, §3.
+`notes/old_notes/3-10_global_symbol_rho_coordinate.md`, §3.
 
 * `abs_sincD_le_div`: for `u > 0`, `|sinc^{(q)}(u)| ≤ (q+2)/u`, by one
   integration by parts in `sincD q u = ∫₀¹ t^q cos (u t + q π/2) dt`.

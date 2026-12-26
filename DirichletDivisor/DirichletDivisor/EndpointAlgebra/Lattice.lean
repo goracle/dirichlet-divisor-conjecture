@@ -14,7 +14,7 @@ namespace EndpointAlgebra
 /-!
 # The full-range endpoint evaluator, with exact band subtraction
 
-This is the formal interface of §8 of `notes/3-10_endpoint_pairing_all_orders.md`:
+This is the formal interface of §8 of `notes/old_notes/3-10_endpoint_pairing_all_orders.md`:
 the off-band endpoint sum is the **full** lattice sum over every positive `k` minus
 a finite correction over the transition band, with no artificial truncation
 `[K₀, K₁]` anywhere.

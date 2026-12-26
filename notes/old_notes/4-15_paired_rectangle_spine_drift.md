@@ -131,7 +131,7 @@ we have \(K+2p=D+p-q\), hence \(0<K+2p\le2D\). Consequently
 \]
 
 The other two split coordinates are controlled by the tangent-intercept estimate in
-notes/4-15_farey_tangent_cap_count.md. At a branch, step_branch_c1_lt and
+notes/old_notes/4-15_farey_tangent_cap_count.md. At a branch, step_branch_c1_lt and
 OffInv give
 \[
 4pn<(c_1+1)^2\le U(n)^2,
@@ -330,7 +330,7 @@ future fallback. These charged spine segments are disjoint within each endpoint 
 \ll N^{1/6}\sqrt P\log(2P)
 \tag{4.2}
 \]
-by notes/4-15_spine_length_charge.md.
+by notes/old_notes/4-15_spine_length_charge.md.
 
 Combining (3.1), (4.1), and (4.2),
 \[
@@ -414,7 +414,7 @@ mismatch geometry is still open.
 
 ## 6. Relation to the independent-threshold low-side route
 
-The low-side \(4/15\) charge in notes/4-15_spine_length_charge.md can alternatively be
+The low-side \(4/15\) charge in notes/old_notes/4-15_spine_length_charge.md can alternatively be
 applied independently at each of the four cumulative thresholds in the compact-bump
 identity. That route does not need a paired recursion tree for its low-side cost, though
 the high-\(m\) residual still needs its own exact connection to the dual expansion.

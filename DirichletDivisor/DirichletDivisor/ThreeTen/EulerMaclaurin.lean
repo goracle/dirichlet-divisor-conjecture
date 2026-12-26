@@ -9,7 +9,7 @@ set_option linter.style.whitespace false
 /-!
 # First-order Euler–Maclaurin on an integer interval (the truncated-Poisson step)
 
-The finite-interval B-process (`notes/3-10_finite_interval_bprocess.md` §1) starts from the
+The finite-interval B-process (`notes/old_notes/3-10_finite_interval_bprocess.md` §1) starts from the
 sum over `a ∈ (m, M]` of a `C¹` function.  This file proves the exact first-order
 Euler–Maclaurin identity, written unit interval by unit interval so that no sawtooth
 `{t}` (and no measure-zero bookkeeping) is needed:

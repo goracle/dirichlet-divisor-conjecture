@@ -17,7 +17,7 @@ set `BlockPlan.blockIndex` (one degree-6 block sum per call).  Its `CostBound` i
 * `BlockPlan.card_blockIndex_general` — the call count `≤ 3 N^{1/14} M^{4/7}(log₂ M + 1)`,
   itself proved from `Finset.card`; and
 * `BlockPlan.FastBlocks` — the one named per-call hypothesis (an open research primitive,
-  `notes/3-10_balanced_1d.md` §G–§I), quantified over the cost function rather than supplied
+  `notes/old_notes/3-10_balanced_1d.md` §G–§I), quantified over the cost function rather than supplied
   with the data.
 
 `balancedEvaluatorOfPlan` then builds a `BalancedEvaluator` at `(β, γ) = (1/14, 4/7)` whose cost

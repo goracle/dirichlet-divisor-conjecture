@@ -355,7 +355,7 @@ bounds are needed: the \(\vartheta^{-m}\) singularity comes from \(k=M\) and
 \((1-\vartheta)^{-m}\) from \(k=M+1\). Worst-case guard at \(m=15\):
 \(15\cdot\tfrac{11}{15}\log_{10}N=11\log_{10}N\) digits — 220/330/440 at \(N=10^{20}/10^{30}/10^{40}\).
 
-## 9. Verification (`notes/q1_q2_scripts/endpoint_pairing_full.py`)
+## 9. Verification (`notes/old_notes/q1_q2_scripts/endpoint_pairing_full.py`)
 
 Full-range (8.1) against an independent route: direct partial sum over \(1\le k\le6000\) with the
 band removed, **plus an exact analytic tail** — \(\zeta(m,x+K+1)+(-1)^m\zeta(m,K+1-x)\) for
@@ -511,7 +511,7 @@ special formula for \(X\) is ever needed. Note \(d D=d x\) is **not** a hypothes
 Validated symbolically before formalizing, at \(j=0,\dots,5\) and zero mismatch, for
 \((X,A,D)=(v^2+1,\,T^3,\,T-5)\) and \((e^v,\,1/(T+2),\,T^2-3)\) — two genuinely different
 substitutions and amplitudes, confirming the abstraction and not just the concrete case
-(`notes/q1_q2_scripts/endpoint_change_of_var.py`).
+(`notes/old_notes/q1_q2_scripts/endpoint_change_of_var.py`).
 
 **13.1 Status: written, not compiled.** No Mathlib cache was reachable in the session that wrote
 these (`cache.mathlib.org` is blocked), so the oleans could not be built. What *was* checked:
