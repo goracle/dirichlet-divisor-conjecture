@@ -43,5 +43,35 @@ theorem phase1_eta_delta_choice (w ξ : ℝ) (hw : 0 ≤ w) (hξ : 0 < ξ) :
     nlinarith
   linarith
 
+/-- **One level, explicit parameters.**  For level `i < m` there is `K` with `2^(R-i) s = K + 1`;
+if `K` is large enough for `phase1_M_choice` at `ε`, then there are `M, η, δ` (explicit) such that
+any evaluator data of accuracy `η` (tables) and `δ` (lead) gives the level error `B ε/2 + ξ/2`. -/
+theorem phase1_level_four_explicit (G₀ : ℝ → ℂ) (hG : Continuous G₀) (B : ℝ)
+    (hB : ∀ x, ‖G₀ x‖ ≤ B) (Λ c₀ : ℝ) (R s j : ℕ) (hΛ : 48 ≤ Λ) (hc : 0 ≤ c₀) (m : ℕ)
+    (hmin : ∀ i < m, ¬(phase1N (((2 ^ R * s : ℕ)) : ℝ) i < Λ ∨
+      1 / Λ < phase1c c₀ i * phase1N (((2 ^ R * s : ℕ)) : ℝ) i ^ 2))
+    (i : ℕ) (hi : i < m) (hiR : i ≤ R) (ε ξ : ℝ) (hε0 : 0 < ε) (hε1 : ε < Real.exp (-1))
+    (hξ : 0 < ξ) :
+    ∃ K : ℕ, 2 ^ (R - i) * s = K + 1 ∧ 4 ≤ K ∧
+      (32 * Real.log ((K : ℝ) / ε) + 8 + j ≤ (K : ℝ) / 4 →
+        ∃ (M : ℕ) (η δ : ℝ), 0 < η ∧ 0 < δ ∧
+          ∀ (T : ℝ → ℕ → ℂ) (L : ℂ)
+            (hT0 : ∀ l ≤ 2 * M,
+              ‖T 0 l - l53G (fun y => phase1G G₀ i (y - 1 / 2)) l 0 (1 / 4) (3 / 4)‖ ≤ η)
+            (hTK : ∀ l ≤ 2 * M,
+              ‖T (K : ℝ) l - l53G (fun y => phase1G G₀ i (y - 1 / 2)) l (K : ℝ) (1 / 4) (3 / 4)‖ ≤ η)
+            (hL : ‖L - ∫ x in (1 / 4 : ℝ)..(3 / 4), phase1G G₀ i (x - 1 / 2) *
+              (∫ y in (0 : ℝ)..(K : ℝ), cubicIntegrand K j x (8 ^ i * c₀) y)‖ ≤ δ),
+            ‖((K : ℂ) ^ j)⁻¹ * phase1Four G₀ R s j c₀ i -
+                (L + cubicEndpointsApprox K j M (8 ^ i * c₀) T)‖ ≤ B * ε * (1 / 2) + ξ / 2) := by
+  obtain ⟨K, hlen, h4, hmain⟩ := phase1_level_four_error G₀ hG B hB Λ c₀ R s j hΛ hc m hmin i hi hiR
+  refine ⟨K, hlen, h4, fun hΛ' => ?_⟩
+  obtain ⟨M, hM1, hM, hM4⟩ := phase1_M_choice K j ε hε0 hε1 h4 hΛ'
+  obtain ⟨η, δ, hη, hδ, hηδ⟩ := phase1_eta_delta_choice
+    (cubicEndpointsWeight K j M (8 ^ i * c₀)) ξ (cubicEndpointsWeight_nonneg _ _ _ _) hξ
+  refine ⟨M, η, δ, hη, hδ, fun T L hT0 hTK hL => ?_⟩
+  have := hmain ε hε0 hε1 M hM1 hM hM4 η δ T L hT0 hTK hL
+  linarith
+
 end ThreeTen
 end DirichletDivisor
