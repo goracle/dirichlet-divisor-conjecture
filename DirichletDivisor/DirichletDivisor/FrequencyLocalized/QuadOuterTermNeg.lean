@@ -2,6 +2,7 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.QuadOuterFlex
 public import DirichletDivisor.FrequencyLocalized.QuadWindowFar
+public import DirichletDivisor.FrequencyLocalized.Lemma55LargeBand
 
 @[expose] public section
 
@@ -111,6 +112,47 @@ theorem quadOuter_term_neg_approx (η : ℝ) (α β θ c K εA : ℝ) (j : ℕ) 
   rw [hst] at hm
   simp only [sub_zero] at h3
   nlinarith [h3, hF, hm, e1, e3]
+
+end ThreeTen
+end DirichletDivisor
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+/-- **Lemma 5.5, `β ≥ L`, `θ < 0`, every `α`**, with error `2ε/K² + 4‖F_∞‖ εA` and no `βw` term.
+(The Airy evaluator is supplied by `airyContract_window`.) -/
+theorem lemma55_large_beta_neg_all (η α β θ c K w ε εA : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 < K)
+    (hε : 0 < ε) (hεA : 0 < εA) (hθ : θ < 0) (h4 : 4 * Real.sqrt β ≤ K * |θ|)
+    (hcond : 64 * K ^ (2 * j + 6) ≤ ε ^ 2 * (K * Real.sqrt β * |θ|)) :
+    ∃ v : ℂ, ‖(∫ y in (0:ℝ)..K, quadOuterTermLin η α β θ c w j y) - v‖ ≤
+      2 * (ε / K ^ 2) + 4 * ‖fresnelInf β‖ * εA := by
+  obtain ⟨g, hg, hgβ, hb⟩ := quadOuter_budget_final β θ K ε j hβ hK hε hθ.ne h4 hcond
+  have hB : (2 * (K ^ j * quadOuterSideRate β g) * K + K ^ j * (4 / Real.sqrt β) * (2 * g / |θ|)) ≤
+      ε / K ^ 2 := (quadOuter_budget_le_simple β θ K g j hβ hK.le hg hgβ).trans hb
+  obtain ⟨v1, hv1⟩ := quadOuter_term_neg_approx η α β θ c K εA j hβ hK.le hθ g hg
+    (fun p q hp hpq _ => airyContract_of_bounded c (θ ^ 2 / (4 * β))
+      ((η + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) εA j hεA p q hp hpq)
+  obtain ⟨v2, hv2⟩ := quadOuter_term_neg_approx (η - θ * w) (α - 2 * β * w) β θ c K εA j hβ hK.le
+    hθ g hg
+    (fun p q hp hpq _ => airyContract_of_bounded c (θ ^ 2 / (4 * β))
+      (((η - θ * w) + -((α - 2 * β * w) * θ) / (2 * β))) ((α - 2 * β * w) ^ 2 / (4 * β)) εA j
+      hεA p q hp hpq)
+  set X : ℂ := Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α * w - β * w ^ 2 : ℝ) : ℂ))
+  have hX : ‖X‖ = 1 := phase_norm_one (α * w - β * w ^ 2)
+  refine ⟨v1 - X * v2, ?_⟩
+  rw [quadWindow_integral_split η α β θ c w hβ j 0 K]
+  set T1 := ∫ y in (0:ℝ)..K, (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+      ((c : ℂ) * (y : ℂ) ^ 3 + ((η : ℝ) : ℂ) * (y : ℂ)))) * quadHalfLineValue (α - θ * y) β
+  set T2 := ∫ y in (0:ℝ)..K, (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+      ((c : ℂ) * (y : ℂ) ^ 3 + (((η - θ * w) : ℝ) : ℂ) * (y : ℂ)))) *
+        quadHalfLineValue ((α - 2 * β * w) - θ * y) β
+  have hd : T1 - X * T2 - (v1 - X * v2) = (T1 - v1) - X * (T2 - v2) := by ring
+  rw [hd]
+  refine (norm_sub_le _ _).trans ?_
+  rw [norm_mul, hX, one_mul]
+  have hfa : 0 ≤ 2 * ‖fresnelInf β‖ * εA := by positivity
+  push_cast at hv1 hv2 ⊢
+  linarith [hv1, hv2]
 
 end ThreeTen
 end DirichletDivisor
