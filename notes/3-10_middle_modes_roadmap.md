@@ -117,3 +117,17 @@ The paper's β ≥ L branch (Lemma 5.5, I4–I7) avoids this by x-contour deform
      V(p)=∫₀^∞e(px−βx²)dx and for the resulting y-integrals, giving error ~ g^{-M}; or
  (B) formalise the paper's I6/I4 contour treatment (GaussianContourShift exists for the x-integral).
 Decision needed on (A) vs (B); (A) stays within existing real-variable machinery.
+
+### Design after re-assessing (A) vs (B) — fall back to (B)
+
+(A) turns out NOT to be small: the 1/p boundary term of V(p)=∫₀^∞e(px−βx²)dx is a genuine part of
+the answer (not just error), so M-fold IBP gives an asymptotic series Σ a_m/p^{m+1} whose y-integrals
+∫ y^j e(cy³+ηy)/(α−θy)^{m+1} would each need a new evaluator. (B) is the paper's route:
+ 1. exact rotated-ray formula: for q<0, V(q) = −i ∫₀^∞ e^{2πqt} e^{2πiβt²} dt
+    (Cauchy on {0→K→K−iR→−iR→0}; closing sides bounded by 1/(2π(|q|+2βK)) and e^{2πqR}→0);
+    for q>0 use V(q)=G(q)−V(−q) with G the full Gaussian;
+ 2. swap the t- and y-integrals: the inner y-integral is ∫ y^j e(cy³ + η3 y) with COMPLEX
+    η3 = η + iθt-term, i.e. an Airy-type (5.27) integral with complex linear coefficient;
+ 3. evaluate that integral to high precision as in Sec 4.3 (saddle / contour shift / incomplete Γ),
+    and the t-integral by truncation at O(ν) plus Taylor on unit pieces.
+Bricks: (1) exact ray formula; (2) swap; (3) complex-slope Airy evaluator; (4) t-quadrature.
