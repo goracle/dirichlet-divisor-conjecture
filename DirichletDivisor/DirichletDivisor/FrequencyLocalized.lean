@@ -166,6 +166,7 @@ import DirichletDivisor.FrequencyLocalized.QuadLargeBetaFinal
 import DirichletDivisor.FrequencyLocalized.QuadOuterTermHP
 import DirichletDivisor.FrequencyLocalized.QuadPhaseLeadHP
 import DirichletDivisor.FrequencyLocalized.QuadXMoment
+import DirichletDivisor.FrequencyLocalized.QuadXMomentPoly
 import DirichletDivisor.FrequencyLocalized.QuadPhaseLeadFinal
 import DirichletDivisor.FrequencyLocalized.QuadXPowRecurrence
 import DirichletDivisor.FrequencyLocalized.QuadOuterXPowStep
