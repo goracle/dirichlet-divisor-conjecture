@@ -2,6 +2,8 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.QuadPhaseLead55
 public import DirichletDivisor.FrequencyLocalized.ThetaRemBound
+public import DirichletDivisor.FrequencyLocalized.ThetaIterKernel
+public import DirichletDivisor.FrequencyLocalized.CubicPhase1Lead
 
 @[expose] public section
 
@@ -75,6 +77,52 @@ theorem phase1_rem_integral_le_eps (s0 : RecipState) (n0 L : ℕ) (u v c ε : �
     nlinarith [hn]
   calc _ = Real.sqrt ((n0 : ℝ) / (schedLens s0 n0 L : ℝ)) * (35 * ((v - u) * Kn)) := by ring
     _ ≤ ε := hsq
+
+/-- **Phase 1 lead value, evaluated.**  The piece `∫_u^v G(x) ∫_0^K cubicIntegrand dy dx`
+(`G` the level-`i` Phase 1 function) is within `Σ_k ‖C_k‖ · lemma55LargeErrAbs + ε₀` of a computable
+`w`, where `ε₀` is the rem budget.  Whether the total fits under the accuracy `δ` demanded by
+`phase1_total_explicit` is a parameter statement about the (existential) cut `g`. -/
+theorem phase1_lead_eval (n0 : ℕ) (a0 αG b0 : ℝ) (i L : ℕ)
+    (hτ : ∀ l < L, (schedLevel (schedStates (phase1State a0 αG b0 i) l)).τ'
+      (schedStates (phase1State a0 αG b0 i) l) ≠ 0)
+    (u v c : ℝ) (Kn j : ℕ) (ε εA ε₀ : ℝ) (huv : u ≤ v)
+    (hβ : 0 < schedB (phase1State a0 αG b0 i) L) (hK : 0 < (Kn : ℝ))
+    (hε : 0 < ε) (hεA : 0 < εA) (hε₀ : 0 < ε₀)
+    (h4 : 4 * Real.sqrt (schedB (phase1State a0 αG b0 i) L) ≤ (Kn : ℝ) * |(-1 : ℝ)|)
+    (hcond : 64 * (Kn : ℝ) ^ (2 * j + 6) ≤
+      ε ^ 2 * ((Kn : ℝ) * Real.sqrt (schedB (phase1State a0 αG b0 i) L) * |(-1 : ℝ)|))
+    (hL : 0 < schedLens (phase1State a0 αG b0 i) n0 L)
+    (hx : ∀ x ∈ Set.Icc u v, ∀ l < L, |(schedStates (phase1State a0 αG b0 i) l).2.1 * x| ≤ 1 / 2)
+    (hn : (n0 : ℝ) * (35 * (v - u) * Kn) ^ 2 ≤
+      ε₀ ^ 2 * (schedLens (phase1State a0 αG b0 i) n0 L : ℝ)) :
+    let s0 := phase1State a0 αG b0 i
+    ∃ g : ℕ → ℝ, (∀ k ∈ Finset.range (schedLens s0 n0 L), 0 < g k) ∧ ∃ w : ℂ,
+      ‖(∫ x in u..v, phase1G (thetaG0 n0 a0 αG b0) i x *
+          (∫ y in (0 : ℝ)..(Kn : ℝ), cubicIntegrand Kn j x c y)) - w‖ ≤
+        (∑ k ∈ Finset.range (schedLens s0 n0 L),
+          ‖(((Kn : ℂ) ^ j)⁻¹ *
+            (schedD s0 L * unitPhase ((schedStates s0 L).1 * k + (schedStates s0 L).2.2 * (k : ℝ) ^ 2)) *
+            unitPhase (((schedStates s0 L).2.1 * k - schedA1 s0 L) * u - schedB s0 L * u ^ 2))‖ *
+          lemma55LargeErrAbs (schedB s0 L) (-1) (Kn : ℝ) (v - u) (g k) ε εA j) + ε₀ := by
+  intro s0
+  have hcG : Continuous (phase1G (thetaG0 n0 a0 αG b0) i) := by
+    have : phase1G (thetaG0 n0 a0 αG b0) i =
+        fun x => thetaSum n0 (a0 + αG / 2 ^ i * x) b0 := by
+      funext x; rw [phase1G_theta]; rfl
+    rw [this]; exact thetaSum_affine_continuous _ _ _ _
+  obtain ⟨hD1, hD2⟩ := schedKExact_diff s0 L hτ
+  obtain ⟨g, hg, w, hw⟩ := phase1_lead_family_approx n0 a0 αG b0 i L (schedKExact s0) hτ hD1 hD2
+    u v c Kn j ε εA hβ hK (sub_nonneg.2 huv) hε hεA h4 hcond
+  refine ⟨g, hg, w, ?_⟩
+  rw [phase1_lead_swap _ hcG Kn j c u v huv hK.le]
+  have hr := phase1_rem_integral_le_eps s0 n0 L u v c ε₀ Kn j huv hL hε₀ hx hn
+  generalize (∫ y in (0 : ℝ)..(Kn : ℝ), (((y / (Kn : ℝ) : ℝ) : ℂ) ^ j * unitPhase (c * y ^ 3)) *
+    l53G (phase1G (thetaG0 n0 a0 αG b0) i) 0 y u v) = X at hw ⊢
+  generalize (∫ y in (0 : ℝ)..(Kn : ℝ), (((y / (Kn : ℝ) : ℝ) : ℂ) ^ j * unitPhase (c * y ^ 3)) *
+    ∫ x in u..v, schedRem s0 n0 (schedKExact s0) L x * unitPhase (x * y)) = R at hw hr
+  have : X - w = (X - R - w) + R := by ring
+  rw [this]
+  exact (norm_add_le _ _).trans (add_le_add hw hr)
 
 end ThreeTen
 end DirichletDivisor
