@@ -192,3 +192,16 @@ Chain: window_far_decomp + regionA2/regionE2/regionC (ray sweeps with free auxil
 Open for WP4: instantiate `phase1_lead_eval_hp` with the schedule data (u,v)=(1/4,3/4)−shift etc. to produce the L_i that
 `phase1_total_explicit` consumes (δ_i from `phase1_eta_delta_choice`), discharging hx and the rem condition `hn`;
 tables T_i from `lemma53_near_explicit_cost`. Then WP2 x-subinterval Taylor / edge bands.
+
+## WP4/WP2 junction: what `rem` really is (current)
+
+`schedRem = Σ_l (∏_{j<l} coeff2_j(x)) · bd2_l(x)`, with `bd2 = thetaBoundary K z τ m n − thetaBoundary K z τ 0 0`
+(conjugated for τ'<0): per level two endpoint terms, each = (smooth Mordell kernel K at z+αx) × (exp of a quadratic in x).
+Pointwise ‖rem‖ ≤ 35√(n0/n_L) ≥ 35 since n_L ≤ n0/2^L, so `phase1_rem_integral_le_eps` can only certify
+ε₀ ≥ 35·K(v−u): the trivial bound is useless at the accuracy Phase 1 needs. The x-integral of
+rem(x)·e(xy) must be evaluated, not bounded: each term is a quadratic-phase x-integral (Fresnel/ray machinery again,
+now in x with the Mordell kernel frozen by Taylor on x-subintervals of length ~1/(poly K) — this is WP2's
+"x-subinterval Taylor and edge bands"). Plan: (i) `bd2` endpoint term as kernel·exp(quad in x);
+(ii) Taylor-freeze the kernel on subintervals with explicit remainder; (iii) Fresnel evaluation of
+∫ coeff-product·e(quad(x)+xy)dx via `quad_half_line`/ray sweeps; (iv) sum over levels, subintervals; (v) feed
+phase1_total_explicit.
