@@ -100,18 +100,20 @@ re-balances to exponent $11/36\approx0.3056$ ($H=N^{1/18}$, $X_0=N^{11/36}$, $Y=
 - `CubicPhase1Total.phase1_total_explicit`: all-level Phase 1 total error with explicit K_i, M, η, δ per level; evaluator families (tables T, leads L) need only meet accuracy η_i, δ_i. Remaining WP4: supply L via phase1_lead_family_approx + rem, T via lemma53_near_explicit_cost.
 - Open: sharpening rem if the trivial bound is too weak (x-subinterval Taylor), β<L small-β branch of the family, and WP2 edge bands.
 
-## WP4 closing gap (found, refined)
+## WP4 status (current) and the large-β precision barrier
 
-`QuadPhaseRemInt.phase1_lead_eval` evaluates the Phase 1 lead value up to
-Σ_k‖C_k‖·lemma55LargeErrAbs(g_k) + ε₀. To feed `phase1_total_explicit` this must be ≤ δ_i (≈ ξ/2).
+Done and building: lead decomposition (`QuadPhaseRecentre`), η-general Lemma 5.5 chain, single outer term
+for θ<0 over [0,K] for ANY α with no 2βw term (`QuadOuterTermNeg.lemma55_large_beta_neg_all`: error
+2ε/K²+4‖F‖εA), rem integral bound (`QuadPhaseRemInt`), ‖schedD‖²n_L ≤ n0 (`ThetaSchedDNorm`),
+`QuadPhaseLeadFinal.phase1_lead_eval_final`: lead value within
+K^{-j}√(n0 n_L)(2ε/K²+4‖F‖εA)+ε₀ of a computable value, and `CubicPhase1Total.phase1_total_explicit`.
 
-Finding: the cut `g` is NOT the problem. `quadOuter_budget_final` already gives
-2K^j·sideRate·K + K^j(4/√β)(2g/|θ|) ≤ ε/K², so every g-dependent term is ≤ ε/K².
-The only term not controlled by ε is the window term K^j(4/√β)(2βw)/|θ| = 8√β·w·K^j. With
-‖D_l‖ = (2|τ'_l|)^{-1/2} (so ‖schedD‖ = √(n0/n_L)) and n_L terms, its weighted total is
-≈ 8 w √(n0 n_L β). So the piece width w = v-u must satisfy w ≲ δ/(8√(n0 n_L β)): the x-interval
-[u,v] has to be subdivided into pieces of that width. This is exactly the WP2 x-subinterval
-partition; each subpiece needs its own table/endpoint evaluator (cost × 1/w). Next steps:
-(a) lemma ‖schedD s0 L‖ = ∏ (2|τ'_l|)^{-1/2} and its relation to schedLens;
-(b) x-subinterval partition of an edge/four piece into width-w pieces with the sum of Phase 1 piece
-integrals (additivity in the x-interval), feeding `phase1_lead_eval` per subpiece.
+BARRIER (precision floor): `hcond : 64K^{2j+6} ≤ ε²K√β|θ|` forces ε ≥ 8K^{j+5/2}β^{-1/4}, and `h4`
+gives β ≤ K²/16. So the error K^{-j}√(n0 n_L)·2ε/K² ≳ 16√(2 n0 n_L) ≥ 22 — the first-order
+(single integration by parts, `quadOuterSideRate ~ 1/g`) far/beneath bounds cannot reach any δ<1.
+The paper's β ≥ L branch (Lemma 5.5, I4–I7) avoids this by x-contour deformation (rays {ix},{w+ix},
+(5.29)–(5.33)) which gives exponentially small remainders, not 1/g. To close WP4 one of:
+ (A) higher-order (M-fold) integration-by-parts bounds for the far/beneath regions of
+     V(p)=∫₀^∞e(px−βx²)dx and for the resulting y-integrals, giving error ~ g^{-M}; or
+ (B) formalise the paper's I6/I4 contour treatment (GaussianContourShift exists for the x-integral).
+Decision needed on (A) vs (B); (A) stays within existing real-variable machinery.
