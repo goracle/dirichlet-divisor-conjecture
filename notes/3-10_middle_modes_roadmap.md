@@ -148,3 +148,11 @@ Each V(q(y)), q linear in y, splits at y₀ (q(y₀)=0):
 Remaining bricks: (3) complex-linear-coefficient Airy evaluator (analytic in t; `CubicSaddle*` only real);
 (4) t-quadrature by Taylor of e^{2πiβt²} (+ error); (5) central-zone Taylor in q; (6) assemble into
 `lemma55_large_beta_*` at the precision phase1_total_explicit needs.
+
+### KEY SIMPLIFICATION (route B, far regions): Taylor in the ray variable, no complex Airy
+Because |e^{-x}-Σ_{k<N}(-x)^k/k!| ≤ x^N/N! for x≥0, for u≥0:
+ |R(m0+u) - Σ_{k<N} c_k u^k| ≤ (1/(2π m0))(u/m0)^N,   c_k = -i (-2π)^k/k! ∫_{(0,∞)} t^k rayInt β m0 t dt
+(R(m)=V(-m)), uniformly in β.  With m(y) linear in y and dyadic pieces (u ≤ m0/2) the far-region contribution is a
+finite sum of polynomial-weighted REAL Airy integrals y^j (y-y_i)^k e(cy³+ηy) plus an error (1/2)^N-small.  This replaces
+the 1/g first-order bounds (the precision floor) and needs NO complex-linear-coefficient Airy evaluator and no swap.
+Bricks: Taylor lemma for R (next), dyadic piecing over [g, K], assemble with G(q) (real quadratic Airy) near/past p=0.
