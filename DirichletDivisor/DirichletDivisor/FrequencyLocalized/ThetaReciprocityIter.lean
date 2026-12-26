@@ -309,5 +309,119 @@ theorem schedIter_full (s0 : RecipState) (n0 : ℕ) (K : ℕ → ℝ → ℂ)
   rw [schedIter s0 n0 K _ hτ hD1 hD2 x, schedLens_eq_zero, thetaSum_zero]
   simp
 
+/-! ### The `x`-window (stopping rule C1) -/
+
+/-- The slope doubles at each nondegenerate level: `|α_{l+1}| = |α_l| / (2|τ'_l|) ≥ 2|α_l|`. -/
+theorem sched_slope_doubles (s : RecipState) (hτ : (schedLevel s).τ' s ≠ 0) :
+    2 * |s.2.1| ≤ |((schedLevel s).next2 s).2.1| := by
+  have h4 := schedLevel_τ'_abs_le s
+  have hpos : 0 < |(schedLevel s).τ' s| := abs_pos.mpr hτ
+  show 2 * |s.2.1| ≤ |s.2.1 / (2 * |(schedLevel s).τ' s|)|
+  rw [abs_div, abs_of_pos (by positivity : (0 : ℝ) < 2 * |(schedLevel s).τ' s|)]
+  rw [le_div_iff₀ (by positivity)]
+  nlinarith [abs_nonneg s.2.1]
+
+theorem sched_slope_pow (s0 : RecipState) (L : ℕ)
+    (hτ : ∀ l < L, (schedLevel (schedStates s0 l)).τ' (schedStates s0 l) ≠ 0) :
+    ∀ l ≤ L, 2 ^ l * |s0.2.1| ≤ |(schedStates s0 l).2.1| := by
+  intro l
+  induction l with
+  | zero => intro _; simp [schedStates]
+  | succ l ih =>
+    intro hl
+    have h1 := ih (by omega)
+    have h2 := sched_slope_doubles (schedStates s0 l) (hτ l (by omega))
+    calc 2 ^ (l + 1) * |s0.2.1| = 2 * (2 ^ l * |s0.2.1|) := by ring
+      _ ≤ 2 * |(schedStates s0 l).2.1| := by linarith
+      _ ≤ _ := h2
+
+/-- The Mordell-kernel argument at a boundary term stays in `[-1/2 - δ, 2 + δ]` when the
+`x`-shift `|αx| ≤ δ`, `0 < τ ≤ 1/4`, `|z| ≤ 1/2`, and `m ≤ 2nτ < m + 1`. -/
+theorem boundary_arg_mem (z τ δ : ℝ) (n m : ℕ) (hτ0 : 0 < τ) (hτ1 : τ ≤ 1 / 4)
+    (hz : |z| ≤ 1 / 2 + δ) (hm1 : (m : ℝ) ≤ 2 * n * τ) (hm2 : 2 * n * τ < m + 1) :
+    -1 / 2 - δ ≤ z + (2 * n - 1) * τ - m + 1 / 2 ∧ z + (2 * n - 1) * τ - m + 1 / 2 ≤ 2 + δ := by
+  rw [abs_le] at hz
+  constructor <;> nlinarith [hz.1, hz.2]
+
+/-- The first level index where the window `|α_l| W ≤ δ` fails is at most `⌈log₂(δ/(|α₀|W))⌉`:
+equivalently, if `2^L |α₀| W > δ` then some level `l ≤ L` has `|α_l| W > δ`. -/
+theorem sched_window_exit (s0 : RecipState) (L : ℕ) (W δ : ℝ) (hW : 0 ≤ W)
+    (hτ : ∀ l < L, (schedLevel (schedStates s0 l)).τ' (schedStates s0 l) ≠ 0)
+    (hbig : δ < 2 ^ L * |s0.2.1| * W) :
+    δ < |(schedStates s0 L).2.1| * W := by
+  have := sched_slope_pow s0 L hτ L le_rfl
+  calc δ < 2 ^ L * |s0.2.1| * W := hbig
+    _ ≤ |(schedStates s0 L).2.1| * W := mul_le_mul_of_nonneg_right this hW
+
+/-- The (signed) Mordell argument used by `bd2`. -/
+noncomputable def RecipLevel.kArg (d : RecipLevel) (s : RecipState) (x : ℝ) (m n : ℕ) : ℝ :=
+  (if 0 < d.τ' s then (d.z' s + s.2.1 * x) else -(d.z' s + s.2.1 * x)) +
+    (2 * (n : ℝ) - 1) * |d.τ' s| - m + 1 / 2
+
+/-- On the scheduled level with `|α x| ≤ δ`, both boundary kernel arguments (for `(m,n)` and `(0,0)`)
+lie in `[-1/2 - δ, 2 + δ]`. -/
+theorem sched_boundary_arg (s : RecipState) (n : ℕ) (x δ : ℝ) (hτ : (schedLevel s).τ' s ≠ 0)
+    (hx : |s.2.1 * x| ≤ δ) :
+    (-1 / 2 - δ ≤ (schedLevel s).kArg s x (schedLen s n) n ∧
+      (schedLevel s).kArg s x (schedLen s n) n ≤ 2 + δ) ∧
+    (-1 / 2 - δ ≤ (schedLevel s).kArg s x 0 0 ∧ (schedLevel s).kArg s x 0 0 ≤ 2 + δ) := by
+  have h4 := schedLevel_τ'_abs_le s
+  have hz := schedLevel_z'_abs_le s
+  have hpos : 0 < |(schedLevel s).τ' s| := abs_pos.mpr hτ
+  have hzz : |(if 0 < (schedLevel s).τ' s then ((schedLevel s).z' s + s.2.1 * x)
+      else -((schedLevel s).z' s + s.2.1 * x))| ≤ 1 / 2 + δ := by
+    have : |(schedLevel s).z' s + s.2.1 * x| ≤ 1 / 2 + δ := by
+      calc _ ≤ |(schedLevel s).z' s| + |s.2.1 * x| := abs_add_le _ _
+        _ ≤ _ := by linarith
+    split_ifs
+    · exact this
+    · rwa [abs_neg]
+  have hm0 : (0 : ℝ) ≤ 2 * (n : ℝ) * |(schedLevel s).τ' s| := by positivity
+  have hm1 : ((schedLen s n : ℕ) : ℝ) ≤ 2 * n * |(schedLevel s).τ' s| := Nat.floor_le hm0
+  have hm2 : 2 * (n : ℝ) * |(schedLevel s).τ' s| < (schedLen s n : ℕ) + 1 := Nat.lt_floor_add_one _
+  refine ⟨?_, ?_⟩
+  · exact boundary_arg_mem _ _ δ n (schedLen s n) hpos h4 hzz hm1 hm2
+  · have := boundary_arg_mem (if 0 < (schedLevel s).τ' s then ((schedLevel s).z' s + s.2.1 * x)
+      else -((schedLevel s).z' s + s.2.1 * x)) |(schedLevel s).τ' s| δ 0 0 hpos h4 hzz
+      (by simp) (by simp)
+    simpa [RecipLevel.kArg] using this
+
+theorem thetaBoundary_sub_le_pt (K K' : ℝ → ℂ) (ε z τ : ℝ) (m n : ℕ)
+    (h : ‖K' (z + (2 * (n : ℝ) - 1) * τ - (m : ℝ) + 1 / 2) -
+      K (z + (2 * (n : ℝ) - 1) * τ - (m : ℝ) + 1 / 2)‖ ≤ ε) :
+    ‖thetaBoundary K' z τ m n - thetaBoundary K z τ m n‖ ≤ ε / 2 := by
+  unfold thetaBoundary thetaBoundaryR
+  have hI : ‖(Complex.I / 2 : ℂ)‖ = 1 / 2 := by simp
+  rw [← mul_sub, norm_mul, norm_mul, unitPhase_norm, hI]
+  linarith
+
+/-- **Boundary-term error of a level**: replacing the exact kernel `K` by `K'`, accurate to `ε` at
+the two arguments `kArg m n` and `kArg 0 0`, changes `bd2` by at most `ε`. -/
+theorem bd2_sub_le (d : RecipLevel) (K K' : ℝ → ℂ) (s : RecipState) (x ε : ℝ) (m n : ℕ)
+    (h1 : ‖K' (d.kArg s x m n) - K (d.kArg s x m n)‖ ≤ ε)
+    (h2 : ‖K' (d.kArg s x 0 0) - K (d.kArg s x 0 0)‖ ≤ ε) :
+    ‖d.bd2 K' s x m n - d.bd2 K s x m n‖ ≤ ε := by
+  unfold RecipLevel.bd2 RecipLevel.kArg at *
+  by_cases hp : 0 < d.τ' s
+  · simp only [if_pos hp, abs_of_pos hp] at h1 h2 ⊢
+    have a := thetaBoundary_sub_le_pt K K' ε _ _ m n h1
+    have b := thetaBoundary_sub_le_pt K K' ε _ _ 0 0 h2
+    calc _ = ‖(thetaBoundary K' (d.z' s + s.2.1 * x) (d.τ' s) m n -
+            thetaBoundary K (d.z' s + s.2.1 * x) (d.τ' s) m n) -
+          (thetaBoundary K' (d.z' s + s.2.1 * x) (d.τ' s) 0 0 -
+            thetaBoundary K (d.z' s + s.2.1 * x) (d.τ' s) 0 0)‖ := by congr 1; ring
+      _ ≤ _ := (norm_sub_le _ _).trans (by push_cast at a b; linarith)
+  · simp only [if_neg hp] at h1 h2 ⊢
+    have hq : |d.τ' s| = -d.τ' s := abs_of_nonpos (not_lt.mp hp)
+    rw [hq] at h1 h2
+    have a := thetaBoundary_sub_le_pt K K' ε _ _ m n h1
+    have b := thetaBoundary_sub_le_pt K K' ε _ _ 0 0 h2
+    rw [← map_sub, RCLike.norm_conj]
+    calc _ = ‖(thetaBoundary K' (-(d.z' s + s.2.1 * x)) (-d.τ' s) m n -
+            thetaBoundary K (-(d.z' s + s.2.1 * x)) (-d.τ' s) m n) -
+          (thetaBoundary K' (-(d.z' s + s.2.1 * x)) (-d.τ' s) 0 0 -
+            thetaBoundary K (-(d.z' s + s.2.1 * x)) (-d.τ' s) 0 0)‖ := by congr 1; ring
+      _ ≤ _ := (norm_sub_le _ _).trans (by push_cast at a b; linarith)
+
 end ThreeTen
 end DirichletDivisor
