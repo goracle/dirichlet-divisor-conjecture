@@ -54,5 +54,80 @@ theorem quad_close_norm (m β K t : ℝ) (hK : 0 ≤ K) (ht0 : 0 ≤ t) (ht1 : t
   calc Real.exp _ * (K * ‖(1 + Complex.I : ℂ)‖) ≤ Real.exp _ * (K * 2) := by gcongr
     _ = _ := by ring
 
+theorem exp_close_le (m β K t : ℝ) (hm : 0 < m) (hβ : 0 < β) (hK : 0 ≤ K) (ht0 : 0 ≤ t)
+    (ht1 : t ≤ 1) :
+    Real.exp (-(2 * Real.pi * K * (1 - t) * (m + 2 * β * t * K))) ≤
+      Real.exp (-(2 * Real.pi * K * (m + β * K)) * (1 - t)) + Real.exp (-(Real.pi * K * m)) := by
+  have h1 : 0 ≤ 1 - t := by linarith
+  rcases le_or_gt (1 / 2) t with ht | ht
+  · have : -(2 * Real.pi * K * (1 - t) * (m + 2 * β * t * K)) ≤
+        -(2 * Real.pi * K * (m + β * K)) * (1 - t) := by
+      have hh : 0 ≤ 2 * Real.pi * K * (1 - t) := by positivity
+      nlinarith [mul_nonneg hh (by nlinarith [mul_nonneg hβ.le hK] : 0 ≤ β * K * (2 * t - 1))]
+    have := Real.exp_le_exp.2 this
+    linarith [Real.exp_pos (-(Real.pi * K * m))]
+  · have : -(2 * Real.pi * K * (1 - t) * (m + 2 * β * t * K)) ≤ -(Real.pi * K * m) := by
+      have hh : 0 ≤ Real.pi * K := by positivity
+      nlinarith [mul_nonneg hh (mul_nonneg h1 (by positivity : 0 ≤ 2 * β * t * K)),
+        mul_nonneg hh (mul_nonneg hm.le (by linarith : 0 ≤ 1 - 2 * t))]
+    have := Real.exp_le_exp.2 this
+    linarith [Real.exp_pos (-(2 * Real.pi * K * (m + β * K)) * (1 - t))]
+
+theorem quad_close_integral_le (m β K : ℝ) (hm : 0 < m) (hβ : 0 < β) (hK : 0 < K) :
+    ‖∫ t in (0 : ℝ)..1,
+        quadPhase (-m) β (((K : ℂ) * (-Complex.I)) + (t : ℂ) * ((K : ℂ) - ((K : ℂ) * (-Complex.I)))) *
+          ((K : ℂ) - ((K : ℂ) * (-Complex.I)))‖ ≤
+      1 / (Real.pi * (m + β * K)) + 2 * K * Real.exp (-(Real.pi * K * m)) := by
+  set c : ℝ := 2 * Real.pi * K * (m + β * K) with hc
+  have hcpos : 0 < c := by positivity
+  refine (intervalIntegral.norm_integral_le_integral_norm (by norm_num : (0 : ℝ) ≤ 1)).trans ?_
+  have hb : ∀ t ∈ Set.Icc (0 : ℝ) 1, ‖quadPhase (-m) β (((K : ℂ) * (-Complex.I)) +
+      (t : ℂ) * ((K : ℂ) - ((K : ℂ) * (-Complex.I)))) *
+        ((K : ℂ) - ((K : ℂ) * (-Complex.I)))‖ ≤
+      2 * K * (Real.exp (-c * (1 - t)) + Real.exp (-(Real.pi * K * m))) := by
+    intro t ht
+    refine (quad_close_norm m β K t hK.le ht.1 ht.2).trans ?_
+    exact mul_le_mul_of_nonneg_left (exp_close_le m β K t hm hβ hK.le ht.1 ht.2) (by positivity)
+  have hcont : Continuous fun t : ℝ => ‖quadPhase (-m) β (((K : ℂ) * (-Complex.I)) +
+      (t : ℂ) * ((K : ℂ) - ((K : ℂ) * (-Complex.I)))) *
+        ((K : ℂ) - ((K : ℂ) * (-Complex.I)))‖ := by
+    have h1 : Continuous fun t : ℝ => quadPhase (-m) β (((K : ℂ) * (-Complex.I)) +
+        (t : ℂ) * ((K : ℂ) - ((K : ℂ) * (-Complex.I)))) :=
+      (quadPhase_differentiable (-m) β).continuous.comp (by fun_prop)
+    exact (h1.mul continuous_const).norm
+  refine (intervalIntegral.integral_mono_on (by norm_num) (hcont.intervalIntegrable (μ := MeasureTheory.volume) _ _) ?_ hb).trans ?_
+  · refine Continuous.intervalIntegrable ?_ _ _; fun_prop
+  · rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_add
+      ((by fun_prop : Continuous fun t : ℝ => Real.exp (-c * (1 - t))).intervalIntegrable _ _)
+      (continuous_const.intervalIntegrable _ _)]
+    have h := integral_exp_one_sub_le c hcpos
+    simp only [intervalIntegral.integral_const, sub_zero, one_smul, smul_eq_mul, one_mul]
+    have h2c : 2 * K * (1 / c) = 1 / (Real.pi * (m + β * K)) := by
+      rw [hc]; field_simp
+    nlinarith [h, h2c, Real.exp_pos (-(Real.pi * K * m))]
+
+/-- **Rotated ray, finite form.**  For `m, β, K > 0`, `∫₀^K e(-m x - βx²) dx` equals
+`-i ∫₀^K e^{-2π m t} e^{2πiβt²} dt` up to `1/(π(m+βK)) + 2K e^{-πKm}`. -/
+theorem quad_ray_exact_finite (m β K : ℝ) (hm : 0 < m) (hβ : 0 < β) (hK : 0 < K) :
+    ‖(∫ x in (0 : ℝ)..K, quadPhase (-m) β (x : ℂ)) -
+        (-Complex.I) * ∫ t in (0 : ℝ)..K,
+          (((Real.exp (-(2 * Real.pi * m * t)) : ℝ) : ℂ) *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((β * t ^ 2 : ℝ) : ℂ)))‖ ≤
+      1 / (Real.pi * (m + β * K)) + 2 * K * Real.exp (-(Real.pi * K * m)) := by
+  have hdec := real_segment_integral_eq_two_segments (quadPhase (-m) β)
+    (quadPhase_differentiable (-m) β) K ((K : ℂ) * (-Complex.I))
+  rw [hdec, ray_param_gen _ (-Complex.I) K hK.ne']
+  have hray : ∀ r : ℝ, quadPhase (-m) β ((r : ℂ) * (-Complex.I)) =
+      (((Real.exp (-(2 * Real.pi * m * r)) : ℝ) : ℂ) *
+            Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((β * r ^ 2 : ℝ) : ℂ))) := by
+    intro r
+    rw [quadPhase_ray_down]
+    congr 3
+    ring
+  simp only [hray]
+  have h := quad_close_integral_le m β K hm hβ hK
+  simp only [add_sub_cancel_left]
+  exact h
+
 end ThreeTen
 end DirichletDivisor
