@@ -214,12 +214,51 @@ theorem explicitParams_exists (s l : ℕ) (ρ W : ℝ) (τ k₀ : ℂ) (η : ℝ
   · exact Finset.single_le_sum (f := fun j => Nat.clog 2
       ⌈3 * polePolyL1 K D (l - j + 1) τ k₀ / η⌉₊) (fun _ _ => Nat.zero_le _) hj
 
+/-- Explicit halving time: `m = s + 1` works for the pole ratio `ρ = (s-1)/(s+1)`. -/
+theorem pole_ratio_halving (s : ℕ) (hs1 : 1 ≤ s) :
+    (((s : ℝ) - 1) / ((s : ℝ) + 1)) ^ (s + 1) ≤ 1 / 2 := by
+  have hs : (1 : ℝ) ≤ s := by exact_mod_cast hs1
+  have hpos : (0 : ℝ) < (s : ℝ) + 1 := by linarith
+  have h0 : 0 ≤ ((s : ℝ) - 1) / ((s : ℝ) + 1) := div_nonneg (by linarith) hpos.le
+  have h1 : ((s : ℝ) - 1) / ((s : ℝ) + 1) ≤ Real.exp (-(2 / ((s : ℝ) + 1))) := by
+    have : ((s : ℝ) - 1) / ((s : ℝ) + 1) = 1 - 2 / ((s : ℝ) + 1) := by field_simp; ring
+    rw [this]
+    have := Real.add_one_le_exp (-(2 / ((s : ℝ) + 1)))
+    linarith
+  calc (((s : ℝ) - 1) / ((s : ℝ) + 1)) ^ (s + 1)
+      ≤ (Real.exp (-(2 / ((s : ℝ) + 1)))) ^ (s + 1) := pow_le_pow_left₀ h0 h1 _
+    _ = Real.exp (-2) := by
+        rw [← Real.exp_nat_mul]
+        congr 1
+        push_cast
+        field_simp
+    _ ≤ 1 / 2 := by
+        rw [Real.exp_neg, inv_le_comm₀ (Real.exp_pos 2) (by norm_num)]
+        have := Real.add_one_le_exp (2 : ℝ)
+        have h2 : Real.exp 2 = Real.exp 1 * Real.exp 1 := by rw [← Real.exp_add]; norm_num
+        have := Real.exp_one_gt_d9
+        nlinarith
+
+/-- The pole distance is `(s+1)/2`, so `(1-ρ)·‖τ-k₀‖ = 1` and the truncation order is
+`m · clog₂ ⌈1/δ⌉`. -/
+theorem pole_gap_one (s : ℕ) (hs1 : 1 ≤ s) :
+    (1 - ((s : ℝ) - 1) / ((s : ℝ) + 1)) *
+      ‖(((-1 : ℝ)) : ℂ) - ((((s : ℝ) - 1) / 2 : ℝ) : ℂ)‖ = 1 := by
+  have hs : (1 : ℝ) ≤ s := by exact_mod_cast hs1
+  have h : ‖(((-1 : ℝ)) : ℂ) - ((((s : ℝ) - 1) / 2 : ℝ) : ℂ)‖ = ((s : ℝ) + 1) / 2 := by
+    rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
+      show (-1 : ℝ) - ((s : ℝ) - 1) / 2 = -(((s : ℝ) + 1) / 2) by ring, abs_neg,
+      abs_of_pos (by linarith)]
+  rw [h]
+  field_simp
+  ring
+
 /-- **Lemma 5.3, near regime, with every parameter explicit** (for `1 ≤ s`, any `l`):
 `N` pieces, and a triple `(K, D, e)` given by `explicitParams_exists` at target
 `η/(2N(1+c0))`, `c0 = Σ_i ‖farCoeff l i‖ · 2R^i`. -/
 theorem lemma53_near_explicit (s l : ℕ) (hs1 : 1 ≤ s) (a b t w z R : ℝ) (hwz : w ≤ z)
     (hR : ∀ x ∈ Set.Icc w z, |x| ≤ R) (η : ℝ) (hη : 0 < η) :
-    ∃ N m K D e : ℕ, N = ⌈Real.pi * |t| * (z - w)⌉₊ +
+    ∃ N K D e : ℕ, N = ⌈Real.pi * |t| * (z - w)⌉₊ +
       ⌈2 * (((s + 1 : ℕ) : ℝ) * R ^ l * (2 * Real.pi * |t|) * (z - w) ^ 2) / η⌉₊ + 1 ∧
       0 < K ∧ s ≤ K ∧
       ‖(∫ x in w..z, quadSumF (s + 1) a b x * (((x : ℂ)) ^ l * unitPhase (t * x))) -
@@ -229,7 +268,7 @@ theorem lemma53_near_explicit (s l : ℕ) (hs1 : 1 ≤ s) (a b t w z R : ℝ) (h
           ⌊(a + 2 * b - (w + ((i : ℝ) + 1) * ((z - w) / N))) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋
           ⌊(a + 2 * b - (w + (i : ℝ) * ((z - w) / N))) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋‖ ≤ η := by
   obtain ⟨hρ0, hρ1, hneg, -, -⟩ := neg_one_pole_data s hs1
-  obtain ⟨m, hm⟩ := exists_pow_lt_of_lt_one (by norm_num : (0 : ℝ) < 1 / 2) hρ1
+  have hm := pole_ratio_halving s hs1
   set N : ℕ := ⌈Real.pi * |t| * (z - w)⌉₊ +
       ⌈2 * (((s + 1 : ℕ) : ℝ) * R ^ l * (2 * Real.pi * |t|) * (z - w) ^ 2) / η⌉₊ + 1 with hN
   have hNpos : (0 : ℝ) < N := by rw [hN]; positivity
@@ -237,9 +276,9 @@ theorem lemma53_near_explicit (s l : ℕ) (hs1 : 1 ≤ s) (a b t w z R : ℝ) (h
   have hR0 : 0 ≤ R := (abs_nonneg w).trans (hR w ⟨le_rfl, hwz⟩)
   have hc0nn : 0 ≤ c0 := Finset.sum_nonneg fun i _ => by positivity
   obtain ⟨K, D, e, hsK, hKpos, hP⟩ := explicitParams_exists s l (((s : ℝ) - 1) / ((s : ℝ) + 1)) 1
-    (((-1 : ℝ)) : ℂ) ((((s : ℝ) - 1) / 2 : ℝ) : ℂ) ((η / (2 * N)) / (1 + c0)) m
-  refine ⟨N, m, K, D, e, rfl, hKpos, hsK, ?_⟩
-  refine near_partition_explicit_uniform s l hs1 a b t w z R hwz hR η hη m K D e hm.le hsK hKpos N
+    (((-1 : ℝ)) : ℂ) ((((s : ℝ) - 1) / 2 : ℝ) : ℂ) ((η / (2 * N)) / (1 + c0)) (s + 1)
+  refine ⟨N, K, D, e, rfl, hKpos, hsK, ?_⟩
+  refine near_partition_explicit_uniform s l hs1 a b t w z R hwz hR η hη (s + 1) K D e hm hsK hKpos N
     le_rfl c0 ?_ hP
   intro i hi
   have hi' := mem_range.mp hi
