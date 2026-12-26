@@ -73,5 +73,39 @@ theorem phase1_level_four_explicit (G₀ : ℝ → ℂ) (hG : Continuous G₀) (
   have := hmain ε hε0 hε1 M hM1 hM hM4 η δ T L hT0 hTK hL
   linarith
 
+/-- **One level, edge pieces `S₁ + S₃`, explicit parameters** (error `2(Bε/4) + ξ`). -/
+theorem phase1_level_edge_explicit (G₀ : ℝ → ℂ) (hG : Continuous G₀) (B : ℝ)
+    (hB : ∀ x, ‖G₀ x‖ ≤ B) (Λ c₀ : ℝ) (R s j : ℕ) (hΛ : 48 ≤ Λ) (hc : 0 ≤ c₀) (m : ℕ)
+    (hmin : ∀ i < m, ¬(phase1N (((2 ^ R * s : ℕ)) : ℝ) i < Λ ∨
+      1 / Λ < phase1c c₀ i * phase1N (((2 ^ R * s : ℕ)) : ℝ) i ^ 2))
+    (i : ℕ) (hi : i < m) (hiR : i ≤ R) (ε ξ : ℝ) (hε0 : 0 < ε) (hε1 : ε < Real.exp (-1))
+    (hξ : 0 < ξ) :
+    ∃ K : ℕ, 2 ^ (R - i) * s = K + 1 ∧ 4 ≤ K ∧
+      (32 * Real.log ((K : ℝ) / ε) + 8 + j ≤ (K : ℝ) / 4 →
+        ∃ (M : ℕ) (η δ : ℝ), 0 < η ∧ 0 < δ ∧
+          ∀ (T₁ T₃ : ℝ → ℕ → ℂ) (L₁ L₃ : ℂ)
+            (hT10 : ∀ l ≤ 2 * M, ‖T₁ 0 l - l53G (phase1G G₀ i) l 0 (-1 / 2) (-1 / 4)‖ ≤ η)
+            (hT1K : ∀ l ≤ 2 * M,
+              ‖T₁ (K : ℝ) l - l53G (phase1G G₀ i) l (K : ℝ) (-1 / 2) (-1 / 4)‖ ≤ η)
+            (hL1 : ‖L₁ - ∫ x in (-1 / 2 : ℝ)..(-1 / 4), phase1G G₀ i x *
+              (∫ y in (0 : ℝ)..(K : ℝ), cubicIntegrand K j x (8 ^ i * c₀) y)‖ ≤ δ)
+            (hT30 : ∀ l ≤ 2 * M, ‖T₃ 0 l - l53G (phase1G G₀ i) l 0 (1 / 4) (1 / 2)‖ ≤ η)
+            (hT3K : ∀ l ≤ 2 * M,
+              ‖T₃ (K : ℝ) l - l53G (phase1G G₀ i) l (K : ℝ) (1 / 4) (1 / 2)‖ ≤ η)
+            (hL3 : ‖L₃ - ∫ x in (1 / 4 : ℝ)..(1 / 2), phase1G G₀ i x *
+              (∫ y in (0 : ℝ)..(K : ℝ), cubicIntegrand K j x (8 ^ i * c₀) y)‖ ≤ δ),
+            ‖((K : ℂ) ^ j)⁻¹ * phase1Edge G₀ R s j c₀ i -
+                ((L₁ + cubicEndpointsApprox K j M (8 ^ i * c₀) T₁) +
+                  (L₃ + cubicEndpointsApprox K j M (8 ^ i * c₀) T₃))‖ ≤
+              2 * (B * ε * (1 / 4)) + ξ) := by
+  obtain ⟨K, hlen, h4, hmain⟩ := phase1_level_edge_error G₀ hG B hB Λ c₀ R s j hΛ hc m hmin i hi hiR
+  refine ⟨K, hlen, h4, fun hΛ' => ?_⟩
+  obtain ⟨M, hM1, hM, hM4⟩ := phase1_M_choice K j ε hε0 hε1 h4 hΛ'
+  obtain ⟨η, δ, hη, hδ, hηδ⟩ := phase1_eta_delta_choice
+    (cubicEndpointsWeight K j M (8 ^ i * c₀)) ξ (cubicEndpointsWeight_nonneg _ _ _ _) hξ
+  refine ⟨M, η, δ, hη, hδ, fun T₁ T₃ L₁ L₃ hT10 hT1K hL1 hT30 hT3K hL3 => ?_⟩
+  have := hmain ε hε0 hε1 M hM1 hM hM4 η δ T₁ T₃ L₁ L₃ hT10 hT1K hL1 hT30 hT3K hL3
+  linarith
+
 end ThreeTen
 end DirichletDivisor
