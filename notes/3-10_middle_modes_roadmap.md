@@ -100,10 +100,18 @@ re-balances to exponent $11/36\approx0.3056$ ($H=N^{1/18}$, $X_0=N^{11/36}$, $Y=
 - `CubicPhase1Total.phase1_total_explicit`: all-level Phase 1 total error with explicit K_i, M, η, δ per level; evaluator families (tables T, leads L) need only meet accuracy η_i, δ_i. Remaining WP4: supply L via phase1_lead_family_approx + rem, T via lemma53_near_explicit_cost.
 - Open: sharpening rem if the trivial bound is too weak (x-subinterval Taylor), β<L small-β branch of the family, and WP2 edge bands.
 
-## WP4 closing gap (found)
+## WP4 closing gap (found, refined)
 
 `QuadPhaseRemInt.phase1_lead_eval` evaluates the Phase 1 lead value up to
 Σ_k‖C_k‖·lemma55LargeErrAbs(g_k) + ε₀. To feed `phase1_total_explicit` this must be ≤ δ_i (≈ ξ/2).
-`g_k` is existential in Lemma 5.5, and the gap term K^j(4/√β)(2βw+2g)/|θ| is NOT controlled by ε:
-we need an explicit-g version of `quadWindow_pos_eps` (g as a formula in β, K, j, ε) and the
-parameter inequality n_L·√β·(w+g/β) ≲ ξ. This is the next real analytic task, not a barrier.
+
+Finding: the cut `g` is NOT the problem. `quadOuter_budget_final` already gives
+2K^j·sideRate·K + K^j(4/√β)(2g/|θ|) ≤ ε/K², so every g-dependent term is ≤ ε/K².
+The only term not controlled by ε is the window term K^j(4/√β)(2βw)/|θ| = 8√β·w·K^j. With
+‖D_l‖ = (2|τ'_l|)^{-1/2} (so ‖schedD‖ = √(n0/n_L)) and n_L terms, its weighted total is
+≈ 8 w √(n0 n_L β). So the piece width w = v-u must satisfy w ≲ δ/(8√(n0 n_L β)): the x-interval
+[u,v] has to be subdivided into pieces of that width. This is exactly the WP2 x-subinterval
+partition; each subpiece needs its own table/endpoint evaluator (cost × 1/w). Next steps:
+(a) lemma ‖schedD s0 L‖ = ∏ (2|τ'_l|)^{-1/2} and its relation to schedLens;
+(b) x-subinterval partition of an edge/four piece into width-w pieces with the sum of Phase 1 piece
+integrals (additivity in the x-interval), feeding `phase1_lead_eval` per subpiece.
