@@ -178,3 +178,17 @@ into a single `∃ V` with an explicit sum of `sweepErr` terms, central strip te
 the Gaussian oracle term √(1/2β)·εG, and the finite-window remainder 2B·len/(2βw').
 Open: the regime choice (g, w', N, εo) making the total ≤ target, then a θ<0 wrapper
 replacing `lemma55_large_beta_neg_all` where the precision is needed, then WP4 closure.
+
+## Route (B) status: precision floor removed (current)
+
+`QuadOuterTermHP.lemma55_large_beta_neg_hp`: for every β>0, every α, window w≥0, θ<0, K≥0 and every δ>0 there is a value v with
+‖∫₀^K quadOuterTermLin − v‖ ≤ δ (Airy oracles at any accuracy via `airyContract_of_bounded`). No `h4`, no `hcond`.
+`QuadPhaseLeadHP.phase1_lead_eval_hp`: the Phase 1 lead x-integral over [u,v] is within K^{-j}√(n0 n_L)·δ + ε₀ of a value,
+for any δ, ε₀>0 (remaining hypotheses: hτ, 0<β, |a_l x|≤1/2 on [u,v], n0(35(v−u)K)² ≤ ε₀² n_L).
+Chain: window_far_decomp + regionA2/regionE2/regionC (ray sweeps with free auxiliary window w') → `lb_large_beta_hp2`
+→ `lb_large_beta_final2` (explicit budget) → `lb_large_beta_exists2` (existence for any δ).
+(The earlier A/E lemmas carried B·K/(2βw); they are superseded and unused downstream of `QuadLargeBetaFinal`.)
+
+Open for WP4: instantiate `phase1_lead_eval_hp` with the schedule data (u,v)=(1/4,3/4)−shift etc. to produce the L_i that
+`phase1_total_explicit` consumes (δ_i from `phase1_eta_delta_choice`), discharging hx and the rem condition `hn`;
+tables T_i from `lemma53_near_explicit_cost`. Then WP2 x-subinterval Taylor / edge bands.
