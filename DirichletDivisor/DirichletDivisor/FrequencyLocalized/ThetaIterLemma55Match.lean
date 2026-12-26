@@ -160,5 +160,139 @@ theorem quadOuterTermLin_conj (η α β θ c w : ℝ) (j : ℕ) (y : ℝ) :
     ring
   rw [hexp, map_pow, Complex.conj_ofReal]
 
+/-! ### Size of `β = Σ α_l²/(4τ'_l)`
+
+Paper derivation.  With `n_{l+1} = ⌊2 n_l |τ'_l|⌋ ≤ 2 n_l |τ'_l|` and `|α_{l+1}| = |α_l|/(2|τ'_l|)` we get
+`|α_{l+1}| n_{l+1} ≤ |α_l| n_l`, so `|α_l| n_l ≤ M := |α₀| n₀`.  Then, if `n_{l+1} > 0`,
+`|a₂_l| = α_l²/(4|τ'_l|) ≤ M²/(4 n_{l+1}²)` (using `n_l ≥ 2 n_{l+1}`), and `Σ_{l<L} n_{l+1}^{-2} ≤
+(4/3) n_L^{-2}` because the lengths at least halve.  Hence `|β| ≤ M²/(3 n_L²)`. -/
+
+theorem schedLens_anti (s0 : RecipState) (n0 : ℕ) {l L : ℕ} (h : l ≤ L) :
+    schedLens s0 n0 L ≤ schedLens s0 n0 l := by
+  induction L, h using Nat.le_induction with
+  | base => exact le_rfl
+  | succ L _ ih => exact (schedLens_le_pred s0 n0 L).trans ih
+
+theorem sched_tau_ne (s0 : RecipState) (n0 l : ℕ) (h : 0 < schedLens s0 n0 (l + 1)) :
+    (schedLevel (schedStates s0 l)).τ' (schedStates s0 l) ≠ 0 := by
+  intro h0
+  have := schedLens_succ_le (schedStates s0 l) (schedLens s0 n0 l)
+  rw [h0] at this
+  simp at this
+  have h' : schedLens s0 n0 (l + 1) = 0 := by simpa [schedLens] using this
+  omega
+
+theorem sched_alpha_len (s0 : RecipState) (n0 : ℕ) :
+    ∀ l, 0 < schedLens s0 n0 l →
+      |(schedStates s0 l).2.1| * (schedLens s0 n0 l : ℝ) ≤ |s0.2.1| * (n0 : ℝ) := by
+  intro l
+  induction l with
+  | zero => intro _; simp [schedStates, schedLens]
+  | succ l ih =>
+    intro hl
+    have hl' : 0 < schedLens s0 n0 l := lt_of_lt_of_le hl (schedLens_le_pred s0 n0 l)
+    have h1 := ih hl'
+    have hτ := sched_tau_ne s0 n0 l hl
+    have hle := schedLens_succ_le (schedStates s0 l) (schedLens s0 n0 l)
+    have ht : 0 < |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| := abs_pos.mpr hτ
+    have hα : |(schedStates s0 (l + 1)).2.1| =
+        |(schedStates s0 l).2.1| / (2 * |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) := by
+      show |(schedStates s0 l).2.1 / (2 * |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|)| = _
+      rw [abs_div, abs_of_pos (mul_pos (by norm_num) ht)]
+    rw [hα]
+    have e : (schedLens s0 n0 (l + 1) : ℝ) ≤ 2 * (schedLens s0 n0 l : ℝ) *
+        |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| := hle
+    calc _ ≤ |(schedStates s0 l).2.1| /
+          (2 * |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) *
+          (2 * (schedLens s0 n0 l : ℝ) *
+            |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) :=
+          mul_le_mul_of_nonneg_left e (by positivity)
+      _ = |(schedStates s0 l).2.1| * (schedLens s0 n0 l : ℝ) := by field_simp
+      _ ≤ _ := h1
+
+theorem sched_a2_le (s0 : RecipState) (n0 l : ℕ) (h : 0 < schedLens s0 n0 (l + 1)) :
+    |(schedLevel (schedStates s0 l)).a2 (schedStates s0 l)| ≤
+      (|s0.2.1| * (n0 : ℝ)) ^ 2 / (4 * (schedLens s0 n0 (l + 1) : ℝ) ^ 2) := by
+  have hl : 0 < schedLens s0 n0 l := lt_of_lt_of_le h (schedLens_le_pred s0 n0 l)
+  have hτ := sched_tau_ne s0 n0 l h
+  have hle := schedLens_succ_le (schedStates s0 l) (schedLens s0 n0 l)
+  have hhalf := schedLen_le_half (schedStates s0 l) (schedLens s0 n0 l)
+  have hα := sched_alpha_len s0 n0 l hl
+  have ht : 0 < |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| := abs_pos.mpr hτ
+  have hm0 : (0 : ℝ) < (schedLens s0 n0 (l + 1) : ℝ) := by exact_mod_cast h
+  have hN0 : (0 : ℝ) < (schedLens s0 n0 l : ℝ) := by exact_mod_cast hl
+  have hmN : 2 * (schedLens s0 n0 (l + 1) : ℝ) ≤ (schedLens s0 n0 l : ℝ) := by
+    have : (2 * schedLens s0 n0 (l + 1) : ℕ) ≤ schedLens s0 n0 l := hhalf
+    exact_mod_cast this
+  set t := |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| with ht_def
+  set a := |(schedStates s0 l).2.1| with ha_def
+  set N : ℝ := (schedLens s0 n0 l : ℝ) with hN
+  set m : ℝ := (schedLens s0 n0 (l + 1) : ℝ) with hm
+  set M : ℝ := |s0.2.1| * (n0 : ℝ) with hM
+  have hmt : m ≤ 2 * N * t := hle
+  have hab : |(schedLevel (schedStates s0 l)).a2 (schedStates s0 l)| = a ^ 2 / (4 * t) := by
+    unfold RecipLevel.a2
+    rw [abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4), abs_of_nonneg (sq_nonneg _),
+      ← sq_abs]
+  rw [hab, div_le_div_iff₀ (by positivity) (by positivity)]
+  have ha0 : 0 ≤ a := abs_nonneg _
+  have h1 : a ^ 2 * (m * m) ≤ a ^ 2 * (m * (2 * N * t)) :=
+    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hmt hm0.le) (sq_nonneg a)
+  have h2 : a ^ 2 * (m * (2 * N * t)) ≤ a ^ 2 * (N * N * t) := by
+    calc a ^ 2 * (m * (2 * N * t)) = (a ^ 2 * N * t) * (2 * m) := by ring
+      _ ≤ (a ^ 2 * N * t) * N := mul_le_mul_of_nonneg_left hmN (by positivity)
+      _ = a ^ 2 * (N * N * t) := by ring
+  have h3 : a ^ 2 * N ^ 2 ≤ M ^ 2 := by
+    have := pow_le_pow_left₀ (by positivity) hα 2
+    rwa [mul_pow] at this
+  have h4 : t * (a ^ 2 * N ^ 2) ≤ t * M ^ 2 := mul_le_mul_of_nonneg_left h3 ht.le
+  nlinarith [h1, h2, h4]
+
+theorem sched_inv_sq_sum (s0 : RecipState) (n0 : ℕ) :
+    ∀ L, 0 < schedLens s0 n0 L →
+      ∑ l ∈ range L, 1 / (schedLens s0 n0 (l + 1) : ℝ) ^ 2 ≤ (4 / 3) / (schedLens s0 n0 L : ℝ) ^ 2 := by
+  intro L
+  induction L with
+  | zero => intro h; simp; positivity
+  | succ L ih =>
+    intro hL
+    have hL' : 0 < schedLens s0 n0 L := lt_of_lt_of_le hL (schedLens_le_pred s0 n0 L)
+    have h1 := ih hL'
+    have hhalf := schedLen_le_half (schedStates s0 L) (schedLens s0 n0 L)
+    have hb : (0 : ℝ) < schedLens s0 n0 (L + 1) := by exact_mod_cast hL
+    have h2b : 2 * (schedLens s0 n0 (L + 1) : ℝ) ≤ schedLens s0 n0 L := by
+      exact_mod_cast hhalf
+    rw [sum_range_succ]
+    have : (4 / 3) / (schedLens s0 n0 L : ℝ) ^ 2 ≤ (1 / 3) / (schedLens s0 n0 (L + 1) : ℝ) ^ 2 := by
+      rw [div_le_div_iff₀ (by positivity) (by positivity)]
+      nlinarith
+    have e : (4 / 3) / (schedLens s0 n0 (L + 1) : ℝ) ^ 2 =
+        (1 / 3) / (schedLens s0 n0 (L + 1) : ℝ) ^ 2 + 1 / (schedLens s0 n0 (L + 1) : ℝ) ^ 2 := by
+      field_simp; ring
+    linarith
+
+/-- **Size of `β`.**  If the last length is positive then
+`|Σ_{l<L} α_l²/(4τ'_l)| ≤ (|α₀| n₀)² / (3 n_L²)`. -/
+theorem sched_beta_abs_le (s0 : RecipState) (n0 L : ℕ) (hL : 0 < schedLens s0 n0 L) :
+    |schedB s0 L| ≤ (|s0.2.1| * (n0 : ℝ)) ^ 2 / (3 * (schedLens s0 n0 L : ℝ) ^ 2) := by
+  unfold schedB
+  have hpos : ∀ l ∈ range L, 0 < schedLens s0 n0 (l + 1) := by
+    intro l hl
+    exact lt_of_lt_of_le hL (schedLens_anti s0 n0 (by have := mem_range.mp hl; omega))
+  calc |∑ l ∈ range L, (schedLevel (schedStates s0 l)).a2 (schedStates s0 l)|
+      ≤ ∑ l ∈ range L, |(schedLevel (schedStates s0 l)).a2 (schedStates s0 l)| :=
+        abs_sum_le_sum_abs _ _
+    _ ≤ ∑ l ∈ range L, ((|s0.2.1| * (n0 : ℝ)) ^ 2 / 4) * (1 / (schedLens s0 n0 (l + 1) : ℝ) ^ 2) := by
+        apply sum_le_sum
+        intro l hl
+        have := sched_a2_le s0 n0 l (hpos l hl)
+        calc _ ≤ _ := this
+          _ = _ := by field_simp
+    _ = ((|s0.2.1| * (n0 : ℝ)) ^ 2 / 4) * ∑ l ∈ range L, 1 / (schedLens s0 n0 (l + 1) : ℝ) ^ 2 :=
+        (mul_sum _ _ _).symm
+    _ ≤ ((|s0.2.1| * (n0 : ℝ)) ^ 2 / 4) * ((4 / 3) / (schedLens s0 n0 L : ℝ) ^ 2) :=
+        mul_le_mul_of_nonneg_left (sched_inv_sq_sum s0 n0 L hL) (by positivity)
+    _ = _ := by field_simp
+
 end ThreeTen
 end DirichletDivisor
