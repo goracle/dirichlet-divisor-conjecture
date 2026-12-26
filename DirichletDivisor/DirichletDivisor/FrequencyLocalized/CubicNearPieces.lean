@@ -264,6 +264,9 @@ theorem pole_gap_one (s : ℕ) (hs1 : 1 ≤ s) :
 theorem lemma53_near_explicit (s l : ℕ) (hs1 : 1 ≤ s) (a b t w z R : ℝ) (hwz : w ≤ z)
     (hR : ∀ x ∈ Set.Icc w z, |x| ≤ R) (η : ℝ) (hη : 0 < η) :
     ∃ N K D e : ℕ,
+      e = ∑ j ∈ range (l + 1), Nat.clog 2
+        ⌈3 * polePolyL1 K D (l - j + 1) (((-1 : ℝ)) : ℂ) ((((s : ℝ) - 1) / 2 : ℝ) : ℂ) /
+          ((η / (2 * N)) / (1 + ∑ i ∈ range (l + 1), ‖farCoeff l i‖ * (2 * R ^ i)))⌉₊ ∧
       K = s + 1 + ∑ j ∈ range (l + 1),
         (⌈3 * roundConst s (l - j + 1) 1 / ((η / (2 * N)) / (1 + ∑ i ∈ range (l + 1), ‖farCoeff l i‖ * (2 * R ^ i)))⌉₊ + 1) ∧
       D = ∑ j ∈ range (l + 1), (s + 1) * Nat.clog 2 ⌈1 / (tailTarget s (l - j + 1) 1
@@ -284,9 +287,9 @@ theorem lemma53_near_explicit (s l : ℕ) (hs1 : 1 ≤ s) (a b t w z R : ℝ) (h
   set c0 : ℝ := ∑ i ∈ range (l + 1), ‖farCoeff l i‖ * (2 * R ^ i) with hc0
   have hR0 : 0 ≤ R := (abs_nonneg w).trans (hR w ⟨le_rfl, hwz⟩)
   have hc0nn : 0 ≤ c0 := Finset.sum_nonneg fun i _ => by positivity
-  obtain ⟨K, D, e, hsK, hKpos, hKf, hDf, -, hP⟩ := explicitParams_exists s l (((s : ℝ) - 1) / ((s : ℝ) + 1)) 1
+  obtain ⟨K, D, e, hsK, hKpos, hKf, hDf, hef, hP⟩ := explicitParams_exists s l (((s : ℝ) - 1) / ((s : ℝ) + 1)) 1
     (((-1 : ℝ)) : ℂ) ((((s : ℝ) - 1) / 2 : ℝ) : ℂ) ((η / (2 * N)) / (1 + c0)) (s + 1)
-  refine ⟨N, K, D, e, hKf, ?_, rfl, hKpos, hsK, ?_⟩
+  refine ⟨N, K, D, e, hef, hKf, ?_, rfl, hKpos, hsK, ?_⟩
   · rw [hDf]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [mul_assoc (tailTarget _ _ _ _), pole_gap_one s hs1, mul_one]
@@ -442,6 +445,48 @@ theorem explicit_e_le (s l K D : ℕ) (hs1 : 1 ≤ s) (hK1 : 1 ≤ K) (η : ℝ)
   calc _ ≤ ∑ j ∈ range (l + 1), ((l + 1) * Nat.clog 2 ⌈((D : ℝ) + 1) * ((K : ℝ) + s) ^ D⌉₊ +
         Nat.clog 2 ⌈3 / η⌉₊) := Finset.sum_le_sum this
     _ = _ := by simp
+
+/-- **Lemma 5.3 near evaluation: accuracy `η` with every size and the operation count explicit.**
+With `η' = η/(2N(1+c0))`: `K, D, e` obey the polylog bounds of `explicit_K_le`, `explicit_D_le`,
+`explicit_e_le`, and the `T = 1` operation ledger is at most `nearCostEnvelope` of their sum
+(`c` is the cost of one moment call). -/
+theorem lemma53_near_explicit_cost (s l : ℕ) (hs1 : 1 ≤ s) (a b t w z R : ℝ) (hwz : w ≤ z)
+    (hR : ∀ x ∈ Set.Icc w z, |x| ≤ R) (η : ℝ) (hη : 0 < η) (c : ℕ) :
+    ∃ N K D e : ℕ, N = ⌈Real.pi * |t| * (z - w)⌉₊ +
+      ⌈2 * (((s + 1 : ℕ) : ℝ) * R ^ l * (2 * Real.pi * |t|) * (z - w) ^ 2) / η⌉₊ + 1 ∧
+      0 < K ∧ s ≤ K ∧
+      (∀ η' : ℝ, η' = (η / (2 * N)) / (1 + ∑ i ∈ range (l + 1), ‖farCoeff l i‖ * (2 * R ^ i)) →
+        K ≤ s + 1 + (l + 1) * (⌈3 * (s * (4 * Real.pi) * ((s : ℝ) + (s : ℝ) ^ 2)) / η'⌉₊ + 1) ∧
+        D ≤ (l + 1) * ((s + 1) * Nat.clog 2 ⌈1 + 3 * (1 + (s : ℝ) * (l + 1) * 2 ^ l) / η'⌉₊) ∧
+        e ≤ (l + 1) * ((l + 1) * Nat.clog 2 ⌈((D : ℝ) + 1) * ((K : ℝ) + s) ^ D⌉₊ +
+          Nat.clog 2 ⌈3 / η'⌉₊) ∧
+        nearPartitionTOps N 1 (l + 1) D c ≤ nearCostEnvelope (N + 1 + (l + 1) +
+          (l + 1) * ((s + 1) * Nat.clog 2 ⌈1 + 3 * (1 + (s : ℝ) * (l + 1) * 2 ^ l) / η'⌉₊) + c)) ∧
+      ‖(∫ x in w..z, quadSumF (s + 1) a b x * (((x : ℂ)) ^ l * unitPhase (t * x))) -
+        ∑ i ∈ range N, nearEval K s D e l 1 a b t (w + ((i : ℝ) + 1 / 2) * ((z - w) / N))
+          (w + (i : ℝ) * ((z - w) / N)) (w + ((i : ℝ) + 1) * ((z - w) / N))
+          ((((s : ℝ) - 1) / 2 : ℝ) : ℂ)
+          ⌊(a + 2 * b - (w + ((i : ℝ) + 1) * ((z - w) / N))) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋
+          ⌊(a + 2 * b - (w + (i : ℝ) * ((z - w) / N))) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋‖ ≤ η := by
+  obtain ⟨N, K, D, e, hef, hKf, hDf, hN, hKpos, hsK, hacc⟩ :=
+    lemma53_near_explicit s l hs1 a b t w z R hwz hR η hη
+  refine ⟨N, K, D, e, hN, hKpos, hsK, ?_, hacc⟩
+  intro η' hη'
+  subst hη'
+  have hNpos : (0 : ℝ) < N := by rw [hN]; positivity
+  have hR0 : 0 ≤ R := (abs_nonneg w).trans (hR w ⟨le_rfl, hwz⟩)
+  have hc0 : 0 ≤ ∑ i ∈ range (l + 1), ‖farCoeff l i‖ * (2 * R ^ i) :=
+    Finset.sum_nonneg fun i _ => by positivity
+  have hpos : 0 < (η / (2 * N)) / (1 + ∑ i ∈ range (l + 1), ‖farCoeff l i‖ * (2 * R ^ i)) := by
+    positivity
+  have hD : D ≤ (l + 1) * ((s + 1) * Nat.clog 2 ⌈1 + 3 * (1 + (s : ℝ) * (l + 1) * 2 ^ l) /
+      ((η / (2 * N)) / (1 + ∑ i ∈ range (l + 1), ‖farCoeff l i‖ * (2 * R ^ i)))⌉₊) :=
+    hDf.le.trans (explicit_D_le s l _ hpos)
+  refine ⟨hKf.le.trans (explicit_K_le s l _ hpos), hD, ?_, ?_⟩
+  · rw [hef]
+    exact explicit_e_le s l K D hs1 hKpos _ hpos
+  · exact (lemma53_near_explicit_ops s l c N D).trans
+      (nearCostEnvelope_mono (by omega))
 
 end ThreeTen
 end DirichletDivisor
