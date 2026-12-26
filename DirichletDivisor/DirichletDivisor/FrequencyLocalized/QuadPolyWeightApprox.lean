@@ -115,5 +115,61 @@ theorem ray_coeff_norm_le (β m0 : ℝ) (hm : 0 < m0) (k : ℕ) :
           rw [mul_pow, pow_succ (2 * Real.pi) k]; ring
         rw [this]; field_simp
 
+/-- **Far-region approximation.**  On a `y`-interval where `m(y) = m0 + s(y-y1) ≥ m0 > 0`, the weighted
+integral of the finite window integral `∫₀^w e(-m(y)x - βx²)dx` is approximated by a combination of
+the polynomial moments `∫ Φ (s(y-y1))^k`, with error exponentially small in `N` when `L < m0`. -/
+theorem far_window_approx (Φ : ℝ → ℂ) (B : ℝ) (a b β w m0 y1 s L : ℝ) (N : ℕ) (ε : ℕ → ℝ)
+    (hΦ : Continuous Φ) (hΦB : ∀ y ∈ Set.Icc a b, ‖Φ y‖ ≤ B) (hab : a ≤ b)
+    (hβ : 0 < β) (hw : 0 ≤ w) (hm : 0 < m0)
+    (hP : ∀ y ∈ Set.Icc a b, 0 ≤ s * (y - y1)) (hL : ∀ y ∈ Set.Icc a b, s * (y - y1) ≤ L)
+    (hv : ∀ k ∈ Finset.range N, ∃ v : ℂ, ‖(∫ y in a..b, Φ y * ((s * (y - y1) : ℝ) : ℂ) ^ k) - v‖ ≤ ε k) :
+    ∃ V : ℂ, ‖(∫ y in a..b, Φ y * ∫ x in (0 : ℝ)..w,
+        quadPhase (-(m0 + s * (y - y1))) β (x : ℂ)) - V‖ ≤
+      B * (b - a) * ((1 / (Real.sqrt 2 * Real.pi * (2 * β * w + m0)) +
+          1 / (2 * Real.pi * (2 * β * w + m0))) + L ^ N / (2 * Real.pi * m0 ^ (N + 1))) +
+        ∑ k ∈ Finset.range N, ε k / (2 * Real.pi * m0 ^ (k + 1)) := by
+  choose! v hv' using hv
+  set c : ℕ → ℂ := fun k => (-Complex.I) * (((-(2 * Real.pi)) ^ k / (k.factorial : ℝ) : ℝ) : ℂ) *
+    rayMoment β m0 k with hc
+  refine ⟨∑ k ∈ Finset.range N, c k * v k, ?_⟩
+  have hFc : Continuous fun y : ℝ => ∫ x in (0 : ℝ)..w,
+      quadPhase (-(m0 + s * (y - y1))) β (x : ℂ) := by
+    refine intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' ?_ 0 w
+    have : Continuous fun p : ℝ × ℝ => quadPhase (-(m0 + s * (p.1 - y1))) β (p.2 : ℂ) :=
+      (by unfold quadPhase; fun_prop)
+    exact this
+  have hmain := integral_poly_weighted_approx Φ
+    (fun y => ∫ x in (0 : ℝ)..w, quadPhase (-(m0 + s * (y - y1))) β (x : ℂ))
+    (fun y => ((s * (y - y1) : ℝ) : ℂ)) a b hab N c v ε B
+    ((1 / (Real.sqrt 2 * Real.pi * (2 * β * w + m0)) +
+          1 / (2 * Real.pi * (2 * β * w + m0))) + L ^ N / (2 * Real.pi * m0 ^ (N + 1)))
+    hΦ hFc (by fun_prop) hΦB ?_ hv'
+  · refine hmain.trans (add_le_add le_rfl (Finset.sum_le_sum (fun k hk => ?_)))
+    have hεk : 0 ≤ ε k := (norm_nonneg _).trans (hv' k hk)
+    calc ‖c k‖ * ε k ≤ 1 / (2 * Real.pi * m0 ^ (k + 1)) * ε k :=
+          mul_le_mul_of_nonneg_right (ray_coeff_norm_le β m0 hm k) hεk
+      _ = ε k / (2 * Real.pi * m0 ^ (k + 1)) := by ring
+  · intro y hy
+    have hu := hP y hy
+    have hT := window_ray_taylor m0 (s * (y - y1)) β w N hm hu hβ hw
+    have hpoly : (∑ k ∈ Finset.range N, c k * (((s * (y - y1) : ℝ) : ℂ)) ^ k) =
+        (-Complex.I) * ∑ k ∈ Finset.range N,
+          (((-(2 * Real.pi * (s * (y - y1)))) ^ k / (k.factorial : ℝ) : ℝ) : ℂ) * rayMoment β m0 k := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl (fun k _ => ?_)
+      simp only [hc]
+      have e : (-(2 * Real.pi * (s * (y - y1)))) ^ k = (-(2 * Real.pi)) ^ k * (s * (y - y1)) ^ k := by
+        rw [← mul_pow]; ring_nf
+      rw [e]
+      push_cast
+      ring
+    rw [hpoly]
+    refine hT.trans (add_le_add ?_ ?_)
+    · have hge : 2 * β * w + m0 ≤ 2 * β * w + (m0 + s * (y - y1)) := by linarith
+      have hpos : 0 < 2 * β * w + m0 := by positivity
+      gcongr
+    · exact div_le_div_of_nonneg_right
+        (pow_le_pow_left₀ hu (hL y hy) N) (by positivity)
+
 end ThreeTen
 end DirichletDivisor
