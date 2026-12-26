@@ -169,3 +169,12 @@ Assembly plan for θ<0, p(y)=α+s y (s=|θ|), window w, g = central half-width:
   B,D: |p|≤g or |p-2βw|≤g: trivial bound |W|≤4/√β, length 2g/s (g≈ε s√β/(8K^j) so error ≤ε).
 Needed identities: tail  W₀(p)=V(p)-E(p)V(p-2βw);  V(q)+V(-q)=G(q);  reflection.
 Regime needed for finite-window term B·len·W/(2βw+m): βw ≳ K^{j+1}/ε.
+
+## Route (B) status: assembly done (QuadLargeBetaHP)
+
+`lb_large_beta_hp` assembles the θ<0 integral over [0,K] from five clipped pieces
+(A ray sweep, central strip, C Gaussian peak with two ray sweeps, central strip, E reflected sweep)
+into a single `∃ V` with an explicit sum of `sweepErr` terms, central strip terms B·len·4/√β,
+the Gaussian oracle term √(1/2β)·εG, and the finite-window remainder 2B·len/(2βw').
+Open: the regime choice (g, w', N, εo) making the total ≤ target, then a θ<0 wrapper
+replacing `lemma55_large_beta_neg_all` where the precision is needed, then WP4 closure.
