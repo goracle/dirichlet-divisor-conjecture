@@ -1,0 +1,82 @@
+# Roadmap: middle modes ($(\log N)^C<h\le 2H$)
+
+Current-state document, not a log (history is in git). Overall 3/10 context: `3-10_roadmap.md`.
+Details of the Hiary plan: `3-10_hiary_formalization_plan.md`, `3-10_lemma55_evaluation_plan.md`.
+Modules live in `DirichletDivisor/FrequencyLocalized/`. Effort estimate: **~55% by effort, ~70% by statement count**
+(the notes' estimate, not recomputed). Verify with a full `lake build` before trusting any "done".
+
+## 1. What the band must deliver
+
+On each dyadic shell $X_0\le X\le Y$, columns split into blocks $a=B+k$ of length $K_X=\lfloor X/R\rfloor$.
+For each of $\le 2H$ harmonics and $O(R\log N)$ blocks, evaluate $D+1=24\log_2N+7694$ prefix moments
+$$\mu_m=\sum_{k<K}(k/K)^m\,e\big(q_1k/K+q_2k^2/K^2+q_3k^3/K^3\big),\qquad |q_3|\le 2K,$$
+to accuracy $\varepsilon=\texttt{midEvalEps}$ in polylog time. That gives $2HR\cdot N^{o(1)}=N^{3/10+o(1)}$.
+Error ledger, call count, coefficient mass, key range, and the ceil/floor half split are done.
+
+**Target statement** (the only consumer interface, do not change it):
+`midEvaluatorFamily_of_paper` (`MidEvaluatorOfPaper`) needs a concrete $G$ with
+`∀ N ≥ 2^36, PaperCubicAccuracy (G N) (midEvalEps N N / 2)` (def in `CubicHalfRecombine`), plus polylog cost.
+$$\texttt{paperCubicSum}\to\int_x \texttt{quadSumF}(a,b,x)\cdot\texttt{cubicSumW}(j,x,c)\,dx\to\texttt{cubicEMMain}$$
+via frequency decoupling (`CubicDecouple`, `CubicXSplit`), where the main term is an Airy-type integral
+(5.27) (`CubicEMAiryBridge`), the $x$-integral is assembled by `CubicIntervalAssembly`, and `quadSumF` is handled by the quadratic ($q_3=0$) route.
+
+## 2. Done (not tracked further)
+
+Lemmas 5.1–5.4; Lemma 5.3 explicit in both regimes (`CubicLemma53Closed`); the Airy (5.27) evaluator in the paper's regime
+(`AiryBoundedSel`, no dispatcher, ledger in `AiryLedgerPolylog`); Lemma 5.5 reductions for $\beta\le L$ (`QuadI1*`, `QuadI2*`,
+`Lemma55SmallBeta`) and $\beta\ge L$ (`QuadWindow*`, `Lemma55LargeBand`) and `Lemma55FamilySum`; cubic saddle total error;
+table size, off-grid Taylor interpolation, query cost, radix-two FFT row; Phase 1 (4.5)–(4.9) chain through `CubicPhase1Bridge` / `CubicPhase1Stop2`;
+Phase 2 via the exact theta reduction (`TruncatedThetaReduction`, `QuadSumFTheta`) and the Mordell Chebyshev value-only oracle chain
+through `MordellPhase2Pieces` / `QuadOuterPolyGlue` (middle of the fractional range only).
+
+## 3. Open work packages (in dependency order)
+
+**WP1. Reciprocity iteration (4.13)–(4.16) → Lemma 5.5 inputs. Main missing glue.**
+Iterate the quadratic-reciprocity step on $G_0=F(K;a+\alpha x,b)$ *before* any $x$-expansion, producing terms
+$D_l\,e(-\alpha_{1,l}x-\alpha_{2,l}x^2)\,R(K_l,a_l+\alpha_l x,b_l)$ with $\beta=\alpha_{2,m_0}$. Needed: $D_l,\alpha_{1,l},\alpha_{2,l}$ bookkeeping, remainders $R_m$,
+a stopping rule. `thetaSum_reduction` is exact for all real $z$ and all lengths, with no floor condition, so Hiary's C3 is probably unnecessary; check before copying C1–C3.
+Targets: `quadOuterTermLin`, `Lemma55*`. Done when: the main loop (C1 fails, $K_{m_0}>\Lambda$) yields explicit Lemma 5.5 integrals with the ranges Lemma 5.5 requires.
+
+**WP2. $x$-side remainder shapes and the edge bands.** Depends on WP1.
+- Split $[-1/4,1/4)$ into $\le4$ pieces where floor/ceil are constant; write the remainder as $O(\Lambda)$ terms of shapes (4.20) $x^r$, $x^re(\alpha xK)$, Gaussians, (4.21) boundary integrals, (4.22) explicit exponentials in $\omega$. Plain $x^r$ weights ($r=O(\log K)$) go straight to Lemma 5.5; (4.21) needs the dyadic Taylor (4.23) (`DyadicTaylor`, $1/(A+x)$).
+- **Edge $|u|\to1/2$ (genuinely open, not started).** The Chebyshev chain needs $\omega$ bounded away from 0 and 1; $K(u)$ has a near-pole $1/(2\pi\theta(u+1/2))$ for small $\sigma$, so no $\sigma$-uniform polynomial bound exists. Peel the $l=0$ Watson term and its mirror analytically
+  (`halfApprox`, `MordellSeries`, `MordellHalfFixedPoint`), Chebyshev-approximate the smooth remainder, keep the singular piece as a rational weight in $x$. First lemma: a $\sigma$-uniform bound for $M_0(u)-2\overline\theta\,E(\sigma,u+1/2)$ on a strip reaching past $u=-1/2$. Then the complex-slope $\mathrm{quadPhase}$ (check `QuadOuter*` generality).
+- `ThetaNormalize` integer-shift breakpoints for $z=a+\alpha x$.
+
+**WP3. Lemma 5.5 as one packaged, polylog statement.** Mostly parallel to WP1.
+Both branches exist; missing: one explicit `lemma55_explicit` that instantiates the Airy/saddle regime hypotheses with the paper's ranges
+($\Delta\ge\Lambda$, $\eta_4=O(1)$, $\eta_3=O(K_1^3)$), shows masses/orders are polylog (`R, m', T, N`), and states the output cut points. Check what `Lemma55FamilySum` already delivers before writing.
+Include: the $\beta\ge L$ window tiling (which $(a,d)$ tile $[0,K]$, the gaps), and that Lemma 5.5's cut points never fall inside an Airy window (otherwise only the trivial window bound applies).
+
+**WP4. Phase 1 evaluator data and parameters.** Depends on WP1.
+Endpoint tables $T$: cost them through `QuadraticPrefixMoment` + the quadratic evaluator with explicit counts. `CubicLemma53Cost` does **not** apply (`lemma53_closed` needs $s\le l$; Phase 1 pieces have $K_i$ terms with $l=O(\log K)$); accuracy of $T$ is fine (`CubicPhase1Table`, `lemma53_near_accuracy`).
+Also: per-level $\varepsilon,M,\eta,\delta$; the $\Lambda$ condition $4M+j\le K/4$; $O(\log K)$ levels × $O(\nu)$ terms; instantiate $V_k$ in the boundary stop with the real `nearEval` sums.
+
+**WP5. Assemble $G$ and prove `PaperCubicAccuracy`.** Depends on WP1–4.
+The EM main term (via `CubicEMAiryBridge`), the two endpoint terms and $2M$ Bernoulli terms of `cubicEMMain` (closed-form derivatives of $(y/K)^je(cy^3+xy)$ at $0,K$; needs an operation count and rounding only), the $x$-integral assembly over $[u,v]$, and the Theorem 2.2 statement as one evaluator with error $2^{-p}$.
+
+**WP6. Bit-cost model (risk R5).** Can start now on finished pieces.
+- Real-arithmetic operation counts → certified bit operations for the Airy/saddle ingredients (rounding propagation `saddleApprox_rounding_err` exists; `airyLinApprox` rounding does not).
+- Precision: per-integral accuracy must be $\varepsilon\sim e^{-c\nu}$ in the $\beta\le L$ branch ($I_2$ weight mass reaches $e^{2\pi|\beta|}$); budget $O(\nu)$ extra bits per word. The $\beta\ge L$ branch is the cheap one ($\|F_\infty\|\sim\beta^{-1/2}$).
+- Extra working precision $O(n\log K)$ from the Phase 2 size recurrence (benign: polylog bits, not a quasi-polynomial operation count).
+- Mordell evaluator costs: the Chebyshev route needs $n,p=O(\log 1/\varepsilon)$; carry the node-evaluation cost.
+- Closed already: query-coefficient widths (`CubicQueryCoeffWidth`, $e+3$ bits).
+
+**WP7. Precomputation table (risk R3).** Independent of WP1–5.
+Shell bookkeeping is done (`CubicTableBudget`, `MidHiaryTableBudget`: $\sum_X K_X^{4\mu_X}\le J+18N^{4/15}$, six-grid counts under Hiary's three table-dimension inequalities). Unproved:
+FFT fill operation count and its width contract (`CubicTableFillBitCost` still carries entries up to $2^TK^l$ as a hypothesis), interpolation runtime, certified bit operations.
+
+**WP8. Close the contract.** Apply `midEvaluatorFamily_of_paper` to the concrete $G$; discharge its polylog `cost` hypothesis from WP4–7.
+
+## 4. Open question to settle first
+
+The notes disagree on Lemma 5.6: one says the $x\to\infty$ incomplete-Gamma step and its reduction to $O(\nu)$ quadratic sums are unformalized; a later note says only the uniform/tail bounds (`quad_uniform_interval_le`, `quad_tail_converges`) exist and are already what the $\beta\ge L$ windows use. Decide whether the sum extension (5.34) is needed in the final assembly. If so, add it as a work package under WP3.
+
+## 5. Order of attack
+
+1. WP1 and WP2's edge-band lemma first: they are the only real research risk, and WP4/WP5 wait on them.
+2. WP3, WP6 and WP7 in parallel; they touch separate files.
+3. WP4 → WP5 → WP8.
+
+**Fallback (unverified):** an elementary route (finer subblock splitting of the low-band absorption, no Hiary) costs $H^{4/3}(N/X_0)^{1/3}$ in this band and
+re-balances to exponent $11/36\approx0.3056$ ($H=N^{1/18}$, $X_0=N^{11/36}$, $Y=N^{13/36}$). It misses 3/10; keep only if WP1–2 stall.
