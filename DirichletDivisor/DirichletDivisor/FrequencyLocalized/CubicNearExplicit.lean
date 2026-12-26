@@ -1,22 +1,19 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.CubicParamExplicit
+public import DirichletDivisor.FrequencyLocalized.CubicParamChoice
 
 @[expose] public section
 
 set_option linter.style.whitespace false
 
 /-!
-# Explicit near-partition parameters (Hiary Lemma 5.3, near part; WP C7)
+# WP4: explicit near partition (no `s ≤ l` restriction)
 
-`near_partition_accuracy` in `CubicParamChoice` produces `N, K, D, e` by existential choice.
-Here the number of pieces is explicit,
-
-  `N ≥ ⌈π|t|(z-w)⌉ + ⌈2A/η⌉ + 1`,  `A = (s+1) R^l 2π|t| (z-w)²`  (so `N = O(1/η)`),
-
-and `(K, D, e)` is any triple meeting `ExplicitParams` for the zero-frequency far budgets of the
-`N` pieces at target `η/(2N)`, with the halving time `m = s` of the pole ratio
-`ρ = (s-1)/(s+1)` (`neg_one_halving`).
+`near_partition_accuracy` hides `N, K, D, e` behind existentials.  Here `N` is the explicit
+`⌈π|t|(z-w)⌉ + ⌈2A/η⌉ + 1` and `(K, D, e)` are any triple satisfying `ExplicitParams`
+(`far_budget_explicit`) on every piece, so the Phase 1 endpoint table cost is `N` pieces of
+`zfEval` at `(K, D, e)` with explicit sizes.
 -/
 
 open Finset
@@ -24,57 +21,22 @@ open Finset
 namespace DirichletDivisor
 namespace ThreeTen
 
-/-- The pole ratio `(s-1)/(s+1)` halves in `s` steps. -/
-theorem neg_one_halving (s : ℕ) (hs1 : 1 ≤ s) :
-    (((s : ℝ) - 1) / ((s : ℝ) + 1)) ^ s ≤ 1 / 2 := by
-  have hs : (1 : ℝ) ≤ s := by exact_mod_cast hs1
-  have hpos : (0 : ℝ) < (s : ℝ) + 1 := by linarith
-  have hρ0 : 0 ≤ ((s : ℝ) - 1) / ((s : ℝ) + 1) := div_nonneg (by linarith) hpos.le
-  have hρexp : ((s : ℝ) - 1) / ((s : ℝ) + 1) ≤ Real.exp (-(2 / ((s : ℝ) + 1))) := by
-    have h := Real.add_one_le_exp (-(2 / ((s : ℝ) + 1)))
-    have e : ((s : ℝ) - 1) / ((s : ℝ) + 1) = -(2 / ((s : ℝ) + 1)) + 1 := by
-      field_simp <;> ring
-    linarith
-  have h1 : (((s : ℝ) - 1) / ((s : ℝ) + 1)) ^ s ≤ Real.exp (-(2 / ((s : ℝ) + 1))) ^ s :=
-    pow_le_pow_left₀ hρ0 hρexp s
-  have h2 : Real.exp (-(2 / ((s : ℝ) + 1))) ^ s =
-      Real.exp ((s : ℝ) * (-(2 / ((s : ℝ) + 1)))) := (Real.exp_nat_mul _ _).symm
-  have h3 : (s : ℝ) * (-(2 / ((s : ℝ) + 1))) ≤ -1 := by
-    have : (1 : ℝ) ≤ (s : ℝ) * (2 / ((s : ℝ) + 1)) := by
-      rw [← mul_div_assoc, le_div_iff₀ hpos]
-      linarith
-    linarith
-  have h4 : Real.exp ((s : ℝ) * (-(2 / ((s : ℝ) + 1)))) ≤ Real.exp (-1) :=
-    Real.exp_le_exp.2 h3
-  have h5 : Real.exp (-1) ≤ 1 / 2 := by
-    have h := Real.add_one_le_exp (1 : ℝ)
-    have hpos1 : 0 < Real.exp 1 := Real.exp_pos 1
-    rw [Real.exp_neg, inv_eq_one_div, div_le_div_iff₀ hpos1 (by norm_num)]
-    linarith
-  calc (((s : ℝ) - 1) / ((s : ℝ) + 1)) ^ s
-      ≤ Real.exp (-(2 / ((s : ℝ) + 1))) ^ s := h1
-    _ = Real.exp ((s : ℝ) * (-(2 / ((s : ℝ) + 1)))) := h2
-    _ ≤ Real.exp (-1) := h4
-    _ ≤ 1 / 2 := h5
-
-/-- **Explicit near partition.**  With `N` pieces as above and `(K, D, e)` meeting the explicit
-zero-frequency conditions of every piece, the near evaluation is within `η`. -/
 theorem near_partition_explicit (s l : ℕ) (hs1 : 1 ≤ s) (a b t w z R : ℝ) (hwz : w ≤ z)
-    (hR : ∀ x ∈ Set.Icc w z, |x| ≤ R) (η : ℝ) (hη : 0 < η) (N K D e : ℕ)
-    (hNge : ⌈Real.pi * |t| * (z - w)⌉₊ +
+    (hR : ∀ x ∈ Set.Icc w z, |x| ≤ R) (η : ℝ) (hη : 0 < η) (m K D e : ℕ)
+    (hm : (((s : ℝ) - 1) / ((s : ℝ) + 1)) ^ m ≤ 1 / 2) (hsK : s ≤ K) (hKpos : 0 < K)
+    (N : ℕ) (hNge : ⌈Real.pi * |t| * (z - w)⌉₊ +
       ⌈2 * (((s + 1 : ℕ) : ℝ) * R ^ l * (2 * Real.pi * |t|) * (z - w) ^ 2) / η⌉₊ + 1 ≤ N)
-    (hKpos : 0 < K) (hsK : s ≤ K)
     (hP : ∀ i ∈ range N, ∀ j ∈ range (l + 1),
       ExplicitParams s (l - j + 1) (((s : ℝ) - 1) / ((s : ℝ) + 1)) 1 (((-1 : ℝ)) : ℂ)
         ((((s : ℝ) - 1) / 2 : ℝ) : ℂ)
-        (η / (2 * N) / (1 + farWeightSum l (w + (i : ℝ) * ((z - w) / N))
-          (w + ((i : ℝ) + 1) * ((z - w) / N)))) K D e s) :
-    ‖(∫ x in w..z, quadSumF (s + 1) a b x * (((x : ℂ)) ^ l * unitPhase (t * x))) -
-      ∑ i ∈ range N, nearEval K s D e l 1 a b t (w + ((i : ℝ) + 1 / 2) * ((z - w) / N))
-        (w + (i : ℝ) * ((z - w) / N)) (w + ((i : ℝ) + 1) * ((z - w) / N))
-        ((((s : ℝ) - 1) / 2 : ℝ) : ℂ)
-        ⌊(a + 2 * b - (w + ((i : ℝ) + 1) * ((z - w) / N))) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋
-        ⌊(a + 2 * b - (w + (i : ℝ) * ((z - w) / N))) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋‖ ≤ η := by
+        ((η / (2 * N)) / (1 + farWeightSum l (w + (i : ℝ) * ((z - w) / N))
+          (w + ((i : ℝ) + 1) * ((z - w) / N)))) K D e m) :
+      ‖(∫ x in w..z, quadSumF (s + 1) a b x * (((x : ℂ)) ^ l * unitPhase (t * x))) -
+        ∑ i ∈ range N, nearEval K s D e l 1 a b t (w + ((i : ℝ) + 1 / 2) * ((z - w) / N))
+          (w + (i : ℝ) * ((z - w) / N)) (w + ((i : ℝ) + 1) * ((z - w) / N))
+          ((((s : ℝ) - 1) / 2 : ℝ) : ℂ)
+          ⌊(a + 2 * b - (w + ((i : ℝ) + 1) * ((z - w) / N))) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋
+          ⌊(a + 2 * b - (w + (i : ℝ) * ((z - w) / N))) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋‖ ≤ η := by
   classical
   have hR0 : 0 ≤ R := (abs_nonneg w).trans (hR w ⟨le_rfl, hwz⟩)
   set A : ℝ := ((s + 1 : ℕ) : ℝ) * R ^ l * (2 * Real.pi * |t|) * (z - w) ^ 2 with hA
@@ -98,6 +60,7 @@ theorem near_partition_explicit (s l : ℕ) (hs1 : 1 ≤ s) (a b t w z R : ℝ) 
     have h2 := Nat.le_ceil (2 * A / η)
     have h3 : (0 : ℝ) ≤ (⌈Real.pi * |t| * (z - w)⌉₊ : ℝ) := Nat.cast_nonneg _
     linarith
+  -- Taylor-degree hypothesis for `T = 1`.
   have hT : 2 * Real.pi * |t| * (d / 2) / (((1 : ℕ) : ℝ) + 1) ≤ 1 / 2 := by
     have : Real.pi * |t| * d ≤ 1 := by
       have h5 : Real.pi * |t| * d * N ≤ N := by
@@ -107,17 +70,18 @@ theorem near_partition_explicit (s l : ℕ) (hs1 : 1 ≤ s) (a b t w z R : ℝ) 
       nlinarith
     norm_num
     nlinarith
-  obtain ⟨hρ0, hρ1, hτ, -, -⟩ := neg_one_pole_data s hs1
+  -- Zero-frequency parameters, common to all pieces.
+  obtain ⟨hρ0, hρ1, hneg, -, -⟩ := neg_one_pole_data s hs1
   have hη2 : 0 < η / (2 * N) := by positivity
-  have hm := neg_one_halving s hs1
-  have hfam : ∀ i ∈ range N,
-      farBudget K s D e l (((s : ℝ) - 1) / ((s : ℝ) + 1)) 1 (a + 2 * b) b (-1)
-        (w + (i : ℝ) * d) (w + ((i : ℝ) + 1) * d) ((((s : ℝ) - 1) / 2 : ℝ) : ℂ)
-        ⌊(a + 2 * b - (w + ((i : ℝ) + 1) * d)) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋
-        ⌊(a + 2 * b - (w + (i : ℝ) * d)) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋ ≤ η / (2 * N) := by
+  have hfam : ∀ i ∈ range N, farBudget K s D e l (((s : ℝ) - 1) / ((s : ℝ) + 1)) 1 (a + 2 * b) b (-1)
+      (w + (i : ℝ) * d) (w + ((i : ℝ) + 1) * d) ((((s : ℝ) - 1) / 2 : ℝ) : ℂ)
+      ⌊(a + 2 * b - (w + ((i : ℝ) + 1) * d)) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋
+      ⌊(a + 2 * b - (w + (i : ℝ) * d)) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋ ≤ η / (2 * N) := by
     intro i hi
-    exact far_budget_explicit s l _ 1 hρ0 hρ1 s hm zero_le_one (a + 2 * b) b (-1)
-      (w + (i : ℝ) * d) (w + ((i : ℝ) + 1) * d) _ hτ (η / (2 * N)) hη2 K D e (hP i hi)
+    have hc0 : 0 ≤ farWeightSum l (w + (i : ℝ) * d) (w + ((i : ℝ) + 1) * d) :=
+      Finset.sum_nonneg fun j _ => by positivity
+    exact far_budget_explicit s l _ 1 hρ0 hρ1 m hm zero_le_one (a + 2 * b) b (-1) _ _
+      ((((s : ℝ) - 1) / 2 : ℝ) : ℂ) (by exact_mod_cast hneg) (η / (2 * N)) hη2 K D e (hP i hi)
   have hmain := near_partition_eval_error_canonical K s D e l 1 N hKpos hsK hs1 hN a b t w z R hwz hR
     (by simpa [hd] using hT)
     (fun i => ⌊(a + 2 * b - (w + ((i : ℝ) + 1) * d)) * (K : ℝ)⌋) (fun _ => ⌊b * (K : ℝ) ^ 2⌋)
@@ -164,6 +128,7 @@ theorem near_partition_explicit (s l : ℕ) (hs1 : 1 ≤ s) (a b t w z R : ℝ) 
           rw [div_le_iff₀ hη] at hN2
           linarith
         linarith
+
 
 end ThreeTen
 end DirichletDivisor
