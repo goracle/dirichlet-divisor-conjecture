@@ -67,3 +67,35 @@ theorem norm_thetaSum_zero_tau_le (n : ℕ) (z : ℝ) (hz0 : z ≠ 0) (hz : |z| 
 
 end ThreeTen
 end DirichletDivisor
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+/-- **(M, n_L) conditions for the small-β branch.** -/
+theorem sched_beta_le_of_cond (s0 : RecipState) (n0 L : ℕ) (hL : 0 < schedLens s0 n0 L) (Λ : ℝ)
+    (h : (|s0.2.1| * (n0 : ℝ)) ^ 2 ≤ 3 * Λ * (schedLens s0 n0 L : ℝ) ^ 2) :
+    |schedB s0 L| ≤ Λ := by
+  refine (sched_beta_abs_le s0 n0 L hL).trans ?_
+  have hn : (0 : ℝ) < (schedLens s0 n0 L : ℝ) := by exact_mod_cast hL
+  rw [div_le_iff₀ (by positivity)]
+  nlinarith
+
+/-- **(M, n_L) conditions for the large-β branch** (`4√|β| ≤ K`, `θ = 1`): `16 M² ≤ 3 K² n_L²`. -/
+theorem sched_four_sqrt_beta_le (s0 : RecipState) (n0 L : ℕ) (hL : 0 < schedLens s0 n0 L) (K : ℝ)
+    (hK : 0 ≤ K)
+    (h : 16 * (|s0.2.1| * (n0 : ℝ)) ^ 2 ≤ 3 * K ^ 2 * (schedLens s0 n0 L : ℝ) ^ 2) :
+    4 * Real.sqrt |schedB s0 L| ≤ K := by
+  have hb := sched_beta_abs_le s0 n0 L hL
+  have hn : (0 : ℝ) < (schedLens s0 n0 L : ℝ) := by exact_mod_cast hL
+  have h2 : 16 * |schedB s0 L| ≤ K ^ 2 := by
+    have : |schedB s0 L| * (3 * (schedLens s0 n0 L : ℝ) ^ 2) ≤ (|s0.2.1| * (n0 : ℝ)) ^ 2 :=
+      (le_div_iff₀ (by positivity)).mp hb
+    by_contra hc
+    have hc' := not_le.mp hc
+    nlinarith [mul_lt_mul_of_pos_right hc' (by positivity : (0 : ℝ) < 3 * (schedLens s0 n0 L : ℝ) ^ 2)]
+  have : Real.sqrt (16 * |schedB s0 L|) ≤ K := Real.sqrt_le_iff.mpr ⟨hK, h2⟩
+  rwa [Real.sqrt_mul (by norm_num), show Real.sqrt 16 = 4 by
+    rw [show (16 : ℝ) = 4 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]] at this
+
+end ThreeTen
+end DirichletDivisor
