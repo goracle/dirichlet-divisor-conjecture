@@ -2,6 +2,7 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.MordellKernelBase
 public import DirichletDivisor.FrequencyLocalized.MordellKernel
+public import DirichletDivisor.FrequencyLocalized.MordellWatson
 
 @[expose] public section
 
@@ -124,6 +125,62 @@ theorem mordellInt_edge_split (σ s : ℝ) (hσ : 0 < σ) :
   unfold mordellInt edgeE edgeR
   rw [e1, integral_add hR hind, integral_indicator measurableSet_Ioi, integral_const_mul]
   ring
+
+theorem integrable_comp_abs_of_Ioi {f : ℝ → ℝ} (hf : IntegrableOn (fun x => f |x|) (Ioi 0)) :
+    Integrable (fun x => f |x|) := by
+  have int_Iic : IntegrableOn (fun x ↦ f |x|) (Iic 0) := by
+    rw [← Measure.map_neg_eq_self (volume : Measure ℝ)]
+    let m : MeasurableEmbedding fun x : ℝ => -x := (Homeomorph.neg ℝ).measurableEmbedding
+    rw [m.integrableOn_map_iff]
+    simp_rw [Function.comp_def, abs_neg, neg_preimage, neg_Iic, neg_zero]
+    exact Iff.mpr integrableOn_Ici_iff_integrableOn_Ioi hf
+  rw [← integrableOn_univ, ← Iic_union_Ioi (a := (0 : ℝ))]
+  exact int_Iic.union hf
+
+theorem integrable_abs_pow_exp (c : ℝ) (hc : 0 < c) (k : ℕ) :
+    Integrable (fun y : ℝ => |y| ^ k * Real.exp (-(c * |y|))) := by
+  have h1 := integrableOn_real_pow_mul_exp_neg c hc k
+  exact integrable_comp_abs_of_Ioi (f := fun y => y ^ k * Real.exp (-(c * y)))
+    (h1.congr_fun (fun y hy => by simp [abs_of_pos (Set.mem_Ioi.1 hy)]) measurableSet_Ioi)
+
+theorem integral_abs_pow_exp (c : ℝ) (hc : 0 < c) (k : ℕ) :
+    ∫ y : ℝ, |y| ^ k * Real.exp (-(c * |y|)) = 2 * ((k.factorial : ℝ) / c ^ (k + 1)) := by
+  rw [integral_comp_abs (f := fun y => y ^ k * Real.exp (-(c * y))), integral_real_pow_mul_exp_neg c hc k]
+
+/-- The `k`-th Taylor coefficient (in `s`) of the remainder `R_σ` at `s0`. -/
+noncomputable def edgeRcoef (σ s0 : ℝ) (k : ℕ) : ℂ :=
+  mordellTheta * ∫ y : ℝ, ((-(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ))) ^ k / (k.factorial : ℂ)) *
+    edgeRint σ s0 y
+
+theorem norm_edgeRcoef_le (σ s0 : ℝ) (k : ℕ) (hσ : 0 ≤ σ) (hs : |s0| ≤ 1 / 4) :
+    ‖edgeRcoef σ s0 k‖ ≤ 6 * (2 * Real.pi) ^ k / (Real.pi * (Real.sqrt 2 / 2)) ^ (k + 1) := by
+  have hc : 0 < Real.pi * (Real.sqrt 2 / 2) := by positivity
+  have hF : (0 : ℝ) < k.factorial := by exact_mod_cast Nat.factorial_pos k
+  unfold edgeRcoef
+  rw [norm_mul, norm_mordellTheta_one, one_mul]
+  have hb : ∀ y : ℝ, ‖((-(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ))) ^ k / (k.factorial : ℂ)) *
+      edgeRint σ s0 y‖ ≤ (3 * (2 * Real.pi) ^ k / (k.factorial : ℝ)) *
+        (|y| ^ k * Real.exp (-(Real.pi * (Real.sqrt 2 / 2) * |y|))) := by
+    intro y
+    rw [norm_mul, norm_div, norm_pow, norm_neg, norm_mul, norm_mul, norm_mordellTheta_one]
+    simp only [mul_one, Complex.norm_natCast, Complex.norm_real, Real.norm_eq_abs]
+    have h1 := norm_edgeRint_le σ s0 y hσ hs
+    have h2 : ‖(2 : ℂ) * (Real.pi : ℂ)‖ = 2 * Real.pi := by
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos]; simp
+    rw [h2]
+    have e : (2 * Real.pi * |y|) ^ k / (k.factorial : ℝ) * ‖edgeRint σ s0 y‖ ≤
+        (2 * Real.pi * |y|) ^ k / (k.factorial : ℝ) * (3 * Real.exp (-(Real.pi * (Real.sqrt 2 / 2)) * |y|)) :=
+      mul_le_mul_of_nonneg_left h1 (by positivity)
+    refine e.trans (le_of_eq ?_)
+    rw [mul_pow]
+    have : -(Real.pi * (Real.sqrt 2 / 2)) * |y| = -(Real.pi * (Real.sqrt 2 / 2) * |y|) := by ring
+    rw [this]; ring
+  have hint := (integrable_abs_pow_exp _ hc k).const_mul (3 * (2 * Real.pi) ^ k / (k.factorial : ℝ))
+  have hI := norm_integral_le_of_norm_le hint (Filter.Eventually.of_forall hb)
+  refine hI.trans (le_of_eq ?_)
+  rw [integral_const_mul, integral_abs_pow_exp _ hc k]
+  field_simp
+  norm_num
 
 end ThreeTen
 end DirichletDivisor
