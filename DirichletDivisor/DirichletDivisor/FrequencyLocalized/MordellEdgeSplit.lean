@@ -872,5 +872,30 @@ theorem edgeEcoef_rec (σ s : ℝ) (hσ : 0 < σ) (hs : 0 ≤ s) (k : ℕ) :
         rw [key]
     _ = _ := by field_simp; ring
 
+/-- Exact polynomial recentering: `Σ_{k<n} a_k (d+y)^k = Σ_{j<n} b_j y^j` with
+`b_j = Σ_{j≤k<n} a_k C(k,j) d^{k-j}`. -/
+theorem recenter_poly (a : ℕ → ℂ) (d y : ℂ) (n : ℕ) :
+    ∑ k ∈ Finset.range n, a k * (d + y) ^ k =
+      ∑ j ∈ Finset.range n, (∑ k ∈ Finset.Ico j n, a k * (k.choose j : ℂ) * d ^ (k - j)) * y ^ j := by
+  have h1 : ∀ k ∈ Finset.range n, a k * (d + y) ^ k =
+      ∑ j ∈ Finset.range (k + 1), a k * (k.choose j : ℂ) * d ^ (k - j) * y ^ j := by
+    intro k _
+    rw [add_comm d y, add_pow, Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun j _ => ?_)
+    ring
+  rw [Finset.sum_congr rfl h1]
+  simp_rw [Finset.sum_mul]
+  rw [Finset.sum_sigma', Finset.sum_sigma']
+  refine Finset.sum_bij' (fun x _ => ⟨x.2, x.1⟩) (fun x _ => ⟨x.2, x.1⟩) ?_ ?_ ?_ ?_ ?_
+  · rintro ⟨k, j⟩ h
+    simp only [Finset.mem_sigma, Finset.mem_range, Finset.mem_Ico] at h ⊢
+    omega
+  · rintro ⟨j, k⟩ h
+    simp only [Finset.mem_sigma, Finset.mem_range, Finset.mem_Ico] at h ⊢
+    omega
+  · rintro ⟨k, j⟩ _; rfl
+  · rintro ⟨j, k⟩ _; rfl
+  · rintro ⟨k, j⟩ _; rfl
+
 end ThreeTen
 end DirichletDivisor
