@@ -180,5 +180,19 @@ theorem centralNr_le (σ u0 δ : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) :
   push_cast
   linarith
 
+/-- Real-valued form of `mordellWinOps`, for combining with the real bounds on `N` and `nr`. -/
+theorem mordellWinOps_cast (N nr : ℕ) :
+    (mordellWinOps N nr : ℝ) = (N : ℝ) * (20 * ((nr : ℝ) + 1) + 44) + 10 := by
+  unfold mordellWinOps mordellCoefOps
+  push_cast; ring
+
+/-- Real-valued form of `schedOps`. -/
+theorem schedOps_cast (L W N Nd nr : ℕ) :
+    (schedOps L W N Nd nr : ℝ) =
+      2 * L * ((W : ℝ) * N * ((Nd : ℝ) * (20 * ((nr : ℝ) + 1) + 44) + 10) + 10) + 10 := by
+  unfold schedOps levelOps
+  push_cast
+  rw [mordellWinOps_cast]
+
 end ThreeTen
 end DirichletDivisor
