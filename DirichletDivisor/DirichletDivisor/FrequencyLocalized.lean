@@ -251,6 +251,7 @@ import DirichletDivisor.FrequencyLocalized.Phase1LeadExplicit
 import DirichletDivisor.FrequencyLocalized.RayMomentValue
 import DirichletDivisor.FrequencyLocalized.RayMomentExplicit
 import DirichletDivisor.FrequencyLocalized.QuadLbCalls
+import DirichletDivisor.FrequencyLocalized.QuadCallCounts
 import DirichletDivisor.FrequencyLocalized.RayMomentExists
 import DirichletDivisor.FrequencyLocalized.QuadPolyWeightValue
 import DirichletDivisor.FrequencyLocalized.QuadFarAiryValue
