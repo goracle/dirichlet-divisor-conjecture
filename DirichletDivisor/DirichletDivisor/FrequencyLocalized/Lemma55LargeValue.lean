@@ -2,6 +2,7 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.QuadWindowCut
 public import DirichletDivisor.FrequencyLocalized.Lemma55LargeSharp
+public import DirichletDivisor.FrequencyLocalized.Lemma55LargeSharpNeg
 
 @[expose] public section
 
@@ -220,6 +221,177 @@ theorem lemma55_large_value_pos (η α β θ c K w ε εA g : ℝ) (hgdef : g = 
     have h1 := quadWindow_far_value η α β θ c K w εA j hβ hK.le g g 0 K hg hg le_rfl hK.le le_rfl
       (far_cond_of_right α θ g 0 K hθ hK.le (by linarith))
       (far_cond_of_right (α - 2 * β * w) θ g 0 K hθ hK.le (by linarith)) V1 V2 hA1 hA2
+    rw [sub_zero] at h1
+    linarith
+
+
+/-- The explicit value for `θ < 0`. -/
+noncomputable def lemma55LargeValNeg (α β θ w K g : ℝ) (V1 V2 : ℝ → ℝ → ℂ) : ℂ :=
+  if α < 2 * β * w + g then
+    (if θ * K < α + g then
+      (if α + g < 0 then
+        (if (α - 2 * β * w) - g < θ * K then 0
+          else winVal β α w (V1 ((α - g) / θ) K) (V2 (((α - 2 * β * w) - g) / θ) K))
+      else
+        (if (α - 2 * β * w) - g < θ * K then 0
+          else winVal β α w (V1 (((α - 2 * β * w) - g) / θ) K) (V2 (((α - 2 * β * w) - g) / θ) K)))
+    else 0)
+  else winVal β α w (V1 0 K) (V2 0 K)
+
+/-- **Lemma 5.5, `β ≥ L`, `θ < 0`, whole range, value explicit.** -/
+theorem lemma55_large_value_neg (η α β θ c K w ε εA g : ℝ) (hgdef : g = quadCut β θ K) (j : ℕ)
+    (hβ : 0 < β) (hK : 0 < K) (hθ : θ < 0) (hw : 0 ≤ w) (hε : 0 < ε) (hεA : 0 ≤ εA)
+    (h4 : 4 * Real.sqrt β ≤ K * |θ|)
+    (hcond : 64 * K ^ (2 * j + 6) ≤ ε ^ 2 * (K * Real.sqrt β * |θ|)) (V1 V2 : ℝ → ℝ → ℂ)
+    (hA1 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → ‖(∫ y in p..q,
+      airyPhaseTerm c (θ ^ 2 / (4 * β)) ((η + -(α * θ) / (2 * β))) (α ^ 2 / (4 * β)) j y) - V1 p q‖ ≤ εA)
+    (hA2 : ∀ p q : ℝ, 0 ≤ p → p ≤ q → q ≤ K → ‖(∫ y in p..q,
+      airyPhaseTerm c (θ ^ 2 / (4 * β)) (((η - θ * w) + -((α - 2 * β * w) * θ) / (2 * β)))
+        ((α - 2 * β * w) ^ 2 / (4 * β)) j y) - V2 p q‖ ≤ εA) :
+    ‖(∫ y in (0 : ℝ)..K, quadOuterTermLin η α β θ c w j y) -
+        lemma55LargeValNeg α β θ w K g V1 V2‖ ≤ lemma55LargeErrNeg β θ K w g ε εA j := by
+  obtain ⟨hg, hbud, hmain⟩ := quadWindow_neg_cut η α β θ c K w ε εA g hgdef j hβ hK hε hθ h4 hcond
+    hεA V1 V2 hA1 hA2
+  have hcont := quadOuterTerm_continuousLin η α β θ c w j
+  have hβw : 0 ≤ 2 * β * w := mul_nonneg (mul_nonneg (by norm_num) hβ.le) hw
+  have hθ0 : θ ≠ 0 := ne_of_lt hθ
+  have hnegθ : (0:ℝ) < -θ := by linarith
+  have hgap0 : (0:ℝ) ≤ (2 * β * w + 2 * g) / (-θ) := div_nonneg (by linarith) hnegθ.le
+  have hfarnn : 0 ≤ quadFarErr β g K j K := quadFarErr_nonneg β g K j K hβ hg hK.le hK.le
+  have hunn : 0 ≤ K ^ j * (4 / Real.sqrt β) * ((2 * β * w + 2 * g) / (-θ)) :=
+    mul_nonneg (mul_nonneg (pow_nonneg hK.le j) (by positivity)) hgap0
+  have hepsnn : 0 ≤ 2 * (ε / K ^ 2) := by positivity
+  have hAnn : 0 ≤ 4 * ‖fresnelInf β‖ * εA :=
+    mul_nonneg (mul_nonneg (by norm_num) (norm_nonneg _)) hεA
+  have hdiff : ((α - 2 * β * w) - g) / θ - (α + g) / θ = (2 * β * w + 2 * g) / (-θ) := by
+    field_simp
+    ring
+  have hunifcoef : (0:ℝ) ≤ K ^ j * (4 / Real.sqrt β) :=
+    mul_nonneg (pow_nonneg hK.le j) (by positivity)
+  unfold lemma55LargeErrNeg lemma55LargeValNeg
+  by_cases hnotfar : α < 2 * β * w + g
+  · rw [if_pos hnotfar]
+    by_cases hnotbelow : θ * K < α + g
+    · rw [if_pos hnotbelow]
+      by_cases hag : α + g < 0
+      · rw [if_pos hag]
+        have ht0 : (0:ℝ) ≤ (α + g) / θ := by
+          have heq : (α + g) / θ = (-(α + g)) / (-θ) := by field_simp
+          rw [heq]
+          exact div_nonneg (by linarith) hnegθ.le
+        have htK : (α + g) / θ ≤ K := by
+          rw [div_le_iff_of_neg hθ]; linarith
+        by_cases hsbig : (α - 2 * β * w) - g < θ * K
+        · rw [if_pos hsbig]
+          have hKs : K < ((α - 2 * β * w) - g) / θ := by
+            rw [lt_div_iff_of_neg hθ]; linarith
+          have hlen : K - (α + g) / θ ≤ (2 * β * w + 2 * g) / (-θ) := by linarith
+          have hθt : θ * ((α + g) / θ) = α + g := by field_simp
+          have hb1 := quadWindow_below_small η α β θ c K w j hβ hK.le g g 0 ((α + g) / θ) hg hg
+            le_rfl ht0 htK
+            (below_cond_of_right α θ g 0 ((α + g) / θ) hθ ht0 (by linarith))
+            (below_cond_of_right (α - 2 * β * w) θ g 0 ((α + g) / θ) hθ ht0 (by linarith))
+          have hb2 := quadOuterLin_window_le η α β θ c w ((α + g) / θ) K j hβ ht0 htK
+          have hadj := norm_integral_adj_le _ hcont 0 ((α + g) / θ) K
+          have hm1 : quadFarErr β g K j ((α + g) / θ - 0) ≤ quadFarErr β g K j K :=
+            quadFarErr_mono_len β g K j _ _ hβ hg hK.le (by linarith)
+          have hm2 : K ^ j * (4 / Real.sqrt β) * (K - (α + g) / θ) ≤
+              K ^ j * (4 / Real.sqrt β) * ((2 * β * w + 2 * g) / (-θ)) :=
+            mul_le_mul_of_nonneg_left hlen hunifcoef
+          simp only [sub_zero] at hb1 hm1 ⊢
+          linarith
+        · rw [if_neg hsbig]
+          have h2 : (0:ℝ) ≤ (α + g) / θ := ht0
+          have h3 : (α - g) / θ ≤ K := by
+            rw [div_le_iff_of_neg hθ]; linarith
+          have h4' : (0:ℝ) ≤ ((α - 2 * β * w) + g) / θ := by
+            have heq : ((α - 2 * β * w) + g) / θ = (-((α - 2 * β * w) + g)) / (-θ) := by
+              field_simp
+            rw [heq]
+            exact div_nonneg (by linarith) hnegθ.le
+          have h5 : ((α - 2 * β * w) - g) / θ ≤ K := by
+            rw [div_le_iff_of_neg hθ]; linarith
+          have h1 := hmain 0 K le_rfl h2 h3 h4' h5 le_rfl
+          unfold winVal at h1 ⊢
+          linarith
+      · rw [if_neg hag]
+        have hag' : 0 ≤ α + g := not_lt.1 hag
+        by_cases hsbig : (α - 2 * β * w) - g < θ * K
+        · rw [if_pos hsbig]
+          have hKs : K < ((α - 2 * β * w) - g) / θ := by
+            rw [lt_div_iff_of_neg hθ]; linarith
+          have hKlen : K ≤ (2 * β * w + 2 * g) / (-θ) := by
+            have htneg : (α + g) / θ ≤ 0 := by
+              have heq : (α + g) / θ = -((α + g) / (-θ)) := by field_simp
+              rw [heq]
+              have hq : (0:ℝ) ≤ (α + g) / (-θ) := div_nonneg hag' hnegθ.le
+              linarith
+            linarith
+          have h1 := quadOuterLin_window_le η α β θ c w 0 K j hβ le_rfl hK.le
+          have hm1 : K ^ j * (4 / Real.sqrt β) * K ≤
+              K ^ j * (4 / Real.sqrt β) * ((2 * β * w + 2 * g) / (-θ)) :=
+            mul_le_mul_of_nonneg_left hKlen hunifcoef
+          rw [sub_zero]
+          simp only [sub_zero] at h1
+          linarith
+        · rw [if_neg hsbig]
+          have hs0 : (0:ℝ) ≤ ((α - 2 * β * w) - g) / θ := by
+            have heq : ((α - 2 * β * w) - g) / θ = (-((α - 2 * β * w) - g)) / (-θ) := by
+              field_simp
+            rw [heq]
+            exact div_nonneg (by linarith) hnegθ.le
+          have hsK' : ((α - 2 * β * w) - g) / θ ≤ K := by
+            rw [div_le_iff_of_neg hθ]; linarith
+          have htneg : (α + g) / θ ≤ 0 := by
+            have heq : (α + g) / θ = -((α + g) / (-θ)) := by field_simp
+            rw [heq]
+            have hq : (0:ℝ) ≤ (α + g) / (-θ) := div_nonneg hag' hnegθ.le
+            linarith
+          have hslen : ((α - 2 * β * w) - g) / θ ≤ (2 * β * w + 2 * g) / (-θ) := by linarith
+          have hfv := quadWindow_far_value η α β θ c K w εA j hβ hK.le g g
+            (((α - 2 * β * w) - g) / θ) K hg hg hs0 hsK' le_rfl
+            (far_cond_of_left α θ g (((α - 2 * β * w) - g) / θ) K hθ hsK' (by
+              have : θ * (((α - 2 * β * w) - g) / θ) = (α - 2 * β * w) - g := by field_simp
+              linarith))
+            (far_cond_of_left (α - 2 * β * w) θ g (((α - 2 * β * w) - g) / θ) K hθ hsK' (by
+              have : θ * (((α - 2 * β * w) - g) / θ) = (α - 2 * β * w) - g := by field_simp
+              linarith)) V1 V2 hA1 hA2
+          have hu := quadOuterLin_window_le η α β θ c w 0 (((α - 2 * β * w) - g) / θ) j hβ le_rfl hs0
+          have hadj : ‖(∫ y in (0:ℝ)..K, quadOuterTermLin η α β θ c w j y) -
+              winVal β α w (V1 (((α - 2 * β * w) - g) / θ) K)
+                (V2 (((α - 2 * β * w) - g) / θ) K)‖ ≤
+              ‖∫ y in (0:ℝ)..(((α - 2 * β * w) - g) / θ), quadOuterTermLin η α β θ c w j y‖ +
+              ‖(∫ y in (((α - 2 * β * w) - g) / θ)..K, quadOuterTermLin η α β θ c w j y) -
+                winVal β α w (V1 (((α - 2 * β * w) - g) / θ) K)
+                  (V2 (((α - 2 * β * w) - g) / θ) K)‖ := by
+            rw [← intervalIntegral.integral_add_adjacent_intervals
+              (hcont.intervalIntegrable 0 (((α - 2 * β * w) - g) / θ))
+              (hcont.intervalIntegrable (((α - 2 * β * w) - g) / θ) K)]
+            have e : ∀ A B W : ℂ, A + B - W = A + (B - W) := by intros; ring
+            rw [e]
+            exact norm_add_le _ _
+          have hm1 : (((α - 2 * β * w) - g) / θ) ^ j * (4 / Real.sqrt β) *
+              (((α - 2 * β * w) - g) / θ) ≤
+                K ^ j * (4 / Real.sqrt β) * ((2 * β * w + 2 * g) / (-θ)) :=
+            uniform_term_le_len β K (((α - 2 * β * w) - g) / θ)
+              ((2 * β * w + 2 * g) / (-θ)) j hβ hs0 hsK' hslen
+          have hm2 : quadFarErr β g K j (K - ((α - 2 * β * w) - g) / θ) ≤
+              quadFarErr β g K j K :=
+            quadFarErr_mono_len β g K j _ _ hβ hg hK.le (by linarith)
+          simp only [sub_zero] at hu
+          linarith
+    · rw [if_neg hnotbelow]
+      have hbel : α + g ≤ θ * K := not_lt.1 hnotbelow
+      have h1 := quadWindow_below_small η α β θ c K w j hβ hK.le g g 0 K hg hg le_rfl hK.le le_rfl
+        (below_cond_of_right α θ g 0 K hθ hK.le (by linarith))
+        (below_cond_of_right (α - 2 * β * w) θ g 0 K hθ hK.le (by linarith))
+      rw [sub_zero] at h1 ⊢
+      linarith
+  · rw [if_neg hnotfar]
+    have hfar : 2 * β * w + g ≤ α := not_lt.1 hnotfar
+    have h1 := quadWindow_far_value η α β θ c K w εA j hβ hK.le g g 0 K hg hg le_rfl hK.le le_rfl
+      (far_cond_of_left α θ g 0 K hθ hK.le (by rw [mul_zero]; linarith))
+      (far_cond_of_left (α - 2 * β * w) θ g 0 K hθ hK.le (by rw [mul_zero]; linarith)) V1 V2 hA1 hA2
     rw [sub_zero] at h1
     linarith
 
