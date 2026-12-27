@@ -48,10 +48,10 @@ theorem phase1_tables_near (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 : ℝ) (hα : 
           - T y l‖ ≤ ηf i) := by
     intro i
     by_cases hi : i ≤ r
-    · obtain ⟨T, N, K, D, e, -, hT, hacc⟩ := phase1_table_family n0 hn0 a0 αG b0 (1 / 2) hα i (1 / 4)
+    · obtain ⟨T, N, K, D, e, -, hT, -, hacc⟩ := phase1_table_family n0 hn0 a0 αG b0 (1 / 2) hα i (1 / 4)
         (3 / 4) (by norm_num) (ηf i) (hη i hi).1 c
       exact ⟨T, N, K, D, e, hT, fun _ => hacc⟩
-    · obtain ⟨T, N, K, D, e, -, hT, -⟩ := phase1_table_family n0 hn0 a0 αG b0 (1 / 2) hα i (1 / 4)
+    · obtain ⟨T, N, K, D, e, -, hT, -, -⟩ := phase1_table_family n0 hn0 a0 αG b0 (1 / 2) hα i (1 / 4)
         (3 / 4) (by norm_num) 1 one_pos c
       exact ⟨T, N, K, D, e, hT, fun h => absurd h hi⟩
   have p2 : ∀ (w z : ℝ), w ≤ z → ∀ i, ∃ (T : ℝ → ℕ → ℂ) (N K D e : ℝ → ℕ → ℕ),
@@ -62,10 +62,10 @@ theorem phase1_tables_near (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 : ℝ) (hα : 
           ≤ ηe i) := by
     intro w z hwz i
     by_cases hi : i ≤ r
-    · obtain ⟨T, N, K, D, e, -, hT, hacc⟩ := phase1_table_family n0 hn0 a0 αG b0 0 hα i w z hwz
+    · obtain ⟨T, N, K, D, e, -, hT, -, hacc⟩ := phase1_table_family n0 hn0 a0 αG b0 0 hα i w z hwz
         (ηe i) (hη i hi).2 c
       exact ⟨T, N, K, D, e, hT, fun _ => hacc⟩
-    · obtain ⟨T, N, K, D, e, -, hT, -⟩ := phase1_table_family n0 hn0 a0 αG b0 0 hα i w z hwz
+    · obtain ⟨T, N, K, D, e, -, hT, -, -⟩ := phase1_table_family n0 hn0 a0 αG b0 0 hα i w z hwz
         1 one_pos c
       exact ⟨T, N, K, D, e, hT, fun h => absurd h hi⟩
   choose T0 N0 K0 D0 e0 hT0 hA0 using p1

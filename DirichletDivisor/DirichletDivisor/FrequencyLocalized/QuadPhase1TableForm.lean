@@ -96,6 +96,17 @@ theorem phase1_table_entry (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 h : ℝ) (hα 
     ∃ N K D e : ℕ, N = ⌈Real.pi * |t / α'| * (α' * w - α' * z)⌉₊ +
       ⌈2 * (((n0 - 1 + 1 : ℕ) : ℝ) * R ^ l * (2 * Real.pi * |t / α'|) * (α' * w - α' * z) ^ 2) /
         (|α'| ^ (l + 1) * η)⌉₊ + 1 ∧ 0 < K ∧ (n0 - 1) ≤ K ∧
+      (∀ η' : ℝ, η' = ((|α'| ^ (l + 1) * η) / (2 * N)) /
+          (1 + ∑ i ∈ Finset.range (l + 1), ‖farCoeff l i‖ * (2 * R ^ i)) →
+        K ≤ (n0 - 1) + 1 + (l + 1) * (⌈3 * (((n0 - 1 : ℕ) : ℝ) * (4 * Real.pi) *
+          (((n0 - 1 : ℕ) : ℝ) + ((n0 - 1 : ℕ) : ℝ) ^ 2)) / η'⌉₊ + 1) ∧
+        D ≤ (l + 1) * ((n0 - 1 + 1) * Nat.clog 2 ⌈1 + 3 * (1 + ((n0 - 1 : ℕ) : ℝ) * (l + 1) * 2 ^ l) /
+          η'⌉₊) ∧
+        e ≤ (l + 1) * ((l + 1) * Nat.clog 2 ⌈((D : ℝ) + 1) * ((K : ℝ) + ((n0 - 1 : ℕ) : ℝ)) ^ D⌉₊ +
+          Nat.clog 2 ⌈3 / η'⌉₊) ∧
+        nearPartitionTOps N 1 (l + 1) D c ≤ nearCostEnvelope (N + 1 + (l + 1) +
+          (l + 1) * ((n0 - 1 + 1) * Nat.clog 2 ⌈1 + 3 * (1 + ((n0 - 1 : ℕ) : ℝ) * (l + 1) * 2 ^ l) /
+            η'⌉₊) + c)) ∧
       ‖l53G (fun y => phase1G (thetaG0 n0 a0 αG b0) i (y - h)) l t w z -
         (-(((α' : ℂ) ^ (l + 1))⁻¹) * nearTotal N K (n0 - 1) D e l a b0 (t / α') (α' * z) (α' * w))‖
         ≤ η := by
@@ -118,11 +129,12 @@ theorem phase1_table_entry (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 h : ℝ) (hα 
     refine h1.trans ?_
     simp only [R, abs_mul]
     refine max_le ?_ ?_ <;> nlinarith [abs_nonneg α', abs_nonneg z, abs_nonneg w]
-  obtain ⟨N, K, D, e, hN, hK, hsK, -, hacc⟩ :=
+  obtain ⟨N, K, D, e, hN, hK, hsK, hcost, hacc⟩ :=
     lemma53_near_explicit_cost (n0 - 1) l (by omega) a b0 (t / α') (α' * z) (α' * w) R hwz' hR
       (|α'| ^ (l + 1) * η) (by positivity) c
-  refine ⟨N, K, D, e, ?_, hK, hsK, ?_⟩
+  refine ⟨N, K, D, e, ?_, hK, hsK, ?_, ?_⟩
   · exact hN
+  · exact hcost
   · rw [l53G_theta_eq_obj n0 a0 αG b0 h i l hα.ne' t w z]
     have hobj : l53Obj n0 l a b0 (t / α') (α' * w) (α' * z) =
         -∫ x in (α' * z)..(α' * w), quadSumF (n0 - 1 + 1) a b0 x *
@@ -162,14 +174,25 @@ theorem phase1_table_family (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 h : ℝ) (hα
       (∀ y l, T y l = -((((-(αG / 2 ^ i) : ℝ) : ℂ) ^ (l + 1))⁻¹) *
         nearTotal (N y l) (K y l) (n0 - 1) (D y l) (e y l) l (a0 - αG / 2 ^ i * h) b0
           (y / (-(αG / 2 ^ i))) ((-(αG / 2 ^ i)) * z) ((-(αG / 2 ^ i)) * w)) ∧
+      (∀ y l, ∀ η' : ℝ, η' = ((|(-(αG / 2 ^ i))| ^ (l + 1) * η) / (2 * N y l)) /
+          (1 + ∑ q ∈ Finset.range (l + 1), ‖farCoeff l q‖ * (2 * (|(-(αG / 2 ^ i))| * (|w| + |z|)) ^ q)) →
+        K y l ≤ (n0 - 1) + 1 + (l + 1) * (⌈3 * (((n0 - 1 : ℕ) : ℝ) * (4 * Real.pi) *
+          (((n0 - 1 : ℕ) : ℝ) + ((n0 - 1 : ℕ) : ℝ) ^ 2)) / η'⌉₊ + 1) ∧
+        D y l ≤ (l + 1) * ((n0 - 1 + 1) * Nat.clog 2 ⌈1 + 3 * (1 + ((n0 - 1 : ℕ) : ℝ) * (l + 1) * 2 ^ l) /
+          η'⌉₊) ∧
+        e y l ≤ (l + 1) * ((l + 1) * Nat.clog 2 ⌈((D y l : ℝ) + 1) * ((K y l : ℝ) + ((n0 - 1 : ℕ) : ℝ)) ^ D y l⌉₊ +
+          Nat.clog 2 ⌈3 / η'⌉₊) ∧
+        nearPartitionTOps (N y l) 1 (l + 1) (D y l) c ≤ nearCostEnvelope (N y l + 1 + (l + 1) +
+          (l + 1) * ((n0 - 1 + 1) * Nat.clog 2 ⌈1 + 3 * (1 + ((n0 - 1 : ℕ) : ℝ) * (l + 1) * 2 ^ l) /
+            η'⌉₊) + c)) ∧
       ∀ y l, ‖l53G (fun x => phase1G (thetaG0 n0 a0 αG b0) i (x - h)) l y w z - T y l‖ ≤ η := by
   have H := fun (y : ℝ) (l : ℕ) => phase1_table_entry n0 hn0 a0 αG b0 h hα i l y w z hwz η hη c
   simp only at H
-  choose N K D e hN hK hsK hacc using H
+  choose N K D e hN hK hsK hcost hacc using H
   exact ⟨fun y l => -((((-(αG / 2 ^ i) : ℝ) : ℂ) ^ (l + 1))⁻¹) *
         nearTotal (N y l) (K y l) (n0 - 1) (D y l) (e y l) l (a0 - αG / 2 ^ i * h) b0
           (y / (-(αG / 2 ^ i))) ((-(αG / 2 ^ i)) * z) ((-(αG / 2 ^ i)) * w), N, K, D, e,
-    fun y l => ⟨hK y l, hsK y l⟩, fun _ _ => rfl, hacc⟩
+    fun y l => ⟨hK y l, hsK y l⟩, fun _ _ => rfl, fun y l => hcost y l, fun y l => hacc y l⟩
 
 end ThreeTen
 end DirichletDivisor
