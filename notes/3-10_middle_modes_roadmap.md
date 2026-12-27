@@ -311,3 +311,5 @@ and $R_\sigma$ is an integral with **uniform** exponential decay $e^{-c|y|}$, $c
 
 **R6 piece (b3) tail done**: `edgeE_taylor`: for $\sigma>0$, $s_0>0$, $2\pi|t|<\pi\sqrt2 s_0$: $\|E_\sigma(s_0+t)-\sum_{k<n}e_kt^k\|\le 2(2\pi|t|)^n/(\pi\sqrt2 s_0-2\pi|t|)^{n+1}$. With the relative window $|t|\le s_0/4$ the ratio is $\le (2\pi/4)/(\pi\sqrt2-\pi/2)\approx0.54$, so degree $O(\log 1/\delta)$ with dyadic windows $|t|\le s_0/4$ toward the pole (piece (c)). Remaining: evaluating $e_k$ cheaply (recurrence) and the window-moment/ledger assembly (d).
 
+**R6 piece (c) cover done**: `exists_dyadic_window`: every $s\in[a,b]$, $a>0$, lies in a window $|s-c_j|\le c_j/4$ with $c_j=\tfrac54a(3/2)^j$, $j\le\lfloor\log_{3/2}(b/a)\rfloor$. Window count $O(\log(b/a))$; with $a\sim\delta$-scale cutoff near the pole this is $O(\log n_0)$, matching the $O(N\log n_0)$ budget. Remaining: (c') the near-pole strip $|s|<a$ (handle by the Gaussian-smeared bound $|E|\le\ldots$ or direct moment bound), (d) ledger.
+

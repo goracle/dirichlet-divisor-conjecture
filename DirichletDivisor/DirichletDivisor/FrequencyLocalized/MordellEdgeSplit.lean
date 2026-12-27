@@ -472,5 +472,33 @@ theorem edgeE_taylor (σ s0 t : ℝ) (n : ℕ) (hσ : 0 < σ) (hs : 0 < s0)
   have hF : (0 : ℝ) < n.factorial := by exact_mod_cast Nat.factorial_pos n
   field_simp
 
+/-- Dyadic (ratio `3/2`) window cover toward the pole: every `s ∈ [a, b]` lies within `1/4`
+of its center of some window `c_j = (5/4) a (3/2)^j`, `j ≤ ⌊log_{3/2}(b/a)⌋`. -/
+theorem exists_dyadic_window (a b s : ℝ) (ha : 0 < a) (hs : a ≤ s) (hsb : s ≤ b) :
+    ∃ j : ℕ, j ≤ ⌊Real.logb (3 / 2) (b / a)⌋₊ ∧
+      |s - 5 / 4 * a * (3 / 2) ^ j| ≤ (5 / 4 * a * (3 / 2) ^ j) / 4 := by
+  have h32 : (1 : ℝ) < 3 / 2 := by norm_num
+  have hsa : 1 ≤ s / a := by rw [le_div_iff₀ ha]; linarith
+  set L := Real.logb (3 / 2) (s / a) with hL
+  have hL0 : 0 ≤ L := Real.logb_nonneg h32 hsa
+  refine ⟨⌊L⌋₊, ?_, ?_⟩
+  · apply Nat.floor_le_floor
+    exact Real.logb_le_logb_of_le h32 (by positivity) (div_le_div_of_nonneg_right hsb ha.le)
+  · have h1 : ((3 / 2 : ℝ)) ^ (⌊L⌋₊ : ℝ) ≤ s / a := by
+      calc (3 / 2 : ℝ) ^ (⌊L⌋₊ : ℝ) ≤ (3 / 2 : ℝ) ^ L :=
+            Real.rpow_le_rpow_of_exponent_le h32.le (Nat.floor_le hL0)
+        _ = s / a := Real.rpow_logb (by norm_num) (by norm_num) (by positivity)
+    have h2 : s / a < (3 / 2 : ℝ) ^ ((⌊L⌋₊ : ℝ) + 1) := by
+      calc s / a = (3 / 2 : ℝ) ^ L := (Real.rpow_logb (by norm_num) (by norm_num) (by positivity)).symm
+        _ < _ := Real.rpow_lt_rpow_of_exponent_lt h32 (Nat.lt_floor_add_one L)
+    rw [Real.rpow_natCast] at h1
+    rw [Real.rpow_add (by norm_num), Real.rpow_natCast, Real.rpow_one] at h2
+    set x : ℝ := (3 / 2 : ℝ) ^ ⌊L⌋₊ with hx
+    have hx0 : 0 < x := by positivity
+    rw [le_div_iff₀ ha] at h1
+    rw [div_lt_iff₀ ha] at h2
+    rw [abs_le]
+    constructor <;> nlinarith
+
 end ThreeTen
 end DirichletDivisor
