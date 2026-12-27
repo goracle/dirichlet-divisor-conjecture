@@ -852,5 +852,34 @@ theorem csW_NOf_le (τ : ℝ) (u β xa xb : ℝ) (hτ : 0 < τ) (hβ : 0 < β) (
   rw [abs_of_pos hβ, Nat.cast_mul]
   exact mul_le_mul hW hN (Nat.cast_nonneg _) (Nat.cast_nonneg _)
 
+/-- Polynomial size `P` of the moment parameter: with `|α| ≤ Aα`, `1/|β_q| ≤ Bq`, `xb-xa ≤ w`. -/
+noncomputable def rhoP (Aα Bq w : ℝ) : ℝ := max 1 (max ((Aα + 1) * Bq) (max Bq w))
+
+theorem rho_arg_le (α bq d w Aα Bq : ℝ) (hα : |α| ≤ Aα) (hbq : 1 / |bq| ≤ Bq) (hbpos : bq ≠ 0)
+    (hw : d ≤ w) :
+    max 1 (max ((|α| + |(-1 : ℝ)|) / (2 * |bq|)) (max (1 / (4 * Real.pi * |bq|)) d)) ≤
+      rhoP Aα Bq w := by
+  have hb : 0 < |bq| := abs_pos.2 hbpos
+  have hBq : 0 ≤ Bq := le_trans (by positivity) hbq
+  have e1 : 1 / (2 * |bq|) ≤ Bq := by
+    calc 1 / (2 * |bq|) ≤ 1 / |bq| := by
+          apply one_div_le_one_div_of_le hb; linarith [abs_nonneg bq]
+      _ ≤ Bq := hbq
+  have h1 : (|α| + |(-1 : ℝ)|) / (2 * |bq|) ≤ (Aα + 1) * Bq := by
+    have : |(-1 : ℝ)| = 1 := by simp
+    rw [this, div_eq_mul_one_div]
+    exact mul_le_mul (by linarith) e1 (by positivity) (by linarith [abs_nonneg α])
+  have h3 : 1 / (4 * Real.pi * |bq|) ≤ Bq := by
+    calc 1 / (4 * Real.pi * |bq|) ≤ 1 / |bq| := by
+          apply one_div_le_one_div_of_le hb
+          nlinarith [Real.pi_gt_three, abs_nonneg bq]
+      _ ≤ Bq := hbq
+  unfold rhoP
+  refine max_le_max le_rfl (max_le ?_ ?_)
+  · exact h1.trans (le_max_left _ _)
+  · refine max_le ?_ ?_
+    · exact h3.trans ((le_max_left _ _).trans (le_max_right _ _))
+    · exact hw.trans ((le_max_right _ _).trans (le_max_right _ _))
+
 end ThreeTen
 end DirichletDivisor
