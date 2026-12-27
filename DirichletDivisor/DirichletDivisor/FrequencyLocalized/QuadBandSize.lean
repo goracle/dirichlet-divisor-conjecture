@@ -160,5 +160,16 @@ theorem lvTerm_bounds (s0 : RecipState) (n0 L l : ℕ) (hl : l < L) (hL : 0 < sc
       unfold lvKT2 KTd.scale
       exact k0.2
 
+/-- **η-floor of the remainder in the state sizes.** -/
+theorem schedFloorB_le_state (s0 : RecipState) (n0 L : ℕ) (K xa xb δ : ℝ) (j : ℕ) (hK : 0 ≤ K)
+    (hxab : xa ≤ xb) (hL : 0 < schedLens s0 n0 L) :
+    schedFloorB s0 n0 L K xa xb δ j ≤
+      L * (2 * floorBBound (1 / (2 * (n0 : ℝ))) (Real.sqrt n0 / 2)
+        ⌈(2 * n0 + 2) + 3 * (|s0.2.1| * n0) * (|xa| + |xb|) + 4⌉₊ K xa xb δ j) := by
+  apply schedFloorB_le_param s0 n0 L K xa xb δ j hK hxab hL
+  intro l hl
+  have h := lvTerm_bounds s0 n0 L l hl hL
+  exact ⟨termBands_of_bounds _ xa xb _ _ hxab h.1.1 h.1.2, termBands_of_bounds _ xa xb _ _ hxab h.2.1 h.2.2⟩
+
 end ThreeTen
 end DirichletDivisor
