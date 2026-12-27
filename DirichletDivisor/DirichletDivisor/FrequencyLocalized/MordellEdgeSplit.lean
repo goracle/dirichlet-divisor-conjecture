@@ -664,5 +664,57 @@ theorem edgeE0_taylor (σ t : ℝ) (m : ℕ) (hσ : 0 < σ) :
   refine (mul_le_mul_of_nonneg_left hI (by norm_num)).trans (le_of_eq ?_)
   rw [hCc]; ring
 
+/-- **Edge window expansion (dyadic windows).**  Coefficients `edgeEcoef + edgeRcoef`. -/
+theorem edge_window_taylor (σ s0 t : ℝ) (n : ℕ) (hσ : 0 < σ) (hs : 0 < s0) (hs4 : s0 ≤ 1 / 4)
+    (ht : |t| ≤ s0 / 4) :
+    ‖mordellInt σ (-1 / 2 + (s0 + t)) -
+        ∑ k ∈ Finset.range n, (edgeEcoef σ s0 k + edgeRcoef σ s0 k) * (t : ℂ) ^ k‖ ≤
+      2 * (2 * Real.pi * |t|) ^ n / (Real.pi * Real.sqrt 2 * s0 - 2 * Real.pi * |t|) ^ (n + 1) +
+      6 * (2 * Real.pi * |t|) ^ n / (Real.pi * (Real.sqrt 2 / 2) - 2 * Real.pi * |t|) ^ (n + 1) := by
+  have hpi := Real.pi_pos
+  have hsq : (1 : ℝ) < Real.sqrt 2 := by
+    rw [show (1 : ℝ) = Real.sqrt 1 by simp]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  have hsq2 : Real.sqrt 2 < 2 := by
+    rw [show (2 : ℝ) = Real.sqrt 4 by rw [show (4 : ℝ) = 2 ^ 2 by norm_num]; simp]
+    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  have hE := edgeE_taylor σ s0 t n hσ hs (by
+    have h1 : 2 * Real.pi * |t| ≤ Real.pi * s0 / 2 := by nlinarith
+    have h2 : 0 < Real.pi * s0 := by positivity
+    nlinarith [mul_pos h2 (sub_pos.2 hsq)])
+  have hR := edgeR_taylor σ s0 t n hσ (by rw [abs_of_pos hs]; linarith) (by
+    have : |t| ≤ 1 / 16 := by linarith
+    nlinarith)
+  have hsplit := mordellInt_edge_split σ (s0 + t) hσ
+  rw [hsplit]
+  have : edgeE σ (s0 + t) + edgeR σ (s0 + t) -
+      ∑ k ∈ Finset.range n, (edgeEcoef σ s0 k + edgeRcoef σ s0 k) * (t : ℂ) ^ k =
+      (edgeE σ (s0 + t) - ∑ k ∈ Finset.range n, edgeEcoef σ s0 k * (t : ℂ) ^ k) +
+      (edgeR σ (s0 + t) - ∑ k ∈ Finset.range n, edgeRcoef σ s0 k * (t : ℂ) ^ k) := by
+    simp only [add_mul, Finset.sum_add_distrib]; ring
+  rw [this]
+  exact (norm_add_le _ _).trans (add_le_add hE hR)
+
+/-- **Edge window expansion at the pole** (`s0 = 0`, degree `2m`). -/
+theorem edge_pole_taylor (σ t : ℝ) (m : ℕ) (hσ : 0 < σ) (ht : |t| ≤ 1 / 16) :
+    ‖mordellInt σ (-1 / 2 + (0 + t)) -
+        ∑ k ∈ Finset.range (2 * m), (edgeEcoef σ 0 k + edgeRcoef σ 0 k) * (t : ℂ) ^ k‖ ≤
+      2 * ((2 * Real.pi * |t|) ^ (2 * m) / ((2 * m).factorial : ℝ)) * Real.exp (2 * Real.pi * t ^ 2 / σ) *
+        ((m.factorial : ℝ) * (4 / (Real.pi * σ)) ^ m) * (1 / Real.sqrt σ) +
+      6 * (2 * Real.pi * |t|) ^ (2 * m) / (Real.pi * (Real.sqrt 2 / 2) - 2 * Real.pi * |t|) ^ (2 * m + 1) := by
+  have hpi := Real.pi_pos
+  have hsq : (1 : ℝ) < Real.sqrt 2 := by
+    rw [show (1 : ℝ) = Real.sqrt 1 by simp]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  have hE := edgeE0_taylor σ t m hσ
+  have hR := edgeR_taylor σ 0 t (2 * m) hσ (by simp) (by nlinarith)
+  have hsplit := mordellInt_edge_split σ (0 + t) hσ
+  rw [hsplit]
+  have : edgeE σ (0 + t) + edgeR σ (0 + t) -
+      ∑ k ∈ Finset.range (2 * m), (edgeEcoef σ 0 k + edgeRcoef σ 0 k) * (t : ℂ) ^ k =
+      (edgeE σ (0 + t) - ∑ k ∈ Finset.range (2 * m), edgeEcoef σ 0 k * (t : ℂ) ^ k) +
+      (edgeR σ (0 + t) - ∑ k ∈ Finset.range (2 * m), edgeRcoef σ 0 k * (t : ℂ) ^ k) := by
+    simp only [add_mul, Finset.sum_add_distrib]; ring
+  rw [this]
+  exact (norm_add_le _ _).trans (add_le_add hE hR)
+
 end ThreeTen
 end DirichletDivisor
