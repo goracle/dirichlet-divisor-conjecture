@@ -255,6 +255,7 @@ import DirichletDivisor.FrequencyLocalized.QuadCallCounts
 import DirichletDivisor.FrequencyLocalized.MordellSizes
 import DirichletDivisor.FrequencyLocalized.QuadFloorSize
 import DirichletDivisor.FrequencyLocalized.QuadPrefixBound
+import DirichletDivisor.FrequencyLocalized.QuadFloorBSize
 import DirichletDivisor.FrequencyLocalized.RayMomentExists
 import DirichletDivisor.FrequencyLocalized.QuadPolyWeightValue
 import DirichletDivisor.FrequencyLocalized.QuadFarAiryValue
