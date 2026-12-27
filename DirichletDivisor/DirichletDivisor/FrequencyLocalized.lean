@@ -260,6 +260,7 @@ import DirichletDivisor.FrequencyLocalized.MordellCoeffSize
 import DirichletDivisor.FrequencyLocalized.QuadBandSize
 import DirichletDivisor.FrequencyLocalized.QuadSeparation
 import DirichletDivisor.FrequencyLocalized.QuadMomCoeffSize
+import DirichletDivisor.FrequencyLocalized.QuadEpsCoef
 import DirichletDivisor.FrequencyLocalized.RayMomentExists
 import DirichletDivisor.FrequencyLocalized.QuadPolyWeightValue
 import DirichletDivisor.FrequencyLocalized.QuadFarAiryValue
