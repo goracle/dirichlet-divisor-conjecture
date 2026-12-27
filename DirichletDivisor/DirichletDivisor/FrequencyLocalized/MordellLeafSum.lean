@@ -721,5 +721,30 @@ theorem xmRho_le (α β θ w : ℝ) (hβ : β ≠ 0) (hw : 0 ≤ w) :
   have : |α| / (2 * |β|) + |θ| / (2 * |β|) = (|α| + |θ|) / (2 * |β|) := by ring
   rw [this]
 
+theorem mordellLeafR_rho_mono (σ δ β : ℝ) (hσ : 0 < σ) (n : ℕ) {ρ ρ' : ℝ} (h0 : 0 ≤ ρ) (h : ρ ≤ ρ') :
+    mordellLeafR σ δ β ρ n ≤ mordellLeafR σ δ β ρ' n := by
+  unfold mordellLeafR
+  have hY := mordellYmax_nonneg σ δ
+  have hsq : 0 < Real.sqrt σ := Real.sqrt_pos.2 hσ
+  have hM : 0 ≤ 2 * Real.pi * max 1 (2 / (Real.pi * σ)) := by positivity
+  have hb : 0 ≤ |β| := abs_nonneg _
+  have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+  refine max_le_max ?_ (max_le_max ?_ ?_)
+  · have : 0 ≤ 2 * Real.pi * |β| * mordellYmax σ δ := by positivity
+    exact mul_le_mul_of_nonneg_left h this
+  · exact div_le_div_of_nonneg_right (by gcongr) hsq.le
+  · gcongr
+
+theorem winCoefSz_mono (τ : ℝ) (γ : ℂ) (β δ : ℝ) (b : ℕ) (hτ : 0 < τ) {ρ ρ' : ℝ} (h0 : 0 ≤ ρ) (h : ρ ≤ ρ') :
+    winCoefSz τ γ β δ ρ b ≤ winCoefSz τ γ β δ ρ' b := by
+  unfold winCoefSz
+  have hR := mordellLeafR_rho_mono (2 * τ) δ β (by linarith) (mordellNmax (2 * τ) δ) h0 h
+  have hA := mordellCoeffAmp_nonneg (2 * τ) δ
+  have hg := norm_nonneg γ
+  have h1 : max 1 (mordellLeafR (2 * τ) δ β ρ (mordellNmax (2 * τ) δ)) ≤
+      max 1 (mordellLeafR (2 * τ) δ β ρ' (mordellNmax (2 * τ) δ)) := max_le_max le_rfl hR
+  have h2 := pow_le_pow_left₀ (le_trans zero_le_one (le_max_left _ _)) h1 (mordellNmax (2 * τ) δ)
+  gcongr
+
 end ThreeTen
 end DirichletDivisor
