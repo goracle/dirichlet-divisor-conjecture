@@ -894,5 +894,45 @@ theorem winSz3_P (τ : ℝ) (γ : ℂ) (b1 b2 q1 q2 β η δ xa xb : ℝ) (b : �
   · exact rho_arg_le _ _ _ w Aα Bq hA2 hB1 hq2 hw
   · exact rho_arg_le _ _ _ w Aα Bq hA3 (by simpa using hB3) (by simpa using hη) hw
 
+theorem schedRemErr_param_sized (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa xb : ℝ) (j R m : ℕ)
+    (hK : 0 ≤ K) (hx : xa ≤ xb) (T : ℝ) (hT : 0 < T) (A B : ℝ) (hA0 : 0 ≤ A) (hB0 : 0 ≤ B)
+    (hco : CoefLe (fun e eA => schedRemErr s0 n0 L q0 q1 q2 c K xa xb e eA (remParDelta s0 n0 L K xa xb j T)
+      (remParEta s0 n0 L K xa xb j T) j R m) A B) :
+    schedRemErr s0 n0 L q0 q1 q2 c K xa xb (T / (4 * (A + 1))) (T / (4 * (B + 1)))
+      (remParDelta s0 n0 L K xa xb j T) (remParEta s0 n0 L K xa xb j T) j R m ≤ T := by
+  set δ := remParDelta s0 n0 L K xa xb j T with hδ
+  set η := remParEta s0 n0 L K xa xb j T with hη
+  have hδ0 : 0 < δ := by rw [hδ]; unfold remParDelta; positivity
+  have hη0 : 0 < η := by rw [hη]; unfold remParEta; positivity
+  have hfl := schedRemErr_floor s0 n0 L q0 q1 q2 c K xa xb δ η j R m hδ0.le hη0.le hK hx
+  have h1 : δ * schedFloorA s0 n0 L K xa xb j ≤ T / 4 := by
+    calc _ ≤ δ * |schedFloorA s0 n0 L K xa xb j| := mul_le_mul_of_nonneg_left (le_abs_self _) hδ0.le
+      _ ≤ T / 4 := by
+        rw [hδ]; unfold remParDelta
+        rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by norm_num)]
+        nlinarith [abs_nonneg (schedFloorA s0 n0 L K xa xb j), hT]
+  have h2 : η * schedFloorB s0 n0 L K xa xb δ j ≤ T / 4 := by
+    calc _ ≤ η * |schedFloorB s0 n0 L K xa xb δ j| := mul_le_mul_of_nonneg_left (le_abs_self _) hη0.le
+      _ ≤ T / 4 := by
+        rw [hη]; unfold remParEta
+        rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by norm_num)]
+        nlinarith [abs_nonneg (schedFloorB s0 n0 L K xa xb δ j), hT]
+  have h3 : T / (4 * (A + 1)) * (schedRemErr s0 n0 L q0 q1 q2 c K xa xb 1 0 δ η j R m -
+      schedRemErr s0 n0 L q0 q1 q2 c K xa xb 0 0 δ η j R m) ≤ T / 4 := by
+    have hε0 : 0 ≤ T / (4 * (A + 1)) := by positivity
+    calc _ ≤ T / (4 * (A + 1)) * A := mul_le_mul_of_nonneg_left hco.2.1 hε0
+      _ ≤ T / 4 := by
+        rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by norm_num)]
+        nlinarith
+  have h4 : T / (4 * (B + 1)) * (schedRemErr s0 n0 L q0 q1 q2 c K xa xb 0 1 δ η j R m -
+      schedRemErr s0 n0 L q0 q1 q2 c K xa xb 0 0 δ η j R m) ≤ T / 4 := by
+    have hε0 : 0 ≤ T / (4 * (B + 1)) := by positivity
+    calc _ ≤ T / (4 * (B + 1)) * B := mul_le_mul_of_nonneg_left hco.2.2 hε0
+      _ ≤ T / 4 := by
+        rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by norm_num)]
+        nlinarith
+  have := hco.1 (T / (4 * (A + 1))) (T / (4 * (B + 1)))
+  linarith
+
 end ThreeTen
 end DirichletDivisor
