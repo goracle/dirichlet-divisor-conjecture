@@ -194,5 +194,22 @@ theorem schedOps_cast (L W N Nd nr : ℕ) :
   push_cast
   rw [mordellWinOps_cast]
 
+/-- **Schedule op count from real bounds** on the window count `Wb`, piece count `Nb`, degree `Db`
+and node count `Rb` (all nonnegative reals). -/
+theorem schedOps_real_le (L W N Nd nr : ℕ) (Wb Nb Db Rb : ℝ)
+    (hW : (W : ℝ) ≤ Wb) (hN : (N : ℝ) ≤ Nb) (hD : (Nd : ℝ) ≤ Db) (hR : (nr : ℝ) ≤ Rb) :
+    (schedOps L W N Nd nr : ℝ) ≤ 2 * L * (Wb * Nb * (Db * (20 * (Rb + 1) + 44) + 10) + 10) + 10 := by
+  rw [schedOps_cast]
+  have h0 : (0 : ℝ) ≤ W := Nat.cast_nonneg _
+  have h1 : (0 : ℝ) ≤ N := Nat.cast_nonneg _
+  have h2 : (0 : ℝ) ≤ Nd := Nat.cast_nonneg _
+  have h3 : (0 : ℝ) ≤ nr := Nat.cast_nonneg _
+  have h4 : (0 : ℝ) ≤ L := Nat.cast_nonneg _
+  have hb : (0 : ℝ) ≤ Rb := h3.trans hR
+  have hDb : (0 : ℝ) ≤ Db := h2.trans hD
+  have hNb : (0 : ℝ) ≤ Nb := h1.trans hN
+  have hWb : (0 : ℝ) ≤ Wb := h0.trans hW
+  gcongr
+
 end ThreeTen
 end DirichletDivisor
