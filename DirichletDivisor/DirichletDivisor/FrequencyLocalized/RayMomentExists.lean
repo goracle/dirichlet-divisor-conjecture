@@ -70,5 +70,21 @@ theorem ray_exists (β m : ℝ) (k : ℕ) (hm : 0 < m) (ε : ℝ) (hε : 0 < ε)
     nlinarith
   linarith
 
+
+/-- Chosen ray-moment evaluator at accuracy `ρ0`. -/
+noncomputable def rmfC (β ρ0 : ℝ) (m : ℝ) (k : ℕ) : ℂ :=
+  if h : 0 < m ∧ 0 < ρ0 then
+    rayVal β m k (Classical.choose (ray_exists β m k h.1 ρ0 h.2))
+      (Classical.choose (Classical.choose_spec (ray_exists β m k h.1 ρ0 h.2)))
+  else 0
+
+theorem rmfC_spec (β ρ0 m : ℝ) (k : ℕ) (hm : 0 < m) (hρ : 0 < ρ0) :
+    ‖rayMoment β m k - rmfC β ρ0 m k‖ ≤ ρ0 := by
+  have h : 0 < m ∧ 0 < ρ0 := ⟨hm, hρ⟩
+  unfold rmfC
+  rw [dif_pos h]
+  obtain ⟨hT, hP, hε⟩ := Classical.choose_spec (Classical.choose_spec (ray_exists β m k hm ρ0 hρ))
+  exact (rayMoment_value β m _ k _ hm hT hP).trans hε
+
 end ThreeTen
 end DirichletDivisor

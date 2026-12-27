@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.QuadLbBound
+public import DirichletDivisor.FrequencyLocalized.RayMomentExists
 
 @[expose] public section
 
@@ -128,6 +129,28 @@ theorem lb_value_exists (c η : ℝ) (j : ℕ) (α s β w K B δ : ℝ)
     nlinarith [mul_nonneg hσG0 hδ.le]
   unfold lbVal
   linarith
+
+
+/-- **Explicit large-β lead, ray moments discharged.** -/
+theorem lb_value_final (c η : ℝ) (j : ℕ) (α s β w K B δ : ℝ)
+    (hs : 0 < s) (hβ : 0 < β) (hw : 0 ≤ w) (hK : 0 ≤ K) (hB0 : 0 ≤ B) (hδ : 0 < δ) :
+    ∃ (N : ℕ) (g w' εG εo ρ0 : ℝ), 0 < g ∧ 0 < w' ∧ 0 < εG ∧ 0 < εo ∧ 0 < ρ0 ∧
+      ∀ (vG : ℂ) (ovf1 ovf2 : ℝ → ℝ → ℕ → ℂ),
+      (∀ y ∈ Set.uIcc 0 K, ‖airyPhaseTerm c 0 η 0 j y‖ ≤ B) →
+      (∀ y ∈ Set.uIcc 0 K, ‖airyPhaseTerm c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) j y‖ ≤ B) →
+      ‖(∫ y in lbQ2 α s g K..lbQ3 α s β w g K, airyPhaseTerm c (s ^ 2 / (4 * β))
+        (η + α * s / (2 * β)) (α ^ 2 / (4 * β)) j y) - vG‖ ≤ εG →
+      (∀ a' b' : ℝ, a' ∈ Set.uIcc 0 K → b' ∈ Set.uIcc 0 K → a' ≤ b' → ∀ m : ℕ, m < N →
+        ‖(∫ y in a'..b', airyPhaseTerm c 0 η 0 (j + m) y) - ovf1 a' b' m‖ ≤ εo) →
+      (∀ a' b' : ℝ, a' ∈ Set.uIcc 0 K → b' ∈ Set.uIcc 0 K → a' ≤ b' → ∀ m : ℕ, m < N →
+        ‖(∫ y in a'..b', airyPhaseTerm c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) (j + m) y) -
+          ovf2 a' b' m‖ ≤ εo) →
+      ‖(∫ y in (0 : ℝ)..K, lbTerm c η j α s β w y) -
+        lbVal N α s β w g K vG ovf1 ovf2 (rmfC β ρ0)‖ ≤ δ := by
+  obtain ⟨N, g, w', εG, εo, ρ0, hg, hw', hεG, hεo, hρ0, H⟩ := lb_value_exists c η j α s β w K B δ hs hβ hw hK hB0 hδ
+  refine ⟨N, g, w', εG, εo, ρ0, hg, hw', hεG, hεo, hρ0, fun vG ovf1 ovf2 hB1 hB2 hvG hor1 hor2 => ?_⟩
+  exact H vG ovf1 ovf2 (rmfC β ρ0) (fun _ _ => ρ0) hB1 hB2 hvG hor1 hor2
+    (fun m0 hm0 k => rmfC_spec β ρ0 m0 k hm0 hρ0) (fun _ _ _ => ⟨hρ0.le, le_rfl⟩)
 
 end ThreeTen
 end DirichletDivisor
