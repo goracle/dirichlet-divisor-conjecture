@@ -96,9 +96,14 @@ hand-synchronised ledger style of `AiryBoundedSelOps` (value and ops are not tie
 - Lemma 5.5, β≤L: `lemma55_small_beta_explicit` (`Lemma55SmallBetaExplicit`): closed-form split `sLo`/`sHi`, value `smallBetaVal` built from
   `i1RegionVal` (`QuadI1RegionValue`: windows `quadI1WinVal` with explicit Taylor coefficients `invPowC` (`QuadI1CoefChain`) and Airy windows
   `airyWinGen` (`AiryWinGen`, any interval)) and `i2AiryPV` (`AiryI2Value`), error ledger `smallBetaErr`.
-- Remaining existential: the rem integral (`RemEv`, `rem_term_approx_*`, `outer_weight_approx`, `xmoment_outer_approx`: need explicit
-  `momA/momC/momD` polynomial coefficients, a unified large/small-β band value with parameter dispatch, explicit `airy_monomial_family`),
-  and the hand-synchronised op counts.
+- Rem integral, explicit (done): `bandValAll` (`Lemma55BandAll`, Lemma 5.5 for every beta>0 by dispatch), `xmomentVal`/`xmomentShiftVal`/`xmomentReflVal`
+  (x-moments, both signs of the slope), `outer_weight_value(_refl)`, `rem_term_value_neg/pos/zero` (outer integral against a polynomially approximable weight, all signs of q2),
+  `remI` calculus (`RemIFun`: add, smul, sum, error), pure quadratic-phase weights (`qampVal/qampErr`, `QuadQAmpValue`), single Mordell-kernel terms
+  (`kterm_rem_value_*`, `kterm_conj_rem_value_*`, `QuadKTermValue`), the full `mordellK_window_explicit` approximant incl. boundary phases
+  (`kwinValAll`/`kwinErrAll`, `QuadKWindowValue{,D,Z,P,All}`; zero case needs a caller-supplied bound B and eta>0), window gluing (`RemIGlue`: split, partition, value-error composition).
+- Remaining WP4: conjugate-kernel form of the full window value, per-level window choice (window length with |beta|w<=1/20 and the segment condition, i.e. the
+  `schedRem` per-level `bd2` terms and their KTerm decomposition), summing over levels, the small-`n_L` rem integral inside `phase1_total_theta_near`,
+  replacing the existential lead values, then the hand-synchronised operation-count ledger.
 - (superseded list) Still existential: the small-β branch (`lemma55_small_beta*`, `QuadI1*`/`QuadI2*`), the rem integral when `n_L` is small (`RemEv`), and
   the hand-synchronised op counts. The explicit Phase 1 lead for the large-β regime is the remaining WP4 closure to wire into WP5.
 
