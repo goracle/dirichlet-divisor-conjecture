@@ -149,3 +149,27 @@ theorem phase1_table_entry (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 h : ℝ) (hα 
 
 end ThreeTen
 end DirichletDivisor
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+/-- A whole table family (one piece `[w,z]`, shift `h`, level `i`) as an explicit near-evaluator
+function `T y l`, accurate to `η` at every `(y, l)`; the data `N K D e` are exposed per `(y, l)`. -/
+theorem phase1_table_family (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 h : ℝ) (hα : 0 < αG) (i : ℕ)
+    (w z : ℝ) (hwz : w ≤ z) (η : ℝ) (hη : 0 < η) (c : ℕ) :
+    ∃ (T : ℝ → ℕ → ℂ) (N K D e : ℝ → ℕ → ℕ),
+      (∀ y l, 0 < K y l ∧ n0 - 1 ≤ K y l) ∧
+      (∀ y l, T y l = -((((-(αG / 2 ^ i) : ℝ) : ℂ) ^ (l + 1))⁻¹) *
+        nearTotal (N y l) (K y l) (n0 - 1) (D y l) (e y l) l (a0 - αG / 2 ^ i * h) b0
+          (y / (-(αG / 2 ^ i))) ((-(αG / 2 ^ i)) * z) ((-(αG / 2 ^ i)) * w)) ∧
+      ∀ y l, ‖l53G (fun x => phase1G (thetaG0 n0 a0 αG b0) i (x - h)) l y w z - T y l‖ ≤ η := by
+  have H := fun (y : ℝ) (l : ℕ) => phase1_table_entry n0 hn0 a0 αG b0 h hα i l y w z hwz η hη c
+  simp only at H
+  choose N K D e hN hK hsK hacc using H
+  exact ⟨fun y l => -((((-(αG / 2 ^ i) : ℝ) : ℂ) ^ (l + 1))⁻¹) *
+        nearTotal (N y l) (K y l) (n0 - 1) (D y l) (e y l) l (a0 - αG / 2 ^ i * h) b0
+          (y / (-(αG / 2 ^ i))) ((-(αG / 2 ^ i)) * z) ((-(αG / 2 ^ i)) * w), N, K, D, e,
+    fun y l => ⟨hK y l, hsK y l⟩, fun _ _ => rfl, hacc⟩
+
+end ThreeTen
+end DirichletDivisor
