@@ -769,5 +769,19 @@ theorem winSz3_le (τ : ℝ) (γ : ℂ) (b1 b2 q1 q2 β η δ xa xb : ℝ) (b : 
   · exact (winCoefSz_mono τ γ (-β) δ b hτ (n1 _ _ _) (e2.trans hP)).trans (le_max_right _ _)
   · exact (winCoefSz_mono τ γ β δ b hτ (n1 _ _ _) (e3.trans hZ)).trans (le_max_left _ _)
 
+theorem zeroErr_coef_sized (cj : Bool) (τ : ℝ) (γ : ℂ) (b0 b1 b2 u q0 q1 q2 c K xa xb δ η : ℝ) (j R m : ℕ)
+    (hτ : 0 < τ) (hδ : 0 < δ) :
+    CoefLe (fun e eA => zeroErr cj τ γ b0 b1 b2 u q0 q1 q2 c K xa xb e eA δ η j R m)
+      (winSz3 τ γ b1 b2 q1 q2 (intB ⌊u + 1 / 2⌋ 0) η δ xa xb (⌊u + 1 / 2⌋).natAbs)
+      (2 * winSz3 τ γ b1 b2 q1 q2 (intB ⌊u + 1 / 2⌋ 0) η δ xa xb (⌊u + 1 / 2⌋).natAbs) := by
+  have h0 : |u + 0 * xa - ((⌊u + 1 / 2⌋ : ℤ) : ℝ)| ≤ 1 / 2 := by
+    have h1 := Int.floor_le (u + 1 / 2); have h2 := Int.lt_floor_add_one (u + 1 / 2)
+    rw [abs_le]; constructor <;> push_cast <;> linarith
+  have hu := fun x => intU_branch ⌊u + 1 / 2⌋ u 0 x (by simpa using h0)
+  unfold zeroErr
+  split_ifs
+  · exact kwinErrAllc_coef_sized τ γ b0 b1 b2 _ _ q0 q1 q2 c K xa xb δ η _ j R m _ hτ hδ (hu xa) (hu xb)
+  · exact kwinErrAll_coef_sized τ γ b0 b1 b2 _ _ q0 q1 q2 c K xa xb δ η _ j R m _ hτ hδ (hu xa) (hu xb)
+
 end ThreeTen
 end DirichletDivisor
