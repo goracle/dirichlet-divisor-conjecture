@@ -279,3 +279,30 @@ theorem edgePoly_quad_error (σ u0 β Y w : ℝ) (n N : ℕ) (hσ : 0 < σ) (hY 
 
 end ThreeTen
 end DirichletDivisor
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+/-- **Explicit Gaussian tail bound**: `∫_Y^∞ e^{-πσy²} ≤ e^{-πσY²}/(πσY)` for `Y > 0`. -/
+theorem gaussTail_le (σ Y : ℝ) (hσ : 0 < σ) (hY : 0 < Y) :
+    gaussTail σ Y ≤ Real.exp (-(Real.pi * σ) * Y ^ 2) / (Real.pi * σ * Y) := by
+  have ha : -(Real.pi * σ * Y) < 0 := by
+    have := Real.pi_pos; nlinarith [mul_pos (mul_pos this hσ) hY]
+  have hint := integrableOn_exp_mul_Ioi ha Y
+  have hI := integral_exp_mul_Ioi ha Y
+  unfold gaussTail
+  calc ∫ y in Set.Ioi Y, Real.exp (-(Real.pi * σ) * y ^ 2)
+      ≤ ∫ y in Set.Ioi Y, Real.exp (-(Real.pi * σ * Y) * y) := by
+        refine MeasureTheory.setIntegral_mono_on (integrable_gauss_Ioi σ hσ).integrableOn hint measurableSet_Ioi
+          (fun y hy => ?_)
+        apply Real.exp_le_exp.2
+        have hy' : Y < y := hy
+        nlinarith [mul_nonneg (mul_pos Real.pi_pos hσ).le (mul_nonneg (by linarith : (0:ℝ) ≤ y) (by linarith : (0:ℝ) ≤ y - Y))]
+    _ = _ := by
+        rw [hI]
+        have : -(Real.pi * σ * Y) * Y = -(Real.pi * σ) * Y ^ 2 := by ring
+        rw [this]
+        field_simp
+
+end ThreeTen
+end DirichletDivisor
