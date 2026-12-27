@@ -267,6 +267,7 @@ import DirichletDivisor.FrequencyLocalized.MordellEdgeCuts
 import DirichletDivisor.FrequencyLocalized.MordellEdgeCoefSum
 import DirichletDivisor.FrequencyLocalized.MordellLeafSum
 import DirichletDivisor.FrequencyLocalized.GaussHalfMoment
+import DirichletDivisor.FrequencyLocalized.EdgeE0Series
 import DirichletDivisor.FrequencyLocalized.RayMomentExists
 import DirichletDivisor.FrequencyLocalized.QuadPolyWeightValue
 import DirichletDivisor.FrequencyLocalized.QuadFarAiryValue
