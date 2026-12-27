@@ -55,5 +55,15 @@ theorem mordellMomentC_eq_peeled_add (σ r : ℝ) (hσ : 0 < σ) (hr : 2 * r < R
   refine integral_congr_ae (ae_of_all _ fun y => ?_)
   exact mordellIntegrandC_eq_peeled_add σ u y
 
+/-- **Evenness of the moment**: `M₀(σ,-u) = M₀(σ,u)` (substitute `y ↦ -y`), so the edge `u → +1/2`
+reduces to `u → -1/2`. -/
+theorem mordellMomentC_neg (σ : ℝ) (u : ℂ) : mordellMomentC σ (-u) = mordellMomentC σ u := by
+  unfold mordellMomentC
+  rw [← integral_neg_eq_self (fun y : ℝ => mordellNumC σ u y /
+    Complex.cosh ((Real.pi : ℂ) * mordellTheta * (y : ℂ))) volume]
+  refine integral_congr_ae (ae_of_all _ fun y => ?_)
+  simp only [mordellNumC, Complex.ofReal_neg, Complex.cosh_neg, mul_neg, neg_mul, neg_neg]
+  ring_nf
+
 end ThreeTen
 end DirichletDivisor
