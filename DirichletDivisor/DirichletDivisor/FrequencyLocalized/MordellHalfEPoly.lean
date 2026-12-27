@@ -214,5 +214,47 @@ theorem mordellHalfE_poly_approx (σ u0 β w Y : ℝ) (n : ℕ) (hσ : 0 < σ) (
         congr 1; ring
     _ ≤ _ := (norm_add_le _ _).trans (by linarith)
 
+theorem gaussTail_anti (σ : ℝ) (hσ : 0 < σ) {Y Y' : ℝ} (h : Y ≤ Y') : gaussTail σ Y' ≤ gaussTail σ Y := by
+  unfold gaussTail
+  exact setIntegral_mono_set (integrable_gauss_Ioi σ hσ).integrableOn
+    (Filter.Eventually.of_forall (fun y => (Real.exp_pos _).le))
+    (Filter.Eventually.of_forall (Set.Ioi_subset_Ioi h))
+
+theorem gaussTail_small (σ ε : ℝ) (hσ : 0 < σ) (hε : 0 < ε) :
+    ∃ Y0 : ℝ, 0 ≤ Y0 ∧ ∀ Y : ℝ, Y0 ≤ Y → gaussTail σ Y ≤ ε := by
+  have hint := integrable_gauss_Ioi σ hσ
+  have L : Filter.Tendsto (fun n : ℕ => ∫ y in Set.Ioi (n : ℝ), Real.exp (-(Real.pi * σ) * y ^ 2))
+      Filter.atTop (nhds (∫ y in ⋂ n : ℕ, Set.Ioi (n : ℝ), Real.exp (-(Real.pi * σ) * y ^ 2))) := by
+    apply tendsto_setIntegral_of_antitone (fun n => measurableSet_Ioi)
+    · intro m n hmn
+      exact Set.Ioi_subset_Ioi (Nat.cast_le.mpr hmn)
+    · exact ⟨0, hint.integrableOn⟩
+  have B : (⋂ n : ℕ, Set.Ioi (n : ℝ)) = ∅ := by
+    apply Set.eq_empty_of_forall_notMem (fun x => ?_)
+    simpa only [Set.mem_iInter, Set.mem_Ioi, not_forall, not_lt] using
+      (exists_nat_ge x)
+  simp only [B, Measure.restrict_empty, integral_zero_measure] at L
+  obtain ⟨n, hn⟩ := ((tendsto_order.1 L).2 ε hε).exists
+  refine ⟨(n : ℝ), Nat.cast_nonneg n, fun Y hY => ?_⟩
+  exact (gaussTail_anti σ hσ hY).trans hn.le
+
+/-- **Uniform polynomial approximation of `E` in `x`, to any accuracy.** -/
+theorem mordellHalfE_poly_exists (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hβ : 0 ≤ β) (hw : 0 ≤ w)
+    (hu0 : 0 ≤ 2 * u0 + 1) (hδ : 0 < δ) :
+    ∃ (Y : ℝ) (n : ℕ), 0 ≤ Y ∧ ∀ x : ℝ, 0 ≤ x → x ≤ w →
+      ‖mordellHalfE σ (((u0 + β * x : ℝ)) : ℂ) -
+        ∑ k ∈ range n, edgeCoef σ u0 β Y k * (x : ℂ) ^ k‖ ≤ δ := by
+  obtain ⟨Y, hY0, hY⟩ := gaussTail_small σ (δ / 2) hσ (by positivity)
+  have hYY := hY Y le_rfl
+  obtain ⟨n, hn⟩ := expTail_small (2 * Real.pi * β * w * Y) (δ / (2 * (Y + 1))) (by positivity)
+  refine ⟨Y, n, hY0, fun x hx0 hxw => ?_⟩
+  refine (mordellHalfE_poly_approx σ u0 β w Y n hσ hβ hw hY0 hu0 x hx0 hxw).trans ?_
+  have h2 : Y * (Real.exp (2 * Real.pi * β * w * Y) -
+      ∑ m ∈ range n, (2 * Real.pi * β * w * Y) ^ m / m.factorial) ≤ δ / 2 := by
+    calc _ ≤ Y * (δ / (2 * (Y + 1))) := mul_le_mul_of_nonneg_left hn hY0
+      _ ≤ (Y + 1) * (δ / (2 * (Y + 1))) := mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+      _ = δ / 2 := by field_simp
+  linarith
+
 end ThreeTen
 end DirichletDivisor
