@@ -746,5 +746,28 @@ theorem winCoefSz_mono (τ : ℝ) (γ : ℂ) (β δ : ℝ) (b : ℕ) (hτ : 0 < 
   have h2 := pow_le_pow_left₀ (le_trans zero_le_one (le_max_left _ _)) h1 (mordellNmax (2 * τ) δ)
   gcongr
 
+/-- Uniform window-size bound: every branch `ρ` is at most `P`, provided the three moment-size
+arguments are controlled by `Aα` (numerators), `Bβ` (`|β|`-type lower bounds) and `w`. -/
+theorem winSz3_le (τ : ℝ) (γ : ℂ) (b1 b2 q1 q2 β η δ xa xb : ℝ) (b : ℕ) (hτ : 0 < τ) (P : ℝ)
+    (hxab : xa ≤ xb)
+    (hD : max 1 (max ((|(q1 + b1) - 2 * (-(q2 + b2)) * xa| + |(-1 : ℝ)|) / (2 * |-(q2 + b2)|))
+        (max (1 / (4 * Real.pi * |-(q2 + b2)|)) (xb - xa))) ≤ P)
+    (hP : max 1 (max ((|2 * (q2 + b2) * xb - (-(q1 + b1))| + |(-1 : ℝ)|) / (2 * |q2 + b2|))
+        (max (1 / (4 * Real.pi * |q2 + b2|)) (xb - xa))) ≤ P)
+    (hZ : max 1 (max ((|(q1 + b1) - 2 * (-(-η)) * xa| + |(-1 : ℝ)|) / (2 * |-(-η)|))
+        (max (1 / (4 * Real.pi * |-(-η)|)) (xb - xa))) ≤ P)
+    (hq2 : q2 + b2 ≠ 0) (hη : η ≠ 0) :
+    winSz3 τ γ b1 b2 q1 q2 β η δ xa xb b ≤ max (winCoefSz τ γ β δ P b) (winCoefSz τ γ (-β) δ P b) := by
+  have hw : 0 ≤ xb - xa := by linarith
+  have e1 := xmRho_le ((q1 + b1) - 2 * (-(q2 + b2)) * xa) (-(q2 + b2)) (-1) (xb - xa) (neg_ne_zero.2 hq2) hw
+  have e2 := xmRho_le (2 * (q2 + b2) * xb - (-(q1 + b1))) (q2 + b2) (-1) (xb - xa) hq2 hw
+  have e3 := xmRho_le ((q1 + b1) - 2 * (-(-η)) * xa) (-(-η)) (-1) (xb - xa) (neg_ne_zero.2 (neg_ne_zero.2 hη)) hw
+  have n1 : ∀ α β' θ : ℝ, 0 ≤ xmRho α β' θ (xb - xa) := fun α β' θ => xmRho_nonneg _ _ _ _
+  unfold winSz3
+  refine max_le (max_le ?_ ?_) ?_
+  · exact (winCoefSz_mono τ γ β δ b hτ (n1 _ _ _) (e1.trans hD)).trans (le_max_left _ _)
+  · exact (winCoefSz_mono τ γ (-β) δ b hτ (n1 _ _ _) (e2.trans hP)).trans (le_max_right _ _)
+  · exact (winCoefSz_mono τ γ β δ b hτ (n1 _ _ _) (e3.trans hZ)).trans (le_max_left _ _)
+
 end ThreeTen
 end DirichletDivisor
