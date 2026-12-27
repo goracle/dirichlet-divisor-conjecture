@@ -2,6 +2,7 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.QuadMomCoeffSize
 public import DirichletDivisor.FrequencyLocalized.MordellCoeffSize
+public import DirichletDivisor.FrequencyLocalized.KTermDispatch
 public import DirichletDivisor.FrequencyLocalized.QuadErrAff
 public import DirichletDivisor.FrequencyLocalized.QuadKWindowValueAll
 public import DirichletDivisor.FrequencyLocalized.QuadKWindowValueAllc
@@ -302,6 +303,76 @@ theorem mordell_leaf_le (τ u0 β δ ρ a : ℝ) (hτ : 0 < τ) (hu : |u0| ≤ 1
   simp only [hn]
   exact leaf_sum_le _ (fun k => ‖mordellAllCoeff (2 * τ) u0 β δ k‖) _ _ ρ hA (by positivity) hρ
     (fun k => norm_mordellAllCoeff_le _ _ _ _ k (by linarith) hu) (fun k => norm_nonneg _)
+
+theorem kwinErrAll_coef (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η B : ℝ) (j R m b : ℕ)
+    (Ab Bb : ℝ)
+    (hD : q2 + b2 < 0 → CoefLe (fun e eA => kwinErrD τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb e eA δ η j R m b) Ab Bb)
+    (hP : ¬ q2 + b2 < 0 → 0 < q2 + b2 →
+      CoefLe (fun e eA => kwinErrP τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb e eA δ η j R m b) Ab Bb)
+    (hZ : ¬ q2 + b2 < 0 → ¬ 0 < q2 + b2 →
+      CoefLe (fun e eA => kwinErrZ τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb e eA δ η B j R m b) Ab Bb) :
+    CoefLe (fun e eA => kwinErrAll τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb e eA δ η B j R m b) Ab Bb := by
+  unfold kwinErrAll
+  split_ifs with h1 h2
+  · exact hD h1
+  · exact hP h1 h2
+  · exact hZ h1 h2
+
+theorem kwinErrAllc_coef (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η B : ℝ) (j R m b : ℕ)
+    (Ab Bb : ℝ)
+    (hD : q2 + b2 < 0 → CoefLe (fun e eA => kwinErrDc τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb e eA δ η j R m b) Ab Bb)
+    (hP : ¬ q2 + b2 < 0 → 0 < q2 + b2 →
+      CoefLe (fun e eA => kwinErrPc τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb e eA δ η j R m b) Ab Bb)
+    (hZ : ¬ q2 + b2 < 0 → ¬ 0 < q2 + b2 →
+      CoefLe (fun e eA => kwinErrZc τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb e eA δ η B j R m b) Ab Bb) :
+    CoefLe (fun e eA => kwinErrAllc τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb e eA δ η B j R m b) Ab Bb := by
+  unfold kwinErrAllc
+  split_ifs with h1 h2
+  · exact hD h1
+  · exact hP h1 h2
+  · exact hZ h1 h2
+
+theorem lvErrP_coef (cj : Bool) (τ : ℝ) (γ : ℂ) (b0 b1 b2 u β q0 q1 q2 c K xa xb δ η : ℝ) (j R m : ℕ)
+    (n0 : ℤ) (N : ℕ) (Ab Bb : ℝ)
+    (hW : ∀ i ∈ range (20 * N), CoefLe (fun e eA =>
+      if cj then kwinErrAllc τ γ b0 b1 b2 (intU (n0 + ((i / 20 : ℕ) : ℤ)) u)
+        (intB (n0 + ((i / 20 : ℕ) : ℤ)) β) q0 q1 q2 c K (rSub u β xa xb n0 i)
+        (rSub u β xa xb n0 (i + 1)) e eA δ η (lvB τ u β xa xb δ n0 i) j R m
+        (n0 + ((i / 20 : ℕ) : ℤ)).natAbs
+      else kwinErrAll τ γ b0 b1 b2 (intU (n0 + ((i / 20 : ℕ) : ℤ)) u)
+        (intB (n0 + ((i / 20 : ℕ) : ℤ)) β) q0 q1 q2 c K (rSub u β xa xb n0 i)
+        (rSub u β xa xb n0 (i + 1)) e eA δ η (lvB τ u β xa xb δ n0 i) j R m
+        (n0 + ((i / 20 : ℕ) : ℤ)).natAbs) Ab Bb) :
+    CoefLe (fun e eA => lvErrP cj τ γ b0 b1 b2 u β q0 q1 q2 c K xa xb e eA δ η j R m n0 N)
+      ((20 * N : ℕ) * Ab) ((20 * N : ℕ) * Bb) := by
+  have h := CoefLe.sum (range (20 * N)) hW
+  simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at h
+  exact h
+
+theorem ktErr_coef (τ : ℝ) (t : KTd) (q0 q1 q2 c K xa xb δ η : ℝ) (j R m : ℕ) (Ab Bb : ℝ)
+    (h1 : 0 < t.β → CoefLe (fun e eA => lvErrP t.cj τ t.γ t.b0 t.b1 t.b2 t.u0 t.β q0 q1 q2 c K xa xb e eA δ η
+      j R m (nOf t.u0 t.β xa) (NOf t.u0 t.β xa xb)) Ab Bb)
+    (h2 : ¬ 0 < t.β → t.β < 0 → CoefLe (fun e eA => lvErrP t.cj τ t.γ t.b0 t.b1 t.b2 (-t.u0) (-t.β) q0 q1 q2 c K
+      xa xb e eA δ η j R m (nOf (-t.u0) (-t.β) xa) (NOf (-t.u0) (-t.β) xa xb)) Ab Bb)
+    (h3 : ¬ 0 < t.β → ¬ t.β < 0 → CoefLe (fun e eA => zeroErr t.cj τ t.γ t.b0 t.b1 t.b2 t.u0 q0 q1 q2 c K xa xb
+      e eA δ η j R m) Ab Bb) :
+    CoefLe (fun e eA => ktErr τ t q0 q1 q2 c K xa xb e eA δ η j R m) Ab Bb := by
+  unfold ktErr
+  split_ifs with a b
+  · exact h1 a
+  · exact h2 a b
+  · exact h3 a b
+
+theorem schedRemErr_coef (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa xb δ η : ℝ) (j R m : ℕ) (Ab Bb : ℝ)
+    (h : ∀ l ∈ range L,
+      CoefLe (fun e eA => ktErr |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| (lvTerm1 s0 n0 l)
+        q0 q1 q2 c K xa xb e eA δ η j R m) Ab Bb ∧
+      CoefLe (fun e eA => ktErr |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| (lvTerm2 s0 l)
+        q0 q1 q2 c K xa xb e eA δ η j R m) Ab Bb) :
+    CoefLe (fun e eA => schedRemErr s0 n0 L q0 q1 q2 c K xa xb e eA δ η j R m) (L * (Ab + Ab)) (L * (Bb + Bb)) := by
+  have := CoefLe.sum (range L) (fun l hl => (h l hl).1.add (h l hl).2)
+  simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at this
+  exact this
 
 end ThreeTen
 end DirichletDivisor
