@@ -178,5 +178,104 @@ theorem edgeInt_riemann_error (σ u0 β Y : ℝ) (k : ℕ) (hσ : 0 < σ) (hY : 
     · exact (by fun_prop : Continuous fun y : ℝ =>
         (-(2 * (Real.pi : ℂ) * mordellTheta * (β : ℂ) * (y : ℂ))) ^ k / (k.factorial : ℂ)).continuousOn
 
+/-- The Riemann-sum coefficient. -/
+noncomputable def edgeCoefQ (σ u0 β Y : ℝ) (N k : ℕ) : ℂ :=
+  (((Y - 0) / N : ℝ) : ℂ) * ∑ i ∈ range N, edgeInt σ u0 β k (0 + i * ((Y - 0) / N))
+
+theorem edgeLip_sum_le (σ β Y w : ℝ) (hσ : 0 < σ) (hY : 0 ≤ Y) (hw : 0 ≤ w) (n : ℕ) :
+    ∑ k ∈ range n, edgeLip σ β Y k * w ^ k ≤
+      (2 * Real.pi * σ * Y + 2 * Real.pi + 2 * Real.pi * |β| * w) *
+          Real.exp (2 * Real.pi * |β| * Y * w) + 2 * Real.pi * |β| := by
+  set a : ℝ := 2 * Real.pi * |β| * Y * w with ha
+  have ha0 : 0 ≤ a := by positivity
+  have hp : ∀ k : ℕ, (2 * Real.pi * |β| * Y) ^ k * w ^ k / k.factorial = a ^ k / k.factorial := by
+    intro k; rw [ha, ← mul_pow]
+  have h1 : ∑ k ∈ range n, (2 * Real.pi * σ * Y + 2 * Real.pi) *
+      ((2 * Real.pi * |β| * Y) ^ k / k.factorial) * w ^ k ≤
+      (2 * Real.pi * σ * Y + 2 * Real.pi) * Real.exp a := by
+    have : ∀ k ∈ range n, (2 * Real.pi * σ * Y + 2 * Real.pi) *
+        ((2 * Real.pi * |β| * Y) ^ k / k.factorial) * w ^ k =
+        (2 * Real.pi * σ * Y + 2 * Real.pi) * (a ^ k / k.factorial) := by
+      intro k _; rw [← hp k]; ring
+    rw [Finset.sum_congr rfl this, ← Finset.mul_sum]
+    exact mul_le_mul_of_nonneg_left (Real.sum_le_exp_of_nonneg ha0 n) (by positivity)
+  have h2 : ∑ k ∈ range n, 2 * Real.pi * |β| *
+      ((2 * Real.pi * |β| * Y) ^ (k - 1) / (k - 1).factorial) * w ^ k ≤
+      2 * Real.pi * |β| * w * Real.exp a + 2 * Real.pi * |β| := by
+    have hterm : ∀ k : ℕ, 2 * Real.pi * |β| *
+        ((2 * Real.pi * |β| * Y) ^ (k - 1) / (k - 1).factorial) * w ^ k ≤
+        (if k = 0 then 2 * Real.pi * |β| else 0) +
+          2 * Real.pi * |β| * w * (if k = 0 then 0 else a ^ (k - 1) / (k - 1).factorial) := by
+      intro k
+      rcases Nat.eq_zero_or_pos k with rfl | hk
+      · simp
+      · have hk1 : w ^ k = w * w ^ (k - 1) := by
+          rw [← pow_succ']; congr 1; omega
+        rw [if_neg (by omega), if_neg (by omega), hk1, ← hp (k - 1)]
+        simp only [zero_add]
+        apply le_of_eq; ring
+    calc _ ≤ ∑ k ∈ range n, ((if k = 0 then 2 * Real.pi * |β| else 0) +
+          2 * Real.pi * |β| * w * (if k = 0 then 0 else a ^ (k - 1) / (k - 1).factorial)) :=
+          Finset.sum_le_sum fun k _ => hterm k
+      _ = (∑ k ∈ range n, (if k = 0 then 2 * Real.pi * |β| else 0)) +
+          2 * Real.pi * |β| * w * ∑ k ∈ range n, (if k = 0 then 0 else a ^ (k - 1) / (k - 1).factorial) := by
+          rw [Finset.sum_add_distrib, Finset.mul_sum]
+      _ ≤ 2 * Real.pi * |β| + 2 * Real.pi * |β| * w * Real.exp a := by
+          have e1 : (∑ k ∈ range n, (if k = 0 then 2 * Real.pi * |β| else 0)) ≤ 2 * Real.pi * |β| := by
+            rw [Finset.sum_ite_eq' (range n) 0]
+            split_ifs <;> first | exact le_rfl | positivity
+          have e2 : (∑ k ∈ range n, (if k = 0 then (0:ℝ) else a ^ (k - 1) / (k - 1).factorial)) ≤
+              Real.exp a := by
+            rcases n with _ | n
+            · simp; exact (Real.exp_pos _).le
+            · rw [Finset.sum_range_succ']
+              simp only [if_true, add_zero, Nat.succ_ne_zero, if_false, Nat.add_sub_cancel]
+              exact Real.sum_le_exp_of_nonneg ha0 n
+          have hc : 0 ≤ 2 * Real.pi * |β| * w := by positivity
+          nlinarith [mul_le_mul_of_nonneg_left e2 hc]
+      _ = _ := by ring
+  have hsplit : ∑ k ∈ range n, edgeLip σ β Y k * w ^ k =
+      ∑ k ∈ range n, (2 * Real.pi * σ * Y + 2 * Real.pi) *
+        ((2 * Real.pi * |β| * Y) ^ k / k.factorial) * w ^ k +
+      ∑ k ∈ range n, 2 * Real.pi * |β| *
+        ((2 * Real.pi * |β| * Y) ^ (k - 1) / (k - 1).factorial) * w ^ k := by
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    unfold edgeLip; ring
+  have hrhs : (2 * Real.pi * σ * Y + 2 * Real.pi + 2 * Real.pi * |β| * w) *
+      Real.exp (2 * Real.pi * |β| * Y * w) + 2 * Real.pi * |β| =
+      (2 * Real.pi * σ * Y + 2 * Real.pi) * Real.exp a +
+        (2 * Real.pi * |β| * w * Real.exp a + 2 * Real.pi * |β|) := by rw [ha]; ring
+  rw [hsplit, hrhs]
+  exact add_le_add h1 h2
+
+/-- **Quadrature error of the whole `E` polynomial** on `x ∈ [0, w]`. -/
+theorem edgePoly_quad_error (σ u0 β Y w : ℝ) (n N : ℕ) (hσ : 0 < σ) (hY : 0 ≤ Y) (hw : 0 ≤ w)
+    (hu : 0 ≤ 2 * u0 + 1) (hu2 : 2 * u0 + 1 ≤ 2) (hN : 0 < N) (x : ℝ) (hx0 : 0 ≤ x) (hxw : x ≤ w) :
+    ‖∑ k ∈ range n, (edgeCoef σ u0 β Y k - edgeCoefQ σ u0 β Y N k) * (x : ℂ) ^ k‖ ≤
+      ((2 * Real.pi * σ * Y + 2 * Real.pi + 2 * Real.pi * |β| * w) *
+          Real.exp (2 * Real.pi * |β| * Y * w) + 2 * Real.pi * |β|) * (Y - 0) ^ 2 / (2 * N) := by
+  have hk : ∀ k ∈ range n, ‖(edgeCoef σ u0 β Y k - edgeCoefQ σ u0 β Y N k) * (x : ℂ) ^ k‖ ≤
+      edgeLip σ β Y k * w ^ k * ((Y - 0) ^ 2 / (2 * N)) := by
+    intro k _
+    have hq := edgeInt_riemann_error σ u0 β Y k hσ hY hu hu2 N hN
+    have hx : ‖(x : ℂ) ^ k‖ ≤ w ^ k := by
+      rw [norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hx0]
+      exact pow_le_pow_left₀ hx0 hxw k
+    rw [norm_mul]
+    have hL : 0 ≤ edgeLip σ β Y k := by
+      unfold edgeLip; positivity
+    calc _ ≤ (edgeLip σ β Y k * (Y - 0) ^ 2 / (2 * N)) * w ^ k := by
+          refine mul_le_mul hq hx (norm_nonneg _) (by positivity)
+      _ = _ := by ring
+  calc _ ≤ ∑ k ∈ range n, ‖(edgeCoef σ u0 β Y k - edgeCoefQ σ u0 β Y N k) * (x : ℂ) ^ k‖ :=
+        norm_sum_le _ _
+    _ ≤ ∑ k ∈ range n, edgeLip σ β Y k * w ^ k * ((Y - 0) ^ 2 / (2 * N)) := Finset.sum_le_sum hk
+    _ = (∑ k ∈ range n, edgeLip σ β Y k * w ^ k) * ((Y - 0) ^ 2 / (2 * N)) := by
+        rw [Finset.sum_mul]
+    _ ≤ _ := by
+        rw [mul_div_assoc]
+        exact mul_le_mul_of_nonneg_right (edgeLip_sum_le σ β Y w hσ hY hw n) (by positivity)
+
 end ThreeTen
 end DirichletDivisor
