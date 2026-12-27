@@ -680,5 +680,31 @@ theorem kwinErrAllc_coef_sized (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c 
   · intro _ _
     exact coefLe_of_le_sz hZ (le_max_right _ _)
 
+/-- **Sized η-free coefficient of one level**: if every window size `winSz3` is `≤ S`, the level's
+`ε`/`εA` coefficients are `≤ (cs.W · N) · S` and `2 · (cs.W · N) · S`. -/
+theorem lvErrP_coef_sized (cj : Bool) (τ : ℝ) (γ : ℂ) (b0 b1 b2 u β q0 q1 q2 c K xa xb δ η B : ℝ)
+    (j R m : ℕ) (n0 : ℤ) (N : ℕ) (S : ℝ) (hτ : 0 < τ) (hδ : 0 < δ) (hβ : 0 < β) (hxab : xa ≤ xb)
+    (hℓ0 : ellK u β n0 0 ≤ xa) (hℓ1 : xa ≤ ellK u β n0 1) (hℓN1 : ellK u β n0 (N - 1) ≤ xb)
+    (hS : ∀ i ∈ range ((csOf τ).W * N), winSz3 τ γ b1 b2 q1 q2 (intB (n0 + ((i / (csOf τ).W : ℕ) : ℤ)) β) η δ
+      (rSub (csOf τ) u β xa xb n0 i) (rSub (csOf τ) u β xa xb n0 (i + 1))
+      (n0 + ((i / (csOf τ).W : ℕ) : ℤ)).natAbs ≤ S) :
+    CoefLe (fun e eA => lvErrP cj τ γ b0 b1 b2 u β q0 q1 q2 c K xa xb e eA δ η j R m n0 N)
+      (((csOf τ).W * N : ℕ) * S) (((csOf τ).W * N : ℕ) * (2 * S)) := by
+  obtain ⟨hmono, _, hseg, _, _⟩ := rSub_level_hyps (csOf τ) (by linarith : 0 < 2 * τ) u β xa xb n0 N hβ
+    hxab hℓ0 hℓ1 hℓN1
+  refine lvErrP_coef cj τ γ b0 b1 b2 u β q0 q1 q2 c K xa xb δ η j R m n0 N S (2 * S) ?_
+  intro i hi
+  have hmi := hmono i hi
+  have hua := intU_branch (n0 + ((i / (csOf τ).W : ℕ) : ℤ)) u β (rSub (csOf τ) u β xa xb n0 i)
+    (hseg i hi _ le_rfl hmi)
+  have hub := intU_branch (n0 + ((i / (csOf τ).W : ℕ) : ℤ)) u β (rSub (csOf τ) u β xa xb n0 (i + 1))
+    (hseg i hi _ hmi le_rfl)
+  have hSi := hS i hi
+  have hSz : ∀ {w : ℝ}, w ≤ S → ∀ {f : ℝ → ℝ → ℝ}, CoefLe f w (2 * w) → CoefLe f S (2 * S) :=
+    fun hw f hf => coefLe_of_le_sz hf hw
+  split_ifs with hcj
+  · exact hSz hSi (kwinErrAllc_coef_sized τ γ b0 b1 b2 _ _ q0 q1 q2 c K _ _ δ η _ j R m _ hτ hδ hua hub)
+  · exact hSz hSi (kwinErrAll_coef_sized τ γ b0 b1 b2 _ _ q0 q1 q2 c K _ _ δ η _ j R m _ hτ hδ hua hub)
+
 end ThreeTen
 end DirichletDivisor
