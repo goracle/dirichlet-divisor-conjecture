@@ -881,5 +881,18 @@ theorem rho_arg_le (α bq d w Aα Bq : ℝ) (hα : |α| ≤ Aα) (hbq : 1 / |bq|
     · exact h3.trans ((le_max_left _ _).trans (le_max_right _ _))
     · exact hw.trans ((le_max_right _ _).trans (le_max_right _ _))
 
+theorem winSz3_P (τ : ℝ) (γ : ℂ) (b1 b2 q1 q2 β η δ xa xb : ℝ) (b : ℕ) (hτ : 0 < τ)
+    (hxab : xa ≤ xb) (Aα Bq w : ℝ) (hw : xb - xa ≤ w)
+    (hA1 : |(q1 + b1) - 2 * (-(q2 + b2)) * xa| ≤ Aα) (hA2 : |2 * (q2 + b2) * xb - (-(q1 + b1))| ≤ Aα)
+    (hA3 : |(q1 + b1) - 2 * (-(-η)) * xa| ≤ Aα)
+    (hq2 : q2 + b2 ≠ 0) (hη : η ≠ 0)
+    (hB1 : 1 / |q2 + b2| ≤ Bq) (hB3 : 1 / |η| ≤ Bq) :
+    winSz3 τ γ b1 b2 q1 q2 β η δ xa xb b ≤
+      max (winCoefSz τ γ β δ (rhoP Aα Bq w) b) (winCoefSz τ γ (-β) δ (rhoP Aα Bq w) b) := by
+  refine winSz3_le τ γ b1 b2 q1 q2 β η δ xa xb b hτ (rhoP Aα Bq w) hxab ?_ ?_ ?_ hq2 hη
+  · exact rho_arg_le _ _ _ w Aα Bq hA1 (by rw [abs_neg]; exact hB1) (neg_ne_zero.2 hq2) hw
+  · exact rho_arg_le _ _ _ w Aα Bq hA2 hB1 hq2 hw
+  · exact rho_arg_le _ _ _ w Aα Bq hA3 (by simpa using hB3) (by simpa using hη) hw
+
 end ThreeTen
 end DirichletDivisor
