@@ -137,5 +137,38 @@ theorem phase1_L_total_any (n0 : ℕ) (a0 αG b0 : ℝ) (i L : ℕ)
       _ = T / 2 := by field_simp
   linarith
 
+theorem phase1_L_total_mid (n0 : ℕ) (a0 αG b0 : ℝ) (i L : ℕ)
+    (hτ : ∀ l < L, (schedLevel (schedStates (phase1State (a0 - αG / 2 ^ (i + 1)) αG b0 i) l)).τ'
+      (schedStates (phase1State (a0 - αG / 2 ^ (i + 1)) αG b0 i) l) ≠ 0)
+    (c : ℝ) (Kn j : ℕ) (hK : 0 < (Kn : ℝ))
+    (hL : 0 < schedLens (phase1State (a0 - αG / 2 ^ (i + 1)) αG b0 i) n0 L) (T : ℝ) (hT : 0 < T) :
+    ∃ ε εA η ε2 εA2 δ2 η2 : ℝ, 0 < ε ∧ 0 < εA ∧ 0 < η ∧ 0 < ε2 ∧ 0 < εA2 ∧ 0 < δ2 ∧ 0 < η2 ∧
+      ‖(∫ x in (1 / 4 : ℝ)..(3 / 4), phase1G (thetaG0 n0 a0 αG b0) i (x - 1 / 2) *
+          (∫ y in (0 : ℝ)..(Kn : ℝ), cubicIntegrand Kn j x c y)) -
+        ((((1 / (Kn : ℝ) : ℝ) : ℂ) ^ j) *
+          schedRemVal (phase1State (a0 - αG / 2 ^ (i + 1)) αG b0 i) n0 L 0 0 0 c (Kn : ℝ) (1 / 4) (3 / 4)
+            ε2 εA2 δ2 η2 j 0 0 +
+          ∑ k ∈ Finset.range (schedLens (phase1State (a0 - αG / 2 ^ (i + 1)) αG b0 i) n0 L),
+            (((Kn : ℂ) ^ j)⁻¹ * (schedD (phase1State (a0 - αG / 2 ^ (i + 1)) αG b0 i) L *
+              unitPhase ((schedStates (phase1State (a0 - αG / 2 ^ (i + 1)) αG b0 i) L).1 * k +
+                (schedStates (phase1State (a0 - αG / 2 ^ (i + 1)) αG b0 i) L).2.2 * (k : ℝ) ^ 2))) *
+            qampVal 1 0 0 0 0 (((schedStates (phase1State (a0 - αG / 2 ^ (i + 1)) αG b0 i) L).2.1 * k -
+              schedA1 (phase1State (a0 - αG / 2 ^ (i + 1)) αG b0 i) L))
+              (-schedB (phase1State (a0 - αG / 2 ^ (i + 1)) αG b0 i) L) c
+              (Kn : ℝ) (1 / 4) (3 / 4) ε εA η j 0 0)‖ ≤ T := by
+  have hfun : (fun x : ℝ => phase1G (thetaG0 n0 a0 αG b0) i (x - 1 / 2) *
+        (∫ y in (0 : ℝ)..(Kn : ℝ), cubicIntegrand Kn j x c y)) =
+      fun x => phase1G (thetaG0 n0 (a0 - αG / 2 ^ (i + 1)) αG b0) i x *
+        (∫ y in (0 : ℝ)..(Kn : ℝ), cubicIntegrand Kn j x c y) := by
+    funext x
+    unfold phase1G thetaG0
+    congr 2
+    rw [pow_succ]
+    field_simp
+    ring
+  rw [hfun]
+  exact phase1_L_total_any n0 (a0 - αG / 2 ^ (i + 1)) αG b0 i L hτ (1 / 4) (3 / 4) c Kn j (by norm_num)
+    hK hL T hT
+
 end ThreeTen
 end DirichletDivisor
