@@ -307,3 +307,7 @@ and $R_\sigma$ is an integral with **uniform** exponential decay $e^{-c|y|}$, $c
 
 **R6 piece (b3) started**: `edgeEcoef` (Taylor coefficients of $E_\sigma$ at $s_0>0$) with `norm_edgeEcoef_le`: $\|e_k\|\le 2(2\pi)^k/(\pi\sqrt2 s_0)^{k+1}$, uniformly in $\sigma\ge0$. Radius of convergence $\sim s_0/\sqrt2$, so the E-windows must shrink with $s_0$ (dyadic windows toward the pole, piece (c)). Still to do: the Taylor tail for $E_\sigma$ and the evaluation of $e_k$ (recurrence).
 
+**R6 piece (b3) tail done**: `edgeE_taylor`: for $\sigma>0$, $s_0>0$, $2\pi|t|<\pi\sqrt2 s_0$: $\|E_\sigma(s_0+t)-\sum_{k<n}e_kt^k\|\le 2(2\pi|t|)^n/(\pi\sqrt2 s_0-2\pi|t|)^{n+1}$. With the relative window $|t|\le s_0/4$ the ratio is $\le (2\pi/4)/(\pi\sqrt2-\pi/2)\approx0.54$, so degree $O(\log 1/\delta)$ with dyadic windows $|t|\le s_0/4$ toward the pole (piece (c)). Remaining: evaluating $e_k$ cheaply (recurrence) and the window-moment/ledger assembly (d).
+
+**R6 piece (b3) tail done**: `edgeE_taylor`: for $\sigma>0$, $s_0>0$, $2\pi|t|<\pi\sqrt2 s_0$: $\|E_\sigma(s_0+t)-\sum_{k<n}e_kt^k\|\le 2(2\pi|t|)^n/(\pi\sqrt2 s_0-2\pi|t|)^{n+1}$. With the relative window $|t|\le s_0/4$ the ratio is $\le (2\pi/4)/(\pi\sqrt2-\pi/2)\approx0.54$, so degree $O(\log 1/\delta)$ with dyadic windows $|t|\le s_0/4$ toward the pole (piece (c)). Remaining: evaluating $e_k$ cheaply (recurrence) and the window-moment/ledger assembly (d).
+
