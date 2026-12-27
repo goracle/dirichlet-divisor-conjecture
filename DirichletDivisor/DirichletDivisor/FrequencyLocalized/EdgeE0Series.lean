@@ -326,5 +326,52 @@ theorem edgeE0_riemann_err (σ s Y : ℝ) (hσ : 0 ≤ σ) (hs : 0 ≤ s) (hY : 
     (fun x hx y hy => lipschitz_mordellNum σ s Y hσ hs hY x y hx hy) subset_rfl ?_
   exact (Continuous.continuousOn (by unfold mordellNum; fun_prop))
 
+/-- Splitting the half-line integral at `Y`. -/
+theorem edgeE0_split (σ s Y : ℝ) (hσ : 0 < σ) (hs : 0 < s) (hY : 0 ≤ Y) :
+    edgeEcoef σ s 0 = 2 * mordellTheta * (∫ y in (0 : ℝ)..Y, mordellNum σ s y) +
+      2 * mordellTheta * ∫ y in Set.Ioi Y, mordellNum σ s y := by
+  have hc : 0 < Real.pi * Real.sqrt 2 * s := by positivity
+  have hint : MeasureTheory.IntegrableOn (fun y : ℝ => mordellNum σ s y) (Set.Ioi 0) := by
+    have hb := integrableOn_exp_mul_Ioi (by linarith [neg_neg_of_pos hc] : -(Real.pi * Real.sqrt 2 * s) < 0) (0 : ℝ)
+    refine hb.mono' ?_ ((MeasureTheory.ae_restrict_iff' measurableSet_Ioi).2
+      (Filter.Eventually.of_forall (fun y hy => ?_)))
+    · exact (by unfold mordellNum; fun_prop : Continuous (fun y : ℝ => mordellNum σ s y)).aestronglyMeasurable
+    · have := norm_mordellNum_le_pos σ s y hσ.le hs.le (le_of_lt hy)
+      calc _ ≤ _ := this
+        _ = _ := by congr 1; ring
+  have hsplit : ∫ y in Set.Ioi (0 : ℝ), mordellNum σ s y =
+      (∫ y in (0 : ℝ)..Y, mordellNum σ s y) + ∫ y in Set.Ioi Y, mordellNum σ s y := by
+    rw [intervalIntegral.integral_of_le hY]
+    have h := MeasureTheory.setIntegral_union (μ := MeasureTheory.volume) (f := fun y : ℝ => mordellNum σ s y)
+      (Set.Ioc_disjoint_Ioi_same (a := (0 : ℝ)) (b := Y)) measurableSet_Ioi
+      (hint.mono_set (by intro y hy; exact lt_of_lt_of_le (by simpa using hy.1) le_rfl))
+      (hint.mono_set (Set.Ioi_subset_Ioi hY))
+    rw [Set.Ioc_union_Ioi_eq_Ioi hY] at h
+    exact h
+  unfold edgeEcoef
+  simp only [pow_zero, Nat.factorial_zero, Nat.cast_one, div_one, one_mul]
+  rw [hsplit]; ring
+
+/-- **Dyadic-cell `e_0` evaluator, error bound**: `2θ h ∑_{i<N} N_s(i h)`, `h = Y/N`, approximates
+`e_0(σ,s)` within the tail plus the Riemann error. -/
+theorem edgeE0_dyadic_err (σ s Y : ℝ) (hσ : 0 < σ) (hs : 0 < s) (hY : 0 ≤ Y) (N : ℕ) (hN : 0 < N) :
+    ‖edgeEcoef σ s 0 - 2 * mordellTheta * ((((Y - 0) / N : ℝ) : ℂ) *
+        ∑ i ∈ range N, mordellNum σ s (0 + i * ((Y - 0) / N)))‖ ≤
+      2 * (Real.exp (-(Real.pi * Real.sqrt 2 * s * Y)) / (Real.pi * Real.sqrt 2 * s)) +
+        2 * ((2 * Real.pi * σ * Y + 2 * Real.pi * s) * (Y - 0) ^ 2 / (2 * N)) := by
+  rw [edgeE0_split σ s Y hσ hs hY]
+  have h1 := edgeE0_tail_le σ s Y hσ.le hs hY
+  have h2 := edgeE0_riemann_err σ s Y hσ.le hs.le hY N hN
+  set A := ∫ y in (0 : ℝ)..Y, mordellNum σ s y
+  set T := ∫ y in Set.Ioi Y, mordellNum σ s y
+  set Q := (((Y - 0) / N : ℝ) : ℂ) * ∑ i ∈ range N, mordellNum σ s (0 + i * ((Y - 0) / N))
+  have e : (2 * mordellTheta * A + 2 * mordellTheta * T) - 2 * mordellTheta * Q =
+      2 * mordellTheta * (A - Q) + 2 * mordellTheta * T := by ring
+  rw [e]
+  have hth : ‖2 * mordellTheta‖ = 2 := by rw [norm_mul, norm_mordellTheta_one]; simp
+  have h3 : ‖2 * mordellTheta * (A - Q)‖ ≤ 2 * ((2 * Real.pi * σ * Y + 2 * Real.pi * s) * (Y - 0) ^ 2 / (2 * N)) := by
+    rw [norm_mul, hth]; exact mul_le_mul_of_nonneg_left h2 (by norm_num)
+  exact (norm_add_le _ _).trans (by linarith)
+
 end ThreeTen
 end DirichletDivisor
