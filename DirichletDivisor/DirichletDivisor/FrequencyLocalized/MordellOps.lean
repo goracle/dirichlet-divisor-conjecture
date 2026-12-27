@@ -160,5 +160,25 @@ theorem mordellNmax_le (σ δ : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) :
   rw [h2'] at hm
   linarith
 
+/-- Central quadrature node count: explicit real bound (polynomial in `σ`, `1/δ`, `centralY δ`,
+the latter logarithmic in `1/δ`). -/
+theorem centralNr_le (σ u0 δ : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) :
+    (centralNr σ u0 δ : ℝ) ≤
+      (4 * (2 * Real.pi * σ * centralY δ + 2 * Real.pi * (|u0| + 1 / 16) + Real.pi * Real.sqrt 2)) *
+        (centralY δ - -centralY δ) ^ 2 / (2 * (δ / 15)) + 2 := by
+  unfold centralNr
+  have hY : 0 ≤ centralY δ := by
+    unfold centralY centralLam
+    have := Real.pi_pos
+    have : 0 ≤ max 0 (Real.log (15 * (112 / Real.pi) / δ)) := le_max_left _ _
+    positivity
+  have h : 0 ≤ (4 * (2 * Real.pi * σ * centralY δ + 2 * Real.pi * (|u0| + 1 / 16) + Real.pi * Real.sqrt 2)) *
+        (centralY δ - -centralY δ) ^ 2 / (2 * (δ / 15)) := by
+    have := Real.pi_pos
+    positivity
+  have := Nat.ceil_lt_add_one h
+  push_cast
+  linarith
+
 end ThreeTen
 end DirichletDivisor
