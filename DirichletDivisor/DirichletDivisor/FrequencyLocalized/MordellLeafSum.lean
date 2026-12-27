@@ -828,5 +828,15 @@ theorem schedRemErr_coef_sized (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa x
       (L * (A + A)) (L * (2 * A + 2 * A)) :=
   schedRemErr_coef s0 n0 L q0 q1 q2 c K xa xb δ η j R m A (2 * A) h
 
+theorem NOf_le (u β xa xb : ℝ) (hβ : 0 < β) (hxab : xa ≤ xb) :
+    (NOf u β xa xb : ℝ) ≤ β * (xb - xa) + 2 := by
+  unfold NOf
+  have hf := Int.lt_floor_add_one (u + β * xa + 1 / 2)
+  have hc := Nat.ceil_lt_add_one (show 0 ≤ u + β * xb + 1 / 2 - (nOf u β xa : ℝ) by
+    have := Int.floor_le (u + β * xa + 1 / 2)
+    unfold nOf; nlinarith [mul_le_mul_of_nonneg_left hxab hβ.le])
+  unfold nOf at *
+  nlinarith
+
 end ThreeTen
 end DirichletDivisor
