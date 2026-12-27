@@ -126,5 +126,39 @@ theorem dyadicDeg_le (c δ : ℝ) :
         exact_mod_cast Nat.ceil_mono (le_max_right _ _)
     _ ≤ _ := h.le
 
+/-- `edgeNDy` is logarithmic. -/
+theorem edgeNDy_le (c δ : ℝ) :
+    (edgeNDy c δ : ℝ) ≤ (5 * max 0 (Real.log (15 * (112 / Real.pi) / (3 * δ / 8))) + 2) +
+      (max 0 (Real.log (4 / (Real.pi * c * (Real.sqrt 2 - 1 / 2) * δ)) / Real.log (5 / 3)) + 1) := by
+  unfold edgeNDy
+  have h1 := centralN_le (edgeDeltaP δ)
+  have h2 := dyadicDeg_le c δ
+  have e : edgeDeltaP δ = 3 * δ / 8 := rfl
+  rw [e] at h1
+  have : ((max (centralN (edgeDeltaP δ)) (dyadicDeg c δ) : ℕ) : ℝ) ≤
+      (centralN (edgeDeltaP δ) : ℝ) + (dyadicDeg c δ : ℝ) := by
+    exact_mod_cast max_le (Nat.le_add_right _ _) (Nat.le_add_left _ _)
+  rw [e] at this ⊢
+  linarith
+
+/-- **`mordellNmax` is logarithmic in `1/δ` and `1/σ`** (uniform degree of all Mordell windows). -/
+theorem mordellNmax_le (σ δ : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) :
+    (mordellNmax σ δ : ℝ) ≤
+      (5 * max 0 (Real.log (15 * (112 / Real.pi) / δ)) + 2) +
+      (2 * (8 + (5 * max 0 (Real.log (15 * (112 / Real.pi) / (3 * δ / 8))) + 2) +
+        (max 0 (Real.log (12 / (δ * Real.sqrt σ))) + 1)) +
+      ((5 * max 0 (Real.log (15 * (112 / Real.pi) / (3 * δ / 8))) + 2) +
+        (max 0 (Real.log (4 / (Real.pi * edgeA σ * (Real.sqrt 2 - 1 / 2) * δ)) / Real.log (5 / 3)) + 1))) := by
+  unfold mordellNmax
+  have h1 := centralN_le δ
+  have h2 := poleM_le σ δ hσ hδ
+  have h3 := edgeNDy_le (edgeA σ) δ
+  have h2' : ((2 * poleM σ δ : ℕ) : ℝ) = 2 * (poleM σ δ : ℝ) := by push_cast; ring
+  have hm : ((max (centralN δ) (max (2 * poleM σ δ) (edgeNDy (edgeA σ) δ)) : ℕ) : ℝ) ≤
+      (centralN δ : ℝ) + ((2 * poleM σ δ : ℕ) : ℝ) + (edgeNDy (edgeA σ) δ : ℝ) := by
+    exact_mod_cast max_le (by omega) (max_le (by omega) (by omega))
+  rw [h2'] at hm
+  linarith
+
 end ThreeTen
 end DirichletDivisor
