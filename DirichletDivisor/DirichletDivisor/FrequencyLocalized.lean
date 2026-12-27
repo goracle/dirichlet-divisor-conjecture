@@ -248,6 +248,7 @@ import DirichletDivisor.FrequencyLocalized.QuadKLevelAuto
 import DirichletDivisor.FrequencyLocalized.SchedRemData
 import DirichletDivisor.FrequencyLocalized.KTermDispatch
 import DirichletDivisor.FrequencyLocalized.Phase1LeadExplicit
+import DirichletDivisor.FrequencyLocalized.RayMomentValue
 import DirichletDivisor.FrequencyLocalized.QuadPhaseLeadFinal
 import DirichletDivisor.FrequencyLocalized.QuadXPowRecurrence
 import DirichletDivisor.FrequencyLocalized.QuadOuterXPowStep
