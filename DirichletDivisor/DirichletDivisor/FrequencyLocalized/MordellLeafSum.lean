@@ -1006,5 +1006,39 @@ theorem remParDelta_ge_poly' (s0 : RecipState) (n0 L : ℕ) (K xa xb : ℝ) (j :
     have : |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| = 0 := le_antisymm (not_lt.1 h0) (abs_nonneg _)
     rw [this] at h; norm_num at h)
 
+theorem kwinFloorB_nonneg (τ : ℝ) (γ : ℂ) (K xa xb B : ℝ) (j b : ℕ) (hK : 0 ≤ K) (hx : xa ≤ xb) :
+    0 ≤ kwinFloorB τ γ K xa xb B j b := by
+  unfold kwinFloorB
+  have : 0 ≤ xb - xa := by linarith
+  positivity
+
+theorem lvFloorB_nonneg (cj : Bool) (τ : ℝ) (γ : ℂ) (u β K xa xb δ : ℝ) (j : ℕ) (n0 : ℤ) (N : ℕ)
+    (hτ : 0 < τ) (hK : 0 ≤ K) (hβ : 0 < β) (hxab : xa ≤ xb) (hℓ0 : ellK u β n0 0 ≤ xa)
+    (hℓ1 : xa ≤ ellK u β n0 1) (hℓN1 : ellK u β n0 (N - 1) ≤ xb) :
+    0 ≤ lvFloorB cj τ γ u β K xa xb δ j n0 N := by
+  obtain ⟨hmono, _⟩ := rSub_level_hyps (csOf τ) (by linarith : 0 < 2 * τ) u β xa xb n0 N hβ hxab hℓ0 hℓ1 hℓN1
+  unfold lvFloorB
+  exact Finset.sum_nonneg (fun i hi => kwinFloorB_nonneg _ _ _ _ _ _ _ _ hK (hmono i hi))
+
+theorem ktFloorB_nonneg (τ : ℝ) (t : KTd) (K xa xb δ : ℝ) (j : ℕ) (hτ : 0 < τ) (hK : 0 ≤ K)
+    (hxab : xa ≤ xb) : 0 ≤ ktFloorB τ t K xa xb δ j := by
+  unfold ktFloorB
+  split_ifs with h1 h2
+  · exact lvFloorB_nonneg _ τ _ _ _ K xa xb δ j _ _ hτ hK h1 hxab (nOf_ell0 _ _ _ xb h1) (nOf_ell1 _ _ _ h1)
+      (NOf_ellN1 _ _ _ _ h1 hxab)
+  · have h2' : 0 < -t.β := by linarith
+    exact lvFloorB_nonneg _ τ _ _ _ K xa xb δ j _ _ hτ hK h2' hxab (nOf_ell0 _ _ _ xb h2') (nOf_ell1 _ _ _ h2')
+      (NOf_ellN1 _ _ _ _ h2' hxab)
+  · unfold zeroFloorB; exact kwinFloorB_nonneg _ _ _ _ _ _ _ _ hK hxab
+
+theorem schedFloorB_nonneg (s0 : RecipState) (n0 L : ℕ) (K xa xb δ : ℝ) (j : ℕ)
+    (hK : 0 ≤ K) (hxab : xa ≤ xb)
+    (hτ : ∀ l < L, 0 < |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) :
+    0 ≤ schedFloorB s0 n0 L K xa xb δ j := by
+  unfold schedFloorB
+  exact Finset.sum_nonneg (fun l hl => add_nonneg
+    (ktFloorB_nonneg _ _ K xa xb δ j (hτ l (Finset.mem_range.1 hl)) hK hxab)
+    (ktFloorB_nonneg _ _ K xa xb δ j (hτ l (Finset.mem_range.1 hl)) hK hxab))
+
 end ThreeTen
 end DirichletDivisor
