@@ -1,4 +1,5 @@
 import DirichletDivisor.FrequencyLocalized.MordellEdgeCoefSum
+import DirichletDivisor.FrequencyLocalized.GaussHalfMoment
 
 open Finset
 
@@ -142,6 +143,28 @@ theorem edgeE0_hasSum (σ s : ℝ) (hσ : 0 < σ) (hs : 0 ≤ s) (hsa : s ≤ Re
     ring
   rw [hrhs] at hmul
   simpa only [hlhs] using hmul
+
+/-- **Closed form** of the zero-shift coefficients: `E_m(σ,0) = θ (−2πθ)^m / m! · (πσ)^{-(m+1)/2} Γ((m+1)/2)`. -/
+theorem edgeEcoef_zero_closed (σ : ℝ) (hσ : 0 < σ) (m : ℕ) :
+    edgeEcoef σ 0 m = mordellTheta * ((-(2 * (Real.pi : ℂ) * mordellTheta)) ^ m / (m.factorial : ℂ)) *
+      (((Real.pi * σ) ^ (-((m : ℝ) + 1) / 2) * Real.Gamma (((m : ℝ) + 1) / 2) : ℝ) : ℂ) := by
+  have hb : 0 < Real.pi * σ := by positivity
+  unfold edgeEcoef
+  have hint : ∀ y : ℝ, ((-(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ))) ^ m / (m.factorial : ℂ)) *
+      mordellNum σ 0 y = ((-(2 * (Real.pi : ℂ) * mordellTheta)) ^ m / (m.factorial : ℂ)) *
+        (((y ^ m * Real.exp (-(Real.pi * σ) * y ^ 2) : ℝ)) : ℂ) := by
+    intro y
+    unfold mordellNum
+    have : Complex.exp (-((Real.pi * σ : ℝ) : ℂ) * (y : ℂ) ^ 2 + (-(((2 * Real.pi * 0 : ℝ) : ℂ) * mordellTheta)) * (y : ℂ) + 0) =
+        ((Real.exp (-(Real.pi * σ) * y ^ 2) : ℝ) : ℂ) := by
+      rw [Complex.ofReal_exp]; congr 1; push_cast; ring
+    rw [this]; push_cast
+    rw [show -(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ)) = (-(2 * (Real.pi : ℂ) * mordellTheta)) * (y : ℂ) by ring, mul_pow]
+    ring
+  simp_rw [hint]
+  rw [MeasureTheory.integral_const_mul]
+  rw [integral_complex_ofReal, gauss_half_moment _ hb m]
+  push_cast; ring
 
 end ThreeTen
 end DirichletDivisor
