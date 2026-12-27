@@ -3,6 +3,7 @@ module
 public import DirichletDivisor.FrequencyLocalized.QuadPhase1Tables
 public import DirichletDivisor.FrequencyLocalized.CubicPhase1Rescale
 public import DirichletDivisor.FrequencyLocalized.CubicEndpointL53
+public import DirichletDivisor.FrequencyLocalized.CubicNearPieces
 
 @[expose] public section
 
@@ -67,6 +68,84 @@ theorem l53G_theta_eq_obj (n0 : ℕ) (a0 αG b0 h : ℝ) (i l : ℕ) (hα : αG 
         (((y : ℂ)) ^ l * unitPhase (t * y)) := fun y => by rw [phase1G_theta_shift_eq]
   simp_rw [this]
   exact weighted_rescale_ne _ _ _ _ _ _ _ _ hne
+
+end ThreeTen
+end DirichletDivisor
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+/-- The near-evaluator value for `∫_w^z quadSumF (s+1) a b x · x^l e(t x)`, `N` pieces. -/
+noncomputable def nearTotal (N K s D e l : ℕ) (a b t w z : ℝ) : ℂ :=
+  ∑ i ∈ Finset.range N, nearEval K s D e l 1 a b t (w + ((i : ℝ) + 1 / 2) * ((z - w) / N))
+    (w + (i : ℝ) * ((z - w) / N)) (w + ((i : ℝ) + 1) * ((z - w) / N))
+    ((((s : ℝ) - 1) / 2 : ℝ) : ℂ)
+    ⌊(a + 2 * b - (w + ((i : ℝ) + 1) * ((z - w) / N))) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋
+    ⌊(a + 2 * b - (w + (i : ℝ) * ((z - w) / N))) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋
+
+/-- **One Phase 1 table entry via the Lemma 5.3 near evaluator, with cost data.**  For the level-`i`
+theta factor shifted by `h` (`αG > 0`, so the slope `-αG/2^i` is negative and the interval flips),
+`l53G … l t w z` is within `η` of `-(α'^(l+1))⁻¹ · nearTotal …` on `[α' z, α' w]`, where the explicit
+`N, K, D, e` obey the polylog bounds of `lemma53_near_explicit_cost` (at accuracy
+`|α'|^(l+1) η`). -/
+theorem phase1_table_entry (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 h : ℝ) (hα : 0 < αG) (i l : ℕ)
+    (t w z : ℝ) (hwz : w ≤ z) (η : ℝ) (hη : 0 < η) (c : ℕ) :
+    let α' : ℝ := -(αG / 2 ^ i)
+    let a : ℝ := a0 - αG / 2 ^ i * h
+    let R : ℝ := |α'| * (|w| + |z|)
+    ∃ N K D e : ℕ, N = ⌈Real.pi * |t / α'| * (α' * w - α' * z)⌉₊ +
+      ⌈2 * (((n0 - 1 + 1 : ℕ) : ℝ) * R ^ l * (2 * Real.pi * |t / α'|) * (α' * w - α' * z) ^ 2) /
+        (|α'| ^ (l + 1) * η)⌉₊ + 1 ∧ 0 < K ∧ (n0 - 1) ≤ K ∧
+      ‖l53G (fun y => phase1G (thetaG0 n0 a0 αG b0) i (y - h)) l t w z -
+        (-(((α' : ℂ) ^ (l + 1))⁻¹) * nearTotal N K (n0 - 1) D e l a b0 (t / α') (α' * z) (α' * w))‖
+        ≤ η := by
+  intro α' a R
+  have h2 : (2 : ℝ) ^ i ≠ 0 := by positivity
+  have hα' : α' ≠ 0 := by
+    have : αG / 2 ^ i ≠ 0 := div_ne_zero hα.ne' h2
+    simpa [α'] using this
+  have hneg : α' < 0 := by
+    have : 0 < αG / 2 ^ i := by positivity
+    simp only [α']; linarith
+  have hpow : 0 < |α'| ^ (l + 1) := by positivity
+  have hwz' : α' * z ≤ α' * w := by nlinarith
+  have hR : ∀ x ∈ Set.Icc (α' * z) (α' * w), |x| ≤ R := by
+    intro x hx
+    have h1 : |x| ≤ max |α' * z| |α' * w| := by
+      rw [abs_le]; constructor
+      · have := neg_abs_le (α' * z); have := le_max_left |α' * z| |α' * w|; linarith [hx.1]
+      · have := le_abs_self (α' * w); have := le_max_right |α' * z| |α' * w|; linarith [hx.2]
+    refine h1.trans ?_
+    simp only [R, abs_mul]
+    refine max_le ?_ ?_ <;> nlinarith [abs_nonneg α', abs_nonneg z, abs_nonneg w]
+  obtain ⟨N, K, D, e, hN, hK, hsK, -, hacc⟩ :=
+    lemma53_near_explicit_cost (n0 - 1) l (by omega) a b0 (t / α') (α' * z) (α' * w) R hwz' hR
+      (|α'| ^ (l + 1) * η) (by positivity) c
+  refine ⟨N, K, D, e, ?_, hK, hsK, ?_⟩
+  · exact hN
+  · rw [l53G_theta_eq_obj n0 a0 αG b0 h i l hα.ne' t w z]
+    have hobj : l53Obj n0 l a b0 (t / α') (α' * w) (α' * z) =
+        -∫ x in (α' * z)..(α' * w), quadSumF (n0 - 1 + 1) a b0 x *
+          (((x : ℂ)) ^ l * unitPhase ((t / α') * x)) := by
+      unfold l53Obj
+      rw [intervalIntegral.integral_symm]
+      have : n0 - 1 + 1 = n0 := by omega
+      rw [this]
+    have hnt : nearTotal N K (n0 - 1) D e l a b0 (t / α') (α' * z) (α' * w) = _ := rfl
+    simp only [α'] at hobj ⊢
+    rw [hobj]
+    have hn : ‖(((-(αG / 2 ^ i) : ℝ) : ℂ) ^ (l + 1))⁻¹‖ * (|α'| ^ (l + 1) * η) = η := by
+      rw [norm_inv, norm_pow, Complex.norm_real, Real.norm_eq_abs]
+      have : |(-(αG / 2 ^ i) : ℝ)| = |α'| := rfl
+      rw [this]; field_simp
+    have key : ‖(∫ x in (α' * z)..(α' * w), quadSumF (n0 - 1 + 1) a b0 x *
+          (((x : ℂ)) ^ l * unitPhase ((t / α') * x))) - nearTotal N K (n0 - 1) D e l a b0 (t / α')
+          (α' * z) (α' * w)‖ ≤ |α'| ^ (l + 1) * η := hacc
+    calc _ = ‖(((-(αG / 2 ^ i) : ℝ) : ℂ) ^ (l + 1))⁻¹‖ * ‖(∫ x in (α' * z)..(α' * w),
+          quadSumF (n0 - 1 + 1) a b0 x * (((x : ℂ)) ^ l * unitPhase ((t / α') * x))) -
+          nearTotal N K (n0 - 1) D e l a b0 (t / α') (α' * z) (α' * w)‖ := by
+          rw [← norm_mul, ← norm_neg]; congr 1; ring
+      _ ≤ _ := by rw [← hn]; exact mul_le_mul_of_nonneg_left key (norm_nonneg _)
 
 end ThreeTen
 end DirichletDivisor
