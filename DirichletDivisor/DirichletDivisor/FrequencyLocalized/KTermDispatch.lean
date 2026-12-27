@@ -212,5 +212,77 @@ theorem kterm_value (τ : ℝ) (t : KTd) (q0 q1 q2 c K xa xb ε εA δ η : ℝ)
       rw [h0]
       apply ktW_value_zero <;> assumption
 
+
+theorem ktW_continuous (cj : Bool) (τ : ℝ) (hτ : 0 < τ) (γ : ℂ) (b0 b1 b2 u β : ℝ) :
+    Continuous (ktW cj τ γ b0 b1 b2 u β) := by
+  have hk : Continuous fun x : ℝ => mordellK τ (u + β * x) :=
+    (mordellK_continuous τ hτ).comp (by fun_prop)
+  have hp : Continuous fun x : ℝ => unitPhase (b0 + b1 * x + b2 * x ^ 2) :=
+    unitPhase_continuous.comp (by fun_prop)
+  cases cj
+  · rw [ktW_false]; exact (continuous_const.mul hp).mul hk
+  · rw [ktW_true]; exact (continuous_const.mul hp).mul (Complex.continuous_conj.comp hk)
+
+/-- Value and error of the rem integral of a sum of kernel terms. -/
+theorem ktsum_value (τ : ℕ → ℝ) (t : ℕ → KTd) (n : ℕ) (q0 q1 q2 c K xa xb ε εA δ η : ℝ)
+    (j R m : ℕ) (hτ : ∀ l, 0 < τ l) (hK : 0 < K) (hxab : xa ≤ xb) (hε : 0 < ε)
+    (hεA : 0 < εA) (hδ : 0 < δ) (hη : 0 < η) :
+    ‖remI c K j xa xb q0 q1 q2 (fun x => ∑ l ∈ range n, (t l).eval (τ l) x) -
+      ∑ l ∈ range n, ktVal (τ l) (t l) q0 q1 q2 c K xa xb ε εA δ η j R m‖ ≤
+      ∑ l ∈ range n, ktErr (τ l) (t l) q0 q1 q2 c K xa xb ε εA δ η j R m := by
+  rw [remI_sum c K j xa xb q0 q1 q2 n (fun l => (t l).eval (τ l))
+    (fun l => by rw [KTd.eval_eq]; exact ktW_continuous _ _ (hτ l) _ _ _ _ _ _)]
+  rw [← Finset.sum_sub_distrib]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum (fun l _ => ?_))
+  exact kterm_value (τ l) (t l) q0 q1 q2 c K xa xb ε εA δ η j R m (hτ l) hK hxab hε hεA hδ hη
+
+
+/-- The scheduled remainder's rem integral: explicit value and error ledger. -/
+noncomputable def schedRemVal (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa xb ε εA δ η : ℝ)
+    (j R m : ℕ) : ℂ :=
+  ∑ l ∈ range L,
+    (ktVal |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| (lvTerm1 s0 n0 l) q0 q1 q2 c K
+        xa xb ε εA δ η j R m +
+      ktVal |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| (lvTerm2 s0 l) q0 q1 q2 c K
+        xa xb ε εA δ η j R m)
+
+noncomputable def schedRemErr (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa xb ε εA δ η : ℝ)
+    (j R m : ℕ) : ℝ :=
+  ∑ l ∈ range L,
+    (ktErr |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| (lvTerm1 s0 n0 l) q0 q1 q2 c K
+        xa xb ε εA δ η j R m +
+      ktErr |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| (lvTerm2 s0 l) q0 q1 q2 c K
+        xa xb ε εA δ η j R m)
+
+theorem schedRem_value (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa xb ε εA δ η : ℝ)
+    (j R m : ℕ) (hτ : ∀ l, 0 < |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|)
+    (hK : 0 < K) (hxab : xa ≤ xb) (hε : 0 < ε) (hεA : 0 < εA) (hδ : 0 < δ) (hη : 0 < η) :
+    ‖remI c K j xa xb q0 q1 q2
+        (schedRem s0 n0 (fun l => mordellK |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) L) -
+      schedRemVal s0 n0 L q0 q1 q2 c K xa xb ε εA δ η j R m‖ ≤
+      schedRemErr s0 n0 L q0 q1 q2 c K xa xb ε εA δ η j R m := by
+  set τl : ℕ → ℝ := fun l => |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| with hτl
+  have hf : schedRem s0 n0 (fun l => mordellK (τl l)) L = fun x =>
+      (∑ l ∈ range L, (lvTerm1 s0 n0 l).eval (τl l) x) +
+        ∑ l ∈ range L, (lvTerm2 s0 l).eval (τl l) x := by
+    funext x
+    rw [schedRem_explicit, Finset.sum_add_distrib]
+  rw [hf]
+  have hc : ∀ (t : ℕ → KTd), Continuous fun x => ∑ l ∈ range L, (t l).eval (τl l) x := by
+    intro t
+    exact continuous_finsetSum _ (fun l _ => by
+      rw [KTd.eval_eq]; exact ktW_continuous _ _ (hτ l) _ _ _ _ _ _)
+  rw [remI_add c K j xa xb q0 q1 q2 _ _ (hc _) (hc _)]
+  have h1 := ktsum_value τl (lvTerm1 s0 n0) L q0 q1 q2 c K xa xb ε εA δ η j R m hτ hK hxab hε hεA hδ hη
+  have h2 := ktsum_value τl (lvTerm2 s0) L q0 q1 q2 c K xa xb ε εA δ η j R m hτ hK hxab hε hεA hδ hη
+  unfold schedRemVal schedRemErr
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib]
+  calc _ = ‖(remI c K j xa xb q0 q1 q2 (fun x => ∑ l ∈ range L, (lvTerm1 s0 n0 l).eval (τl l) x) -
+        ∑ l ∈ range L, ktVal (τl l) (lvTerm1 s0 n0 l) q0 q1 q2 c K xa xb ε εA δ η j R m) +
+        (remI c K j xa xb q0 q1 q2 (fun x => ∑ l ∈ range L, (lvTerm2 s0 l).eval (τl l) x) -
+        ∑ l ∈ range L, ktVal (τl l) (lvTerm2 s0 l) q0 q1 q2 c K xa xb ε εA δ η j R m)‖ := by
+        congr 1; ring
+    _ ≤ _ := (norm_add_le _ _).trans (add_le_add h1 h2)
+
 end ThreeTen
 end DirichletDivisor
