@@ -80,5 +80,39 @@ theorem schedFloorA_le (s0 : RecipState) (n0 L : ℕ) (K xa xb : ℝ) (j : ℕ) 
         linarith
     _ = _ := by simp
 
+theorem btPos_gamma_norm (z α τ m n : ℝ) : ‖(btPos z α τ m n).γ‖ = 1 / 2 := by
+  unfold btPos; simp
+
+theorem btNeg_gamma_norm (z α τ m n : ℝ) : ‖(btNeg z α τ m n).γ‖ = 1 / 2 := by
+  unfold btNeg; simp
+
+theorem lvKT1_gamma_norm (d : RecipLevel) (s : RecipState) (m n : ℕ) :
+    ‖(lvKT1 d s m n).γ‖ = 1 / 2 := by
+  unfold lvKT1; split_ifs
+  · exact btPos_gamma_norm _ _ _ _ _
+  · exact btNeg_gamma_norm _ _ _ _ _
+
+/-- Term coefficients are `½ ∏ λ`, bounded by the prefix-product bound `Λ`. -/
+theorem lvTerm_gamma_le (s0 : RecipState) (n0 l : ℕ) (Λ : ℝ) (hΛ : |(pfxQ s0 l).1| ≤ Λ) :
+    ‖(lvTerm1 s0 n0 l).γ‖ ≤ Λ / 2 ∧ ‖(lvTerm2 s0 l).γ‖ ≤ Λ / 2 := by
+  have e1 : ‖(lvTerm1 s0 n0 l).γ‖ = |(pfxQ s0 l).1| * (1 / 2) := by
+    unfold lvTerm1 KTd.mulPhase
+    simp only [norm_mul, lvKT1_gamma_norm, Complex.norm_real, Real.norm_eq_abs]
+  have e2 : ‖(lvTerm2 s0 l).γ‖ = |(pfxQ s0 l).1| * (1 / 2) := by
+    unfold lvTerm2 KTd.mulPhase
+    simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+    have : ‖(lvKT2 (schedLevel (schedStates s0 l)) (schedStates s0 l)).γ‖ = 1 / 2 := by
+      unfold lvKT2 KTd.scale
+      simp only [norm_mul, lvKT1_gamma_norm, norm_neg, norm_one]; ring
+    rw [this]
+  rw [e1, e2]
+  constructor <;> linarith
+
+/-- **Floor coefficient bound** from a bound `Λ` on the prefix products `|∏ λ|`. -/
+theorem schedFloorA_le_prefix (s0 : RecipState) (n0 L : ℕ) (K xa xb : ℝ) (j : ℕ) (Λ : ℝ)
+    (hK : 0 ≤ K) (hx : xa ≤ xb) (hΛ : ∀ l < L, |(pfxQ s0 l).1| ≤ Λ) :
+    schedFloorA s0 n0 L K xa xb j ≤ L * (2 * (K ^ j * K * ((xb - xa) * (Λ / 2)))) :=
+  schedFloorA_le s0 n0 L K xa xb j (Λ / 2) hK hx (fun l hl => lvTerm_gamma_le s0 n0 l Λ (hΛ l hl))
+
 end ThreeTen
 end DirichletDivisor
