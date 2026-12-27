@@ -36,7 +36,7 @@ theorem mordellMoment_edge_explicit (σ u0 β w ρ r δ : ℝ) (hσ : 0 < σ) (h
     (hE : gaussTail σ Y + Y * (Real.exp (2 * Real.pi * |β| * w * Y) -
         ∑ m ∈ range n, (2 * Real.pi * |β| * w * Y) ^ m / m.factorial) +
         ((2 * Real.pi * σ * Y + 2 * Real.pi + 2 * Real.pi * |β| * w) *
-          Real.exp (2 * Real.pi * |β| * Y * w) + 2 * Real.pi * |β|) * (Y - 0) ^ 2 / (2 * NE) ≤ δ / 4) :
+          Real.exp (2 * Real.pi * |β| * Y * w)) * (Y - 0) ^ 2 / (2 * NE) ≤ δ / 4) :
     ∀ x : ℝ, 0 ≤ x → x ≤ w →
       ‖mordellMomentC σ (((u0 + β * x : ℝ)) : ℂ) -
         ∑ k ∈ range n, mordellEdgeCoeff σ u0 β Yp Y Np NE k * (x : ℂ) ^ k‖ ≤ δ := by
