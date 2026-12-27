@@ -1,5 +1,6 @@
 import DirichletDivisor.FrequencyLocalized.MordellEdgeCoefSum
 import DirichletDivisor.FrequencyLocalized.GaussHalfMoment
+import DirichletDivisor.FrequencyLocalized.RiemannSumError
 
 open Finset
 
@@ -286,6 +287,44 @@ theorem edgeE0_tail_le (σ s Y : ℝ) (hσ : 0 ≤ σ) (hs : 0 < s) (hY : 0 ≤ 
     rw [neg_div_neg_eq]; congr 2; ring
   rw [e] at hI
   exact mul_le_mul_of_nonneg_left hI (by norm_num)
+
+theorem lipschitz_mordellNum (σ s Y : ℝ) (hσ : 0 ≤ σ) (hs : 0 ≤ s) (hY : 0 ≤ Y) (y1 y2 : ℝ)
+    (h1 : y1 ∈ Set.Icc 0 Y) (h2 : y2 ∈ Set.Icc 0 Y) :
+    ‖mordellNum σ s y2 - mordellNum σ s y1‖ ≤ (2 * Real.pi * σ * Y + 2 * Real.pi * s) * ‖y2 - y1‖ := by
+  refine Convex.norm_image_sub_le_of_norm_deriv_le (f := fun y : ℝ => mordellNum σ s y)
+    (s := Set.Icc 0 Y) (fun y _ => (hasDerivAt_mordellNum_y σ s y).differentiableAt)
+    (fun y hy => ?_) (convex_Icc _ _) h1 h2
+  rw [(hasDerivAt_mordellNum_y σ s y).deriv, norm_mul]
+  have hy0 : 0 ≤ y := hy.1
+  have hn := norm_mordellNum_le_gauss σ s y hσ hs hy0
+  have hn1 : ‖mordellNum σ s y‖ ≤ 1 := hn.trans (by
+    rw [Real.exp_le_one_iff]; have : 0 ≤ Real.pi * σ * y ^ 2 := by positivity
+    linarith)
+  have hcoef : ‖(-(2 * ((Real.pi * σ : ℝ) : ℂ)) * (y : ℂ) - ((2 * Real.pi * s : ℝ) : ℂ) * mordellTheta)‖ ≤
+      2 * Real.pi * σ * Y + 2 * Real.pi * s := by
+    refine (norm_sub_le _ _).trans ?_
+    rw [norm_mul, norm_mul, norm_neg, norm_mul, norm_mordellTheta_one, mul_one]
+    simp only [Complex.norm_real, Real.norm_eq_abs, Complex.norm_ofNat]
+    rw [abs_of_nonneg (by positivity : 0 ≤ Real.pi * σ), abs_of_nonneg hy0,
+      abs_of_nonneg (by positivity : 0 ≤ 2 * Real.pi * s)]
+    have h5 : 2 * (Real.pi * σ) * y ≤ 2 * Real.pi * σ * Y := by
+      have := hy.2
+      have h6 : 0 ≤ 2 * (Real.pi * σ) := by positivity
+      nlinarith
+    linarith
+  calc _ ≤ 1 * (2 * Real.pi * σ * Y + 2 * Real.pi * s) :=
+        mul_le_mul hn1 hcoef (norm_nonneg _) (by norm_num)
+    _ = _ := one_mul _
+
+/-- **Quadrature for the truncated `e_0` integral** (left Riemann sum on `[0,Y]`, `N` nodes). -/
+theorem edgeE0_riemann_err (σ s Y : ℝ) (hσ : 0 ≤ σ) (hs : 0 ≤ s) (hY : 0 ≤ Y) (N : ℕ) (hN : 0 < N) :
+    ‖(∫ y in (0 : ℝ)..Y, mordellNum σ s y) -
+        (((Y - 0) / N : ℝ) : ℂ) * ∑ i ∈ range N, mordellNum σ s (0 + i * ((Y - 0) / N))‖ ≤
+      (2 * Real.pi * σ * Y + 2 * Real.pi * s) * (Y - 0) ^ 2 / (2 * N) := by
+  refine riemann_sum_error (fun y : ℝ => mordellNum σ s y) (Set.Icc 0 Y)
+    (2 * Real.pi * σ * Y + 2 * Real.pi * s) 0 Y hY N hN
+    (fun x hx y hy => lipschitz_mordellNum σ s Y hσ hs hY x y hx hy) subset_rfl ?_
+  exact (Continuous.continuousOn (by unfold mordellNum; fun_prop))
 
 end ThreeTen
 end DirichletDivisor
