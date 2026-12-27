@@ -973,5 +973,38 @@ theorem ktFloorA_nonneg (τ : ℝ) (t : KTd) (K xa xb : ℝ) (j : ℕ) (hτ : 0 
       (NOf_ellN1 _ _ _ _ h2' hxab)
   · exact kwinFloorA_nonneg _ _ _ _ _ hK hxab
 
+theorem schedFloorA_nonneg (s0 : RecipState) (n0 L : ℕ) (K xa xb : ℝ) (j : ℕ)
+    (hK : 0 ≤ K) (hxab : xa ≤ xb)
+    (hτ : ∀ l < L, 0 < |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) :
+    0 ≤ schedFloorA s0 n0 L K xa xb j := by
+  unfold schedFloorA
+  exact Finset.sum_nonneg (fun l hl => add_nonneg
+    (ktFloorA_nonneg _ _ K xa xb j (hτ l (Finset.mem_range.1 hl)) hK hxab)
+    (ktFloorA_nonneg _ _ K xa xb j (hτ l (Finset.mem_range.1 hl)) hK hxab))
+
+theorem schedFloorA_abs_le (s0 : RecipState) (n0 L : ℕ) (K xa xb : ℝ) (j : ℕ)
+    (hK : 0 ≤ K) (hxab : xa ≤ xb) (hL : 0 < schedLens s0 n0 L)
+    (hτ : ∀ l < L, 0 < |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) :
+    |schedFloorA s0 n0 L K xa xb j| ≤ L * (2 * (K ^ j * K * ((xb - xa) * (Real.sqrt n0 / 2)))) := by
+  rw [abs_of_nonneg (schedFloorA_nonneg s0 n0 L K xa xb j hK hxab hτ)]
+  exact schedFloorA_le_sqrt s0 n0 L K xa xb j hK hxab hL
+
+theorem remParDelta_ge_poly (s0 : RecipState) (n0 L : ℕ) (K xa xb : ℝ) (j : ℕ) (T : ℝ) (hT : 0 < T)
+    (hK : 0 ≤ K) (hxab : xa ≤ xb) (hL : 0 < schedLens s0 n0 L)
+    (hτ : ∀ l < L, 0 < |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) :
+    T / (4 * (L * (2 * (K ^ j * K * ((xb - xa) * (Real.sqrt n0 / 2)))) + 1)) ≤
+      remParDelta s0 n0 L K xa xb j T :=
+  remParDelta_ge s0 n0 L K xa xb j T _ hT (schedFloorA_abs_le s0 n0 L K xa xb j hK hxab hL hτ)
+
+theorem remParDelta_ge_poly' (s0 : RecipState) (n0 L : ℕ) (K xa xb : ℝ) (j : ℕ) (T : ℝ) (hT : 0 < T)
+    (hK : 0 ≤ K) (hxab : xa ≤ xb) (hL : 0 < schedLens s0 n0 L) :
+    T / (4 * (L * (2 * (K ^ j * K * ((xb - xa) * (Real.sqrt n0 / 2)))) + 1)) ≤
+      remParDelta s0 n0 L K xa xb j T :=
+  remParDelta_ge_poly s0 n0 L K xa xb j T hT hK hxab hL (fun l hl => by
+    have h := tau_lower s0 n0 L l hl hL
+    by_contra h0
+    have : |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| = 0 := le_antisymm (not_lt.1 h0) (abs_nonneg _)
+    rw [this] at h; norm_num at h)
+
 end ThreeTen
 end DirichletDivisor
