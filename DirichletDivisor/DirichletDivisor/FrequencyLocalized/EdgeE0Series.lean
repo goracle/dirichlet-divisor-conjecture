@@ -179,5 +179,58 @@ theorem norm_edgeEcoef_zero_closed (σ : ℝ) (hσ : 0 < σ) (m : ℕ) :
   have hG := Real.Gamma_pos_of_pos (show (0 : ℝ) < ((m : ℝ) + 1) / 2 by positivity)
   rw [h2, abs_of_pos Real.pi_pos, abs_of_nonneg (by positivity)]
 
+theorem rpow_neg_half_succ (x : ℝ) (hx : 0 < x) (m : ℕ) :
+    x ^ (-((m : ℝ) + 1) / 2) = (Real.sqrt x ^ (m + 1))⁻¹ := by
+  have : x ^ (-((m : ℝ) + 1) / 2) = (Real.sqrt x) ^ (-((m : ℝ) + 1)) := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_mul hx.le]; congr 1; ring
+  rw [this, Real.rpow_neg (Real.sqrt_nonneg _), show ((m : ℝ) + 1) = ((m + 1 : ℕ) : ℝ) by push_cast; ring,
+    Real.rpow_natCast]
+
+/-- **Geometric tail of the pole-cell series**: for `3 ≤ m` and `0 ≤ s ≤ √σ/8`,
+`‖E_m(σ,0)‖ s^m ≤ π^{1/4} (πσ)^{-1/2} (1/2)^m`. -/
+theorem norm_edgeEcoef_zero_tail (σ s : ℝ) (hσ : 0 < σ) (hs : 0 ≤ s) (hsa : s ≤ Real.sqrt σ / 8)
+    (m : ℕ) (hm : 3 ≤ m) :
+    ‖edgeEcoef σ 0 m‖ * s ^ m ≤ Real.pi ^ ((1 : ℝ) / 4) / Real.sqrt (Real.pi * σ) * (1 / 2) ^ m := by
+  have hb : 0 < Real.pi * σ := by positivity
+  have hr : 0 < Real.sqrt (Real.pi * σ) := Real.sqrt_pos.2 hb
+  set r := Real.sqrt (Real.pi * σ) with hrd
+  have hr2 : r ^ 2 = Real.pi * σ := Real.sq_sqrt hb.le
+  have hF : (1 : ℝ) ≤ m.factorial := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (Nat.factorial_ne_zero m)
+  have hG0 : 0 < Real.Gamma (((m : ℝ) + 1) / 2) := Real.Gamma_pos_of_pos (by positivity)
+  have hGsq := gamma_half_sq_le m hm
+  have hp14 : 0 < Real.pi ^ ((1 : ℝ) / 4) := Real.rpow_pos_of_pos Real.pi_pos _
+  have hp14sq : (Real.pi ^ ((1 : ℝ) / 4)) ^ 2 = Real.sqrt Real.pi := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul Real.pi_pos.le, Real.sqrt_eq_rpow]; norm_num
+  have hG : Real.Gamma (((m : ℝ) + 1) / 2) ≤ Real.pi ^ ((1 : ℝ) / 4) * m.factorial := by
+    refine le_of_sq_le_sq ?_ (by positivity)
+    rw [mul_pow, hp14sq]
+    have h2m : (1 : ℝ) ≤ 2 ^ m := one_le_pow₀ (by norm_num)
+    calc Real.Gamma (((m : ℝ) + 1) / 2) ^ 2 ≤ Real.sqrt Real.pi * m.factorial / 2 ^ m := hGsq
+      _ ≤ Real.sqrt Real.pi * m.factorial := div_le_self (by positivity) h2m
+      _ ≤ Real.sqrt Real.pi * (m.factorial : ℝ) ^ 2 := by
+          apply mul_le_mul_of_nonneg_left _ (Real.sqrt_nonneg _); nlinarith
+  have hq : 2 * Real.pi * s / r ≤ 1 / 2 := by
+    rw [div_le_iff₀ hr]
+    have hs2 : s * 8 ≤ Real.sqrt σ := by linarith
+    have h1 : r = Real.sqrt Real.pi * Real.sqrt σ := by rw [hrd, Real.sqrt_mul Real.pi_pos.le]
+    have hsp : Real.sqrt Real.pi ≤ 2 := by
+      rw [Real.sqrt_le_left (by norm_num)]; nlinarith [Real.pi_lt_four]
+    have hpp : Real.pi = Real.sqrt Real.pi * Real.sqrt Real.pi := (Real.mul_self_sqrt Real.pi_pos.le).symm
+    rw [h1]
+    have hsq0 := Real.sqrt_nonneg Real.pi
+    have hs0 := Real.sqrt_nonneg σ
+    nlinarith [mul_nonneg hsq0 hs0, mul_nonneg hsq0 hs, mul_le_mul_of_nonneg_left hs2 (mul_nonneg hsq0 hsq0)]
+  have hq0 : 0 ≤ 2 * Real.pi * s / r := by positivity
+  rw [norm_edgeEcoef_zero_closed σ hσ m, rpow_neg_half_succ _ hb m]
+  have e : (2 * Real.pi) ^ m / (m.factorial : ℝ) * ((r ^ (m + 1))⁻¹ * Real.Gamma (((m : ℝ) + 1) / 2)) * s ^ m =
+      r⁻¹ * (2 * Real.pi * s / r) ^ m * (Real.Gamma (((m : ℝ) + 1) / 2) / m.factorial) := by
+    rw [div_pow, mul_pow, pow_succ]; field_simp; rw [mul_pow, mul_pow]
+  rw [e]
+  have h3 : Real.Gamma (((m : ℝ) + 1) / 2) / m.factorial ≤ Real.pi ^ ((1 : ℝ) / 4) := by
+    rw [div_le_iff₀ (by positivity)]; exact hG
+  calc r⁻¹ * (2 * Real.pi * s / r) ^ m * (Real.Gamma (((m : ℝ) + 1) / 2) / m.factorial)
+      ≤ r⁻¹ * (1 / 2) ^ m * Real.pi ^ ((1 : ℝ) / 4) := by
+        gcongr
+    _ = _ := by field_simp
 end ThreeTen
 end DirichletDivisor
