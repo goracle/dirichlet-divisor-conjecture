@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.QuadMomCoeffSize
+public import DirichletDivisor.FrequencyLocalized.MordellCoeffSize
 public import DirichletDivisor.FrequencyLocalized.QuadErrAff
 public import DirichletDivisor.FrequencyLocalized.QuadKWindowValueAll
 public import DirichletDivisor.FrequencyLocalized.QuadKWindowValueAllc
@@ -247,6 +248,60 @@ theorem kwinErrZc_coef (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb 
     (‖γ‖ * (K ^ j * K * ((xb - xa) * (B * (2 * Real.pi * (|0 - -η| * (|xa| + |xb|) ^ 2))))) +
       K ^ j * K * ((xb - xa) * (‖γ‖ * δ)))
   exact CoefLe.congr (fun e eA => by unfold kwinErrZc; ring) h
+
+/-- Leaf sum: Mordell coefficients against the moment growth `ρ^k (k+1)!`. -/
+theorem leaf_sum_le (n : ℕ) (c : ℕ → ℝ) (A X ρ : ℝ) (hA : 0 ≤ A) (hX : 0 ≤ X) (hρ : 0 ≤ ρ)
+    (hc : ∀ k, c k ≤ A * (X ^ k / (k.factorial : ℝ))) (hc0 : ∀ k, 0 ≤ c k) :
+    ∑ k ∈ range n, c k * (ρ ^ k * ((k + 1).factorial : ℝ)) ≤
+      A * ((n : ℝ) * n * (max 1 (X * ρ)) ^ n) := by
+  have hM : (0 : ℝ) ≤ max 1 (X * ρ) := le_trans zero_le_one (le_max_left _ _)
+  have h1 : ∀ k ∈ range n, c k * (ρ ^ k * ((k + 1).factorial : ℝ)) ≤ A * ((n : ℝ) * (max 1 (X * ρ)) ^ n) := by
+    intro k hk
+    have hk' := Finset.mem_range.1 hk
+    have hF : (0 : ℝ) < k.factorial := by exact_mod_cast Nat.factorial_pos k
+    have hf : ((k + 1).factorial : ℝ) = (k + 1) * k.factorial := by
+      rw [Nat.factorial_succ]; push_cast; ring
+    have e : c k * (ρ ^ k * ((k + 1).factorial : ℝ)) ≤ A * (X ^ k / k.factorial) * (ρ ^ k * ((k + 1) * k.factorial)) := by
+      rw [hf]
+      exact mul_le_mul_of_nonneg_right (hc k) (by positivity)
+    have e2 : A * (X ^ k / k.factorial) * (ρ ^ k * ((k + 1) * k.factorial)) = A * ((k + 1) * (X * ρ) ^ k) := by
+      field_simp
+      rw [mul_pow]; ring
+    have hk1 : ((k : ℝ) + 1) ≤ n := by exact_mod_cast hk'
+    have hp : (X * ρ) ^ k ≤ (max 1 (X * ρ)) ^ n := by
+      calc (X * ρ) ^ k ≤ (max 1 (X * ρ)) ^ k := pow_le_pow_left₀ (by positivity) (le_max_right _ _) k
+        _ ≤ (max 1 (X * ρ)) ^ n := pow_le_pow_right₀ (le_max_left _ _) hk'.le
+    calc _ ≤ A * ((k + 1) * (X * ρ) ^ k) := e.trans e2.le
+      _ ≤ A * ((n : ℝ) * (max 1 (X * ρ)) ^ n) := by
+          apply mul_le_mul_of_nonneg_left _ hA
+          exact mul_le_mul hk1 hp (by positivity) (Nat.cast_nonneg _)
+  refine (Finset.sum_le_sum h1).trans ?_
+  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  nlinarith [mul_nonneg hA (mul_nonneg (Nat.cast_nonneg (α := ℝ) n) (pow_nonneg hM n))]
+
+theorem mordell_leaf_le (τ u0 β δ ρ a : ℝ) (hτ : 0 < τ) (hu : |u0| ≤ 1 / 2) (hρ : 0 ≤ ρ) (cj : Bool) :
+    ∑ k ∈ range (mordellAllN (2 * τ) u0 δ),
+      ‖unitPhase a * (if cj then (starRingEnd ℂ) (mordellKCoeff τ u0 β δ k) else mordellKCoeff τ u0 β δ k)‖ *
+        (ρ ^ k * ((k + 1).factorial : ℝ)) ≤
+      mordellCoeffAmp (2 * τ) δ * ((mordellAllN (2 * τ) u0 δ : ℝ) * mordellAllN (2 * τ) u0 δ *
+        (max 1 (2 * Real.pi * |β| * mordellYmax (2 * τ) δ * ρ)) ^ mordellAllN (2 * τ) u0 δ) := by
+  have hA : 0 ≤ mordellCoeffAmp (2 * τ) δ := by
+    have h1 := centralY_nonneg δ
+    have h2 : 0 ≤ edgeYp δ := centralY_nonneg _
+    have h3 := edgeY_nonneg (2 * τ) δ
+    unfold mordellCoeffAmp; linarith
+  have hY : 0 ≤ mordellYmax (2 * τ) δ := by
+    unfold mordellYmax; exact le_trans (centralY_nonneg δ) (le_max_left _ _)
+  have hn : ∀ k, ‖unitPhase a * (if cj then (starRingEnd ℂ) (mordellKCoeff τ u0 β δ k) else mordellKCoeff τ u0 β δ k)‖ =
+      ‖mordellAllCoeff (2 * τ) u0 β δ k‖ := by
+    intro k
+    rw [norm_mul, unitPhase_norm, one_mul, ← norm_mordellKCoeff_eq]
+    split_ifs
+    · exact RCLike.norm_conj _
+    · rfl
+  simp only [hn]
+  exact leaf_sum_le _ (fun k => ‖mordellAllCoeff (2 * τ) u0 β δ k‖) _ _ ρ hA (by positivity) hρ
+    (fun k => norm_mordellAllCoeff_le _ _ _ _ k (by linarith) hu) (fun k => norm_nonneg _)
 
 end ThreeTen
 end DirichletDivisor
