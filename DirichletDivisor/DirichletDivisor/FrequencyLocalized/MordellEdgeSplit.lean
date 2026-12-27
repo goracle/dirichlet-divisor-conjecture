@@ -1200,5 +1200,46 @@ theorem exists_split_pieces (N : ℕ) : ∀ (p q : ℝ), 0 < p → p ≤ q → q
         show f j ≤ f (j + 1) ∧ f (j + 1) - f j ≤ f j / 4 ∧ p ≤ f j
         exact ⟨this.1, this.2.1, by linarith [this.2.2]⟩
 
+theorem le_pow_ceil_logb (x : ℝ) (hx : 0 < x) : x ≤ (5 / 4 : ℝ) ^ ⌈Real.logb (5 / 4) x⌉₊ := by
+  have h54 : (1 : ℝ) < 5 / 4 := by norm_num
+  calc x = (5 / 4 : ℝ) ^ Real.logb (5 / 4) x := (Real.rpow_logb (by norm_num) (by norm_num) hx).symm
+    _ ≤ (5 / 4 : ℝ) ^ (⌈Real.logb (5 / 4) x⌉₊ : ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le h54.le (Nat.le_ceil _)
+    _ = _ := Real.rpow_natCast _ _
+
+/-- **Edge window cover**: `[p,q]` (`0 ≤ p ≤ q`) is cut into at most `⌈log_{5/4}(q/a)⌉ + 2` pieces,
+each either inside the pole cell (`f (i+1) ≤ a`) or a dyadic piece (`a ≤ f i`, length `≤ f i/4`). -/
+theorem exists_edge_cover (a p q : ℝ) (ha : 0 < a) (hp : 0 ≤ p) (hpq : p ≤ q) :
+    ∃ (M : ℕ) (f : ℕ → ℝ), M ≤ ⌈Real.logb (5 / 4) (q / a)⌉₊ + 1 ∧ f 0 = p ∧ f (M + 1) = q ∧
+      ∀ i ≤ M, f i ≤ f (i + 1) ∧ (f (i + 1) ≤ a ∨ (a ≤ f i ∧ f (i + 1) - f i ≤ f i / 4)) := by
+  by_cases hqa : q ≤ a
+  · exact ⟨0, fun i => Nat.casesOn i p (fun _ => q), by omega, rfl, rfl, fun i hi => by
+      rcases i with _ | j
+      · exact ⟨hpq, Or.inl hqa⟩
+      · omega⟩
+  · rw [not_le] at hqa
+    by_cases hpa : a ≤ p
+    · obtain ⟨f, h0, hN, hf⟩ := exists_split_pieces ⌈Real.logb (5 / 4) (q / a)⌉₊ p q (by linarith) hpq (by
+        calc q = a * (q / a) := by field_simp
+          _ ≤ a * (5 / 4 : ℝ) ^ ⌈Real.logb (5 / 4) (q / a)⌉₊ :=
+              mul_le_mul_of_nonneg_left (le_pow_ceil_logb _ (div_pos (by linarith) ha)) ha.le
+          _ ≤ p * _ := by gcongr)
+      refine ⟨_, f, by omega, h0, hN, fun i hi => ?_⟩
+      have := hf i hi
+      exact ⟨this.1, Or.inr ⟨hpa.trans this.2.2, this.2.1⟩⟩
+    · rw [not_le] at hpa
+      obtain ⟨f, h0, hN, hf⟩ := exists_split_pieces ⌈Real.logb (5 / 4) (q / a)⌉₊ a q ha hqa.le (by
+        calc q = a * (q / a) := by field_simp
+          _ ≤ a * (5 / 4 : ℝ) ^ ⌈Real.logb (5 / 4) (q / a)⌉₊ :=
+              mul_le_mul_of_nonneg_left (le_pow_ceil_logb _ (div_pos (by linarith) ha)) ha.le)
+      refine ⟨⌈Real.logb (5 / 4) (q / a)⌉₊ + 1, fun i => Nat.casesOn i p (fun j => f j), by omega, rfl,
+        hN, fun i hi => ?_⟩
+      rcases i with _ | j
+      · show p ≤ f 0 ∧ (f 0 ≤ a ∨ _)
+        rw [h0]; exact ⟨hpa.le, Or.inl le_rfl⟩
+      · have := hf j (by omega)
+        show f j ≤ f (j + 1) ∧ (f (j + 1) ≤ a ∨ (a ≤ f j ∧ f (j + 1) - f j ≤ f j / 4))
+        exact ⟨this.1, Or.inr ⟨this.2.2, this.2.1⟩⟩
+
 end ThreeTen
 end DirichletDivisor
