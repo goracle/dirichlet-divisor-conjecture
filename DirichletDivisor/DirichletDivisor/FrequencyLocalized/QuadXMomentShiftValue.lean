@@ -3,6 +3,7 @@ module
 public import DirichletDivisor.FrequencyLocalized.QuadXMomentShift
 public import DirichletDivisor.FrequencyLocalized.QuadXMomentValue
 public import DirichletDivisor.FrequencyLocalized.Lemma55BandAll
+public import DirichletDivisor.FrequencyLocalized.QuadOuterTermValue
 
 @[expose] public section
 
@@ -63,11 +64,11 @@ theorem xmoment_shifted_of (η α β θ c K xa xb d : ℝ) (j r : ℕ) (V : ℂ)
 noncomputable def xmomentShiftVal (η α β c K xa xb ε εA : ℝ) (j r R m : ℕ) : ℂ :=
   Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α * xa - β * xa ^ 2 : ℝ) : ℂ)) *
     xmomentVal (η - (-1) * xa) (α - 2 * β * xa) β (-1) c K (xb - xa) εA j r
-      (fun i => bandValAll (η - (-1) * xa) (α - 2 * β * xa) β c K (xb - xa) ε εA (j + i) R m)
+      (fun i => lb55Val c (η - (-1) * xa) (j + i) (α - 2 * β * xa) (-(-1)) β (xb - xa) K ε)
 
 noncomputable def xmomentShiftErr (η α β c K xa xb ε εA : ℝ) (j r R m : ℕ) : ℝ :=
   xmomentErr (η - (-1) * xa) (α - 2 * β * xa) β (-1) c K (xb - xa) εA j r
-      (fun i => bandErrAll (η - (-1) * xa) (α - 2 * β * xa) β c K (xb - xa) ε εA (j + i) R m)
+      (fun _ => ε)
 
 theorem xmoment_shifted_value (η α β c K xa xb ε εA : ℝ) (j r R m : ℕ) (hβ : 0 < β)
     (hK : 0 < K) (hxab : xa ≤ xb) (hε : 0 < ε) (hεA : 0 < εA) :
@@ -77,9 +78,10 @@ theorem xmoment_shifted_value (η α β c K xa xb ε εA : ℝ) (j r R m : ℕ) 
       xmomentShiftErr η α β c K xa xb ε εA j r R m := by
   have h := xmoment_outer_value (η - (-1) * xa) (α - 2 * β * xa) β (-1) c K (xb - xa) εA j r hβ
     hK.le (by linarith) hεA
-    (fun i => bandValAll (η - (-1) * xa) (α - 2 * β * xa) β c K (xb - xa) ε εA (j + i) R m)
-    (fun i => bandErrAll (η - (-1) * xa) (α - 2 * β * xa) β c K (xb - xa) ε εA (j + i) R m)
-    (fun i _ => lemma55_band_all _ _ β c K (xb - xa) ε εA (j + i) R m hβ hK (by linarith) hε hεA)
+    (fun i => lb55Val c (η - (-1) * xa) (j + i) (α - 2 * β * xa) (-(-1)) β (xb - xa) K ε)
+    (fun _ => ε)
+    (fun i _ => lemma55_large_beta_neg_value _ _ β (-1) c K (xb - xa) ε (j + i) hβ hK.le
+      (by linarith) (by norm_num) hε)
   exact xmoment_shifted_of η α β (-1) c K xa xb _ j r _ h
 
 end ThreeTen

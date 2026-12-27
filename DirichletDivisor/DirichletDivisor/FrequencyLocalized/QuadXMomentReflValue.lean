@@ -64,11 +64,11 @@ theorem xmoment_refl_of (η α β θ c K xa xb d : ℝ) (j r : ℕ) (V : ℂ)
 noncomputable def xmomentReflVal (η α β c K xa xb ε εA : ℝ) (j r R m : ℕ) : ℂ :=
   Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α * xb - β * xb ^ 2 : ℝ) : ℂ)) *
     xmomentVal (η - 1 * xb) (2 * β * xb - α) β (-1) c K (xb - xa) εA j r
-      (fun i => bandValAll (η - 1 * xb) (2 * β * xb - α) β c K (xb - xa) ε εA (j + i) R m)
+      (fun i => lb55Val c (η - 1 * xb) (j + i) (2 * β * xb - α) (-(-1)) β (xb - xa) K ε)
 
 noncomputable def xmomentReflErr (η α β c K xa xb ε εA : ℝ) (j r R m : ℕ) : ℝ :=
   xmomentErr (η - 1 * xb) (2 * β * xb - α) β (-1) c K (xb - xa) εA j r
-      (fun i => bandErrAll (η - 1 * xb) (2 * β * xb - α) β c K (xb - xa) ε εA (j + i) R m)
+      (fun _ => ε)
 
 theorem xmoment_refl_value (η α β c K xa xb ε εA : ℝ) (j r R m : ℕ) (hβ : 0 < β)
     (hK : 0 < K) (hxab : xa ≤ xb) (hε : 0 < ε) (hεA : 0 < εA) :
@@ -78,9 +78,10 @@ theorem xmoment_refl_value (η α β c K xa xb ε εA : ℝ) (j r R m : ℕ) (h�
       xmomentReflErr η α β c K xa xb ε εA j r R m := by
   have h := xmoment_outer_value (η - 1 * xb) (2 * β * xb - α) β (-1) c K (xb - xa) εA j r hβ
     hK.le (by linarith) hεA
-    (fun i => bandValAll (η - 1 * xb) (2 * β * xb - α) β c K (xb - xa) ε εA (j + i) R m)
-    (fun i => bandErrAll (η - 1 * xb) (2 * β * xb - α) β c K (xb - xa) ε εA (j + i) R m)
-    (fun i _ => lemma55_band_all _ _ β c K (xb - xa) ε εA (j + i) R m hβ hK (by linarith) hε hεA)
+    (fun i => lb55Val c (η - 1 * xb) (j + i) (2 * β * xb - α) (-(-1)) β (xb - xa) K ε)
+    (fun _ => ε)
+    (fun i _ => lemma55_large_beta_neg_value _ _ β (-1) c K (xb - xa) ε (j + i) hβ hK.le
+      (by linarith) (by norm_num) hε)
   have h' : ‖(∫ y in (0 : ℝ)..K, airyPhaseTerm c 0 (η - 1 * xb) 0 j y *
         ∫ x in (0 : ℝ)..(xb - xa), (x : ℂ) ^ r *
           quadPhase ((2 * β * xb - α) - (-1) * y) β (x : ℂ)) - _‖ ≤ _ := h
