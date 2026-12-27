@@ -224,5 +224,30 @@ theorem schedOps_win_le (L W N Nd nr : ℕ) (P Db Rb : ℝ) (hP : ((W * N : ℕ)
   have := schedOps_real_le L (W * N) 1 Nd nr P 1 Db Rb hP (by simp) hD hR
   simpa using this
 
+/-- Explicit real degree bound `mordellNmax_le` as a definition. -/
+noncomputable def mordellDegBound (σ δ : ℝ) : ℝ :=
+  (5 * max 0 (Real.log (15 * (112 / Real.pi) / δ)) + 2) +
+  (2 * (8 + (5 * max 0 (Real.log (15 * (112 / Real.pi) / (3 * δ / 8))) + 2) +
+    (max 0 (Real.log (12 / (δ * Real.sqrt σ))) + 1)) +
+  ((5 * max 0 (Real.log (15 * (112 / Real.pi) / (3 * δ / 8))) + 2) +
+    (max 0 (Real.log (4 / (Real.pi * edgeA σ * (Real.sqrt 2 - 1 / 2) * δ)) / Real.log (5 / 3)) + 1)))
+
+/-- Explicit real node bound `centralNr_le` as a definition. -/
+noncomputable def centralNodeBound (σ u0 δ : ℝ) : ℝ :=
+  (4 * (2 * Real.pi * σ * centralY δ + 2 * Real.pi * (|u0| + 1 / 16) + Real.pi * Real.sqrt 2)) *
+    (centralY δ - -centralY δ) ^ 2 / (2 * (δ / 15)) + 2
+
+/-- **Schedule cost, closed form.** For a schedule of `L` levels at quadratic parameter `τ`, slope `β`,
+interval `[xa,xb]`, tolerance `δ`, with `u0` the window offset bound: the hand-synchronised operation
+count is at most an explicit expression, logarithmic in the degree and polynomial in `1/δ`, `σ`, `β(xb-xa)`. -/
+theorem schedOps_closed (L W N Nd nr : ℕ) (τ β xa xb σ u0 δ : ℝ)
+    (hP : ((W * N : ℕ) : ℝ) ≤ winCount τ β xa xb) (hσ : 0 < σ) (hδ : 0 < δ)
+    (hD : Nd ≤ mordellNmax σ δ) (hR : nr ≤ centralNr σ u0 δ) :
+    (schedOps L W N Nd nr : ℝ) ≤
+      2 * L * (winCount τ β xa xb * (mordellDegBound σ δ * (20 * (centralNodeBound σ u0 δ + 1) + 44) + 10) + 10) + 10 :=
+  schedOps_win_le L W N Nd nr _ _ _ hP
+    ((Nat.cast_le.2 hD).trans (mordellNmax_le σ δ hσ hδ))
+    ((Nat.cast_le.2 hR).trans (centralNr_le σ u0 δ hσ hδ))
+
 end ThreeTen
 end DirichletDivisor
