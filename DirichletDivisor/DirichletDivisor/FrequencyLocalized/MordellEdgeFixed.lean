@@ -162,5 +162,38 @@ theorem edge_E_ok (σ δ β w : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) (hw : 0 ≤ w
     nlinarith
   linarith
 
+/-- Degree of the edge window. -/
+noncomputable def edgeN (σ δ : ℝ) : ℕ := max (centralN (edgeDeltaP δ)) (edgeDeg σ δ)
+
+/-- **Edge window, fully explicit** (`|u0 + 1/2| ≤ 1/4`, `u0 ≥ -1/2`, `|β| w ≤ 1/20`). -/
+theorem mordellMoment_edge_fixed (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤ w) (hδ : 0 < δ)
+    (hu1 : |u0 + 1 / 2| ≤ 1 / 4) (hu0 : 0 ≤ 2 * u0 + 1)
+    (hux : ∀ x : ℝ, 0 ≤ x → x ≤ w → 0 ≤ 2 * (u0 + β * x) + 1) (hs : |β| * w ≤ 1 / 20) :
+    ∀ x : ℝ, 0 ≤ x → x ≤ w →
+      ‖mordellMomentC σ (((u0 + β * x : ℝ)) : ℂ) -
+        ∑ k ∈ range (edgeN σ δ),
+          mordellEdgeCoeff σ u0 β (edgeYp δ) (edgeY σ δ) (edgeNp σ δ) (edgeNE σ δ) k *
+            (x : ℂ) ^ k‖ ≤ δ := by
+  have hu2 : 2 * u0 + 1 ≤ 2 := by
+    have := (abs_le.mp hu1).2; linarith
+  have hδ' : 0 < edgeDeltaP δ := by unfold edgeDeltaP; positivity
+  have hq0 : 0 ≤ |β| * w / (1 / 16) := by positivity
+  have hq : |β| * w / (1 / 16) ≤ 4 / 5 := by rw [div_le_iff₀ (by norm_num)]; linarith
+  have hY0 : 0 ≤ edgeYp δ := by
+    unfold edgeYp centralY
+    have : 0 ≤ centralLam (edgeDeltaP δ) := le_max_left _ _
+    positivity
+  have hYE : 0 ≤ edgeY σ δ := by have : 1 ≤ edgeY σ δ := le_max_left _ _; linarith
+  have hNp : 0 < edgeNp σ δ := by unfold edgeNp; omega
+  have hNE : 0 < edgeNE σ δ := by unfold edgeNE; omega
+  refine mordellMoment_edge_explicit σ u0 β w (1 / 16) (5 / 16) δ hσ hw (by norm_num)
+    (by have := sqrt_two_div_two_gt; linarith) hu0 hu2 hux (by
+      have := abs_nonneg (u0 + 1 / 2); linarith) (by linarith) (edgeN σ δ) (edgeYp δ) (edgeY σ δ)
+    (edgeNp σ δ) (edgeNE σ δ) hY0 hYE hNp hNE ?_ ?_
+  · have := edge_peeled_ok σ δ hσ hδ (edgeN σ δ) (le_max_left _ _) _ hq0 hq
+    simpa using this
+  · have := edge_E_ok σ δ β w hσ hδ hw hs (edgeN σ δ) (le_max_right _ _)
+    exact this
+
 end ThreeTen
 end DirichletDivisor
