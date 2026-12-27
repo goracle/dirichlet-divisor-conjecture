@@ -93,7 +93,13 @@ hand-synchronised ledger style of `AiryBoundedSelOps` (value and ops are not tie
 - Lemma 5.5, β≥L: `lemma55_large_value_pos/neg` (`Lemma55LargeValue`), closed-form cut `quadCut`, `lemma55_band_value`, `lemma55_family_value`
   (`Lemma55FamilyValue`), and `phase1_lead_value` (`QuadPhaseLeadValue`): Phase 1 lead = rem integral + `phase1LeadVal` up to the
   Lemma 5.5 ledger, with all Airy windows by `airyEvalSel`.
-- Still existential: the small-β branch (`lemma55_small_beta*`, `QuadI1*`/`QuadI2*`), the rem integral when `n_L` is small (`RemEv`), and
+- Lemma 5.5, β≤L: `lemma55_small_beta_explicit` (`Lemma55SmallBetaExplicit`): closed-form split `sLo`/`sHi`, value `smallBetaVal` built from
+  `i1RegionVal` (`QuadI1RegionValue`: windows `quadI1WinVal` with explicit Taylor coefficients `invPowC` (`QuadI1CoefChain`) and Airy windows
+  `airyWinGen` (`AiryWinGen`, any interval)) and `i2AiryPV` (`AiryI2Value`), error ledger `smallBetaErr`.
+- Remaining existential: the rem integral (`RemEv`, `rem_term_approx_*`, `outer_weight_approx`, `xmoment_outer_approx`: need explicit
+  `momA/momC/momD` polynomial coefficients, a unified large/small-β band value with parameter dispatch, explicit `airy_monomial_family`),
+  and the hand-synchronised op counts.
+- (superseded list) Still existential: the small-β branch (`lemma55_small_beta*`, `QuadI1*`/`QuadI2*`), the rem integral when `n_L` is small (`RemEv`), and
   the hand-synchronised op counts. The explicit Phase 1 lead for the large-β regime is the remaining WP4 closure to wire into WP5.
 
 ## 4. Open question to settle first
