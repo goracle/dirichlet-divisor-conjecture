@@ -1,0 +1,137 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.QuadSweepValue
+public import DirichletDivisor.FrequencyLocalized.QuadRegionAE
+
+@[expose] public section
+
+set_option linter.style.whitespace false
+
+/-!
+# Region A with explicit value
+-/
+
+open Complex MeasureTheory intervalIntegral
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+theorem regionA_value (c η : ℝ) (j : ℕ) (α s β w w' a b B εo : ℝ) (N : ℕ)
+    (ovf1 ovf2 : ℝ → ℝ → ℕ → ℂ) (rmf : ℝ → ℕ → ℂ) (ρf : ℝ → ℕ → ℝ)
+    (hs : 0 < s) (hab : a ≤ b) (hβ : 0 < β) (hw : 0 ≤ w) (hw' : 0 < w')
+    (hpb : α + s * b < 0) (hB0 : 0 ≤ B) (hεo : 0 ≤ εo)
+    (hB1 : ∀ y ∈ Set.uIcc a b, ‖airyPhaseTerm c 0 η 0 j y‖ ≤ B)
+    (hB2 : ∀ y ∈ Set.uIcc a b, ‖airyPhaseTerm c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) j y‖ ≤ B)
+    (hor1 : ∀ a' b' : ℝ, a' ∈ Set.uIcc a b → b' ∈ Set.uIcc a b → a' ≤ b' → ∀ m : ℕ, m < N →
+      ‖(∫ y in a'..b', airyPhaseTerm c 0 η 0 (j + m) y) - ovf1 a' b' m‖ ≤ εo)
+    (hor2 : ∀ a' b' : ℝ, a' ∈ Set.uIcc a b → b' ∈ Set.uIcc a b → a' ≤ b' → ∀ m : ℕ, m < N →
+      ‖(∫ y in a'..b', airyPhaseTerm c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) (j + m) y) -
+        ovf2 a' b' m‖ ≤ εo)
+    (hrmf : ∀ m0 : ℝ, 0 < m0 → ∀ k : ℕ, ‖rayMoment β m0 k - rmf m0 k‖ ≤ ρf m0 k) :
+    ‖(∫ y in a..b, lbTerm c η j α s β w y) -
+      (-(sweepVal N (-(α + s * b)) (-s) b a ovf1 rmf) +
+        sweepVal N (2 * β * w - (α + s * b)) (-s) b a ovf2 rmf)‖ ≤
+      sweepErr B (b - a) (2 * β * w') (-(α + s * b)) s (max |b| |a|) εo N
+        (sweepN (-(α + s * b)) (-s) b a) +
+      sweepRhoErr N B εo (-(α + s * b)) (-s) b a ρf +
+      (sweepErr B (b - a) (2 * β * w') (2 * β * w - (α + s * b)) s (max |b| |a|) εo N
+        (sweepN (2 * β * w - (α + s * b)) (-s) b a) +
+      sweepRhoErr N B εo (2 * β * w - (α + s * b)) (-s) b a ρf) +
+      B * (b - a) * (2 / (2 * β * w')) := by
+  have hℓ1 : 0 < -(α + s * b) := by linarith
+  have hℓ2 : 0 < 2 * β * w - (α + s * b) := by nlinarith [mul_nonneg hβ.le hw]
+  have hσ : s ≠ 0 := hs.ne'
+  have hs' : |s| = s := abs_of_pos hs
+  have hba : |b - a| = b - a := abs_of_nonneg (sub_nonneg.2 hab)
+  have hab' : |a - b| = b - a := by rw [abs_sub_comm]; exact hba
+  have hV1 := sweep_value c 0 η 0 j β w' (-(α + s * b)) (-s) b a B εo N ovf1 rmf ρf hεo hℓ1
+    (neg_ne_zero.2 hσ) hβ hw'.le (by nlinarith) (by rw [Set.uIcc_comm]; exact hB1)
+    (fun a' b' ha' hb' hle m hm => hor1 a' b' (by rwa [Set.uIcc_comm] at ha')
+      (by rwa [Set.uIcc_comm] at hb') hle m hm) hrmf
+  have hV2 := sweep_value c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) j β w'
+    (2 * β * w - (α + s * b)) (-s) b a B εo N ovf2 rmf ρf hεo hℓ2
+    (neg_ne_zero.2 hσ) hβ hw'.le (by nlinarith) (by rw [Set.uIcc_comm]; exact hB2)
+    (fun a' b' ha' hb' hle m hm => hor2 a' b' (by rwa [Set.uIcc_comm] at ha')
+      (by rwa [Set.uIcc_comm] at hb') hle m hm) hrmf
+  simp only [abs_neg, hs', hab'] at hV1 hV2
+  generalize sweepVal N (-(α + s * b)) (-s) b a ovf1 rmf = X1 at hV1 ⊢
+  generalize sweepVal N (2 * β * w - (α + s * b)) (-s) b a ovf2 rmf = X2 at hV2 ⊢
+  set Tf : ℝ → ℂ := airyPhaseTerm c 0 η 0 j with hTf
+  have hTc : Continuous Tf := airyPhaseTerm_continuous c 0 η 0 j
+  have hWc := window_cont β w α s
+  have hW1c := window_cont β w' α s
+  have hEc : Continuous fun y : ℝ => edgePhase (α + s * y) β w := by
+    unfold edgePhase; fun_prop
+  have hW2c : Continuous fun y : ℝ => ∫ x in (0 : ℝ)..w',
+      quadPhase ((α + s * y) - 2 * β * w) β (x : ℂ) := by
+    convert window_cont β w' (α - 2 * β * w) s using 4
+    ring
+  have hdec := int_decomp2 Tf (fun y => ∫ x in (0 : ℝ)..w, quadPhase (α + s * y) β (x : ℂ))
+    (fun y => ∫ x in (0 : ℝ)..w', quadPhase (α + s * y) β (x : ℂ))
+    (fun y => edgePhase (α + s * y) β w)
+    (fun y => ∫ x in (0 : ℝ)..w', quadPhase ((α + s * y) - 2 * β * w) β (x : ℂ)) a b
+    hTc hWc hW1c hEc hW2c
+  have hF2 : (∫ y in a..b, Tf y * ∫ x in (0 : ℝ)..w', quadPhase (α + s * y) β (x : ℂ)) =
+      ∫ y in a..b, airyPhaseTerm c 0 η 0 j y *
+        ∫ x in (0 : ℝ)..w', quadPhase (-(-(α + s * b) + (-s) * (y - b))) β (x : ℂ) := by
+    refine intervalIntegral.integral_congr (fun y _ => ?_)
+    have : -(-(α + s * b) + (-s) * (y - b)) = α + s * y := by ring
+    simp only [hTf, this]
+  have hF3 : (∫ y in a..b, Tf y * (edgePhase (α + s * y) β w *
+      ∫ x in (0 : ℝ)..w', quadPhase ((α + s * y) - 2 * β * w) β (x : ℂ))) =
+      ∫ y in a..b, airyPhaseTerm c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) j y *
+        ∫ x in (0 : ℝ)..w', quadPhase (-((2 * β * w - (α + s * b)) + (-s) * (y - b))) β (x : ℂ) := by
+    refine intervalIntegral.integral_congr (fun y _ => ?_)
+    have h1 := airyPhaseTerm_mul_edge c 0 η 0 j α s β w y
+    have h2 : -((2 * β * w - (α + s * b)) + (-s) * (y - b)) = (α + s * y) - 2 * β * w := by ring
+    simp only [hTf, h2]
+    rw [← mul_assoc, h1]
+  have hV1' := approx_flip_value _ a b _ _ hV1
+  have hV2' := approx_flip_value _ a b _ _ hV2
+  have hw'0 : 0 < 2 * β * w' := by positivity
+  have hHb : ‖∫ y in a..b, Tf y * ((∫ x in (0 : ℝ)..w, quadPhase (α + s * y) β (x : ℂ)) -
+      (∫ x in (0 : ℝ)..w', quadPhase (α + s * y) β (x : ℂ)) +
+      edgePhase (α + s * y) β w * ∫ x in (0 : ℝ)..w',
+        quadPhase ((α + s * y) - 2 * β * w) β (x : ℂ))‖ ≤ B * (b - a) * (2 / (2 * β * w')) := by
+    have := intervalIntegral.norm_integral_le_of_norm_le_const (a := a) (b := b)
+      (f := fun y => Tf y * ((∫ x in (0 : ℝ)..w, quadPhase (α + s * y) β (x : ℂ)) -
+        (∫ x in (0 : ℝ)..w', quadPhase (α + s * y) β (x : ℂ)) +
+        edgePhase (α + s * y) β w * ∫ x in (0 : ℝ)..w',
+          quadPhase ((α + s * y) - 2 * β * w) β (x : ℂ)))
+      (C := B * (2 / (2 * β * w'))) (fun y hy => ?_)
+    · rw [abs_of_nonneg (sub_nonneg.2 hab)] at this
+      linarith [this]
+    · rw [Set.uIoc_of_le hab] at hy
+      have hyc : y ∈ Set.uIcc a b := by rw [Set.uIcc_of_le hab]; exact ⟨hy.1.le, hy.2⟩
+      have hpy : α + s * y < 0 := by nlinarith [hy.2]
+      have hm := window_far_decomp (α + s * y) β w w' hβ (by nlinarith [mul_nonneg hβ.le hw'.le])
+        (by nlinarith [mul_nonneg hβ.le hw'.le, mul_nonneg hβ.le hw])
+      rw [norm_mul]
+      refine mul_le_mul (hB1 y hyc) (hm.trans ?_) (norm_nonneg _) hB0
+      have e1 : 1 / (2 * β * w' - (α + s * y)) ≤ 1 / (2 * β * w') :=
+        one_div_le_one_div_of_le hw'0 (by linarith)
+      have e2 : 1 / (2 * β * w' - ((α + s * y) - 2 * β * w)) ≤ 1 / (2 * β * w') :=
+        one_div_le_one_div_of_le hw'0 (by nlinarith [mul_nonneg hβ.le hw])
+      have : 2 / (2 * β * w') = 1 / (2 * β * w') + 1 / (2 * β * w') := by ring
+      linarith
+  have hfeq : (∫ y in a..b, lbTerm c η j α s β w y) =
+      (∫ y in a..b, Tf y * ∫ x in (0 : ℝ)..w, quadPhase (α + s * y) β (x : ℂ)) := rfl
+  rw [hfeq, hdec, hF2, hF3, show -X1 + X2 = (-X1) - (-X2) by ring]
+  set I1 := ∫ y in a..b, airyPhaseTerm c 0 η 0 j y *
+        ∫ x in (0 : ℝ)..w', quadPhase (-(-(α + s * b) + (-s) * (y - b))) β (x : ℂ)
+  set I2 := ∫ y in a..b, airyPhaseTerm c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) j y *
+        ∫ x in (0 : ℝ)..w', quadPhase (-((2 * β * w - (α + s * b)) + (-s) * (y - b))) β (x : ℂ)
+  set IH := ∫ y in a..b, Tf y * ((∫ x in (0 : ℝ)..w, quadPhase (α + s * y) β (x : ℂ)) -
+      (∫ x in (0 : ℝ)..w', quadPhase (α + s * y) β (x : ℂ)) +
+      edgePhase (α + s * y) β w * ∫ x in (0 : ℝ)..w',
+        quadPhase ((α + s * y) - 2 * β * w) β (x : ℂ))
+  have hsplit : I1 - I2 + IH - ((-X1) - (-X2)) = (I1 - (-X1)) - (I2 - (-X2)) + IH := by ring
+  rw [hsplit]
+  have h2 : ‖(I1 - (-X1)) - (I2 - (-X2))‖ ≤ ‖I1 - (-X1)‖ + ‖I2 - (-X2)‖ := norm_sub_le _ _
+  have h1 := norm_add_le ((I1 - (-X1)) - (I2 - (-X2))) IH
+  unfold sweepErr at hV1' hV2' ⊢
+  linarith [hV1', hV2', hHb, h1, h2]
+
+
+end ThreeTen
+end DirichletDivisor

@@ -2,6 +2,7 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.QuadDyadicFarValue
 public import DirichletDivisor.FrequencyLocalized.QuadDyadicRegion
+public import DirichletDivisor.FrequencyLocalized.QuadLargeBetaHP
 
 @[expose] public section
 
@@ -371,6 +372,42 @@ theorem sweep_far_airy_clean_value (c η4 η3 η0 : ℝ) (j : ℕ) (β w ℓ0 σ
     ring
   rw [hsplit] at hv
   linarith
+
+
+/-- Explicit value of the sweep. -/
+noncomputable def sweepVal (N : ℕ) (ℓ0 σ y0 e : ℝ) (ovf : ℝ → ℝ → ℕ → ℂ) (rmf : ℝ → ℕ → ℂ) : ℂ :=
+  ∑ i ∈ Finset.range (sweepN ℓ0 σ y0 e),
+    (if sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) i ≤ sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) (i + 1) then
+      fawVal N σ (dyadicT ℓ0 σ y0 i)
+        (ovf (min (sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) i) (sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) (i + 1)))
+          (max (sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) i) (sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) (i + 1))))
+        (rmf (ℓ0 * (3 / 2 : ℝ) ^ i))
+    else -fawVal N σ (dyadicT ℓ0 σ y0 i)
+        (ovf (min (sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) i) (sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) (i + 1)))
+          (max (sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) i) (sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) (i + 1))))
+        (rmf (ℓ0 * (3 / 2 : ℝ) ^ i)))
+
+/-- The ray-moment part of the sweep error. -/
+noncomputable def sweepRhoErr (N : ℕ) (B εo ℓ0 σ y0 e : ℝ) (ρf : ℝ → ℕ → ℝ) : ℝ :=
+  ∑ i ∈ Finset.range (sweepN ℓ0 σ y0 e), ∑ k ∈ Finset.range N,
+    (2 * Real.pi) ^ k / (k.factorial : ℝ) * ρf (ℓ0 * (3 / 2 : ℝ) ^ i) k *
+      (B * (ℓ0 * (3 / 2 : ℝ) ^ i / 2) ^ k *
+        |sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) (i + 1) - sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) i| +
+        ∑ m ∈ Finset.range (k + 1),
+          ‖((Nat.choose k m : ℕ) : ℂ) * ((σ ^ k * (-(dyadicT ℓ0 σ y0 i)) ^ (k - m) : ℝ) : ℂ)‖ * εo)
+
+theorem sweep_value (c η4 η3 η0 : ℝ) (j : ℕ) (β w ℓ0 σ y0 e B εo : ℝ) (N : ℕ)
+    (ovf : ℝ → ℝ → ℕ → ℂ) (rmf : ℝ → ℕ → ℂ) (ρf : ℝ → ℕ → ℝ)
+    (hεo : 0 ≤ εo) (hℓ : 0 < ℓ0) (hσ : σ ≠ 0) (hβ : 0 < β) (hw : 0 ≤ w) (hdir : 0 ≤ σ * (e - y0))
+    (hB : ∀ y ∈ Set.uIcc y0 e, ‖airyPhaseTerm c η4 η3 η0 j y‖ ≤ B)
+    (hor : ∀ a' b' : ℝ, a' ∈ Set.uIcc y0 e → b' ∈ Set.uIcc y0 e → a' ≤ b' → ∀ m : ℕ, m < N →
+      ‖(∫ y in a'..b', airyPhaseTerm c η4 η3 η0 (j + m) y) - ovf a' b' m‖ ≤ εo)
+    (hrmf : ∀ m0 : ℝ, 0 < m0 → ∀ k : ℕ, ‖rayMoment β m0 k - rmf m0 k‖ ≤ ρf m0 k) :
+    ‖(∫ y in y0..e, airyPhaseTerm c η4 η3 η0 j y * ∫ x in (0 : ℝ)..w,
+        quadPhase (-(ℓ0 + σ * (y - y0))) β (x : ℂ)) - sweepVal N ℓ0 σ y0 e ovf rmf‖ ≤
+      sweepErr B |e - y0| (2 * β * w) ℓ0 |σ| (max |y0| |e|) εo N (sweepN ℓ0 σ y0 e) +
+        sweepRhoErr N B εo ℓ0 σ y0 e ρf :=
+  sweep_far_airy_clean_value c η4 η3 η0 j β w ℓ0 σ y0 e B εo N ovf rmf ρf hεo hℓ hσ hβ hw hdir hB hor hrmf
 
 end ThreeTen
 end DirichletDivisor
