@@ -225,5 +225,125 @@ theorem lb_value_of_partition (c η : ℝ) (j : ℕ) (α s β w w' K B εG εo :
   have c3 := add_val _ hfc 0 q3 q4 _ _ _ _ c2 vD
   exact add_val _ hfc 0 q4 K _ _ _ _ c3 vE
 
+
+noncomputable def lbQ1 (α s g K : ℝ) : ℝ := clip0 K ((-g - α) / s)
+noncomputable def lbQ2 (α s g K : ℝ) : ℝ := clip0 K ((g - α) / s)
+noncomputable def lbQ3 (α s β w g K : ℝ) : ℝ := clip0 K (max ((g - α) / s) ((2 * β * w - g - α) / s))
+noncomputable def lbQ4 (α s β w g K : ℝ) : ℝ :=
+  clip0 K (max (max ((g - α) / s) ((2 * β * w - g - α) / s)) ((2 * β * w + g - α) / s))
+
+theorem lbQ_props (α s β w g K q1 q2 q3 q4 : ℝ) (hs : 0 < s) (hβ : 0 < β) (hw : 0 ≤ w)
+    (hg : 0 < g) (hK : 0 ≤ K)
+    (hq1 : q1 = clip0 K ((-g - α) / s)) (hq2 : q2 = clip0 K ((g - α) / s))
+    (hq3 : q3 = clip0 K (max ((g - α) / s) ((2 * β * w - g - α) / s)))
+    (hq4 : q4 = clip0 K (max (max ((g - α) / s) ((2 * β * w - g - α) / s))
+      ((2 * β * w + g - α) / s))) :
+    0 ≤ q1 ∧ q1 ≤ q2 ∧ q2 ≤ q3 ∧ q3 ≤ q4 ∧ q4 ≤ K ∧
+      (0 < q1 → α + s * q1 ≤ -g) ∧ q2 - q1 ≤ 2 * g / s ∧
+      (q2 < q3 → g ≤ α + s * q2 ∧ α + s * q3 ≤ 2 * β * w - g) ∧ q4 - q3 ≤ 2 * g / s ∧
+      (q4 < K → 2 * β * w + g ≤ α + s * q4) := by
+  subst hq1 hq2 hq3 hq4
+  have hs0 : s ≠ 0 := hs.ne'
+  set yA := (-g - α) / s with hyAd
+  set yB := (g - α) / s with hyBd
+  set yC := (2 * β * w - g - α) / s with hyCd
+  set yD := (2 * β * w + g - α) / s with hyDd
+  have hyA : α + s * yA = -g := by rw [hyAd]; field_simp; ring
+  have hyB : α + s * yB = g := by rw [hyBd]; field_simp; ring
+  have hyC : α + s * yC = 2 * β * w - g := by rw [hyCd]; field_simp; ring
+  have hyD : α + s * yD = 2 * β * w + g := by rw [hyDd]; field_simp; ring
+  have hAB : yA ≤ yB := by
+    have : s * yA ≤ s * yB := by linarith
+    exact le_of_mul_le_mul_left this hs
+  have hBA : yB - yA = 2 * g / s := by rw [hyAd, hyBd]; field_simp; ring
+  have hDC : yD - yC = 2 * g / s := by rw [hyCd, hyDd]; field_simp; ring
+  have hCD : yC ≤ yD := by have := hDC; have : 0 ≤ 2 * g / s := by positivity
+                           linarith
+  set m3 := max yB yC with hm3
+  set m4 := max m3 yD with hm4
+  set q1 := clip0 K yA with hq1
+  set q2 := clip0 K yB with hq2
+  set q3 := clip0 K m3 with hq3
+  set q4 := clip0 K m4 with hq4
+  have h34 : m3 ≤ m4 := le_max_left _ _
+  have hB3 : yB ≤ m3 := le_max_left _ _
+  have hC3 : yC ≤ m3 := le_max_right _ _
+  have hD4 : yD ≤ m4 := le_max_right _ _
+  have o01 : 0 ≤ q1 := clip0_nonneg K _
+  have o12 : q1 ≤ q2 := clip0_mono K hAB
+  have o23 : q2 ≤ q3 := clip0_mono K hB3
+  have o34 : q3 ≤ q4 := clip0_mono K h34
+  have o4K : q4 ≤ K := clip0_le K _ hK
+  have hq2n : 0 ≤ q2 := clip0_nonneg K _
+  have hq3n : 0 ≤ q3 := clip0_nonneg K _
+  have hq4n : 0 ≤ q4 := clip0_nonneg K _
+  have hq1K : q1 ≤ K := o12.trans (o23.trans (o34.trans o4K))
+  have hq2K : q2 ≤ K := o23.trans (o34.trans o4K)
+  have hq3K : q3 ≤ K := o34.trans o4K
+  have P1 : 0 < q1 → α + s * q1 ≤ -g := fun h => by
+    have := clip0_le_of_pos K yA h
+    nlinarith
+  have P2 : q2 - q1 ≤ 2 * g / s := by
+    have := clip0_sub_le K hAB
+    linarith
+  have P3 : q2 < q3 → g ≤ α + s * q2 ∧ α + s * q3 ≤ 2 * β * w - g := fun h => by
+    constructor
+    · have hlt : q2 < K := h.trans_le hq3K
+      have := clip0_ge_of_lt K yB hK hlt
+      nlinarith
+    · have hpos : 0 < q3 := hq2n.trans_lt h
+      have := clip0_le_of_pos K m3 hpos
+      have hc := max_choice yB yC
+      rw [← hm3] at hc
+      rcases hc with hc | hc
+      · exfalso
+        have : q3 = q2 := by rw [hq3, hq2, hc]
+        linarith
+      · have hq : q3 ≤ m3 := this
+        rw [hc] at hq
+        nlinarith [hyC, hq, hs]
+  have P4 : q4 - q3 ≤ 2 * g / s := by
+    have := clip0_sub_le K h34
+    have h2 : m4 - m3 ≤ 2 * g / s := by
+      have hc := max_choice m3 yD
+      rw [← hm4] at hc
+      rcases hc with hc | hc
+      · rw [hc]; have : 0 ≤ 2 * g / s := by positivity
+        linarith
+      · rw [hc]; linarith
+    linarith
+  have P5 : q4 < K → 2 * β * w + g ≤ α + s * q4 := fun h => by
+    have := clip0_ge_of_lt K m4 hK h
+    nlinarith
+  exact ⟨o01, o12, o23, o34, o4K, P1, P2, P3, P4, P5⟩
+
+
+theorem lb_value_explicit (c η : ℝ) (j : ℕ) (α s β w w' K B εG εo : ℝ) (N : ℕ) (vG : ℂ)
+    (ovf1 ovf2 : ℝ → ℝ → ℕ → ℂ) (rmf : ℝ → ℕ → ℂ) (ρf : ℝ → ℕ → ℝ)
+    (g : ℝ) (hg : 0 < g) (hs : 0 < s) (hβ : 0 < β) (hw : 0 ≤ w) (hw' : 0 < w') (hK : 0 ≤ K)
+    (hB0 : 0 ≤ B) (hεo : 0 ≤ εo)
+    (hB1 : ∀ y ∈ Set.uIcc 0 K, ‖airyPhaseTerm c 0 η 0 j y‖ ≤ B)
+    (hB2 : ∀ y ∈ Set.uIcc 0 K, ‖airyPhaseTerm c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) j y‖ ≤ B)
+    (hvG : ‖(∫ y in (lbQ2 α s g K)..(lbQ3 α s β w g K), airyPhaseTerm c (s ^ 2 / (4 * β)) (η + α * s / (2 * β))
+      (α ^ 2 / (4 * β)) j y) - vG‖ ≤ εG)
+    (hor1 : ∀ a' b' : ℝ, a' ∈ Set.uIcc 0 K → b' ∈ Set.uIcc 0 K → a' ≤ b' → ∀ m : ℕ, m < N →
+      ‖(∫ y in a'..b', airyPhaseTerm c 0 η 0 (j + m) y) - ovf1 a' b' m‖ ≤ εo)
+    (hor2 : ∀ a' b' : ℝ, a' ∈ Set.uIcc 0 K → b' ∈ Set.uIcc 0 K → a' ≤ b' → ∀ m : ℕ, m < N →
+      ‖(∫ y in a'..b', airyPhaseTerm c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) (j + m) y) -
+        ovf2 a' b' m‖ ≤ εo)
+    (hrmf : ∀ m0 : ℝ, 0 < m0 → ∀ k : ℕ, ‖rayMoment β m0 k - rmf m0 k‖ ≤ ρf m0 k) :
+    ‖(∫ y in (0 : ℝ)..K, lbTerm c η j α s β w y) -
+      (valA N α s β w 0 (lbQ1 α s g K) ovf1 ovf2 rmf + 0 +
+        valC N α s β w (lbQ2 α s g K) (lbQ3 α s β w g K) vG ovf1 ovf2 rmf + 0 + valE N α s β w (lbQ4 α s β w g K) K ovf1 ovf2 rmf)‖ ≤
+      errA N α s β w w' 0 (lbQ1 α s g K) B εo ρf + B * ((lbQ2 α s g K) - (lbQ1 α s g K)) * (4 / Real.sqrt β) +
+        errC N α s β w w' (lbQ2 α s g K) (lbQ3 α s β w g K) B εG εo ρf + B * ((lbQ4 α s β w g K) - (lbQ3 α s β w g K)) * (4 / Real.sqrt β) +
+        errE N α s β w w' (lbQ4 α s β w g K) K B εo ρf := by
+  obtain ⟨o01, o12, o23, o34, o4K, P1, -, P3, -, P5⟩ := lbQ_props α s β w g K (lbQ1 α s g K) (lbQ2 α s g K) (lbQ3 α s β w g K)
+    (lbQ4 α s β w g K) hs hβ hw hg hK rfl rfl rfl rfl
+  exact lb_value_of_partition c η j α s β w w' K B εG εo N vG _ _ _ _ ovf1 ovf2 rmf ρf hs hβ hw hw' hK
+    hB0 hεo o01 o12 o23 o34 o4K (fun h => by have := P1 h; linarith)
+    (fun h => by have := P3 h; constructor <;> linarith [this.1, this.2])
+    (fun h => by have := P5 h; linarith) hB1 hB2 hvG hor1 hor2 hrmf
+
 end ThreeTen
 end DirichletDivisor
