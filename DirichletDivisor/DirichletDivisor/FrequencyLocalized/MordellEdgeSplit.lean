@@ -3,6 +3,7 @@ module
 public import DirichletDivisor.FrequencyLocalized.MordellKernelBase
 public import DirichletDivisor.FrequencyLocalized.MordellKernel
 public import DirichletDivisor.FrequencyLocalized.MordellWatson
+public import DirichletDivisor.FrequencyLocalized.QuadExpTaylor
 
 @[expose] public section
 
@@ -181,6 +182,146 @@ theorem norm_edgeRcoef_le (σ s0 : ℝ) (k : ℕ) (hσ : 0 ≤ σ) (hs : |s0| �
   rw [integral_const_mul, integral_abs_pow_exp _ hc k]
   field_simp
   norm_num
+
+theorem expTail_le (r : ℝ) (hr : 0 ≤ r) (n : ℕ) :
+    Real.exp r - ∑ m ∈ Finset.range n, r ^ m / m.factorial ≤ r ^ n / n.factorial * Real.exp r := by
+  rw [expTail_eq]
+  have hs := (NormedSpace.expSeries_div_hasSum_exp (𝔸 := ℝ) r).summable
+  have hE : Real.exp r = ∑' m : ℕ, r ^ m / m.factorial := by
+    have h := NormedSpace.expSeries_div_hasSum_exp (𝔸 := ℝ) r
+    rw [← Real.exp_eq_exp_ℝ] at h
+    exact h.tsum_eq.symm
+  rw [hE, ← tsum_mul_left]
+  refine Summable.tsum_le_tsum (fun m => ?_) ((summable_nat_add_iff n).2 hs) (hs.mul_left _)
+  have h1 : (n.factorial : ℝ) * m.factorial ≤ (m + n).factorial := by
+    have := Nat.le_of_dvd (Nat.factorial_pos _) (Nat.factorial_mul_factorial_dvd_factorial_add n m)
+    rw [add_comm m n]; exact_mod_cast this
+  have hn : (0 : ℝ) < n.factorial := by exact_mod_cast Nat.factorial_pos n
+  have hm : (0 : ℝ) < m.factorial := by exact_mod_cast Nat.factorial_pos m
+  rw [pow_add, div_mul_div_comm, mul_comm (r ^ m)]
+  exact div_le_div_of_nonneg_left (by positivity) (by positivity) h1
+
+theorem edgeRint_shift (σ s0 t y : ℝ) :
+    edgeRint σ (s0 + t) y = edgeRint σ s0 y *
+      Complex.exp (-(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ) * (t : ℂ))) := by
+  have key : ∀ (u : ℝ), mordellNum σ (u + t) y = mordellNum σ u y *
+      Complex.exp (-(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ) * (t : ℂ))) := by
+    intro u
+    unfold mordellNum
+    rw [← Complex.exp_add]
+    congr 1
+    push_cast
+    ring
+  unfold edgeRint
+  have e1 : (-1 / 2 + (s0 + t) : ℝ) = (-1 / 2 + s0) + t := by ring
+  rw [e1, key]
+  have key2 : ∀ y' : ℝ, mordellNum σ (s0 + t) y' = mordellNum σ s0 y' *
+      Complex.exp (-(2 * (Real.pi : ℂ) * mordellTheta * (y' : ℂ) * (t : ℂ))) := fun y' => by
+    unfold mordellNum
+    rw [← Complex.exp_add]
+    congr 1
+    push_cast
+    ring
+  by_cases hy : 0 < y
+  · rw [Set.indicator_of_mem (Set.mem_Ioi.2 hy), Set.indicator_of_mem (Set.mem_Ioi.2 hy)]
+    rw [key2]; ring
+  · rw [Set.indicator_of_notMem (by simpa using hy), Set.indicator_of_notMem (by simpa using hy)]
+    ring
+
+theorem integrable_edgeRint (σ s : ℝ) (hσ : 0 < σ) : Integrable (edgeRint σ s) := by
+  have hf := integrable_mordell_integrand σ (-1 / 2 + s) hσ
+  have hN := integrable_mordellNum σ s hσ
+  exact hf.sub ((hN.const_mul 2).indicator measurableSet_Ioi)
+
+theorem edgeR_taylor (σ s0 t : ℝ) (n : ℕ) (hσ : 0 < σ) (hs : |s0| ≤ 1 / 4)
+    (ht : 2 * Real.pi * |t| < Real.pi * (Real.sqrt 2 / 2)) :
+    ‖edgeR σ (s0 + t) - ∑ k ∈ Finset.range n, edgeRcoef σ s0 k * (t : ℂ) ^ k‖ ≤
+      6 * (2 * Real.pi * |t|) ^ n / (Real.pi * (Real.sqrt 2 / 2) - 2 * Real.pi * |t|) ^ (n + 1) := by
+  set c : ℝ := Real.pi * (Real.sqrt 2 / 2) with hcdef
+  set c' : ℝ := c - 2 * Real.pi * |t| with hc'
+  have hc : 0 < c := by positivity
+  have hc'0 : 0 < c' := by rw [hc']; linarith
+  have hR := integrable_edgeRint σ s0 hσ
+  set X : ℝ → ℂ := fun y => -(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ) * (t : ℂ)) with hX
+  have hXn : ∀ y, ‖X y‖ = 2 * Real.pi * |t| * |y| := by
+    intro y
+    rw [hX]; simp only [norm_neg, norm_mul, norm_mordellTheta_one, mul_one, Complex.norm_real,
+      Real.norm_eq_abs]
+    rw [abs_of_pos Real.pi_pos]; simp; ring
+  have hRb : ∀ y, ‖edgeRint σ s0 y‖ ≤ 3 * Real.exp (-(c * |y|)) := by
+    intro y
+    have := norm_edgeRint_le σ s0 y hσ.le hs
+    rw [hcdef, show -(Real.pi * (Real.sqrt 2 / 2) * |y|) = -(Real.pi * (Real.sqrt 2 / 2)) * |y| by ring]
+    exact this
+  -- pointwise tail bound
+  have hpt : ∀ y, ‖edgeRint σ s0 y * (Complex.exp (X y) - ∑ m ∈ Finset.range n, (X y) ^ m / (m.factorial : ℂ))‖ ≤
+      (3 * (2 * Real.pi * |t|) ^ n / (n.factorial : ℝ)) * (|y| ^ n * Real.exp (-(c' * |y|))) := by
+    intro y
+    rw [norm_mul]
+    have h1 := (Complex.norm_exp_sub_sum_le_exp_norm_sub_sum (X y) n).trans
+      (expTail_le ‖X y‖ (norm_nonneg _) n)
+    rw [hXn y] at h1
+    have h2 : ‖edgeRint σ s0 y‖ * ((2 * Real.pi * |t| * |y|) ^ n / n.factorial *
+        Real.exp (2 * Real.pi * |t| * |y|)) ≤ 3 * Real.exp (-(c * |y|)) *
+        ((2 * Real.pi * |t| * |y|) ^ n / n.factorial * Real.exp (2 * Real.pi * |t| * |y|)) :=
+      mul_le_mul_of_nonneg_right (hRb y) (by positivity)
+    refine (mul_le_mul_of_nonneg_left h1 (norm_nonneg _)).trans (h2.trans (le_of_eq ?_))
+    have : Real.exp (-(c * |y|)) * Real.exp (2 * Real.pi * |t| * |y|) = Real.exp (-(c' * |y|)) := by
+      rw [← Real.exp_add]; congr 1; rw [hc']; ring
+    rw [mul_pow]
+    calc _ = 3 * (2 * Real.pi * |t|) ^ n / n.factorial * |y| ^ n *
+          (Real.exp (-(c * |y|)) * Real.exp (2 * Real.pi * |t| * |y|)) := by ring
+      _ = _ := by rw [this]; ring
+  have hint := (integrable_abs_pow_exp c' hc'0 n).const_mul (3 * (2 * Real.pi * |t|) ^ n / (n.factorial : ℝ))
+  -- integrability of the finite sum pieces
+  have hk : ∀ k : ℕ, Integrable (fun y : ℝ => (X y) ^ k / (k.factorial : ℂ) * edgeRint σ s0 y) := by
+    intro k
+    have hb := (integrable_abs_pow_exp c hc k).const_mul (3 * (2 * Real.pi * |t|) ^ k / (k.factorial : ℝ))
+    refine hb.mono' ?_ (Filter.Eventually.of_forall (fun y => ?_))
+    · exact ((Continuous.aestronglyMeasurable (by fun_prop))).mul hR.aestronglyMeasurable
+    · rw [norm_mul, norm_div, norm_pow, hXn y, Complex.norm_natCast]
+      have := hRb y
+      calc _ ≤ (2 * Real.pi * |t| * |y|) ^ k / k.factorial * (3 * Real.exp (-(c * |y|))) := by
+            gcongr
+        _ = _ := by rw [mul_pow]; ring
+  have hshift : edgeR σ (s0 + t) = mordellTheta * ∫ y : ℝ, edgeRint σ s0 y * Complex.exp (X y) := by
+    unfold edgeR; congr 1
+    exact integral_congr_ae (Filter.Eventually.of_forall (fun y => edgeRint_shift σ s0 t y))
+  have hI2 : Integrable (fun y : ℝ => edgeRint σ s0 y * Complex.exp (X y)) := by
+    have := integrable_edgeRint σ (s0 + t) hσ
+    exact this.congr (Filter.Eventually.of_forall (fun y => edgeRint_shift σ s0 t y))
+  have hkc : ∀ k : ℕ, edgeRcoef σ s0 k * (t : ℂ) ^ k =
+      mordellTheta * ∫ y : ℝ, (X y) ^ k / (k.factorial : ℂ) * edgeRint σ s0 y := by
+    intro k
+    unfold edgeRcoef
+    calc _ = mordellTheta * ((∫ y : ℝ, ((-(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ))) ^ k /
+          (k.factorial : ℂ)) * edgeRint σ s0 y) * (t : ℂ) ^ k) := by ring
+      _ = mordellTheta * ∫ y : ℝ, ((-(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ))) ^ k /
+          (k.factorial : ℂ)) * edgeRint σ s0 y * (t : ℂ) ^ k := by rw [integral_mul_const]
+      _ = _ := by
+          congr 1
+          refine integral_congr_ae (Filter.Eventually.of_forall (fun y => ?_))
+          have : X y = (-(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ))) * (t : ℂ) := by
+            rw [hX]; ring
+          simp only [this, mul_pow]; ring
+  have hsum : ∑ k ∈ Finset.range n, edgeRcoef σ s0 k * (t : ℂ) ^ k =
+      mordellTheta * ∫ y : ℝ, ∑ k ∈ Finset.range n, (X y) ^ k / (k.factorial : ℂ) * edgeRint σ s0 y := by
+    rw [MeasureTheory.integral_finsetSum _ (fun k _ => hk k), Finset.mul_sum]
+    exact Finset.sum_congr rfl (fun k _ => hkc k)
+  have hdiff : edgeR σ (s0 + t) - ∑ k ∈ Finset.range n, edgeRcoef σ s0 k * (t : ℂ) ^ k =
+      mordellTheta * ∫ y : ℝ, edgeRint σ s0 y *
+        (Complex.exp (X y) - ∑ m ∈ Finset.range n, (X y) ^ m / (m.factorial : ℂ)) := by
+    rw [hshift, hsum, ← mul_sub, ← integral_sub hI2 (MeasureTheory.integrable_finsetSum _ (fun k _ => hk k))]
+    congr 2; funext y
+    rw [mul_sub, Finset.mul_sum]
+    congr 1
+    refine Finset.sum_congr rfl (fun k _ => by ring)
+  rw [hdiff, norm_mul, norm_mordellTheta_one, one_mul]
+  refine (norm_integral_le_of_norm_le hint (Filter.Eventually.of_forall hpt)).trans (le_of_eq ?_)
+  rw [integral_const_mul, integral_abs_pow_exp c' hc'0 n]
+  have hF : (0 : ℝ) < n.factorial := by exact_mod_cast Nat.factorial_pos n
+  field_simp
+  ring
 
 end ThreeTen
 end DirichletDivisor
