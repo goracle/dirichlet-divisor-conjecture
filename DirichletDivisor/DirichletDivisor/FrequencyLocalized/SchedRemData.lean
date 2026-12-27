@@ -142,5 +142,64 @@ theorem bd2_explicit (d : RecipLevel) (s : RecipState) (m n : ℕ) (x : ℝ) :
       rw [abs_of_neg hn, map_sub]
       simp [sub_eq_add_neg]
 
+
+/-- Accumulated prefix data `(Πλ, Σa0, Σa1, Σa2)` of the first `l` coefficient factors. -/
+noncomputable def pfxQ (s0 : RecipState) (l : ℕ) : ℝ × ℝ × ℝ × ℝ :=
+  (∏ j ∈ range l, (coeffQ (schedLevel (schedStates s0 j)) (schedStates s0 j)).1,
+   ∑ j ∈ range l, (coeffQ (schedLevel (schedStates s0 j)) (schedStates s0 j)).2.1,
+   ∑ j ∈ range l, (coeffQ (schedLevel (schedStates s0 j)) (schedStates s0 j)).2.2.1,
+   ∑ j ∈ range l, (coeffQ (schedLevel (schedStates s0 j)) (schedStates s0 j)).2.2.2)
+
+theorem prod_phase_gen (lam a0 a1 a2 : ℕ → ℝ) (x : ℝ) (l : ℕ) :
+    ∏ j ∈ range l, (((lam j : ℝ) : ℂ) * unitPhase (a0 j + a1 j * x + a2 j * x ^ 2)) =
+      ((∏ j ∈ range l, lam j : ℝ) : ℂ) * unitPhase (∑ j ∈ range l, a0 j +
+        (∑ j ∈ range l, a1 j) * x + (∑ j ∈ range l, a2 j) * x ^ 2) := by
+  induction l with
+  | zero => simp [unitPhase]
+  | succ n ih =>
+    rw [Finset.prod_range_succ, ih, Finset.prod_range_succ, Finset.sum_range_succ,
+      Finset.sum_range_succ, Finset.sum_range_succ,
+      show (∑ j ∈ range n, a0 j + a0 n) + (∑ j ∈ range n, a1 j + a1 n) * x +
+        (∑ j ∈ range n, a2 j + a2 n) * x ^ 2 =
+        (∑ j ∈ range n, a0 j + (∑ j ∈ range n, a1 j) * x + (∑ j ∈ range n, a2 j) * x ^ 2) +
+        (a0 n + a1 n * x + a2 n * x ^ 2) by ring,
+      unitPhase_add (∑ j ∈ range n, a0 j + (∑ j ∈ range n, a1 j) * x +
+        (∑ j ∈ range n, a2 j) * x ^ 2) (a0 n + a1 n * x + a2 n * x ^ 2)]
+    push_cast
+    generalize unitPhase (∑ j ∈ range n, a0 j + (∑ j ∈ range n, a1 j) * x +
+      (∑ j ∈ range n, a2 j) * x ^ 2) = P
+    generalize unitPhase (a0 n + a1 n * x + a2 n * x ^ 2) = Q
+    ring
+
+theorem prefix_explicit (s0 : RecipState) (l : ℕ) (x : ℝ) :
+    ∏ j ∈ range l, (schedLevel (schedStates s0 j)).coeff2 (schedStates s0 j) x =
+      ((pfxQ s0 l).1 : ℂ) * unitPhase ((pfxQ s0 l).2.1 + (pfxQ s0 l).2.2.1 * x +
+        (pfxQ s0 l).2.2.2 * x ^ 2) := by
+  unfold pfxQ
+  simp only [coeff2_explicit]
+  exact prod_phase_gen (fun j => (coeffQ (schedLevel (schedStates s0 j)) (schedStates s0 j)).1)
+    (fun j => (coeffQ (schedLevel (schedStates s0 j)) (schedStates s0 j)).2.1)
+    (fun j => (coeffQ (schedLevel (schedStates s0 j)) (schedStates s0 j)).2.2.1)
+    (fun j => (coeffQ (schedLevel (schedStates s0 j)) (schedStates s0 j)).2.2.2) x l
+
+/-- Level `l` of the scheduled remainder as two explicit kernel terms. -/
+noncomputable def lvTerm1 (s0 : RecipState) (n0 : ℕ) (l : ℕ) : KTd :=
+  (lvKT1 (schedLevel (schedStates s0 l)) (schedStates s0 l) (schedLens s0 n0 (l + 1))
+    (schedLens s0 n0 l)).mulPhase ((pfxQ s0 l).1 : ℂ) (pfxQ s0 l).2.1 (pfxQ s0 l).2.2.1
+    (pfxQ s0 l).2.2.2
+
+noncomputable def lvTerm2 (s0 : RecipState) (l : ℕ) : KTd :=
+  (lvKT2 (schedLevel (schedStates s0 l)) (schedStates s0 l)).mulPhase ((pfxQ s0 l).1 : ℂ)
+    (pfxQ s0 l).2.1 (pfxQ s0 l).2.2.1 (pfxQ s0 l).2.2.2
+
+theorem schedRem_explicit (s0 : RecipState) (n0 L : ℕ) (x : ℝ) :
+    schedRem s0 n0 (fun l => mordellK |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) L x =
+      ∑ l ∈ range L, ((lvTerm1 s0 n0 l).eval |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| x +
+        (lvTerm2 s0 l).eval |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| x) := by
+  unfold schedRem
+  refine Finset.sum_congr rfl (fun l _ => ?_)
+  rw [prefix_explicit, bd2_explicit, lvTerm1, lvTerm2, KTd.eval_mulPhase, KTd.eval_mulPhase]
+  ring
+
 end ThreeTen
 end DirichletDivisor
