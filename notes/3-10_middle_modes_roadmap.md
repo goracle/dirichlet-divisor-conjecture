@@ -62,6 +62,7 @@ Done (`CubicNearPieces.near_partition_pieces`): the Lemma 5.3 near evaluation wi
 Also: per-level $\varepsilon,M,\eta,\delta$; the $\Lambda$ condition $4M+j\le K/4$; $O(\log K)$ levels × $O(\nu)$ terms; instantiate $V_k$ in the boundary stop with the real `nearEval` sums.
 
 **WP5. Assemble $G$ and prove `PaperCubicAccuracy`.** Depends on WP1–4.
+State of play: `paperCubicSum` $=K^{-j}\cdot$`cubicSumW (K+1)` via `cubic_decouple` (`CubicXSplit`); Phase 1 telescopes it (`phase1_unroll`) into per-level `phase1Four`/`phase1Edge` terms plus the stop term `phase1Main r`; `phase1_total_theta_near` gives the per-level terms with near-evaluator tables and lead values. The stop term `phase1Main r` is again a lead-plus-rem integral (`phase1_lead_eval_any`, $u=-1/4,v=1/4$). Missing for WP5 proper: (a) parameter dispatch (arbitrary $L$ and $c\le L^{-2}$ versus $K=2^Rs$, `phase1_level_len_cond`, `hlarge`, `hmin`); (b) the stop-level value; (c) combining everything into one $G(L,j,a,b,c)$. All of it is only meaningful once the lead/stop values are computable (see the open WP4 gap), so that is the next piece of work.
 The EM main term (via `CubicEMAiryBridge`), the two endpoint terms and $2M$ Bernoulli terms of `cubicEMMain` (closed-form derivatives of $(y/K)^je(cy^3+xy)$ at $0,K$; needs an operation count and rounding only), the $x$-integral assembly over $[u,v]$, and the Theorem 2.2 statement as one evaluator with error $2^{-p}$.
 
 **WP6. Bit-cost model (risk R5).** Can start now on finished pieces.
