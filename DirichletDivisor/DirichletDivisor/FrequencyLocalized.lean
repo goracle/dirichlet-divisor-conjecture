@@ -249,6 +249,7 @@ import DirichletDivisor.FrequencyLocalized.SchedRemData
 import DirichletDivisor.FrequencyLocalized.KTermDispatch
 import DirichletDivisor.FrequencyLocalized.Phase1LeadExplicit
 import DirichletDivisor.FrequencyLocalized.RayMomentValue
+import DirichletDivisor.FrequencyLocalized.RayMomentExists
 import DirichletDivisor.FrequencyLocalized.QuadPolyWeightValue
 import DirichletDivisor.FrequencyLocalized.QuadFarAiryValue
 import DirichletDivisor.FrequencyLocalized.QuadDyadicFarValue
