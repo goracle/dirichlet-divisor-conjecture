@@ -166,5 +166,18 @@ theorem edgeEcoef_zero_closed (σ : ℝ) (hσ : 0 < σ) (m : ℕ) :
   rw [integral_complex_ofReal, gauss_half_moment _ hb m]
   push_cast; ring
 
+/-- Norm of the closed form. -/
+theorem norm_edgeEcoef_zero_closed (σ : ℝ) (hσ : 0 < σ) (m : ℕ) :
+    ‖edgeEcoef σ 0 m‖ = (2 * Real.pi) ^ m / (m.factorial : ℝ) *
+      ((Real.pi * σ) ^ (-((m : ℝ) + 1) / 2) * Real.Gamma (((m : ℝ) + 1) / 2)) := by
+  have hb : 0 < Real.pi * σ := by positivity
+  rw [edgeEcoef_zero_closed σ hσ m, norm_mul, norm_mul, norm_mordellTheta_one, one_mul, norm_div, norm_pow,
+    norm_neg, norm_mul, norm_mul, norm_mordellTheta_one, Complex.norm_real, Real.norm_eq_abs,
+    ]
+  simp only [mul_one, Complex.norm_natCast, Complex.norm_real, Real.norm_eq_abs]
+  have h2 : ‖(2 : ℂ)‖ = 2 := by simp
+  have hG := Real.Gamma_pos_of_pos (show (0 : ℝ) < ((m : ℝ) + 1) / 2 by positivity)
+  rw [h2, abs_of_pos Real.pi_pos, abs_of_nonneg (by positivity)]
+
 end ThreeTen
 end DirichletDivisor
