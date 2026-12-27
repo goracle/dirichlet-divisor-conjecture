@@ -1,0 +1,420 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.MordellCoeffSize
+public import DirichletDivisor.FrequencyLocalized.QuadEpsCoef
+
+@[expose] public section
+
+set_option linter.style.whitespace false
+
+/-!
+# Cell-free moment-weighted sums of the edge window polynomial
+
+`∑_{j<n} ‖edgeEwinCoef σ c d β n j‖ ρ^j (j+1)! ≤ n ∑_{k<n} ‖edgeEcoef σ c k‖ (|d| + n|β|ρ)^k`,
+with explicit right sides for the dyadic centre.
+-/
+
+open Finset
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+theorem ewin_leaf_le (σ c d β ρ : ℝ) (n : ℕ) (hρ : 0 ≤ ρ) :
+    ∑ j ∈ range n, ‖edgeEwinCoef σ c d β n j‖ * (ρ ^ j * ((j + 1).factorial : ℝ)) ≤
+      n * ∑ k ∈ range n, ‖edgeEcoef σ c k‖ * (|d| + |β| * (n * ρ)) ^ k := by
+  have h1 : ∑ j ∈ range n, ‖edgeEwinCoef σ c d β n j‖ * (ρ ^ j * ((j + 1).factorial : ℝ)) ≤
+      ∑ j ∈ range n, ‖edgeEwinCoef σ c d β n j‖ * (n * (n * ρ) ^ j) := by
+    apply Finset.sum_le_sum; intro j hj
+    exact mul_le_mul_of_nonneg_left (fact_weight_le n j (Finset.mem_range.1 hj) ρ hρ) (norm_nonneg _)
+  have h2 := ewin_sum_le σ c d β (n * ρ) n (by positivity)
+  calc _ ≤ _ := h1
+    _ = n * ∑ j ∈ range n, ‖edgeEwinCoef σ c d β n j‖ * (n * ρ) ^ j := by
+        rw [Finset.mul_sum]; refine Finset.sum_congr rfl (fun j _ => ?_); ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg _)
+
+/-- Dyadic centre, no smallness: `∑_{k<n} ‖E_k‖ s^k ≤ (2/q) n max(1, 2πs/q)^n`, `q = π√2 c`. -/
+theorem E_sum_dyadic_gen (σ c s : ℝ) (n : ℕ) (hσ : 0 ≤ σ) (hc : 0 < c) (hs : 0 ≤ s) :
+    ∑ k ∈ range n, ‖edgeEcoef σ c k‖ * s ^ k ≤
+      2 / (Real.pi * Real.sqrt 2 * c) * (n * (max 1 (2 * Real.pi * s / (Real.pi * Real.sqrt 2 * c))) ^ n) := by
+  have hq : 0 < Real.pi * Real.sqrt 2 * c := by positivity
+  set q := Real.pi * Real.sqrt 2 * c with hqd
+  set r : ℝ := 2 * Real.pi * s / q with hr
+  have hr0 : 0 ≤ r := by positivity
+  have h1 : ∀ k ∈ range n, ‖edgeEcoef σ c k‖ * s ^ k ≤ (2 / q) * (max 1 r) ^ n := by
+    intro k hk
+    have hkn := Finset.mem_range.1 hk
+    have := norm_edgeEcoef_le σ c k hσ hc
+    calc _ ≤ 2 * (2 * Real.pi) ^ k / q ^ (k + 1) * s ^ k :=
+          mul_le_mul_of_nonneg_right this (by positivity)
+      _ = (2 / q) * r ^ k := by
+          rw [hr, div_pow, pow_succ]; field_simp; ring
+      _ ≤ (2 / q) * (max 1 r) ^ n := by
+          apply mul_le_mul_of_nonneg_left _ (by positivity)
+          calc r ^ k ≤ (max 1 r) ^ k := pow_le_pow_left₀ hr0 (le_max_right _ _) k
+            _ ≤ (max 1 r) ^ n := pow_le_pow_right₀ (le_max_left _ _) hkn.le
+  refine (Finset.sum_le_sum h1).trans ?_
+  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  apply le_of_eq; ring
+
+/-- **Pole-centred coefficients are geometric**: `‖E_k(σ,0)‖ ≤ (3/√σ) (2π M)^k`, `M = max 1 (2/(πσ))`. -/
+theorem norm_edgeEcoef_zero_geom (σ : ℝ) (k : ℕ) (hσ : 0 < σ) :
+    ‖edgeEcoef σ 0 k‖ ≤ 3 / Real.sqrt σ * (2 * Real.pi * max 1 (2 / (Real.pi * σ))) ^ k := by
+  have hb : 0 < Real.pi * σ := by positivity
+  set b := Real.pi * σ with hbd
+  set M := max 1 (2 / b) with hM
+  have hM1 : 1 ≤ M := le_max_left _ _
+  have hF : (0 : ℝ) < k.factorial := by exact_mod_cast Nat.factorial_pos k
+  set K := (k + 1) / 2 with hK
+  have hKk : K ≤ k := by omega
+  have hk2 : k ≤ 2 * K := by omega
+  have h0 := norm_edgeEcoef_zero_le σ k hσ
+  rw [MeasureTheory.integral_const_mul] at h0
+  -- Gaussian moment
+  have hI0 : ∫ y in Set.Ioi (0 : ℝ), Real.exp (-(b * y ^ 2)) = Real.sqrt (Real.pi / b) / 2 := by
+    simp only [← neg_mul]; exact integral_gaussian_Ioi b
+  have hI1 : ∫ y in Set.Ioi (0 : ℝ), Real.exp (-(b / 2 * y ^ 2)) = Real.sqrt (Real.pi / (b / 2)) / 2 := by
+    simp only [← neg_mul]; exact integral_gaussian_Ioi (b / 2)
+  have hint0 : MeasureTheory.IntegrableOn (fun y : ℝ => Real.exp (-(b * y ^ 2))) (Set.Ioi 0) := by
+    have := integrableOn_pow_gauss b hb 0; simpa [MeasureTheory.IntegrableOn] using this
+  have hint1 : MeasureTheory.IntegrableOn (fun y : ℝ => Real.exp (-(b / 2 * y ^ 2))) (Set.Ioi 0) := by
+    have := integrableOn_pow_gauss (b / 2) (by positivity) 0; simpa [MeasureTheory.IntegrableOn] using this
+  have hG : ∫ y in Set.Ioi (0 : ℝ), y ^ k * Real.exp (-(b * y ^ 2)) ≤
+      Real.sqrt (Real.pi / b) / 2 + (K.factorial : ℝ) * (2 / b) ^ K * (Real.sqrt (Real.pi / (b / 2)) / 2) := by
+    rw [← hI0, ← mul_one ((K.factorial : ℝ) * (2 / b) ^ K)]
+    calc _ ≤ ∫ y in Set.Ioi (0 : ℝ), (Real.exp (-(b * y ^ 2)) +
+          (K.factorial : ℝ) * (2 / b) ^ K * Real.exp (-(b / 2 * y ^ 2))) := by
+          refine MeasureTheory.setIntegral_mono_on (integrableOn_pow_gauss b hb k)
+            (hint0.add (hint1.const_mul _)) measurableSet_Ioi (fun y hy => ?_)
+          have hy0 : 0 ≤ y := le_of_lt hy
+          have h1 : y ^ k ≤ 1 + y ^ (2 * K) := by
+            by_cases hy1 : y ≤ 1
+            · have := pow_le_one₀ hy0 hy1 (n := k); have := pow_nonneg hy0 (2 * K); linarith
+            · have := pow_le_pow_right₀ (le_of_lt (not_le.1 hy1)) hk2
+              have := pow_nonneg hy0 k; linarith [one_le_pow₀ (n := 2 * K) (le_of_lt (not_le.1 hy1))]
+          have h2 := pow_two_le_gauss b y hb K
+          have h3 := Real.exp_pos (-(b * y ^ 2))
+          calc y ^ k * Real.exp (-(b * y ^ 2)) ≤ (1 + y ^ (2 * K)) * Real.exp (-(b * y ^ 2)) :=
+                mul_le_mul_of_nonneg_right h1 h3.le
+            _ = Real.exp (-(b * y ^ 2)) + y ^ (2 * K) * Real.exp (-(b * y ^ 2)) := by ring
+            _ ≤ _ := by linarith
+      _ = _ := by
+          rw [MeasureTheory.integral_add hint0 (hint1.const_mul _), MeasureTheory.integral_const_mul, hI1]
+          ring_nf
+
+  have hsq : 0 < Real.sqrt σ := Real.sqrt_pos.2 hσ
+  have e1 : Real.sqrt (Real.pi / b) = 1 / Real.sqrt σ := by
+    rw [hbd, show Real.pi / (Real.pi * σ) = 1 / σ by field_simp, Real.sqrt_div (by norm_num), Real.sqrt_one]
+  have e2 : Real.sqrt (Real.pi / (b / 2)) = Real.sqrt 2 / Real.sqrt σ := by
+    rw [hbd, show Real.pi / (Real.pi * σ / 2) = 2 / σ by field_simp, Real.sqrt_div (by norm_num)]
+  rw [e1, e2] at hG
+  have hKf : (K.factorial : ℝ) ≤ k.factorial := by exact_mod_cast Nat.factorial_le hKk
+  have hKM : (2 / b) ^ K ≤ M ^ K := pow_le_pow_left₀ (by positivity) (le_max_right _ _) K
+  have hMK : M ^ K ≤ M ^ k := pow_le_pow_right₀ hM1 hKk
+  have hs2 : Real.sqrt 2 ≤ 3 / 2 := by rw [Real.sqrt_le_left (by norm_num)]; norm_num
+  have hpk : 0 ≤ (2 * Real.pi) ^ k := by positivity
+  have hq1 : (1 : ℝ) / k.factorial ≤ 1 := by rw [div_le_one hF]; exact_mod_cast Nat.one_le_iff_ne_zero.2 (Nat.factorial_ne_zero k)
+  have hq2 : (K.factorial : ℝ) / k.factorial ≤ 1 := by rw [div_le_one hF]; exact hKf
+  calc ‖edgeEcoef σ 0 k‖ ≤ 2 * ((2 * Real.pi) ^ k / (k.factorial : ℝ) *
+        ∫ y in Set.Ioi (0 : ℝ), y ^ k * Real.exp (-(b * y ^ 2))) := by
+        refine h0.trans (le_of_eq ?_); ring
+    _ ≤ 2 * ((2 * Real.pi) ^ k / (k.factorial : ℝ) * (1 / Real.sqrt σ / 2 +
+        (K.factorial : ℝ) * (2 / b) ^ K * (Real.sqrt 2 / Real.sqrt σ / 2))) := by
+        gcongr
+    _ = (2 * Real.pi) ^ k / Real.sqrt σ * (1 / k.factorial + Real.sqrt 2 * ((K.factorial : ℝ) / k.factorial) * (2 / b) ^ K) := by
+        field_simp
+    _ ≤ (2 * Real.pi) ^ k / Real.sqrt σ * (1 + Real.sqrt 2 * 1 * M ^ k) := by
+        gcongr
+        exact hKM.trans hMK
+    _ ≤ (2 * Real.pi) ^ k / Real.sqrt σ * (3 * M ^ k) := by
+        gcongr
+        have : (1 : ℝ) ≤ M ^ k := one_le_pow₀ hM1
+        nlinarith
+    _ = _ := by rw [mul_pow]; ring
+
+/-- Pole centre, no smallness: `∑_{k<n} ‖E_k(0)‖ s^k ≤ (3/√σ) n max(1, 2π M s)^n`. -/
+theorem E_sum_pole_gen (σ s : ℝ) (n : ℕ) (hσ : 0 < σ) (hs : 0 ≤ s) :
+    ∑ k ∈ range n, ‖edgeEcoef σ 0 k‖ * s ^ k ≤
+      3 / Real.sqrt σ * (n * (max 1 (2 * Real.pi * max 1 (2 / (Real.pi * σ)) * s)) ^ n) := by
+  set M := max 1 (2 / (Real.pi * σ)) with hM
+  have hM1 : 1 ≤ M := le_max_left _ _
+  set r : ℝ := 2 * Real.pi * M * s with hr
+  have hr0 : 0 ≤ r := by positivity
+  have h1 : ∀ k ∈ range n, ‖edgeEcoef σ 0 k‖ * s ^ k ≤ 3 / Real.sqrt σ * (max 1 r) ^ n := by
+    intro k hk
+    have hkn := Finset.mem_range.1 hk
+    have := norm_edgeEcoef_zero_geom σ k hσ
+    calc _ ≤ 3 / Real.sqrt σ * (2 * Real.pi * M) ^ k * s ^ k :=
+          mul_le_mul_of_nonneg_right this (by positivity)
+      _ = 3 / Real.sqrt σ * r ^ k := by rw [hr, mul_pow, mul_pow, mul_pow]; ring
+      _ ≤ 3 / Real.sqrt σ * (max 1 r) ^ n := by
+          apply mul_le_mul_of_nonneg_left _ (by positivity)
+          calc r ^ k ≤ (max 1 r) ^ k := pow_le_pow_left₀ hr0 (le_max_right _ _) k
+            _ ≤ (max 1 r) ^ n := pow_le_pow_right₀ (le_max_left _ _) hkn.le
+  refine (Finset.sum_le_sum h1).trans ?_
+  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  apply le_of_eq; ring
+
+/-- Peeled part with the moment weight. -/
+theorem peeled_leaf_le (σ u0 β Yp ρ : ℝ) (Np n : ℕ) (hσ : 0 < σ) (hYp : 0 ≤ Yp) (hNp : 0 < Np)
+    (hρ : 0 ≤ ρ) (hu0 : u0 ≤ 0) (hu1 : 0 ≤ u0 + 1) :
+    ∑ k ∈ range n, ‖(k.factorial : ℂ)⁻¹ * ((β : ℂ) ^ k * iteratedDeriv k (mordellPeeledRiemann σ Yp Np) (u0 : ℂ))‖ *
+      (ρ ^ k * ((k + 1).factorial : ℝ)) ≤
+      2 * Yp * ((n : ℝ) * n * (max 1 (2 * Real.pi * |β| * Yp * ρ)) ^ n) := by
+  set X := 2 * Real.pi * |β| * Yp * ρ with hX
+  have hX0 : 0 ≤ X := by positivity
+  have hF : ∀ k : ℕ, (0 : ℝ) < k.factorial := fun k => by exact_mod_cast Nat.factorial_pos k
+  have h1 : ∀ k ∈ range n, ‖(k.factorial : ℂ)⁻¹ * ((β : ℂ) ^ k *
+      iteratedDeriv k (mordellPeeledRiemann σ Yp Np) (u0 : ℂ))‖ * (ρ ^ k * ((k + 1).factorial : ℝ)) ≤
+      2 * Yp * ((n : ℝ) * (max 1 X) ^ n) := by
+    intro k hk
+    have hkn := Finset.mem_range.1 hk
+    have h := norm_peeled_deriv_le σ Yp Np k u0 hσ hYp hNp hu0 hu1
+    rw [norm_mul, norm_inv, Complex.norm_natCast, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs]
+    have hk := hF k
+    have hf : ((k + 1).factorial : ℝ) = (k + 1) * k.factorial := by
+      rw [Nat.factorial_succ]; push_cast; ring
+    have e : (k.factorial : ℝ)⁻¹ * (|β| ^ k * (2 * Yp * (2 * Real.pi * Yp) ^ k)) *
+        (ρ ^ k * ((k + 1).factorial : ℝ)) = 2 * Yp * ((k + 1) * X ^ k) := by
+      rw [hf, hX]; field_simp; ring
+    calc _ ≤ (k.factorial : ℝ)⁻¹ * (|β| ^ k * (2 * Yp * (2 * Real.pi * Yp) ^ k)) *
+          (ρ ^ k * ((k + 1).factorial : ℝ)) := by gcongr
+      _ = 2 * Yp * ((k + 1) * X ^ k) := e
+      _ ≤ 2 * Yp * ((n : ℝ) * (max 1 X) ^ n) := by
+          apply mul_le_mul_of_nonneg_left _ (by positivity)
+          have hk1 : ((k : ℝ) + 1) ≤ n := by exact_mod_cast hkn
+          have hp : X ^ k ≤ (max 1 X) ^ n := (pow_le_pow_left₀ hX0 (le_max_right _ _) k).trans
+            (pow_le_pow_right₀ (le_max_left _ _) hkn.le)
+          exact mul_le_mul hk1 hp (by positivity) (Nat.cast_nonneg _)
+  refine (Finset.sum_le_sum h1).trans ?_
+  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  apply le_of_eq; ring
+
+/-- The size parameter of the moment-weighted leaf sums. -/
+noncomputable def mordellLeafR (σ δ β ρ : ℝ) (n : ℕ) : ℝ :=
+  max (2 * Real.pi * |β| * mordellYmax σ δ * ρ)
+    (max (32 * (n * (|β| * ρ)) / Real.sqrt σ)
+      (2 * Real.pi * max 1 (2 / (Real.pi * σ)) * (Real.sqrt σ / 16 + n * (|β| * ρ))))
+
+theorem leaf_edgeSel_le (σ u0 β ρ δ : ℝ) (hσ : 0 < σ) (hρ : 0 ≤ ρ)
+    (hu1 : |u0 + 1 / 2| ≤ 1 / 4) (hu0 : 0 ≤ 2 * u0 + 1) :
+    ∑ k ∈ range (edgeSelN σ u0 δ), ‖edgeSelCoeff σ u0 β δ k‖ * (ρ ^ k * ((k + 1).factorial : ℝ)) ≤
+      mordellCoeffAmp σ δ * ((edgeSelN σ u0 δ : ℝ) * edgeSelN σ u0 δ *
+        (max 1 (mordellLeafR σ δ β ρ (edgeSelN σ u0 δ))) ^ edgeSelN σ u0 δ) := by
+  have habs := abs_le.1 hu1
+  have hep : 0 ≤ edgeYp δ := centralY_nonneg _
+  have hsq : 0 < Real.sqrt σ := Real.sqrt_pos.2 hσ
+  have hA := mordellCoeffAmp_nonneg σ δ
+  have hYm : edgeYp δ ≤ mordellYmax σ δ := le_trans (le_max_left _ _) (le_max_right _ _)
+  have hXR : ∀ m : ℕ, 2 * Real.pi * |β| * edgeYp δ * ρ ≤ mordellLeafR σ δ β ρ m := by
+    intro m
+    refine le_trans ?_ (le_max_left _ _)
+    have : 0 ≤ 2 * Real.pi * |β| * ρ := by positivity
+    nlinarith
+  have hnorm : ∀ (z w : ℂ), ‖z + mordellTheta⁻¹ * w‖ ≤ ‖z‖ + ‖w‖ := fun z w => by
+    have := norm_add_le z (mordellTheta⁻¹ * w); rwa [norm_theta_inv_mul] at this
+  have hpeel := fun (Np n : ℕ) (hNp : 0 < Np) => peeled_leaf_le σ u0 β (edgeYp δ) ρ Np n hσ hep hNp hρ
+    (by linarith [habs.1, habs.2]) (by linarith [habs.1])
+  have hNp : 0 < edgeNp σ δ := by unfold edgeNp; omega
+  unfold edgeSelN edgeSelCoeff
+  by_cases hp : u0 + 1 / 2 ≤ edgeA σ
+  · simp only [if_pos hp]
+    unfold mordellEdgeCoeffD
+    set n := 2 * poleM σ δ with hn
+    set R := mordellLeafR σ δ β ρ n with hR
+    have hmax1 : (1 : ℝ) ≤ max 1 R := le_max_left _ _
+    have hT : 0 ≤ (max 1 R) ^ n := by positivity
+    have h1 : ∑ k ∈ range n, ‖(k.factorial : ℂ)⁻¹ * ((β : ℂ) ^ k *
+        iteratedDeriv k (mordellPeeledRiemann σ (edgeYp δ) (edgeNp σ δ)) (u0 : ℂ)) +
+        mordellTheta⁻¹ * edgeEwinCoef σ 0 (u0 + 1 / 2 - 0) β n k‖ * (ρ ^ k * ((k + 1).factorial : ℝ)) ≤
+        ∑ k ∈ range n, (‖(k.factorial : ℂ)⁻¹ * ((β : ℂ) ^ k *
+          iteratedDeriv k (mordellPeeledRiemann σ (edgeYp δ) (edgeNp σ δ)) (u0 : ℂ))‖ *
+            (ρ ^ k * ((k + 1).factorial : ℝ)) +
+          ‖edgeEwinCoef σ 0 (u0 + 1 / 2 - 0) β n k‖ * (ρ ^ k * ((k + 1).factorial : ℝ))) := by
+      apply Finset.sum_le_sum; intro k _
+      have := hnorm ((k.factorial : ℂ)⁻¹ * ((β : ℂ) ^ k *
+          iteratedDeriv k (mordellPeeledRiemann σ (edgeYp δ) (edgeNp σ δ)) (u0 : ℂ)))
+        (edgeEwinCoef σ 0 (u0 + 1 / 2 - 0) β n k)
+      have h0 : 0 ≤ ρ ^ k * ((k + 1).factorial : ℝ) := by positivity
+      nlinarith
+    refine h1.trans ?_
+    rw [Finset.sum_add_distrib]
+    have h2 := hpeel (edgeNp σ δ) n hNp
+    have h3 := (ewin_leaf_le σ 0 (u0 + 1 / 2 - 0) β ρ n hρ).trans
+      (mul_le_mul_of_nonneg_left (E_sum_pole_gen σ (|u0 + 1 / 2 - 0| + |β| * (n * ρ)) n hσ (by positivity))
+        (Nat.cast_nonneg _))
+    have hs : 2 * Real.pi * max 1 (2 / (Real.pi * σ)) * (|u0 + 1 / 2 - 0| + |β| * (n * ρ)) ≤ R := by
+      refine le_trans ?_ (le_trans (le_max_right _ _) (le_max_right _ _))
+      rw [sub_zero, abs_of_nonneg (by linarith [habs.1])]
+      have hM : 0 ≤ 2 * Real.pi * max 1 (2 / (Real.pi * σ)) := by positivity
+      have : u0 + 1 / 2 ≤ Real.sqrt σ / 16 := by unfold edgeA at hp; exact hp
+      have e : |β| * (n * ρ) = n * (|β| * ρ) := by ring
+      rw [e]
+      exact mul_le_mul_of_nonneg_left (by linarith) hM
+    have hmx : max 1 (2 * Real.pi * max 1 (2 / (Real.pi * σ)) * (|u0 + 1 / 2 - 0| + |β| * (n * ρ))) ≤ max 1 R :=
+      max_le_max le_rfl hs
+    have hmxn := pow_le_pow_left₀ (le_trans zero_le_one (le_max_left _ _)) hmx n
+    have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg _
+    have h3' : ∑ j ∈ range n, ‖edgeEwinCoef σ 0 (u0 + 1 / 2 - 0) β n j‖ * (ρ ^ j * ((j + 1).factorial : ℝ)) ≤
+        3 / Real.sqrt σ * ((n : ℝ) * n * (max 1 R) ^ n) := by
+      refine h3.trans ?_
+      calc (n : ℝ) * (3 / Real.sqrt σ * (n * (max 1 (2 * Real.pi * max 1 (2 / (Real.pi * σ)) *
+            (|u0 + 1 / 2 - 0| + |β| * (n * ρ)))) ^ n)) =
+          3 / Real.sqrt σ * ((n : ℝ) * n * (max 1 (2 * Real.pi * max 1 (2 / (Real.pi * σ)) *
+            (|u0 + 1 / 2 - 0| + |β| * (n * ρ)))) ^ n) := by ring
+        _ ≤ _ := by gcongr
+    have h2' : ∑ k ∈ range n, ‖(k.factorial : ℂ)⁻¹ * ((β : ℂ) ^ k *
+        iteratedDeriv k (mordellPeeledRiemann σ (edgeYp δ) (edgeNp σ δ)) (u0 : ℂ))‖ *
+          (ρ ^ k * ((k + 1).factorial : ℝ)) ≤ 2 * edgeYp δ * ((n : ℝ) * n * (max 1 R) ^ n) := by
+      refine h2.trans ?_
+      have : (max 1 (2 * Real.pi * |β| * edgeYp δ * ρ)) ^ n ≤ (max 1 R) ^ n :=
+        pow_le_pow_left₀ (le_trans zero_le_one (le_max_left _ _)) (max_le_max le_rfl (hXR n)) n
+      have h4 : 0 ≤ 2 * edgeYp δ * ((n : ℝ) * n) := by positivity
+      calc _ = 2 * edgeYp δ * ((n : ℝ) * n) * (max 1 (2 * Real.pi * |β| * edgeYp δ * ρ)) ^ n := by ring
+        _ ≤ 2 * edgeYp δ * ((n : ℝ) * n) * (max 1 R) ^ n := mul_le_mul_of_nonneg_left this h4
+        _ = _ := by ring
+    have h5 : 0 ≤ (n : ℝ) * n * (max 1 R) ^ n := by positivity
+    have hc3 : 3 / Real.sqrt σ ≤ 15 / Real.sqrt σ := div_le_div_of_nonneg_right (by norm_num) hsq.le
+    unfold mordellCoeffAmp
+    have h6 := centralY_nonneg δ
+    have h7 := edgeY_nonneg σ δ
+    have h8 : 0 ≤ (6 * centralY δ + 2 * edgeY σ δ) * ((n : ℝ) * n * (max 1 R) ^ n) := by positivity
+    nlinarith [mul_le_mul_of_nonneg_right hc3 h5]
+  · simp only [if_neg hp]
+    have hc : 0 < u0 + 1 / 2 := by linarith [not_le.1 hp, edgeA_nonneg σ]
+    have hA' : Real.sqrt σ / 16 < u0 + 1 / 2 := by unfold edgeA at hp; linarith [not_le.1 hp]
+    unfold mordellEdgeCoeffD
+    set n := edgeNDy (u0 + 1 / 2) δ with hn
+    set R := mordellLeafR σ δ β ρ n with hR
+    have hmax1 : (1 : ℝ) ≤ max 1 R := le_max_left _ _
+    have h1 : ∑ k ∈ range n, ‖(k.factorial : ℂ)⁻¹ * ((β : ℂ) ^ k *
+        iteratedDeriv k (mordellPeeledRiemann σ (edgeYp δ) (edgeNp σ δ)) (u0 : ℂ)) +
+        mordellTheta⁻¹ * edgeEwinCoef σ (u0 + 1 / 2) (u0 + 1 / 2 - (u0 + 1 / 2)) β n k‖ *
+          (ρ ^ k * ((k + 1).factorial : ℝ)) ≤
+        ∑ k ∈ range n, (‖(k.factorial : ℂ)⁻¹ * ((β : ℂ) ^ k *
+          iteratedDeriv k (mordellPeeledRiemann σ (edgeYp δ) (edgeNp σ δ)) (u0 : ℂ))‖ *
+            (ρ ^ k * ((k + 1).factorial : ℝ)) +
+          ‖edgeEwinCoef σ (u0 + 1 / 2) (u0 + 1 / 2 - (u0 + 1 / 2)) β n k‖ *
+            (ρ ^ k * ((k + 1).factorial : ℝ))) := by
+      apply Finset.sum_le_sum; intro k _
+      have := hnorm ((k.factorial : ℂ)⁻¹ * ((β : ℂ) ^ k *
+          iteratedDeriv k (mordellPeeledRiemann σ (edgeYp δ) (edgeNp σ δ)) (u0 : ℂ)))
+        (edgeEwinCoef σ (u0 + 1 / 2) (u0 + 1 / 2 - (u0 + 1 / 2)) β n k)
+      have h0 : 0 ≤ ρ ^ k * ((k + 1).factorial : ℝ) := by positivity
+      nlinarith
+    refine h1.trans ?_
+    rw [Finset.sum_add_distrib]
+    have h2 := hpeel (edgeNp σ δ) n hNp
+    have h3 := (ewin_leaf_le σ (u0 + 1 / 2) (u0 + 1 / 2 - (u0 + 1 / 2)) β ρ n hρ).trans
+      (mul_le_mul_of_nonneg_left (E_sum_dyadic_gen σ (u0 + 1 / 2) (|u0 + 1 / 2 - (u0 + 1 / 2)| + |β| * (n * ρ))
+        n hσ.le hc (by positivity)) (Nat.cast_nonneg _))
+    have hq : 2 / (Real.pi * Real.sqrt 2 * (u0 + 1 / 2)) ≤ 15 / Real.sqrt σ := by
+      have h2' : (1.4 : ℝ) ≤ Real.sqrt 2 := (Real.le_sqrt' (by norm_num)).2 (by norm_num)
+      have h3' : (3.1 : ℝ) ≤ Real.pi := by linarith [Real.pi_gt_d2]
+      have h34 : (4.34 : ℝ) ≤ Real.pi * Real.sqrt 2 := by nlinarith
+      have hprod : 4.34 * (u0 + 1 / 2) ≤ Real.pi * Real.sqrt 2 * (u0 + 1 / 2) :=
+        mul_le_mul_of_nonneg_right h34 hc.le
+      rw [div_le_div_iff₀ (by positivity) hsq]
+      linarith
+    have hr : 2 * Real.pi * (|u0 + 1 / 2 - (u0 + 1 / 2)| + |β| * (n * ρ)) /
+        (Real.pi * Real.sqrt 2 * (u0 + 1 / 2)) ≤ R := by
+      refine le_trans ?_ (le_trans (le_max_left _ _) (le_max_right _ _))
+      rw [sub_self, abs_zero, zero_add]
+      have h2' : Real.sqrt 2 ≤ 2 := by rw [Real.sqrt_le_left (by norm_num)]; norm_num
+      have hs0 : 0 ≤ |β| * (n * ρ) := by positivity
+      have e : |β| * (n * ρ) = n * (|β| * ρ) := by ring
+      rw [e] at hs0 ⊢
+      set t : ℝ := n * (|β| * ρ) with ht
+      rw [div_le_div_iff₀ (by positivity) hsq]
+      have hpi := Real.pi_pos
+      have : Real.sqrt σ * (2 * Real.pi * t) ≤ 32 * t * (Real.pi * Real.sqrt 2 * (u0 + 1 / 2)) := by
+        have hs2 : (1 : ℝ) ≤ Real.sqrt 2 := by
+          rw [show (1 : ℝ) = Real.sqrt 1 by simp]; exact Real.sqrt_le_sqrt (by norm_num)
+        have : Real.sqrt σ ≤ 16 * (u0 + 1 / 2) := by linarith
+        have h9 : 0 ≤ Real.pi * t * (u0 + 1 / 2) := by positivity
+        have h10 : Real.sqrt σ * (2 * Real.pi * t) ≤ 16 * (u0 + 1 / 2) * (2 * Real.pi * t) :=
+          mul_le_mul_of_nonneg_right this (by positivity)
+        nlinarith [mul_nonneg (sub_nonneg.2 hs2) h9]
+      linarith
+    have hmx := pow_le_pow_left₀ (le_trans zero_le_one (le_max_left _ _))
+      (max_le_max (le_refl (1 : ℝ)) hr) n
+    have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg _
+    have h3' : ∑ j ∈ range n, ‖edgeEwinCoef σ (u0 + 1 / 2) (u0 + 1 / 2 - (u0 + 1 / 2)) β n j‖ *
+        (ρ ^ j * ((j + 1).factorial : ℝ)) ≤ 15 / Real.sqrt σ * ((n : ℝ) * n * (max 1 R) ^ n) := by
+      refine h3.trans ?_
+      calc (n : ℝ) * (2 / (Real.pi * Real.sqrt 2 * (u0 + 1 / 2)) * (n * (max 1 (2 * Real.pi *
+            (|u0 + 1 / 2 - (u0 + 1 / 2)| + |β| * (n * ρ)) / (Real.pi * Real.sqrt 2 * (u0 + 1 / 2)))) ^ n)) =
+          2 / (Real.pi * Real.sqrt 2 * (u0 + 1 / 2)) * ((n : ℝ) * n * (max 1 (2 * Real.pi *
+            (|u0 + 1 / 2 - (u0 + 1 / 2)| + |β| * (n * ρ)) / (Real.pi * Real.sqrt 2 * (u0 + 1 / 2)))) ^ n) := by ring
+        _ ≤ 15 / Real.sqrt σ * ((n : ℝ) * n * (max 1 R) ^ n) := by
+            apply mul_le_mul hq _ (by positivity) (by positivity)
+            exact mul_le_mul_of_nonneg_left hmx (by positivity)
+    have h2' : ∑ k ∈ range n, ‖(k.factorial : ℂ)⁻¹ * ((β : ℂ) ^ k *
+        iteratedDeriv k (mordellPeeledRiemann σ (edgeYp δ) (edgeNp σ δ)) (u0 : ℂ))‖ *
+          (ρ ^ k * ((k + 1).factorial : ℝ)) ≤ 2 * edgeYp δ * ((n : ℝ) * n * (max 1 R) ^ n) := by
+      refine h2.trans ?_
+      have : (max 1 (2 * Real.pi * |β| * edgeYp δ * ρ)) ^ n ≤ (max 1 R) ^ n :=
+        pow_le_pow_left₀ (le_trans zero_le_one (le_max_left _ _)) (max_le_max le_rfl (hXR n)) n
+      have h4 : 0 ≤ 2 * edgeYp δ * ((n : ℝ) * n) := by positivity
+      calc _ = 2 * edgeYp δ * ((n : ℝ) * n) * (max 1 (2 * Real.pi * |β| * edgeYp δ * ρ)) ^ n := by ring
+        _ ≤ 2 * edgeYp δ * ((n : ℝ) * n) * (max 1 R) ^ n := mul_le_mul_of_nonneg_left this h4
+        _ = _ := by ring
+    have h5 : 0 ≤ (n : ℝ) * n * (max 1 R) ^ n := by positivity
+    unfold mordellCoeffAmp
+    have h6 := centralY_nonneg δ
+    have h7 := edgeY_nonneg σ δ
+    have h8 : 0 ≤ (6 * centralY δ + 2 * edgeY σ δ) * ((n : ℝ) * n * (max 1 R) ^ n) := by positivity
+    nlinarith
+
+/-- **Moment-weighted leaf sum of all Mordell coefficients** (no cell hypothesis). -/
+theorem leaf_mordellAll_le (σ u0 β ρ δ : ℝ) (hσ : 0 < σ) (hρ : 0 ≤ ρ) (hu : |u0| ≤ 1 / 2) :
+    ∑ k ∈ range (mordellAllN σ u0 δ), ‖mordellAllCoeff σ u0 β δ k‖ *
+        (ρ ^ k * ((k + 1).factorial : ℝ)) ≤
+      mordellCoeffAmp σ δ * ((mordellAllN σ u0 δ : ℝ) * mordellAllN σ u0 δ *
+        (max 1 (mordellLeafR σ δ β ρ (mordellAllN σ u0 δ))) ^ mordellAllN σ u0 δ) := by
+  have habs := abs_le.1 hu
+  have hc := centralY_nonneg δ
+  have hA := mordellCoeffAmp_nonneg σ δ
+  by_cases h1 : |u0| ≤ 1 / 4
+  · simp only [mordellAllN, mordellAllCoeff, if_pos h1]
+    set n := centralN δ with hn
+    set R := mordellLeafR σ δ β ρ n with hR
+    have hF : ∀ k : ℕ, (0 : ℝ) < k.factorial := fun k => by exact_mod_cast Nat.factorial_pos k
+    have h := leaf_sum_le n (fun k => ‖mordellCentralCoeff σ (centralY δ) (centralNr σ u0 δ) u0 β k‖)
+      (6 * centralY δ) (2 * Real.pi * |β| * centralY δ) ρ (by positivity) (by positivity) hρ
+      (fun k => by
+        have := norm_mordellCentralCoeff_le σ (centralY δ) (centralNr σ u0 δ) u0 β k hσ.le hc
+          (by unfold centralNr; omega) h1
+        calc _ ≤ 6 * centralY δ * (2 * Real.pi * |β| * centralY δ) ^ k / (k.factorial : ℝ) := this
+          _ = _ := by ring)
+      (fun k => norm_nonneg _)
+    refine h.trans ?_
+    have hX : 2 * Real.pi * |β| * centralY δ * ρ ≤ R := by
+      refine le_trans ?_ (le_max_left _ _)
+      have : centralY δ ≤ mordellYmax σ δ := le_max_left _ _
+      have h0 : 0 ≤ 2 * Real.pi * |β| * ρ := by positivity
+      nlinarith
+    have hp : (max 1 (2 * Real.pi * |β| * centralY δ * ρ)) ^ n ≤ (max 1 R) ^ n :=
+      pow_le_pow_left₀ (le_trans zero_le_one (le_max_left _ _)) (max_le_max le_rfl hX) n
+    have h5 : 0 ≤ (n : ℝ) * n := by positivity
+    have h6 : 0 ≤ (n : ℝ) * n * (max 1 R) ^ n := by positivity
+    unfold mordellCoeffAmp
+    have h7 := edgeY_nonneg σ δ
+    have h8 : 0 ≤ edgeYp δ := centralY_nonneg _
+    have h9 : 0 ≤ 15 / Real.sqrt σ := by positivity
+    calc 6 * centralY δ * ((n : ℝ) * n * (max 1 (2 * Real.pi * |β| * centralY δ * ρ)) ^ n) ≤
+        6 * centralY δ * ((n : ℝ) * n * (max 1 R) ^ n) := by
+          apply mul_le_mul_of_nonneg_left _ (by positivity)
+          exact mul_le_mul_of_nonneg_left hp h5
+      _ ≤ _ := by nlinarith [mul_nonneg (add_nonneg (add_nonneg h8 h7) h9) h6]
+  · have hc' : 1 / 4 < |u0| := not_le.mp h1
+    by_cases hn : u0 < 0
+    · have hlt : u0 < -1 / 4 := by rcases abs_cases u0 with ⟨h, _⟩ | ⟨h, _⟩ <;> linarith
+      simp only [mordellAllN, mordellAllCoeff, if_neg h1, if_pos hn]
+      exact leaf_edgeSel_le σ u0 β ρ δ hσ hρ (by rw [abs_le]; constructor <;> linarith) (by linarith)
+    · have hgt : 1 / 4 < u0 := by rcases abs_cases u0 with ⟨h, _⟩ | ⟨h, _⟩ <;> linarith
+      simp only [mordellAllN, mordellAllCoeff, if_neg h1, if_neg hn]
+      have := leaf_edgeSel_le σ (-u0) (-β) ρ δ hσ hρ (by rw [abs_le]; constructor <;> linarith) (by linarith)
+      simpa only [mordellLeafR, abs_neg] using this
+
+end ThreeTen
+end DirichletDivisor
