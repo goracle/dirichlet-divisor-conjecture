@@ -2,6 +2,7 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.MordellEdgeFixed
 public import DirichletDivisor.FrequencyLocalized.MordellKernelPoly
+public import DirichletDivisor.FrequencyLocalized.MordellKernelIntegerShift
 
 @[expose] public section
 
@@ -89,6 +90,46 @@ theorem mordellK_all_fixed (τ u0 β w δ : ℝ) (hτ : 0 < τ) (hw : 0 ≤ w)
     simp only [mordellKCoeff, map_mul, map_pow, Complex.conj_ofReal]
     ring
   rw [hsum, ← map_sub, Complex.norm_conj, ← mul_sub, norm_mul, norm_mordellTheta_one, one_mul]
+  exact h1
+
+/-- The unit-step Gaussian term as an explicit quadratic phase in `x`:
+`mordellKShiftGaussian τ (v + β x) = γ · e^{2πi(a0 + a1 x + a2 x²)}` (as `unitPhase`). -/
+theorem mordellKShiftGaussian_qphase (τ v β x : ℝ) :
+    mordellKShiftGaussian τ (v + β * x) =
+      2 / (Real.sqrt (2 * τ) : ℂ) * unitPhase ((-1 / 8 - (v + 1 / 2) ^ 2 / (4 * τ)) +
+        (-(2 * β * (v + 1 / 2)) / (4 * τ)) * x + (-(β ^ 2) / (4 * τ)) * x ^ 2) := by
+  unfold mordellKShiftGaussian
+  congr 2
+  ring
+
+/-- **Window cutting with explicit data.** For `u0 + β x` within `1/2` of the integer `b`
+(`x ∈ [0,w]`), the kernel equals `(-1)^b · P(x) + Σ_{j<b} ± (explicit quadratic phase)` up to `δ`,
+where `P` is the explicit polynomial of `mordellK_all_fixed` at `u0 - b`. -/
+theorem mordellK_window_explicit (τ u0 β w δ : ℝ) (b : ℕ) (hτ : 0 < τ) (hw : 0 ≤ w)
+    (hs : |β| * w ≤ 1 / 20)
+    (hseg : ∀ x : ℝ, 0 ≤ x → x ≤ w → |(u0 - b) + β * x| ≤ 1 / 2) (hδ : 0 < δ) :
+    ∀ x : ℝ, 0 ≤ x → x ≤ w →
+      ‖mordellK τ (u0 + β * x) -
+        ((-1 : ℂ) ^ b * ∑ k ∈ range (mordellAllN (2 * τ) (u0 - b) δ),
+            mordellKCoeff τ (u0 - b) β δ k * (x : ℂ) ^ k +
+          ∑ j ∈ range b, (-1 : ℂ) ^ (b - 1 - j) *
+            (2 / (Real.sqrt (2 * τ) : ℂ) * unitPhase ((-1 / 8 - ((u0 - b + j) + 1 / 2) ^ 2 / (4 * τ)) +
+              (-(2 * β * ((u0 - b + j) + 1 / 2)) / (4 * τ)) * x + (-(β ^ 2) / (4 * τ)) * x ^ 2)))‖
+        ≤ δ := by
+  intro x hx0 hxw
+  have h1 := mordellK_all_fixed τ (u0 - b) β w δ hτ hw hs hseg hδ x hx0 hxw
+  have h2 := mordellK_integerShift τ ((u0 - b) + β * x) hτ b
+  have e : u0 + β * x = (u0 - b) + β * x + (b : ℝ) := by ring
+  rw [e, h2]
+  have hg : ∀ j : ℕ, mordellKShiftGaussian τ ((u0 - b) + β * x + j) =
+      2 / (Real.sqrt (2 * τ) : ℂ) * unitPhase ((-1 / 8 - ((u0 - b + j) + 1 / 2) ^ 2 / (4 * τ)) +
+        (-(2 * β * ((u0 - b + j) + 1 / 2)) / (4 * τ)) * x + (-(β ^ 2) / (4 * τ)) * x ^ 2) := by
+    intro j
+    rw [show (u0 - b) + β * x + (j : ℝ) = (u0 - b + j) + β * x by ring]
+    exact mordellKShiftGaussian_qphase τ _ β x
+  simp only [hg]
+  rw [show ∀ A B C : ℂ, (-1 : ℂ) ^ b * A + C - ((-1 : ℂ) ^ b * B + C) = (-1 : ℂ) ^ b * (A - B) by
+    intros; ring, norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul]
   exact h1
 
 end ThreeTen
