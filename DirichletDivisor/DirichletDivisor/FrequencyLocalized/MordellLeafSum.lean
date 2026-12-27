@@ -1040,5 +1040,15 @@ theorem schedFloorB_nonneg (s0 : RecipState) (n0 L : ℕ) (K xa xb δ : ℝ) (j 
     (ktFloorB_nonneg _ _ K xa xb δ j (hτ l (Finset.mem_range.1 hl)) hK hxab)
     (ktFloorB_nonneg _ _ K xa xb δ j (hτ l (Finset.mem_range.1 hl)) hK hxab))
 
+theorem remParEta_ge_param (s0 : RecipState) (n0 L : ℕ) (K xa xb : ℝ) (j : ℕ) (T : ℝ) (hT : 0 < T)
+    (hK : 0 ≤ K) (hxab : xa ≤ xb) (hL : 0 < schedLens s0 n0 L) (bmax : ℕ)
+    (hb : ∀ l < L, TermBands (lvTerm1 s0 n0 l) xa xb bmax ∧ TermBands (lvTerm2 s0 l) xa xb bmax)
+    (hτ : ∀ l < L, 0 < |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) :
+    T / (4 * (L * (2 * floorBBound (1 / (2 * (n0 : ℝ))) (Real.sqrt n0 / 2) bmax K xa xb
+        (remParDelta s0 n0 L K xa xb j T) j) + 1)) ≤ remParEta s0 n0 L K xa xb j T := by
+  refine remParEta_ge s0 n0 L K xa xb j T _ hT ?_
+  rw [abs_of_nonneg (schedFloorB_nonneg s0 n0 L K xa xb _ j hK hxab hτ)]
+  exact schedFloorB_le_param s0 n0 L K xa xb _ j hK hxab hL bmax hb
+
 end ThreeTen
 end DirichletDivisor
