@@ -260,5 +260,32 @@ theorem edgeE0_trunc_err (σ s : ℝ) (hσ : 0 < σ) (hs : 0 ≤ s) (hsa : s ≤
     hnorm.trans hle
   simpa [hC] using this
 
+/-- **Dyadic-cell cutoff**: for `s > 0`, the tail of the `e_0` integral beyond `Y` is at most
+`2 e^{-π √2 s Y} / (π √2 s)`. -/
+theorem edgeE0_tail_le (σ s Y : ℝ) (hσ : 0 ≤ σ) (hs : 0 < s) (hY : 0 ≤ Y) :
+    ‖2 * mordellTheta * ∫ y in Set.Ioi Y, mordellNum σ s y‖ ≤
+      2 * (Real.exp (-(Real.pi * Real.sqrt 2 * s * Y)) / (Real.pi * Real.sqrt 2 * s)) := by
+  have hc : 0 < Real.pi * Real.sqrt 2 * s := by positivity
+  have hb : ∀ y ∈ Set.Ioi Y, ‖mordellNum σ s y‖ ≤ Real.exp (-(Real.pi * Real.sqrt 2 * s) * y) := by
+    intro y hy
+    have hy0 : 0 ≤ y := le_trans hY (le_of_lt hy)
+    have := norm_mordellNum_le_pos σ s y hσ hs.le hy0
+    calc _ ≤ _ := this
+      _ = _ := by congr 1; ring
+  have hint : MeasureTheory.IntegrableOn (fun y : ℝ => Real.exp (-(Real.pi * Real.sqrt 2 * s) * y)) (Set.Ioi Y) :=
+    integrableOn_exp_mul_Ioi (by linarith [neg_neg_of_pos hc] : -(Real.pi * Real.sqrt 2 * s) < 0) Y
+  rw [norm_mul, norm_mul, norm_mordellTheta_one, mul_one]
+  have h2 : ‖(2 : ℂ)‖ = 2 := by simp
+  rw [h2]
+  have hI := MeasureTheory.norm_integral_le_of_norm_le hint
+    (MeasureTheory.ae_restrict_of_forall_mem measurableSet_Ioi hb)
+  have hv := integral_exp_mul_Ioi (a := -(Real.pi * Real.sqrt 2 * s)) (by linarith [neg_neg_of_pos hc]) Y
+  rw [hv] at hI
+  have e : -Real.exp (-(Real.pi * Real.sqrt 2 * s) * Y) / -(Real.pi * Real.sqrt 2 * s) =
+      Real.exp (-(Real.pi * Real.sqrt 2 * s * Y)) / (Real.pi * Real.sqrt 2 * s) := by
+    rw [neg_div_neg_eq]; congr 2; ring
+  rw [e] at hI
+  exact mul_le_mul_of_nonneg_left hI (by norm_num)
+
 end ThreeTen
 end DirichletDivisor
