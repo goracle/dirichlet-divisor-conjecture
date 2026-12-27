@@ -706,5 +706,20 @@ theorem lvErrP_coef_sized (cj : Bool) (τ : ℝ) (γ : ℂ) (b0 b1 b2 u β q0 q1
   · exact hSz hSi (kwinErrAllc_coef_sized τ γ b0 b1 b2 _ _ q0 q1 q2 c K _ _ δ η _ j R m _ hτ hδ hua hub)
   · exact hSz hSi (kwinErrAll_coef_sized τ γ b0 b1 b2 _ _ q0 q1 q2 c K _ _ δ η _ j R m _ hτ hδ hua hub)
 
+theorem xmRho_le (α β θ w : ℝ) (hβ : β ≠ 0) (hw : 0 ≤ w) :
+    xmRho α β θ w ≤ max 1 (max ((|α| + |θ|) / (2 * |β|)) (max (1 / (4 * Real.pi * |β|)) w)) := by
+  unfold xmRho momRho
+  have hb : 0 < |β| := abs_pos.2 hβ
+  have n1 : ‖(α : ℂ) / (2 * (β : ℂ))‖ = |α| / (2 * |β|) := by
+    rw [norm_div, norm_mul]; simp
+  have n2 : ‖(-(θ : ℂ)) / (2 * (β : ℂ))‖ = |θ| / (2 * |β|) := by
+    rw [norm_div, norm_neg, norm_mul]; simp
+  have n3 : ‖1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))‖ = 1 / (4 * Real.pi * |β|) := by
+    rw [norm_div, norm_mul, norm_mul, norm_mul]; simp [abs_of_pos Real.pi_pos]
+  have n4 : ‖(w : ℂ)‖ = w := by simp [abs_of_nonneg hw]
+  rw [n1, n2, n3, n4]
+  have : |α| / (2 * |β|) + |θ| / (2 * |β|) = (|α| + |θ|) / (2 * |β|) := by ring
+  rw [this]
+
 end ThreeTen
 end DirichletDivisor
