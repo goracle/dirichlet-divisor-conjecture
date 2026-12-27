@@ -45,7 +45,8 @@ noncomputable def kwinErrPc (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K x
 theorem kterm_conj_window_value_pos (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb ε εA δ η : ℝ)
     (j R m b : ℕ) (hτ : 0 < τ) (hq2 : 0 < q2 + b2) (hK : 0 < K) (hxab : xa ≤ xb) (hε : 0 < ε)
     (hεA : 0 < εA) (hδ : 0 < δ) (hη : 0 < η) (hs : |-β| * (xb - xa) ≤ 1 / 20)
-    (hseg : ∀ t : ℝ, 0 ≤ t → t ≤ xb - xa → |((u0 + β * xb) - b) + (-β) * t| ≤ 1 / 2) :
+    (hseg : ∀ t : ℝ, 0 ≤ t → t ≤ xb - xa → |((u0 + β * xb) - b) + (-β) * t| ≤ 1 / 2)
+    (hcell : EdgeCell (2 * τ) ((u0 + β * xb) - b) (-β) (xb - xa)) :
     ‖remI c K j xa xb q0 q1 q2 (fun x => γ * unitPhase (b0 + b1 * x + b2 * x ^ 2) *
         (starRingEnd ℂ) (mordellK τ (u0 + β * x))) -
       kwinValPc τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb ε εA δ η j R m b‖ ≤
@@ -75,7 +76,7 @@ theorem kterm_conj_window_value_pos (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 
   have hpt : ∀ x : ℝ, xa ≤ x → x ≤ xb → ‖γ * unitPhase (b0 + b1 * x + b2 * x ^ 2) *
       (starRingEnd ℂ) (mordellK τ (u0 + β * x)) - W' x‖ ≤ ‖γ‖ * δ := by
     intro x hx1 hx2
-    have h := mordellK_window_explicit_conj τ (u0 + β * xb) (-β) (xb - xa) δ b hτ hw hs hseg hδ (xb - x)
+    have h := mordellK_window_explicit_conj τ (u0 + β * xb) (-β) (xb - xa) δ b hτ hw hs hseg hδ hcell (xb - x)
       (by linarith) (by linarith)
     have e : u0 + β * x = (u0 + β * xb) + (-β) * (xb - x) := by ring
     rw [e]

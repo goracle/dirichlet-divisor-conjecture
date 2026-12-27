@@ -58,25 +58,25 @@ theorem NOf_ellN1 (u β xa xb : ℝ) (hβ : 0 < β) (hxab : xa ≤ xb) :
 /-- Explicit value of the window sum for `β > 0` (plain or conjugate kernel). -/
 noncomputable def lvValP (cj : Bool) (τ : ℝ) (γ : ℂ) (b0 b1 b2 u β q0 q1 q2 c K xa xb ε εA δ η : ℝ)
     (j R m : ℕ) (n0 : ℤ) (N : ℕ) : ℂ :=
-  ∑ i ∈ range (20 * N),
-    if cj then kwinValAllc τ γ b0 b1 b2 (intU (n0 + ((i / 20 : ℕ) : ℤ)) u)
-        (intB (n0 + ((i / 20 : ℕ) : ℤ)) β) q0 q1 q2 c K (rSub u β xa xb n0 i)
-        (rSub u β xa xb n0 (i + 1)) ε εA δ η j R m (n0 + ((i / 20 : ℕ) : ℤ)).natAbs
-    else kwinValAll τ γ b0 b1 b2 (intU (n0 + ((i / 20 : ℕ) : ℤ)) u)
-        (intB (n0 + ((i / 20 : ℕ) : ℤ)) β) q0 q1 q2 c K (rSub u β xa xb n0 i)
-        (rSub u β xa xb n0 (i + 1)) ε εA δ η j R m (n0 + ((i / 20 : ℕ) : ℤ)).natAbs
+  ∑ i ∈ range ((csOf τ).W * N),
+    if cj then kwinValAllc τ γ b0 b1 b2 (intU (n0 + ((i / (csOf τ).W : ℕ) : ℤ)) u)
+        (intB (n0 + ((i / (csOf τ).W : ℕ) : ℤ)) β) q0 q1 q2 c K (rSub (csOf τ) u β xa xb n0 i)
+        (rSub (csOf τ) u β xa xb n0 (i + 1)) ε εA δ η j R m (n0 + ((i / (csOf τ).W : ℕ) : ℤ)).natAbs
+    else kwinValAll τ γ b0 b1 b2 (intU (n0 + ((i / (csOf τ).W : ℕ) : ℤ)) u)
+        (intB (n0 + ((i / (csOf τ).W : ℕ) : ℤ)) β) q0 q1 q2 c K (rSub (csOf τ) u β xa xb n0 i)
+        (rSub (csOf τ) u β xa xb n0 (i + 1)) ε εA δ η j R m (n0 + ((i / (csOf τ).W : ℕ) : ℤ)).natAbs
 
 noncomputable def lvErrP (cj : Bool) (τ : ℝ) (γ : ℂ) (b0 b1 b2 u β q0 q1 q2 c K xa xb ε εA δ η : ℝ)
     (j R m : ℕ) (n0 : ℤ) (N : ℕ) : ℝ :=
-  ∑ i ∈ range (20 * N),
-    if cj then kwinErrAllc τ γ b0 b1 b2 (intU (n0 + ((i / 20 : ℕ) : ℤ)) u)
-        (intB (n0 + ((i / 20 : ℕ) : ℤ)) β) q0 q1 q2 c K (rSub u β xa xb n0 i)
-        (rSub u β xa xb n0 (i + 1)) ε εA δ η (lvB τ u β xa xb δ n0 i) j R m
-        (n0 + ((i / 20 : ℕ) : ℤ)).natAbs
-    else kwinErrAll τ γ b0 b1 b2 (intU (n0 + ((i / 20 : ℕ) : ℤ)) u)
-        (intB (n0 + ((i / 20 : ℕ) : ℤ)) β) q0 q1 q2 c K (rSub u β xa xb n0 i)
-        (rSub u β xa xb n0 (i + 1)) ε εA δ η (lvB τ u β xa xb δ n0 i) j R m
-        (n0 + ((i / 20 : ℕ) : ℤ)).natAbs
+  ∑ i ∈ range ((csOf τ).W * N),
+    if cj then kwinErrAllc τ γ b0 b1 b2 (intU (n0 + ((i / (csOf τ).W : ℕ) : ℤ)) u)
+        (intB (n0 + ((i / (csOf τ).W : ℕ) : ℤ)) β) q0 q1 q2 c K (rSub (csOf τ) u β xa xb n0 i)
+        (rSub (csOf τ) u β xa xb n0 (i + 1)) ε εA δ η (lvB τ (csOf τ) u β xa xb δ n0 i) j R m
+        (n0 + ((i / (csOf τ).W : ℕ) : ℤ)).natAbs
+    else kwinErrAll τ γ b0 b1 b2 (intU (n0 + ((i / (csOf τ).W : ℕ) : ℤ)) u)
+        (intB (n0 + ((i / (csOf τ).W : ℕ) : ℤ)) β) q0 q1 q2 c K (rSub (csOf τ) u β xa xb n0 i)
+        (rSub (csOf τ) u β xa xb n0 (i + 1)) ε εA δ η (lvB τ (csOf τ) u β xa xb δ n0 i) j R m
+        (n0 + ((i / (csOf τ).W : ℕ) : ℤ)).natAbs
 
 /-- The kernel-term weight (plain or conjugate). -/
 noncomputable def ktW (cj : Bool) (τ : ℝ) (γ : ℂ) (b0 b1 b2 u β : ℝ) (x : ℝ) : ℂ :=
@@ -109,9 +109,9 @@ theorem ktW_value_pos (cj : Bool) (τ : ℝ) (γ : ℂ) (b0 b1 b2 u β q0 q1 q2 
   have h2 := NOf_ellN u β xa xb hβ
   have h3 := NOf_ellN1 u β xa xb hβ hxab
   cases cj
-  · rw [ktW_false]; simpa [lvValP, lvErrP] using kterm_level_auto τ γ b0 b1 b2 u β q0 q1 q2 c K xa xb ε εA δ η
+  · rw [ktW_false]; simpa [lvValP, lvErrP] using kterm_level_auto τ γ b0 b1 b2 u β q0 q1 q2 c K xa xb ε εA δ η (csOf τ)
       j R m (nOf u β xa) (NOf u β xa xb) hτ hβ hK hxab hε hεA hδ hη h0 h1 h3 h2
-  · rw [ktW_true]; simpa [lvValP, lvErrP] using kterm_conj_level_auto τ γ b0 b1 b2 u β q0 q1 q2 c K xa xb ε εA δ η
+  · rw [ktW_true]; simpa [lvValP, lvErrP] using kterm_conj_level_auto τ γ b0 b1 b2 u β q0 q1 q2 c K xa xb ε εA δ η (csOf τ)
       j R m (nOf u β xa) (NOf u β xa xb) hτ hβ hK hxab hε hεA hδ hη h0 h1 h3 h2
 
 /-- Negative slope, by the mirror. -/
@@ -130,10 +130,10 @@ theorem ktW_value_neg (cj : Bool) (τ : ℝ) (γ : ℂ) (b0 b1 b2 u β q0 q1 q2 
   have h3 := NOf_ellN1 (-u) (-β) xa xb hb hxab
   cases cj
   · rw [ktW_false]; simpa [lvValP, lvErrP] using kterm_level_auto_negβ τ γ u β b0 b1 b2 (-u) (-β) q0 q1 q2 c K
-      xa xb ε εA δ η j R m (nOf (-u) (-β) xa) (NOf (-u) (-β) xa xb) hτ rfl rfl hb hK hxab hε hεA hδ hη
+      xa xb ε εA δ η (csOf τ) j R m (nOf (-u) (-β) xa) (NOf (-u) (-β) xa xb) hτ rfl rfl hb hK hxab hε hεA hδ hη
       h0 h1 h3 h2
   · rw [ktW_true]; simpa [lvValP, lvErrP] using kterm_conj_level_auto_negβ τ γ u β b0 b1 b2 (-u) (-β) q0 q1 q2 c K
-      xa xb ε εA δ η j R m (nOf (-u) (-β) xa) (NOf (-u) (-β) xa xb) hτ rfl rfl hb hK hxab hε hεA hδ hη
+      xa xb ε εA δ η (csOf τ) j R m (nOf (-u) (-β) xa) (NOf (-u) (-β) xa xb) hτ rfl rfl hb hK hxab hε hεA hδ hη
       h0 h1 h3 h2
 
 
@@ -169,14 +169,28 @@ theorem ktW_value_zero (cj : Bool) (τ : ℝ) (γ : ℂ) (b0 b1 b2 u q0 q1 q2 c 
     have h2 := Int.lt_floor_add_one (u + 1 / 2)
     rw [abs_le]; constructor <;> push_cast <;> linarith
   have hs : |(0 : ℝ)| * (xb - xa) ≤ 1 / 20 := by simp
+  have hU : ∀ x : ℝ, xa ≤ x → x ≤ xb →
+      |(intU ⌊u + 1 / 2⌋ u + intB ⌊u + 1 / 2⌋ 0 * x) - ((⌊u + 1 / 2⌋).natAbs : ℝ)| ≤ 1 / 2 :=
+    fun x h1 h2 => int_branch_abs _ u 0 x (hseg x h1 h2)
+  have hB0 : intB ⌊u + 1 / 2⌋ 0 = 0 := by unfold intB; split_ifs <;> simp
+  have hcA : EdgeCell (2 * τ) ((intU ⌊u + 1 / 2⌋ u + intB ⌊u + 1 / 2⌋ 0 * xa) -
+      ((⌊u + 1 / 2⌋).natAbs : ℕ)) (intB ⌊u + 1 / 2⌋ 0) (xb - xa) := by
+    unfold EdgeCell
+    have e : |intB ⌊u + 1 / 2⌋ 0| * (xb - xa) = 0 := by rw [hB0]; simp
+    rw [e]; exact EdgeCellL_zero (2 * τ) _ (hU xa le_rfl hxab)
+  have hcB : EdgeCell (2 * τ) ((intU ⌊u + 1 / 2⌋ u + intB ⌊u + 1 / 2⌋ 0 * xb) -
+      ((⌊u + 1 / 2⌋).natAbs : ℕ)) (-(intB ⌊u + 1 / 2⌋ 0)) (xb - xa) := by
+    unfold EdgeCell
+    have e : |-(intB ⌊u + 1 / 2⌋ 0)| * (xb - xa) = 0 := by rw [hB0]; simp
+    rw [e]; exact EdgeCellL_zero (2 * τ) _ (hU xb hxab le_rfl)
   cases cj
   · rw [ktW_false]
     exact kterm_window_value_int τ γ b0 b1 b2 u 0 q0 q1 q2 c K xa xb ε εA δ η (zeroBnd τ u δ xa xb)
-      j R m ⌊u + 1 / 2⌋ hτ hK hxab hε hεA hδ hη hs hseg
+      j R m ⌊u + 1 / 2⌋ hτ hK hxab hε hεA hδ hη hs hseg hcA hcB
       (fun x h1 h2 => by unfold zeroBnd polyBnd; exact poly_norm_le _ _ x _ _ h1 h2)
   · rw [ktW_true]
     exact kterm_conj_window_value_int τ γ b0 b1 b2 u 0 q0 q1 q2 c K xa xb ε εA δ η (zeroBnd τ u δ xa xb)
-      j R m ⌊u + 1 / 2⌋ hτ hK hxab hε hεA hδ hη hs hseg
+      j R m ⌊u + 1 / 2⌋ hτ hK hxab hε hεA hδ hη hs hseg hcA hcB
       (fun x h1 h2 => by unfold zeroBnd polyBnd; exact poly_norm_le_conj _ _ x _ _ h1 h2)
 
 /-- Explicit value of the rem integral of a kernel term, dispatched on the sign of the slope. -/

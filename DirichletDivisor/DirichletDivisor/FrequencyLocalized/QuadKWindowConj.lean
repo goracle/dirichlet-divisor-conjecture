@@ -17,7 +17,8 @@ namespace ThreeTen
 
 theorem mordellK_window_explicit_conj (τ u0 β w δ : ℝ) (b : ℕ) (hτ : 0 < τ) (hw : 0 ≤ w)
     (hs : |β| * w ≤ 1 / 20)
-    (hseg : ∀ x : ℝ, 0 ≤ x → x ≤ w → |(u0 - b) + β * x| ≤ 1 / 2) (hδ : 0 < δ) :
+    (hseg : ∀ x : ℝ, 0 ≤ x → x ≤ w → |(u0 - b) + β * x| ≤ 1 / 2) (hδ : 0 < δ)
+    (hcell : EdgeCell (2 * τ) (u0 - b) β w) :
     ∀ x : ℝ, 0 ≤ x → x ≤ w →
       ‖(starRingEnd ℂ) (mordellK τ (u0 + β * x)) -
         ((-1 : ℂ) ^ b * ∑ k ∈ range (mordellAllN (2 * τ) (u0 - b) δ),
@@ -27,7 +28,7 @@ theorem mordellK_window_explicit_conj (τ u0 β w δ : ℝ) (b : ℕ) (hτ : 0 <
               (-(2 * β * ((u0 - b + j) + 1 / 2)) / (4 * τ)) * x + (-(β ^ 2) / (4 * τ)) * x ^ 2))))‖
         ≤ δ := by
   intro x hx0 hxw
-  have h := mordellK_window_explicit τ u0 β w δ b hτ hw hs hseg hδ x hx0 hxw
+  have h := mordellK_window_explicit τ u0 β w δ b hτ hw hs hseg hδ hcell x hx0 hxw
   refine le_of_eq_of_le ?_ h
   rw [← Complex.norm_conj]
   congr 1

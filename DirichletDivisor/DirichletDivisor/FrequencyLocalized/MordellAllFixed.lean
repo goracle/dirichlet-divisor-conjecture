@@ -1,6 +1,8 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.MordellEdgeFixed
+public import DirichletDivisor.FrequencyLocalized.MordellEdgeDyadicFixed
+public import DirichletDivisor.FrequencyLocalized.MordellEdgeCuts
 public import DirichletDivisor.FrequencyLocalized.MordellKernelPoly
 public import DirichletDivisor.FrequencyLocalized.MordellKernelIntegerShift
 
@@ -18,21 +20,61 @@ open Finset
 namespace DirichletDivisor
 namespace ThreeTen
 
+/-- The window `(u0, β, w)` lies in the central cell or in one pole/dyadic cell at its edge. -/
+def EdgeCell (σ u0 β w : ℝ) : Prop := EdgeCellL σ u0 (|β| * w)
+
+/-- Degree on the left edge (`s0 = u0 + 1/2`). -/
+noncomputable def edgeSelN (σ u0 δ : ℝ) : ℕ :=
+  if u0 + 1 / 2 ≤ edgeA σ then 2 * poleM σ δ else edgeNDy (u0 + 1 / 2) δ
+
+/-- Coefficients on the left edge: pole-cell polynomial near the pole, dyadic one otherwise. -/
+noncomputable def edgeSelCoeff (σ u0 β δ : ℝ) (k : ℕ) : ℂ :=
+  if u0 + 1 / 2 ≤ edgeA σ then
+    mordellEdgeCoeffD σ u0 β (edgeYp δ) 0 (edgeNp σ δ) (2 * poleM σ δ) k
+  else
+    mordellEdgeCoeffD σ u0 β (edgeYp δ) (u0 + 1 / 2) (edgeNp σ δ) (edgeNDy (u0 + 1 / 2) δ) k
+
 /-- Degree of the explicit polynomial for the window starting at `u0`. -/
 noncomputable def mordellAllN (σ u0 δ : ℝ) : ℕ :=
-  if |u0| ≤ 1 / 4 then centralN δ else edgeN σ δ
+  if |u0| ≤ 1 / 4 then centralN δ else if u0 < 0 then edgeSelN σ u0 δ else edgeSelN σ (-u0) δ
 
 /-- Explicit coefficients (the right edge uses the mirrored data `(-u0, -β)`). -/
 noncomputable def mordellAllCoeff (σ u0 β δ : ℝ) (k : ℕ) : ℂ :=
   if |u0| ≤ 1 / 4 then
     mordellCentralCoeff σ (centralY δ) (centralNr σ u0 δ) u0 β k
   else if u0 < 0 then
-    mordellEdgeCoeff σ u0 β (edgeYp δ) (edgeY σ δ) (edgeNp σ δ) (edgeNE σ δ) k
+    edgeSelCoeff σ u0 β δ k
   else
-    mordellEdgeCoeff σ (-u0) (-β) (edgeYp δ) (edgeY σ δ) (edgeNp σ δ) (edgeNE σ δ) k
+    edgeSelCoeff σ (-u0) (-β) δ k
+
+theorem edgeSel_fixed (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤ w) (hδ : 0 < δ)
+    (hu1 : |u0 + 1 / 2| ≤ 1 / 4) (hu0 : 0 ≤ 2 * u0 + 1) (hs : |β| * w ≤ 1 / 20)
+    (hcell : CellL σ (u0 + 1 / 2) (|β| * w)) :
+    ∀ x : ℝ, 0 ≤ x → x ≤ w →
+      ‖mordellMomentC σ (((u0 + β * x : ℝ)) : ℂ) -
+        ∑ k ∈ range (edgeSelN σ u0 δ), edgeSelCoeff σ u0 β δ k * (x : ℂ) ^ k‖ ≤ δ := by
+  have hA : 0 < edgeA σ := by unfold edgeA; have := Real.sqrt_pos.2 hσ; positivity
+  have hs0 : 0 ≤ u0 + 1 / 2 := by linarith
+  unfold edgeSelN edgeSelCoeff
+  by_cases hp : u0 + 1 / 2 ≤ edgeA σ
+  · simp only [if_pos hp]
+    have hc : |u0 + 1 / 2| + |β| * w ≤ Real.sqrt σ / 8 := by
+      rw [abs_of_nonneg hs0]
+      rcases hcell with ⟨_, h2⟩ | ⟨h1, _⟩
+      · unfold edgeA at h2; linarith
+      · linarith
+    exact mordellMoment_edge_pole_fixed σ u0 β w δ hσ hw hδ hu1 hs hc
+  · simp only [if_neg hp]
+    have hc : 0 < u0 + 1 / 2 := by linarith [not_le.1 hp]
+    have hcc : |β| * w ≤ (u0 + 1 / 2) / 4 := by
+      rcases hcell with ⟨h1, _⟩ | ⟨_, h2⟩
+      · exact absurd h1 hp
+      · exact h2
+    exact mordellMoment_edge_dyadic_fixed σ u0 β w δ hσ hw hδ hu1 hc hs hcc
 
 theorem mordellMoment_all_fixed (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤ w)
-    (hs : |β| * w ≤ 1 / 20) (hseg : ∀ x : ℝ, 0 ≤ x → x ≤ w → |u0 + β * x| ≤ 1 / 2) (hδ : 0 < δ) :
+    (hs : |β| * w ≤ 1 / 20) (hseg : ∀ x : ℝ, 0 ≤ x → x ≤ w → |u0 + β * x| ≤ 1 / 2) (hδ : 0 < δ)
+    (hcell : EdgeCell σ u0 β w) :
     ∀ x : ℝ, 0 ≤ x → x ≤ w →
       ‖mordellMomentC σ (((u0 + β * x : ℝ)) : ℂ) -
         ∑ k ∈ range (mordellAllN σ u0 δ), mordellAllCoeff σ u0 β δ k * (x : ℂ) ^ k‖ ≤ δ := by
@@ -43,21 +85,29 @@ theorem mordellMoment_all_fixed (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤
   · simp only [mordellAllN, mordellAllCoeff, if_pos hc]
     exact mordellMoment_central_fixed σ u0 β w δ hσ hw hc hs hδ
   have hc' : 1 / 4 < |u0| := not_le.mp hc
+  unfold EdgeCell at hcell
   by_cases hn : u0 < 0
   · have hlt : u0 < -1 / 4 := by
       rcases abs_cases u0 with ⟨h, _⟩ | ⟨h, _⟩ <;> linarith
     simp only [mordellAllN, mordellAllCoeff, if_neg hc, if_pos hn]
-    exact mordellMoment_edge_fixed σ u0 β w δ hσ hw hδ
-      (by rw [abs_le]; constructor <;> linarith) (by linarith)
-      (fun x hx0 hxw => by have := abs_le.mp (hseg x hx0 hxw); linarith) hs
+    have hcl : CellL σ (u0 + 1 / 2) (|β| * w) := by
+      rcases hcell with h | ⟨_, h⟩ | ⟨h1, _⟩
+      · exact absurd h hc
+      · exact h
+      · linarith
+    exact edgeSel_fixed σ u0 β w δ hσ hw hδ (by rw [abs_le]; constructor <;> linarith) (by linarith) hs hcl
   · have hgt : 1 / 4 < u0 := by
       rcases abs_cases u0 with ⟨h, _⟩ | ⟨h, _⟩ <;> linarith
     simp only [mordellAllN, mordellAllCoeff, if_neg hc, if_neg hn]
+    have hcl : CellL σ (-u0 + 1 / 2) (|-β| * w) := by
+      rw [abs_neg]
+      rcases hcell with h | ⟨h1, _⟩ | ⟨_, h⟩
+      · exact absurd h hc
+      · linarith
+      · exact h
     intro x hx0 hxw
-    have := mordellMoment_edge_fixed σ (-u0) (-β) w δ hσ hw hδ
-      (by rw [abs_le]; constructor <;> linarith) (by linarith)
-      (fun x hx0 hxw => by have := abs_le.mp (hseg x hx0 hxw); linarith)
-      (by rwa [abs_neg]) x hx0 hxw
+    have := edgeSel_fixed σ (-u0) (-β) w δ hσ hw hδ (by rw [abs_le]; constructor <;> linarith)
+      (by linarith) (by rwa [abs_neg]) hcl x hx0 hxw
     rwa [show (((-u0 + -β * x : ℝ)) : ℂ) = -(((u0 + β * x : ℝ)) : ℂ) by push_cast; ring,
       mordellMomentC_neg] at this
 
@@ -66,12 +116,13 @@ noncomputable def mordellKCoeff (τ u0 β δ : ℝ) (k : ℕ) : ℂ :=
   (starRingEnd ℂ) (mordellTheta * mordellAllCoeff (2 * τ) u0 β δ k)
 
 theorem mordellK_all_fixed (τ u0 β w δ : ℝ) (hτ : 0 < τ) (hw : 0 ≤ w)
-    (hs : |β| * w ≤ 1 / 20) (hseg : ∀ x : ℝ, 0 ≤ x → x ≤ w → |u0 + β * x| ≤ 1 / 2) (hδ : 0 < δ) :
+    (hs : |β| * w ≤ 1 / 20) (hseg : ∀ x : ℝ, 0 ≤ x → x ≤ w → |u0 + β * x| ≤ 1 / 2) (hδ : 0 < δ)
+    (hcell : EdgeCell (2 * τ) u0 β w) :
     ∀ x : ℝ, 0 ≤ x → x ≤ w →
       ‖mordellK τ (u0 + β * x) -
         ∑ k ∈ range (mordellAllN (2 * τ) u0 δ), mordellKCoeff τ u0 β δ k * (x : ℂ) ^ k‖ ≤ δ := by
   intro x hx0 hxw
-  have h1 := mordellMoment_all_fixed (2 * τ) u0 β w δ (by linarith) hw hs hseg hδ x hx0 hxw
+  have h1 := mordellMoment_all_fixed (2 * τ) u0 β w δ (by linarith) hw hs hseg hδ hcell x hx0 hxw
   have hM := mordellMomentC_eq_conj_K τ (u0 + β * x)
   have hK : mordellK τ (u0 + β * x) = (starRingEnd ℂ) (mordellTheta *
       mordellMomentC (2 * τ) (((u0 + β * x : ℝ)) : ℂ)) := by
@@ -107,7 +158,8 @@ theorem mordellKShiftGaussian_qphase (τ v β x : ℝ) :
 where `P` is the explicit polynomial of `mordellK_all_fixed` at `u0 - b`. -/
 theorem mordellK_window_explicit (τ u0 β w δ : ℝ) (b : ℕ) (hτ : 0 < τ) (hw : 0 ≤ w)
     (hs : |β| * w ≤ 1 / 20)
-    (hseg : ∀ x : ℝ, 0 ≤ x → x ≤ w → |(u0 - b) + β * x| ≤ 1 / 2) (hδ : 0 < δ) :
+    (hseg : ∀ x : ℝ, 0 ≤ x → x ≤ w → |(u0 - b) + β * x| ≤ 1 / 2) (hδ : 0 < δ)
+    (hcell : EdgeCell (2 * τ) (u0 - b) β w) :
     ∀ x : ℝ, 0 ≤ x → x ≤ w →
       ‖mordellK τ (u0 + β * x) -
         ((-1 : ℂ) ^ b * ∑ k ∈ range (mordellAllN (2 * τ) (u0 - b) δ),
@@ -117,7 +169,7 @@ theorem mordellK_window_explicit (τ u0 β w δ : ℝ) (b : ℕ) (hτ : 0 < τ) 
               (-(2 * β * ((u0 - b + j) + 1 / 2)) / (4 * τ)) * x + (-(β ^ 2) / (4 * τ)) * x ^ 2)))‖
         ≤ δ := by
   intro x hx0 hxw
-  have h1 := mordellK_all_fixed τ (u0 - b) β w δ hτ hw hs hseg hδ x hx0 hxw
+  have h1 := mordellK_all_fixed τ (u0 - b) β w δ hτ hw hs hseg hδ hcell x hx0 hxw
   have h2 := mordellK_integerShift τ ((u0 - b) + β * x) hτ b
   have e : u0 + β * x = (u0 - b) + β * x + (b : ℝ) := by ring
   rw [e, h2]

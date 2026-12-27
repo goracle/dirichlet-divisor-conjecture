@@ -280,30 +280,6 @@ theorem leaf_sum_le (n : ℕ) (c : ℕ → ℝ) (A X ρ : ℝ) (hA : 0 ≤ A) (h
   rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   nlinarith [mul_nonneg hA (mul_nonneg (Nat.cast_nonneg (α := ℝ) n) (pow_nonneg hM n))]
 
-theorem mordell_leaf_le (τ u0 β δ ρ a : ℝ) (hτ : 0 < τ) (hu : |u0| ≤ 1 / 2) (hρ : 0 ≤ ρ) (cj : Bool) :
-    ∑ k ∈ range (mordellAllN (2 * τ) u0 δ),
-      ‖unitPhase a * (if cj then (starRingEnd ℂ) (mordellKCoeff τ u0 β δ k) else mordellKCoeff τ u0 β δ k)‖ *
-        (ρ ^ k * ((k + 1).factorial : ℝ)) ≤
-      mordellCoeffAmp (2 * τ) δ * ((mordellAllN (2 * τ) u0 δ : ℝ) * mordellAllN (2 * τ) u0 δ *
-        (max 1 (2 * Real.pi * |β| * mordellYmax (2 * τ) δ * ρ)) ^ mordellAllN (2 * τ) u0 δ) := by
-  have hA : 0 ≤ mordellCoeffAmp (2 * τ) δ := by
-    have h1 := centralY_nonneg δ
-    have h2 : 0 ≤ edgeYp δ := centralY_nonneg _
-    have h3 := edgeY_nonneg (2 * τ) δ
-    unfold mordellCoeffAmp; linarith
-  have hY : 0 ≤ mordellYmax (2 * τ) δ := by
-    unfold mordellYmax; exact le_trans (centralY_nonneg δ) (le_max_left _ _)
-  have hn : ∀ k, ‖unitPhase a * (if cj then (starRingEnd ℂ) (mordellKCoeff τ u0 β δ k) else mordellKCoeff τ u0 β δ k)‖ =
-      ‖mordellAllCoeff (2 * τ) u0 β δ k‖ := by
-    intro k
-    rw [norm_mul, unitPhase_norm, one_mul, ← norm_mordellKCoeff_eq]
-    split_ifs
-    · exact RCLike.norm_conj _
-    · rfl
-  simp only [hn]
-  exact leaf_sum_le _ (fun k => ‖mordellAllCoeff (2 * τ) u0 β δ k‖) _ _ ρ hA (by positivity) hρ
-    (fun k => norm_mordellAllCoeff_le _ _ _ _ k (by linarith) hu) (fun k => norm_nonneg _)
-
 theorem kwinErrAll_coef (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η B : ℝ) (j R m b : ℕ)
     (Ab Bb : ℝ)
     (hD : q2 + b2 < 0 → CoefLe (fun e eA => kwinErrD τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb e eA δ η j R m b) Ab Bb)
@@ -334,18 +310,18 @@ theorem kwinErrAllc_coef (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa x
 
 theorem lvErrP_coef (cj : Bool) (τ : ℝ) (γ : ℂ) (b0 b1 b2 u β q0 q1 q2 c K xa xb δ η : ℝ) (j R m : ℕ)
     (n0 : ℤ) (N : ℕ) (Ab Bb : ℝ)
-    (hW : ∀ i ∈ range (20 * N), CoefLe (fun e eA =>
-      if cj then kwinErrAllc τ γ b0 b1 b2 (intU (n0 + ((i / 20 : ℕ) : ℤ)) u)
-        (intB (n0 + ((i / 20 : ℕ) : ℤ)) β) q0 q1 q2 c K (rSub u β xa xb n0 i)
-        (rSub u β xa xb n0 (i + 1)) e eA δ η (lvB τ u β xa xb δ n0 i) j R m
-        (n0 + ((i / 20 : ℕ) : ℤ)).natAbs
-      else kwinErrAll τ γ b0 b1 b2 (intU (n0 + ((i / 20 : ℕ) : ℤ)) u)
-        (intB (n0 + ((i / 20 : ℕ) : ℤ)) β) q0 q1 q2 c K (rSub u β xa xb n0 i)
-        (rSub u β xa xb n0 (i + 1)) e eA δ η (lvB τ u β xa xb δ n0 i) j R m
-        (n0 + ((i / 20 : ℕ) : ℤ)).natAbs) Ab Bb) :
+    (hW : ∀ i ∈ range ((csOf τ).W * N), CoefLe (fun e eA =>
+      if cj then kwinErrAllc τ γ b0 b1 b2 (intU (n0 + ((i / (csOf τ).W : ℕ) : ℤ)) u)
+        (intB (n0 + ((i / (csOf τ).W : ℕ) : ℤ)) β) q0 q1 q2 c K (rSub (csOf τ) u β xa xb n0 i)
+        (rSub (csOf τ) u β xa xb n0 (i + 1)) e eA δ η (lvB τ (csOf τ) u β xa xb δ n0 i) j R m
+        (n0 + ((i / (csOf τ).W : ℕ) : ℤ)).natAbs
+      else kwinErrAll τ γ b0 b1 b2 (intU (n0 + ((i / (csOf τ).W : ℕ) : ℤ)) u)
+        (intB (n0 + ((i / (csOf τ).W : ℕ) : ℤ)) β) q0 q1 q2 c K (rSub (csOf τ) u β xa xb n0 i)
+        (rSub (csOf τ) u β xa xb n0 (i + 1)) e eA δ η (lvB τ (csOf τ) u β xa xb δ n0 i) j R m
+        (n0 + ((i / (csOf τ).W : ℕ) : ℤ)).natAbs) Ab Bb) :
     CoefLe (fun e eA => lvErrP cj τ γ b0 b1 b2 u β q0 q1 q2 c K xa xb e eA δ η j R m n0 N)
-      ((20 * N : ℕ) * Ab) ((20 * N : ℕ) * Bb) := by
-  have h := CoefLe.sum (range (20 * N)) hW
+      (((csOf τ).W * N : ℕ) * Ab) (((csOf τ).W * N : ℕ) * Bb) := by
+  have h := CoefLe.sum (range ((csOf τ).W * N)) hW
   simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at h
   exact h
 

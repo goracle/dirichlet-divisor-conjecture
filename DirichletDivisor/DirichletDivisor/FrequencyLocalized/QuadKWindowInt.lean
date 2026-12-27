@@ -57,6 +57,8 @@ theorem kterm_window_value_int (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c 
     (j R m : ℕ) (n : ℤ) (hτ : 0 < τ) (hK : 0 < K) (hxab : xa ≤ xb) (hε : 0 < ε)
     (hεA : 0 < εA) (hδ : 0 < δ) (hη : 0 < η) (hs : |β| * (xb - xa) ≤ 1 / 20)
     (hseg : ∀ x : ℝ, xa ≤ x → x ≤ xb → |u0 + β * x - n| ≤ 1 / 2)
+    (hcellA : EdgeCell (2 * τ) ((intU n u0 + intB n β * xa) - (n.natAbs : ℕ)) (intB n β) (xb - xa))
+    (hcellB : EdgeCell (2 * τ) ((intU n u0 + intB n β * xb) - (n.natAbs : ℕ)) (-(intB n β)) (xb - xa))
     (hB : ∀ x : ℝ, xa ≤ x → x ≤ xb →
       ‖∑ k ∈ range (mordellAllN (2 * τ) ((intU n u0 + intB n β * xa) - (n.natAbs : ℕ)) δ),
         mordellKCoeff τ ((intU n u0 + intB n β * xa) - (n.natAbs : ℕ)) (intB n β) δ k *
@@ -72,7 +74,7 @@ theorem kterm_window_value_int (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c 
   rw [hfun]
   have hβ : |intB n β| = |β| := by unfold intB; split_ifs <;> simp
   refine kterm_window_value_all τ γ b0 b1 b2 (intU n u0) (intB n β) q0 q1 q2 c K xa xb ε εA δ η B
-    j R m n.natAbs hτ hK hxab hε hεA hδ hη (by rw [hβ]; exact hs) ?_ ?_ hB
+    j R m n.natAbs hτ hK hxab hε hεA hδ hη (by rw [hβ]; exact hs) ?_ ?_ hcellA hcellB hB
   · intro t ht0 htw
     have := int_branch_abs n u0 β (xa + t) (hseg _ (by linarith) (by linarith))
     convert this using 2
@@ -86,6 +88,8 @@ theorem kterm_conj_window_value_int (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 
     (j R m : ℕ) (n : ℤ) (hτ : 0 < τ) (hK : 0 < K) (hxab : xa ≤ xb) (hε : 0 < ε)
     (hεA : 0 < εA) (hδ : 0 < δ) (hη : 0 < η) (hs : |β| * (xb - xa) ≤ 1 / 20)
     (hseg : ∀ x : ℝ, xa ≤ x → x ≤ xb → |u0 + β * x - n| ≤ 1 / 2)
+    (hcellA : EdgeCell (2 * τ) ((intU n u0 + intB n β * xa) - (n.natAbs : ℕ)) (intB n β) (xb - xa))
+    (hcellB : EdgeCell (2 * τ) ((intU n u0 + intB n β * xb) - (n.natAbs : ℕ)) (-(intB n β)) (xb - xa))
     (hB : ∀ x : ℝ, xa ≤ x → x ≤ xb →
       ‖∑ k ∈ range (mordellAllN (2 * τ) ((intU n u0 + intB n β * xa) - (n.natAbs : ℕ)) δ),
         (starRingEnd ℂ) (mordellKCoeff τ ((intU n u0 + intB n β * xa) - (n.natAbs : ℕ)) (intB n β) δ k) *
@@ -101,7 +105,7 @@ theorem kterm_conj_window_value_int (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 
   rw [hfun]
   have hβ : |intB n β| = |β| := by unfold intB; split_ifs <;> simp
   refine kterm_conj_window_value_all τ γ b0 b1 b2 (intU n u0) (intB n β) q0 q1 q2 c K xa xb ε εA δ η B
-    j R m n.natAbs hτ hK hxab hε hεA hδ hη (by rw [hβ]; exact hs) ?_ ?_ hB
+    j R m n.natAbs hτ hK hxab hε hεA hδ hη (by rw [hβ]; exact hs) ?_ ?_ hcellA hcellB hB
   · intro t ht0 htw
     have := int_branch_abs n u0 β (xa + t) (hseg _ (by linarith) (by linarith))
     convert this using 2
@@ -119,6 +123,8 @@ theorem kterm_chain_value_int (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K
     (hp : ∀ i ∈ range N, p i ≤ p (i + 1))
     (hs : ∀ i ∈ range N, |β| * (p (i + 1) - p i) ≤ 1 / 20)
     (hseg : ∀ i ∈ range N, ∀ x : ℝ, p i ≤ x → x ≤ p (i + 1) → |u0 + β * x - nb i| ≤ 1 / 2)
+    (hcellA : ∀ i ∈ range N, EdgeCell (2 * τ) ((intU (nb i) u0 + intB (nb i) β * p i) - ((nb i).natAbs : ℕ)) (intB (nb i) β) (p (i + 1) - p i))
+    (hcellB : ∀ i ∈ range N, EdgeCell (2 * τ) ((intU (nb i) u0 + intB (nb i) β * p (i + 1)) - ((nb i).natAbs : ℕ)) (-(intB (nb i) β)) (p (i + 1) - p i))
     (hB : ∀ i ∈ range N, ∀ x : ℝ, p i ≤ x → x ≤ p (i + 1) →
       ‖∑ k ∈ range (mordellAllN (2 * τ) ((intU (nb i) u0 + intB (nb i) β * p i) - ((nb i).natAbs : ℕ)) δ),
         mordellKCoeff τ ((intU (nb i) u0 + intB (nb i) β * p i) - ((nb i).natAbs : ℕ))
@@ -135,7 +141,7 @@ theorem kterm_chain_value_int (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K
       ((mordellK_continuous τ hτ).comp (by fun_prop : Continuous fun x : ℝ => u0 + β * x))
   exact remI_chain_value c K j q0 q1 q2 _ hcW p N _ _ (fun i hi =>
     kterm_window_value_int τ γ b0 b1 b2 u0 β q0 q1 q2 c K (p i) (p (i + 1)) ε εA δ η (B i) j R m
-      (nb i) hτ hK (hp i hi) hε hεA hδ hη (hs i hi) (hseg i hi) (hB i hi))
+      (nb i) hτ hK (hp i hi) hε hεA hδ hη (hs i hi) (hseg i hi) (hcellA i hi) (hcellB i hi) (hB i hi))
 
 end ThreeTen
 end DirichletDivisor

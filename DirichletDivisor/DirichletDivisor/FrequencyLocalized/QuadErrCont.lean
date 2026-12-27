@@ -251,31 +251,23 @@ theorem kwinErrAllc_floor (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa 
   · have := kwinErrZc_floor τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η B j R m b hδ hη hK hx
     linarith
 
-theorem rSub_mono (u0 β xa xb : ℝ) (n0 : ℤ) (m : ℕ) (hβ : 0 < β) :
-    rSub u0 β xa xb n0 m ≤ rSub u0 β xa xb n0 (m + 1) := by
-  rw [rSub_succ]
-  have := pClamp_mono u0 β xa xb n0 (m / 20) hβ
-  have : 0 ≤ (pClamp u0 β xa xb n0 (m / 20 + 1) - pClamp u0 β xa xb n0 (m / 20)) / 20 := by
-    apply div_nonneg (by linarith) (by norm_num)
-  linarith
-
-noncomputable def lvFloorA (γ : ℂ) (u β K xa xb : ℝ) (j : ℕ) (n0 : ℤ) (N : ℕ) : ℝ :=
-  ∑ i ∈ range (20 * N), kwinFloorA γ K (rSub u β xa xb n0 i) (rSub u β xa xb n0 (i + 1)) j
+noncomputable def lvFloorA (τ : ℝ) (γ : ℂ) (u β K xa xb : ℝ) (j : ℕ) (n0 : ℤ) (N : ℕ) : ℝ :=
+  ∑ i ∈ range ((csOf τ).W * N), kwinFloorA γ K (rSub (csOf τ) u β xa xb n0 i) (rSub (csOf τ) u β xa xb n0 (i + 1)) j
 
 noncomputable def lvFloorB (cj : Bool) (τ : ℝ) (γ : ℂ) (u β K xa xb δ : ℝ) (j : ℕ) (n0 : ℤ) (N : ℕ) : ℝ :=
-  ∑ i ∈ range (20 * N), kwinFloorB τ γ K (rSub u β xa xb n0 i) (rSub u β xa xb n0 (i + 1))
-    (lvB τ u β xa xb δ n0 i) j (n0 + ((i / 20 : ℕ) : ℤ)).natAbs
+  ∑ i ∈ range ((csOf τ).W * N), kwinFloorB τ γ K (rSub (csOf τ) u β xa xb n0 i) (rSub (csOf τ) u β xa xb n0 (i + 1))
+    (lvB τ (csOf τ) u β xa xb δ n0 i) j (n0 + ((i / (csOf τ).W : ℕ) : ℤ)).natAbs
 
 theorem lvErrP_floor (cj : Bool) (τ : ℝ) (γ : ℂ) (b0 b1 b2 u β q0 q1 q2 c K xa xb δ η : ℝ) (j R m : ℕ)
     (n0 : ℤ) (N : ℕ) (hβ : 0 < β) (hδ : 0 ≤ δ) (hη : 0 ≤ η) (hK : 0 ≤ K) :
     lvErrP cj τ γ b0 b1 b2 u β q0 q1 q2 c K xa xb 0 0 δ η j R m n0 N ≤
-      δ * lvFloorA γ u β K xa xb j n0 N + η * lvFloorB cj τ γ u β K xa xb δ j n0 N := by
+      δ * lvFloorA τ γ u β K xa xb j n0 N + η * lvFloorB cj τ γ u β K xa xb δ j n0 N := by
   unfold lvErrP lvFloorA lvFloorB
   rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum (fun i _ => ?_)
   split_ifs
-  · exact kwinErrAllc_floor (hδ := hδ) (hη := hη) (hK := hK) (hx := rSub_mono _ _ _ _ _ _ hβ) ..
-  · exact kwinErrAll_floor (hδ := hδ) (hη := hη) (hK := hK) (hx := rSub_mono _ _ _ _ _ _ hβ) ..
+  · exact kwinErrAllc_floor (hδ := hδ) (hη := hη) (hK := hK) (hx := rSub_mono _ _ _ _ _ _ _ hβ) ..
+  · exact kwinErrAll_floor (hδ := hδ) (hη := hη) (hK := hK) (hx := rSub_mono _ _ _ _ _ _ _ hβ) ..
 
 noncomputable def zeroFloorB (τ : ℝ) (γ : ℂ) (u K xa xb δ : ℝ) (j : ℕ) : ℝ :=
   kwinFloorB τ γ K xa xb (zeroBnd τ u δ xa xb) j (⌊u + 1 / 2⌋).natAbs
@@ -289,9 +281,9 @@ theorem zeroErr_floor (cj : Bool) (τ : ℝ) (γ : ℂ) (b0 b1 b2 u q0 q1 q2 c K
   · exact kwinErrAllc_floor (hδ := hδ) (hη := hη) (hK := hK) (hx := hx) ..
   · exact kwinErrAll_floor (hδ := hδ) (hη := hη) (hK := hK) (hx := hx) ..
 
-noncomputable def ktFloorA (t : KTd) (K xa xb : ℝ) (j : ℕ) : ℝ :=
-  if 0 < t.β then lvFloorA t.γ t.u0 t.β K xa xb j (nOf t.u0 t.β xa) (NOf t.u0 t.β xa xb)
-  else if t.β < 0 then lvFloorA t.γ (-t.u0) (-t.β) K xa xb j (nOf (-t.u0) (-t.β) xa) (NOf (-t.u0) (-t.β) xa xb)
+noncomputable def ktFloorA (τ : ℝ) (t : KTd) (K xa xb : ℝ) (j : ℕ) : ℝ :=
+  if 0 < t.β then lvFloorA τ t.γ t.u0 t.β K xa xb j (nOf t.u0 t.β xa) (NOf t.u0 t.β xa xb)
+  else if t.β < 0 then lvFloorA τ t.γ (-t.u0) (-t.β) K xa xb j (nOf (-t.u0) (-t.β) xa) (NOf (-t.u0) (-t.β) xa xb)
   else kwinFloorA t.γ K xa xb j
 
 noncomputable def ktFloorB (τ : ℝ) (t : KTd) (K xa xb δ : ℝ) (j : ℕ) : ℝ :=
@@ -302,7 +294,7 @@ noncomputable def ktFloorB (τ : ℝ) (t : KTd) (K xa xb δ : ℝ) (j : ℕ) : �
 theorem ktErr_floor (τ : ℝ) (t : KTd) (q0 q1 q2 c K xa xb δ η : ℝ) (j R m : ℕ)
     (hδ : 0 ≤ δ) (hη : 0 ≤ η) (hK : 0 ≤ K) (hx : xa ≤ xb) :
     ktErr τ t q0 q1 q2 c K xa xb 0 0 δ η j R m ≤
-      δ * ktFloorA t K xa xb j + η * ktFloorB τ t K xa xb δ j := by
+      δ * ktFloorA τ t K xa xb j + η * ktFloorB τ t K xa xb δ j := by
   unfold ktErr ktFloorA ktFloorB
   split_ifs with h1 h2
   · exact lvErrP_floor (hβ := h1) (hδ := hδ) (hη := hη) (hK := hK) ..
@@ -310,7 +302,8 @@ theorem ktErr_floor (τ : ℝ) (t : KTd) (q0 q1 q2 c K xa xb δ η : ℝ) (j R m
   · exact zeroErr_floor (hδ := hδ) (hη := hη) (hK := hK) (hx := hx) ..
 
 noncomputable def schedFloorA (s0 : RecipState) (n0 L : ℕ) (K xa xb : ℝ) (j : ℕ) : ℝ :=
-  ∑ l ∈ range L, (ktFloorA (lvTerm1 s0 n0 l) K xa xb j + ktFloorA (lvTerm2 s0 l) K xa xb j)
+  ∑ l ∈ range L, (ktFloorA |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| (lvTerm1 s0 n0 l) K xa xb j +
+      ktFloorA |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| (lvTerm2 s0 l) K xa xb j)
 
 noncomputable def schedFloorB (s0 : RecipState) (n0 L : ℕ) (K xa xb δ : ℝ) (j : ℕ) : ℝ :=
   ∑ l ∈ range L,

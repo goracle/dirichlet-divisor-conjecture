@@ -20,7 +20,8 @@ namespace ThreeTen
 theorem kterm_rem_value_neg (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb ε εA δ : ℝ)
     (j R m : ℕ) (hτ : 0 < τ) (hq2 : q2 + b2 < 0) (hK : 0 < K) (hxab : xa ≤ xb) (hε : 0 < ε)
     (hεA : 0 < εA) (hδ : 0 < δ) (hs : |β| * (xb - xa) ≤ 1 / 20)
-    (hseg : ∀ t : ℝ, 0 ≤ t → t ≤ xb - xa → |(u0 + β * xa) + β * t| ≤ 1 / 2) :
+    (hseg : ∀ t : ℝ, 0 ≤ t → t ≤ xb - xa → |(u0 + β * xa) + β * t| ≤ 1 / 2)
+    (hcell : EdgeCell (2 * τ) (u0 + β * xa) β (xb - xa)) :
     ‖(∫ y in (0 : ℝ)..K, airyPhaseTerm c 0 0 0 j y *
         ∫ x in xa..xb, unitPhase (q0 + q1 * x + q2 * x ^ 2 + x * y) *
           (γ * unitPhase (b0 + b1 * x + b2 * x ^ 2) * mordellK τ (u0 + β * x))) -
@@ -38,7 +39,7 @@ theorem kterm_rem_value_neg (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K x
     (mordellAllN (2 * τ) (u0 + β * xa) δ) R m (fun x => mordellK τ (u0 + β * x))
     (fun k => mordellKCoeff τ (u0 + β * xa) β δ k) hG hq2 hK hxab hε hεA hδ.le
     (fun x hx1 hx2 => by
-      have h := mordellK_all_fixed τ (u0 + β * xa) β (xb - xa) δ hτ hw hs hseg hδ (x - xa)
+      have h := mordellK_all_fixed τ (u0 + β * xa) β (xb - xa) δ hτ hw hs hseg hδ hcell (x - xa)
         (by linarith) (by linarith)
       have e : u0 + β * x = (u0 + β * xa) + β * (x - xa) := by ring
       simp only [e]
@@ -73,7 +74,8 @@ theorem kterm_rem_value_neg (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K x
 theorem kterm_rem_value_pos (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb ε εA δ : ℝ)
     (j R m : ℕ) (hτ : 0 < τ) (hq2 : 0 < q2 + b2) (hK : 0 < K) (hxab : xa ≤ xb) (hε : 0 < ε)
     (hεA : 0 < εA) (hδ : 0 < δ) (hs : |-β| * (xb - xa) ≤ 1 / 20)
-    (hseg : ∀ t : ℝ, 0 ≤ t → t ≤ xb - xa → |(u0 + β * xb) + (-β) * t| ≤ 1 / 2) :
+    (hseg : ∀ t : ℝ, 0 ≤ t → t ≤ xb - xa → |(u0 + β * xb) + (-β) * t| ≤ 1 / 2)
+    (hcell : EdgeCell (2 * τ) (u0 + β * xb) (-β) (xb - xa)) :
     ‖(∫ y in (0 : ℝ)..K, airyPhaseTerm c 0 0 0 j y *
         ∫ x in xa..xb, unitPhase (q0 + q1 * x + q2 * x ^ 2 + x * y) *
           (γ * unitPhase (b0 + b1 * x + b2 * x ^ 2) * mordellK τ (u0 + β * x))) -
@@ -91,7 +93,7 @@ theorem kterm_rem_value_pos (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K x
     (mordellAllN (2 * τ) (u0 + β * xb) δ) R m (fun x => mordellK τ (u0 + β * x))
     (fun k => mordellKCoeff τ (u0 + β * xb) (-β) δ k) hG hq2 hK hxab hε hεA hδ.le
     (fun x hx1 hx2 => by
-      have h := mordellK_all_fixed τ (u0 + β * xb) (-β) (xb - xa) δ hτ hw hs hseg hδ (xb - x)
+      have h := mordellK_all_fixed τ (u0 + β * xb) (-β) (xb - xa) δ hτ hw hs hseg hδ hcell (xb - x)
         (by linarith) (by linarith)
       have e : u0 + β * x = (u0 + β * xb) + (-β) * (xb - x) := by ring
       simp only [e]
@@ -124,7 +126,8 @@ theorem kterm_rem_value_zero (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K 
     (j R m : ℕ) (hτ : 0 < τ) (hq2 : q2 + b2 = 0) (η B : ℝ) (hη : 0 < η)
     (hB : ∀ x : ℝ, xa ≤ x → x ≤ xb → ‖mordellK τ (u0 + β * x)‖ ≤ B) (hK : 0 < K) (hxab : xa ≤ xb) (hε : 0 < ε)
     (hεA : 0 < εA) (hδ : 0 < δ) (hs : |β| * (xb - xa) ≤ 1 / 20)
-    (hseg : ∀ t : ℝ, 0 ≤ t → t ≤ xb - xa → |(u0 + β * xa) + β * t| ≤ 1 / 2) :
+    (hseg : ∀ t : ℝ, 0 ≤ t → t ≤ xb - xa → |(u0 + β * xa) + β * t| ≤ 1 / 2)
+    (hcell : EdgeCell (2 * τ) (u0 + β * xa) β (xb - xa)) :
     ‖(∫ y in (0 : ℝ)..K, airyPhaseTerm c 0 0 0 j y *
         ∫ x in xa..xb, unitPhase (q0 + q1 * x + q2 * x ^ 2 + x * y) *
           (γ * unitPhase (b0 + b1 * x + b2 * x ^ 2) * mordellK τ (u0 + β * x))) -
@@ -143,7 +146,7 @@ theorem kterm_rem_value_zero (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K 
     (mordellAllN (2 * τ) (u0 + β * xa) δ) R m (fun x => mordellK τ (u0 + β * x))
     (fun k => mordellKCoeff τ (u0 + β * xa) β δ k) hG hη hK hxab hε hεA hδ.le hB
     (fun x hx1 hx2 => by
-      have h := mordellK_all_fixed τ (u0 + β * xa) β (xb - xa) δ hτ hw hs hseg hδ (x - xa)
+      have h := mordellK_all_fixed τ (u0 + β * xa) β (xb - xa) δ hτ hw hs hseg hδ hcell (x - xa)
         (by linarith) (by linarith)
       have e : u0 + β * x = (u0 + β * xa) + β * (x - xa) := by ring
       simp only [e]
@@ -191,7 +194,8 @@ theorem conj_poly_err (a : ℂ) (c : ℕ → ℂ) (n : ℕ) (t : ℝ) :
 theorem kterm_conj_rem_value_neg (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb ε εA δ : ℝ)
     (j R m : ℕ) (hτ : 0 < τ) (hq2 : q2 + b2 < 0) (hK : 0 < K) (hxab : xa ≤ xb) (hε : 0 < ε)
     (hεA : 0 < εA) (hδ : 0 < δ) (hs : |β| * (xb - xa) ≤ 1 / 20)
-    (hseg : ∀ t : ℝ, 0 ≤ t → t ≤ xb - xa → |(u0 + β * xa) + β * t| ≤ 1 / 2) :
+    (hseg : ∀ t : ℝ, 0 ≤ t → t ≤ xb - xa → |(u0 + β * xa) + β * t| ≤ 1 / 2)
+    (hcell : EdgeCell (2 * τ) (u0 + β * xa) β (xb - xa)) :
     ‖(∫ y in (0 : ℝ)..K, airyPhaseTerm c 0 0 0 j y *
         ∫ x in xa..xb, unitPhase (q0 + q1 * x + q2 * x ^ 2 + x * y) *
           (γ * unitPhase (b0 + b1 * x + b2 * x ^ 2) * (starRingEnd ℂ) (mordellK τ (u0 + β * x)))) -
@@ -209,7 +213,7 @@ theorem kterm_conj_rem_value_neg (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 
     (mordellAllN (2 * τ) (u0 + β * xa) δ) R m (fun x => (starRingEnd ℂ) (mordellK τ (u0 + β * x)))
     (fun k => (starRingEnd ℂ) (mordellKCoeff τ (u0 + β * xa) β δ k)) hG hq2 hK hxab hε hεA hδ.le
     (fun x hx1 hx2 => by
-      have h := mordellK_all_fixed τ (u0 + β * xa) β (xb - xa) δ hτ hw hs hseg hδ (x - xa)
+      have h := mordellK_all_fixed τ (u0 + β * xa) β (xb - xa) δ hτ hw hs hseg hδ hcell (x - xa)
         (by linarith) (by linarith)
       have e : u0 + β * x = (u0 + β * xa) + β * (x - xa) := by ring
       simp only [e]
@@ -245,7 +249,8 @@ theorem kterm_conj_rem_value_neg (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 
 theorem kterm_conj_rem_value_pos (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb ε εA δ : ℝ)
     (j R m : ℕ) (hτ : 0 < τ) (hq2 : 0 < q2 + b2) (hK : 0 < K) (hxab : xa ≤ xb) (hε : 0 < ε)
     (hεA : 0 < εA) (hδ : 0 < δ) (hs : |-β| * (xb - xa) ≤ 1 / 20)
-    (hseg : ∀ t : ℝ, 0 ≤ t → t ≤ xb - xa → |(u0 + β * xb) + (-β) * t| ≤ 1 / 2) :
+    (hseg : ∀ t : ℝ, 0 ≤ t → t ≤ xb - xa → |(u0 + β * xb) + (-β) * t| ≤ 1 / 2)
+    (hcell : EdgeCell (2 * τ) (u0 + β * xb) (-β) (xb - xa)) :
     ‖(∫ y in (0 : ℝ)..K, airyPhaseTerm c 0 0 0 j y *
         ∫ x in xa..xb, unitPhase (q0 + q1 * x + q2 * x ^ 2 + x * y) *
           (γ * unitPhase (b0 + b1 * x + b2 * x ^ 2) * (starRingEnd ℂ) (mordellK τ (u0 + β * x)))) -
@@ -263,7 +268,7 @@ theorem kterm_conj_rem_value_pos (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 
     (mordellAllN (2 * τ) (u0 + β * xb) δ) R m (fun x => (starRingEnd ℂ) (mordellK τ (u0 + β * x)))
     (fun k => (starRingEnd ℂ) (mordellKCoeff τ (u0 + β * xb) (-β) δ k)) hG hq2 hK hxab hε hεA hδ.le
     (fun x hx1 hx2 => by
-      have h := mordellK_all_fixed τ (u0 + β * xb) (-β) (xb - xa) δ hτ hw hs hseg hδ (xb - x)
+      have h := mordellK_all_fixed τ (u0 + β * xb) (-β) (xb - xa) δ hτ hw hs hseg hδ hcell (xb - x)
         (by linarith) (by linarith)
       have e : u0 + β * x = (u0 + β * xb) + (-β) * (xb - x) := by ring
       simp only [e]
@@ -297,7 +302,8 @@ theorem kterm_conj_rem_value_zero (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2
     (j R m : ℕ) (hτ : 0 < τ) (hq2 : q2 + b2 = 0) (η B : ℝ) (hη : 0 < η)
     (hB : ∀ x : ℝ, xa ≤ x → x ≤ xb → ‖(starRingEnd ℂ) (mordellK τ (u0 + β * x))‖ ≤ B) (hK : 0 < K) (hxab : xa ≤ xb) (hε : 0 < ε)
     (hεA : 0 < εA) (hδ : 0 < δ) (hs : |β| * (xb - xa) ≤ 1 / 20)
-    (hseg : ∀ t : ℝ, 0 ≤ t → t ≤ xb - xa → |(u0 + β * xa) + β * t| ≤ 1 / 2) :
+    (hseg : ∀ t : ℝ, 0 ≤ t → t ≤ xb - xa → |(u0 + β * xa) + β * t| ≤ 1 / 2)
+    (hcell : EdgeCell (2 * τ) (u0 + β * xa) β (xb - xa)) :
     ‖(∫ y in (0 : ℝ)..K, airyPhaseTerm c 0 0 0 j y *
         ∫ x in xa..xb, unitPhase (q0 + q1 * x + q2 * x ^ 2 + x * y) *
           (γ * unitPhase (b0 + b1 * x + b2 * x ^ 2) * (starRingEnd ℂ) (mordellK τ (u0 + β * x)))) -
@@ -316,7 +322,7 @@ theorem kterm_conj_rem_value_zero (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2
     (mordellAllN (2 * τ) (u0 + β * xa) δ) R m (fun x => (starRingEnd ℂ) (mordellK τ (u0 + β * x)))
     (fun k => (starRingEnd ℂ) (mordellKCoeff τ (u0 + β * xa) β δ k)) hG hη hK hxab hε hεA hδ.le hB
     (fun x hx1 hx2 => by
-      have h := mordellK_all_fixed τ (u0 + β * xa) β (xb - xa) δ hτ hw hs hseg hδ (x - xa)
+      have h := mordellK_all_fixed τ (u0 + β * xa) β (xb - xa) δ hτ hw hs hseg hδ hcell (x - xa)
         (by linarith) (by linarith)
       have e : u0 + β * x = (u0 + β * xa) + β * (x - xa) := by ring
       simp only [e]

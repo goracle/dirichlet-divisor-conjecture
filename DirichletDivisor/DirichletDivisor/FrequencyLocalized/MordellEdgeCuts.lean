@@ -107,7 +107,7 @@ structure Cuts (σ : ℝ) where
   bp0 : bp 0 = 0
   bpW : bp W = 1
   mono : ∀ r, r < W → bp r ≤ bp (r + 1)
-  cell : ∀ r, r < W → ∀ s1 s2 : ℝ, bp r ≤ s1 → s1 ≤ s2 → s2 ≤ bp (r + 1) →
+  cell : 0 < σ → ∀ r, r < W → ∀ s1 s2 : ℝ, bp r ≤ s1 → s1 ≤ s2 → s2 ≤ bp (r + 1) →
     s2 - s1 ≤ 1 / 20 ∧ EdgeCellL σ (s1 - 1 / 2) (s2 - s1) ∧ EdgeCellL σ (s2 - 1 / 2) (s2 - s1)
 
 /-- Mirrored breakpoints from a left half. -/
@@ -145,7 +145,7 @@ noncomputable def cutsOfHalf (σ : ℝ) (M : ℕ) (hM : 0 < M) (S : ℕ → ℝ)
       have := (hwin (2 * M - (r + 1)) (by omega)).1
       linarith
   cell := by
-    intro r hr s1 s2 hb1 h12 hb2
+    intro _ r hr s1 s2 hb1 h12 hb2
     by_cases h1 : r + 1 ≤ M
     · rw [halfBp_left _ _ _ (by omega)] at hb1
       rw [halfBp_left _ _ _ h1] at hb2
@@ -319,6 +319,29 @@ theorem exists_cuts (σ : ℝ) (hσ : 0 < σ) :
   refine ⟨cutsOfHalf σ (i0 + 1 + 6) (by omega) (edgeS σ) rfl hS (fun i _ => edgeS_win σ i), ?_⟩
   show 2 * (i0 + 1 + 6) ≤ _
   omega
+
+/-- A placeholder `Cuts` (no cell content) for non-positive `σ`. -/
+def Cuts.junk (σ : ℝ) (hσ : ¬ 0 < σ) : Cuts σ where
+  W := 1
+  hW := one_pos
+  bp := fun r => (r : ℝ)
+  bp0 := by simp
+  bpW := by simp
+  mono := fun r _ => by simp
+  cell := fun h => absurd h hσ
+
+/-- The chosen window cuts for `σ` (`Cuts.junk` when `σ ≤ 0`). -/
+noncomputable def cutsAt (σ : ℝ) : Cuts σ :=
+  if h : 0 < σ then Classical.choose (exists_cuts σ h) else Cuts.junk σ h
+
+theorem cutsAt_W_le (σ : ℝ) (hσ : 0 < σ) :
+    (cutsAt σ).W ≤ 2 * (⌈Real.logb (5 / 4) (1 / (5 * min (edgeA σ) (1 / 20)))⌉₊ + 7) := by
+  unfold cutsAt
+  rw [dif_pos hσ]
+  exact Classical.choose_spec (exists_cuts σ hσ)
+
+/-- The window cuts used for the Mordell kernel `K_τ` (parameter `σ = 2τ`). -/
+noncomputable abbrev csOf (τ : ℝ) : Cuts (2 * τ) := cutsAt (2 * τ)
 
 end ThreeTen
 end DirichletDivisor
