@@ -117,5 +117,14 @@ theorem poleM_le (σ δ : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) :
   rw [e] at h1 h2 h3 ⊢
   linarith
 
+theorem dyadicDeg_le (c δ : ℝ) :
+    (dyadicDeg c δ : ℝ) ≤ max 0 (Real.log (4 / (Real.pi * c * (Real.sqrt 2 - 1 / 2) * δ)) / Real.log (5 / 3)) + 1 := by
+  unfold dyadicDeg
+  have h := Nat.ceil_lt_add_one (show 0 ≤ max 0 (Real.log (4 / (Real.pi * c * (Real.sqrt 2 - 1 / 2) * δ)) / Real.log (5 / 3))
+    from le_max_left _ _)
+  calc _ ≤ ((⌈max 0 (Real.log (4 / (Real.pi * c * (Real.sqrt 2 - 1 / 2) * δ)) / Real.log (5 / 3))⌉₊ : ℕ) : ℝ) := by
+        exact_mod_cast Nat.ceil_mono (le_max_right _ _)
+    _ ≤ _ := h.le
+
 end ThreeTen
 end DirichletDivisor
