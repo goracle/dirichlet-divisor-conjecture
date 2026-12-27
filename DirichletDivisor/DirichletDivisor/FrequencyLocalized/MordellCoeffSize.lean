@@ -10,6 +10,7 @@ public import DirichletDivisor.FrequencyLocalized.MordellAllFixed
 public import DirichletDivisor.FrequencyLocalized.QuadKLevelAuto
 public import DirichletDivisor.FrequencyLocalized.QuadKLevelChain
 public import DirichletDivisor.FrequencyLocalized.QuadErrCont
+public import DirichletDivisor.FrequencyLocalized.QuadFloorBSize
 
 @[expose] public section
 
@@ -486,6 +487,59 @@ theorem lvB_le (τ u0 β xa xb δ : ℝ) (n0 : ℤ) (N i : ℕ) (hτ : 0 < τ) (
       = 2 * Real.pi * mordellYmax (2 * τ) δ * (β * (rSub u0 β xa xb n0 (i + 1) - rSub u0 β xa xb n0 i)) := by ring
     _ ≤ 2 * Real.pi * mordellYmax (2 * τ) δ * (1 / 20) :=
         mul_le_mul_of_nonneg_left hstep (by positivity)
+    _ = _ := by ring
+
+theorem norm_bdLam (τ : ℝ) (b k : ℕ) (hτ : 0 < τ) :
+    ‖bdLam τ b k‖ = 2 / Real.sqrt (2 * τ) := by
+  unfold bdLam
+  rw [norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul, norm_div, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _)]
+  simp
+
+theorem lvB_nonneg (τ u0 β xa xb δ : ℝ) (n0 : ℤ) (i : ℕ) (hβ : 0 < β) :
+    0 ≤ lvB τ u0 β xa xb δ n0 i := by
+  have hl : 0 ≤ rSub u0 β xa xb n0 (i + 1) - rSub u0 β xa xb n0 i := by
+    linarith [rSub_mono u0 β xa xb n0 i hβ]
+  unfold lvB polyBnd
+  exact Finset.sum_nonneg (fun k _ => mul_nonneg (norm_nonneg _) (pow_nonneg hl k))
+
+/-- **η-floor of a level, explicit**: band weight `W = Γ ((bmax) · 2/√(2τ) + Bmax)`. -/
+theorem lvFloorB_le_explicit (cj : Bool) (τ : ℝ) (γ : ℂ) (u0 β K xa xb δ : ℝ) (j : ℕ) (n0 : ℤ)
+    (N : ℕ) (hτ : 0 < τ) (hβ : 0 < β) (hK : 0 ≤ K) (hxab : xa ≤ xb)
+    (hℓ1 : xa ≤ ellK u0 β n0 1) (hℓN1 : ellK u0 β n0 (N - 1) ≤ xb) (Γ : ℝ) (hΓ : ‖γ‖ ≤ Γ)
+    (bmax : ℕ) (hb : ∀ i < 20 * N, (n0 + ((i / 20 : ℕ) : ℤ)).natAbs ≤ bmax) :
+    lvFloorB cj τ γ u0 β K xa xb δ j n0 N ≤
+      K ^ j * K * ((xb - xa) * (2 * Real.pi * (2 * max |xa| |xb|) ^ 2)) *
+        (Γ * ((bmax : ℝ) * (2 / Real.sqrt (2 * τ)) +
+          mordellCoeffAmp (2 * τ) δ * Real.exp (Real.pi * mordellYmax (2 * τ) δ / 10))) := by
+  have hΓ0 : 0 ≤ Γ := le_trans (norm_nonneg _) hΓ
+  have hs : 0 ≤ 2 / Real.sqrt (2 * τ) := by positivity
+  have hA : 0 ≤ mordellCoeffAmp (2 * τ) δ * Real.exp (Real.pi * mordellYmax (2 * τ) δ / 10) := by
+    have h1 := centralY_nonneg δ
+    have h2 : 0 ≤ edgeYp δ := centralY_nonneg _
+    have h3 := edgeY_nonneg (2 * τ) δ
+    unfold mordellCoeffAmp; positivity
+  apply lvFloorB_le cj τ γ u0 β K xa xb δ j n0 N hβ hK hxab _ (by positivity)
+  intro i hi
+  have hbi := hb i hi
+  have hB := lvB_le τ u0 β xa xb δ n0 N i hτ hβ hxab hℓ1 hℓN1 hi
+  have hB0 := lvB_nonneg τ u0 β xa xb δ n0 i hβ
+  have hsum : (∑ k ∈ Finset.range ((n0 + ((i / 20 : ℕ) : ℤ)).natAbs),
+      ‖γ * bdLam τ (n0 + ((i / 20 : ℕ) : ℤ)).natAbs k‖) ≤ Γ * ((bmax : ℝ) * (2 / Real.sqrt (2 * τ))) := by
+    calc _ = ∑ _k ∈ Finset.range ((n0 + ((i / 20 : ℕ) : ℤ)).natAbs), ‖γ‖ * (2 / Real.sqrt (2 * τ)) := by
+          apply Finset.sum_congr rfl; intro k _
+          rw [norm_mul, norm_bdLam _ _ _ hτ]
+      _ = ((n0 + ((i / 20 : ℕ) : ℤ)).natAbs : ℝ) * (‖γ‖ * (2 / Real.sqrt (2 * τ))) := by simp
+      _ ≤ (bmax : ℝ) * (Γ * (2 / Real.sqrt (2 * τ))) := by
+          apply mul_le_mul (by exact_mod_cast hbi) (mul_le_mul_of_nonneg_right hΓ hs)
+            (by positivity) (by positivity)
+      _ = _ := by ring
+  have hg : ‖γ‖ * |lvB τ u0 β xa xb δ n0 i| ≤ Γ * (mordellCoeffAmp (2 * τ) δ *
+      Real.exp (Real.pi * mordellYmax (2 * τ) δ / 10)) := by
+    rw [abs_of_nonneg hB0]
+    exact mul_le_mul hΓ hB hB0 hΓ0
+  calc _ ≤ Γ * ((bmax : ℝ) * (2 / Real.sqrt (2 * τ))) + Γ * (mordellCoeffAmp (2 * τ) δ *
+      Real.exp (Real.pi * mordellYmax (2 * τ) δ / 10)) := add_le_add hsum hg
     _ = _ := by ring
 
 end ThreeTen
