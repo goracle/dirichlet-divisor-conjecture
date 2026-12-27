@@ -90,5 +90,32 @@ theorem e0PoleOps_sync (σ u0 δ : ℝ) (h : u0 + 1 / 2 ≤ edgeA σ) :
   rw [if_pos h]
   unfold e0PoleOps; omega
 
+/-- `centralN` is logarithmic in `1/δ`. -/
+theorem centralN_le (δ : ℝ) : (centralN δ : ℝ) ≤ 5 * max 0 (Real.log (15 * (112 / Real.pi) / δ)) + 2 := by
+  unfold centralN centralLam
+  have h := Nat.ceil_lt_add_one (show 0 ≤ 5 * max 0 (Real.log (15 * (112 / Real.pi) / δ)) by positivity)
+  push_cast
+  linarith
+
+/-- `poleM` is logarithmic in `1/δ` and `1/σ`. -/
+theorem poleM_le (σ δ : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) :
+    (poleM σ δ : ℝ) ≤ 8 + (5 * max 0 (Real.log (15 * (112 / Real.pi) / (3 * δ / 8))) + 2) +
+      (max 0 (Real.log (12 / (δ * Real.sqrt σ))) + 1) := by
+  unfold poleM
+  have h1 : ((max (max 8 (centralN (edgeDeltaP δ))) ⌈Real.log (12 / (δ * Real.sqrt σ))⌉₊ : ℕ) : ℝ) ≤
+      (max 8 (centralN (edgeDeltaP δ)) : ℕ) + (⌈Real.log (12 / (δ * Real.sqrt σ))⌉₊ : ℕ) := by
+    exact_mod_cast max_le (Nat.le_add_right _ _) (Nat.le_add_left _ _)
+  have h2 : ((max 8 (centralN (edgeDeltaP δ)) : ℕ) : ℝ) ≤ 8 + (centralN (edgeDeltaP δ) : ℝ) := by
+    exact_mod_cast max_le (Nat.le_add_right _ _) (Nat.le_add_left _ _)
+  have h3 := centralN_le (edgeDeltaP δ)
+  have h4 : ((⌈Real.log (12 / (δ * Real.sqrt σ))⌉₊ : ℕ) : ℝ) ≤ max 0 (Real.log (12 / (δ * Real.sqrt σ))) + 1 := by
+    have := Nat.ceil_lt_add_one (show 0 ≤ max 0 (Real.log (12 / (δ * Real.sqrt σ))) from le_max_left _ _)
+    calc _ ≤ ((⌈max 0 (Real.log (12 / (δ * Real.sqrt σ)))⌉₊ : ℕ) : ℝ) := by
+          exact_mod_cast Nat.ceil_mono (le_max_right _ _)
+      _ ≤ _ := this.le
+  have e : edgeDeltaP δ = 3 * δ / 8 := rfl
+  rw [e] at h1 h2 h3 ⊢
+  linarith
+
 end ThreeTen
 end DirichletDivisor
