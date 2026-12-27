@@ -70,5 +70,78 @@ theorem pole_int_sum_le (σ s : ℝ) (n : ℕ) (hσ : 0 < σ) (hs : 0 ≤ s) (hs
       _ ≤ 3 / (2 * Real.sqrt σ) := div_le_div_of_nonneg_right h3 (by positivity)
   exact hmono.trans hfin
 
+/-- **Pole-cell Taylor series of `e_0`** (`e_0(σ,s) = ∑ E_m(σ,0) s^m`). -/
+theorem edgeE0_hasSum (σ s : ℝ) (hσ : 0 < σ) (hs : 0 ≤ s) (hsa : s ≤ Real.sqrt σ / 8) :
+    HasSum (fun m : ℕ => edgeEcoef σ 0 m * ((s : ℂ) ^ m)) (edgeEcoef σ s 0) := by
+  set F : ℕ → ℝ → ℂ := fun m y => ((-(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ))) ^ m /
+    (m.factorial : ℂ)) * mordellNum σ 0 y * ((s : ℂ) ^ m) with hF
+  have hb : 0 < Real.pi * σ := by positivity
+  have hnorm : ∀ m : ℕ, ∀ y ∈ Set.Ioi (0 : ℝ), ‖F m y‖ ≤ ((2 * Real.pi * s) ^ m / (m.factorial : ℝ)) *
+      (y ^ m * Real.exp (-(Real.pi * σ * y ^ 2))) := by
+    intro m y hy
+    have hy0 : 0 < y := hy
+    rw [hF]; simp only []
+    rw [norm_mul, norm_mul, norm_div, norm_pow, norm_neg, norm_mul, norm_mul, norm_mordellTheta_one, norm_pow]
+    simp only [mul_one, Complex.norm_natCast, Complex.norm_real, Real.norm_eq_abs]
+    have h2 : ‖(2 : ℂ) * (Real.pi : ℂ)‖ = 2 * Real.pi := by
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos]; simp
+    have hg := norm_mordellNum_le_gauss σ 0 y hσ.le le_rfl hy0.le
+    rw [h2, abs_of_pos hy0, abs_of_nonneg hs]
+    calc (2 * Real.pi * y) ^ m / (m.factorial : ℝ) * ‖mordellNum σ 0 y‖ * s ^ m
+        ≤ (2 * Real.pi * y) ^ m / (m.factorial : ℝ) * Real.exp (-(Real.pi * σ * y ^ 2)) * s ^ m := by
+          gcongr
+      _ = _ := by rw [mul_pow, mul_pow]; ring
+  have hint : ∀ m : ℕ, MeasureTheory.Integrable (F m) (MeasureTheory.volume.restrict (Set.Ioi 0)) := by
+    intro m
+    have hi := (integrableOn_pow_gauss (Real.pi * σ) hb m).const_mul ((2 * Real.pi * s) ^ m / (m.factorial : ℝ))
+    refine hi.mono' ?_ ((MeasureTheory.ae_restrict_iff' measurableSet_Ioi).2
+      (Filter.Eventually.of_forall (hnorm m)))
+    have : Measurable (F m) := by
+      rw [hF]; simp only []
+      apply Measurable.mul (Measurable.mul _ _) measurable_const
+      · fun_prop
+      · unfold mordellNum; fun_prop
+    exact this.aestronglyMeasurable
+  have hsum : Summable (fun m : ℕ => ∫ y in Set.Ioi (0 : ℝ), ‖F m y‖) := by
+    have hnn : ∀ m : ℕ, 0 ≤ ∫ y in Set.Ioi (0 : ℝ), ‖F m y‖ := fun m => by positivity
+    refine summable_of_sum_range_le (c := 3 / (2 * Real.sqrt σ)) hnn (fun n => ?_)
+    refine le_trans (Finset.sum_le_sum (fun m _ => ?_)) (pole_int_sum_le σ s n hσ hs hsa)
+    exact MeasureTheory.setIntegral_mono_on (hint m).norm
+      ((integrableOn_pow_gauss (Real.pi * σ) hb m).const_mul _) measurableSet_Ioi (hnorm m)
+  have hHS := MeasureTheory.hasSum_integral_of_summable_integral_norm hint hsum
+  have hpt : ∀ y : ℝ, ∑' m, F m y = mordellNum σ s y := by
+    intro y
+    have hx := (NormedSpace.expSeries_div_hasSum_exp (𝔸 := ℂ)
+      (-(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ)) * (s : ℂ))).mul_right (mordellNum σ 0 y)
+    have h1 : HasSum (fun m : ℕ => F m y) (mordellNum σ s y) := by
+      have e1 : (fun m : ℕ => F m y) = fun m : ℕ =>
+          ((-(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ)) * (s : ℂ)) ^ m / (m.factorial : ℂ)) *
+            mordellNum σ 0 y := by
+        funext m; rw [hF]; simp only [mul_pow]; ring
+      have e2 : NormedSpace.exp (-(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ)) * (s : ℂ)) *
+          mordellNum σ 0 y = mordellNum σ s y := by
+        rw [← Complex.exp_eq_exp_ℂ]
+        unfold mordellNum
+        rw [← Complex.exp_add]
+        congr 1
+        push_cast; ring
+      rw [e1, ← e2]; exact hx
+    exact h1.tsum_eq
+  have hmul := hHS.mul_left (2 * mordellTheta)
+  have hrhs : 2 * mordellTheta * ∫ y in Set.Ioi (0 : ℝ), ∑' m, F m y = edgeEcoef σ s 0 := by
+    unfold edgeEcoef
+    congr 1
+    refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall (fun y => ?_))
+    simp only [hpt]; simp
+  have hlhs : ∀ m : ℕ, 2 * mordellTheta * ∫ y in Set.Ioi (0 : ℝ), F m y = edgeEcoef σ 0 m * ((s : ℂ) ^ m) := by
+    intro m
+    unfold edgeEcoef
+    rw [hF]
+    simp only []
+    rw [MeasureTheory.integral_mul_const]
+    ring
+  rw [hrhs] at hmul
+  simpa only [hlhs] using hmul
+
 end ThreeTen
 end DirichletDivisor
