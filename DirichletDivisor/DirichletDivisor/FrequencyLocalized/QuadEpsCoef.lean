@@ -2,6 +2,8 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.QuadMomCoeffSize
 public import DirichletDivisor.FrequencyLocalized.QuadErrAff
+public import DirichletDivisor.FrequencyLocalized.QuadKWindowValueAll
+public import DirichletDivisor.FrequencyLocalized.QuadKWindowValueAllc
 
 @[expose] public section
 
@@ -108,6 +110,143 @@ theorem qampErr_coef (lam : ℂ) (a0 a1 a2 q0 q1 q2 c K xa xb η : ℝ) (j R m :
   · have := (hz'.add (CoefLe.const (K ^ j * K * ((xb - xa) * (1 * (2 * Real.pi * (|0 - -η| * (|xa| + |xb|) ^ 2)))))))
       |>.mul_left (norm_nonneg lam)
     simpa using this
+
+/-- Generic shape of a window ledger: weighted moment errors plus band terms plus constants. -/
+theorem window_coef (g : ℝ) (hg : 0 ≤ g) (n b : ℕ) (w a : ℕ → ℝ) (hw : ∀ k, 0 ≤ w k)
+    (E : ℕ → ℝ → ℝ → ℝ) (hE : ∀ k, CoefLe (E k) (a k) (2 * a k)) (l : ℕ → ℝ) (Q : ℕ → ℝ → ℝ → ℝ)
+    (hQ : ∀ i, CoefLe (Q i) (l i) (l i * 2)) (c : ℝ) :
+    CoefLe (fun e eA => g * (∑ k ∈ range n, w k * E k e eA) + ∑ i ∈ range b, Q i e eA + c)
+      (g * ∑ k ∈ range n, w k * a k + ∑ i ∈ range b, l i)
+      (g * ∑ k ∈ range n, w k * (2 * a k) + ∑ i ∈ range b, l i * 2) := by
+  have h1 : CoefLe (fun e eA => ∑ k ∈ range n, w k * E k e eA) (∑ k ∈ range n, w k * a k)
+      (∑ k ∈ range n, w k * (2 * a k)) :=
+    CoefLe.sum _ (fun k _ => (hE k).mul_left (hw k))
+  have h2 : CoefLe (fun e eA => ∑ i ∈ range b, Q i e eA) (∑ i ∈ range b, l i) (∑ i ∈ range b, l i * 2) :=
+    CoefLe.sum _ (fun i _ => hQ i)
+  have := ((h1.mul_left hg).add h2).add (CoefLe.const c)
+  simpa using this
+
+theorem kwinErrD_coef (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η : ℝ) (j R m b : ℕ) :
+    CoefLe (fun e eA => kwinErrD τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb e eA δ η j R m b)
+      (‖γ‖ * ∑ k ∈ range (mordellAllN (2 * τ) ((u0 + β * xa) - b) δ),
+          ‖unitPhase (q0 + b0) * mordellKCoeff τ ((u0 + β * xa) - b) β δ k‖ * (xmRho ((q1 + b1) - 2 * (-(q2 + b2)) * xa) (-(q2 + b2)) (-1) (xb - xa) ^ k * ((k + 1).factorial : ℝ)) +
+        ∑ i ∈ range b, ‖γ * bdLam τ b i‖)
+      (‖γ‖ * ∑ k ∈ range (mordellAllN (2 * τ) ((u0 + β * xa) - b) δ),
+          ‖unitPhase (q0 + b0) * mordellKCoeff τ ((u0 + β * xa) - b) β δ k‖ * (2 * (xmRho ((q1 + b1) - 2 * (-(q2 + b2)) * xa) (-(q2 + b2)) (-1) (xb - xa) ^ k * ((k + 1).factorial : ℝ))) +
+        ∑ i ∈ range b, ‖γ * bdLam τ b i‖ * 2) := by
+  have h := window_coef ‖γ‖ (norm_nonneg _) (mordellAllN (2 * τ) ((u0 + β * xa) - b) δ) b
+    (fun k => ‖unitPhase (q0 + b0) * mordellKCoeff τ ((u0 + β * xa) - b) β δ k‖)
+    (fun k => xmRho ((q1 + b1) - 2 * (-(q2 + b2)) * xa) (-(q2 + b2)) (-1) (xb - xa) ^ k * ((k + 1).factorial : ℝ)) (fun k => norm_nonneg _)
+    (fun k e eA => xmomentShiftErr 0 (q1 + b1) (-(q2 + b2)) c K xa xb e eA j k R m)
+    (fun k => xmomentShiftErr_coef 0 (q1 + b1) (-(q2 + b2)) c K xa xb j k R m)
+    (fun i => ‖γ * bdLam τ b i‖)
+    (fun i e eA => qampErr (γ * bdLam τ b i) (b0 + bdA0 τ β (u0 + β * xa) xa b i) (b1 + bdA1 τ β (u0 + β * xa) xa b i) (b2 + bdA2 τ β) q0 q1 q2 c K xa xb e eA η j R m)
+    (fun i => qampErr_coef _ _ _ _ _ _ _ _ _ _ _ _ _ _ _)
+    (K ^ j * K * ((xb - xa) * (‖γ‖ * δ)))
+  exact CoefLe.congr (fun e eA => by unfold kwinErrD; rfl) h
+
+theorem kwinErrDc_coef (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η : ℝ) (j R m b : ℕ) :
+    CoefLe (fun e eA => kwinErrDc τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb e eA δ η j R m b)
+      (‖γ‖ * ∑ k ∈ range (mordellAllN (2 * τ) ((u0 + β * xa) - b) δ),
+          ‖unitPhase (q0 + b0) * (starRingEnd ℂ) (mordellKCoeff τ ((u0 + β * xa) - b) β δ k)‖ * (xmRho ((q1 + b1) - 2 * (-(q2 + b2)) * xa) (-(q2 + b2)) (-1) (xb - xa) ^ k * ((k + 1).factorial : ℝ)) +
+        ∑ i ∈ range b, ‖γ * bdLam τ b i‖)
+      (‖γ‖ * ∑ k ∈ range (mordellAllN (2 * τ) ((u0 + β * xa) - b) δ),
+          ‖unitPhase (q0 + b0) * (starRingEnd ℂ) (mordellKCoeff τ ((u0 + β * xa) - b) β δ k)‖ * (2 * (xmRho ((q1 + b1) - 2 * (-(q2 + b2)) * xa) (-(q2 + b2)) (-1) (xb - xa) ^ k * ((k + 1).factorial : ℝ))) +
+        ∑ i ∈ range b, ‖γ * bdLam τ b i‖ * 2) := by
+  have h := window_coef ‖γ‖ (norm_nonneg _) (mordellAllN (2 * τ) ((u0 + β * xa) - b) δ) b
+    (fun k => ‖unitPhase (q0 + b0) * (starRingEnd ℂ) (mordellKCoeff τ ((u0 + β * xa) - b) β δ k)‖)
+    (fun k => xmRho ((q1 + b1) - 2 * (-(q2 + b2)) * xa) (-(q2 + b2)) (-1) (xb - xa) ^ k * ((k + 1).factorial : ℝ)) (fun k => norm_nonneg _)
+    (fun k e eA => xmomentShiftErr 0 (q1 + b1) (-(q2 + b2)) c K xa xb e eA j k R m)
+    (fun k => xmomentShiftErr_coef 0 (q1 + b1) (-(q2 + b2)) c K xa xb j k R m)
+    (fun i => ‖γ * bdLam τ b i‖)
+    (fun i e eA => qampErr (γ * bdLam τ b i) (b0 + -(bdA0 τ β (u0 + β * xa) xa b i)) (b1 + -(bdA1 τ β (u0 + β * xa) xa b i)) (b2 + -(bdA2 τ β)) q0 q1 q2 c K xa xb e eA η j R m)
+    (fun i => qampErr_coef _ _ _ _ _ _ _ _ _ _ _ _ _ _ _)
+    (K ^ j * K * ((xb - xa) * (‖γ‖ * δ)))
+  exact CoefLe.congr (fun e eA => by unfold kwinErrDc; rfl) h
+
+theorem kwinErrP_coef (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η : ℝ) (j R m b : ℕ) :
+    CoefLe (fun e eA => kwinErrP τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb e eA δ η j R m b)
+      (‖γ‖ * ∑ k ∈ range (mordellAllN (2 * τ) ((u0 + β * xb) - b) δ),
+          ‖unitPhase (-(q0 + b0)) * (starRingEnd ℂ) (mordellKCoeff τ ((u0 + β * xb) - b) (-β) δ k)‖ * (xmRho (2 * (q2 + b2) * xb - (-(q1 + b1))) (q2 + b2) (-1) (xb - xa) ^ k * ((k + 1).factorial : ℝ)) +
+        ∑ i ∈ range b, ‖γ * bdLam τ b i‖)
+      (‖γ‖ * ∑ k ∈ range (mordellAllN (2 * τ) ((u0 + β * xb) - b) δ),
+          ‖unitPhase (-(q0 + b0)) * (starRingEnd ℂ) (mordellKCoeff τ ((u0 + β * xb) - b) (-β) δ k)‖ * (2 * (xmRho (2 * (q2 + b2) * xb - (-(q1 + b1))) (q2 + b2) (-1) (xb - xa) ^ k * ((k + 1).factorial : ℝ))) +
+        ∑ i ∈ range b, ‖γ * bdLam τ b i‖ * 2) := by
+  have h := window_coef ‖γ‖ (norm_nonneg _) (mordellAllN (2 * τ) ((u0 + β * xb) - b) δ) b
+    (fun k => ‖unitPhase (-(q0 + b0)) * (starRingEnd ℂ) (mordellKCoeff τ ((u0 + β * xb) - b) (-β) δ k)‖)
+    (fun k => xmRho (2 * (q2 + b2) * xb - (-(q1 + b1))) (q2 + b2) (-1) (xb - xa) ^ k * ((k + 1).factorial : ℝ)) (fun k => norm_nonneg _)
+    (fun k e eA => xmomentReflErr 0 (-(q1 + b1)) (q2 + b2) (-c) K xa xb e eA j k R m)
+    (fun k => xmomentReflErr_coef 0 (-(q1 + b1)) (q2 + b2) (-c) K xa xb j k R m)
+    (fun i => ‖γ * bdLam τ b i‖)
+    (fun i e eA => qampErr (γ * bdLam τ b i) (b0 + bdR0 τ (-β) (u0 + β * xb) xb b i) (b1 + bdR1 τ (-β) (u0 + β * xb) xb b i) (b2 + bdR2 τ β) q0 q1 q2 c K xa xb e eA η j R m)
+    (fun i => qampErr_coef _ _ _ _ _ _ _ _ _ _ _ _ _ _ _)
+    (K ^ j * K * ((xb - xa) * (‖γ‖ * δ)))
+  exact CoefLe.congr (fun e eA => by unfold kwinErrP; rfl) h
+
+theorem kwinErrPc_coef (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η : ℝ) (j R m b : ℕ) :
+    CoefLe (fun e eA => kwinErrPc τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb e eA δ η j R m b)
+      (‖γ‖ * ∑ k ∈ range (mordellAllN (2 * τ) ((u0 + β * xb) - b) δ),
+          ‖unitPhase (-(q0 + b0)) * (starRingEnd ℂ) ((starRingEnd ℂ) (mordellKCoeff τ ((u0 + β * xb) - b) (-β) δ k))‖ * (xmRho (2 * (q2 + b2) * xb - (-(q1 + b1))) (q2 + b2) (-1) (xb - xa) ^ k * ((k + 1).factorial : ℝ)) +
+        ∑ i ∈ range b, ‖γ * bdLam τ b i‖)
+      (‖γ‖ * ∑ k ∈ range (mordellAllN (2 * τ) ((u0 + β * xb) - b) δ),
+          ‖unitPhase (-(q0 + b0)) * (starRingEnd ℂ) ((starRingEnd ℂ) (mordellKCoeff τ ((u0 + β * xb) - b) (-β) δ k))‖ * (2 * (xmRho (2 * (q2 + b2) * xb - (-(q1 + b1))) (q2 + b2) (-1) (xb - xa) ^ k * ((k + 1).factorial : ℝ))) +
+        ∑ i ∈ range b, ‖γ * bdLam τ b i‖ * 2) := by
+  have h := window_coef ‖γ‖ (norm_nonneg _) (mordellAllN (2 * τ) ((u0 + β * xb) - b) δ) b
+    (fun k => ‖unitPhase (-(q0 + b0)) * (starRingEnd ℂ) ((starRingEnd ℂ) (mordellKCoeff τ ((u0 + β * xb) - b) (-β) δ k))‖)
+    (fun k => xmRho (2 * (q2 + b2) * xb - (-(q1 + b1))) (q2 + b2) (-1) (xb - xa) ^ k * ((k + 1).factorial : ℝ)) (fun k => norm_nonneg _)
+    (fun k e eA => xmomentReflErr 0 (-(q1 + b1)) (q2 + b2) (-c) K xa xb e eA j k R m)
+    (fun k => xmomentReflErr_coef 0 (-(q1 + b1)) (q2 + b2) (-c) K xa xb j k R m)
+    (fun i => ‖γ * bdLam τ b i‖)
+    (fun i e eA => qampErr (γ * bdLam τ b i) (b0 + -(bdR0 τ (-β) (u0 + β * xb) xb b i)) (b1 + -(bdR1 τ (-β) (u0 + β * xb) xb b i)) (b2 + -(bdR2 τ β)) q0 q1 q2 c K xa xb e eA η j R m)
+    (fun i => qampErr_coef _ _ _ _ _ _ _ _ _ _ _ _ _ _ _)
+    (K ^ j * K * ((xb - xa) * (‖γ‖ * δ)))
+  exact CoefLe.congr (fun e eA => by unfold kwinErrPc; rfl) h
+
+theorem kwinErrZ_coef (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η B : ℝ) (j R m b : ℕ) :
+    CoefLe (fun e eA => kwinErrZ τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb e eA δ η B j R m b)
+      (‖γ‖ * ∑ k ∈ range (mordellAllN (2 * τ) ((u0 + β * xa) - b) δ),
+          ‖unitPhase (q0 + b0) * mordellKCoeff τ ((u0 + β * xa) - b) β δ k‖ *
+            (xmRho ((q1 + b1) - 2 * (-(-η)) * xa) (-(-η)) (-1) (xb - xa) ^ k * ((k + 1).factorial : ℝ)) +
+        ∑ i ∈ range b, ‖γ * bdLam τ b i‖)
+      (‖γ‖ * ∑ k ∈ range (mordellAllN (2 * τ) ((u0 + β * xa) - b) δ),
+          ‖unitPhase (q0 + b0) * mordellKCoeff τ ((u0 + β * xa) - b) β δ k‖ *
+            (2 * (xmRho ((q1 + b1) - 2 * (-(-η)) * xa) (-(-η)) (-1) (xb - xa) ^ k * ((k + 1).factorial : ℝ))) +
+        ∑ i ∈ range b, ‖γ * bdLam τ b i‖ * 2) := by
+  have h := window_coef ‖γ‖ (norm_nonneg _) (mordellAllN (2 * τ) ((u0 + β * xa) - b) δ) b
+    (fun k => ‖unitPhase (q0 + b0) * mordellKCoeff τ ((u0 + β * xa) - b) β δ k‖)
+    (fun k => xmRho ((q1 + b1) - 2 * (-(-η)) * xa) (-(-η)) (-1) (xb - xa) ^ k * ((k + 1).factorial : ℝ))
+    (fun k => norm_nonneg _)
+    (fun k e eA => xmomentShiftErr 0 (q1 + b1) (-(-η)) c K xa xb e eA j k R m)
+    (fun k => xmomentShiftErr_coef 0 (q1 + b1) (-(-η)) c K xa xb j k R m)
+    (fun i => ‖γ * bdLam τ b i‖)
+    (fun i e eA => qampErr (γ * bdLam τ b i) (b0 + bdA0 τ β (u0 + β * xa) xa b i) (b1 + bdA1 τ β (u0 + β * xa) xa b i) (b2 + bdA2 τ β) q0 q1 q2 c K xa xb e eA η j R m)
+    (fun i => qampErr_coef _ _ _ _ _ _ _ _ _ _ _ _ _ _ _)
+    (‖γ‖ * (K ^ j * K * ((xb - xa) * (B * (2 * Real.pi * (|0 - -η| * (|xa| + |xb|) ^ 2))))) +
+      K ^ j * K * ((xb - xa) * (‖γ‖ * δ)))
+  exact CoefLe.congr (fun e eA => by unfold kwinErrZ; ring) h
+
+theorem kwinErrZc_coef (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η B : ℝ) (j R m b : ℕ) :
+    CoefLe (fun e eA => kwinErrZc τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb e eA δ η B j R m b)
+      (‖γ‖ * ∑ k ∈ range (mordellAllN (2 * τ) ((u0 + β * xa) - b) δ),
+          ‖unitPhase (q0 + b0) * (starRingEnd ℂ) (mordellKCoeff τ ((u0 + β * xa) - b) β δ k)‖ *
+            (xmRho ((q1 + b1) - 2 * (-(-η)) * xa) (-(-η)) (-1) (xb - xa) ^ k * ((k + 1).factorial : ℝ)) +
+        ∑ i ∈ range b, ‖γ * bdLam τ b i‖)
+      (‖γ‖ * ∑ k ∈ range (mordellAllN (2 * τ) ((u0 + β * xa) - b) δ),
+          ‖unitPhase (q0 + b0) * (starRingEnd ℂ) (mordellKCoeff τ ((u0 + β * xa) - b) β δ k)‖ *
+            (2 * (xmRho ((q1 + b1) - 2 * (-(-η)) * xa) (-(-η)) (-1) (xb - xa) ^ k * ((k + 1).factorial : ℝ))) +
+        ∑ i ∈ range b, ‖γ * bdLam τ b i‖ * 2) := by
+  have h := window_coef ‖γ‖ (norm_nonneg _) (mordellAllN (2 * τ) ((u0 + β * xa) - b) δ) b
+    (fun k => ‖unitPhase (q0 + b0) * (starRingEnd ℂ) (mordellKCoeff τ ((u0 + β * xa) - b) β δ k)‖)
+    (fun k => xmRho ((q1 + b1) - 2 * (-(-η)) * xa) (-(-η)) (-1) (xb - xa) ^ k * ((k + 1).factorial : ℝ))
+    (fun k => norm_nonneg _)
+    (fun k e eA => xmomentShiftErr 0 (q1 + b1) (-(-η)) c K xa xb e eA j k R m)
+    (fun k => xmomentShiftErr_coef 0 (q1 + b1) (-(-η)) c K xa xb j k R m)
+    (fun i => ‖γ * bdLam τ b i‖)
+    (fun i e eA => qampErr (γ * bdLam τ b i) (b0 + -(bdA0 τ β (u0 + β * xa) xa b i)) (b1 + -(bdA1 τ β (u0 + β * xa) xa b i)) (b2 + -(bdA2 τ β)) q0 q1 q2 c K xa xb e eA η j R m)
+    (fun i => qampErr_coef _ _ _ _ _ _ _ _ _ _ _ _ _ _ _)
+    (‖γ‖ * (K ^ j * K * ((xb - xa) * (B * (2 * Real.pi * (|0 - -η| * (|xa| + |xb|) ^ 2))))) +
+      K ^ j * K * ((xb - xa) * (‖γ‖ * δ)))
+  exact CoefLe.congr (fun e eA => by unfold kwinErrZc; ring) h
 
 end ThreeTen
 end DirichletDivisor
