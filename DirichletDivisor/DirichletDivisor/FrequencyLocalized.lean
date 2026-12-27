@@ -213,6 +213,7 @@ import DirichletDivisor.FrequencyLocalized.AiryI2Value
 import DirichletDivisor.FrequencyLocalized.QuadI1CoefChain
 import DirichletDivisor.FrequencyLocalized.AiryWinGen
 import DirichletDivisor.FrequencyLocalized.QuadI1WindowValue
+import DirichletDivisor.FrequencyLocalized.QuadI1RegionValue
 import DirichletDivisor.FrequencyLocalized.QuadPhaseLeadFinal
 import DirichletDivisor.FrequencyLocalized.QuadXPowRecurrence
 import DirichletDivisor.FrequencyLocalized.QuadOuterXPowStep
