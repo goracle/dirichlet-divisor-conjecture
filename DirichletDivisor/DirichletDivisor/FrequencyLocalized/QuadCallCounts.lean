@@ -59,5 +59,41 @@ theorem phase1Calls_le (nL L N : ℕ) (C : ℕ × ℕ) (S : ℕ) (hn : nL ≤ S)
   · constructor <;> simp only [] <;> nlinarith
   · subst s0; simp at *; omega
 
+/-- Calls of one window: `M = mordellAllN` Mordell moments of orders `0..M-1` plus `b` band terms. -/
+def windowCalls (M b : ℕ) : ℕ × ℕ :=
+  (∑ k ∈ Finset.range M, (xmomentCalls k).1 + b * qampCalls.1,
+   ∑ k ∈ Finset.range M, (xmomentCalls k).2 + b * qampCalls.2)
+
+theorem windowCalls_le (M b S : ℕ) (hM : M ≤ S) (hb : b ≤ S) :
+    (windowCalls M b).1 ≤ S * S + 2 * S ∧ (windowCalls M b).2 ≤ 2 * (S * S + 2 * S) := by
+  have h1 : ∑ k ∈ Finset.range M, (xmomentCalls k).1 ≤ M * (M + 1) := by
+    calc ∑ k ∈ Finset.range M, (xmomentCalls k).1 ≤ ∑ _k ∈ Finset.range M, (M + 1) := by
+          apply Finset.sum_le_sum; intro k hk
+          have := Finset.mem_range.1 hk
+          simp only [xmomentCalls]; omega
+      _ = M * (M + 1) := by simp
+  have h2 : ∑ k ∈ Finset.range M, (xmomentCalls k).2 ≤ 2 * (M * (M + 1)) := by
+    calc ∑ k ∈ Finset.range M, (xmomentCalls k).2 ≤ ∑ _k ∈ Finset.range M, (2 * (M + 1)) := by
+          apply Finset.sum_le_sum; intro k hk
+          have := Finset.mem_range.1 hk
+          simp only [xmomentCalls]; omega
+      _ = 2 * (M * (M + 1)) := by simp; ring
+  have hMM : M * (M + 1) ≤ S * (S + 1) := Nat.mul_le_mul hM (by omega)
+  have q1 : qampCalls.1 = 1 := rfl
+  have q2 : qampCalls.2 = 2 := rfl
+  unfold windowCalls
+  rw [q1, q2]
+  constructor <;> simp only [] <;> nlinarith
+
+/-- **Polynomial call count** of the Phase 1 value in the size `S` of all counting parameters. -/
+theorem phase1Calls_poly (nL L N M b S : ℕ) (hn : nL ≤ S) (hL : L ≤ S) (hN : N ≤ S) (hM : M ≤ S)
+    (hb : b ≤ S) :
+    (phase1Calls nL L N (windowCalls M b)).1 ≤ 2 * (S * S + 2 * S) + 40 * (2 * (S * S + 2 * S)) ^ 4 ∧
+    (phase1Calls nL L N (windowCalls M b)).2 ≤ 2 * (2 * (S * S + 2 * S)) + 40 * (2 * (S * S + 2 * S)) ^ 4 := by
+  obtain ⟨h1, h2⟩ := windowCalls_le M b S hM hb
+  have hS : S ≤ 2 * (S * S + 2 * S) := by nlinarith
+  exact phase1Calls_le nL L N _ (2 * (S * S + 2 * S)) (hn.trans hS) (hL.trans hS) (hN.trans hS)
+    (by omega) (by omega)
+
 end ThreeTen
 end DirichletDivisor
