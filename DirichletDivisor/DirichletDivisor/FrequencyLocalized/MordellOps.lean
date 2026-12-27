@@ -63,5 +63,32 @@ theorem schedOps_le_of {L W N Nd nr : ℕ} {B : ℕ} (h : levelOps W N Nd nr ≤
   have := Nat.mul_le_mul_left (2 * L) h
   omega
 
+/-- Pole-cell `e_0`: `n` series terms, each a Γ-ratio step and a multiply (`40` ops/term), `+ 20`. -/
+def e0PoleOps (n : ℕ) : ℕ := 40 * n + 20
+
+/-- Dyadic-cell `e_0`: `N` Riemann nodes, each a complex exponential (`100` ops/node), `+ 20`. -/
+def e0DyadicOps (N : ℕ) : ℕ := 100 * N + 20
+
+/-- The `E`-recurrence for `n` coefficients after `e_0`: `20` ops per step (`A(k+2)e_{k+2}=…`). -/
+def edgeERecOps (n : ℕ) : ℕ := 20 * n + 20
+
+/-- Total ops of the `E`-part of one edge window of degree `n`: `e_0` (worse regime) + recurrence. -/
+def edgeEOps (n nPole nDy : ℕ) : ℕ := max (e0PoleOps nPole) (e0DyadicOps nDy) + edgeERecOps n
+
+theorem edgeEOps_mono {n n' p p' d d' : ℕ} (hn : n ≤ n') (hp : p ≤ p') (hd : d ≤ d') :
+    edgeEOps n p d ≤ edgeEOps n' p' d' := by
+  unfold edgeEOps e0PoleOps e0DyadicOps edgeERecOps
+  have : max (40 * p + 20) (100 * d + 20) ≤ max (40 * p' + 20) (100 * d' + 20) :=
+    max_le_max (by omega) (by omega)
+  omega
+
+/-- **Sync**: the pole-cell series length is the value definition's `poleM`-based degree
+(`edgeSelN = 2 * poleM` in the pole cell), so `e0PoleOps` loops over at most `edgeSelN` terms. -/
+theorem e0PoleOps_sync (σ u0 δ : ℝ) (h : u0 + 1 / 2 ≤ edgeA σ) :
+    e0PoleOps (poleM σ δ) ≤ e0PoleOps (edgeSelN σ u0 δ) := by
+  unfold edgeSelN
+  rw [if_pos h]
+  unfold e0PoleOps; omega
+
 end ThreeTen
 end DirichletDivisor
