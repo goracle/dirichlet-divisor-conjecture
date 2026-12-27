@@ -8,6 +8,8 @@ public import DirichletDivisor.FrequencyLocalized.MordellPeeledQuad
 public import DirichletDivisor.FrequencyLocalized.MordellPeeledEval
 public import DirichletDivisor.FrequencyLocalized.MordellAllFixed
 public import DirichletDivisor.FrequencyLocalized.QuadKLevelAuto
+public import DirichletDivisor.FrequencyLocalized.QuadKLevelChain
+public import DirichletDivisor.FrequencyLocalized.QuadErrCont
 
 @[expose] public section
 
@@ -435,6 +437,56 @@ theorem polyBnd_le (τ u0 β δ w : ℝ) (n : ℕ) (hτ : 0 < τ) (hw : 0 ≤ w)
         rw [Finset.mul_sum]
     _ ≤ mordellCoeffAmp (2 * τ) δ * Real.exp (a * w) :=
         mul_le_mul_of_nonneg_left (Real.sum_le_exp_of_nonneg (by positivity) n) hA
+
+theorem abs_intB (n : ℤ) (β : ℝ) : |intB n β| = |β| := by
+  unfold intB; split_ifs <;> simp
+
+theorem intU_branch (n : ℤ) (u0 β x : ℝ) (h : |u0 + β * x - (n : ℝ)| ≤ 1 / 2) :
+    |(intU n u0 + intB n β * x) - ((n.natAbs : ℕ) : ℝ)| ≤ 1 / 2 := by
+  unfold intU intB
+  split_ifs with hn
+  · have : ((n.natAbs : ℕ) : ℝ) = (n : ℝ) := by
+      rw [← Int.cast_natCast, Int.natAbs_of_nonneg hn]
+    rw [this]; exact h
+  · have h2 : ((n.natAbs : ℕ) : ℝ) = -(n : ℝ) := by
+      rw [← Int.cast_natCast, Int.ofNat_natAbs_of_nonpos (not_le.1 hn).le, Int.cast_neg]
+    rw [h2, ← abs_neg]
+    convert h using 2; ring
+
+/-- **Window polynomial magnitude**: `lvB ≤ A e^{π Ymax / 10}` on every window of a level. -/
+theorem lvB_le (τ u0 β xa xb δ : ℝ) (n0 : ℤ) (N i : ℕ) (hτ : 0 < τ) (hβ : 0 < β) (hxab : xa ≤ xb)
+    (hℓ1 : xa ≤ ellK u0 β n0 1) (hℓN1 : ellK u0 β n0 (N - 1) ≤ xb) (hi : i < 20 * N) :
+    lvB τ u0 β xa xb δ n0 i ≤
+      mordellCoeffAmp (2 * τ) δ * Real.exp (Real.pi * mordellYmax (2 * τ) δ / 10) := by
+  unfold lvB
+  have hbr := rSub_branch u0 β xa xb n0 N i hβ hxab hℓ1 hℓN1 hi (rSub u0 β xa xb n0 i) le_rfl
+    (rSub_mono u0 β xa xb n0 i hβ)
+  have hu := intU_branch (n0 + ((i / 20 : ℕ) : ℤ)) u0 β _ hbr
+  have hlen : 0 ≤ rSub u0 β xa xb n0 (i + 1) - rSub u0 β xa xb n0 i := by
+    linarith [rSub_mono u0 β xa xb n0 i hβ]
+  refine (polyBnd_le τ _ _ δ _ _ hτ hlen hu).trans ?_
+  apply mul_le_mul_of_nonneg_left _ (by
+    unfold mordellCoeffAmp
+    have h1 := centralY_nonneg δ
+    have h2 : 0 ≤ edgeYp δ := centralY_nonneg _
+    have h3 := edgeY_nonneg (2 * τ) δ
+    linarith)
+  apply Real.exp_le_exp.2
+  rw [abs_intB, abs_of_pos hβ]
+  have hY : 0 ≤ mordellYmax (2 * τ) δ := by
+    unfold mordellYmax; exact le_trans (centralY_nonneg δ) (le_max_left _ _)
+  have hstep : β * (rSub u0 β xa xb n0 (i + 1) - rSub u0 β xa xb n0 i) ≤ 1 / 20 := by
+    rw [rSub_succ]
+    have h1 := pClamp_step u0 β xa xb n0 (i / 20) hβ hxab
+    have : β * (pClamp u0 β xa xb n0 (i / 20 + 1) - pClamp u0 β xa xb n0 (i / 20)) ≤ 1 := by
+      calc _ ≤ β * (1 / β) := mul_le_mul_of_nonneg_left h1 hβ.le
+        _ = 1 := by field_simp
+    nlinarith
+  calc 2 * Real.pi * β * mordellYmax (2 * τ) δ * (rSub u0 β xa xb n0 (i + 1) - rSub u0 β xa xb n0 i)
+      = 2 * Real.pi * mordellYmax (2 * τ) δ * (β * (rSub u0 β xa xb n0 (i + 1) - rSub u0 β xa xb n0 i)) := by ring
+    _ ≤ 2 * Real.pi * mordellYmax (2 * τ) δ * (1 / 20) :=
+        mul_le_mul_of_nonneg_left hstep (by positivity)
+    _ = _ := by ring
 
 end ThreeTen
 end DirichletDivisor
