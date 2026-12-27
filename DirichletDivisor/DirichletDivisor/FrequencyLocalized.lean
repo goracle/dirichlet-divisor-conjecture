@@ -255,6 +255,7 @@ import DirichletDivisor.FrequencyLocalized.QuadDyadicFarValue
 import DirichletDivisor.FrequencyLocalized.QuadSweepValue
 import DirichletDivisor.FrequencyLocalized.QuadRegionValue
 import DirichletDivisor.FrequencyLocalized.QuadLbValue
+import DirichletDivisor.FrequencyLocalized.QuadLbBound
 import DirichletDivisor.FrequencyLocalized.QuadPhaseLeadFinal
 import DirichletDivisor.FrequencyLocalized.QuadXPowRecurrence
 import DirichletDivisor.FrequencyLocalized.QuadOuterXPowStep
