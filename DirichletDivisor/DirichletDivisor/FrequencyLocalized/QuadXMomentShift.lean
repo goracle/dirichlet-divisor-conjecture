@@ -88,5 +88,59 @@ theorem xmoment_outer_shifted (η α β θ c K xa xb δ : ℝ) (j r : ℕ)
   rw [hfun, intervalIntegral.integral_const_mul, ← mul_sub, norm_mul, hec1, one_mul]
   exact hv
 
+theorem quadPhase_sub_shift (a β xb t : ℝ) :
+    quadPhase a β ((xb - t : ℝ) : ℂ) =
+      quadPhase a β (xb : ℂ) * quadPhase (2 * β * xb - a) β (t : ℂ) := by
+  unfold quadPhase
+  rw [← Complex.exp_add]
+  congr 1
+  push_cast
+  ring
+
+/-- The reflected window: weight `(xb - x)^r` on `[xa, xb]` with a *positive* slope parameter `θ > 0`. -/
+theorem xmoment_outer_reflected (η α β θ c K xa xb δ : ℝ) (j r : ℕ)
+    (hβ : 0 < β) (hK : 0 ≤ K) (hxab : xa ≤ xb) (hθ : 0 < θ) (hδ : 0 < δ) :
+    ∃ v : ℂ, ‖(∫ y in (0 : ℝ)..K, airyPhaseTerm c 0 η 0 j y *
+        ∫ x in xa..xb, ((xb - x : ℝ) : ℂ) ^ r * quadPhase (α - θ * y) β (x : ℂ)) - v‖ ≤ δ := by
+  set ec : ℂ := Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α * xb - β * xb ^ 2 : ℝ) : ℂ)) with hec
+  have hec1 : ‖ec‖ = 1 := norm_exp_two_pi_I_mul_real _
+  obtain ⟨v, hv⟩ := xmoment_outer_approx (η - θ * xb) (2 * β * xb - α) β (-θ) c K (xb - xa) δ j r
+    hβ hK (by linarith) (by linarith) hδ
+  refine ⟨ec * v, ?_⟩
+  have hinner : ∀ y : ℝ, airyPhaseTerm c 0 η 0 j y *
+        (∫ x in xa..xb, ((xb - x : ℝ) : ℂ) ^ r * quadPhase (α - θ * y) β (x : ℂ)) =
+      ec * (airyPhaseTerm c 0 (η - θ * xb) 0 j y *
+        ∫ x in (0 : ℝ)..(xb - xa), (x : ℂ) ^ r *
+          quadPhase ((2 * β * xb - α) - (-θ) * y) β (x : ℂ)) := by
+    intro y
+    have h1 : (∫ x in xa..xb, ((xb - x : ℝ) : ℂ) ^ r * quadPhase (α - θ * y) β (x : ℂ)) =
+        quadPhase (α - θ * y) β (xb : ℂ) *
+          ∫ x in (0 : ℝ)..(xb - xa), (x : ℂ) ^ r *
+            quadPhase (2 * β * xb - (α - θ * y)) β (x : ℂ) := by
+      have := intervalIntegral.integral_comp_sub_left
+        (fun t : ℝ => (t : ℂ) ^ r * quadPhase (α - θ * y) β ((xb - t : ℝ) : ℂ)) (a := xa) (b := xb) xb
+      simp only [sub_self, sub_sub_cancel] at this
+      rw [this, ← intervalIntegral.integral_const_mul]
+      refine intervalIntegral.integral_congr (fun x _ => ?_)
+      show _ = _
+      rw [quadPhase_sub_shift]
+      ring
+    rw [h1]
+    have h2 : airyPhaseTerm c 0 η 0 j y * quadPhase (α - θ * y) β (xb : ℂ) =
+        ec * airyPhaseTerm c 0 (η - θ * xb) 0 j y := by
+      rw [airy_mul_quadPhase_edge, airyPhaseTerm_const_factor c 0 (η - θ * xb) (α * xb - β * xb ^ 2)]
+    calc _ = (airyPhaseTerm c 0 η 0 j y * quadPhase (α - θ * y) β (xb : ℂ)) *
+          ∫ x in (0 : ℝ)..(xb - xa), (x : ℂ) ^ r *
+            quadPhase (2 * β * xb - (α - θ * y)) β (x : ℂ) := by ring
+      _ = _ := by
+          rw [h2, show 2 * β * xb - (α - θ * y) = (2 * β * xb - α) - (-θ) * y by ring]; ring
+  have hfun : (fun y : ℝ => airyPhaseTerm c 0 η 0 j y *
+        ∫ x in xa..xb, ((xb - x : ℝ) : ℂ) ^ r * quadPhase (α - θ * y) β (x : ℂ)) =
+      fun y => ec * (airyPhaseTerm c 0 (η - θ * xb) 0 j y *
+        ∫ x in (0 : ℝ)..(xb - xa), (x : ℂ) ^ r *
+          quadPhase ((2 * β * xb - α) - (-θ) * y) β (x : ℂ)) := funext hinner
+  rw [hfun, intervalIntegral.integral_const_mul, ← mul_sub, norm_mul, hec1, one_mul]
+  exact hv
+
 end ThreeTen
 end DirichletDivisor
