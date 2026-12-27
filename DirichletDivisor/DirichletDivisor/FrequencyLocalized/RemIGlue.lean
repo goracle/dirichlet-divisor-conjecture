@@ -60,5 +60,25 @@ theorem remI_partition_value (c K : ℝ) (j : ℕ) (xa w q0 q1 q2 : ℝ) (G : �
   rw [remI_partition c K j xa w q0 q1 q2 G hG n, ← Finset.sum_sub_distrib]
   exact (norm_sum_le _ _).trans (Finset.sum_le_sum h)
 
+
+/-- A partition of `[p 0, p n]` at arbitrary breakpoints. -/
+theorem remI_chain (c K : ℝ) (j : ℕ) (q0 q1 q2 : ℝ) (G : ℝ → ℂ) (hG : Continuous G)
+    (p : ℕ → ℝ) (n : ℕ) :
+    remI c K j (p 0) (p n) q0 q1 q2 G = ∑ i ∈ range n, remI c K j (p i) (p (i + 1)) q0 q1 q2 G := by
+  induction n with
+  | zero =>
+    simp only [Finset.sum_range_zero]
+    unfold remI
+    simp
+  | succ n ih =>
+    rw [Finset.sum_range_succ, ← ih, remI_split c K j (p 0) (p n) (p (n + 1)) q0 q1 q2 G hG]
+
+theorem remI_chain_value (c K : ℝ) (j : ℕ) (q0 q1 q2 : ℝ) (G : ℝ → ℂ) (hG : Continuous G)
+    (p : ℕ → ℝ) (n : ℕ) (V : ℕ → ℂ) (E : ℕ → ℝ)
+    (h : ∀ i ∈ range n, ‖remI c K j (p i) (p (i + 1)) q0 q1 q2 G - V i‖ ≤ E i) :
+    ‖remI c K j (p 0) (p n) q0 q1 q2 G - ∑ i ∈ range n, V i‖ ≤ ∑ i ∈ range n, E i := by
+  rw [remI_chain c K j q0 q1 q2 G hG p n, ← Finset.sum_sub_distrib]
+  exact (norm_sum_le _ _).trans (Finset.sum_le_sum h)
+
 end ThreeTen
 end DirichletDivisor
