@@ -60,5 +60,36 @@ theorem mordellMoment_all_fixed (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤
     rwa [show (((-u0 + -β * x : ℝ)) : ℂ) = -(((u0 + β * x : ℝ)) : ℂ) by push_cast; ring,
       mordellMomentC_neg] at this
 
+/-- Explicit kernel coefficients: `mordellK τ = conj (θ · M₀(2τ, ·))`. -/
+noncomputable def mordellKCoeff (τ u0 β δ : ℝ) (k : ℕ) : ℂ :=
+  (starRingEnd ℂ) (mordellTheta * mordellAllCoeff (2 * τ) u0 β δ k)
+
+theorem mordellK_all_fixed (τ u0 β w δ : ℝ) (hτ : 0 < τ) (hw : 0 ≤ w)
+    (hs : |β| * w ≤ 1 / 20) (hseg : ∀ x : ℝ, 0 ≤ x → x ≤ w → |u0 + β * x| ≤ 1 / 2) (hδ : 0 < δ) :
+    ∀ x : ℝ, 0 ≤ x → x ≤ w →
+      ‖mordellK τ (u0 + β * x) -
+        ∑ k ∈ range (mordellAllN (2 * τ) u0 δ), mordellKCoeff τ u0 β δ k * (x : ℂ) ^ k‖ ≤ δ := by
+  intro x hx0 hxw
+  have h1 := mordellMoment_all_fixed (2 * τ) u0 β w δ (by linarith) hw hs hseg hδ x hx0 hxw
+  have hM := mordellMomentC_eq_conj_K τ (u0 + β * x)
+  have hK : mordellK τ (u0 + β * x) = (starRingEnd ℂ) (mordellTheta *
+      mordellMomentC (2 * τ) (((u0 + β * x : ℝ)) : ℂ)) := by
+    have h2 : mordellTheta * mordellMomentC (2 * τ) (((u0 + β * x : ℝ)) : ℂ) =
+        (starRingEnd ℂ) (mordellK τ (u0 + β * x)) := by
+      have : mordellTheta * (starRingEnd ℂ) mordellTheta = 1 := by
+        rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, norm_mordellTheta_one]; simp
+      rw [hM, ← mul_assoc, this, one_mul]
+    rw [h2, Complex.conj_conj]
+  rw [hK]
+  have hsum : ∑ k ∈ range (mordellAllN (2 * τ) u0 δ), mordellKCoeff τ u0 β δ k * (x : ℂ) ^ k =
+      (starRingEnd ℂ) (mordellTheta * ∑ k ∈ range (mordellAllN (2 * τ) u0 δ),
+        mordellAllCoeff (2 * τ) u0 β δ k * (x : ℂ) ^ k) := by
+    rw [Finset.mul_sum, map_sum]
+    refine Finset.sum_congr rfl (fun k _ => ?_)
+    simp only [mordellKCoeff, map_mul, map_pow, Complex.conj_ofReal]
+    ring
+  rw [hsum, ← map_sub, Complex.norm_conj, ← mul_sub, norm_mul, norm_mordellTheta_one, one_mul]
+  exact h1
+
 end ThreeTen
 end DirichletDivisor
