@@ -716,5 +716,161 @@ theorem edge_pole_taylor (σ t : ℝ) (m : ℕ) (hσ : 0 < σ) (ht : |t| ≤ 1 /
   rw [this]
   exact (norm_add_le _ _).trans (add_le_add hE hR)
 
+theorem norm_mordellNum_le_gauss (σ s y : ℝ) (hσ : 0 ≤ σ) (hs : 0 ≤ s) (hy : 0 ≤ y) :
+    ‖mordellNum σ s y‖ ≤ Real.exp (-(Real.pi * σ * y ^ 2)) := by
+  rw [norm_mordellNum]
+  apply Real.exp_le_exp.2
+  have : 0 ≤ 2 * Real.pi * s * (Real.sqrt 2 / 2) * y := by positivity
+  linarith
+
+theorem integrableOn_pow_mordellNum (σ s : ℝ) (hσ : 0 < σ) (hs : 0 ≤ s) (k : ℕ) :
+    IntegrableOn (fun y : ℝ => (y : ℂ) ^ k * mordellNum σ s y) (Ioi 0) := by
+  have hb := integrableOn_pow_gauss (Real.pi * σ) (by positivity) k
+  refine hb.mono' ?_ ((ae_restrict_iff' measurableSet_Ioi).2 (Filter.Eventually.of_forall (fun y hy => ?_)))
+  · exact ((Continuous.aestronglyMeasurable (by fun_prop))).mul
+      (integrable_mordellNum σ s hσ).aestronglyMeasurable.restrict
+  · have hy0 : 0 ≤ y := le_of_lt hy
+    rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hy0]
+    exact mul_le_mul_of_nonneg_left (norm_mordellNum_le_gauss σ s y hσ.le hs hy0) (by positivity)
+
+theorem hasDerivAt_mordellNum_y (σ s y : ℝ) :
+    HasDerivAt (fun y : ℝ => mordellNum σ s y)
+      (mordellNum σ s y * (-(2 * (Real.pi * σ : ℝ) : ℂ) * (y : ℂ) - ((2 * Real.pi * s : ℝ) : ℂ) * mordellTheta)) y := by
+  unfold mordellNum
+  have h1 : HasDerivAt (fun y : ℝ => (y : ℂ)) 1 y := (hasDerivAt_id y).ofReal_comp
+  have h2 := ((h1.pow 2).const_mul (-((Real.pi * σ : ℝ) : ℂ))).add (h1.const_mul (-(((2 * Real.pi * s : ℝ) : ℂ) * mordellTheta)))
+  have h3 := (h2.add_const (0 : ℂ)).cexp
+  convert h3 using 1
+  simp; ring
+
+/-- Half-line moments of the Mordell numerator. -/
+noncomputable def edgeMoment (σ s : ℝ) (k : ℕ) : ℂ :=
+  ∫ y in Ioi (0 : ℝ), (y : ℂ) ^ k * mordellNum σ s y
+
+theorem tendsto_pow_mordellNum (σ s : ℝ) (hσ : 0 < σ) (hs : 0 ≤ s) (j : ℕ) :
+    Filter.Tendsto (fun y : ℝ => (y : ℂ) ^ j * mordellNum σ s y) Filter.atTop (nhds 0) := by
+  rw [tendsto_zero_iff_norm_tendsto_zero]
+  have hb : 0 < Real.pi * σ := by positivity
+  have h1 := Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero j
+  refine squeeze_zero' (Filter.Eventually.of_forall (fun _ => norm_nonneg _)) ?_ h1
+  filter_upwards [Filter.eventually_ge_atTop (1 / (Real.pi * σ)), Filter.eventually_ge_atTop (0 : ℝ)]
+    with y hy hy0
+  rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hy0]
+  refine mul_le_mul_of_nonneg_left ((norm_mordellNum_le_gauss σ s y hσ.le hs hy0).trans ?_) (by positivity)
+  apply Real.exp_le_exp.2
+  have : 1 ≤ Real.pi * σ * y := by rwa [div_le_iff₀ hb, mul_comm] at hy
+  nlinarith
+
+theorem mordell_ibp (σ s : ℝ) (hσ : 0 < σ) (hs : 0 ≤ s) (j : ℕ) :
+    (j : ℂ) * edgeMoment σ s (j - 1) -
+      (2 * (Real.pi * σ : ℝ) : ℂ) * edgeMoment σ s (j + 1) -
+      ((2 * Real.pi * s : ℝ) : ℂ) * mordellTheta * edgeMoment σ s j = -(0 : ℂ) ^ j := by
+  set A : ℂ := (2 * (Real.pi * σ : ℝ) : ℂ) with hA
+  set B : ℂ := ((2 * Real.pi * s : ℝ) : ℂ) * mordellTheta with hB
+  have hderiv : ∀ y ∈ Ici (0 : ℝ), HasDerivAt (fun y : ℝ => (y : ℂ) ^ j * mordellNum σ s y)
+      ((j : ℂ) * (y : ℂ) ^ (j - 1) * mordellNum σ s y +
+        (y : ℂ) ^ j * (mordellNum σ s y * (-A * (y : ℂ) - B))) y := by
+    intro y _
+    have h1 : HasDerivAt (fun y : ℝ => (y : ℂ)) 1 y := (hasDerivAt_id y).ofReal_comp
+    have h2 := (h1.pow j).mul (hasDerivAt_mordellNum_y σ s y)
+    convert h2 using 1
+    simp [hA, hB]
+  have hint : IntegrableOn (fun y : ℝ => (j : ℂ) * (y : ℂ) ^ (j - 1) * mordellNum σ s y +
+        (y : ℂ) ^ j * (mordellNum σ s y * (-A * (y : ℂ) - B))) (Ioi 0) := by
+    have i0 := (integrableOn_pow_mordellNum σ s hσ hs (j - 1)).const_mul (j : ℂ)
+    have i1 := (integrableOn_pow_mordellNum σ s hσ hs (j + 1)).const_mul (-A)
+    have i2 := (integrableOn_pow_mordellNum σ s hσ hs j).const_mul (-B)
+    have i3 : IntegrableOn (fun y : ℝ => (j : ℂ) * ((y : ℂ) ^ (j - 1) * mordellNum σ s y) +
+        (-A * ((y : ℂ) ^ (j + 1) * mordellNum σ s y) + -B * ((y : ℂ) ^ j * mordellNum σ s y))) (Ioi 0) :=
+      i0.add (i1.add i2)
+    refine i3.congr_fun (fun y _ => ?_) measurableSet_Ioi
+    simp only; ring
+  have := integral_Ioi_of_hasDerivAt_of_tendsto' hderiv hint (tendsto_pow_mordellNum σ s hσ hs j)
+  have hN0 : mordellNum σ s 0 = 1 := by simp [mordellNum]
+  rw [Complex.ofReal_zero, hN0, mul_one] at this
+  have i0 := (integrableOn_pow_mordellNum σ s hσ hs (j - 1)).const_mul (j : ℂ)
+  have i1 := (integrableOn_pow_mordellNum σ s hσ hs (j + 1)).const_mul (-A)
+  have i2 := (integrableOn_pow_mordellNum σ s hσ hs j).const_mul (-B)
+  have e : ∫ x in Ioi (0 : ℝ), ((j : ℂ) * (x : ℂ) ^ (j - 1) * mordellNum σ s x +
+      (x : ℂ) ^ j * (mordellNum σ s x * (-A * (x : ℂ) - B))) =
+      (j : ℂ) * edgeMoment σ s (j - 1) + (-A * edgeMoment σ s (j + 1) + -B * edgeMoment σ s j) := by
+    unfold edgeMoment
+    rw [← integral_const_mul, ← integral_const_mul, ← integral_const_mul,
+      ← integral_add i1 i2]
+    have i12 : IntegrableOn (fun x : ℝ => -A * ((x : ℂ) ^ (j + 1) * mordellNum σ s x) +
+        -B * ((x : ℂ) ^ j * mordellNum σ s x)) (Ioi 0) := i1.add i2
+    rw [← integral_add i0 i12]
+    exact setIntegral_congr_fun measurableSet_Ioi (fun y _ => by ring)
+  rw [e] at this
+  linear_combination this
+
+theorem edgeEcoef_eq_moment (σ s : ℝ) (k : ℕ) :
+    edgeEcoef σ s k = 2 * mordellTheta * ((-(2 * (Real.pi : ℂ) * mordellTheta)) ^ k /
+      (k.factorial : ℂ)) * edgeMoment σ s k := by
+  unfold edgeEcoef edgeMoment
+  have h : ∫ y in Ioi (0 : ℝ), ((-(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ))) ^ k /
+      (k.factorial : ℂ)) * mordellNum σ s y =
+      ((-(2 * (Real.pi : ℂ) * mordellTheta)) ^ k / (k.factorial : ℂ)) *
+        ∫ y in Ioi (0 : ℝ), (y : ℂ) ^ k * mordellNum σ s y := by
+    rw [← MeasureTheory.integral_const_mul]
+    refine MeasureTheory.setIntegral_congr_fun (measurableSet_Ioi (a := (0 : ℝ))) (fun y _ => ?_)
+    rw [show -(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ)) =
+      (-(2 * (Real.pi : ℂ) * mordellTheta)) * (y : ℂ) by ring, mul_pow]; ring
+  rw [h]; ring
+
+/-- Exact start of the `E_σ` coefficient recurrence. -/
+theorem edgeEcoef_rec0 (σ s : ℝ) (hσ : 0 < σ) (hs : 0 ≤ s) :
+    (2 * (Real.pi * σ : ℝ) : ℂ) * edgeEcoef σ s 1 +
+      ((2 * Real.pi * s : ℝ) : ℂ) * mordellTheta * (-(2 * (Real.pi : ℂ) * mordellTheta)) *
+        edgeEcoef σ s 0 = 2 * mordellTheta * (-(2 * (Real.pi : ℂ) * mordellTheta)) := by
+  have h := mordell_ibp σ s hσ hs 0
+  rw [edgeEcoef_eq_moment, edgeEcoef_eq_moment]
+  simp only [pow_zero, pow_one, Nat.factorial_zero, Nat.factorial_one, Nat.cast_one, div_one,
+    Nat.cast_zero, zero_mul, zero_sub] at h ⊢
+  have hr : (-(2 * (Real.pi : ℂ) * mordellTheta)) ≠ 0 := by
+    have : mordellTheta ≠ 0 := by unfold mordellTheta; exact Complex.exp_ne_zero _
+    simp [Real.pi_ne_zero, this]
+  rw [zero_add] at h
+  linear_combination (-(2 * mordellTheta * (-(2 * (Real.pi : ℂ) * mordellTheta)))) * h
+
+/-- Three-term recurrence for the `E_σ` Taylor coefficients (`r = -2πθ`):
+`2πσ (k+2) e_{k+2} = r² e_k - (2πsθ) r e_{k+1}`. -/
+theorem edgeEcoef_rec (σ s : ℝ) (hσ : 0 < σ) (hs : 0 ≤ s) (k : ℕ) :
+    (2 * (Real.pi * σ : ℝ) : ℂ) * ((k : ℂ) + 2) * edgeEcoef σ s (k + 2) =
+      (-(2 * (Real.pi : ℂ) * mordellTheta)) ^ 2 * edgeEcoef σ s k -
+        ((2 * Real.pi * s : ℝ) : ℂ) * mordellTheta * (-(2 * (Real.pi : ℂ) * mordellTheta)) *
+          edgeEcoef σ s (k + 1) := by
+  have h := mordell_ibp σ s hσ hs (k + 1)
+  simp only [Nat.add_sub_cancel] at h
+  rw [edgeEcoef_eq_moment, edgeEcoef_eq_moment, edgeEcoef_eq_moment]
+  set A : ℂ := (2 * (Real.pi * σ : ℝ) : ℂ) with hA
+  set B : ℂ := ((2 * Real.pi * s : ℝ) : ℂ) * mordellTheta with hB
+  set r : ℂ := -(2 * (Real.pi : ℂ) * mordellTheta) with hr
+  set θ := mordellTheta with hθ
+  set M0 := edgeMoment σ s k
+  set M1 := edgeMoment σ s (k + 1)
+  set M2 := edgeMoment σ s (k + 2)
+  have hk : (k.factorial : ℂ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos k).ne'
+  have hk1 : ((k : ℂ) + 1) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero k
+  have hk2 : ((k : ℂ) + 2) ≠ 0 := by
+    have : ((k + 2 : ℕ) : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero (k + 1)
+    simpa using this
+  have h0 : ((0 : ℂ)) ^ (k + 1) = 0 := by simp
+  rw [h0, neg_zero] at h
+  have key : A * M2 = ((k : ℂ) + 1) * M0 - B * M1 := by
+    push_cast at h
+    linear_combination (-1 : ℂ) * h
+  have f2 : ((k + 2).factorial : ℂ) = ((k : ℂ) + 2) * (((k : ℂ) + 1) * (k.factorial : ℂ)) := by
+    rw [Nat.factorial_succ, Nat.factorial_succ]; push_cast; ring
+  have f1 : ((k + 1).factorial : ℂ) = ((k : ℂ) + 1) * (k.factorial : ℂ) := by
+    rw [Nat.factorial_succ]; push_cast; ring
+  rw [f2, f1]
+  calc A * ((k : ℂ) + 2) * (2 * θ * (r ^ (k + 2) / (((k : ℂ) + 2) * (((k : ℂ) + 1) * (k.factorial : ℂ)))) * M2)
+      = 2 * θ * r ^ (k + 2) / (((k : ℂ) + 1) * (k.factorial : ℂ)) * (A * M2) := by
+        field_simp
+    _ = 2 * θ * r ^ (k + 2) / (((k : ℂ) + 1) * (k.factorial : ℂ)) * (((k : ℂ) + 1) * M0 - B * M1) := by
+        rw [key]
+    _ = _ := by field_simp; ring
+
 end ThreeTen
 end DirichletDivisor
