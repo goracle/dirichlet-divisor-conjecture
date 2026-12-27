@@ -1,0 +1,78 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.MordellCoeffSize
+
+@[expose] public section
+
+set_option linter.style.whitespace false
+
+/-!
+# Band-count sizes of the level chain
+-/
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+theorem nOf_size (u β xa xb : ℝ) (hxab : xa ≤ xb) :
+    (((nOf u β xa).natAbs : ℕ) : ℝ) + (NOf u β xa xb : ℝ) ≤
+      |u| + 3 * |β| * (|xa| + |xb|) + 4 := by
+  set y := u + β * xa + 1 / 2 with hy
+  have hf1 := Int.floor_le y
+  have hf2 := Int.lt_floor_add_one y
+  have hn : nOf u β xa = ⌊y⌋ := rfl
+  have habs : (((nOf u β xa).natAbs : ℕ) : ℝ) ≤ |y| + 1 := by
+    rw [hn, Nat.cast_natAbs, Int.cast_abs]
+    rw [abs_le]
+    constructor <;> [skip; skip] <;> cases abs_cases y <;> cases abs_cases (⌊y⌋ : ℝ) <;> linarith
+  have hN : (NOf u β xa xb : ℝ) ≤ |β| * (|xa| + |xb|) + 5 / 2 := by
+    have hnn : 0 ≤ |β| * (|xa| + |xb|) := by positivity
+    unfold NOf
+    set arg := u + β * xb + 1 / 2 - (nOf u β xa : ℝ) with harg
+    by_cases h0 : arg ≤ 0
+    · rw [Nat.ceil_eq_zero.2 h0]; simp; linarith
+    · have hc := Nat.ceil_lt_add_one (not_le.1 h0).le
+      have h1 : arg ≤ β * (xb - xa) + 3 / 2 := by
+        rw [harg, hn]; nlinarith
+      have h2 : β * (xb - xa) ≤ |β| * (|xa| + |xb|) := by
+        have : xb - xa ≤ |xa| + |xb| := by
+          linarith [le_abs_self xb, neg_abs_le xa]
+        calc β * (xb - xa) ≤ |β| * (xb - xa) := by
+              apply mul_le_mul_of_nonneg_right (le_abs_self β) (by linarith)
+          _ ≤ |β| * (|xa| + |xb|) := mul_le_mul_of_nonneg_left this (abs_nonneg _)
+      linarith
+  have hy2 : |y| ≤ |u| + |β| * |xa| + 1 / 2 := by
+    rw [hy]
+    calc |u + β * xa + 1 / 2| ≤ |u + β * xa| + |(1 / 2 : ℝ)| := abs_add_le _ _
+      _ ≤ |u| + |β * xa| + 1 / 2 := by
+          have := abs_add_le u (β * xa); rw [abs_mul] at this ⊢; norm_num; linarith
+      _ = _ := by rw [abs_mul]
+  nlinarith [abs_nonneg β, abs_nonneg xa, abs_nonneg xb, mul_nonneg (abs_nonneg β) (abs_nonneg xa),
+    mul_nonneg (abs_nonneg β) (abs_nonneg xb)]
+
+theorem div_len_le (a t n n' : ℝ) (ha : 0 ≤ a) (ht : 0 ≤ t) (hn : 0 ≤ n') (hn0 : 0 ≤ n) (h : n' ≤ 2 * n * t) :
+    a / (2 * t) * n' ≤ a * n := by
+  rcases ht.lt_or_eq with htp | ht0
+  · rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+    nlinarith [mul_le_mul_of_nonneg_left h ha]
+  · rw [← ht0]; simp; positivity
+
+theorem schedLen_real_le (s : RecipState) (n : ℕ) :
+    (schedLen s n : ℝ) ≤ 2 * (n : ℝ) * |(schedLevel s).τ' s| := by
+  unfold schedLen; exact Nat.floor_le (by positivity)
+
+/-- `|α_l| n_l ≤ |α_0| n_0`. -/
+theorem alpha_len_le (s0 : RecipState) (n0 l : ℕ) :
+    |(schedStates s0 l).2.1| * (schedLens s0 n0 l : ℝ) ≤ |s0.2.1| * n0 := by
+  induction l with
+  | zero => simp [schedStates, schedLens]
+  | succ l ih =>
+    have e : (schedStates s0 (l + 1)).2.1 =
+        (schedStates s0 l).2.1 / (2 * |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) := rfl
+    have hs : (schedLens s0 n0 (l + 1) : ℝ) = (schedLen (schedStates s0 l) (schedLens s0 n0 l) : ℝ) := rfl
+    rw [e, hs, abs_div, abs_mul, abs_abs, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+    refine le_trans ?_ ih
+    exact div_len_le _ _ _ _ (abs_nonneg _) (abs_nonneg _) (Nat.cast_nonneg _)
+      (Nat.cast_nonneg _) (schedLen_real_le _ _)
+
+end ThreeTen
+end DirichletDivisor
