@@ -783,5 +783,38 @@ theorem zeroErr_coef_sized (cj : Bool) (τ : ℝ) (γ : ℂ) (b0 b1 b2 u q0 q1 q
   · exact kwinErrAllc_coef_sized τ γ b0 b1 b2 _ _ q0 q1 q2 c K xa xb δ η _ j R m _ hτ hδ (hu xa) (hu xb)
   · exact kwinErrAll_coef_sized τ γ b0 b1 b2 _ _ q0 q1 q2 c K xa xb δ η _ j R m _ hτ hδ (hu xa) (hu xb)
 
+theorem ktErr_coef_sized (τ : ℝ) (t : KTd) (q0 q1 q2 c K xa xb δ η : ℝ) (j R m : ℕ) (S M : ℝ) (hS0 : 0 ≤ S)
+    (hM1 : 0 < t.β → (((csOf τ).W * NOf t.u0 t.β xa xb : ℕ) : ℝ) ≤ M)
+    (hM2 : ¬ 0 < t.β → t.β < 0 → (((csOf τ).W * NOf (-t.u0) (-t.β) xa xb : ℕ) : ℝ) ≤ M) (hM3 : 1 ≤ M)
+    (hτ : 0 < τ) (hδ : 0 < δ) (hxab : xa ≤ xb)
+    (h1 : 0 < t.β → ∀ i ∈ range ((csOf τ).W * NOf t.u0 t.β xa xb),
+      winSz3 τ t.γ t.b1 t.b2 q1 q2 (intB (nOf t.u0 t.β xa + ((i / (csOf τ).W : ℕ) : ℤ)) t.β) η δ
+        (rSub (csOf τ) t.u0 t.β xa xb (nOf t.u0 t.β xa) i) (rSub (csOf τ) t.u0 t.β xa xb (nOf t.u0 t.β xa) (i + 1))
+        (nOf t.u0 t.β xa + ((i / (csOf τ).W : ℕ) : ℤ)).natAbs ≤ S)
+    (h2 : ¬ 0 < t.β → t.β < 0 → ∀ i ∈ range ((csOf τ).W * NOf (-t.u0) (-t.β) xa xb),
+      winSz3 τ t.γ t.b1 t.b2 q1 q2 (intB (nOf (-t.u0) (-t.β) xa + ((i / (csOf τ).W : ℕ) : ℤ)) (-t.β)) η δ
+        (rSub (csOf τ) (-t.u0) (-t.β) xa xb (nOf (-t.u0) (-t.β) xa) i)
+        (rSub (csOf τ) (-t.u0) (-t.β) xa xb (nOf (-t.u0) (-t.β) xa) (i + 1))
+        (nOf (-t.u0) (-t.β) xa + ((i / (csOf τ).W : ℕ) : ℤ)).natAbs ≤ S)
+    (h3 : ¬ 0 < t.β → ¬ t.β < 0 →
+      winSz3 τ t.γ t.b1 t.b2 q1 q2 (intB ⌊t.u0 + 1 / 2⌋ 0) η δ xa xb (⌊t.u0 + 1 / 2⌋).natAbs ≤ S) :
+    CoefLe (fun e eA => ktErr τ t q0 q1 q2 c K xa xb e eA δ η j R m)
+      (M * S) (M * (2 * S)) := by
+  refine ktErr_coef τ t q0 q1 q2 c K xa xb δ η j R m (M * S) (M * (2 * S)) ?_ ?_ ?_
+  · intro hβ
+    exact (lvErrP_coef_sized t.cj τ t.γ t.b0 t.b1 t.b2 t.u0 t.β q0 q1 q2 c K xa xb δ η 0 j R m (nOf t.u0 t.β xa) (NOf t.u0 t.β xa xb) S hτ hδ hβ hxab
+      (nOf_ell0 t.u0 t.β xa xb hβ) (nOf_ell1 t.u0 t.β xa hβ) (NOf_ellN1 t.u0 t.β xa xb hβ hxab) (h1 hβ)).mono
+      (mul_le_mul_of_nonneg_right (hM1 hβ) hS0) (mul_le_mul_of_nonneg_right (hM1 hβ) (by linarith))
+  · intro hn hβ
+    have hβ' : 0 < -t.β := by linarith
+    exact (lvErrP_coef_sized t.cj τ t.γ t.b0 t.b1 t.b2 (-t.u0) (-t.β) q0 q1 q2 c K xa xb δ η 0 j R m (nOf (-t.u0) (-t.β) xa) (NOf (-t.u0) (-t.β) xa xb) S hτ hδ hβ' hxab
+      (nOf_ell0 (-t.u0) (-t.β) xa xb hβ') (nOf_ell1 (-t.u0) (-t.β) xa hβ') (NOf_ellN1 (-t.u0) (-t.β) xa xb hβ' hxab) (h2 hn hβ)).mono
+      (mul_le_mul_of_nonneg_right (hM2 hn hβ) hS0) (mul_le_mul_of_nonneg_right (hM2 hn hβ) (by linarith))
+  · intro hn hβ
+    have := zeroErr_coef_sized t.cj τ t.γ t.b0 t.b1 t.b2 t.u0 q0 q1 q2 c K xa xb δ η j R m hτ hδ
+    refine this.mono ?_ ?_
+    · have := h3 hn hβ; nlinarith
+    · have := h3 hn hβ; nlinarith
+
 end ThreeTen
 end DirichletDivisor
