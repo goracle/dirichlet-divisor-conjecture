@@ -113,7 +113,9 @@ Done and building: `KTermDispatch.kterm_value` (explicit value `ktVal` and error
 
 Caveat: `phase1_lead_explicit` inherits the first-order Lemma 5.5 ledger of `phase1_lead_value`, which has the precision floor (see the barrier section above), so it only reaches coarse accuracy. The route-B lead (`phase1_lead_eval_hp`, `lb_large_beta_exists2`) reaches any δ but its value `V` is existential: the ray sweeps (`sweep_far_airy`, `regionA2/E2`, `lb_pieceA2/E2`), the Gaussian-peak piece and the central strips are built from `AiryApprox` oracles with existential dyadic counts `n, n'`.
 
-Next for WP4: (1) explicit dyadic sweep value (`sweepVal`, closed-form `n = ⌈log_{3/2}(…)⌉+1`, oracle by `airyEvalSel`) matching `sweepErr`; (2) explicit pieces A, E, C and the central strips, assembled as `lbVal` with the `lb_large_beta_final2` budget; (3) parameter choice (g, w', N, εo, εG) from a target δ; (4) wire `lbVal` + `schedRemVal` into `phase1_total_explicit` for L, Le₁, Le₃; (5) operation-count ledger.
+Finding while scoping (1): the sweep value `V` of `far_window_approx` is `Σ_k c_k v_k` with `c_k = (-i)(-2π)^k/k! · rayMoment β m0 k`, and `rayMoment β m0 k = ∫_{(0,∞)} t^k e^{-2π m0 t} e^{2πiβt²} dt` is itself an improper integral. So an explicit sweep needs an explicit evaluator for `rayMoment` first: truncate at `T` (tail `≤ e^{-2π m0 T} k!/…`), Taylor-expand `e^{2πiβt²}` with remainder, and use the finite closed form of `∫_0^T t^n e^{-2π m0 t} dt` (incomplete-gamma finite sum). (The full series diverges, so truncation at `T` is required.) The Airy oracle values `v_k` are already explicit by `airyEvalSel`.
+
+Next for WP4: (0) explicit `rayMoment` evaluator (`rayMomentVal`, error ledger); (1) explicit dyadic sweep value (`sweepVal`, closed-form `n = ⌈log_{3/2}(…)⌉+1`, oracle by `airyEvalSel`) matching `sweepErr`; (2) explicit pieces A, E, C and the central strips, assembled as `lbVal` with the `lb_large_beta_final2` budget; (3) parameter choice (g, w', N, εo, εG) from a target δ; (4) wire `lbVal` + `schedRemVal` into `phase1_total_explicit` for L, Le₁, Le₃; (5) operation-count ledger.
 
 ## 4. Open question to settle first
 
