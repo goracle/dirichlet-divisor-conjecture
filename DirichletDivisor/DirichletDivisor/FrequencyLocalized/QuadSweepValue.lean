@@ -113,5 +113,90 @@ theorem sweep_far_airy_value_of (c η4 η3 η0 : ℝ) (j : ℕ) (β w ℓ0 σ y0
   rw [htp0, htpn] at key
   exact key
 
+
+/-- Closed-form number of dyadic pieces. -/
+noncomputable def sweepN (ℓ0 σ y0 e : ℝ) : ℕ :=
+  max 1 ⌈Real.logb (3 / 2) (1 + σ * (e - y0) / ℓ0)⌉₊
+
+theorem sweepN_spec (ℓ0 σ y0 e : ℝ) (hℓ : 0 < ℓ0) (hσ : σ ≠ 0) (hdir : 0 ≤ σ * (e - y0)) :
+    1 ≤ sweepN ℓ0 σ y0 e ∧ σ * (e - y0) ≤ σ * (dyadicT ℓ0 σ y0 (sweepN ℓ0 σ y0 e) - y0) ∧
+      (sweepN ℓ0 σ y0 e = 1 ∨
+        σ * (dyadicT ℓ0 σ y0 (sweepN ℓ0 σ y0 e - 1) - y0) < σ * (e - y0)) := by
+  have hT : ∀ i : ℕ, σ * (dyadicT ℓ0 σ y0 i - y0) = ℓ0 * (3 / 2 : ℝ) ^ i - ℓ0 := by
+    intro i; unfold dyadicT; field_simp; ring
+  set X := 1 + σ * (e - y0) / ℓ0 with hX
+  have hX1 : 1 ≤ X := by
+    have : 0 ≤ σ * (e - y0) / ℓ0 := by positivity
+    linarith
+  have hL : 0 ≤ Real.logb (3 / 2) X := Real.logb_nonneg (by norm_num) hX1
+  have hXpos : 0 < X := by linarith
+  have hpowL : (3 / 2 : ℝ) ^ (Real.logb (3 / 2) X) = X :=
+    Real.rpow_logb (by norm_num) (by norm_num) hXpos
+  refine ⟨le_max_left _ _, ?_, ?_⟩
+  · rw [hT]
+    have h1 : X ≤ (3 / 2 : ℝ) ^ (sweepN ℓ0 σ y0 e) := by
+      calc X = (3 / 2 : ℝ) ^ (Real.logb (3 / 2) X) := hpowL.symm
+        _ ≤ (3 / 2 : ℝ) ^ ((⌈Real.logb (3 / 2) X⌉₊ : ℕ) : ℝ) :=
+            Real.rpow_le_rpow_of_exponent_le (by norm_num) (Nat.le_ceil _)
+        _ = (3 / 2 : ℝ) ^ (⌈Real.logb (3 / 2) X⌉₊) := Real.rpow_natCast _ _
+        _ ≤ (3 / 2 : ℝ) ^ (sweepN ℓ0 σ y0 e) :=
+            pow_le_pow_right₀ (by norm_num) (le_max_right _ _)
+    have h2 : σ * (e - y0) / ℓ0 + 1 ≤ (3 / 2 : ℝ) ^ (sweepN ℓ0 σ y0 e) := by linarith
+    rw [div_add_one hℓ.ne', div_le_iff₀ hℓ] at h2
+    nlinarith
+  · by_cases h1 : sweepN ℓ0 σ y0 e = 1
+    · exact Or.inl h1
+    · right
+      have hc : 1 < ⌈Real.logb (3 / 2) X⌉₊ := by
+        by_contra hcon
+        apply h1
+        unfold sweepN
+        rw [← hX]
+        omega
+      have hn : sweepN ℓ0 σ y0 e = ⌈Real.logb (3 / 2) X⌉₊ := by
+        unfold sweepN; rw [← hX]; omega
+      rw [hn, hT]
+      have hlt := Nat.ceil_lt_add_one hL
+      have hnat : ((⌈Real.logb (3 / 2) X⌉₊ - 1 : ℕ) : ℝ) < Real.logb (3 / 2) X := by
+        rw [Nat.cast_sub (by omega)]
+        push_cast
+        linarith
+      have h3 : (3 / 2 : ℝ) ^ (⌈Real.logb (3 / 2) X⌉₊ - 1) < X := by
+        calc (3 / 2 : ℝ) ^ (⌈Real.logb (3 / 2) X⌉₊ - 1)
+            = (3 / 2 : ℝ) ^ (((⌈Real.logb (3 / 2) X⌉₊ - 1 : ℕ) : ℝ)) := (Real.rpow_natCast _ _).symm
+          _ < (3 / 2 : ℝ) ^ (Real.logb (3 / 2) X) :=
+              Real.rpow_lt_rpow_of_exponent_lt (by norm_num) hnat
+          _ = X := hpowL
+      have h4 : (3 / 2 : ℝ) ^ (⌈Real.logb (3 / 2) X⌉₊ - 1) < σ * (e - y0) / ℓ0 + 1 := by
+        rw [hX] at h3; linarith
+      rw [div_add_one hℓ.ne', lt_div_iff₀ hℓ] at h4
+      nlinarith
+
+
+theorem sweep_far_airy_value (c η4 η3 η0 : ℝ) (j : ℕ) (β w ℓ0 σ y0 e B εo : ℝ) (N : ℕ)
+    (ovf : ℝ → ℝ → ℕ → ℂ) (rmf : ℝ → ℕ → ℂ) (ρf : ℝ → ℕ → ℝ)
+    (hℓ : 0 < ℓ0) (hσ : σ ≠ 0) (hβ : 0 < β) (hw : 0 ≤ w) (hdir : 0 ≤ σ * (e - y0))
+    (hB : ∀ y ∈ Set.uIcc y0 e, ‖airyPhaseTerm c η4 η3 η0 j y‖ ≤ B)
+    (hor : ∀ a' b' : ℝ, a' ∈ Set.uIcc y0 e → b' ∈ Set.uIcc y0 e → a' ≤ b' → ∀ m : ℕ, m < N →
+      ‖(∫ y in a'..b', airyPhaseTerm c η4 η3 η0 (j + m) y) - ovf a' b' m‖ ≤ εo)
+    (hrmf : ∀ m0 : ℝ, 0 < m0 → ∀ k : ℕ, ‖rayMoment β m0 k - rmf m0 k‖ ≤ ρf m0 k) :
+    ‖(∫ y in y0..e, airyPhaseTerm c η4 η3 η0 j y * ∫ x in (0 : ℝ)..w,
+        quadPhase (-(ℓ0 + σ * (y - y0))) β (x : ℂ)) -
+      ∑ i ∈ Finset.range (sweepN ℓ0 σ y0 e), (if sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) i ≤ sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) (i + 1) then
+        fawVal N σ (dyadicT ℓ0 σ y0 i)
+          (ovf (min (sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) i) (sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) (i + 1)))
+            (max (sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) i) (sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) (i + 1))))
+          (rmf (ℓ0 * (3 / 2 : ℝ) ^ i))
+        else -fawVal N σ (dyadicT ℓ0 σ y0 i)
+          (ovf (min (sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) i) (sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) (i + 1)))
+            (max (sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) i) (sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) (i + 1))))
+          (rmf (ℓ0 * (3 / 2 : ℝ) ^ i)))‖ ≤
+      ∑ i ∈ Finset.range (sweepN ℓ0 σ y0 e), fawErr N B |sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) (i + 1) - sweepT ℓ0 σ y0 e (sweepN ℓ0 σ y0 e) i| β w
+        (ℓ0 * (3 / 2 : ℝ) ^ i) (dyadicT ℓ0 σ y0 i) σ (ℓ0 * (3 / 2 : ℝ) ^ i / 2)
+        (fun _ _ => εo) (ρf (ℓ0 * (3 / 2 : ℝ) ^ i)) := by
+  obtain ⟨h1, h2, h3⟩ := sweepN_spec ℓ0 σ y0 e hℓ hσ hdir
+  exact sweep_far_airy_value_of c η4 η3 η0 j β w ℓ0 σ y0 e B εo N ovf rmf ρf (sweepN ℓ0 σ y0 e) h1 h2 h3
+    hℓ hσ hβ hw hdir hB hor hrmf
+
 end ThreeTen
 end DirichletDivisor
