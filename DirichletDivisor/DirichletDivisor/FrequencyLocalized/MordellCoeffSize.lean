@@ -11,6 +11,7 @@ public import DirichletDivisor.FrequencyLocalized.QuadKLevelAuto
 public import DirichletDivisor.FrequencyLocalized.QuadKLevelChain
 public import DirichletDivisor.FrequencyLocalized.QuadErrCont
 public import DirichletDivisor.FrequencyLocalized.QuadFloorBSize
+public import DirichletDivisor.FrequencyLocalized.KTermDispatch
 
 @[expose] public section
 
@@ -541,6 +542,124 @@ theorem lvFloorB_le_explicit (cj : Bool) (τ : ℝ) (γ : ℂ) (u0 β K xa xb δ
   calc _ ≤ Γ * ((bmax : ℝ) * (2 / Real.sqrt (2 * τ))) + Γ * (mordellCoeffAmp (2 * τ) δ *
       Real.exp (Real.pi * mordellYmax (2 * τ) δ / 10)) := add_le_add hsum hg
     _ = _ := by ring
+
+/-- The common η-floor bound of one term. -/
+noncomputable def floorBBound (τ Γ : ℝ) (bmax : ℕ) (K xa xb δ : ℝ) (j : ℕ) : ℝ :=
+  K ^ j * K * ((xb - xa) * (2 * Real.pi * (2 * max |xa| |xb|) ^ 2)) *
+    (Γ * ((bmax : ℝ) * (2 / Real.sqrt (2 * τ)) +
+      mordellCoeffAmp (2 * τ) δ * Real.exp (Real.pi * mordellYmax (2 * τ) δ / 10)))
+
+theorem ktFloorB_le (τ : ℝ) (t : KTd) (K xa xb δ : ℝ) (j : ℕ) (hτ : 0 < τ) (hK : 0 ≤ K)
+    (hxab : xa ≤ xb) (Γ : ℝ) (hΓ : ‖t.γ‖ ≤ Γ) (bmax : ℕ)
+    (h1 : 0 < t.β → (nOf t.u0 t.β xa).natAbs + NOf t.u0 t.β xa xb ≤ bmax)
+    (h2 : t.β < 0 → (nOf (-t.u0) (-t.β) xa).natAbs + NOf (-t.u0) (-t.β) xa xb ≤ bmax)
+    (h3 : t.β = 0 → (⌊t.u0 + 1 / 2⌋).natAbs ≤ bmax) :
+    ktFloorB τ t K xa xb δ j ≤ floorBBound τ Γ bmax K xa xb δ j := by
+  have hbd : ∀ (u β : ℝ), 0 < β → (nOf u β xa).natAbs + NOf u β xa xb ≤ bmax →
+      ∀ i < 20 * NOf u β xa xb, (nOf u β xa + ((i / 20 : ℕ) : ℤ)).natAbs ≤ bmax := by
+    intro u β hβ hb i hi
+    have : i / 20 < NOf u β xa xb := by omega
+    have h := Int.natAbs_add_le (nOf u β xa) ((i / 20 : ℕ) : ℤ)
+    simp only [Int.natAbs_natCast] at h
+    omega
+  unfold ktFloorB floorBBound
+  split_ifs with hp hn
+  · exact lvFloorB_le_explicit _ τ _ _ _ K xa xb δ j _ _ hτ hp hK hxab (nOf_ell1 _ _ _ hp)
+      (NOf_ellN1 _ _ _ _ hp hxab) Γ hΓ bmax (hbd _ _ hp (h1 hp))
+  · have hp' : 0 < -t.β := by linarith
+    exact lvFloorB_le_explicit _ τ _ _ _ K xa xb δ j _ _ hτ hp' hK hxab (nOf_ell1 _ _ _ hp')
+      (NOf_ellN1 _ _ _ _ hp' hxab) Γ (by simpa using hΓ) bmax (hbd _ _ hp' (h2 hn))
+  · have hz : t.β = 0 := by linarith [not_lt.1 hp, not_lt.1 hn]
+    have hb3 := h3 hz
+    have hΓ0 : 0 ≤ Γ := le_trans (norm_nonneg _) hΓ
+    have hs : 0 ≤ 2 / Real.sqrt (2 * τ) := by positivity
+    have hE : 1 ≤ Real.exp (Real.pi * mordellYmax (2 * τ) δ / 10) := by
+      apply Real.one_le_exp
+      have : 0 ≤ mordellYmax (2 * τ) δ := by
+        unfold mordellYmax; exact le_trans (centralY_nonneg δ) (le_max_left _ _)
+      positivity
+    have hA : 0 ≤ mordellCoeffAmp (2 * τ) δ := by
+      have h1 := centralY_nonneg δ
+      have h2 : 0 ≤ edgeYp δ := centralY_nonneg _
+      have h3 := edgeY_nonneg (2 * τ) δ
+      unfold mordellCoeffAmp; linarith
+    have hu : |(intU ⌊t.u0 + 1 / 2⌋ t.u0 + intB ⌊t.u0 + 1 / 2⌋ 0 * xa) -
+        ((⌊t.u0 + 1 / 2⌋.natAbs : ℕ) : ℝ)| ≤ 1 / 2 := by
+      apply intU_branch
+      have h1 := Int.floor_le (t.u0 + 1 / 2)
+      have h2 := Int.lt_floor_add_one (t.u0 + 1 / 2)
+      rw [abs_le]; constructor <;> linarith
+    have hzb : zeroBnd τ t.u0 δ xa xb ≤ mordellCoeffAmp (2 * τ) δ := by
+      unfold zeroBnd
+      refine (polyBnd_le τ _ _ δ _ _ hτ (by linarith) hu).trans ?_
+      have : intB ⌊t.u0 + 1 / 2⌋ 0 = 0 := by unfold intB; split_ifs <;> simp
+      rw [this]; simp
+    have hz0 : 0 ≤ zeroBnd τ t.u0 δ xa xb := by
+      unfold zeroBnd polyBnd
+      exact Finset.sum_nonneg (fun k _ => mul_nonneg (norm_nonneg _) (pow_nonneg (by linarith) k))
+    unfold zeroFloorB kwinFloorB
+    have hX : 0 ≤ K ^ j * K * ((xb - xa) * (2 * Real.pi * (|xa| + |xb|) ^ 2)) := by
+      have : 0 ≤ xb - xa := by linarith
+      positivity
+    have hX2 : K ^ j * K * ((xb - xa) * (2 * Real.pi * (|xa| + |xb|) ^ 2)) ≤
+        K ^ j * K * ((xb - xa) * (2 * Real.pi * (2 * max |xa| |xb|) ^ 2)) := by
+      have : (|xa| + |xb|) ^ 2 ≤ (2 * max |xa| |xb|) ^ 2 := by
+        apply pow_le_pow_left₀ (by positivity)
+        linarith [le_max_left |xa| |xb|, le_max_right |xa| |xb|]
+      have h0 : 0 ≤ K ^ j * K * (xb - xa) := by
+        have : 0 ≤ xb - xa := by linarith
+        positivity
+      calc _ = K ^ j * K * (xb - xa) * (2 * Real.pi * (|xa| + |xb|) ^ 2) := by ring
+        _ ≤ K ^ j * K * (xb - xa) * (2 * Real.pi * (2 * max |xa| |xb|) ^ 2) :=
+            mul_le_mul_of_nonneg_left (by gcongr) h0
+        _ = _ := by ring
+    have hsum : (∑ k ∈ Finset.range (⌊t.u0 + 1 / 2⌋).natAbs, ‖t.γ * bdLam τ (⌊t.u0 + 1 / 2⌋).natAbs k‖) ≤
+        Γ * ((bmax : ℝ) * (2 / Real.sqrt (2 * τ))) := by
+      calc _ = ∑ _k ∈ Finset.range (⌊t.u0 + 1 / 2⌋).natAbs, ‖t.γ‖ * (2 / Real.sqrt (2 * τ)) := by
+            apply Finset.sum_congr rfl; intro k _
+            rw [norm_mul, norm_bdLam _ _ _ hτ]
+        _ = ((⌊t.u0 + 1 / 2⌋).natAbs : ℝ) * (‖t.γ‖ * (2 / Real.sqrt (2 * τ))) := by simp
+        _ ≤ (bmax : ℝ) * (Γ * (2 / Real.sqrt (2 * τ))) :=
+            mul_le_mul (by exact_mod_cast hb3) (mul_le_mul_of_nonneg_right hΓ hs) (by positivity)
+              (by positivity)
+        _ = _ := by ring
+    have hg : ‖t.γ‖ * |zeroBnd τ t.u0 δ xa xb| ≤ Γ * (mordellCoeffAmp (2 * τ) δ *
+        Real.exp (Real.pi * mordellYmax (2 * τ) δ / 10)) := by
+      rw [abs_of_nonneg hz0]
+      refine mul_le_mul hΓ ?_ hz0 hΓ0
+      calc _ ≤ mordellCoeffAmp (2 * τ) δ := hzb
+        _ = mordellCoeffAmp (2 * τ) δ * 1 := by ring
+        _ ≤ _ := mul_le_mul_of_nonneg_left hE hA
+    have hW : (∑ k ∈ Finset.range (⌊t.u0 + 1 / 2⌋).natAbs, ‖t.γ * bdLam τ (⌊t.u0 + 1 / 2⌋).natAbs k‖) +
+        ‖t.γ‖ * |zeroBnd τ t.u0 δ xa xb| ≤ Γ * ((bmax : ℝ) * (2 / Real.sqrt (2 * τ)) +
+          mordellCoeffAmp (2 * τ) δ * Real.exp (Real.pi * mordellYmax (2 * τ) δ / 10)) := by
+      have := add_le_add hsum hg; linarith
+    exact (mul_le_mul_of_nonneg_right hX2 (by positivity)).trans' (mul_le_mul_of_nonneg_left hW hX)
+      |>.trans (le_of_eq (by ring))
+
+/-- Band-count condition of a term. -/
+def TermBands (t : KTd) (xa xb : ℝ) (bmax : ℕ) : Prop :=
+  (0 < t.β → (nOf t.u0 t.β xa).natAbs + NOf t.u0 t.β xa xb ≤ bmax) ∧
+  (t.β < 0 → (nOf (-t.u0) (-t.β) xa).natAbs + NOf (-t.u0) (-t.β) xa xb ≤ bmax) ∧
+  (t.β = 0 → (⌊t.u0 + 1 / 2⌋).natAbs ≤ bmax)
+
+/-- **η-floor of the whole remainder**: a sum over levels of the common term bound. -/
+theorem schedFloorB_le (s0 : RecipState) (n0 L : ℕ) (K xa xb δ : ℝ) (j : ℕ) (hK : 0 ≤ K)
+    (hxab : xa ≤ xb) (Γ : ℝ) (bmax : ℕ)
+    (hτ : ∀ l < L, 0 < |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|)
+    (hΓ : ∀ l < L, ‖(lvTerm1 s0 n0 l).γ‖ ≤ Γ ∧ ‖(lvTerm2 s0 l).γ‖ ≤ Γ)
+    (hb : ∀ l < L, TermBands (lvTerm1 s0 n0 l) xa xb bmax ∧ TermBands (lvTerm2 s0 l) xa xb bmax) :
+    schedFloorB s0 n0 L K xa xb δ j ≤ ∑ l ∈ Finset.range L,
+      2 * floorBBound |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| Γ bmax K xa xb δ j := by
+  unfold schedFloorB
+  apply Finset.sum_le_sum
+  intro l hl
+  have hl' := Finset.mem_range.1 hl
+  have a := ktFloorB_le _ (lvTerm1 s0 n0 l) K xa xb δ j (hτ l hl') hK hxab Γ (hΓ l hl').1 bmax
+    (hb l hl').1.1 (hb l hl').1.2.1 (hb l hl').1.2.2
+  have b := ktFloorB_le _ (lvTerm2 s0 l) K xa xb δ j (hτ l hl') hK hxab Γ (hΓ l hl').2 bmax
+    (hb l hl').2.1 (hb l hl').2.2.1 (hb l hl').2.2.2
+  linarith
 
 end ThreeTen
 end DirichletDivisor
