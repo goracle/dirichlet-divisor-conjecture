@@ -81,5 +81,40 @@ theorem qamp_rem_value_zero (lam : ℂ) (a0 a1 a2 q0 q1 q2 c K xa xb ε εA η :
     norm_one, mul_one] at hv ⊢
   exact mul_le_mul_of_nonneg_left hv (norm_nonneg _)
 
+
+/-- The dispatched explicit value of a quadratic-phase weight (any sign of `q₂ + a₂`). -/
+noncomputable def qampVal (lam : ℂ) (a0 a1 a2 q0 q1 q2 c K xa xb ε εA η : ℝ) (j R m : ℕ) : ℂ :=
+  if q2 + a2 < 0 then
+    lam * (unitPhase (q0 + a0) * xmomentShiftVal 0 (q1 + a1) (-(q2 + a2)) c K xa xb ε εA j 0 R m)
+  else if 0 < q2 + a2 then
+    lam * (starRingEnd ℂ) (unitPhase (-(q0 + a0)) *
+      xmomentReflVal 0 (-(q1 + a1)) (q2 + a2) (-c) K xa xb ε εA j 0 R m)
+  else
+    lam * (unitPhase (q0 + a0) * xmomentShiftVal 0 (q1 + a1) (-(-η)) c K xa xb ε εA j 0 R m)
+
+noncomputable def qampErr (lam : ℂ) (a0 a1 a2 q0 q1 q2 c K xa xb ε εA η : ℝ) (j R m : ℕ) : ℝ :=
+  if q2 + a2 < 0 then ‖lam‖ * xmomentShiftErr 0 (q1 + a1) (-(q2 + a2)) c K xa xb ε εA j 0 R m
+  else if 0 < q2 + a2 then
+    ‖lam‖ * xmomentReflErr 0 (-(q1 + a1)) (q2 + a2) (-c) K xa xb ε εA j 0 R m
+  else
+    ‖lam‖ * (xmomentShiftErr 0 (q1 + a1) (-(-η)) c K xa xb ε εA j 0 R m +
+        K ^ j * K * ((xb - xa) * (1 * (2 * Real.pi * (|0 - -η| * (|xa| + |xb|) ^ 2)))))
+
+theorem qamp_rem_value (lam : ℂ) (a0 a1 a2 q0 q1 q2 c K xa xb ε εA η : ℝ) (j R m : ℕ)
+    (hη : 0 < η) (hK : 0 < K) (hxab : xa ≤ xb) (hε : 0 < ε) (hεA : 0 < εA) :
+    ‖remI c K j xa xb q0 q1 q2 (fun x => lam * unitPhase (a0 + a1 * x + a2 * x ^ 2)) -
+      qampVal lam a0 a1 a2 q0 q1 q2 c K xa xb ε εA η j R m‖ ≤
+      qampErr lam a0 a1 a2 q0 q1 q2 c K xa xb ε εA η j R m := by
+  unfold qampVal qampErr
+  by_cases h1 : q2 + a2 < 0
+  · simp only [if_pos h1]
+    exact qamp_rem_value_neg lam a0 a1 a2 q0 q1 q2 c K xa xb ε εA j R m h1 hK hxab hε hεA
+  · by_cases h2 : 0 < q2 + a2
+    · simp only [if_neg h1, if_pos h2]
+      exact qamp_rem_value_pos lam a0 a1 a2 q0 q1 q2 c K xa xb ε εA j R m h2 hK hxab hε hεA
+    · simp only [if_neg h1, if_neg h2]
+      exact qamp_rem_value_zero lam a0 a1 a2 q0 q1 q2 c K xa xb ε εA η j R m
+        (le_antisymm (not_lt.1 h2) (not_lt.1 h1)) hη hK hxab hε hεA
+
 end ThreeTen
 end DirichletDivisor
