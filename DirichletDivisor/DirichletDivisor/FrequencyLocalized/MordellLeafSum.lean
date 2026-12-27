@@ -519,5 +519,97 @@ theorem kwin_coefA_le (τ : ℝ) (γ : ℂ) (u β δ ρ a : ℝ) (b : ℕ) (cj :
   have := mul_le_mul_of_nonneg_left h (norm_nonneg γ)
   linarith
 
+theorem xmRho_nonneg (α β θ w : ℝ) : 0 ≤ xmRho α β θ w := by
+  unfold xmRho; have := (momRho_ge ((α : ℂ) / (2 * (β : ℂ))) ((-(θ : ℂ)) / (2 * (β : ℂ)))
+    (1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))) (w : ℂ)).1; linarith
+
+/-- Size of the `ε`-coefficient of the `D`-branch window error (`ρ = xmRho`). -/
+noncomputable def winCoefSz (τ : ℝ) (γ : ℂ) (β δ ρ : ℝ) (b : ℕ) : ℝ :=
+  ‖γ‖ * (mordellCoeffAmp (2 * τ) δ * ((mordellNmax (2 * τ) δ : ℝ) * mordellNmax (2 * τ) δ *
+    (max 1 (mordellLeafR (2 * τ) δ β ρ (mordellNmax (2 * τ) δ))) ^ mordellNmax (2 * τ) δ)) +
+    b * (‖γ‖ * (2 / Real.sqrt (2 * τ)))
+
+theorem kwinErrD_coef_sized (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η : ℝ) (j R m b : ℕ)
+    (hτ : 0 < τ) (hδ : 0 < δ) (hu : |(u0 + β * xa) - b| ≤ 1 / 2) :
+    CoefLe (fun e eA => kwinErrD τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb e eA δ η j R m b)
+      (winCoefSz τ γ β δ (xmRho ((q1 + b1) - 2 * (-(q2 + b2)) * xa) (-(q2 + b2)) (-1) (xb - xa)) b)
+      (2 * winCoefSz τ γ β δ (xmRho ((q1 + b1) - 2 * (-(q2 + b2)) * xa) (-(q2 + b2)) (-1) (xb - xa)) b) := by
+  refine (kwinErrD_coef τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η j R m b).mono ?_ ?_
+  · have := kwin_coefA_le τ γ ((u0 + β * xa) - b) β δ
+      (xmRho ((q1 + b1) - 2 * (-(q2 + b2)) * xa) (-(q2 + b2)) (-1) (xb - xa)) (q0 + b0) b false hτ hδ
+      (xmRho_nonneg _ _ _ _) hu
+    simpa [winCoefSz] using this
+  · have := kwin_coefA_le τ γ ((u0 + β * xa) - b) β δ
+      (xmRho ((q1 + b1) - 2 * (-(q2 + b2)) * xa) (-(q2 + b2)) (-1) (xb - xa)) (q0 + b0) b false hτ hδ
+      (xmRho_nonneg _ _ _ _) hu
+    simp only [Bool.false_eq_true, if_false] at this
+    unfold winCoefSz
+    have e1 : ∑ k ∈ range (mordellAllN (2 * τ) ((u0 + β * xa) - b) δ),
+          ‖unitPhase (q0 + b0) * mordellKCoeff τ ((u0 + β * xa) - b) β δ k‖ *
+            (2 * (xmRho ((q1 + b1) - 2 * (-(q2 + b2)) * xa) (-(q2 + b2)) (-1) (xb - xa) ^ k * ((k + 1).factorial : ℝ))) =
+        2 * ∑ k ∈ range (mordellAllN (2 * τ) ((u0 + β * xa) - b) δ),
+          ‖unitPhase (q0 + b0) * mordellKCoeff τ ((u0 + β * xa) - b) β δ k‖ *
+            (xmRho ((q1 + b1) - 2 * (-(q2 + b2)) * xa) (-(q2 + b2)) (-1) (xb - xa) ^ k * ((k + 1).factorial : ℝ)) := by
+      rw [Finset.mul_sum]; exact Finset.sum_congr rfl (fun k _ => by ring)
+    have e2 : ∑ i ∈ range b, ‖γ * bdLam τ b i‖ * 2 = 2 * ∑ i ∈ range b, ‖γ * bdLam τ b i‖ := by
+      rw [Finset.mul_sum]; exact Finset.sum_congr rfl (fun i _ => by ring)
+    rw [e1, e2]
+    linarith
+
+theorem sized_gen (τ : ℝ) (γ : ℂ) (u β δ ρ : ℝ) (b : ℕ) (hτ : 0 < τ) (hδ : 0 < δ) (hρ : 0 ≤ ρ)
+    (hu : |u| ≤ 1 / 2) (nk : ℕ → ℝ) (hnk : ∀ k, nk k = ‖mordellAllCoeff (2 * τ) u β δ k‖) :
+    ‖γ‖ * ∑ k ∈ range (mordellAllN (2 * τ) u δ), nk k * (ρ ^ k * ((k + 1).factorial : ℝ)) +
+        ∑ i ∈ range b, ‖γ * bdLam τ b i‖ ≤ winCoefSz τ γ β δ ρ b ∧
+    ‖γ‖ * ∑ k ∈ range (mordellAllN (2 * τ) u δ), nk k * (2 * (ρ ^ k * ((k + 1).factorial : ℝ))) +
+        ∑ i ∈ range b, ‖γ * bdLam τ b i‖ * 2 ≤ 2 * winCoefSz τ γ β δ ρ b := by
+  have h := kwin_coefA_le τ γ u β δ ρ 0 b false hτ hδ hρ hu
+  have hk : ∀ k, ‖unitPhase 0 * mordellKCoeff τ u β δ k‖ = ‖mordellAllCoeff (2 * τ) u β δ k‖ := fun k => by
+    simpa using norm_phase_kcoeff τ u β δ 0 k false
+  simp only [Bool.false_eq_true, if_false, hk] at h
+  have h' : ‖γ‖ * ∑ k ∈ range (mordellAllN (2 * τ) u δ), nk k * (ρ ^ k * ((k + 1).factorial : ℝ)) +
+      ∑ i ∈ range b, ‖γ * bdLam τ b i‖ ≤ winCoefSz τ γ β δ ρ b := by
+    unfold winCoefSz; simp only [hnk]; exact h
+  refine ⟨h', ?_⟩
+  have e1 : ∑ k ∈ range (mordellAllN (2 * τ) u δ), nk k * (2 * (ρ ^ k * ((k + 1).factorial : ℝ))) =
+      2 * ∑ k ∈ range (mordellAllN (2 * τ) u δ), nk k * (ρ ^ k * ((k + 1).factorial : ℝ)) := by
+    rw [Finset.mul_sum]; exact Finset.sum_congr rfl (fun k _ => by ring)
+  have e2 : ∑ i ∈ range b, ‖γ * bdLam τ b i‖ * 2 = 2 * ∑ i ∈ range b, ‖γ * bdLam τ b i‖ := by
+    rw [Finset.mul_sum]; exact Finset.sum_congr rfl (fun i _ => by ring)
+  rw [e1, e2]; linarith
+
+theorem kwinErrDc_coef_sized (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η : ℝ) (j R m b : ℕ)
+    (hτ : 0 < τ) (hδ : 0 < δ) (hu : |(u0 + β * xa) - b| ≤ 1 / 2) :
+    CoefLe (fun e eA => kwinErrDc τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb e eA δ η j R m b)
+      (winCoefSz τ γ β δ (xmRho ((q1 + b1) - 2 * (-(q2 + b2)) * xa) (-(q2 + b2)) (-1) (xb - xa)) b)
+      (2 * winCoefSz τ γ β δ (xmRho ((q1 + b1) - 2 * (-(q2 + b2)) * xa) (-(q2 + b2)) (-1) (xb - xa)) b) := by
+  have hg := sized_gen τ γ ((u0 + β * xa) - b) β δ (xmRho ((q1 + b1) - 2 * (-(q2 + b2)) * xa) (-(q2 + b2)) (-1) (xb - xa))
+    b hτ hδ (xmRho_nonneg _ _ _ _) hu
+    (fun k => ‖unitPhase (q0 + b0) * (starRingEnd ℂ) (mordellKCoeff τ ((u0 + β * xa) - b) β δ k)‖)
+    (fun k => by simpa using norm_phase_kcoeff τ ((u0 + β * xa) - b) β δ (q0 + b0) k true)
+  exact (kwinErrDc_coef τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η j R m b).mono hg.1 hg.2
+
+theorem kwinErrP_coef_sized (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η : ℝ) (j R m b : ℕ)
+    (hτ : 0 < τ) (hδ : 0 < δ) (hu : |(u0 + β * xb) - b| ≤ 1 / 2) :
+    CoefLe (fun e eA => kwinErrP τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb e eA δ η j R m b)
+      (winCoefSz τ γ (-β) δ (xmRho (2 * (q2 + b2) * xb - (-(q1 + b1))) (q2 + b2) (-1) (xb - xa)) b)
+      (2 * winCoefSz τ γ (-β) δ (xmRho (2 * (q2 + b2) * xb - (-(q1 + b1))) (q2 + b2) (-1) (xb - xa)) b) := by
+  have hg := sized_gen τ γ ((u0 + β * xb) - b) (-β) δ (xmRho (2 * (q2 + b2) * xb - (-(q1 + b1))) (q2 + b2) (-1) (xb - xa))
+    b hτ hδ (xmRho_nonneg _ _ _ _) hu
+    (fun k => ‖unitPhase (-(q0 + b0)) * (starRingEnd ℂ) (mordellKCoeff τ ((u0 + β * xb) - b) (-β) δ k)‖)
+    (fun k => by simpa using norm_phase_kcoeff τ ((u0 + β * xb) - b) (-β) δ (-(q0 + b0)) k true)
+  exact (kwinErrP_coef τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η j R m b).mono hg.1 hg.2
+
+theorem kwinErrPc_coef_sized (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η : ℝ) (j R m b : ℕ)
+    (hτ : 0 < τ) (hδ : 0 < δ) (hu : |(u0 + β * xb) - b| ≤ 1 / 2) :
+    CoefLe (fun e eA => kwinErrPc τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb e eA δ η j R m b)
+      (winCoefSz τ γ (-β) δ (xmRho (2 * (q2 + b2) * xb - (-(q1 + b1))) (q2 + b2) (-1) (xb - xa)) b)
+      (2 * winCoefSz τ γ (-β) δ (xmRho (2 * (q2 + b2) * xb - (-(q1 + b1))) (q2 + b2) (-1) (xb - xa)) b) := by
+  have hg := sized_gen τ γ ((u0 + β * xb) - b) (-β) δ (xmRho (2 * (q2 + b2) * xb - (-(q1 + b1))) (q2 + b2) (-1) (xb - xa))
+    b hτ hδ (xmRho_nonneg _ _ _ _) hu
+    (fun k => ‖unitPhase (-(q0 + b0)) * (starRingEnd ℂ) ((starRingEnd ℂ) (mordellKCoeff τ ((u0 + β * xb) - b) (-β) δ k))‖)
+    (fun k => by
+      rw [norm_mul, unitPhase_norm, one_mul, RCLike.norm_conj, RCLike.norm_conj, norm_mordellKCoeff_eq])
+  exact (kwinErrPc_coef τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η j R m b).mono hg.1 hg.2
+
 end ThreeTen
 end DirichletDivisor
