@@ -211,5 +211,18 @@ theorem schedOps_real_le (L W N Nd nr : ℕ) (Wb Nb Db Rb : ℝ)
   have hWb : (0 : ℝ) ≤ Wb := h0.trans hW
   gcongr
 
+/-- Only the product `W * N` of windows and pieces matters. -/
+theorem schedOps_prod (L W N Nd nr : ℕ) : schedOps L W N Nd nr = schedOps L (W * N) 1 Nd nr := by
+  unfold schedOps levelOps; rw [mul_one]
+
+/-- **Schedule ops from the closed-form window count** `winCount` (`csW_NOf_le`), degree bound `Db`
+and node bound `Rb`. -/
+theorem schedOps_win_le (L W N Nd nr : ℕ) (P Db Rb : ℝ) (hP : ((W * N : ℕ) : ℝ) ≤ P)
+    (hD : (Nd : ℝ) ≤ Db) (hR : (nr : ℝ) ≤ Rb) :
+    (schedOps L W N Nd nr : ℝ) ≤ 2 * L * (P * (Db * (20 * (Rb + 1) + 44) + 10) + 10) + 10 := by
+  rw [schedOps_prod]
+  have := schedOps_real_le L (W * N) 1 Nd nr P 1 Db Rb hP (by simp) hD hR
+  simpa using this
+
 end ThreeTen
 end DirichletDivisor
