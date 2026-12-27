@@ -5,6 +5,7 @@ public import DirichletDivisor.FrequencyLocalized.MordellKernel
 public import DirichletDivisor.FrequencyLocalized.MordellWatson
 public import DirichletDivisor.FrequencyLocalized.QuadExpTaylor
 public import DirichletDivisor.FrequencyLocalized.MordellPeelSplit
+public import DirichletDivisor.FrequencyLocalized.MordellEdgeExplicit
 
 @[expose] public section
 
@@ -1026,6 +1027,77 @@ theorem edgeE_eq_halfE (σ u : ℝ) :
     ring_nf
   · simp only [if_neg hy]
     rw [Set.indicator_of_notMem (by simpa using hy)]
+
+/-- Edge-window coefficients with the `E` part from the exact recurrence (dyadic centre `c`). -/
+noncomputable def mordellEdgeCoeffD (σ u0 β Yp c : ℝ) (Np n k : ℕ) : ℂ :=
+  (k.factorial : ℂ)⁻¹ * ((β : ℂ) ^ k * iteratedDeriv k (mordellPeeledRiemann σ Yp Np) (u0 : ℂ)) +
+    mordellTheta⁻¹ * edgeEwinCoef σ c (u0 + 1 / 2 - c) β n k
+
+theorem mordellMoment_edge_dyadic (σ u0 β w ρ r δ c : ℝ) (hσ : 0 < σ) (hw : 0 ≤ w)
+    (hρ : 0 < ρ) (hr : 2 * r < Real.sqrt 2 / 2)
+    (ha : |u0 + 1 / 2| + ρ ≤ r) (hs : |β| * w < ρ) (hc : 0 < c)
+    (hdw : |u0 + 1 / 2 - c| + |β| * w ≤ c / 4)
+    (n : ℕ) (Yp : ℝ) (Np : ℕ) (hYp : 0 ≤ Yp) (hNp : 0 < Np)
+    (hPe : ((8 / (Real.pi * (Real.sqrt 2 / 2 - 2 * r))) * (|β| * w / ρ) ^ n +
+        peeledQuadErr σ r Yp Np) / (1 - |β| * w / ρ) ≤ δ / 2)
+    (hE : 2 * (Real.pi * c / 2) ^ n / (Real.pi * c * (Real.sqrt 2 - 1 / 2)) ^ (n + 1) ≤ δ / 2) :
+    ∀ x : ℝ, 0 ≤ x → x ≤ w →
+      ‖mordellMomentC σ (((u0 + β * x : ℝ)) : ℂ) -
+        ∑ k ∈ Finset.range n, mordellEdgeCoeffD σ u0 β Yp c Np n k * (x : ℂ) ^ k‖ ≤ δ := by
+  intro x hx0 hxw
+  have hmem : ‖(((u0 + β * x : ℝ)) : ℂ) + (1 / 2 : ℂ)‖ ≤ r := by
+    have : (((u0 + β * x : ℝ)) : ℂ) + (1 / 2 : ℂ) = (((u0 + 1 / 2 + β * x : ℝ)) : ℂ) := by
+      push_cast; ring
+    rw [this, Complex.norm_real, Real.norm_eq_abs]
+    refine (abs_add_le _ _).trans ?_
+    have : |β * x| ≤ |β| * w := by
+      rw [abs_mul, abs_of_nonneg hx0]; exact mul_le_mul_of_nonneg_left hxw (abs_nonneg _)
+    linarith
+  have hsplit := mordellMomentC_eq_peeled_add σ r hσ hr _ hmem
+  have hq1 : |β| * w / ρ < 1 := by rw [div_lt_one hρ]; exact hs
+  have hTay := mordellPeeled_taylorR σ r Yp u0 ρ (|β| * w) hσ hYp hr hρ ha (by positivity) hs Np hNp
+    (((u0 + β * x : ℝ)) : ℂ) (by
+      rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+      rw [show u0 + β * x - u0 = β * x by ring, abs_mul, abs_of_nonneg hx0]
+      exact mul_le_mul_of_nonneg_left hxw (abs_nonneg _)) n
+  have hpolyP : ∑ k ∈ Finset.range n, ((k.factorial : ℂ))⁻¹ • (((((u0 + β * x : ℝ)) : ℂ) - (u0 : ℂ))) ^ k •
+        iteratedDeriv k (mordellPeeledRiemann σ Yp Np) (u0 : ℂ) =
+      ∑ k ∈ Finset.range n, ((k.factorial : ℂ)⁻¹ * ((β : ℂ) ^ k *
+        iteratedDeriv k (mordellPeeledRiemann σ Yp Np) (u0 : ℂ))) * (x : ℂ) ^ k := by
+    refine Finset.sum_congr rfl (fun k _ => ?_)
+    have : (((u0 + β * x : ℝ)) : ℂ) - (u0 : ℂ) = (β : ℂ) * (x : ℂ) := by push_cast; ring
+    rw [this]; simp only [smul_eq_mul, mul_pow]; ring
+  rw [hpolyP] at hTay
+  have hEw := edgeE_window_poly σ c (u0 + 1 / 2 - c) β w x n hσ hc hx0 hxw hdw
+  have hcx : c + ((u0 + 1 / 2 - c) + β * x) = u0 + β * x + 1 / 2 := by ring
+  rw [hcx] at hEw
+  have hHE := edgeE_eq_halfE σ (u0 + β * x)
+  have hθ : mordellTheta ≠ 0 := by unfold mordellTheta; exact Complex.exp_ne_zero _
+  have e1 : 2 * mordellHalfE σ (((u0 + β * x : ℝ)) : ℂ) =
+      mordellTheta⁻¹ * edgeE σ (u0 + β * x + 1 / 2) := by
+    rw [hHE]; field_simp
+  have hdist : (∑ k ∈ Finset.range n, mordellEdgeCoeffD σ u0 β Yp c Np n k * (x : ℂ) ^ k) =
+      (∑ k ∈ Finset.range n, ((k.factorial : ℂ)⁻¹ * ((β : ℂ) ^ k *
+        iteratedDeriv k (mordellPeeledRiemann σ Yp Np) (u0 : ℂ))) * (x : ℂ) ^ k) +
+      mordellTheta⁻¹ * ∑ j ∈ Finset.range n, edgeEwinCoef σ c (u0 + 1 / 2 - c) β n j * (x : ℂ) ^ j := by
+    unfold mordellEdgeCoeffD
+    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl (fun k _ => ?_)
+    ring
+  rw [hsplit, hdist, e1]
+  have e : mordellPeeledC σ (((u0 + β * x : ℝ)) : ℂ) + mordellTheta⁻¹ * edgeE σ (u0 + β * x + 1 / 2) -
+      ((∑ k ∈ Finset.range n, ((k.factorial : ℂ)⁻¹ * ((β : ℂ) ^ k *
+        iteratedDeriv k (mordellPeeledRiemann σ Yp Np) (u0 : ℂ))) * (x : ℂ) ^ k) +
+      mordellTheta⁻¹ * ∑ j ∈ Finset.range n, edgeEwinCoef σ c (u0 + 1 / 2 - c) β n j * (x : ℂ) ^ j) =
+      (mordellPeeledC σ (((u0 + β * x : ℝ)) : ℂ) -
+        ∑ k ∈ Finset.range n, ((k.factorial : ℂ)⁻¹ * ((β : ℂ) ^ k *
+          iteratedDeriv k (mordellPeeledRiemann σ Yp Np) (u0 : ℂ))) * (x : ℂ) ^ k) +
+      mordellTheta⁻¹ * (edgeE σ (u0 + β * x + 1 / 2) -
+        ∑ j ∈ Finset.range n, edgeEwinCoef σ c (u0 + 1 / 2 - c) β n j * (x : ℂ) ^ j) := by ring
+  rw [e]
+  refine (norm_add_le _ _).trans ?_
+  rw [norm_mul, norm_inv, norm_mordellTheta_one, inv_one, one_mul]
+  linarith [hTay.trans hPe]
 
 end ThreeTen
 end DirichletDivisor
