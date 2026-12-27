@@ -553,6 +553,39 @@ theorem sum_mordellAllCoeff_le (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤ 
         (by linarith) hcl
       rwa [abs_neg] at this
 
+/-- `ρ^k (k+1)! ≤ N (Nρ)^k` for `k < N`. -/
+theorem fact_weight_le (N k : ℕ) (hk : k < N) (ρ : ℝ) (hρ : 0 ≤ ρ) :
+    ρ ^ k * ((k + 1).factorial : ℝ) ≤ N * (N * ρ) ^ k := by
+  have h1 : (k.factorial : ℝ) ≤ (N : ℝ) ^ k := by
+    exact_mod_cast (Nat.factorial_le_pow k).trans (Nat.pow_le_pow_left hk.le k)
+  have h2 : ((k : ℝ) + 1) ≤ N := by exact_mod_cast hk
+  have hf : ((k + 1).factorial : ℝ) = (k + 1) * k.factorial := by
+    rw [Nat.factorial_succ]; push_cast; ring
+  rw [hf, mul_pow]
+  have h3 : 0 ≤ ρ ^ k := pow_nonneg hρ k
+  calc ρ ^ k * (((k : ℝ) + 1) * k.factorial) = ((k : ℝ) + 1) * k.factorial * ρ ^ k := by ring
+    _ ≤ N * (N : ℝ) ^ k * ρ ^ k := by
+        apply mul_le_mul_of_nonneg_right _ h3
+        exact mul_le_mul h2 h1 (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+    _ = _ := by ring
+
+/-- **Moment-weighted leaf sum** (weight `ρ^k (k+1)!`): `N` times the polynomial bound at window `Nρ`;
+the cell hypothesis is for the enlarged window `N ρ`. -/
+theorem leaf_sum_mordellAll_le (σ u0 β ρ δ : ℝ) (hσ : 0 < σ) (hρ : 0 ≤ ρ) (hu : |u0| ≤ 1 / 2)
+    (hcell : EdgeCell σ u0 β (mordellAllN σ u0 δ * ρ)) :
+    ∑ k ∈ range (mordellAllN σ u0 δ), ‖mordellAllCoeff σ u0 β δ k‖ *
+        (ρ ^ k * ((k + 1).factorial : ℝ)) ≤
+      mordellAllN σ u0 δ * (mordellCoeffAmp σ δ *
+        Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * (mordellAllN σ u0 δ * ρ))) := by
+  set N := mordellAllN σ u0 δ with hN
+  have h := sum_mordellAllCoeff_le σ u0 β (N * ρ) δ hσ (by positivity) hu hcell
+  calc _ ≤ ∑ k ∈ range N, ‖mordellAllCoeff σ u0 β δ k‖ * (N * (N * ρ) ^ k) := by
+        apply Finset.sum_le_sum; intro k hk
+        exact mul_le_mul_of_nonneg_left (fact_weight_le N k (Finset.mem_range.1 hk) ρ hρ) (norm_nonneg _)
+    _ = N * ∑ k ∈ range N, ‖mordellAllCoeff σ u0 β δ k‖ * (N * ρ) ^ k := by
+        rw [Finset.mul_sum]; refine Finset.sum_congr rfl (fun k _ => ?_); ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left h (Nat.cast_nonneg _)
+
 theorem norm_mordellKCoeff_eq (τ u0 β δ : ℝ) (k : ℕ) :
     ‖mordellKCoeff τ u0 β δ k‖ = ‖mordellAllCoeff (2 * τ) u0 β δ k‖ := by
   unfold mordellKCoeff
