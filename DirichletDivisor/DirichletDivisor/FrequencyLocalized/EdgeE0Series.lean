@@ -232,5 +232,33 @@ theorem norm_edgeEcoef_zero_tail (σ s : ℝ) (hσ : 0 < σ) (hs : 0 ≤ s) (hsa
       ≤ r⁻¹ * (1 / 2) ^ m * Real.pi ^ ((1 : ℝ) / 4) := by
         gcongr
     _ = _ := by field_simp
+/-- **Truncation error of the pole-cell `e_0` series**: for `n ≥ 3`,
+`‖e_0 − ∑_{m<n} E_m(σ,0) s^m‖ ≤ 2 π^{1/4} (πσ)^{-1/2} (1/2)^n`. -/
+theorem edgeE0_trunc_err (σ s : ℝ) (hσ : 0 < σ) (hs : 0 ≤ s) (hsa : s ≤ Real.sqrt σ / 8) (n : ℕ)
+    (hn : 3 ≤ n) :
+    ‖edgeEcoef σ s 0 - ∑ m ∈ range n, edgeEcoef σ 0 m * ((s : ℂ) ^ m)‖ ≤
+      2 * (Real.pi ^ ((1 : ℝ) / 4) / Real.sqrt (Real.pi * σ)) * (1 / 2) ^ n := by
+  have hHS := edgeE0_hasSum σ s hσ hs hsa
+  set C := Real.pi ^ ((1 : ℝ) / 4) / Real.sqrt (Real.pi * σ) with hC
+  have hC0 : 0 ≤ C := by positivity
+  have hbd : ∀ m : ℕ, ‖edgeEcoef σ 0 (m + n) * ((s : ℂ) ^ (m + n))‖ ≤ C * (1 / 2) ^ n * (1 / 2) ^ m := by
+    intro m
+    have h := norm_edgeEcoef_zero_tail σ s hσ hs hsa (m + n) (by omega)
+    rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hs]
+    calc _ ≤ C * (1 / 2) ^ (m + n) := h
+      _ = _ := by rw [pow_add]; ring
+  have hsumm : Summable (fun m : ℕ => C * (1 / 2) ^ n * (1 / 2) ^ m) :=
+    (summable_geometric_two.mul_left (C * (1 / 2) ^ n)) |>.congr (fun m => by simp [one_div, inv_pow])
+  have hres := (hasSum_nat_add_iff' n).2 hHS
+  have hnorm := norm_tsum_le_tsum_norm (hres.summable.norm)
+  rw [hres.tsum_eq] at hnorm
+  have hsum2 : ∑' m : ℕ, C * (1 / 2) ^ n * (1 / 2) ^ m = 2 * C * (1 / 2) ^ n := by
+    rw [tsum_mul_left, tsum_geometric_two]; ring
+  have hle := (Summable.tsum_le_tsum hbd hres.summable.norm hsumm)
+  rw [hsum2] at hle
+  have : ‖edgeEcoef σ s 0 - ∑ m ∈ range n, edgeEcoef σ 0 m * ((s : ℂ) ^ m)‖ ≤ 2 * C * (1 / 2) ^ n :=
+    hnorm.trans hle
+  simpa [hC] using this
+
 end ThreeTen
 end DirichletDivisor
