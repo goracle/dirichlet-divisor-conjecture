@@ -262,6 +262,7 @@ import DirichletDivisor.FrequencyLocalized.QuadOuterTermValue
 import DirichletDivisor.FrequencyLocalized.QuadPhaseLeadHPValue
 import DirichletDivisor.FrequencyLocalized.QuadPhaseLeadTotal
 import DirichletDivisor.FrequencyLocalized.QuadErrCont
+import DirichletDivisor.FrequencyLocalized.QuadErrAff
 import DirichletDivisor.FrequencyLocalized.QuadPhaseLTotal
 import DirichletDivisor.FrequencyLocalized.QuadPhaseAnyValue
 import DirichletDivisor.FrequencyLocalized.QuadPhaseLeadFinal
