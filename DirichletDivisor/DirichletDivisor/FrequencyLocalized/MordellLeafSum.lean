@@ -816,5 +816,17 @@ theorem ktErr_coef_sized (τ : ℝ) (t : KTd) (q0 q1 q2 c K xa xb δ η : ℝ) (
     · have := h3 hn hβ; nlinarith
     · have := h3 hn hβ; nlinarith
 
+/-- Schedule total: if every level's two k-terms have coefficients `≤ A` (resp. `2A`), the
+remainder error has coefficients `≤ 2·L·A` (resp. `2·L·(2A)`). -/
+theorem schedRemErr_coef_sized (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa xb δ η : ℝ) (j R m : ℕ) (A : ℝ)
+    (h : ∀ l ∈ range L,
+      CoefLe (fun e eA => ktErr |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| (lvTerm1 s0 n0 l)
+        q0 q1 q2 c K xa xb e eA δ η j R m) A (2 * A) ∧
+      CoefLe (fun e eA => ktErr |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| (lvTerm2 s0 l)
+        q0 q1 q2 c K xa xb e eA δ η j R m) A (2 * A)) :
+    CoefLe (fun e eA => schedRemErr s0 n0 L q0 q1 q2 c K xa xb e eA δ η j R m)
+      (L * (A + A)) (L * (2 * A + 2 * A)) :=
+  schedRemErr_coef s0 n0 L q0 q1 q2 c K xa xb δ η j R m A (2 * A) h
+
 end ThreeTen
 end DirichletDivisor
