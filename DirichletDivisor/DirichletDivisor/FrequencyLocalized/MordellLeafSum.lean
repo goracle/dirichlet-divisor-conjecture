@@ -416,5 +416,82 @@ theorem leaf_mordellAll_le (σ u0 β ρ δ : ℝ) (hσ : 0 < σ) (hρ : 0 ≤ ρ
       have := leaf_edgeSel_le σ (-u0) (-β) ρ δ hσ hρ (by rw [abs_le]; constructor <;> linarith) (by linarith)
       simpa only [mordellLeafR, abs_neg] using this
 
+theorem dyadicDeg_anti (a c δ : ℝ) (ha : 0 < a) (hac : a ≤ c) (hδ : 0 < δ) :
+    dyadicDeg c δ ≤ dyadicDeg a δ := by
+  unfold dyadicDeg
+  apply Nat.ceil_mono
+  have hk : 0 < Real.pi * (Real.sqrt 2 - 1 / 2) := by
+    have : (1 : ℝ) < Real.sqrt 2 := by
+      rw [show (1 : ℝ) = Real.sqrt 1 by simp]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+    have := Real.pi_pos; nlinarith
+  have hl : 0 < Real.log (5 / 3) := Real.log_pos (by norm_num)
+  apply div_le_div_of_nonneg_right _ hl.le
+  apply Real.log_le_log
+  · have : 0 < Real.pi * c * (Real.sqrt 2 - 1 / 2) * δ := by
+      have := mul_pos (mul_pos hk (lt_of_lt_of_le ha hac)) hδ; nlinarith
+    positivity
+  · apply div_le_div_of_nonneg_left (by norm_num)
+    · have := mul_pos (mul_pos hk ha) hδ; nlinarith
+    · have : Real.pi * a * (Real.sqrt 2 - 1 / 2) * δ ≤ Real.pi * c * (Real.sqrt 2 - 1 / 2) * δ := by
+        have h1 : 0 ≤ Real.pi * (Real.sqrt 2 - 1 / 2) * δ := by positivity
+        nlinarith [mul_le_mul_of_nonneg_right hac h1]
+      exact this
+
+/-- Uniform degree bound (`|u0| ≤ 1/2`). -/
+noncomputable def mordellNmax (σ δ : ℝ) : ℕ :=
+  max (centralN δ) (max (2 * poleM σ δ) (edgeNDy (edgeA σ) δ))
+
+theorem mordellAllN_le_max (σ u0 δ : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) :
+    mordellAllN σ u0 δ ≤ mordellNmax σ δ := by
+  have hA : 0 < edgeA σ := by unfold edgeA; have := Real.sqrt_pos.2 hσ; positivity
+  have hsel : ∀ v : ℝ, edgeSelN σ v δ ≤ max (2 * poleM σ δ) (edgeNDy (edgeA σ) δ) := by
+    intro v
+    unfold edgeSelN
+    split_ifs with h
+    · exact le_max_left _ _
+    · refine le_trans ?_ (le_max_right _ _)
+      unfold edgeNDy
+      exact max_le_max le_rfl (dyadicDeg_anti _ _ δ hA (le_of_lt (not_le.1 h)) hδ)
+  unfold mordellAllN mordellNmax
+  split_ifs
+  · exact le_max_left _ _
+  · exact (hsel _).trans (le_max_right _ _)
+  · exact (hsel _).trans (le_max_right _ _)
+
+theorem mordellLeafR_mono (σ δ β ρ : ℝ) (hσ : 0 < σ) (hρ : 0 ≤ ρ) {m n : ℕ} (h : m ≤ n) :
+    mordellLeafR σ δ β ρ m ≤ mordellLeafR σ δ β ρ n := by
+  unfold mordellLeafR
+  have hm : (m : ℝ) ≤ n := by exact_mod_cast h
+  have hq : 0 ≤ |β| * ρ := by positivity
+  have hsq : 0 < Real.sqrt σ := Real.sqrt_pos.2 hσ
+  have hM : 0 ≤ 2 * Real.pi * max 1 (2 / (Real.pi * σ)) := by positivity
+  refine max_le_max le_rfl (max_le_max ?_ ?_)
+  · exact div_le_div_of_nonneg_right (by nlinarith) hsq.le
+  · exact mul_le_mul_of_nonneg_left (by nlinarith) hM
+
+/-- **Uniform moment-weighted leaf sum** (`|u0| ≤ 1/2`, all windows of a level). -/
+theorem leaf_mordellAll_uniform (σ u0 β ρ δ : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) (hρ : 0 ≤ ρ)
+    (hu : |u0| ≤ 1 / 2) :
+    ∑ k ∈ range (mordellAllN σ u0 δ), ‖mordellAllCoeff σ u0 β δ k‖ *
+        (ρ ^ k * ((k + 1).factorial : ℝ)) ≤
+      mordellCoeffAmp σ δ * ((mordellNmax σ δ : ℝ) * mordellNmax σ δ *
+        (max 1 (mordellLeafR σ δ β ρ (mordellNmax σ δ))) ^ mordellNmax σ δ) := by
+  have h := leaf_mordellAll_le σ u0 β ρ δ hσ hρ hu
+  have hN := mordellAllN_le_max σ u0 δ hσ hδ
+  set N := mordellAllN σ u0 δ
+  set Nm := mordellNmax σ δ
+  have hNm : (N : ℝ) ≤ Nm := by exact_mod_cast hN
+  have hR := mordellLeafR_mono σ δ β ρ hσ hρ hN
+  have h1 : (1 : ℝ) ≤ max 1 (mordellLeafR σ δ β ρ N) := le_max_left _ _
+  have hp : (max 1 (mordellLeafR σ δ β ρ N)) ^ N ≤ (max 1 (mordellLeafR σ δ β ρ Nm)) ^ Nm :=
+    (pow_le_pow_left₀ (by linarith) (max_le_max le_rfl hR) N).trans
+      (pow_le_pow_right₀ (le_max_left _ _) hN)
+  refine h.trans (mul_le_mul_of_nonneg_left ?_ (mordellCoeffAmp_nonneg _ _))
+  have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg _
+  have hT : 0 ≤ (max 1 (mordellLeafR σ δ β ρ N)) ^ N := by positivity
+  calc (N : ℝ) * N * (max 1 (mordellLeafR σ δ β ρ N)) ^ N ≤ (Nm : ℝ) * Nm * (max 1 (mordellLeafR σ δ β ρ N)) ^ N :=
+        mul_le_mul_of_nonneg_right (mul_le_mul hNm hNm hN0 (Nat.cast_nonneg _)) hT
+    _ ≤ _ := mul_le_mul_of_nonneg_left hp (by positivity)
+
 end ThreeTen
 end DirichletDivisor
