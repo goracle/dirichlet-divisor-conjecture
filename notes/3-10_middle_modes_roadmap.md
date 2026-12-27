@@ -81,6 +81,21 @@ FFT fill operation count and its width contract (`CubicTableFillBitCost` still c
 ## OPEN WP4 GAP (must be discharged, not left as a hypothesis)
 The Phase 1 lead values `L i, Le₁, Le₃` (integral of `phase1G · cubicIntegrand` over each piece) exist at every accuracy (`phase1_data_exists`, via `phase1_lead_eval_any`) but only as existentials. There is no computable evaluator with a cost bound. WP5 therefore carries "lead values computable at cost ≤ polylog" as an explicit, named hypothesis. To discharge it: an explicit evaluator for the Mordell kernel integrals (polynomial coefficients of `mordellK_poly_exists` made explicit via the Chebyshev/Taylor route, edge peel `E`, step relation), with operation counts; this is the WP2 edge/Chebyshev work plus WP3.
 
+## Explicit evaluators (current)
+
+Explicit means: closed-form parameters, an explicit finite-sum value, and a stated error bound; cost is the
+hand-synchronised ledger style of `AiryBoundedSelOps` (value and ops are not tied in one formal object yet; WP6).
+- Mordell kernel: `mordellMoment_all_fixed` / `mordellK_all_fixed` (`MordellAllFixed`): degree `mordellAllN`, coefficients
+  `mordellAllCoeff` / `mordellKCoeff` on any window `|u0+βx|≤1/2`, `|β|w≤1/20` (central, left edge, right edge by evenness;
+  `MordellCentralExplicit`, `MordellEdgeExplicit`, `MordellEdgeFixed`, `ExpTailExplicit`). `mordellK_window_explicit`: integer-shift
+  window cutting with the explicit alternating sum of quadratic phases.
+- Airy: `airyEvalSel` (`AiryBoundedSelExplicit`) is the explicit value of `airyApprox_bounded_sel` with closed-form `P, n, nm`.
+- Lemma 5.5, β≥L: `lemma55_large_value_pos/neg` (`Lemma55LargeValue`), closed-form cut `quadCut`, `lemma55_band_value`, `lemma55_family_value`
+  (`Lemma55FamilyValue`), and `phase1_lead_value` (`QuadPhaseLeadValue`): Phase 1 lead = rem integral + `phase1LeadVal` up to the
+  Lemma 5.5 ledger, with all Airy windows by `airyEvalSel`.
+- Still existential: the small-β branch (`lemma55_small_beta*`, `QuadI1*`/`QuadI2*`), the rem integral when `n_L` is small (`RemEv`), and
+  the hand-synchronised op counts. The explicit Phase 1 lead for the large-β regime is the remaining WP4 closure to wire into WP5.
+
 ## 4. Open question to settle first
 
 The notes disagree on Lemma 5.6: one says the $x\to\infty$ incomplete-Gamma step and its reduction to $O(\nu)$ quadratic sums are unformalized; a later note says only the uniform/tail bounds (`quad_uniform_interval_le`, `quad_tail_converges`) exist and are already what the $\beta\ge L$ windows use. Decide whether the sum extension (5.34) is needed in the final assembly. If so, add it as a work package under WP3.
