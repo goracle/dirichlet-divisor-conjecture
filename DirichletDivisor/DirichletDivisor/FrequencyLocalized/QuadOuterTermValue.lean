@@ -20,7 +20,7 @@ namespace ThreeTen
 /-- Packaged form of `lb_value_final`. -/
 theorem lb_value_final_pkg (c η : ℝ) (j : ℕ) (α s β w K B δ : ℝ)
     (hs : 0 < s) (hβ : 0 < β) (hw : 0 ≤ w) (hK : 0 ≤ K) (hB0 : 0 ≤ B) (hδ : 0 < δ) :
-    ∃ p : ℕ × ℝ × ℝ × ℝ × ℝ × ℝ, 0 < p.2.1 ∧ 0 < p.2.2.1 ∧ 0 < p.2.2.2.1 ∧ 0 < p.2.2.2.2.1 ∧
+    ∃ p : ℕ × ℝ × ℝ × ℝ × ℝ × ℝ, p = lbParE α s β w K B δ ∧ 0 < p.2.1 ∧ 0 < p.2.2.1 ∧ 0 < p.2.2.2.1 ∧ 0 < p.2.2.2.2.1 ∧
       0 < p.2.2.2.2.2 ∧
       ∀ (vG : ℂ) (ovf1 ovf2 : ℝ → ℝ → ℕ → ℂ),
       (∀ y ∈ Set.uIcc 0 K, ‖airyPhaseTerm c 0 η 0 j y‖ ≤ B) →
@@ -34,16 +34,13 @@ theorem lb_value_final_pkg (c η : ℝ) (j : ℕ) (α s β w K B δ : ℝ)
           ovf2 a' b' m‖ ≤ p.2.2.2.2.1) →
       ‖(∫ y in (0 : ℝ)..K, lbTerm c η j α s β w y) -
         lbVal p.1 α s β w p.2.1 K vG ovf1 ovf2 (rmfC β p.2.2.2.2.2)‖ ≤ δ := by
-  obtain ⟨N, g, w', εG, εo, ρ0, h1, h2, h3, h4, h5, H⟩ :=
+  obtain ⟨N, g, w', εG, εo, ρ0, hE, h1, h2, h3, h4, h5, H⟩ :=
     lb_value_final c η j α s β w K B δ hs hβ hw hK hB0 hδ
-  exact ⟨(N, g, w', εG, εo, ρ0), h1, h2, h3, h4, h5, H⟩
+  exact ⟨(N, g, w', εG, εo, ρ0), hE, h1, h2, h3, h4, h5, H⟩
 
-/-- Parameters chosen for the data. -/
+/-- Parameters (explicit formulas) for the data. -/
 noncomputable def lbPar (c η : ℝ) (j : ℕ) (α s β w K δ : ℝ) : ℕ × ℝ × ℝ × ℝ × ℝ × ℝ :=
-  if h : 0 < s ∧ 0 < β ∧ 0 ≤ w ∧ 0 ≤ K ∧ 0 < δ then
-    Classical.choose (lb_value_final_pkg c η j α s β w K (K ^ j) δ h.1 h.2.1 h.2.2.1 h.2.2.2.1
-      (pow_nonneg h.2.2.2.1 j) h.2.2.2.2)
-  else (0, 0, 0, 0, 0, 0)
+  lbParE α s β w K (K ^ j) δ
 
 /-- The explicit value of the Lemma 5.5 outer integral (`θ < 0`, large β). -/
 noncomputable def lb55Val (c η : ℝ) (j : ℕ) (α s β w K δ : ℝ) : ℂ :=
@@ -59,12 +56,9 @@ noncomputable def lb55Val (c η : ℝ) (j : ℕ) (α s β w K δ : ℝ) : ℂ :=
 theorem lb55Val_spec (c η : ℝ) (j : ℕ) (α s β w K δ : ℝ)
     (hs : 0 < s) (hβ : 0 < β) (hw : 0 ≤ w) (hK : 0 ≤ K) (hδ : 0 < δ) :
     ‖(∫ y in (0 : ℝ)..K, lbTerm c η j α s β w y) - lb55Val c η j α s β w K δ‖ ≤ δ := by
-  have hex := Classical.choose_spec (lb_value_final_pkg c η j α s β w K (K ^ j) δ hs hβ hw hK
-    (pow_nonneg hK j) hδ)
-  have hp : lbPar c η j α s β w K δ = Classical.choose (lb_value_final_pkg c η j α s β w K (K ^ j) δ
-      hs hβ hw hK (pow_nonneg hK j) hδ) := by
-    unfold lbPar; rw [dif_pos ⟨hs, hβ, hw, hK, hδ⟩]
-  obtain ⟨hg, hw', hεG, hεo, hρ0, H⟩ := hex
+  obtain ⟨p0, hp0, hg, hw', hεG, hεo, hρ0, H⟩ := lb_value_final_pkg c η j α s β w K (K ^ j) δ hs hβ hw hK
+    (pow_nonneg hK j) hδ
+  have hp : lbPar c η j α s β w K δ = p0 := by unfold lbPar; rw [hp0]
   rw [← hp] at hg hw' hεG hεo hρ0 H
   unfold lb55Val
   set p := lbPar c η j α s β w K δ with hpd

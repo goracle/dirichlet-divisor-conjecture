@@ -58,10 +58,51 @@ theorem lbCRho_nonneg (N : ℕ) (α s β w g K B εo : ℝ) (hg : 0 < g) (hs : 0
     · exact le_rfl
 
 
+/-- Explicit number of dyadic sweep levels. -/
+noncomputable def lbN0 (B σ nmax ε1 : ℝ) : ℕ := Nat.clog 2 (⌈|nmax| * |B| / (σ * ε1)⌉₊ + 1)
+
+theorem lbN0_spec (B σ nmax ε1 : ℝ) (hB : 0 ≤ B) (hσ : 0 < σ) (hε : 0 < ε1) :
+    ∀ N : ℕ, lbN0 B σ nmax ε1 ≤ N → ∀ n : ℝ, 0 ≤ n → n ≤ nmax → n * (B / (σ * 2 ^ N)) ≤ ε1 := by
+  intro N hN n hn0 hn
+  have hx : |nmax| * |B| / (σ * ε1) < (2 : ℝ) ^ lbN0 B σ nmax ε1 := by
+    have h1 : (⌈|nmax| * |B| / (σ * ε1)⌉₊ + 1 : ℕ) ≤ 2 ^ lbN0 B σ nmax ε1 := Nat.le_pow_clog (by norm_num) _
+    have h2 : |nmax| * |B| / (σ * ε1) ≤ ⌈|nmax| * |B| / (σ * ε1)⌉₊ := Nat.le_ceil _
+    have h3 : ((⌈|nmax| * |B| / (σ * ε1)⌉₊ + 1 : ℕ) : ℝ) ≤ 2 ^ lbN0 B σ nmax ε1 := by exact_mod_cast h1
+    push_cast at h3
+    linarith
+  have h2 : (2 : ℝ) ^ lbN0 B σ nmax ε1 ≤ 2 ^ N := pow_le_pow_right₀ (by norm_num) hN
+  have hpos : 0 < σ * 2 ^ N := by positivity
+  have hsc : |nmax| * |B| ≤ σ * ε1 * 2 ^ N := by
+    have := (div_lt_iff₀ (by positivity : 0 < σ * ε1)).1 (hx.trans_le h2)
+    linarith
+  calc n * (B / (σ * 2 ^ N)) ≤ |nmax| * (|B| / (σ * 2 ^ N)) := by
+        have h1 : n ≤ |nmax| := hn.trans (le_abs_self _)
+        have h3 : B / (σ * 2 ^ N) ≤ |B| / (σ * 2 ^ N) :=
+          div_le_div_of_nonneg_right (le_abs_self _) hpos.le
+        exact mul_le_mul h1 h3 (div_nonneg hB hpos.le) (abs_nonneg _)
+    _ ≤ ε1 := by
+        rw [← mul_div_assoc, div_le_iff₀ hpos]
+        linarith
+
+/-- The explicit parameters `(N, g, w', εG, εo, ρ0)` of the large-β lead for target `δ`. -/
+noncomputable def lbParE (α s β w K B δ : ℝ) : ℕ × ℝ × ℝ × ℝ × ℝ × ℝ :=
+  let ε1 := δ / 60
+  let g := δ * s * Real.sqrt β / (80 * B + 1)
+  let w' := (60 * B * K + 1) / (δ * β)
+  let σG := Real.sqrt (Real.pi / (2 * Real.pi * β))
+  let εG := δ / (5 * (σG + 1))
+  let N := lbN0 B s (2 * (1 + s * K / g)) ε1
+  let εo := ε1 * (2 * Real.pi * g) /
+      ((2 * (1 + s * K / g) + 1) * (∑ k ∈ Finset.range N, (s * (1 + K) / g) ^ k + 1))
+  let C := lbCRho N α s β w g K B εo
+  let ρ0 := ε1 / (C + 1)
+  (N, g, w', εG, εo, ρ0)
+
 /-- **Explicit large-β lead: parameters from the target accuracy.** -/
 theorem lb_value_exists (c η : ℝ) (j : ℕ) (α s β w K B δ : ℝ)
     (hs : 0 < s) (hβ : 0 < β) (hw : 0 ≤ w) (hK : 0 ≤ K) (hB0 : 0 ≤ B) (hδ : 0 < δ) :
-    ∃ (N : ℕ) (g w' εG εo ρ0 : ℝ), 0 < g ∧ 0 < w' ∧ 0 < εG ∧ 0 < εo ∧ 0 < ρ0 ∧
+    ∃ (N : ℕ) (g w' εG εo ρ0 : ℝ), (N, g, w', εG, εo, ρ0) = lbParE α s β w K B δ ∧
+      0 < g ∧ 0 < w' ∧ 0 < εG ∧ 0 < εo ∧ 0 < ρ0 ∧
       ∀ (vG : ℂ) (ovf1 ovf2 : ℝ → ℝ → ℕ → ℂ) (rmf : ℝ → ℕ → ℂ) (ρf : ℝ → ℕ → ℝ),
       (∀ y ∈ Set.uIcc 0 K, ‖airyPhaseTerm c 0 η 0 j y‖ ≤ B) →
       (∀ y ∈ Set.uIcc 0 K, ‖airyPhaseTerm c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) j y‖ ≤ B) →
@@ -86,8 +127,8 @@ theorem lb_value_exists (c η : ℝ) (j : ℕ) (α s β w K B δ : ℝ)
   have hσG0 : 0 ≤ σG := Real.sqrt_nonneg _
   set εG := δ / (5 * (σG + 1)) with hεGd
   have hεG : 0 < εG := by positivity
-  obtain ⟨N0, hN0⟩ := sweep_N_exists B s (2 * (1 + s * K / g)) ε1 hB0 hs hε1
-  set N := N0
+  have hN0 := lbN0_spec B s (2 * (1 + s * K / g)) ε1 hB0 hs hε1
+  set N := lbN0 B s (2 * (1 + s * K / g)) ε1 with hNd
   set εo := ε1 * (2 * Real.pi * g) /
       ((2 * (1 + s * K / g) + 1) * (∑ k ∈ Finset.range N, (s * (1 + K) / g) ^ k + 1)) with hεod
   have hS : 0 ≤ ∑ k ∈ Finset.range N, (s * (1 + K) / g) ^ k :=
@@ -97,7 +138,7 @@ theorem lb_value_exists (c η : ℝ) (j : ℕ) (α s β w K B δ : ℝ)
   have hC0 : 0 ≤ C := lbCRho_nonneg N α s β w g K B εo hg hs hβ hw hK hB0 hεo.le
   set ρ0 := ε1 / (C + 1) with hρ0d
   have hρ0 : 0 < ρ0 := by positivity
-  refine ⟨N, g, w', εG, εo, ρ0, hg, hw', hεG, hεo, hρ0, fun vG ovf1 ovf2 rmf ρf hB1 hB2 hvG hor1 hor2
+  refine ⟨N, g, w', εG, εo, ρ0, rfl, hg, hw', hεG, hεo, hρ0, fun vG ovf1 ovf2 rmf ρf hB1 hB2 hvG hor1 hor2
     hrmf hρ => ?_⟩
   obtain ⟨o01, o12, o23, o34, o4K, P1, P2, P3, P4, P5⟩ := lbQ_props α s β w g K (lbQ1 α s g K)
     (lbQ2 α s g K) (lbQ3 α s β w g K) (lbQ4 α s β w g K) hs hβ hw hg hK rfl rfl rfl rfl
@@ -134,7 +175,8 @@ theorem lb_value_exists (c η : ℝ) (j : ℕ) (α s β w K B δ : ℝ)
 /-- **Explicit large-β lead, ray moments discharged.** -/
 theorem lb_value_final (c η : ℝ) (j : ℕ) (α s β w K B δ : ℝ)
     (hs : 0 < s) (hβ : 0 < β) (hw : 0 ≤ w) (hK : 0 ≤ K) (hB0 : 0 ≤ B) (hδ : 0 < δ) :
-    ∃ (N : ℕ) (g w' εG εo ρ0 : ℝ), 0 < g ∧ 0 < w' ∧ 0 < εG ∧ 0 < εo ∧ 0 < ρ0 ∧
+    ∃ (N : ℕ) (g w' εG εo ρ0 : ℝ), (N, g, w', εG, εo, ρ0) = lbParE α s β w K B δ ∧
+      0 < g ∧ 0 < w' ∧ 0 < εG ∧ 0 < εo ∧ 0 < ρ0 ∧
       ∀ (vG : ℂ) (ovf1 ovf2 : ℝ → ℝ → ℕ → ℂ),
       (∀ y ∈ Set.uIcc 0 K, ‖airyPhaseTerm c 0 η 0 j y‖ ≤ B) →
       (∀ y ∈ Set.uIcc 0 K, ‖airyPhaseTerm c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) j y‖ ≤ B) →
@@ -147,8 +189,8 @@ theorem lb_value_final (c η : ℝ) (j : ℕ) (α s β w K B δ : ℝ)
           ovf2 a' b' m‖ ≤ εo) →
       ‖(∫ y in (0 : ℝ)..K, lbTerm c η j α s β w y) -
         lbVal N α s β w g K vG ovf1 ovf2 (rmfC β ρ0)‖ ≤ δ := by
-  obtain ⟨N, g, w', εG, εo, ρ0, hg, hw', hεG, hεo, hρ0, H⟩ := lb_value_exists c η j α s β w K B δ hs hβ hw hK hB0 hδ
-  refine ⟨N, g, w', εG, εo, ρ0, hg, hw', hεG, hεo, hρ0, fun vG ovf1 ovf2 hB1 hB2 hvG hor1 hor2 => ?_⟩
+  obtain ⟨N, g, w', εG, εo, ρ0, hE, hg, hw', hεG, hεo, hρ0, H⟩ := lb_value_exists c η j α s β w K B δ hs hβ hw hK hB0 hδ
+  refine ⟨N, g, w', εG, εo, ρ0, hE, hg, hw', hεG, hεo, hρ0, fun vG ovf1 ovf2 hB1 hB2 hvG hor1 hor2 => ?_⟩
   exact H vG ovf1 ovf2 (rmfC β ρ0) (fun _ _ => ρ0) hB1 hB2 hvG hor1 hor2
     (fun m0 hm0 k => rmfC_spec β ρ0 m0 k hm0 hρ0) (fun _ _ _ => ⟨hρ0.le, le_rfl⟩)
 
