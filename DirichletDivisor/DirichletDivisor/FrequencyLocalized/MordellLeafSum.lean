@@ -838,5 +838,19 @@ theorem NOf_le (u β xa xb : ℝ) (hβ : 0 < β) (hxab : xa ≤ xb) :
   unfold nOf at *
   nlinarith
 
+/-- Closed-form bound on the number of windows in a level. -/
+noncomputable def winCount (τ β xa xb : ℝ) : ℝ :=
+  (2 * (⌈Real.logb (5 / 4) (1 / (5 * min (edgeA (2 * τ)) (1 / 20)))⌉₊ + 7) : ℕ) * (|β| * (xb - xa) + 2)
+
+theorem csW_NOf_le (τ : ℝ) (u β xa xb : ℝ) (hτ : 0 < τ) (hβ : 0 < β) (hxab : xa ≤ xb) :
+    (((csOf τ).W * NOf u β xa xb : ℕ) : ℝ) ≤ winCount τ β xa xb := by
+  unfold winCount
+  have hWn := cutsAt_W_le (2 * τ) (by linarith)
+  have hW : (((csOf τ).W : ℕ) : ℝ) ≤ ((2 * (⌈Real.logb (5 / 4) (1 / (5 * min (edgeA (2 * τ)) (1 / 20)))⌉₊ + 7) : ℕ) : ℝ) :=
+    Nat.cast_le.2 hWn
+  have hN := NOf_le u β xa xb hβ hxab
+  rw [abs_of_pos hβ, Nat.cast_mul]
+  exact mul_le_mul hW hN (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+
 end ThreeTen
 end DirichletDivisor
