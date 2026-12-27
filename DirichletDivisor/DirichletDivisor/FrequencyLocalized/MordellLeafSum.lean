@@ -934,5 +934,19 @@ theorem schedRemErr_param_sized (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa 
   have := hco.1 (T / (4 * (A + 1))) (T / (4 * (B + 1)))
   linarith
 
+theorem remParDelta_ge (s0 : RecipState) (n0 L : ℕ) (K xa xb : ℝ) (j : ℕ) (T Fa : ℝ) (hT : 0 < T)
+    (hFa : |schedFloorA s0 n0 L K xa xb j| ≤ Fa) :
+    T / (4 * (Fa + 1)) ≤ remParDelta s0 n0 L K xa xb j T := by
+  unfold remParDelta
+  have h0 := abs_nonneg (schedFloorA s0 n0 L K xa xb j)
+  apply div_le_div_of_nonneg_left hT.le (by positivity) (by linarith)
+
+theorem remParEta_ge (s0 : RecipState) (n0 L : ℕ) (K xa xb : ℝ) (j : ℕ) (T Fb : ℝ) (hT : 0 < T)
+    (hFb : |schedFloorB s0 n0 L K xa xb (remParDelta s0 n0 L K xa xb j T) j| ≤ Fb) :
+    T / (4 * (Fb + 1)) ≤ remParEta s0 n0 L K xa xb j T := by
+  unfold remParEta
+  have h0 := abs_nonneg (schedFloorB s0 n0 L K xa xb (remParDelta s0 n0 L K xa xb j T) j)
+  apply div_le_div_of_nonneg_left hT.le (by positivity) (by linarith)
+
 end ThreeTen
 end DirichletDivisor
