@@ -74,5 +74,29 @@ theorem alpha_len_le (s0 : RecipState) (n0 l : ℕ) :
     exact div_len_le _ _ _ _ (abs_nonneg _) (abs_nonneg _) (Nat.cast_nonneg _)
       (Nat.cast_nonneg _) (schedLen_real_le _ _)
 
+theorem termBands_of_bounds (t : KTd) (xa xb U B : ℝ) (hxab : xa ≤ xb) (hU : |t.u0| ≤ U)
+    (hB : |t.β| ≤ B) :
+    TermBands t xa xb ⌈U + 3 * B * (|xa| + |xb|) + 4⌉₊ := by
+  have hX : 0 ≤ |xa| + |xb| := by positivity
+  have key : ∀ (u β : ℝ), |u| ≤ U → |β| ≤ B → ((nOf u β xa).natAbs + NOf u β xa xb ≤
+      ⌈U + 3 * B * (|xa| + |xb|) + 4⌉₊) := by
+    intro u β hu hβ
+    have h := nOf_size u β xa xb hxab
+    have h2 : |u| + 3 * |β| * (|xa| + |xb|) + 4 ≤ U + 3 * B * (|xa| + |xb|) + 4 := by
+      nlinarith [mul_le_mul_of_nonneg_right hβ hX]
+    have h3 : ((((nOf u β xa).natAbs + NOf u β xa xb : ℕ)) : ℝ) ≤ U + 3 * B * (|xa| + |xb|) + 4 := by
+      push_cast; linarith
+    exact Nat.cast_le (α := ℝ) |>.1 (h3.trans (Nat.le_ceil _))
+  refine ⟨fun _ => key _ _ hU hB, fun _ => key _ _ (by rwa [abs_neg]) (by rwa [abs_neg]), fun _ => ?_⟩
+  have h1 := Int.floor_le (t.u0 + 1 / 2)
+  have h2 := Int.lt_floor_add_one (t.u0 + 1 / 2)
+  have hB0 : 0 ≤ B := le_trans (abs_nonneg _) hB
+  have h3 : (((⌊t.u0 + 1 / 2⌋).natAbs : ℕ) : ℝ) ≤ U + 3 * B * (|xa| + |xb|) + 4 := by
+    rw [Nat.cast_natAbs, Int.cast_abs, abs_le]
+    have := abs_le.1 hU
+    have : 0 ≤ B * (|xa| + |xb|) := by positivity
+    constructor <;> linarith
+  exact Nat.cast_le (α := ℝ) |>.1 (h3.trans (Nat.le_ceil _))
+
 end ThreeTen
 end DirichletDivisor
