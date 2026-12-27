@@ -937,5 +937,68 @@ theorem edgeE_window_poly (σ c d β w x : ℝ) (n : ℕ) (hσ : 0 < σ) (hc : 0
     positivity
   gcongr
 
+theorem edgeE0_window_poly (σ d β w x : ℝ) (m : ℕ) (hσ : 0 < σ)
+    (hx0 : 0 ≤ x) (hxw : x ≤ w) (hdw : |d| + |β| * w ≤ Real.sqrt σ / 8) :
+    ‖edgeE σ (0 + (d + β * x)) -
+        ∑ j ∈ Finset.range (2 * m), edgeEwinCoef σ 0 d β (2 * m) j * (x : ℂ) ^ j‖ ≤
+      6 * ((Real.pi / 4) ^ m / (m.factorial : ℝ)) / Real.sqrt σ := by
+  have hpi := Real.pi_pos
+  have hs0 : 0 < Real.sqrt σ := Real.sqrt_pos.2 hσ
+  have hss : Real.sqrt σ ^ 2 = σ := Real.sq_sqrt hσ.le
+  set t : ℝ := d + β * x with ht
+  have hbx : |β * x| ≤ |β| * w := by
+    rw [abs_mul, abs_of_nonneg hx0]; exact mul_le_mul_of_nonneg_left hxw (abs_nonneg _)
+  have htc : |t| ≤ Real.sqrt σ / 8 := by
+    rw [ht]; exact (abs_add_le _ _).trans (by linarith)
+  have ht2 : t ^ 2 ≤ σ / 64 := by
+    have : |t| ^ 2 ≤ (Real.sqrt σ / 8) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) htc 2
+    rw [sq_abs] at this
+    nlinarith
+  have hmain := edgeE0_taylor σ t m hσ
+  have hpoly : ∑ k ∈ Finset.range (2 * m), edgeEcoef σ 0 k * (t : ℂ) ^ k =
+      ∑ j ∈ Finset.range (2 * m), edgeEwinCoef σ 0 d β (2 * m) j * (x : ℂ) ^ j := by
+    have := recenter_poly (fun k => edgeEcoef σ 0 k) (d : ℂ) ((β : ℂ) * (x : ℂ)) (2 * m)
+    have e : (t : ℂ) = (d : ℂ) + (β : ℂ) * (x : ℂ) := by rw [ht]; push_cast; ring
+    rw [e, this]
+    refine Finset.sum_congr rfl (fun j _ => ?_)
+    unfold edgeEwinCoef
+    rw [mul_pow]; ring
+  rw [hpoly] at hmain
+  refine hmain.trans ?_
+  have hF : (0 : ℝ) < m.factorial := by exact_mod_cast Nat.factorial_pos m
+  have hF2 : (m.factorial : ℝ) * m.factorial ≤ (2 * m).factorial := by
+    have := Nat.le_of_dvd (Nat.factorial_pos _) (Nat.factorial_mul_factorial_dvd_factorial_add m m)
+    rw [← two_mul] at this
+    exact_mod_cast this
+  have hF3 : (0 : ℝ) < (2 * m).factorial := by exact_mod_cast Nat.factorial_pos _
+  have he : Real.exp (2 * Real.pi * t ^ 2 / σ) ≤ 3 := by
+    have h1 : 2 * Real.pi * t ^ 2 / σ ≤ 1 := by
+      rw [div_le_one hσ]; nlinarith [Real.pi_lt_four]
+    calc _ ≤ Real.exp 1 := Real.exp_le_exp.2 h1
+      _ ≤ 3 := (Real.exp_one_lt_d9).le.trans (by norm_num)
+  have hp : (2 * Real.pi * |t|) ^ (2 * m) ≤ (Real.pi ^ 2 * σ / 16) ^ m := by
+    rw [pow_mul]
+    apply pow_le_pow_left₀ (by positivity)
+    have : (2 * Real.pi * |t|) ^ 2 = 4 * Real.pi ^ 2 * t ^ 2 := by rw [mul_pow, sq_abs]; ring
+    rw [this]; nlinarith [sq_nonneg Real.pi]
+  have key : (2 * Real.pi * |t|) ^ (2 * m) * (4 / (Real.pi * σ)) ^ m ≤ (Real.pi / 4) ^ m := by
+    calc _ ≤ (Real.pi ^ 2 * σ / 16) ^ m * (4 / (Real.pi * σ)) ^ m := by gcongr
+      _ = (Real.pi / 4) ^ m := by rw [← mul_pow]; congr 1; field_simp; ring
+  calc 2 * ((2 * Real.pi * |t|) ^ (2 * m) / ((2 * m).factorial : ℝ)) * Real.exp (2 * Real.pi * t ^ 2 / σ) *
+        ((m.factorial : ℝ) * (4 / (Real.pi * σ)) ^ m) * (1 / Real.sqrt σ)
+      = 2 * Real.exp (2 * Real.pi * t ^ 2 / σ) * (m.factorial : ℝ) / ((2 * m).factorial : ℝ) *
+        ((2 * Real.pi * |t|) ^ (2 * m) * (4 / (Real.pi * σ)) ^ m) / Real.sqrt σ := by ring
+    _ ≤ 2 * 3 * (1 / (m.factorial : ℝ)) * (Real.pi / 4) ^ m / Real.sqrt σ := by
+        have h1 : (m.factorial : ℝ) / ((2 * m).factorial : ℝ) ≤ 1 / (m.factorial : ℝ) := by
+          rw [div_le_div_iff₀ hF3 hF]; nlinarith
+        have h2 : 0 ≤ (2 * Real.pi * |t|) ^ (2 * m) * (4 / (Real.pi * σ)) ^ m := by positivity
+        have h3 : 2 * Real.exp (2 * Real.pi * t ^ 2 / σ) ≤ 2 * 3 := by linarith
+        have : 2 * Real.exp (2 * Real.pi * t ^ 2 / σ) * (m.factorial : ℝ) / ((2 * m).factorial : ℝ) ≤
+            2 * 3 * (1 / (m.factorial : ℝ)) := by
+          rw [mul_div_assoc]
+          exact mul_le_mul h3 h1 (by positivity) (by norm_num)
+        gcongr
+    _ = _ := by ring
+
 end ThreeTen
 end DirichletDivisor
