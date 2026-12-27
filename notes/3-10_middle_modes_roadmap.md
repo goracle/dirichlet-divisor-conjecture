@@ -107,6 +107,14 @@ hand-synchronised ledger style of `AiryBoundedSelOps` (value and ops are not tie
 - (superseded list) Still existential: the small-β branch (`lemma55_small_beta*`, `QuadI1*`/`QuadI2*`), the rem integral when `n_L` is small (`RemEv`), and
   the hand-synchronised op counts. The explicit Phase 1 lead for the large-β regime is the remaining WP4 closure to wire into WP5.
 
+## WP4: explicit rem integral done; lead is the remaining existential (current)
+
+Done and building: `KTermDispatch.kterm_value` (explicit value `ktVal` and error ledger `ktErr` of the rem integral of any kernel term `KTd`, slope sign β>0 / β<0 (mirror) / β=0, plain and conjugate; per-window zero-case bound chosen automatically by `lvB`/`zeroBnd`), `SchedRemData` (`schedRem` as an explicit sum of `KTd` terms, `schedRem_explicit`), `schedRem_value` (`schedRemVal`, `schedRemErr`), and `Phase1LeadExplicit.phase1_lead_explicit` (lead = `Kn^{-j}·schedRemVal` + `phase1LeadVal` up to the Lemma 5.5 ledger plus `Kn^{-j}·schedRemErr`).
+
+Caveat: `phase1_lead_explicit` inherits the first-order Lemma 5.5 ledger of `phase1_lead_value`, which has the precision floor (see the barrier section above), so it only reaches coarse accuracy. The route-B lead (`phase1_lead_eval_hp`, `lb_large_beta_exists2`) reaches any δ but its value `V` is existential: the ray sweeps (`sweep_far_airy`, `regionA2/E2`, `lb_pieceA2/E2`), the Gaussian-peak piece and the central strips are built from `AiryApprox` oracles with existential dyadic counts `n, n'`.
+
+Next for WP4: (1) explicit dyadic sweep value (`sweepVal`, closed-form `n = ⌈log_{3/2}(…)⌉+1`, oracle by `airyEvalSel`) matching `sweepErr`; (2) explicit pieces A, E, C and the central strips, assembled as `lbVal` with the `lb_large_beta_final2` budget; (3) parameter choice (g, w', N, εo, εG) from a target δ; (4) wire `lbVal` + `schedRemVal` into `phase1_total_explicit` for L, Le₁, Le₃; (5) operation-count ledger.
+
 ## 4. Open question to settle first
 
 The notes disagree on Lemma 5.6: one says the $x\to\infty$ incomplete-Gamma step and its reduction to $O(\nu)$ quadratic sums are unformalized; a later note says only the uniform/tail bounds (`quad_uniform_interval_le`, `quad_tail_converges`) exist and are already what the $\beta\ge L$ windows use. Decide whether the sum extension (5.34) is needed in the final assembly. If so, add it as a work package under WP3.
