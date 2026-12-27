@@ -224,7 +224,7 @@ theorem ktW_continuous (cj : Bool) (τ : ℝ) (hτ : 0 < τ) (γ : ℂ) (b0 b1 b
   · rw [ktW_true]; exact (continuous_const.mul hp).mul (Complex.continuous_conj.comp hk)
 
 /-- Value and error of the rem integral of a sum of kernel terms. -/
-theorem ktsum_value (τ : ℕ → ℝ) (t : ℕ → KTd) (n : ℕ) (q0 q1 q2 c K xa xb ε εA δ η : ℝ)
+theorem ktsum_value_all (τ : ℕ → ℝ) (t : ℕ → KTd) (n : ℕ) (q0 q1 q2 c K xa xb ε εA δ η : ℝ)
     (j R m : ℕ) (hτ : ∀ l, 0 < τ l) (hK : 0 < K) (hxab : xa ≤ xb) (hε : 0 < ε)
     (hεA : 0 < εA) (hδ : 0 < δ) (hη : 0 < η) :
     ‖remI c K j xa xb q0 q1 q2 (fun x => ∑ l ∈ range n, (t l).eval (τ l) x) -
@@ -233,9 +233,33 @@ theorem ktsum_value (τ : ℕ → ℝ) (t : ℕ → KTd) (n : ℕ) (q0 q1 q2 c K
   rw [remI_sum c K j xa xb q0 q1 q2 n (fun l => (t l).eval (τ l))
     (fun l => by rw [KTd.eval_eq]; exact ktW_continuous _ _ (hτ l) _ _ _ _ _ _)]
   rw [← Finset.sum_sub_distrib]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum (fun l _ => ?_))
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum (fun l hl => ?_))
   exact kterm_value (τ l) (t l) q0 q1 q2 c K xa xb ε εA δ η j R m (hτ l) hK hxab hε hεA hδ hη
 
+
+/-- Same, with positivity only for the levels used. -/
+theorem ktsum_value (τ : ℕ → ℝ) (t : ℕ → KTd) (n : ℕ) (q0 q1 q2 c K xa xb ε εA δ η : ℝ)
+    (j R m : ℕ) (hτ : ∀ l < n, 0 < τ l) (hK : 0 < K) (hxab : xa ≤ xb) (hε : 0 < ε)
+    (hεA : 0 < εA) (hδ : 0 < δ) (hη : 0 < η) :
+    ‖remI c K j xa xb q0 q1 q2 (fun x => ∑ l ∈ range n, (t l).eval (τ l) x) -
+      ∑ l ∈ range n, ktVal (τ l) (t l) q0 q1 q2 c K xa xb ε εA δ η j R m‖ ≤
+      ∑ l ∈ range n, ktErr (τ l) (t l) q0 q1 q2 c K xa xb ε εA δ η j R m := by
+  have h := ktsum_value_all (fun l => if l < n then τ l else 1) t n q0 q1 q2 c K xa xb ε εA δ η j R m
+    (fun l => by by_cases hl : l < n <;> simp [hl, hτ]) hK hxab hε hεA hδ hη
+  have e : ∀ l ∈ range n, (if l < n then τ l else 1) = τ l := fun l hl => by
+    simp [Finset.mem_range.1 hl]
+  have hv : ∑ l ∈ range n, ktVal (τ l) (t l) q0 q1 q2 c K xa xb ε εA δ η j R m =
+      ∑ l ∈ range n, ktVal (if l < n then τ l else 1) (t l) q0 q1 q2 c K xa xb ε εA δ η j R m :=
+    Finset.sum_congr rfl (fun l hl => by rw [e l hl])
+  have he : ∑ l ∈ range n, ktErr (τ l) (t l) q0 q1 q2 c K xa xb ε εA δ η j R m =
+      ∑ l ∈ range n, ktErr (if l < n then τ l else 1) (t l) q0 q1 q2 c K xa xb ε εA δ η j R m :=
+    Finset.sum_congr rfl (fun l hl => by rw [e l hl])
+  have hf : (fun x => ∑ l ∈ range n, (t l).eval (τ l) x) =
+      fun x => ∑ l ∈ range n, (t l).eval (if l < n then τ l else 1) x := by
+    funext x
+    exact Finset.sum_congr rfl (fun l hl => by rw [e l hl])
+  rw [hv, he, hf]
+  exact h
 
 /-- The scheduled remainder's rem integral: explicit value and error ledger. -/
 noncomputable def schedRemVal (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa xb ε εA δ η : ℝ)
@@ -255,7 +279,7 @@ noncomputable def schedRemErr (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa xb
         xa xb ε εA δ η j R m)
 
 theorem schedRem_value (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa xb ε εA δ η : ℝ)
-    (j R m : ℕ) (hτ : ∀ l, 0 < |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|)
+    (j R m : ℕ) (hτ : ∀ l < L, 0 < |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|)
     (hK : 0 < K) (hxab : xa ≤ xb) (hε : 0 < ε) (hεA : 0 < εA) (hδ : 0 < δ) (hη : 0 < η) :
     ‖remI c K j xa xb q0 q1 q2
         (schedRem s0 n0 (fun l => mordellK |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) L) -
@@ -270,8 +294,8 @@ theorem schedRem_value (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa xb ε εA
   rw [hf]
   have hc : ∀ (t : ℕ → KTd), Continuous fun x => ∑ l ∈ range L, (t l).eval (τl l) x := by
     intro t
-    exact continuous_finsetSum _ (fun l _ => by
-      rw [KTd.eval_eq]; exact ktW_continuous _ _ (hτ l) _ _ _ _ _ _)
+    exact continuous_finsetSum _ (fun l hl => by
+      rw [KTd.eval_eq]; exact ktW_continuous _ _ (hτ l (Finset.mem_range.1 hl)) _ _ _ _ _ _)
   rw [remI_add c K j xa xb q0 q1 q2 _ _ (hc _) (hc _)]
   have h1 := ktsum_value τl (lvTerm1 s0 n0) L q0 q1 q2 c K xa xb ε εA δ η j R m hτ hK hxab hε hεA hδ hη
   have h2 := ktsum_value τl (lvTerm2 s0) L q0 q1 q2 c K xa xb ε εA δ η j R m hτ hK hxab hε hεA hδ hη
