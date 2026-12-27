@@ -493,5 +493,31 @@ theorem leaf_mordellAll_uniform (σ u0 β ρ δ : ℝ) (hσ : 0 < σ) (hδ : 0 <
         mul_le_mul_of_nonneg_right (mul_le_mul hNm hNm hN0 (Nat.cast_nonneg _)) hT
     _ ≤ _ := mul_le_mul_of_nonneg_left hp (by positivity)
 
+theorem norm_phase_kcoeff (τ u β δ a : ℝ) (k : ℕ) (cj : Bool) :
+    ‖unitPhase a * (if cj then (starRingEnd ℂ) (mordellKCoeff τ u β δ k) else mordellKCoeff τ u β δ k)‖ =
+      ‖mordellAllCoeff (2 * τ) u β δ k‖ := by
+  rw [norm_mul, unitPhase_norm, one_mul]
+  split_ifs
+  · rw [RCLike.norm_conj, norm_mordellKCoeff_eq]
+  · exact norm_mordellKCoeff_eq _ _ _ _ _
+
+/-- **Sized `ε`-coefficient** of the kernel part of one window: the leaf sum plus the band part. -/
+theorem kwin_coefA_le (τ : ℝ) (γ : ℂ) (u β δ ρ a : ℝ) (b : ℕ) (cj : Bool) (hτ : 0 < τ) (hδ : 0 < δ)
+    (hρ : 0 ≤ ρ) (hu : |u| ≤ 1 / 2) :
+    ‖γ‖ * ∑ k ∈ range (mordellAllN (2 * τ) u δ),
+        ‖unitPhase a * (if cj then (starRingEnd ℂ) (mordellKCoeff τ u β δ k) else mordellKCoeff τ u β δ k)‖ *
+          (ρ ^ k * ((k + 1).factorial : ℝ)) + ∑ i ∈ range b, ‖γ * bdLam τ b i‖ ≤
+      ‖γ‖ * (mordellCoeffAmp (2 * τ) δ * ((mordellNmax (2 * τ) δ : ℝ) * mordellNmax (2 * τ) δ *
+        (max 1 (mordellLeafR (2 * τ) δ β ρ (mordellNmax (2 * τ) δ))) ^ mordellNmax (2 * τ) δ)) +
+        b * (‖γ‖ * (2 / Real.sqrt (2 * τ))) := by
+  simp only [norm_phase_kcoeff]
+  have h := leaf_mordellAll_uniform (2 * τ) u β ρ δ (by linarith) hδ hρ hu
+  have h2 : ∑ i ∈ range b, ‖γ * bdLam τ b i‖ = b * (‖γ‖ * (2 / Real.sqrt (2 * τ))) := by
+    rw [Finset.sum_congr rfl (fun i _ => by rw [norm_mul, norm_bdLam _ _ _ hτ])]
+    simp
+  rw [h2]
+  have := mul_le_mul_of_nonneg_left h (norm_nonneg γ)
+  linarith
+
 end ThreeTen
 end DirichletDivisor
