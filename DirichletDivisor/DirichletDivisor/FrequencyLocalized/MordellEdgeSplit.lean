@@ -4,6 +4,7 @@ public import DirichletDivisor.FrequencyLocalized.MordellKernelBase
 public import DirichletDivisor.FrequencyLocalized.MordellKernel
 public import DirichletDivisor.FrequencyLocalized.MordellWatson
 public import DirichletDivisor.FrequencyLocalized.QuadExpTaylor
+public import DirichletDivisor.FrequencyLocalized.MordellPeelSplit
 
 @[expose] public section
 
@@ -999,6 +1000,32 @@ theorem edgeE0_window_poly (σ d β w x : ℝ) (m : ℕ) (hσ : 0 < σ)
           exact mul_le_mul h3 h1 (by positivity) (by norm_num)
         gcongr
     _ = _ := by ring
+
+theorem mordellNumC_ofReal (σ u y : ℝ) : mordellNumC σ (u : ℂ) y = mordellNum σ u y := by
+  unfold mordellNumC mordellNum
+  congr 1
+  push_cast
+  ring
+
+theorem mordellInt_eq_theta_momentC (σ u : ℝ) :
+    mordellInt σ u = mordellTheta * mordellMomentC σ (u : ℂ) := by
+  unfold mordellInt mordellMomentC
+  simp only [mordellNumC_ofReal]
+
+theorem edgeE_eq_halfE (σ u : ℝ) :
+    edgeE σ (u + 1 / 2) = 2 * mordellTheta * mordellHalfE σ (u : ℂ) := by
+  unfold edgeE mordellHalfE
+  congr 1
+  rw [← MeasureTheory.integral_indicator (measurableSet_Ioi (a := (0 : ℝ)))]
+  refine integral_congr_ae (Filter.Eventually.of_forall (fun y => ?_))
+  by_cases hy : 0 < y
+  · simp only [if_pos hy]
+    rw [Set.indicator_of_mem (Set.mem_Ioi.2 hy), mordellNumC_ofReal, mordellNum_shift_t]
+    congr 1
+    push_cast
+    ring_nf
+  · simp only [if_neg hy]
+    rw [Set.indicator_of_notMem (by simpa using hy)]
 
 end ThreeTen
 end DirichletDivisor
