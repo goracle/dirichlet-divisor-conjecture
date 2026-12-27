@@ -183,6 +183,8 @@ import DirichletDivisor.FrequencyLocalized.QuadRemTerm
 import DirichletDivisor.FrequencyLocalized.PolyAffineRecentre
 import DirichletDivisor.FrequencyLocalized.QuadRemEv
 import DirichletDivisor.FrequencyLocalized.QuadRemGood
+import DirichletDivisor.FrequencyLocalized.MordellKerGood
+import DirichletDivisor.FrequencyLocalized.MordellKerGoodAll
 import DirichletDivisor.FrequencyLocalized.MordellKernelPoly
 import DirichletDivisor.FrequencyLocalized.QuadPhaseLeadFinal
 import DirichletDivisor.FrequencyLocalized.QuadXPowRecurrence
