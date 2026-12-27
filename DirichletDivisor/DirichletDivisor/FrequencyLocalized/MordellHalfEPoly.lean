@@ -1,0 +1,218 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.QuadExpTaylor
+public import DirichletDivisor.FrequencyLocalized.MordellPeelSplit
+
+@[expose] public section
+
+set_option linter.style.whitespace false
+
+/-!
+# The singular edge piece `E` is uniformly polynomial in `x` (WP2 edge band)
+
+For `u = u0 + βx` real with `2u0 + 1 ≥ 0`, `0 ≤ x ≤ w`:
+`E(σ,u) = ∫_{y>0} g(y) e^{-2πθβxy} dy`, `g(y) = exp(-πσy² - πθ(2u0+1)y)`, `‖g‖ ≤ e^{-πσy²}`.  Cut at `Y`
+(Gaussian tail), Taylor-expand `e^{z}`, `z = -2πθβxy`, `|z| ≤ R = 2πβwY` to degree `n`: a degree-`<n`
+polynomial in `x` with *constant* coefficients approximates `E(σ, u0+βx)` uniformly, to
+`gaussTail σ Y + Y · expTail_n(R)`.  Both pieces tend to `0` (`Y → ∞`, then `n → ∞`).
+-/
+
+open Complex MeasureTheory intervalIntegral Finset
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+theorem im_mordellTheta : mordellTheta.im = Real.sqrt 2 / 2 := by
+  rw [mordellTheta_eq]; simp
+
+/-- The `x`-free part of the `E` integrand. -/
+noncomputable def edgeG (σ u0 : ℝ) (y : ℝ) : ℂ :=
+  Complex.exp (-((Real.pi * σ * y ^ 2 : ℝ) : ℂ) -
+    ((Real.pi * (2 * u0 + 1) * y : ℝ) : ℂ) * mordellTheta)
+
+/-- Constant Taylor coefficient. -/
+noncomputable def edgeCoef (σ u0 β Y : ℝ) (k : ℕ) : ℂ :=
+  ∫ y in (0 : ℝ)..Y, edgeG σ u0 y *
+    ((-(2 * (Real.pi : ℂ) * mordellTheta * (β : ℂ) * (y : ℂ))) ^ k / (k.factorial : ℂ))
+
+/-- The Gaussian tail. -/
+noncomputable def gaussTail (σ Y : ℝ) : ℝ := ∫ y in Set.Ioi Y, Real.exp (-(Real.pi * σ) * y ^ 2)
+
+theorem norm_edgeG_le (σ u0 y : ℝ) (hy : 0 ≤ y) (hu : 0 ≤ 2 * u0 + 1) :
+    ‖edgeG σ u0 y‖ ≤ Real.exp (-(Real.pi * σ) * y ^ 2) := by
+  unfold edgeG
+  rw [Complex.norm_exp]
+  apply Real.exp_le_exp.mpr
+  have h : (-((Real.pi * σ * y ^ 2 : ℝ) : ℂ) -
+      ((Real.pi * (2 * u0 + 1) * y : ℝ) : ℂ) * mordellTheta).re =
+      -(Real.pi * σ * y ^ 2) - Real.pi * (2 * u0 + 1) * y * (Real.sqrt 2 / 2) := by
+    rw [Complex.sub_re, Complex.neg_re, Complex.ofReal_re, Complex.re_ofReal_mul, re_mordellTheta]
+  rw [h]
+  have : 0 ≤ Real.pi * (2 * u0 + 1) * y * (Real.sqrt 2 / 2) := by positivity
+  nlinarith
+
+theorem integrable_gauss_Ioi (σ : ℝ) (hσ : 0 < σ) :
+    Integrable (fun y : ℝ => Real.exp (-(Real.pi * σ) * y ^ 2)) := by
+  simpa using integrable_exp_neg_mul_sq (mul_pos Real.pi_pos hσ)
+
+theorem gaussTail_nonneg (σ Y : ℝ) : 0 ≤ gaussTail σ Y :=
+  setIntegral_nonneg measurableSet_Ioi (fun y _ => (Real.exp_pos _).le)
+
+/-- The exponential factor carrying the `x`-dependence. -/
+noncomputable def edgeZ (β x y : ℝ) : ℂ := (-(2 * (Real.pi : ℂ) * mordellTheta * (β : ℂ) * (y : ℂ))) * (x : ℂ)
+
+theorem norm_edgeZ (β x y : ℝ) (hβ : 0 ≤ β) (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    ‖edgeZ β x y‖ = 2 * Real.pi * β * y * x := by
+  unfold edgeZ
+  rw [norm_mul, norm_neg, norm_mul, norm_mul, norm_mul, norm_mul, norm_mordellTheta_one]
+  simp [abs_of_nonneg hβ, abs_of_nonneg hx, abs_of_nonneg hy]
+
+theorem num_mul_eq_edge (σ u0 β x y : ℝ) :
+    mordellNumC σ (((u0 + β * x : ℝ)) : ℂ) y *
+        Complex.exp (-((Real.pi : ℂ) * mordellTheta * (y : ℂ))) =
+      edgeG σ u0 y * Complex.exp (edgeZ β x y) := by
+  unfold mordellNumC edgeG edgeZ
+  rw [← Complex.exp_add, ← Complex.exp_add]
+  congr 1
+  push_cast
+  ring
+
+theorem norm_exp_edgeZ_le (β x y : ℝ) (hβ : 0 ≤ β) (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    ‖Complex.exp (edgeZ β x y)‖ ≤ 1 := by
+  rw [Complex.norm_exp]
+  apply Real.exp_le_one_iff.mpr
+  unfold edgeZ
+  have h : (-(2 * (Real.pi : ℂ) * mordellTheta * (β : ℂ) * (y : ℂ)) * (x : ℂ)).re =
+      -(2 * Real.pi * β * y * x * (Real.sqrt 2 / 2)) := by
+    have : (-(2 * (Real.pi : ℂ) * mordellTheta * (β : ℂ) * (y : ℂ)) * (x : ℂ)) =
+        -(((2 * Real.pi * β * y * x : ℝ) : ℂ) * mordellTheta) := by push_cast; ring
+    rw [this, Complex.neg_re, Complex.re_ofReal_mul, re_mordellTheta]
+  rw [h]
+  have : 0 ≤ 2 * Real.pi * β * y * x * (Real.sqrt 2 / 2) := by positivity
+  linarith
+
+theorem mordellHalfE_poly_approx (σ u0 β w Y : ℝ) (n : ℕ) (hσ : 0 < σ) (hβ : 0 ≤ β)
+    (hw : 0 ≤ w) (hY : 0 ≤ Y) (hu0 : 0 ≤ 2 * u0 + 1) (x : ℝ) (hx0 : 0 ≤ x) (hxw : x ≤ w) :
+    ‖mordellHalfE σ (((u0 + β * x : ℝ)) : ℂ) -
+        ∑ k ∈ range n, edgeCoef σ u0 β Y k * (x : ℂ) ^ k‖ ≤
+      gaussTail σ Y + Y * (Real.exp (2 * Real.pi * β * w * Y) -
+        ∑ m ∈ range n, (2 * Real.pi * β * w * Y) ^ m / m.factorial) := by
+  set H : ℝ → ℂ := fun y => edgeG σ u0 y * Complex.exp (edgeZ β x y) with hH
+  have hcontG : Continuous (edgeG σ u0) := by
+    unfold edgeG; fun_prop
+  have hcontZ : Continuous (edgeZ β x) := by
+    unfold edgeZ; fun_prop
+  have hcontH : Continuous H := hcontG.mul (Complex.continuous_exp.comp hcontZ)
+  have hHb : ∀ y : ℝ, 0 ≤ y → ‖H y‖ ≤ Real.exp (-(Real.pi * σ) * y ^ 2) := by
+    intro y hy
+    rw [hH]; simp only
+    rw [norm_mul]
+    calc ‖edgeG σ u0 y‖ * ‖Complex.exp (edgeZ β x y)‖
+        ≤ Real.exp (-(Real.pi * σ) * y ^ 2) * 1 :=
+          mul_le_mul (norm_edgeG_le σ u0 y hy hu0) (norm_exp_edgeZ_le β x y hβ hx0 hy)
+            (norm_nonneg _) (Real.exp_pos _).le
+      _ = _ := mul_one _
+  have hE : mordellHalfE σ (((u0 + β * x : ℝ)) : ℂ) = ∫ y in Set.Ioi (0 : ℝ), H y := by
+    unfold mordellHalfE
+    rw [← MeasureTheory.integral_indicator measurableSet_Ioi]
+    refine integral_congr_ae (ae_of_all _ fun y => ?_)
+    by_cases hy : 0 < y
+    · show (if 0 < y then _ else _) = _
+      rw [if_pos hy, Set.indicator_of_mem (Set.mem_Ioi.2 hy)]
+      exact num_mul_eq_edge σ u0 β x y
+    · show (if 0 < y then _ else _) = _
+      rw [if_neg hy, Set.indicator_of_notMem (by simpa using hy : y ∉ Set.Ioi (0:ℝ))]
+  have hIntG := integrable_gauss_Ioi σ hσ
+  have hIntH : IntegrableOn H (Set.Ioi 0) := by
+    refine Integrable.mono' hIntG.integrableOn hcontH.aestronglyMeasurable ?_
+    rw [ae_restrict_iff' measurableSet_Ioi]
+    exact ae_of_all _ fun y hy => hHb y (le_of_lt hy)
+  have hsplit : Set.Ioi (0 : ℝ) = Set.Ioc 0 Y ∪ Set.Ioi Y := by
+    rcases hY.eq_or_lt with h | h
+    · subst h; simp
+    · ext t; simp only [Set.mem_Ioi, Set.mem_union, Set.mem_Ioc]
+      constructor
+      · intro ht; by_cases h2 : t ≤ Y
+        · left; exact ⟨ht, h2⟩
+        · right; linarith
+      · rintro (⟨h1, _⟩ | h1)
+        · exact h1
+        · linarith
+  have hdisj : Disjoint (Set.Ioc (0 : ℝ) Y) (Set.Ioi Y) := by
+    rw [Set.disjoint_left]; intro t h1 h2; exact absurd h1.2 (not_le.2 (Set.mem_Ioi.1 h2))
+  rw [hE, hsplit, setIntegral_union hdisj measurableSet_Ioi
+    (hIntH.mono_set (by intro t ht; exact Set.mem_Ioi.2 ht.1))
+    (hIntH.mono_set (by intro t ht; exact Set.mem_Ioi.2 (lt_of_le_of_lt hY ht)))]
+  have hcontS : Continuous fun y : ℝ => edgeG σ u0 y *
+      ∑ k ∈ range n, (edgeZ β x y) ^ k / (k.factorial : ℂ) :=
+    hcontG.mul (continuous_finsetSum _ (fun k _ => (hcontZ.pow k).div_const _))
+  have hterm : ∀ k : ℕ, Continuous fun y : ℝ => edgeG σ u0 y * ((edgeZ β x y) ^ k / (k.factorial : ℂ)) :=
+    fun k => hcontG.mul ((hcontZ.pow k).div_const _)
+  have hkey : ∀ k : ℕ, (∫ y in (0 : ℝ)..Y, edgeG σ u0 y * ((edgeZ β x y) ^ k / (k.factorial : ℂ))) =
+      edgeCoef σ u0 β Y k * (x : ℂ) ^ k := by
+    intro k
+    unfold edgeCoef
+    rw [← intervalIntegral.integral_mul_const]
+    refine intervalIntegral.integral_congr (fun y _ => ?_)
+    unfold edgeZ
+    show _ = _
+    rw [mul_pow]; ring
+  have hmain : ∑ k ∈ range n, edgeCoef σ u0 β Y k * (x : ℂ) ^ k =
+      ∫ y in (0 : ℝ)..Y, edgeG σ u0 y * ∑ k ∈ range n, (edgeZ β x y) ^ k / (k.factorial : ℂ) := by
+    calc _ = ∑ k ∈ range n, ∫ y in (0 : ℝ)..Y, edgeG σ u0 y *
+          ((edgeZ β x y) ^ k / (k.factorial : ℂ)) := Finset.sum_congr rfl (fun k _ => (hkey k).symm)
+      _ = ∫ y in (0 : ℝ)..Y, ∑ k ∈ range n, edgeG σ u0 y *
+          ((edgeZ β x y) ^ k / (k.factorial : ℂ)) :=
+          (intervalIntegral.integral_finsetSum (fun k _ => (hterm k).intervalIntegrable _ _)).symm
+      _ = _ := by
+          refine intervalIntegral.integral_congr (fun y _ => ?_)
+          show _ = _
+          rw [Finset.mul_sum]
+  have hpart : ‖(∫ y in Set.Ioc (0 : ℝ) Y, H y) -
+      ∑ k ∈ range n, edgeCoef σ u0 β Y k * (x : ℂ) ^ k‖ ≤
+      Y * (Real.exp (2 * Real.pi * β * w * Y) -
+        ∑ m ∈ range n, (2 * Real.pi * β * w * Y) ^ m / m.factorial) := by
+    rw [hmain, ← intervalIntegral.integral_of_le hY, ← intervalIntegral.integral_sub
+      (hcontH.intervalIntegrable _ _) (hcontS.intervalIntegrable _ _)]
+    refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := Real.exp (2 * Real.pi * β * w * Y) -
+        ∑ m ∈ range n, (2 * Real.pi * β * w * Y) ^ m / m.factorial) (fun y hy => ?_)).trans
+      (by rw [sub_zero, abs_of_nonneg hY, mul_comm])
+    rw [Set.uIoc_of_le hY] at hy
+    have hy0 : 0 ≤ y := hy.1.le
+    have hrw : H y - edgeG σ u0 y * ∑ k ∈ range n, (edgeZ β x y) ^ k / (k.factorial : ℂ) =
+        edgeG σ u0 y * (Complex.exp (edgeZ β x y) -
+          ∑ k ∈ range n, (edgeZ β x y) ^ k / (k.factorial : ℂ)) := by
+      rw [hH]; simp only; ring
+    show ‖H y - _‖ ≤ _
+    rw [hrw, norm_mul]
+    have hG1 : ‖edgeG σ u0 y‖ ≤ 1 := by
+      refine (norm_edgeG_le σ u0 y hy0 hu0).trans ?_
+      apply Real.exp_le_one_iff.mpr
+      have : 0 ≤ Real.pi * σ * y ^ 2 := by positivity
+      nlinarith
+    have hT := Complex.norm_exp_sub_sum_le_exp_norm_sub_sum (edgeZ β x y) n
+    have hz : ‖edgeZ β x y‖ = 2 * Real.pi * β * y * x := norm_edgeZ β x y hβ hx0 hy0
+    have hzle : ‖edgeZ β x y‖ ≤ 2 * Real.pi * β * w * Y := by
+      rw [hz]
+      have h1 : y * x ≤ Y * w := mul_le_mul hy.2 hxw hx0 hY
+      have : 0 ≤ 2 * Real.pi * β := by positivity
+      nlinarith
+    have hT2 := expTail_mono n (norm_nonneg _) hzle
+    calc ‖edgeG σ u0 y‖ * ‖Complex.exp (edgeZ β x y) -
+          ∑ k ∈ range n, (edgeZ β x y) ^ k / (k.factorial : ℂ)‖
+        ≤ 1 * (Real.exp (2 * Real.pi * β * w * Y) -
+          ∑ m ∈ range n, (2 * Real.pi * β * w * Y) ^ m / m.factorial) :=
+          mul_le_mul hG1 (hT.trans hT2) (norm_nonneg _) zero_le_one
+      _ = _ := one_mul _
+  have htail : ‖∫ y in Set.Ioi Y, H y‖ ≤ gaussTail σ Y := by
+    unfold gaussTail
+    refine norm_integral_le_of_norm_le (hIntG.integrableOn) ?_
+    rw [ae_restrict_iff' measurableSet_Ioi]
+    exact ae_of_all _ fun y hy => hHb y (hY.trans (le_of_lt hy))
+  calc _ = ‖((∫ y in Set.Ioc (0 : ℝ) Y, H y) -
+        ∑ k ∈ range n, edgeCoef σ u0 β Y k * (x : ℂ) ^ k) + ∫ y in Set.Ioi Y, H y‖ := by
+        congr 1; ring
+    _ ≤ _ := (norm_add_le _ _).trans (by linarith)
+
+end ThreeTen
+end DirichletDivisor
