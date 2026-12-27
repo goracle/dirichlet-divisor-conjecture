@@ -78,5 +78,89 @@ theorem edge_peeled_ok (σ δ : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) (n : ℕ) (hn
   rw [div_le_iff₀ (by linarith)]
   nlinarith
 
+noncomputable def edgeL (δ : ℝ) : ℝ := max 0 (Real.log (12 / δ))
+noncomputable def edgeY (σ δ : ℝ) : ℝ := max 1 ((edgeL δ + 1) / (Real.pi * σ))
+noncomputable def edgeDeg (σ δ : ℝ) : ℕ :=
+  ⌈6 * edgeY σ δ + 2 * max 0 (Real.log (12 * edgeY σ δ / δ))⌉₊
+noncomputable def edgeNE (σ δ : ℝ) : ℕ :=
+  ⌈6 * ((2 * Real.pi * σ * edgeY σ δ + 3 * Real.pi) * Real.exp (Real.pi * edgeY σ δ / 10)) *
+    edgeY σ δ ^ 2 / δ⌉₊ + 1
+
+theorem edge_gauss_ok (σ δ : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) :
+    gaussTail σ (edgeY σ δ) ≤ δ / 12 := by
+  have hY1 : 1 ≤ edgeY σ δ := le_max_left _ _
+  have hY0 : 0 < edgeY σ δ := by linarith
+  have hpi := Real.pi_pos
+  have hL0 : 0 ≤ edgeL δ := le_max_left _ _
+  have hpsY : edgeL δ + 1 ≤ Real.pi * σ * edgeY σ δ := by
+    have : (edgeL δ + 1) / (Real.pi * σ) ≤ edgeY σ δ := le_max_right _ _
+    rw [div_le_iff₀ (by positivity)] at this; linarith
+  refine (gaussTail_le σ _ hσ hY0).trans ?_
+  have h1 : Real.exp (-(Real.pi * σ) * edgeY σ δ ^ 2) ≤ Real.exp (-(edgeL δ + 1)) := by
+    apply Real.exp_le_exp.2
+    have : (Real.pi * σ * edgeY σ δ) * edgeY σ δ ≥ (edgeL δ + 1) * 1 := by
+      apply mul_le_mul hpsY hY1 (by norm_num) (by positivity)
+    nlinarith
+  have hden : 1 ≤ Real.pi * σ * edgeY σ δ := by linarith
+  have h2 : Real.exp (-(edgeL δ + 1)) ≤ δ / 12 := by
+    have : -(edgeL δ + 1) ≤ Real.log (δ / 12) := by
+      have hl : Real.log (δ / 12) = -Real.log (12 / δ) := by
+        rw [← Real.log_inv, inv_div]
+      have := le_max_right 0 (Real.log (12 / δ))
+      rw [hl]; unfold edgeL at *; linarith
+    calc _ ≤ Real.exp (Real.log (δ / 12)) := Real.exp_le_exp.2 this
+      _ = δ / 12 := Real.exp_log (by positivity)
+  calc Real.exp (-(Real.pi * σ) * edgeY σ δ ^ 2) / (Real.pi * σ * edgeY σ δ)
+      ≤ Real.exp (-(edgeL δ + 1)) / 1 := by
+        exact div_le_div₀ (Real.exp_pos _).le h1 (by norm_num) hden
+    _ ≤ δ / 12 := by rw [div_one]; exact h2
+
+theorem edge_E_ok (σ δ β w : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) (hw : 0 ≤ w) (hs : |β| * w ≤ 1 / 20)
+    (n : ℕ) (hn : edgeDeg σ δ ≤ n) :
+    gaussTail σ (edgeY σ δ) + edgeY σ δ * (Real.exp (2 * Real.pi * |β| * w * edgeY σ δ) -
+        ∑ m ∈ range n, (2 * Real.pi * |β| * w * edgeY σ δ) ^ m / m.factorial) +
+        ((2 * Real.pi * σ * edgeY σ δ + 2 * Real.pi + 2 * Real.pi * |β| * w) *
+          Real.exp (2 * Real.pi * |β| * edgeY σ δ * w)) * (edgeY σ δ - 0) ^ 2 / (2 * (edgeNE σ δ : ℝ))
+        ≤ δ / 4 := by
+  have hpi := Real.pi_pos
+  have hY1 : 1 ≤ edgeY σ δ := le_max_left _ _
+  have hY0 : 0 < edgeY σ δ := by linarith
+  have hg := edge_gauss_ok σ δ hσ hδ
+  have ha0 : 0 ≤ 2 * Real.pi * |β| * w * edgeY σ δ := by positivity
+  have ha : 2 * Real.pi * |β| * w * edgeY σ δ ≤ Real.pi * edgeY σ δ / 10 := by
+    have : 2 * Real.pi * |β| * w * edgeY σ δ = 2 * Real.pi * edgeY σ δ * (|β| * w) := by ring
+    rw [this]; nlinarith [mul_pos hpi hY0]
+  have hnn : 6 * edgeY σ δ + 2 * max 0 (Real.log (12 * edgeY σ δ / δ)) ≤ n := by
+    have := Nat.le_ceil (6 * edgeY σ δ + 2 * max 0 (Real.log (12 * edgeY σ δ / δ)))
+    have h2 : (edgeDeg σ δ : ℝ) ≤ n := by exact_mod_cast hn
+    unfold edgeDeg at h2; linarith
+  have ht := edgeTail_small (edgeY σ δ) δ _ n hY0 hδ ha0 ha hnn
+  -- quadrature part
+  set Y := edgeY σ δ with hYdef
+  set K2 : ℝ := (2 * Real.pi * σ * Y + 3 * Real.pi) * Real.exp (Real.pi * Y / 10) with hK2
+  have hc : (2 * Real.pi * σ * Y + 2 * Real.pi + 2 * Real.pi * |β| * w) *
+      Real.exp (2 * Real.pi * |β| * Y * w) ≤ K2 := by
+    rw [hK2]
+    have e1 : 2 * Real.pi * |β| * w ≤ Real.pi / 10 := by nlinarith
+    have e2 : 2 * Real.pi * |β| * Y * w ≤ Real.pi * Y / 10 := by
+      have : 2 * Real.pi * |β| * Y * w = 2 * Real.pi * Y * (|β| * w) := by ring
+      rw [this]; nlinarith [mul_pos hpi hY0]
+    refine mul_le_mul (by nlinarith) (Real.exp_le_exp.2 e2) (Real.exp_pos _).le (by positivity)
+  have hNE : 6 * K2 * Y ^ 2 / δ < (edgeNE σ δ : ℝ) := by
+    show 6 * K2 * Y ^ 2 / δ < ((⌈6 * K2 * Y ^ 2 / δ⌉₊ + 1 : ℕ) : ℝ)
+    push_cast
+    have := Nat.le_ceil (6 * K2 * Y ^ 2 / δ)
+    linarith
+  have hNEp : (0 : ℝ) < edgeNE σ δ := lt_of_le_of_lt (by positivity) hNE
+  have hQ : ((2 * Real.pi * σ * Y + 2 * Real.pi + 2 * Real.pi * |β| * w) *
+      Real.exp (2 * Real.pi * |β| * Y * w)) * (Y - 0) ^ 2 / (2 * (edgeNE σ δ : ℝ)) ≤ δ / 12 := by
+    rw [div_le_iff₀ (by positivity)]
+    rw [div_lt_iff₀ hδ] at hNE
+    have : ((2 * Real.pi * σ * Y + 2 * Real.pi + 2 * Real.pi * |β| * w) *
+        Real.exp (2 * Real.pi * |β| * Y * w)) * (Y - 0) ^ 2 ≤ K2 * Y ^ 2 := by
+      rw [sub_zero]; exact mul_le_mul_of_nonneg_right hc (by positivity)
+    nlinarith
+  linarith
+
 end ThreeTen
 end DirichletDivisor
