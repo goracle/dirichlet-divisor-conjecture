@@ -345,7 +345,7 @@ theorem edgeY_nonneg (σ δ : ℝ) : 0 ≤ edgeY σ δ := by
   unfold edgeY; exact le_trans zero_le_one (le_max_left _ _)
 
 /-- Size parameter of all Mordell coefficients at accuracy `δ`. -/
-noncomputable def mordellYmax (σ δ : ℝ) : ℝ := max (centralY δ) (max (edgeYp δ) (edgeY σ δ))
+noncomputable def mordellYmax (σ δ : ℝ) : ℝ := max (centralY δ) (edgeYp δ)
 
 /-- Amplitude of all Mordell window polynomials (edge part carries the `σ^{-1/2}` of `E_σ`). -/
 noncomputable def mordellCoeffAmp (σ δ : ℝ) : ℝ :=
@@ -396,7 +396,7 @@ theorem sum_edgeSel_le (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤ w)
   have hexp : Real.exp (2 * Real.pi * |β| * edgeYp δ * w) ≤
       Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) := by
     apply Real.exp_le_exp.2
-    have : edgeYp δ ≤ mordellYmax σ δ := le_trans (le_max_left _ _) (le_max_right _ _)
+    have : edgeYp δ ≤ mordellYmax σ δ := le_max_right _ _
     have h0 : 0 ≤ 2 * Real.pi * |β| * w := by positivity
     nlinarith
   have hE1 : 1 ≤ Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) := by
@@ -827,7 +827,7 @@ theorem edgeY_anti (σ σ' δ : ℝ) (h0 : 0 < σ) (h : σ ≤ σ') : edgeY σ' 
 theorem mordellYmax_anti (σ σ' δ : ℝ) (h0 : 0 < σ) (h : σ ≤ σ') :
     mordellYmax σ' δ ≤ mordellYmax σ δ := by
   unfold mordellYmax
-  exact max_le_max le_rfl (max_le_max le_rfl (edgeY_anti σ σ' δ h0 h))
+  exact le_rfl
 
 theorem mordellCoeffAmp_anti (σ σ' δ : ℝ) (h0 : 0 < σ) (h : σ ≤ σ') :
     mordellCoeffAmp σ' δ ≤ mordellCoeffAmp σ δ := by

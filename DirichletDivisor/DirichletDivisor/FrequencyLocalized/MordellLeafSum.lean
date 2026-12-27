@@ -204,7 +204,7 @@ theorem leaf_edgeSel_le (σ u0 β ρ δ : ℝ) (hσ : 0 < σ) (hρ : 0 ≤ ρ)
   have hep : 0 ≤ edgeYp δ := centralY_nonneg _
   have hsq : 0 < Real.sqrt σ := Real.sqrt_pos.2 hσ
   have hA := mordellCoeffAmp_nonneg σ δ
-  have hYm : edgeYp δ ≤ mordellYmax σ δ := le_trans (le_max_left _ _) (le_max_right _ _)
+  have hYm : edgeYp δ ≤ mordellYmax σ δ := le_max_right _ _
   have hXR : ∀ m : ℕ, 2 * Real.pi * |β| * edgeYp δ * ρ ≤ mordellLeafR σ δ β ρ m := by
     intro m
     refine le_trans ?_ (le_max_left _ _)
