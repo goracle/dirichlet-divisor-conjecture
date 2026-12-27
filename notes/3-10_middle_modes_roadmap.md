@@ -305,3 +305,5 @@ and $R_\sigma$ is an integral with **uniform** exponential decay $e^{-c|y|}$, $c
 
 **R6 piece (b2) done**: `edgeR_taylor`: for $\sigma>0$, $|s_0|\le1/4$, $2\pi|t|<c$: $\|R_\sigma(s_0+t)-\sum_{k<n}c_k t^k\|\le 6(2\pi|t|)^n/(c-2\pi|t|)^{n+1}$ (no differentiation under the integral: the pointwise exponential tail `expTail_le` integrated against the decay bound). Also `edgeRint_shift`, `integrable_edgeRint`, `expTail_le`. For $|t|\le1/20$: $c-2\pi|t|\ge1.9$ and ratio $\le0.17$, so degree $n\approx\log(6/\delta)/1.8$ suffices, independent of $\sigma$. Next: (b3) the $E_\sigma$ part.
 
+**R6 piece (b3) started**: `edgeEcoef` (Taylor coefficients of $E_\sigma$ at $s_0>0$) with `norm_edgeEcoef_le`: $\|e_k\|\le 2(2\pi)^k/(\pi\sqrt2 s_0)^{k+1}$, uniformly in $\sigma\ge0$. Radius of convergence $\sim s_0/\sqrt2$, so the E-windows must shrink with $s_0$ (dyadic windows toward the pole, piece (c)). Still to do: the Taylor tail for $E_\sigma$ and the evaluation of $e_k$ (recurrence).
+
