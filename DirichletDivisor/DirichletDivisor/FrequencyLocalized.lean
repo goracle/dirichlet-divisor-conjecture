@@ -228,6 +228,7 @@ import DirichletDivisor.FrequencyLocalized.QuadRemTermPosValue
 import DirichletDivisor.FrequencyLocalized.QuadRemZeroValue
 import DirichletDivisor.FrequencyLocalized.QuadKTermValue
 import DirichletDivisor.FrequencyLocalized.RemIFun
+import DirichletDivisor.FrequencyLocalized.QuadQAmpValue
 import DirichletDivisor.FrequencyLocalized.QuadPhaseLeadFinal
 import DirichletDivisor.FrequencyLocalized.QuadXPowRecurrence
 import DirichletDivisor.FrequencyLocalized.QuadOuterXPowStep
