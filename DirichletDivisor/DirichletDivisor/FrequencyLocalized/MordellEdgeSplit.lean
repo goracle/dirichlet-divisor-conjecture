@@ -323,5 +323,53 @@ theorem edgeR_taylor (σ s0 t : ℝ) (n : ℕ) (hσ : 0 < σ) (hs : |s0| ≤ 1 /
   field_simp
   ring
 
+/-- Taylor coefficients of the singular part `E_σ` at `s0`. -/
+noncomputable def edgeEcoef (σ s0 : ℝ) (k : ℕ) : ℂ :=
+  2 * mordellTheta * ∫ y in Ioi (0 : ℝ), ((-(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ))) ^ k /
+    (k.factorial : ℂ)) * mordellNum σ s0 y
+
+theorem norm_mordellNum_le_pos (σ s0 y : ℝ) (hσ : 0 ≤ σ) (hs : 0 ≤ s0) (hy : 0 ≤ y) :
+    ‖mordellNum σ s0 y‖ ≤ Real.exp (-(Real.pi * Real.sqrt 2 * s0 * y)) := by
+  rw [norm_mordellNum]
+  apply Real.exp_le_exp.2
+  have h1 : 0 ≤ Real.pi * σ * y ^ 2 := by positivity
+  have h2 : 2 * Real.pi * s0 * (Real.sqrt 2 / 2) * y = Real.pi * Real.sqrt 2 * s0 * y := by ring
+  nlinarith
+
+theorem norm_edgeEcoef_le (σ s0 : ℝ) (k : ℕ) (hσ : 0 ≤ σ) (hs : 0 < s0) :
+    ‖edgeEcoef σ s0 k‖ ≤ 2 * (2 * Real.pi) ^ k / (Real.pi * Real.sqrt 2 * s0) ^ (k + 1) := by
+  have hc : 0 < Real.pi * Real.sqrt 2 * s0 := by positivity
+  have hF : (0 : ℝ) < k.factorial := by exact_mod_cast Nat.factorial_pos k
+  unfold edgeEcoef
+  rw [norm_mul, norm_mul, norm_mordellTheta_one, mul_one]
+  have hb : ∀ y ∈ Ioi (0 : ℝ), ‖((-(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ))) ^ k /
+      (k.factorial : ℂ)) * mordellNum σ s0 y‖ ≤ ((2 * Real.pi) ^ k / (k.factorial : ℝ)) *
+        (y ^ k * Real.exp (-((Real.pi * Real.sqrt 2 * s0) * y))) := by
+    intro y hy
+    have hy0 : 0 < y := hy
+    rw [norm_mul, norm_div, norm_pow, norm_neg, norm_mul, norm_mul, norm_mordellTheta_one]
+    simp only [mul_one, Complex.norm_natCast, Complex.norm_real, Real.norm_eq_abs]
+    have h2 : ‖(2 : ℂ) * (Real.pi : ℂ)‖ = 2 * Real.pi := by
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos]; simp
+    have := norm_mordellNum_le_pos σ s0 y hσ hs.le hy0.le
+    rw [h2, abs_of_pos hy0]
+    calc (2 * Real.pi * y) ^ k / (k.factorial : ℝ) * ‖mordellNum σ s0 y‖
+        ≤ (2 * Real.pi * y) ^ k / (k.factorial : ℝ) * Real.exp (-(Real.pi * Real.sqrt 2 * s0 * y)) :=
+          mul_le_mul_of_nonneg_left this (by positivity)
+      _ = _ := by rw [mul_pow]; ring
+  have hint : IntegrableOn (fun y : ℝ => ((2 * Real.pi) ^ k / (k.factorial : ℝ)) *
+      (y ^ k * Real.exp (-((Real.pi * Real.sqrt 2 * s0) * y)))) (Ioi 0) :=
+    (integrableOn_real_pow_mul_exp_neg _ hc k).const_mul _
+  have hI := norm_integral_le_of_norm_le hint (ae_restrict_of_forall_mem measurableSet_Ioi hb)
+  have hv : ∫ y in Ioi (0 : ℝ), ((2 * Real.pi) ^ k / (k.factorial : ℝ)) *
+      (y ^ k * Real.exp (-((Real.pi * Real.sqrt 2 * s0) * y))) =
+      ((2 * Real.pi) ^ k / (k.factorial : ℝ)) * ((k.factorial : ℝ) / (Real.pi * Real.sqrt 2 * s0) ^ (k + 1)) := by
+    rw [integral_const_mul, integral_real_pow_mul_exp_neg _ hc k]
+  rw [hv] at hI
+  have h2 : ‖(2 : ℂ)‖ = 2 := by simp
+  rw [h2]
+  refine (mul_le_mul_of_nonneg_left hI (by norm_num)).trans (le_of_eq ?_)
+  field_simp
+
 end ThreeTen
 end DirichletDivisor
