@@ -98,5 +98,67 @@ theorem termBands_of_bounds (t : KTd) (xa xb U B : ℝ) (hxab : xa ≤ xb) (hU :
     constructor <;> linarith
   exact Nat.cast_le (α := ℝ) |>.1 (h3.trans (Nat.le_ceil _))
 
+theorem lvTerm_bounds (s0 : RecipState) (n0 L l : ℕ) (hl : l < L) (hL : 0 < schedLens s0 n0 L) :
+    (|(lvTerm1 s0 n0 l).u0| ≤ 2 * n0 + 2 ∧ |(lvTerm1 s0 n0 l).β| ≤ |s0.2.1| * n0) ∧
+    (|(lvTerm2 s0 l).u0| ≤ 2 * n0 + 2 ∧ |(lvTerm2 s0 l).β| ≤ |s0.2.1| * n0) := by
+  set st := schedStates s0 l with hst
+  have hτ := schedLevel_τ'_abs_le st
+  have hz := schedLevel_z'_abs_le st
+  have hlen : 0 < schedLens s0 n0 l := lt_of_lt_of_le hL (schedLens_antitone s0 n0 hl.le)
+  have hn1 : schedLens s0 n0 (l + 1) ≤ schedLens s0 n0 l := schedLens_antitone s0 n0 (by omega)
+  have hnl : (schedLens s0 n0 l : ℝ) ≤ n0 := by
+    have := schedLens_le s0 n0 l
+    have h6 : ((2 ^ l * schedLens s0 n0 l : ℕ) : ℝ) ≤ n0 := by exact_mod_cast this
+    push_cast at h6
+    have h5 : (1 : ℝ) ≤ 2 ^ l := one_le_pow₀ (by norm_num)
+    nlinarith [Nat.cast_nonneg (α := ℝ) (schedLens s0 n0 l)]
+  have hn1' : (schedLens s0 n0 (l + 1) : ℝ) ≤ schedLens s0 n0 l := by exact_mod_cast hn1
+  have hn0 : (0 : ℝ) ≤ schedLens s0 n0 l := Nat.cast_nonneg _
+  have hn1_0 : (0 : ℝ) ≤ schedLens s0 n0 (l + 1) := Nat.cast_nonneg _
+  have hα : |st.2.1| ≤ |s0.2.1| * n0 := by
+    have h := alpha_len_le s0 n0 l
+    have h1 : (1 : ℝ) ≤ schedLens s0 n0 l := by exact_mod_cast hlen
+    have : |st.2.1| ≤ |st.2.1| * schedLens s0 n0 l := le_mul_of_one_le_right (abs_nonneg _) h1
+    exact this.trans h
+  set d := schedLevel st
+  set t := d.τ' st
+  set z := d.z' st
+  have hz' := abs_le.1 hz
+  have ht' := abs_le.1 hτ
+  have hu1 : ∀ (z t : ℝ), |z| ≤ 1 / 2 → |t| ≤ 1 / 4 → ∀ (m n : ℕ), (m : ℝ) ≤ n0 → (n : ℝ) ≤ n0 →
+      |z + (2 * n - 1) * t - m + 1 / 2| ≤ 2 * n0 + 2 := by
+    intro z t hz hτ m n hm hn
+    have hz' := abs_le.1 hz
+    have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg _
+    have hn00 : (0 : ℝ) ≤ n := Nat.cast_nonneg _
+    have hp : |(2 * (n : ℝ) - 1) * t| ≤ (2 * n + 1) * (1 / 4) := by
+      rw [abs_mul]
+      have : |(2 * (n : ℝ) - 1)| ≤ 2 * n + 1 := by rw [abs_le]; constructor <;> linarith
+      calc _ ≤ (2 * (n : ℝ) + 1) * |t| := mul_le_mul_of_nonneg_right this (abs_nonneg _)
+        _ ≤ _ := mul_le_mul_of_nonneg_left hτ (by positivity)
+    have hp' := abs_le.1 hp
+    rw [abs_le]; constructor <;> nlinarith
+  have hm1 : (schedLens s0 n0 (l + 1) : ℝ) ≤ n0 := hn1'.trans hnl
+  have hz2 : |-z| ≤ 1 / 2 := by rwa [abs_neg]
+  have ht2 : |-t| ≤ 1 / 4 := by rwa [abs_neg]
+  have k1 : ∀ m n : ℕ, (m : ℝ) ≤ n0 → (n : ℝ) ≤ n0 →
+      |(lvKT1 d st m n).u0| ≤ 2 * n0 + 2 ∧ |(lvKT1 d st m n).β| ≤ |s0.2.1| * n0 := by
+    intro m n hm hn
+    unfold lvKT1
+    split_ifs with hp
+    · exact ⟨hu1 z t hz hτ m n hm hn, by simpa [btPos] using hα⟩
+    · exact ⟨by simpa [btNeg, sub_eq_add_neg, neg_add] using hu1 (-z) (-t) hz2 ht2 m n hm hn,
+        by simpa [btNeg] using hα⟩
+  have k0 := k1 0 0 (by simp) (by simp)
+  refine ⟨?_, ?_⟩
+  · exact k1 _ _ hm1 hnl
+  · refine ⟨?_, ?_⟩
+    · show |(lvKT2 d st).u0| ≤ _
+      unfold lvKT2 KTd.scale
+      exact k0.1
+    · show |(lvKT2 d st).β| ≤ _
+      unfold lvKT2 KTd.scale
+      exact k0.2
+
 end ThreeTen
 end DirichletDivisor
