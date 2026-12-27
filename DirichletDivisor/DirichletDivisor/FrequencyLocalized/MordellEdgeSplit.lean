@@ -500,5 +500,169 @@ theorem exists_dyadic_window (a b s : ℝ) (ha : 0 < a) (hs : a ≤ s) (hsb : s 
     rw [abs_le]
     constructor <;> nlinarith
 
+theorem integrableOn_pow_gauss (b : ℝ) (hb : 0 < b) (k : ℕ) :
+    IntegrableOn (fun y : ℝ => y ^ k * Real.exp (-(b * y ^ 2))) (Ioi 0) := by
+  have := integrableOn_rpow_mul_exp_neg_mul_sq hb (s := (k : ℝ)) (by
+    have : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+    linarith)
+  refine this.congr_fun (fun y _ => ?_) measurableSet_Ioi
+  simp only [Real.rpow_natCast]
+  rw [neg_mul]
+
+theorem pow_two_le_gauss (b y : ℝ) (hb : 0 < b) (m : ℕ) :
+    y ^ (2 * m) * Real.exp (-(b * y ^ 2)) ≤
+      (m.factorial : ℝ) * (2 / b) ^ m * Real.exp (-(b / 2 * y ^ 2)) := by
+  have hx : 0 ≤ b * y ^ 2 / 2 := by positivity
+  have h1 : (b * y ^ 2 / 2) ^ m ≤ m.factorial * Real.exp (b * y ^ 2 / 2) := by
+    have := Real.pow_div_factorial_le_exp (b * y ^ 2 / 2) hx m
+    rw [div_le_iff₀ (by exact_mod_cast Nat.factorial_pos m)] at this
+    linarith
+  have e1 : y ^ (2 * m) = (b * y ^ 2 / 2) ^ m * (2 / b) ^ m := by
+    rw [← mul_pow, pow_mul]; congr 1; field_simp
+  have e2 : Real.exp (-(b * y ^ 2)) = Real.exp (-(b / 2 * y ^ 2)) * Real.exp (-(b * y ^ 2 / 2)) := by
+    rw [← Real.exp_add]; congr 1; ring
+  have e3 : Real.exp (b * y ^ 2 / 2) * Real.exp (-(b * y ^ 2 / 2)) = 1 := by
+    rw [← Real.exp_add]; simp
+  rw [e1, e2]
+  calc (b * y ^ 2 / 2) ^ m * (2 / b) ^ m * (Real.exp (-(b / 2 * y ^ 2)) * Real.exp (-(b * y ^ 2 / 2)))
+      ≤ (m.factorial * Real.exp (b * y ^ 2 / 2)) * (2 / b) ^ m *
+        (Real.exp (-(b / 2 * y ^ 2)) * Real.exp (-(b * y ^ 2 / 2))) := by gcongr
+    _ = _ := by
+      calc _ = (m.factorial : ℝ) * (2 / b) ^ m * Real.exp (-(b / 2 * y ^ 2)) *
+            (Real.exp (b * y ^ 2 / 2) * Real.exp (-(b * y ^ 2 / 2))) := by ring
+        _ = _ := by rw [e3]; ring
+
+theorem edgeE0_taylor (σ t : ℝ) (m : ℕ) (hσ : 0 < σ) :
+    ‖edgeE σ (0 + t) - ∑ k ∈ Finset.range (2 * m), edgeEcoef σ 0 k * (t : ℂ) ^ k‖ ≤
+      2 * ((2 * Real.pi * |t|) ^ (2 * m) / ((2 * m).factorial : ℝ)) * Real.exp (2 * Real.pi * t ^ 2 / σ) *
+        ((m.factorial : ℝ) * (4 / (Real.pi * σ)) ^ m) * (1 / Real.sqrt σ) := by
+  set n := 2 * m with hn
+  have hb : 0 < Real.pi * σ := by positivity
+  have hN : IntegrableOn (mordellNum σ 0) (Ioi 0) := (integrable_mordellNum σ 0 hσ).integrableOn
+  set X : ℝ → ℂ := fun y => -(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ) * (t : ℂ)) with hX
+  have hXn : ∀ y, ‖X y‖ = 2 * Real.pi * |t| * |y| := by
+    intro y
+    rw [hX]; simp only [norm_neg, norm_mul, norm_mordellTheta_one, mul_one, Complex.norm_real,
+      Real.norm_eq_abs]
+    rw [abs_of_pos Real.pi_pos]; simp; ring
+  have hNn : ∀ y : ℝ, ‖mordellNum σ 0 y‖ = Real.exp (-(Real.pi * σ * y ^ 2)) := by
+    intro y; rw [norm_mordellNum]; simp
+  have hF : (0 : ℝ) < n.factorial := by exact_mod_cast Nat.factorial_pos n
+  -- AM-GM
+  have hamgm : ∀ y : ℝ, 2 * Real.pi * |t| * y ≤ Real.pi * σ / 2 * y ^ 2 + 2 * Real.pi * t ^ 2 / σ := by
+    intro y
+    have h0 : Real.pi * σ / 2 * y ^ 2 + 2 * Real.pi * t ^ 2 / σ - 2 * Real.pi * |t| * y =
+        Real.pi / (2 * σ) * (σ * y - 2 * |t|) ^ 2 := by
+      have : t ^ 2 = |t| ^ 2 := (sq_abs t).symm
+      rw [this]; field_simp; ring
+    have : 0 ≤ Real.pi / (2 * σ) * (σ * y - 2 * |t|) ^ 2 := by positivity
+    linarith
+  have hpt : ∀ y ∈ Ioi (0 : ℝ), ‖mordellNum σ 0 y * (Complex.exp (X y) -
+      ∑ k ∈ Finset.range n, (X y) ^ k / (k.factorial : ℂ))‖ ≤
+      ((2 * Real.pi * |t|) ^ n / (n.factorial : ℝ) * Real.exp (2 * Real.pi * t ^ 2 / σ) *
+        ((m.factorial : ℝ) * (4 / (Real.pi * σ)) ^ m)) *
+        Real.exp (-(Real.pi * σ / 4 * y ^ 2)) := by
+    intro y hy
+    have hy0 : 0 < y := hy
+    rw [norm_mul, hNn]
+    have h1 := (Complex.norm_exp_sub_sum_le_exp_norm_sub_sum (X y) n).trans
+      (expTail_le_pow_mul ‖X y‖ (norm_nonneg _) n)
+    rw [hXn y, abs_of_pos hy0] at h1
+    have h2 := mul_le_mul_of_nonneg_left h1 (Real.exp_pos (-(Real.pi * σ * y ^ 2))).le
+    refine h2.trans ?_
+    have h3 : Real.exp (2 * Real.pi * |t| * y) ≤ Real.exp (Real.pi * σ / 2 * y ^ 2) *
+        Real.exp (2 * Real.pi * t ^ 2 / σ) := by
+      rw [← Real.exp_add]; exact Real.exp_le_exp.2 (hamgm y)
+    have hg := pow_two_le_gauss (Real.pi * σ / 2) y (by positivity) m
+    have e1 : Real.exp (-(Real.pi * σ * y ^ 2)) * Real.exp (Real.pi * σ / 2 * y ^ 2) =
+        Real.exp (-(Real.pi * σ / 2 * y ^ 2)) := by rw [← Real.exp_add]; congr 1; ring
+    have e2 : (2 / (Real.pi * σ / 2)) = 4 / (Real.pi * σ) := by field_simp; norm_num
+    rw [e2, show Real.pi * σ / 2 / 2 = Real.pi * σ / 4 by ring] at hg
+    have key : Real.exp (-(Real.pi * σ * y ^ 2)) * ((2 * Real.pi * |t| * y) ^ n / n.factorial *
+        Real.exp (2 * Real.pi * |t| * y)) ≤
+        (2 * Real.pi * |t|) ^ n / n.factorial * Real.exp (2 * Real.pi * t ^ 2 / σ) *
+          (y ^ n * Real.exp (-(Real.pi * σ / 2 * y ^ 2))) := by
+      have hh : Real.exp (-(Real.pi * σ * y ^ 2)) * ((2 * Real.pi * |t| * y) ^ n / n.factorial *
+          Real.exp (2 * Real.pi * |t| * y)) ≤ Real.exp (-(Real.pi * σ * y ^ 2)) *
+          ((2 * Real.pi * |t| * y) ^ n / n.factorial *
+          (Real.exp (Real.pi * σ / 2 * y ^ 2) * Real.exp (2 * Real.pi * t ^ 2 / σ))) := by
+        gcongr
+      refine hh.trans (le_of_eq ?_)
+      rw [mul_pow]
+      calc _ = (2 * Real.pi * |t|) ^ n / n.factorial * Real.exp (2 * Real.pi * t ^ 2 / σ) * y ^ n *
+            (Real.exp (-(Real.pi * σ * y ^ 2)) * Real.exp (Real.pi * σ / 2 * y ^ 2)) := by ring
+        _ = _ := by rw [e1]; ring
+    refine key.trans ?_
+    have := mul_le_mul_of_nonneg_left hg (by positivity :
+      0 ≤ (2 * Real.pi * |t|) ^ n / (n.factorial : ℝ) * Real.exp (2 * Real.pi * t ^ 2 / σ))
+    refine this.trans (le_of_eq ?_)
+    ring
+  set Cc : ℝ := (2 * Real.pi * |t|) ^ n / (n.factorial : ℝ) * Real.exp (2 * Real.pi * t ^ 2 / σ) *
+        ((m.factorial : ℝ) * (4 / (Real.pi * σ)) ^ m) with hCc
+  have hint : IntegrableOn (fun y : ℝ => Cc * Real.exp (-(Real.pi * σ / 4 * y ^ 2))) (Ioi 0) := by
+    have := integrableOn_pow_gauss (Real.pi * σ / 4) (by positivity) 0
+    have h2 := this.const_mul Cc
+    simp only [pow_zero, one_mul] at h2
+    exact h2
+  have hk : ∀ k : ℕ, IntegrableOn (fun y : ℝ => (X y) ^ k / (k.factorial : ℂ) * mordellNum σ 0 y) (Ioi 0) := by
+    intro k
+    have hb := (integrableOn_pow_gauss (Real.pi * σ) hb k).const_mul ((2 * Real.pi * |t|) ^ k / (k.factorial : ℝ))
+    refine hb.mono' ?_ ((ae_restrict_iff' measurableSet_Ioi).2 (Filter.Eventually.of_forall (fun y hy => ?_)))
+    · exact ((Continuous.aestronglyMeasurable (by fun_prop))).mul hN.aestronglyMeasurable
+    · rw [norm_mul, norm_div, norm_pow, hXn y, Complex.norm_natCast, abs_of_pos (Set.mem_Ioi.1 hy), hNn]
+      rw [mul_pow]
+      refine le_of_eq ?_
+      rw [show Real.pi * σ * y ^ 2 = Real.pi * σ * y ^ 2 from rfl]; ring
+  have hshift : edgeE σ (0 + t) = 2 * mordellTheta * ∫ y in Ioi (0 : ℝ), mordellNum σ 0 y * Complex.exp (X y) := by
+    unfold edgeE; congr 1
+    exact setIntegral_congr_fun measurableSet_Ioi (fun y _ => mordellNum_shift_t σ 0 t y)
+  have hI2 : IntegrableOn (fun y : ℝ => mordellNum σ 0 y * Complex.exp (X y)) (Ioi 0) := by
+    have := (integrable_mordellNum σ (0 + t) hσ).integrableOn (s := Ioi 0)
+    exact this.congr_fun (fun y _ => mordellNum_shift_t σ 0 t y) measurableSet_Ioi
+  have hkc : ∀ k : ℕ, edgeEcoef σ 0 k * (t : ℂ) ^ k =
+      2 * mordellTheta * ∫ y in Ioi (0 : ℝ), (X y) ^ k / (k.factorial : ℂ) * mordellNum σ 0 y := by
+    intro k
+    unfold edgeEcoef
+    calc _ = 2 * mordellTheta * ((∫ y in Ioi (0 : ℝ), ((-(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ))) ^ k /
+          (k.factorial : ℂ)) * mordellNum σ 0 y) * (t : ℂ) ^ k) := by ring
+      _ = 2 * mordellTheta * ∫ y in Ioi (0 : ℝ), ((-(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ))) ^ k /
+          (k.factorial : ℂ)) * mordellNum σ 0 y * (t : ℂ) ^ k := by rw [integral_mul_const]
+      _ = _ := by
+          congr 1
+          refine setIntegral_congr_fun measurableSet_Ioi (fun y _ => ?_)
+          have : X y = (-(2 * (Real.pi : ℂ) * mordellTheta * (y : ℂ))) * (t : ℂ) := by
+            rw [hX]; ring
+          simp only [this, mul_pow]; ring
+  have hsum : ∑ k ∈ Finset.range n, edgeEcoef σ 0 k * (t : ℂ) ^ k =
+      2 * mordellTheta * ∫ y in Ioi (0 : ℝ), ∑ k ∈ Finset.range n, (X y) ^ k / (k.factorial : ℂ) * mordellNum σ 0 y := by
+    rw [MeasureTheory.integral_finsetSum _ (fun k _ => hk k), Finset.mul_sum]
+    exact Finset.sum_congr rfl (fun k _ => hkc k)
+  have hdiff : edgeE σ (0 + t) - ∑ k ∈ Finset.range n, edgeEcoef σ 0 k * (t : ℂ) ^ k =
+      2 * mordellTheta * ∫ y in Ioi (0 : ℝ), mordellNum σ 0 y *
+        (Complex.exp (X y) - ∑ m ∈ Finset.range n, (X y) ^ m / (m.factorial : ℂ)) := by
+    rw [hshift, hsum, ← mul_sub, ← integral_sub hI2 (MeasureTheory.integrable_finsetSum _ (fun k _ => hk k))]
+    congr 2; funext y
+    rw [mul_sub, Finset.mul_sum]
+    congr 1
+    refine Finset.sum_congr rfl (fun k _ => by ring)
+  rw [hdiff, norm_mul, norm_mul, norm_mordellTheta_one, mul_one]
+  have hI := norm_integral_le_of_norm_le hint (ae_restrict_of_forall_mem measurableSet_Ioi hpt)
+  have hG : ∫ y in Ioi (0 : ℝ), Cc * Real.exp (-(Real.pi * σ / 4 * y ^ 2)) = Cc * (1 / Real.sqrt σ) := by
+    rw [integral_const_mul]
+    congr 1
+    have := integral_gaussian_Ioi (Real.pi * σ / 4)
+    simp only [neg_mul] at this
+    rw [show ∫ y in Ioi (0 : ℝ), Real.exp (-(Real.pi * σ / 4 * y ^ 2)) =
+      ∫ y in Ioi (0 : ℝ), Real.exp (-(Real.pi * σ / 4) * y ^ 2) from by simp only [neg_mul]] 
+    rw [integral_gaussian_Ioi]
+    have e : Real.pi / (Real.pi * σ / 4) = 2 ^ 2 / σ := by field_simp; norm_num
+    rw [e, Real.sqrt_div (by norm_num), Real.sqrt_sq (by norm_num)]
+    ring
+  rw [hG] at hI
+  have h2 : ‖(2 : ℂ)‖ = 2 := by simp
+  rw [h2]
+  refine (mul_le_mul_of_nonneg_left hI (by norm_num)).trans (le_of_eq ?_)
+  rw [hCc]; ring
+
 end ThreeTen
 end DirichletDivisor
