@@ -289,5 +289,79 @@ theorem errC_le (N : ℕ) (α s β w w' a b B εo g K ε1 ρ0 : ℝ) (ρf : ℝ 
       positivity
     linarith
 
+
+/-- Value of the large-β lead with its ledger bounded by `13 ε1 + 12 B K/(2βw') + ...` for
+explicit counts. -/
+theorem lb_value_bound (c η : ℝ) (j : ℕ) (α s β w w' K B εG εo ε1 ρ0 : ℝ) (N : ℕ) (vG : ℂ)
+    (q1 q2 q3 q4 g : ℝ)
+    (ovf1 ovf2 : ℝ → ℝ → ℕ → ℂ) (rmf : ℝ → ℕ → ℂ) (ρf : ℝ → ℕ → ℝ)
+    (hg : 0 < g) (hs : 0 < s) (hβ : 0 < β) (hw : 0 ≤ w) (hw' : 0 < w') (hK : 0 ≤ K)
+    (hB0 : 0 ≤ B) (hεG : 0 ≤ εG) (hεo0 : 0 ≤ εo) (hε1 : 0 < ε1)
+    (o01 : 0 ≤ q1) (o12 : q1 ≤ q2) (o23 : q2 ≤ q3) (o34 : q3 ≤ q4) (o4K : q4 ≤ K)
+    (P1 : 0 < q1 → α + s * q1 ≤ -g) (P2 : q2 - q1 ≤ 2 * g / s)
+    (P3 : q2 < q3 → g ≤ α + s * q2 ∧ α + s * q3 ≤ 2 * β * w - g)
+    (P4 : q4 - q3 ≤ 2 * g / s) (P5 : q4 < K → 2 * β * w + g ≤ α + s * q4)
+    (hB1 : ∀ y ∈ Set.uIcc 0 K, ‖airyPhaseTerm c 0 η 0 j y‖ ≤ B)
+    (hB2 : ∀ y ∈ Set.uIcc 0 K, ‖airyPhaseTerm c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) j y‖ ≤ B)
+    (hvG : ‖(∫ y in q2..q3, airyPhaseTerm c (s ^ 2 / (4 * β)) (η + α * s / (2 * β))
+      (α ^ 2 / (4 * β)) j y) - vG‖ ≤ εG)
+    (hor1 : ∀ a' b' : ℝ, a' ∈ Set.uIcc 0 K → b' ∈ Set.uIcc 0 K → a' ≤ b' → ∀ m : ℕ, m < N →
+      ‖(∫ y in a'..b', airyPhaseTerm c 0 η 0 (j + m) y) - ovf1 a' b' m‖ ≤ εo)
+    (hor2 : ∀ a' b' : ℝ, a' ∈ Set.uIcc 0 K → b' ∈ Set.uIcc 0 K → a' ≤ b' → ∀ m : ℕ, m < N →
+      ‖(∫ y in a'..b', airyPhaseTerm c 0 (η + s * w) (0 + (α * w - β * w ^ 2)) (j + m) y) -
+        ovf2 a' b' m‖ ≤ εo)
+    (hrmf : ∀ m0 : ℝ, 0 < m0 → ∀ k : ℕ, ‖rayMoment β m0 k - rmf m0 k‖ ≤ ρf m0 k)
+    (hρ : ∀ m0 : ℝ, 0 < m0 → ∀ k : ℕ, 0 ≤ ρf m0 k ∧ ρf m0 k ≤ ρ0)
+    (hN : ∀ m : ℝ, 0 ≤ m → m ≤ 2 * (1 + s * K / g) → m * (B / (s * 2 ^ N)) ≤ ε1)
+    (hεo : εo ≤ ε1 * (2 * Real.pi * g) /
+      ((2 * (1 + s * K / g) + 1) * (∑ k ∈ Finset.range N, (s * (1 + K) / g) ^ k + 1)))
+    (hρsum : ρ0 * ((if 0 < q1 then (cRho N B εo (-(α + s * q1)) (-s) q1 0 +
+          cRho N B εo (2 * β * w - (α + s * q1)) (-s) q1 0) else 0) +
+        (if q2 < q3 then (cRho N B εo (α + s * q2) s q2 q3 +
+          cRho N B εo (2 * β * w - (α + s * q3)) (-s) q3 q2) else 0) +
+        (if q4 < K then (cRho N B εo (α + s * q4) s q4 K +
+          cRho N B εo (α + s * q4 - 2 * β * w) s q4 K) else 0)) ≤ ε1) :
+    ‖(∫ y in (0 : ℝ)..K, lbTerm c η j α s β w y) -
+      (valA N α s β w 0 q1 ovf1 ovf2 rmf + 0 +
+        valC N α s β w q2 q3 vG ovf1 ovf2 rmf + 0 + valE N α s β w q4 K ovf1 ovf2 rmf)‖ ≤
+      13 * ε1 + 12 * (B * K / (2 * β * w')) + 2 * (B * (2 * g / s) * (4 / Real.sqrt β)) +
+        Real.sqrt (Real.pi / (2 * Real.pi * β)) * εG := by
+  have hq1K : q1 ≤ K := o12.trans (o23.trans (o34.trans o4K))
+  have hq2K : q2 ≤ K := o23.trans (o34.trans o4K)
+  have hq3K : q3 ≤ K := o34.trans o4K
+  have q2n : 0 ≤ q2 := o01.trans o12
+  have q3n : 0 ≤ q3 := q2n.trans o23
+  have q4n : 0 ≤ q4 := q3n.trans o34
+  have hv := lb_value_of_partition c η j α s β w w' K B εG εo N vG q1 q2 q3 q4 ovf1 ovf2 rmf ρf hs hβ hw hw' hK
+    hB0 hεo0 o01 o12 o23 o34 o4K (fun h => by have := P1 h; linarith)
+    (fun h => by have := P3 h; constructor <;> linarith [this.1, this.2])
+    (fun h => by have := P5 h; linarith) hB1 hB2 hvG hor1 hor2 hrmf
+  have eA := errA_le N α s β w w' 0 q1 B εo g K ε1 ρ0 ρf hβ hw hw' hB0 le_rfl o01 hq1K hg hs hεo0 hε1
+    hN hεo hρ P1
+  have eC := errC_le N α s β w w' q2 q3 B εo g K ε1 ρ0 ρf hβ hw hw' hB0 q2n o23 hq3K hg hs hεo0 hε1
+    hN hεo hρ εG hεG P3
+  have eE := errE_le N α s β w w' q4 K B εo g K ε1 ρ0 ρf hβ hw hw' hB0 q4n o4K le_rfl hg hs hεo0 hε1
+    hN hεo hρ P5
+  have hsq : 0 < Real.sqrt β := Real.sqrt_pos.2 hβ
+  have c1 : B * (q2 - q1) * (4 / Real.sqrt β) ≤ B * (2 * g / s) * (4 / Real.sqrt β) :=
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left P2 hB0) (by positivity)
+  have c2 : B * (q4 - q3) * (4 / Real.sqrt β) ≤ B * (2 * g / s) * (4 / Real.sqrt β) :=
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left P4 hB0) (by positivity)
+  refine hv.trans ?_
+  have hsum : ρ0 * ((if 0 < q1 then (cRho N B εo (-(α + s * q1)) (-s) q1 0 +
+          cRho N B εo (2 * β * w - (α + s * q1)) (-s) q1 0) else 0) +
+        (if q2 < q3 then (cRho N B εo (α + s * q2) s q2 q3 +
+          cRho N B εo (2 * β * w - (α + s * q3)) (-s) q3 q2) else 0) +
+        (if q4 < K then (cRho N B εo (α + s * q4) s q4 K +
+          cRho N B εo (α + s * q4 - 2 * β * w) s q4 K) else 0)) =
+      (if 0 < q1 then ρ0 * (cRho N B εo (-(α + s * q1)) (-s) q1 0 +
+          cRho N B εo (2 * β * w - (α + s * q1)) (-s) q1 0) else 0) +
+      (if q2 < q3 then ρ0 * (cRho N B εo (α + s * q2) s q2 q3 +
+          cRho N B εo (2 * β * w - (α + s * q3)) (-s) q3 q2) else 0) +
+      (if q4 < K then ρ0 * (cRho N B εo (α + s * q4) s q4 K +
+          cRho N B εo (α + s * q4 - 2 * β * w) s q4 K) else 0) := by
+    split_ifs <;> ring
+  linarith
+
 end ThreeTen
 end DirichletDivisor
