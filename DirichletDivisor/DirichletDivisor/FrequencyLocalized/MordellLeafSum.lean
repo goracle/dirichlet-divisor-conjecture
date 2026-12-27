@@ -948,5 +948,30 @@ theorem remParEta_ge (s0 : RecipState) (n0 L : ℕ) (K xa xb : ℝ) (j : ℕ) (T
   have h0 := abs_nonneg (schedFloorB s0 n0 L K xa xb (remParDelta s0 n0 L K xa xb j T) j)
   apply div_le_div_of_nonneg_left hT.le (by positivity) (by linarith)
 
+theorem kwinFloorA_nonneg (γ : ℂ) (K xa xb : ℝ) (j : ℕ) (hK : 0 ≤ K) (hx : xa ≤ xb) :
+    0 ≤ kwinFloorA γ K xa xb j := by
+  unfold kwinFloorA
+  have : 0 ≤ xb - xa := by linarith
+  positivity
+
+theorem lvFloorA_nonneg (τ : ℝ) (γ : ℂ) (u β K xa xb : ℝ) (j : ℕ) (n0 : ℤ) (N : ℕ) (hτ : 0 < τ)
+    (hK : 0 ≤ K) (hβ : 0 < β) (hxab : xa ≤ xb) (hℓ0 : ellK u β n0 0 ≤ xa) (hℓ1 : xa ≤ ellK u β n0 1)
+    (hℓN1 : ellK u β n0 (N - 1) ≤ xb) :
+    0 ≤ lvFloorA τ γ u β K xa xb j n0 N := by
+  obtain ⟨hmono, _⟩ := rSub_level_hyps (csOf τ) (by linarith : 0 < 2 * τ) u β xa xb n0 N hβ hxab hℓ0 hℓ1 hℓN1
+  unfold lvFloorA
+  exact Finset.sum_nonneg (fun i hi => kwinFloorA_nonneg _ _ _ _ _ hK (hmono i hi))
+
+theorem ktFloorA_nonneg (τ : ℝ) (t : KTd) (K xa xb : ℝ) (j : ℕ) (hτ : 0 < τ) (hK : 0 ≤ K) (hxab : xa ≤ xb) :
+    0 ≤ ktFloorA τ t K xa xb j := by
+  unfold ktFloorA
+  split_ifs with h1 h2
+  · exact lvFloorA_nonneg τ _ _ _ K xa xb j _ _ hτ hK h1 hxab (nOf_ell0 _ _ _ xb h1) (nOf_ell1 _ _ _ h1)
+      (NOf_ellN1 _ _ _ _ h1 hxab)
+  · have h2' : 0 < -t.β := by linarith
+    exact lvFloorA_nonneg τ _ _ _ K xa xb j _ _ hτ hK h2' hxab (nOf_ell0 _ _ _ xb h2') (nOf_ell1 _ _ _ h2')
+      (NOf_ellN1 _ _ _ _ h2' hxab)
+  · exact kwinFloorA_nonneg _ _ _ _ _ hK hxab
+
 end ThreeTen
 end DirichletDivisor
