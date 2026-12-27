@@ -77,6 +77,9 @@ FFT fill operation count and its width contract (`CubicTableFillBitCost` still c
 
 **WP8. Close the contract.** Apply `midEvaluatorFamily_of_paper` to the concrete $G$; discharge its polylog `cost` hypothesis from WP4–7.
 
+## OPEN WP4 GAP (must be discharged, not left as a hypothesis)
+The Phase 1 lead values `L i, Le₁, Le₃` (integral of `phase1G · cubicIntegrand` over each piece) exist at every accuracy (`phase1_data_exists`, via `phase1_lead_eval_any`) but only as existentials. There is no computable evaluator with a cost bound. WP5 therefore carries "lead values computable at cost ≤ polylog" as an explicit, named hypothesis. To discharge it: an explicit evaluator for the Mordell kernel integrals (polynomial coefficients of `mordellK_poly_exists` made explicit via the Chebyshev/Taylor route, edge peel `E`, step relation), with operation counts; this is the WP2 edge/Chebyshev work plus WP3.
+
 ## 4. Open question to settle first
 
 The notes disagree on Lemma 5.6: one says the $x\to\infty$ incomplete-Gamma step and its reduction to $O(\nu)$ quadratic sums are unformalized; a later note says only the uniform/tail bounds (`quad_uniform_interval_le`, `quad_tail_converges`) exist and are already what the $\beta\ge L$ windows use. Decide whether the sum extension (5.34) is needed in the final assembly. If so, add it as a work package under WP3.
