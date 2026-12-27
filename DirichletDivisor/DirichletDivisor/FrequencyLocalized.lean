@@ -252,6 +252,7 @@ import DirichletDivisor.FrequencyLocalized.RayMomentValue
 import DirichletDivisor.FrequencyLocalized.RayMomentExplicit
 import DirichletDivisor.FrequencyLocalized.QuadLbCalls
 import DirichletDivisor.FrequencyLocalized.QuadCallCounts
+import DirichletDivisor.FrequencyLocalized.MordellSizes
 import DirichletDivisor.FrequencyLocalized.RayMomentExists
 import DirichletDivisor.FrequencyLocalized.QuadPolyWeightValue
 import DirichletDivisor.FrequencyLocalized.QuadFarAiryValue
