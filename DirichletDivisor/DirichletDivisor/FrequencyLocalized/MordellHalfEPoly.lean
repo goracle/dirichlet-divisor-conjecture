@@ -61,11 +61,11 @@ theorem gaussTail_nonneg (σ Y : ℝ) : 0 ≤ gaussTail σ Y :=
 /-- The exponential factor carrying the `x`-dependence. -/
 noncomputable def edgeZ (β x y : ℝ) : ℂ := (-(2 * (Real.pi : ℂ) * mordellTheta * (β : ℂ) * (y : ℂ))) * (x : ℂ)
 
-theorem norm_edgeZ (β x y : ℝ) (hβ : 0 ≤ β) (hx : 0 ≤ x) (hy : 0 ≤ y) :
-    ‖edgeZ β x y‖ = 2 * Real.pi * β * y * x := by
+theorem norm_edgeZ (β x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    ‖edgeZ β x y‖ = 2 * Real.pi * |β| * y * x := by
   unfold edgeZ
   rw [norm_mul, norm_neg, norm_mul, norm_mul, norm_mul, norm_mul, norm_mordellTheta_one]
-  simp [abs_of_nonneg hβ, abs_of_nonneg hx, abs_of_nonneg hy]
+  simp [abs_of_nonneg hx, abs_of_nonneg hy]
 
 theorem num_mul_eq_edge (σ u0 β x y : ℝ) :
     mordellNumC σ (((u0 + β * x : ℝ)) : ℂ) y *
@@ -77,26 +77,28 @@ theorem num_mul_eq_edge (σ u0 β x y : ℝ) :
   push_cast
   ring
 
-theorem norm_exp_edgeZ_le (β x y : ℝ) (hβ : 0 ≤ β) (hx : 0 ≤ x) (hy : 0 ≤ y) :
-    ‖Complex.exp (edgeZ β x y)‖ ≤ 1 := by
-  rw [Complex.norm_exp]
-  apply Real.exp_le_one_iff.mpr
-  unfold edgeZ
-  have h : (-(2 * (Real.pi : ℂ) * mordellTheta * (β : ℂ) * (y : ℂ)) * (x : ℂ)).re =
-      -(2 * Real.pi * β * y * x * (Real.sqrt 2 / 2)) := by
-    have : (-(2 * (Real.pi : ℂ) * mordellTheta * (β : ℂ) * (y : ℂ)) * (x : ℂ)) =
-        -(((2 * Real.pi * β * y * x : ℝ) : ℂ) * mordellTheta) := by push_cast; ring
-    rw [this, Complex.neg_re, Complex.re_ofReal_mul, re_mordellTheta]
-  rw [h]
-  have : 0 ≤ 2 * Real.pi * β * y * x * (Real.sqrt 2 / 2) := by positivity
-  linarith
+theorem norm_halfE_integrand_le (σ u y : ℝ) (hy : 0 ≤ y) (hu : 0 ≤ 2 * u + 1) :
+    ‖mordellNumC σ (((u : ℝ)) : ℂ) y * Complex.exp (-((Real.pi : ℂ) * mordellTheta * (y : ℂ)))‖ ≤
+      Real.exp (-(Real.pi * σ) * y ^ 2) := by
+  rw [norm_mul, norm_mordellNumC_eq, Complex.norm_exp, ← Real.exp_add]
+  apply Real.exp_le_exp.mpr
+  have h1 : ((((u : ℝ)) : ℂ) * mordellTheta).re = u * (Real.sqrt 2 / 2) := by
+    rw [Complex.re_ofReal_mul, re_mordellTheta]
+  have h2 : (-((Real.pi : ℂ) * mordellTheta * (y : ℂ))).re = -(Real.pi * (Real.sqrt 2 / 2) * y) := by
+    have : -((Real.pi : ℂ) * mordellTheta * (y : ℂ)) = -(((Real.pi * y : ℝ) : ℂ) * mordellTheta) := by
+      push_cast; ring
+    rw [this, Complex.neg_re, Complex.re_ofReal_mul, re_mordellTheta]; ring
+  rw [h1, h2]
+  have : 0 ≤ Real.pi * y * (Real.sqrt 2 / 2) * (2 * u + 1) := by positivity
+  nlinarith
 
-theorem mordellHalfE_poly_approx (σ u0 β w Y : ℝ) (n : ℕ) (hσ : 0 < σ) (hβ : 0 ≤ β)
-    (hw : 0 ≤ w) (hY : 0 ≤ Y) (hu0 : 0 ≤ 2 * u0 + 1) (x : ℝ) (hx0 : 0 ≤ x) (hxw : x ≤ w) :
+theorem mordellHalfE_poly_approx (σ u0 β w Y : ℝ) (n : ℕ) (hσ : 0 < σ)
+    (hw : 0 ≤ w) (hY : 0 ≤ Y) (hu0 : 0 ≤ 2 * u0 + 1) (x : ℝ) (hx0 : 0 ≤ x) (hxw : x ≤ w)
+    (hux : 0 ≤ 2 * (u0 + β * x) + 1) :
     ‖mordellHalfE σ (((u0 + β * x : ℝ)) : ℂ) -
         ∑ k ∈ range n, edgeCoef σ u0 β Y k * (x : ℂ) ^ k‖ ≤
-      gaussTail σ Y + Y * (Real.exp (2 * Real.pi * β * w * Y) -
-        ∑ m ∈ range n, (2 * Real.pi * β * w * Y) ^ m / m.factorial) := by
+      gaussTail σ Y + Y * (Real.exp (2 * Real.pi * |β| * w * Y) -
+        ∑ m ∈ range n, (2 * Real.pi * |β| * w * Y) ^ m / m.factorial) := by
   set H : ℝ → ℂ := fun y => edgeG σ u0 y * Complex.exp (edgeZ β x y) with hH
   have hcontG : Continuous (edgeG σ u0) := by
     unfold edgeG; fun_prop
@@ -106,12 +108,8 @@ theorem mordellHalfE_poly_approx (σ u0 β w Y : ℝ) (n : ℕ) (hσ : 0 < σ) (
   have hHb : ∀ y : ℝ, 0 ≤ y → ‖H y‖ ≤ Real.exp (-(Real.pi * σ) * y ^ 2) := by
     intro y hy
     rw [hH]; simp only
-    rw [norm_mul]
-    calc ‖edgeG σ u0 y‖ * ‖Complex.exp (edgeZ β x y)‖
-        ≤ Real.exp (-(Real.pi * σ) * y ^ 2) * 1 :=
-          mul_le_mul (norm_edgeG_le σ u0 y hy hu0) (norm_exp_edgeZ_le β x y hβ hx0 hy)
-            (norm_nonneg _) (Real.exp_pos _).le
-      _ = _ := mul_one _
+    rw [← num_mul_eq_edge σ u0 β x y]
+    exact norm_halfE_integrand_le σ (u0 + β * x) y hy hux
   have hE : mordellHalfE σ (((u0 + β * x : ℝ)) : ℂ) = ∫ y in Set.Ioi (0 : ℝ), H y := by
     unfold mordellHalfE
     rw [← MeasureTheory.integral_indicator measurableSet_Ioi]
@@ -170,12 +168,12 @@ theorem mordellHalfE_poly_approx (σ u0 β w Y : ℝ) (n : ℕ) (hσ : 0 < σ) (
           rw [Finset.mul_sum]
   have hpart : ‖(∫ y in Set.Ioc (0 : ℝ) Y, H y) -
       ∑ k ∈ range n, edgeCoef σ u0 β Y k * (x : ℂ) ^ k‖ ≤
-      Y * (Real.exp (2 * Real.pi * β * w * Y) -
-        ∑ m ∈ range n, (2 * Real.pi * β * w * Y) ^ m / m.factorial) := by
+      Y * (Real.exp (2 * Real.pi * |β| * w * Y) -
+        ∑ m ∈ range n, (2 * Real.pi * |β| * w * Y) ^ m / m.factorial) := by
     rw [hmain, ← intervalIntegral.integral_of_le hY, ← intervalIntegral.integral_sub
       (hcontH.intervalIntegrable _ _) (hcontS.intervalIntegrable _ _)]
-    refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := Real.exp (2 * Real.pi * β * w * Y) -
-        ∑ m ∈ range n, (2 * Real.pi * β * w * Y) ^ m / m.factorial) (fun y hy => ?_)).trans
+    refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := Real.exp (2 * Real.pi * |β| * w * Y) -
+        ∑ m ∈ range n, (2 * Real.pi * |β| * w * Y) ^ m / m.factorial) (fun y hy => ?_)).trans
       (by rw [sub_zero, abs_of_nonneg hY, mul_comm])
     rw [Set.uIoc_of_le hY] at hy
     have hy0 : 0 ≤ y := hy.1.le
@@ -191,17 +189,17 @@ theorem mordellHalfE_poly_approx (σ u0 β w Y : ℝ) (n : ℕ) (hσ : 0 < σ) (
       have : 0 ≤ Real.pi * σ * y ^ 2 := by positivity
       nlinarith
     have hT := Complex.norm_exp_sub_sum_le_exp_norm_sub_sum (edgeZ β x y) n
-    have hz : ‖edgeZ β x y‖ = 2 * Real.pi * β * y * x := norm_edgeZ β x y hβ hx0 hy0
-    have hzle : ‖edgeZ β x y‖ ≤ 2 * Real.pi * β * w * Y := by
+    have hz : ‖edgeZ β x y‖ = 2 * Real.pi * |β| * y * x := norm_edgeZ β x y hx0 hy0
+    have hzle : ‖edgeZ β x y‖ ≤ 2 * Real.pi * |β| * w * Y := by
       rw [hz]
       have h1 : y * x ≤ Y * w := mul_le_mul hy.2 hxw hx0 hY
-      have : 0 ≤ 2 * Real.pi * β := by positivity
+      have : 0 ≤ 2 * Real.pi * |β| := by positivity
       nlinarith
     have hT2 := expTail_mono n (norm_nonneg _) hzle
     calc ‖edgeG σ u0 y‖ * ‖Complex.exp (edgeZ β x y) -
           ∑ k ∈ range n, (edgeZ β x y) ^ k / (k.factorial : ℂ)‖
-        ≤ 1 * (Real.exp (2 * Real.pi * β * w * Y) -
-          ∑ m ∈ range n, (2 * Real.pi * β * w * Y) ^ m / m.factorial) :=
+        ≤ 1 * (Real.exp (2 * Real.pi * |β| * w * Y) -
+          ∑ m ∈ range n, (2 * Real.pi * |β| * w * Y) ^ m / m.factorial) :=
           mul_le_mul hG1 (hT.trans hT2) (norm_nonneg _) zero_le_one
       _ = _ := one_mul _
   have htail : ‖∫ y in Set.Ioi Y, H y‖ ≤ gaussTail σ Y := by
@@ -239,18 +237,19 @@ theorem gaussTail_small (σ ε : ℝ) (hσ : 0 < σ) (hε : 0 < ε) :
   exact (gaussTail_anti σ hσ hY).trans hn.le
 
 /-- **Uniform polynomial approximation of `E` in `x`, to any accuracy.** -/
-theorem mordellHalfE_poly_exists (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hβ : 0 ≤ β) (hw : 0 ≤ w)
-    (hu0 : 0 ≤ 2 * u0 + 1) (hδ : 0 < δ) :
+theorem mordellHalfE_poly_exists (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤ w)
+    (hu0 : 0 ≤ 2 * u0 + 1) (hux : ∀ x : ℝ, 0 ≤ x → x ≤ w → 0 ≤ 2 * (u0 + β * x) + 1)
+    (hδ : 0 < δ) :
     ∃ (Y : ℝ) (n : ℕ), 0 ≤ Y ∧ ∀ x : ℝ, 0 ≤ x → x ≤ w →
       ‖mordellHalfE σ (((u0 + β * x : ℝ)) : ℂ) -
         ∑ k ∈ range n, edgeCoef σ u0 β Y k * (x : ℂ) ^ k‖ ≤ δ := by
   obtain ⟨Y, hY0, hY⟩ := gaussTail_small σ (δ / 2) hσ (by positivity)
   have hYY := hY Y le_rfl
-  obtain ⟨n, hn⟩ := expTail_small (2 * Real.pi * β * w * Y) (δ / (2 * (Y + 1))) (by positivity)
+  obtain ⟨n, hn⟩ := expTail_small (2 * Real.pi * |β| * w * Y) (δ / (2 * (Y + 1))) (by positivity)
   refine ⟨Y, n, hY0, fun x hx0 hxw => ?_⟩
-  refine (mordellHalfE_poly_approx σ u0 β w Y n hσ hβ hw hY0 hu0 x hx0 hxw).trans ?_
-  have h2 : Y * (Real.exp (2 * Real.pi * β * w * Y) -
-      ∑ m ∈ range n, (2 * Real.pi * β * w * Y) ^ m / m.factorial) ≤ δ / 2 := by
+  refine (mordellHalfE_poly_approx σ u0 β w Y n hσ hw hY0 hu0 x hx0 hxw (hux x hx0 hxw)).trans ?_
+  have h2 : Y * (Real.exp (2 * Real.pi * |β| * w * Y) -
+      ∑ m ∈ range n, (2 * Real.pi * |β| * w * Y) ^ m / m.factorial) ≤ δ / 2 := by
     calc _ ≤ Y * (δ / (2 * (Y + 1))) := mul_le_mul_of_nonneg_left hn hY0
       _ ≤ (Y + 1) * (δ / (2 * (Y + 1))) := mul_le_mul_of_nonneg_right (by linarith) (by positivity)
       _ = δ / 2 := by field_simp
