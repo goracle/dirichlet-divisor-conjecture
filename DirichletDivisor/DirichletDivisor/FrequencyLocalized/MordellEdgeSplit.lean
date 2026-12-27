@@ -897,5 +897,45 @@ theorem recenter_poly (a : ℕ → ℂ) (d y : ℂ) (n : ℕ) :
   · rintro ⟨j, k⟩ _; rfl
   · rintro ⟨k, j⟩ _; rfl
 
+/-- Polynomial in the window variable `x` (coefficients of the recentered `E_σ` Taylor series). -/
+noncomputable def edgeEwinCoef (σ c d β : ℝ) (n j : ℕ) : ℂ :=
+  (∑ k ∈ Finset.Ico j n, edgeEcoef σ c k * (k.choose j : ℂ) * (d : ℂ) ^ (k - j)) * (β : ℂ) ^ j
+
+theorem edgeE_window_poly (σ c d β w x : ℝ) (n : ℕ) (hσ : 0 < σ) (hc : 0 < c)
+    (hx0 : 0 ≤ x) (hxw : x ≤ w) (hdw : |d| + |β| * w ≤ c / 4) :
+    ‖edgeE σ (c + (d + β * x)) - ∑ j ∈ Finset.range n, edgeEwinCoef σ c d β n j * (x : ℂ) ^ j‖ ≤
+      2 * (Real.pi * c / 2) ^ n / (Real.pi * c * (Real.sqrt 2 - 1 / 2)) ^ (n + 1) := by
+  have hpi := Real.pi_pos
+  have hsq : (1 : ℝ) < Real.sqrt 2 := by
+    rw [show (1 : ℝ) = Real.sqrt 1 by simp]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  set t : ℝ := d + β * x with ht
+  have hbx : |β * x| ≤ |β| * w := by
+    rw [abs_mul, abs_of_nonneg hx0]; exact mul_le_mul_of_nonneg_left hxw (abs_nonneg _)
+  have htc : |t| ≤ c / 4 := by
+    rw [ht]; exact (abs_add_le _ _).trans (by linarith)
+  have hcpos : 0 < Real.pi * c := by positivity
+  have hmain := edgeE_taylor σ c t n hσ hc (by
+    have h1 : 2 * Real.pi * |t| ≤ Real.pi * c / 2 := by nlinarith
+    nlinarith [mul_pos hcpos (sub_pos.2 hsq)])
+  have hpoly : ∑ k ∈ Finset.range n, edgeEcoef σ c k * (t : ℂ) ^ k =
+      ∑ j ∈ Finset.range n, edgeEwinCoef σ c d β n j * (x : ℂ) ^ j := by
+    have := recenter_poly (fun k => edgeEcoef σ c k) (d : ℂ) ((β : ℂ) * (x : ℂ)) n
+    have e : (t : ℂ) = (d : ℂ) + (β : ℂ) * (x : ℂ) := by rw [ht]; push_cast; ring
+    rw [e, this]
+    refine Finset.sum_congr rfl (fun j _ => ?_)
+    unfold edgeEwinCoef
+    rw [mul_pow]; ring
+  rw [hpoly] at hmain
+  refine hmain.trans ?_
+  have hn : 0 < Real.pi * c * Real.sqrt 2 - 2 * Real.pi * |t| := by
+    nlinarith [mul_pos hcpos (sub_pos.2 hsq)]
+  have hN : 2 * Real.pi * |t| ≤ Real.pi * c / 2 := by nlinarith
+  have hD : Real.pi * c * (Real.sqrt 2 - 1 / 2) ≤ Real.pi * Real.sqrt 2 * c - 2 * Real.pi * |t| := by
+    nlinarith
+  have hD0 : 0 < Real.pi * c * (Real.sqrt 2 - 1 / 2) := by
+    have : 0 < Real.sqrt 2 - 1 / 2 := by linarith
+    positivity
+  gcongr
+
 end ThreeTen
 end DirichletDivisor
