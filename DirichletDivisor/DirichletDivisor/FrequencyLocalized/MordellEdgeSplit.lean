@@ -1166,5 +1166,39 @@ theorem mordellMoment_edge_pole (σ u0 β w ρ r δ : ℝ) (hσ : 0 < σ) (hw : 
   rw [norm_mul, norm_inv, norm_mordellTheta_one, inv_one, one_mul]
   linarith [hTay.trans hPe]
 
+/-- **Window splitting away from the pole.**  An interval `[p, q] ⊂ (0, ∞)` with
+`q ≤ p (5/4)^N` is cut into `N + 1` pieces `[f i, f (i+1)]`, each of length `≤ f i / 4`
+(so each piece lies in the dyadic cell centred at its left end: `|0| + len ≤ c/4`). -/
+theorem exists_split_pieces (N : ℕ) : ∀ (p q : ℝ), 0 < p → p ≤ q → q ≤ p * (5 / 4) ^ N →
+    ∃ f : ℕ → ℝ, f 0 = p ∧ f (N + 1) = q ∧ (∀ i ≤ N, f i ≤ f (i + 1) ∧
+      f (i + 1) - f i ≤ f i / 4 ∧ p ≤ f i) := by
+  induction N with
+  | zero =>
+    intro p q hp hpq hq
+    have : q = p := by simpa using le_antisymm hq (by simpa using hpq)
+    subst this
+    refine ⟨fun _ => q, rfl, rfl, fun i hi => ?_⟩
+    exact ⟨le_rfl, by linarith, le_rfl⟩
+  | succ N ih =>
+    intro p q hp hpq hq
+    by_cases h : q ≤ 5 / 4 * p
+    · refine ⟨fun i => Nat.casesOn i p (fun _ => q), rfl, rfl, fun i hi => ?_⟩
+      rcases i with _ | j
+      · show p ≤ q ∧ q - p ≤ p / 4 ∧ p ≤ p
+        exact ⟨hpq, by linarith, le_rfl⟩
+      · show q ≤ q ∧ q - q ≤ q / 4 ∧ p ≤ q
+        exact ⟨le_rfl, by linarith, hpq⟩
+    · rw [not_le] at h
+      obtain ⟨f, h0, hN, hf⟩ := ih (5 / 4 * p) q (by positivity) h.le
+        (by calc q ≤ p * (5 / 4) ^ (N + 1) := hq
+              _ = 5 / 4 * p * (5 / 4) ^ N := by ring)
+      refine ⟨fun i => Nat.casesOn i p (fun j => f j), rfl, hN, fun i hi => ?_⟩
+      rcases i with _ | j
+      · show p ≤ f 0 ∧ f 0 - p ≤ p / 4 ∧ p ≤ p
+        rw [h0]; exact ⟨by linarith, by linarith, le_rfl⟩
+      · have := hf j (by omega)
+        show f j ≤ f (j + 1) ∧ f (j + 1) - f j ≤ f j / 4 ∧ p ≤ f j
+        exact ⟨this.1, this.2.1, by linarith [this.2.2]⟩
+
 end ThreeTen
 end DirichletDivisor
