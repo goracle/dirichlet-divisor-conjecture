@@ -89,5 +89,32 @@ theorem schedFloorA_le_sqrt (s0 : RecipState) (n0 L : ℕ) (K xa xb : ℝ) (j : 
   schedFloorA_le_prefix s0 n0 L K xa xb j _ hK hx (fun l hl =>
     prefix_abs_le s0 n0 l (lt_of_lt_of_le hL (schedLens_antitone s0 n0 hl.le)))
 
+/-- **Lower bound on `|τ'_l|`**: while the final length is positive, `1 ≤ 2 n0 |τ'_l|`. -/
+theorem tau_lower (s0 : RecipState) (n0 L l : ℕ) (hl : l < L) (hL : 0 < schedLens s0 n0 L) :
+    1 ≤ 2 * (n0 : ℝ) * |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| := by
+  have h1 : 0 < schedLens s0 n0 (l + 1) :=
+    lt_of_lt_of_le hL (schedLens_antitone s0 n0 (by omega : l + 1 ≤ L))
+  have h2 : (schedLens s0 n0 (l + 1) : ℝ) ≤ 2 * (schedLens s0 n0 l : ℝ) *
+      |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| := by
+    show (schedLen (schedStates s0 l) (schedLens s0 n0 l) : ℝ) ≤ _
+    unfold schedLen
+    exact Nat.floor_le (by positivity)
+  have h3 : (1 : ℝ) ≤ schedLens s0 n0 (l + 1) := by exact_mod_cast h1
+  have h4 : (schedLens s0 n0 l : ℝ) ≤ n0 := by
+    have := schedLens_le s0 n0 l
+    have h5 : (1 : ℝ) ≤ 2 ^ l := one_le_pow₀ (by norm_num)
+    have h6 : ((2 ^ l * schedLens s0 n0 l : ℕ) : ℝ) ≤ n0 := by exact_mod_cast this
+    push_cast at h6
+    nlinarith [Nat.cast_nonneg (α := ℝ) (schedLens s0 n0 l)]
+  have hτ0 := abs_nonneg ((schedLevel (schedStates s0 l)).τ' (schedStates s0 l))
+  nlinarith [mul_le_mul_of_nonneg_right h4 hτ0]
+
+theorem tau_pos (s0 : RecipState) (n0 L l : ℕ) (hl : l < L) (hL : 0 < schedLens s0 n0 L) :
+    0 < |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| := by
+  have := tau_lower s0 n0 L l hl hL
+  rcases (abs_nonneg ((schedLevel (schedStates s0 l)).τ' (schedStates s0 l))).lt_or_eq with h | h
+  · exact h
+  · rw [← h] at this; norm_num at this
+
 end ThreeTen
 end DirichletDivisor

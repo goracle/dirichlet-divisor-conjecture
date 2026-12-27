@@ -12,6 +12,7 @@ public import DirichletDivisor.FrequencyLocalized.QuadKLevelChain
 public import DirichletDivisor.FrequencyLocalized.QuadErrCont
 public import DirichletDivisor.FrequencyLocalized.QuadFloorBSize
 public import DirichletDivisor.FrequencyLocalized.KTermDispatch
+public import DirichletDivisor.FrequencyLocalized.QuadPrefixBound
 
 @[expose] public section
 
@@ -660,6 +661,91 @@ theorem schedFloorB_le (s0 : RecipState) (n0 L : ℕ) (K xa xb δ : ℝ) (j : �
   have b := ktFloorB_le _ (lvTerm2 s0 l) K xa xb δ j (hτ l hl') hK hxab Γ (hΓ l hl').2 bmax
     (hb l hl').2.1 (hb l hl').2.2.1 (hb l hl').2.2.2
   linarith
+
+theorem edgeY_anti (σ σ' δ : ℝ) (h0 : 0 < σ) (h : σ ≤ σ') : edgeY σ' δ ≤ edgeY σ δ := by
+  unfold edgeY
+  apply max_le_max le_rfl
+  have hL : 0 ≤ edgeL δ + 1 := by
+    have : 0 ≤ edgeL δ := le_max_left _ _
+    linarith
+  exact div_le_div_of_nonneg_left hL (by positivity) (by gcongr)
+
+theorem mordellYmax_anti (σ σ' δ : ℝ) (h0 : 0 < σ) (h : σ ≤ σ') :
+    mordellYmax σ' δ ≤ mordellYmax σ δ := by
+  unfold mordellYmax
+  exact max_le_max le_rfl (max_le_max le_rfl (edgeY_anti σ σ' δ h0 h))
+
+theorem mordellCoeffAmp_anti (σ σ' δ : ℝ) (h0 : 0 < σ) (h : σ ≤ σ') :
+    mordellCoeffAmp σ' δ ≤ mordellCoeffAmp σ δ := by
+  unfold mordellCoeffAmp
+  have := edgeY_anti σ σ' δ h0 h
+  linarith
+
+theorem floorBBound_anti (τ τ' Γ : ℝ) (bmax : ℕ) (K xa xb δ : ℝ) (j : ℕ) (hτ : 0 < τ) (h : τ ≤ τ')
+    (hK : 0 ≤ K) (hx : xa ≤ xb) (hΓ : 0 ≤ Γ) :
+    floorBBound τ' Γ bmax K xa xb δ j ≤ floorBBound τ Γ bmax K xa xb δ j := by
+  unfold floorBBound
+  have hA' : 0 ≤ mordellCoeffAmp (2 * τ') δ := by
+    have h1 := centralY_nonneg δ
+    have h2 : 0 ≤ edgeYp δ := centralY_nonneg _
+    have h3 := edgeY_nonneg (2 * τ') δ
+    unfold mordellCoeffAmp; linarith
+  have hY' : 0 ≤ mordellYmax (2 * τ') δ := by
+    unfold mordellYmax; exact le_trans (centralY_nonneg δ) (le_max_left _ _)
+  have hc : 0 ≤ K ^ j * K * ((xb - xa) * (2 * Real.pi * (2 * max |xa| |xb|) ^ 2)) := by
+    have : 0 ≤ xb - xa := by linarith
+    positivity
+  apply mul_le_mul_of_nonneg_left _ hc
+  apply mul_le_mul_of_nonneg_left _ hΓ
+  have hs : 2 / Real.sqrt (2 * τ') ≤ 2 / Real.sqrt (2 * τ) := by
+    apply div_le_div_of_nonneg_left (by norm_num) (Real.sqrt_pos.2 (by linarith))
+    exact Real.sqrt_le_sqrt (by linarith)
+  have hab := mordellCoeffAmp_anti (2 * τ) (2 * τ') δ (by linarith) (by linarith)
+  have hym := mordellYmax_anti (2 * τ) (2 * τ') δ (by linarith) (by linarith)
+  have he : Real.exp (Real.pi * mordellYmax (2 * τ') δ / 10) ≤
+      Real.exp (Real.pi * mordellYmax (2 * τ) δ / 10) :=
+    Real.exp_le_exp.2 (by nlinarith [Real.pi_pos])
+  have h1 : (bmax : ℝ) * (2 / Real.sqrt (2 * τ')) ≤ (bmax : ℝ) * (2 / Real.sqrt (2 * τ)) :=
+    mul_le_mul_of_nonneg_left hs (Nat.cast_nonneg _)
+  have h2 : mordellCoeffAmp (2 * τ') δ * Real.exp (Real.pi * mordellYmax (2 * τ') δ / 10) ≤
+      mordellCoeffAmp (2 * τ) δ * Real.exp (Real.pi * mordellYmax (2 * τ) δ / 10) :=
+    mul_le_mul hab he (Real.exp_pos _).le (by
+      have h1' := centralY_nonneg δ
+      have h2' : 0 ≤ edgeYp δ := centralY_nonneg _
+      have h3' := edgeY_nonneg (2 * τ) δ
+      unfold mordellCoeffAmp; linarith)
+  linarith
+
+/-- **η-floor of the remainder, parametric in `1/τ_min = 2 n0`.** -/
+theorem schedFloorB_le_param (s0 : RecipState) (n0 L : ℕ) (K xa xb δ : ℝ) (j : ℕ) (hK : 0 ≤ K)
+    (hxab : xa ≤ xb) (hL : 0 < schedLens s0 n0 L) (bmax : ℕ)
+    (hb : ∀ l < L, TermBands (lvTerm1 s0 n0 l) xa xb bmax ∧ TermBands (lvTerm2 s0 l) xa xb bmax) :
+    schedFloorB s0 n0 L K xa xb δ j ≤
+      L * (2 * floorBBound (1 / (2 * (n0 : ℝ))) (Real.sqrt n0 / 2) bmax K xa xb δ j) := by
+  have hn0 : (0 : ℝ) < n0 := by
+    have : 0 < n0 := by
+      by_contra h
+      have h0 : n0 = 0 := by omega
+      have := schedLens_le s0 n0 L
+      subst h0
+      simp at this
+      omega
+    exact_mod_cast this
+  have hΓ : ∀ l < L, ‖(lvTerm1 s0 n0 l).γ‖ ≤ Real.sqrt n0 / 2 ∧ ‖(lvTerm2 s0 l).γ‖ ≤ Real.sqrt n0 / 2 :=
+    fun l hl => lvTerm_gamma_le s0 n0 l _ (prefix_abs_le s0 n0 l
+      (lt_of_lt_of_le hL (schedLens_antitone s0 n0 hl.le)))
+  refine (schedFloorB_le s0 n0 L K xa xb δ j hK hxab (Real.sqrt n0 / 2) bmax
+    (fun l hl => tau_pos s0 n0 L l hl hL) hΓ hb).trans ?_
+  calc _ ≤ ∑ _l ∈ Finset.range L, 2 * floorBBound (1 / (2 * (n0 : ℝ))) (Real.sqrt n0 / 2) bmax K xa xb δ j := by
+        apply Finset.sum_le_sum; intro l hl
+        have hl' := Finset.mem_range.1 hl
+        have ht := tau_lower s0 n0 L l hl' hL
+        have hτ : 1 / (2 * (n0 : ℝ)) ≤ |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| := by
+          rw [div_le_iff₀ (by positivity)]; linarith
+        have := floorBBound_anti (1 / (2 * (n0 : ℝ))) _ (Real.sqrt n0 / 2) bmax K xa xb δ j
+          (by positivity) hτ hK hxab (by positivity)
+        linarith
+    _ = _ := by simp
 
 end ThreeTen
 end DirichletDivisor
