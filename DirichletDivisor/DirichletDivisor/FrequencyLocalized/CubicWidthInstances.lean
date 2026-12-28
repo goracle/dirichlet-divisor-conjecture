@@ -154,5 +154,35 @@ theorem fillFFT_width_q (q l N T : ℕ) (a : ℕ → ℤ) (d : ℕ) (b : ℤ) (h
     (thetaRationalPhaseError q q) (thetaRationalPhaseError_nonneg q q) h1 h2
     (fun n _ _ i => twiddleWord_error q q T n i (by omega) (by omega)) k i
 
+/-- The fixed-point `π` word has `|piFx P| ≤ 4 · 2^P` (`P ≥ 10`). -/
+theorem piFx_abs_le (P : ℕ) (hP : 10 ≤ P) : |(piFx P : ℝ)| ≤ 4 * 2 ^ P := by
+  have h := piFx_error P
+  have h2 := piFx_error_le_quarter P hP
+  have hp := Real.pi_lt_d2
+  have hq : (0 : ℝ) < 2 ^ P := by positivity
+  have h3 : |(piFx P : ℝ) / 2 ^ P| ≤ 4 := by
+    rw [abs_le] at h ⊢
+    constructor <;> linarith [Real.pi_pos, h.1, h.2]
+  rw [abs_div, abs_of_pos hq, div_le_iff₀ hq] at h3
+  linarith
+
+/-- **Width of the widest integer in the unit-phase evaluation**: the numerator
+`piFx P · 2^{q+1} · r` of the angle division has `|·| ≤ 2^{P+q+2} · b`. All other integers
+(the angle `≤ 4·2^q`, the `expIwide` Horner words at scale `q+2`) are at most `P+q+2+⌈log₂ b⌉` bits
+wide. -/
+theorem angle_numerator_abs_le (q P : ℕ) (a b : ℤ) (hb : 0 < b) (hP : 10 ≤ P) :
+    |((piFx P * (2 : ℤ) ^ (q + 1) * centeredResidue a b : ℤ) : ℝ)| ≤ 2 ^ (P + q + 2) * (b : ℝ) := by
+  have hr := centeredResidue_abs_le a b hb
+  have hrR : 2 * |(centeredResidue a b : ℝ)| ≤ (b : ℝ) := by exact_mod_cast hr
+  have hπ := piFx_abs_le P hP
+  push_cast
+  rw [abs_mul, abs_mul, abs_pow, abs_two]
+  have hq : (0 : ℝ) ≤ 2 ^ (q + 1) := by positivity
+  have hrn : 0 ≤ |(centeredResidue a b : ℝ)| := abs_nonneg _
+  calc |(piFx P : ℝ)| * 2 ^ (q + 1) * |(centeredResidue a b : ℝ)|
+      ≤ (4 * 2 ^ P) * 2 ^ (q + 1) * ((b : ℝ) / 2) := by
+        apply mul_le_mul (mul_le_mul_of_nonneg_right hπ hq) (by linarith) hrn (by positivity)
+    _ = 2 ^ (P + q + 2) * (b : ℝ) := by ring
+
 end ThreeTen
 end DirichletDivisor
