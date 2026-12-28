@@ -459,5 +459,57 @@ theorem schedOps_closed_edge (L W N Nd nr : ℕ) (τ β xa xb δ : ℝ)
   exact schedOps_win_le L W N Nd nr _ _ _ hP
     ((Nat.cast_le.2 hD).trans (mordellNmax_le (2 * τ) δ (by linarith) hδ)) hR'
 
+theorem poleCn_le (δ : ℝ) : (poleCn δ : ℝ) ≤ max 0 (Real.logb 2 (1 / (δ / 1440))) + 2 := by
+  unfold poleCn
+  have := bitsFor_le_real (δ / 1440)
+  push_cast
+  linarith
+
+theorem edgeNstar_le' (σ δ : ℝ) : (edgeNstar σ δ : ℝ) ≤ edgeNstarBound σ δ := edgeNstar_le σ δ
+
+/-- Explicit (no `poleCn`) pole degree bound. -/
+noncomputable def poleCnBound (δ : ℝ) : ℝ := max 0 (Real.logb 2 (1 / (δ / 1440))) + 2
+
+theorem poleCn_pos' (δ : ℝ) : (1 : ℝ) ≤ poleCn δ := by exact_mod_cast poleCn_pos δ
+
+theorem logb_inv_mono (δ P P' : ℝ) (hδ : 0 < δ) (hP : 0 < P) (h : P ≤ P') :
+    max 0 (Real.logb 2 (1 / (δ / (8 * P)))) ≤ max 0 (Real.logb 2 (1 / (δ / (8 * P')))) := by
+  apply max_le_max le_rfl
+  apply Real.logb_le_logb_of_le (by norm_num) (by positivity)
+  rw [one_div_div, one_div_div]
+  exact div_le_div_of_nonneg_right (by linarith) hδ.le
+
+/-- Fully explicit edge per-node bound. -/
+noncomputable def edgeNodeBoundE (σ δ : ℝ) : ℝ :=
+  2356 * (max (max 0 (Real.logb 2 (1 / (δ / (8 * poleCnBound δ)))) + 1)
+        (max 0 (Real.logb 2 (1 / (δ / (8 * edgeNstarBound σ δ)))) + 1) +
+      (max 0 (Real.logb 2 (1 / (2 * (σ / 2)))) + 1) + 7) ^ 2
+
+theorem edgeNodeBound_le (σ δ : ℝ) (hδ : 0 < δ) (hσ : 0 < σ) :
+    edgeNodeBound σ δ ≤ edgeNodeBoundE σ δ := by
+  unfold edgeNodeBound edgeNodeBoundE
+  have hp : (0 : ℝ) < poleCn δ := by exact_mod_cast poleCn_pos δ
+  have hn : (0 : ℝ) < edgeNstar σ δ := by
+    have : 0 < edgeNstar σ δ := by unfold edgeNstar; omega
+    exact_mod_cast this
+  have h1 := logb_inv_mono δ _ _ hδ hp (poleCn_le δ)
+  have h2 := logb_inv_mono δ _ _ hδ hn (edgeNstar_le σ δ)
+  have hb : 0 ≤ max (max 0 (Real.logb 2 (1 / (δ / (8 * (poleCn δ : ℝ))))) + 1)
+        (max 0 (Real.logb 2 (1 / (δ / (8 * (edgeNstar σ δ : ℝ))))) + 1) +
+      (max 0 (Real.logb 2 (1 / (2 * (σ / 2)))) + 1) + 7 := by positivity
+  have h1' : max 0 (Real.logb 2 (1 / (δ / (8 * (poleCn δ : ℝ))))) + 1 ≤
+      max 0 (Real.logb 2 (1 / (δ / (8 * poleCnBound δ)))) + 1 := by
+    unfold poleCnBound; linarith
+  have h2' : max 0 (Real.logb 2 (1 / (δ / (8 * (edgeNstar σ δ : ℝ))))) + 1 ≤
+      max 0 (Real.logb 2 (1 / (δ / (8 * edgeNstarBound σ δ)))) + 1 := by linarith
+  have hm := max_le_max h1' h2'
+  have hq : (0 : ℝ) ≤ max (max 0 (Real.logb 2 (1 / (δ / (8 * (poleCn δ : ℝ))))) + 1)
+        (max 0 (Real.logb 2 (1 / (δ / (8 * (edgeNstar σ δ : ℝ))))) + 1) +
+      (max 0 (Real.logb 2 (1 / (2 * (σ / 2)))) + 1) + 7 := hb
+  have := pow_le_pow_left₀ hq (by linarith : _ ≤ max (max 0 (Real.logb 2 (1 / (δ / (8 * poleCnBound δ)))) + 1)
+        (max 0 (Real.logb 2 (1 / (δ / (8 * edgeNstarBound σ δ)))) + 1) +
+      (max 0 (Real.logb 2 (1 / (2 * (σ / 2)))) + 1) + 7) 2
+  linarith
+
 end ThreeTen
 end DirichletDivisor
