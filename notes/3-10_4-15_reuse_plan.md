@@ -12,7 +12,7 @@ All `Sladkey/LowProduct*` theorems and all `Paired` cut identities take $P$ as a
 
 What 4/15 cannot give 3/10: the evaluator for the cut residual (§3), a correction-sum evaluator (§5), or any Hiary-side input (§7).
 
-**Deleted as unusable (13 files, 1,7xx lines):** `Paired/ConditionalFourFifteen`, `Paired/Mismatch`, and `HigherSpline{Bands,Displacement,Match,Cell,TruncSplit,TopDecomp,Cutoff,TailBound,Residual,Coupled}`. Rows below that name them describe the removed spline/correction route; references in `notes/old_notes/4-15_*` to these files are historical. Kept: `GenericTop*`, `CellwiseCutoff`, `WeightedRunCut`, `Truncated*`, the root-data/cut-geometry files (`Basic`, `Rectangle`, `FareyChart`, `CommonBranch`, `SplitDisplacement`, `NodeRegion`, `StepBridge`, `Root*`), `FourThreshold`, `HigherSplineRiesz/Transition/Main` and their imports.
+**Deleted as unusable (12 files, 1,320 lines):** `Paired/ConditionalFourFifteen`, `Paired/Mismatch`, and `HigherSpline{Bands,Displacement,Match,Cell,TruncSplit,TopDecomp,Cutoff,TailBound,Residual,Coupled}`. Rows below that name them describe the removed spline/correction route; references in `notes/old_notes/4-15_*` to these files are historical. Kept: `GenericTop*`, `CellwiseCutoff`, `WeightedRunCut`, `Truncated*`, the root-data/cut-geometry files (`Basic`, `Rectangle`, `FareyChart`, `CommonBranch`, `SplitDisplacement`, `NodeRegion`, `StepBridge`, `Root*`), `FourThreshold`, `HigherSplineRiesz/Transition/Main` and their imports.
 
 ## 1. Dependency facts (graph, verify before relying)
 
