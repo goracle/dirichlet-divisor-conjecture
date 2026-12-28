@@ -130,5 +130,39 @@ theorem expSum_polyweight_eval {adm : ℕ → ℕ → ℕ → (ℕ → ℝ) → 
   exact mul_le_mul_of_nonneg_left
     (mul_le_mul_of_nonneg_left (E.spec M (l + j) S β ε (hadm j)) (by positivity)) (abs_nonneg _)
 
+/-- **G1 wiring (table phase)**: an exponential sum with amplitude `w k` within `δ` of
+`k^l Q(k)` (`Q` real, from `power_affine_poly`) and phase `phasePoly S β` is evaluated by any
+`ExpSumEval` up to `(M+1) δ + Σ_j |q_j| M^{l+j} / 2^ε`. -/
+theorem expSum_amp_eval {adm : ℕ → ℕ → ℕ → (ℕ → ℝ) → Prop}
+    {cost : ℕ → ℕ → ℕ → ℕ → ℕ} (E : ExpSumEval adm cost) (M l S ε : ℕ) (β : ℕ → ℝ)
+    (Q : Polynomial ℝ) (hM : M ≠ 0) (hadm : ∀ j, adm M (l + j) S β) (w : ℕ → ℂ) (δ : ℝ)
+    (hw : ∀ k ∈ Finset.range (M + 1), ‖w k - (k : ℂ) ^ l * ((Q.eval (k : ℝ) : ℝ) : ℂ)‖ ≤ δ) :
+    ‖∑ k ∈ Finset.range (M + 1), w k *
+        Complex.exp (2 * Real.pi * Complex.I * (∑ s ∈ Finset.Icc 1 S, ((β s * (k : ℝ) ^ s : ℝ) : ℂ))) -
+      ∑ j ∈ Finset.range (Q.natDegree + 1), ((Q.coeff j : ℝ) : ℂ) *
+        ((M : ℂ) ^ (l + j) * E.eval M (l + j) S β ε)‖ ≤
+      ((M : ℝ) + 1) * δ +
+        ∑ j ∈ Finset.range (Q.natDegree + 1), |Q.coeff j| * (M : ℝ) ^ (l + j) * (1 / 2 ^ ε) := by
+  set ph : ℕ → ℂ := fun k => Complex.exp (2 * Real.pi * Complex.I *
+    (∑ s ∈ Finset.Icc 1 S, ((β s * (k : ℝ) ^ s : ℝ) : ℂ))) with hph
+  have h1 : ‖∑ k ∈ Finset.range (M + 1), w k * ph k -
+      ∑ k ∈ Finset.range (M + 1), (k : ℂ) ^ l * ((Q.eval (k : ℝ) : ℝ) : ℂ) * ph k‖ ≤
+      ((M : ℝ) + 1) * δ := by
+    rw [← Finset.sum_sub_distrib]
+    refine (norm_sum_le _ _).trans ?_
+    calc ∑ k ∈ Finset.range (M + 1), ‖w k * ph k - (k : ℂ) ^ l * ((Q.eval (k : ℝ) : ℝ) : ℂ) * ph k‖
+        ≤ ∑ _k ∈ Finset.range (M + 1), δ := by
+          refine Finset.sum_le_sum fun k hk => ?_
+          have hn : ‖ph k‖ = 1 := by
+            simp only [hph]
+            rw [show 2 * Real.pi * Complex.I * (∑ s ∈ Finset.Icc 1 S, ((β s * (k : ℝ) ^ s : ℝ) : ℂ)) =
+              ((2 * Real.pi * ∑ s ∈ Finset.Icc 1 S, β s * (k : ℝ) ^ s : ℝ) : ℂ) * Complex.I by
+              push_cast; ring]
+            exact Complex.norm_exp_ofReal_mul_I _
+          rw [← sub_mul, norm_mul, hn, mul_one]; exact hw k hk
+      _ = ((M : ℝ) + 1) * δ := by simp
+  have h2 := expSum_polyweight_eval E M l S ε β Q hM hadm
+  exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (add_le_add h1 h2)
+
 end ThreeTen
 end DirichletDivisor
