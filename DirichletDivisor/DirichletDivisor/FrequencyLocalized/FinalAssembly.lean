@@ -1,6 +1,12 @@
 import DirichletDivisor.Paired.CellwiseCutoff
 import DirichletDivisor.Paired.WeightedRunCut
 import DirichletDivisor.HigherSplineTransition
+import DirichletDivisor.Main
+import DirichletDivisor.FrequencyLocalized.MidEvaluatorContract
+import DirichletDivisor.FrequencyLocalized.LowEvaluatorInstance
+import DirichletDivisor.FrequencyLocalized.LowMidBitCost
+import DirichletDivisor.FrequencyLocalized.HighBandBernoulliMachineBridge
+import DirichletDivisor.FrequencyLocalized.LowSide
 
 set_option linter.style.whitespace false
 
@@ -200,6 +206,133 @@ theorem paramY_le {N : ℕ} (hN : 2 ^ 36 ≤ N) : paramY N ≤ N := by
 
 /-- The harmonic cutoff dominates `N^{1/15}`, as required by the high-band certificate. -/
 theorem paramH_ge (N : ℕ) : (N : ℝ) ^ (1 / 15 : ℝ) ≤ paramH N := le_rfl
+
+/-! ### Approximable quantities
+
+`ApproxEnv v c` says: for every `η > 0` there is an approximation of `v N` with error `≤ c / N`
+and a cost number bounded by `C N^{3/10+η}`.  `cost` is the regime's own certified bound in its
+own unit (queries × per-query cost, TM2 steps, or branch-length charge); unifying the units is
+work package 6 (runtime budget), and nothing here proves the unit conversion. -/
+
+/-- `v` can be approximated to `c / N` at cost `N^{3/10+η}`, for every `η > 0`. -/
+def ApproxEnv (v : ℕ → ℝ) (c : ℝ) : Prop :=
+  ∀ η : ℝ, 0 < η → ∃ (approx cost : ℕ → ℝ) (C N₀ : ℝ), ∀ N : ℕ, N₀ ≤ (N : ℝ) →
+    |approx N - v N| ≤ c / (N : ℝ) ∧ cost N ≤ C * (N : ℝ) ^ (3 / 10 + η)
+
+theorem ApproxEnv.add {v w : ℕ → ℝ} {c d : ℝ} (hv : ApproxEnv v c) (hw : ApproxEnv w d) :
+    ApproxEnv (fun N => v N + w N) (c + d) := by
+  intro η hη
+  obtain ⟨a₁, k₁, C₁, N₁, h₁⟩ := hv η hη
+  obtain ⟨a₂, k₂, C₂, N₂, h₂⟩ := hw η hη
+  refine ⟨fun N => a₁ N + a₂ N, fun N => k₁ N + k₂ N, C₁ + C₂, max N₁ N₂, fun N hN => ?_⟩
+  obtain ⟨e₁, c₁⟩ := h₁ N ((le_max_left _ _).trans hN)
+  obtain ⟨e₂, c₂⟩ := h₂ N ((le_max_right _ _).trans hN)
+  refine ⟨?_, by rw [add_mul]; linarith⟩
+  calc |a₁ N + a₂ N - (v N + w N)| = |(a₁ N - v N) + (a₂ N - w N)| := by ring_nf
+    _ ≤ |a₁ N - v N| + |a₂ N - w N| := abs_add_le _ _
+    _ ≤ c / (N : ℝ) + d / (N : ℝ) := add_le_add e₁ e₂
+    _ = (c + d) / (N : ℝ) := by ring
+
+theorem ApproxEnv.neg {v : ℕ → ℝ} {c : ℝ} (hv : ApproxEnv v c) :
+    ApproxEnv (fun N => - v N) c := by
+  intro η hη
+  obtain ⟨a, k, C, N₀, h⟩ := hv η hη
+  refine ⟨fun N => - a N, k, C, N₀, fun N hN => ?_⟩
+  obtain ⟨e, c'⟩ := h N hN
+  exact ⟨by rw [show -a N - -v N = -(a N - v N) by ring, abs_neg]; exact e, c'⟩
+
+theorem ApproxEnv.const_mul {v : ℕ → ℝ} {c : ℝ} (hv : ApproxEnv v c) (t : ℝ) :
+    ApproxEnv (fun N => t * v N) (|t| * c) := by
+  intro η hη
+  obtain ⟨a, k, C, N₀, h⟩ := hv η hη
+  refine ⟨fun N => t * a N, k, C, N₀, fun N hN => ?_⟩
+  obtain ⟨e, c'⟩ := h N hN
+  refine ⟨?_, c'⟩
+  rw [show t * a N - t * v N = t * (a N - v N) by ring, abs_mul, mul_div_assoc]
+  exact mul_le_mul_of_nonneg_left e (abs_nonneg t)
+
+theorem ApproxEnv.mono {v : ℕ → ℝ} {c d : ℝ} (hv : ApproxEnv v c) (hcd : c ≤ d) :
+    ApproxEnv v d := by
+  intro η hη
+  obtain ⟨a, k, C, N₀, h⟩ := hv η hη
+  refine ⟨a, k, C, max N₀ 1, fun N hN => ?_⟩
+  obtain ⟨e, c'⟩ := h N ((le_max_left _ _).trans hN)
+  have hN1 : (0 : ℝ) < N := lt_of_lt_of_le one_pos ((le_max_right _ _).trans hN)
+  exact ⟨e.trans (div_le_div_of_nonneg_right hcd hN1.le), c'⟩
+
+/-- A regime evaluated *exactly* with cost `≤ C N^{3/10+η}` (no approximation error). -/
+theorem ApproxEnv.exact {v : ℕ → ℝ} (cost : ℝ → ℕ → ℝ)
+    (hcost : ∀ η : ℝ, 0 < η → ∃ C N₀ : ℝ, ∀ N : ℕ, N₀ ≤ (N : ℝ) →
+      cost η N ≤ C * (N : ℝ) ^ (3 / 10 + η)) : ApproxEnv v 0 := by
+  intro η hη
+  obtain ⟨C, N₀, h⟩ := hcost η hη
+  exact ⟨v, cost η, C, N₀, fun N hN => ⟨by simp, h N hN⟩⟩
+
+/-! ### WP1: the exact cut identity for `R(N)` -/
+
+open Paired Sladkey in
+/-- The Riesz weight `W(z) = N - z`. -/
+def Wt (N : ℕ) : ℤ → ℤ := fun z => (N : ℤ) - z
+
+/-- Top-loop column cutoff `x_min`. -/
+noncomputable def xMinOf (N : ℕ) : ℕ := min (Sladkey.ceilCubeRoot (2 * N)) (Nat.sqrt N)
+
+theorem xMinOf_pos {N : ℕ} (hN : 1 ≤ N) : 0 < xMinOf N := by
+  unfold xMinOf
+  refine lt_min ?_ (Nat.sqrt_pos.2 hN)
+  by_contra h
+  have h0 : Sladkey.ceilCubeRoot (2 * N) = 0 := by omega
+  have := Sladkey.ceilCubeRoot_spec (2 * N)
+  rw [h0] at this
+  simp at this
+  omega
+
+open Paired Sladkey in
+/-- The top loop stopped after `K = P` roots: head value (`S₁ + S₂ + roots`), the list of emitted
+root nodes. -/
+noncomputable def topRoots (N : ℕ) : ℤ × List Node :=
+  genTopRootsUpTo (Wt N) N (xMinOf N) (paramP N)
+
+open Paired Sladkey in
+/-- Exact head value: columns below `x_min`, the middle block, and the strips/polygons of the
+roots `a ≤ P`. -/
+noncomputable def headVal (N : ℕ) : ℤ :=
+  genS1 (Wt N) N (xMinOf N) + genS2 (Wt N) (xMinOf N) (Nat.sqrt N) (N / Nat.sqrt N) +
+    (topRoots N).1
+
+open Paired Sladkey in
+/-- Exact low-forest value: the truncated recursion `m(F) ≤ P` below each emitted root. -/
+noncomputable def forestVal (N C fuel : ℕ) : ℤ :=
+  (truncRoots (Wt N) N C (paramP N) fuel (topRoots N).2).1
+
+open Paired Sladkey in
+/-- **The cut residual**: the weight sum over the first-high cut subtrees (`m(F) > P`).  This is the
+open problem of `notes/3-10_4-15_reuse_plan.md` §3; nothing in the repository evaluates it. -/
+noncomputable def cutVal (N C fuel : ℕ) : ℤ :=
+  ((truncRoots (Wt N) N C (paramP N) fuel (topRoots N).2).2.map (nodeWeightSum (Wt N) N)).sum
+
+open Paired Sladkey in
+/-- The square `∑_{x,y ≤ √N} W(xy)`. -/
+noncomputable def squareVal (N : ℕ) : ℤ := genSquare (Wt N) N
+
+open Paired Sladkey in
+/-- **WP1 (exact identity), conditional on the truncation certificate.**
+`R(N) = 2 (head + forest + cut) − square`, from `Paired.cumSum_cutoff_split` at `W(z) = N - z`,
+`K = P`.  The hypothesis `hc` is the root-data discharge (`TruncCert` at every emitted root), which is
+WP2(c): `Paired/TruncatedFromRoot` with the Sladkey wide root data. -/
+theorem R_cutoff_decomposition (N C fuel : ℕ) (hN : 1 ≤ N)
+    (hc : ∀ M ∈ (topRoots N).2, TruncCert N C (paramP N) fuel M) :
+    R (N : ℝ) =
+      2 * ((headVal N : ℝ) + (forestVal N C fuel : ℝ) + (cutVal N C fuel : ℝ)) -
+        (squareVal N : ℝ) := by
+  have h := cumSum_cutoff_split (Wt N) N (xMinOf N) (paramP N) C (paramP N) fuel hN rfl
+    (xMinOf_pos hN) hc
+  rw [R_eq_cumSum]
+  have h' : Paired.cumSum (fun k : ℕ => ((N : ℤ) - (k : ℤ))) N = _ := h
+  rw [h']
+  simp only [headVal, forestVal, cutVal, squareVal, topRoots]
+  push_cast
+  ring
 
 end FinalAssembly
 end ThreeTen
