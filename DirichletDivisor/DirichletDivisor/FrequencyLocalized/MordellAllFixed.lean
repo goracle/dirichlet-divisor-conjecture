@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.MordellEdgeFixed
+public import DirichletDivisor.FrequencyLocalized.MordellCentralCheb
 public import DirichletDivisor.FrequencyLocalized.MordellEdgeDyadicFixed
 public import DirichletDivisor.FrequencyLocalized.MordellEdgeCuts
 public import DirichletDivisor.FrequencyLocalized.MordellKernelPoly
@@ -34,14 +35,18 @@ noncomputable def edgeSelCoeff (σ u0 β δ : ℝ) (k : ℕ) : ℂ :=
   else
     mordellEdgeCoeffD σ u0 β (edgeYp δ) (u0 + 1 / 2) (edgeNp σ δ) (edgeNDy (u0 + 1 / 2) δ) k
 
+/-- Central degree: the polylog Chebyshev window for `σ ≤ 1/2`, the Riemann-sum window otherwise. -/
+noncomputable def centralSelN (σ δ : ℝ) : ℕ := if σ ≤ 1 / 2 then chebN δ else centralN δ
+
 /-- Degree of the explicit polynomial for the window starting at `u0`. -/
 noncomputable def mordellAllN (σ u0 δ : ℝ) : ℕ :=
-  if |u0| ≤ 1 / 4 then centralN δ else if u0 < 0 then edgeSelN σ u0 δ else edgeSelN σ (-u0) δ
+  if |u0| ≤ 1 / 4 then centralSelN σ δ else if u0 < 0 then edgeSelN σ u0 δ else edgeSelN σ (-u0) δ
 
 /-- Explicit coefficients (the right edge uses the mirrored data `(-u0, -β)`). -/
 noncomputable def mordellAllCoeff (σ u0 β δ : ℝ) (k : ℕ) : ℂ :=
   if |u0| ≤ 1 / 4 then
-    mordellCentralCoeff σ (centralY δ) (centralNr σ u0 δ) u0 β k
+    (if σ ≤ 1 / 2 then chebCentralAll (σ / 2) u0 β δ k
+      else mordellCentralCoeff σ (centralY δ) (centralNr σ u0 δ) u0 β k)
   else if u0 < 0 then
     edgeSelCoeff σ u0 β δ k
   else
@@ -82,8 +87,13 @@ theorem mordellMoment_all_fixed (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤
   simp only [mul_zero, add_zero] at h0
   have hs' : |β| * w < 1 / 16 := by linarith
   by_cases hc : |u0| ≤ 1 / 4
-  · simp only [mordellAllN, mordellAllCoeff, if_pos hc]
-    exact mordellMoment_central_fixed σ u0 β w δ hσ hw hc hs hδ
+  · simp only [mordellAllN, mordellAllCoeff, if_pos hc, centralSelN]
+    by_cases hs2 : σ ≤ 1 / 2
+    · simp only [if_pos hs2]
+      have := mordellMoment_chebCentralAll (σ / 2) u0 β w δ hδ (by linarith) (by linarith) hc hw hs
+      rwa [show 2 * (σ / 2) = σ by ring] at this
+    · simp only [if_neg hs2]
+      exact mordellMoment_central_fixed σ u0 β w δ hσ hw hc hs hδ
   have hc' : 1 / 4 < |u0| := not_le.mp hc
   unfold EdgeCell at hcell
   by_cases hn : u0 < 0

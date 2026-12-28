@@ -1,7 +1,13 @@
-import DirichletDivisor.FrequencyLocalized.MordellPhase2Outer
-import DirichletDivisor.FrequencyLocalized.MordellPhase2Final
-import DirichletDivisor.FrequencyLocalized.MordellPhase2Size
-import DirichletDivisor.FrequencyLocalized.MordellPeelSplit
+module
+
+public import DirichletDivisor.FrequencyLocalized.MordellPhase2Outer
+public import DirichletDivisor.FrequencyLocalized.MordellPhase2Final
+public import DirichletDivisor.FrequencyLocalized.MordellPhase2Size
+public import DirichletDivisor.FrequencyLocalized.MordellPeelSplit
+
+@[expose] public section
+
+set_option linter.style.whitespace false
 
 /-!
 # Central Mordell window from `n` oracle values (polylog route)
@@ -303,7 +309,7 @@ theorem mordellMoment_chebCentralAll (τ u0 β w δ : ℝ) (hδ : 0 < δ) (hτ :
       (chebW_pos β) (chebW_spec β) x hx0 (hxw.trans hw')
     simpa [chebCentralAll, hβ] using this
 
-theorem sum_chebCentralAll_le (τ u0 β w δ : ℝ) (hδ : 0 < δ) (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4)
+theorem sum_chebCentralAll_le (τ u0 β w δ : ℝ) (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4)
     (hu0 : |u0| ≤ 1 / 4) (hw : 0 ≤ w) (hβw : |β| * w ≤ 1 / 20) (x : ℝ) (hx0 : 0 ≤ x) (hxw : x ≤ w) :
     ∑ r ∈ range (chebN δ), ‖chebCentralAll τ u0 β δ r‖ * x ^ r ≤
       max 1 (15 * 32 * (lam / 2) ^ chebN δ + 3 * (1 / 2 : ℝ) ^ chebBits δ * lam ^ chebN δ) := by
@@ -347,6 +353,110 @@ theorem sum_chebCentralAll_le (τ u0 β w δ : ℝ) (hδ : 0 < δ) (hτ : 0 < τ
       (chebL_spec τ hτ) hu0 (chebW_pos β) (chebW_spec β) x hx0 (hxw.trans hw')
     refine le_trans ?_ (le_max_right _ _)
     simpa [chebCentralAll, hβ] using this
+
+/-- `max(1, y)^n ≤ exp(2π · t · 2n)` when `y = 20 t`. -/
+theorem max_one_pow_le_exp (t : ℝ) (ht : 0 ≤ t) (n : ℕ) :
+    (max 1 (20 * t)) ^ n ≤ Real.exp (2 * Real.pi * t * (2 * n)) := by
+  rcases le_total (20 * t) 1 with h | h
+  · rw [max_eq_left h, one_pow]; exact Real.one_le_exp (by positivity)
+  · rw [max_eq_right h]
+    have h1 : 20 * t ≤ Real.exp (2 * Real.pi * t * 2) := by
+      have hy := Real.add_one_le_exp (2 * Real.pi * t * 2 - 1)
+      have he : Real.exp (2 * Real.pi * t * 2) = Real.exp 1 * Real.exp (2 * Real.pi * t * 2 - 1) := by
+        rw [← Real.exp_add]; ring_nf
+      have he1 := Real.exp_one_gt_d9
+      have hp := Real.pi_gt_three
+      have : 0 ≤ Real.exp (2 * Real.pi * t * 2 - 1) := (Real.exp_pos _).le
+      rw [he]
+      nlinarith [mul_nonneg ht (by linarith : (0 : ℝ) ≤ Real.pi - 3)]
+    calc (20 * t) ^ n ≤ (Real.exp (2 * Real.pi * t * 2)) ^ n := pow_le_pow_left₀ (by positivity) h1 n
+      _ = _ := by rw [← Real.exp_nat_mul]; ring_nf
+
+/-- **Coefficient sum at an arbitrary evaluation point** (no window restriction). -/
+theorem sum_chebCentralAll_le_max (τ u0 β δ : ℝ) (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4)
+    (hu0 : |u0| ≤ 1 / 4) (x : ℝ) (hx0 : 0 ≤ x) :
+    ∑ r ∈ range (chebN δ), ‖chebCentralAll τ u0 β δ r‖ * x ^ r ≤
+      max 1 (15 * 32 * (lam / 2) ^ chebN δ + 3 * (1 / 2 : ℝ) ^ chebBits δ * lam ^ chebN δ) *
+        (max 1 (20 * (|β| * x))) ^ chebN δ := by
+  by_cases hβ : β = 0
+  · have h0 := sum_chebCentralAll_le τ u0 β x δ hτ hτ4 hu0 hx0 (by simp [hβ]) x hx0 le_rfl
+    refine h0.trans ?_
+    have : 1 ≤ (max 1 (20 * (|β| * x))) ^ chebN δ := one_le_pow₀ (le_max_left _ _)
+    have hm : 0 ≤ max 1 (15 * 32 * (lam / 2) ^ chebN δ + 3 * (1 / 2 : ℝ) ^ chebBits δ * lam ^ chebN δ) :=
+      le_trans zero_le_one (le_max_left _ _)
+    nlinarith
+  · have hWp := chebW_pos β
+    have hn := chebN_pos δ
+    have hWs := chebW_spec β
+    obtain ⟨a', α, hS, ha', hα, hαW⟩ : ∃ a' α : ℝ, (∀ r, chebCentralCoeffS τ u0 β (chebW β) (chebBits δ) (chebL τ) (chebN δ) r =
+        chebCentralCoeff τ a' (chebW β) α (chebBits δ) (chebL τ) (chebN δ) r) ∧ |a'| ≤ 1 / 4 ∧ 0 ≤ α ∧
+        α * chebW β ≤ 1 / 20 := by
+      by_cases hb : 0 ≤ β
+      · refine ⟨u0, β, fun r => ?_, hu0, hb, ?_⟩
+        · simp [chebCentralCoeffS, hb]
+        · rw [abs_of_nonneg hb] at hWs; linarith
+      · rw [not_le] at hb
+        refine ⟨-u0, -β, fun r => ?_, by rwa [abs_neg], by linarith, ?_⟩
+        · simp [chebCentralCoeffS, not_le.2 hb]
+        · rw [abs_of_neg hb] at hWs; linarith
+    have hl1 := chebCentralPoly_l1 τ a' (chebW β) α (chebBits δ) (chebL τ) (chebN δ) hn hτ hτ4
+      (chebL_spec τ hτ) ha' hα hWp hαW (chebN δ)
+    set m := max 1 (x / chebW β) with hm
+    have hm1 : 1 ≤ m := le_max_left _ _
+    have hmx : x / chebW β ≤ m := le_max_right _ _
+    have hterm : ∀ r ∈ range (chebN δ), ‖chebCentralAll τ u0 β δ r‖ * x ^ r ≤
+        ‖(chebCentralPoly τ a' (chebW β) α (chebBits δ) (chebL τ) (chebN δ)).coeff r‖ * m ^ (chebN δ) := by
+      intro r hr
+      have hrn : r ≤ chebN δ := (Finset.mem_range.1 hr).le
+      simp only [chebCentralAll, hβ, if_false]
+      rw [hS r]
+      unfold chebCentralCoeff
+      rw [norm_div, norm_pow, Complex.norm_real, Real.norm_of_nonneg hWp.le]
+      have hxr : x ^ r ≤ (chebW β) ^ r * m ^ (chebN δ) := by
+        have h1 : x ≤ chebW β * m := by
+          rw [div_le_iff₀ hWp] at hmx; linarith
+        calc x ^ r ≤ (chebW β * m) ^ r := pow_le_pow_left₀ hx0 h1 r
+          _ = chebW β ^ r * m ^ r := mul_pow _ _ _
+          _ ≤ chebW β ^ r * m ^ (chebN δ) :=
+              mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hm1 hrn) (by positivity)
+      have hp : 0 < chebW β ^ r := pow_pos hWp r
+      calc ‖(chebCentralPoly τ a' (chebW β) α (chebBits δ) (chebL τ) (chebN δ)).coeff r‖ / chebW β ^ r * x ^ r
+          ≤ ‖(chebCentralPoly τ a' (chebW β) α (chebBits δ) (chebL τ) (chebN δ)).coeff r‖ / chebW β ^ r *
+              (chebW β ^ r * m ^ (chebN δ)) :=
+            mul_le_mul_of_nonneg_left hxr (by positivity)
+        _ = _ := by field_simp
+    refine (Finset.sum_le_sum hterm).trans ?_
+    rw [← Finset.sum_mul]
+    have hl : ∑ r ∈ range (chebN δ), ‖(chebCentralPoly τ a' (chebW β) α (chebBits δ) (chebL τ) (chebN δ)).coeff r‖ ≤
+        max 1 (15 * 32 * (lam / 2) ^ chebN δ + 3 * (1 / 2 : ℝ) ^ chebBits δ * lam ^ chebN δ) :=
+      (hl1.trans' (by unfold l1; exact le_rfl)).trans (le_max_right _ _)
+    have hmE : m ^ chebN δ = (max 1 (20 * (|β| * x))) ^ chebN δ := by
+      have hxm : x / chebW β = 20 * (|β| * x) := by
+        unfold chebW; rw [if_neg hβ]
+        have : 0 < |β| := abs_pos.2 hβ
+        field_simp
+      rw [hm, hxm]
+    have hpow : 0 ≤ m ^ chebN δ := by positivity
+    have hS0 : 0 ≤ ∑ r ∈ range (chebN δ), ‖(chebCentralPoly τ a' (chebW β) α (chebBits δ) (chebL τ) (chebN δ)).coeff r‖ :=
+      Finset.sum_nonneg fun _ _ => norm_nonneg _
+    have hM0 : 0 ≤ max 1 (15 * 32 * (lam / 2) ^ chebN δ + 3 * (1 / 2 : ℝ) ^ chebBits δ * lam ^ chebN δ) :=
+      le_trans zero_le_one (le_max_left _ _)
+    calc _ ≤ max 1 (15 * 32 * (lam / 2) ^ chebN δ + 3 * (1 / 2 : ℝ) ^ chebBits δ * lam ^ chebN δ) * m ^ chebN δ :=
+          mul_le_mul_of_nonneg_right hl hpow
+      _ = _ := by rw [hmE]
+
+theorem sum_chebCentralAll_le_gen (τ u0 β δ : ℝ) (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4)
+    (hu0 : |u0| ≤ 1 / 4) (x : ℝ) (hx0 : 0 ≤ x) :
+    ∑ r ∈ range (chebN δ), ‖chebCentralAll τ u0 β δ r‖ * x ^ r ≤
+      max 1 (15 * 32 * (lam / 2) ^ chebN δ + 3 * (1 / 2 : ℝ) ^ chebBits δ * lam ^ chebN δ) *
+        Real.exp (2 * Real.pi * |β| * x * (2 * chebN δ)) := by
+  refine (sum_chebCentralAll_le_max τ u0 β δ hτ hτ4 hu0 x hx0).trans ?_
+  have hM0 : 0 ≤ max 1 (15 * 32 * (lam / 2) ^ chebN δ + 3 * (1 / 2 : ℝ) ^ chebBits δ * lam ^ chebN δ) :=
+    le_trans zero_le_one (le_max_left _ _)
+  refine mul_le_mul_of_nonneg_left ?_ hM0
+  have := max_one_pow_le_exp (|β| * x) (by positivity) (chebN δ)
+  calc _ ≤ _ := this
+    _ = _ := by ring_nf
 
 end ThreeTen
 end DirichletDivisor

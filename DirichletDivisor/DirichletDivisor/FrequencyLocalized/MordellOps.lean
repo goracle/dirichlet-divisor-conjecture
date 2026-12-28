@@ -141,22 +141,34 @@ theorem edgeNDy_le (c δ : ℝ) :
   rw [e] at this ⊢
   linarith
 
+/-- `chebN` is logarithmic. -/
+theorem chebN_le (δ : ℝ) : (chebN δ : ℝ) ≤ max 0 (Real.logb 2 (768 / δ)) + 2 := by
+  unfold chebN
+  have h := Nat.ceil_lt_add_one (show 0 ≤ max 0 (Real.logb 2 (768 / δ)) from le_max_left _ _)
+  have hm : ((⌈Real.logb 2 (768 / δ)⌉₊ : ℕ) : ℝ) ≤ max 0 (Real.logb 2 (768 / δ)) + 1 := by
+    calc _ ≤ ((⌈max 0 (Real.logb 2 (768 / δ))⌉₊ : ℕ) : ℝ) := by
+          exact_mod_cast Nat.ceil_mono (le_max_right _ _)
+      _ ≤ _ := h.le
+  push_cast
+  linarith
+
 /-- **`mordellNmax` is logarithmic in `1/δ` and `1/σ`** (uniform degree of all Mordell windows). -/
 theorem mordellNmax_le (σ δ : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) :
     (mordellNmax σ δ : ℝ) ≤
-      (5 * max 0 (Real.log (15 * (112 / Real.pi) / δ)) + 2) +
+      ((5 * max 0 (Real.log (15 * (112 / Real.pi) / δ)) + 2) + (max 0 (Real.logb 2 (768 / δ)) + 2)) +
       (2 * (8 + (5 * max 0 (Real.log (15 * (112 / Real.pi) / (3 * δ / 8))) + 2) +
         (max 0 (Real.log (12 / (δ * Real.sqrt σ))) + 1)) +
       ((5 * max 0 (Real.log (15 * (112 / Real.pi) / (3 * δ / 8))) + 2) +
         (max 0 (Real.log (4 / (Real.pi * edgeA σ * (Real.sqrt 2 - 1 / 2) * δ)) / Real.log (5 / 3)) + 1))) := by
   unfold mordellNmax
   have h1 := centralN_le δ
+  have h0 := chebN_le δ
   have h2 := poleM_le σ δ hσ hδ
   have h3 := edgeNDy_le (edgeA σ) δ
   have h2' : ((2 * poleM σ δ : ℕ) : ℝ) = 2 * (poleM σ δ : ℝ) := by push_cast; ring
-  have hm : ((max (centralN δ) (max (2 * poleM σ δ) (edgeNDy (edgeA σ) δ)) : ℕ) : ℝ) ≤
-      (centralN δ : ℝ) + ((2 * poleM σ δ : ℕ) : ℝ) + (edgeNDy (edgeA σ) δ : ℝ) := by
-    exact_mod_cast max_le (by omega) (max_le (by omega) (by omega))
+  have hm : ((max (max (centralN δ) (chebN δ)) (max (2 * poleM σ δ) (edgeNDy (edgeA σ) δ)) : ℕ) : ℝ) ≤
+      (centralN δ : ℝ) + (chebN δ : ℝ) + ((2 * poleM σ δ : ℕ) : ℝ) + (edgeNDy (edgeA σ) δ : ℝ) := by
+    exact_mod_cast max_le (max_le (by omega) (by omega)) (max_le (by omega) (by omega))
   rw [h2'] at hm
   linarith
 
@@ -226,7 +238,7 @@ theorem schedOps_win_le (L W N Nd nr : ℕ) (P Db Rb : ℝ) (hP : ((W * N : ℕ)
 
 /-- Explicit real degree bound `mordellNmax_le` as a definition. -/
 noncomputable def mordellDegBound (σ δ : ℝ) : ℝ :=
-  (5 * max 0 (Real.log (15 * (112 / Real.pi) / δ)) + 2) +
+  ((5 * max 0 (Real.log (15 * (112 / Real.pi) / δ)) + 2) + (max 0 (Real.logb 2 (768 / δ)) + 2)) +
   (2 * (8 + (5 * max 0 (Real.log (15 * (112 / Real.pi) / (3 * δ / 8))) + 2) +
     (max 0 (Real.log (12 / (δ * Real.sqrt σ))) + 1)) +
   ((5 * max 0 (Real.log (15 * (112 / Real.pi) / (3 * δ / 8))) + 2) +

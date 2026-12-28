@@ -345,11 +345,16 @@ theorem edgeY_nonneg (σ δ : ℝ) : 0 ≤ edgeY σ δ := by
   unfold edgeY; exact le_trans zero_le_one (le_max_left _ _)
 
 /-- Size parameter of all Mordell coefficients at accuracy `δ`. -/
-noncomputable def mordellYmax (σ δ : ℝ) : ℝ := max (centralY δ) (edgeYp δ)
+noncomputable def mordellYmax (σ δ : ℝ) : ℝ := max (max (centralY δ) (edgeYp δ)) (4 * (chebN δ : ℝ))
 
 /-- Amplitude of all Mordell window polynomials (edge part carries the `σ^{-1/2}` of `E_σ`). -/
+noncomputable def chebAmp (δ : ℝ) : ℝ :=
+  max 1 (15 * 32 * (lam / 2) ^ chebN δ + 3 * (1 / 2 : ℝ) ^ chebBits δ * lam ^ chebN δ)
+
+theorem chebAmp_pos (δ : ℝ) : 0 < chebAmp δ := lt_of_lt_of_le one_pos (le_max_left _ _)
+
 noncomputable def mordellCoeffAmp (σ δ : ℝ) : ℝ :=
-  6 * centralY δ + 2 * edgeYp δ + 2 * edgeY σ δ + 15 / Real.sqrt σ
+  6 * centralY δ + 2 * edgeYp δ + 2 * edgeY σ δ + 15 / Real.sqrt σ + chebAmp δ
 
 theorem mordellCoeffAmp_nonneg (σ δ : ℝ) : 0 ≤ mordellCoeffAmp σ δ := by
   have h1 := centralY_nonneg δ
@@ -357,10 +362,11 @@ theorem mordellCoeffAmp_nonneg (σ δ : ℝ) : 0 ≤ mordellCoeffAmp σ δ := by
   have h3 := edgeY_nonneg σ δ
   unfold mordellCoeffAmp
   have : 0 ≤ 15 / Real.sqrt σ := by positivity
+  have := chebAmp_pos δ
   linarith
 
 theorem mordellYmax_nonneg (σ δ : ℝ) : 0 ≤ mordellYmax σ δ := by
-  unfold mordellYmax; exact le_trans (centralY_nonneg δ) (le_max_left _ _)
+  unfold mordellYmax; exact le_trans (centralY_nonneg δ) (le_trans (le_max_left _ _) (le_max_left _ _))
 
 /-- Peeled part of an edge coefficient, summed against `w^k`. -/
 theorem peeled_sum_le (σ u0 β Yp w : ℝ) (Np n : ℕ) (hσ : 0 < σ) (hYp : 0 ≤ Yp) (hNp : 0 < Np)
@@ -396,7 +402,7 @@ theorem sum_edgeSel_le (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤ w)
   have hexp : Real.exp (2 * Real.pi * |β| * edgeYp δ * w) ≤
       Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) := by
     apply Real.exp_le_exp.2
-    have : edgeYp δ ≤ mordellYmax σ δ := le_max_right _ _
+    have : edgeYp δ ≤ mordellYmax σ δ := le_trans (le_max_right _ _) (le_max_left _ _)
     have h0 : 0 ≤ 2 * Real.pi * |β| * w := by positivity
     nlinarith
   have hE1 : 1 ≤ Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) := by
@@ -442,7 +448,8 @@ theorem sum_edgeSel_le (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤ w)
     have h5 : 15 / Real.sqrt σ * 1 ≤ 15 / Real.sqrt σ * Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) :=
       mul_le_mul_of_nonneg_left hE1 (by positivity)
     have h6 := centralY_nonneg δ
-    have h7 : 0 ≤ (6 * centralY δ + 2 * edgeY σ δ) * Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) := by
+    have h8 := chebAmp_pos δ
+    have h7 : 0 ≤ (6 * centralY δ + 2 * edgeY σ δ + chebAmp δ) * Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) := by
       positivity
     nlinarith
   · simp only [if_neg hp]
@@ -488,7 +495,8 @@ theorem sum_edgeSel_le (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤ w)
     have h5 : 15 / Real.sqrt σ * 1 ≤ 15 / Real.sqrt σ * Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) :=
       mul_le_mul_of_nonneg_left hE1 (by positivity)
     have h6 := centralY_nonneg δ
-    have h7 : 0 ≤ (6 * centralY δ + 2 * edgeY σ δ) * Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) := by
+    have h8 := chebAmp_pos δ
+    have h7 : 0 ≤ (6 * centralY δ + 2 * edgeY σ δ + chebAmp δ) * Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) := by
       positivity
     nlinarith
 
@@ -502,33 +510,58 @@ theorem sum_mordellAllCoeff_le (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤ 
   have hA := mordellCoeffAmp_nonneg σ δ
   have hsq : 0 < Real.sqrt σ := Real.sqrt_pos.2 hσ
   by_cases h1 : |u0| ≤ 1 / 4
-  · simp only [mordellAllN, mordellAllCoeff, if_pos h1]
-    have hexp : 2 * Real.pi * |β| * centralY δ * w ≤ 2 * Real.pi * |β| * mordellYmax σ δ * w := by
-      have : centralY δ ≤ mordellYmax σ δ := le_max_left _ _
-      have h0 : 0 ≤ 2 * Real.pi * |β| * w := by positivity
-      nlinarith
-    calc _ ≤ ∑ k ∈ range (centralN δ), 6 * centralY δ * ((2 * Real.pi * |β| * centralY δ * w) ^ k / (k.factorial : ℝ)) := by
-          apply Finset.sum_le_sum; intro k _
-          have h := norm_mordellCentralCoeff_le σ (centralY δ) (centralNr σ u0 δ) u0 β k hσ.le hc
-            (by unfold centralNr; omega) h1
-          have hF : (0 : ℝ) < k.factorial := by exact_mod_cast Nat.factorial_pos k
-          calc _ ≤ 6 * centralY δ * (2 * Real.pi * |β| * centralY δ) ^ k / (k.factorial : ℝ) * w ^ k :=
-                mul_le_mul_of_nonneg_right h (pow_nonneg hw k)
-            _ = _ := by rw [mul_pow]; ring
-      _ = 6 * centralY δ * ∑ k ∈ range (centralN δ), (2 * Real.pi * |β| * centralY δ * w) ^ k / (k.factorial : ℝ) := by
-          rw [Finset.mul_sum]
-      _ ≤ 6 * centralY δ * Real.exp (2 * Real.pi * |β| * centralY δ * w) :=
-          mul_le_mul_of_nonneg_left (Real.sum_le_exp_of_nonneg (by positivity) _) (by positivity)
-      _ ≤ 6 * centralY δ * Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) :=
-          mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 hexp) (by positivity)
-      _ ≤ _ := by
-          unfold mordellCoeffAmp
-          have : 0 ≤ (2 * edgeYp δ + 2 * edgeY σ δ + 15 / Real.sqrt σ) *
-              Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) := by
-            have := edgeY_nonneg σ δ
-            have : 0 ≤ edgeYp δ := centralY_nonneg _
-            positivity
-          nlinarith
+  · simp only [mordellAllN, mordellAllCoeff, if_pos h1, centralSelN]
+    by_cases hs2 : σ ≤ 1 / 2
+    · simp only [if_pos hs2]
+      have hch := sum_chebCentralAll_le_gen (σ / 2) u0 β δ (by linarith) (by linarith) h1 w hw
+      have hn2 : 2 * (chebN δ : ℝ) ≤ mordellYmax σ δ :=
+        le_trans (by have := (Nat.cast_nonneg (chebN δ) : (0:ℝ) ≤ chebN δ); linarith) (le_max_right _ _)
+      have hE : Real.exp (2 * Real.pi * |β| * w * (2 * chebN δ)) ≤
+          Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) := by
+        apply Real.exp_le_exp.2
+        have h0 : 0 ≤ 2 * Real.pi * |β| * w := by positivity
+        nlinarith
+      have hcp := chebAmp_pos δ
+      have hp : 0 ≤ 6 * centralY δ + 2 * edgeYp δ + 2 * edgeY σ δ + 15 / Real.sqrt σ := by
+        have := edgeY_nonneg σ δ
+        have : 0 ≤ edgeYp δ := centralY_nonneg _
+        positivity
+      have hexp0 : 0 ≤ Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) := (Real.exp_pos _).le
+      have hE1 : 1 ≤ Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) :=
+        Real.one_le_exp (by have := mordellYmax_nonneg σ δ; positivity)
+      unfold mordellCoeffAmp
+      calc _ ≤ chebAmp δ * Real.exp (2 * Real.pi * |β| * w * (2 * chebN δ)) := hch
+        _ ≤ chebAmp δ * Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) :=
+            mul_le_mul_of_nonneg_left hE hcp.le
+        _ ≤ _ := by nlinarith
+    · simp only [if_neg hs2]
+      have hexp : 2 * Real.pi * |β| * centralY δ * w ≤ 2 * Real.pi * |β| * mordellYmax σ δ * w := by
+        have : centralY δ ≤ mordellYmax σ δ := le_trans (le_max_left _ _) (le_max_left _ _)
+        have h0 : 0 ≤ 2 * Real.pi * |β| * w := by positivity
+        nlinarith
+      calc _ ≤ ∑ k ∈ range (centralN δ), 6 * centralY δ * ((2 * Real.pi * |β| * centralY δ * w) ^ k / (k.factorial : ℝ)) := by
+            apply Finset.sum_le_sum; intro k _
+            have h := norm_mordellCentralCoeff_le σ (centralY δ) (centralNr σ u0 δ) u0 β k hσ.le hc
+              (by unfold centralNr; omega) h1
+            have hF : (0 : ℝ) < k.factorial := by exact_mod_cast Nat.factorial_pos k
+            calc _ ≤ 6 * centralY δ * (2 * Real.pi * |β| * centralY δ) ^ k / (k.factorial : ℝ) * w ^ k :=
+                  mul_le_mul_of_nonneg_right h (pow_nonneg hw k)
+              _ = _ := by rw [mul_pow]; ring
+        _ = 6 * centralY δ * ∑ k ∈ range (centralN δ), (2 * Real.pi * |β| * centralY δ * w) ^ k / (k.factorial : ℝ) := by
+            rw [Finset.mul_sum]
+        _ ≤ 6 * centralY δ * Real.exp (2 * Real.pi * |β| * centralY δ * w) :=
+            mul_le_mul_of_nonneg_left (Real.sum_le_exp_of_nonneg (by positivity) _) (by positivity)
+        _ ≤ 6 * centralY δ * Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) :=
+            mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 hexp) (by positivity)
+        _ ≤ _ := by
+            unfold mordellCoeffAmp
+            have : 0 ≤ (2 * edgeYp δ + 2 * edgeY σ δ + 15 / Real.sqrt σ + chebAmp δ) *
+                Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) := by
+              have := edgeY_nonneg σ δ
+              have : 0 ≤ edgeYp δ := centralY_nonneg _
+              have := chebAmp_pos δ
+              positivity
+            nlinarith
   · have hc' : 1 / 4 < |u0| := not_le.mp h1
     unfold EdgeCell at hcell
     have habs := abs_le.1 hu
@@ -634,7 +667,7 @@ theorem lvB_le (τ u0 β xa xb δ : ℝ) (n0 : ℤ) (N i : ℕ) (hτ : 0 < τ) (
   apply Real.exp_le_exp.2
   rw [abs_intB, abs_of_pos hβ]
   have hY : 0 ≤ mordellYmax (2 * τ) δ := by
-    unfold mordellYmax; exact le_trans (centralY_nonneg δ) (le_max_left _ _)
+    unfold mordellYmax; exact le_trans (centralY_nonneg δ) (le_trans (le_max_left _ _) (le_max_left _ _))
   have hstep : β * (rSub (csOf τ) u0 β xa xb n0 (i + 1) - rSub (csOf τ) u0 β xa xb n0 i) ≤ 1 / 20 := by
     have := hsh i (Finset.mem_range.2 hi)
     rwa [abs_of_pos hβ] at this
@@ -673,6 +706,7 @@ theorem lvFloorB_le_explicit (cj : Bool) (τ : ℝ) (γ : ℂ) (u0 β K xa xb δ
     have h1 := centralY_nonneg δ
     have h2 : 0 ≤ edgeYp δ := centralY_nonneg _
     have h3 := edgeY_nonneg (2 * τ) δ
+    have h4 := chebAmp_pos δ
     unfold mordellCoeffAmp; positivity
   apply lvFloorB_le cj τ γ u0 β K xa xb δ j n0 N hβ hK hxab _ (by positivity)
   intro i hi
@@ -730,7 +764,7 @@ theorem ktFloorB_le (τ : ℝ) (t : KTd) (K xa xb δ : ℝ) (j : ℕ) (hτ : 0 <
     have hE : 1 ≤ Real.exp (Real.pi * mordellYmax (2 * τ) δ / 10) := by
       apply Real.one_le_exp
       have : 0 ≤ mordellYmax (2 * τ) δ := by
-        unfold mordellYmax; exact le_trans (centralY_nonneg δ) (le_max_left _ _)
+        unfold mordellYmax; exact le_trans (centralY_nonneg δ) (le_trans (le_max_left _ _) (le_max_left _ _))
       positivity
     have hA := mordellCoeffAmp_nonneg (2 * τ) δ
     have hu : |(intU ⌊t.u0 + 1 / 2⌋ t.u0 + intB ⌊t.u0 + 1 / 2⌋ 0 * xa) -
@@ -843,7 +877,7 @@ theorem floorBBound_anti (τ τ' Γ : ℝ) (bmax : ℕ) (K xa xb δ : ℝ) (j : 
   unfold floorBBound
   have hA' := mordellCoeffAmp_nonneg (2 * τ') δ
   have hY' : 0 ≤ mordellYmax (2 * τ') δ := by
-    unfold mordellYmax; exact le_trans (centralY_nonneg δ) (le_max_left _ _)
+    unfold mordellYmax; exact le_trans (centralY_nonneg δ) (le_trans (le_max_left _ _) (le_max_left _ _))
   have hc : 0 ≤ K ^ j * K * ((xb - xa) * (2 * Real.pi * (2 * max |xa| |xb|) ^ 2)) := by
     have : 0 ≤ xb - xa := by linarith
     positivity
