@@ -4,6 +4,7 @@ public import DirichletDivisor.FrequencyLocalized.QuadBandSize
 public import DirichletDivisor.FrequencyLocalized.MordellLeafSum
 public import DirichletDivisor.FrequencyLocalized.QuadRemZeroValue
 public import DirichletDivisor.FrequencyLocalized.ThetaRemBound
+public import DirichletDivisor.FrequencyLocalized.QuadSeparation
 
 @[expose] public section
 
@@ -724,6 +725,54 @@ theorem perturb_term_le (K : ℝ) (j : ℕ) (xa xb B T q2 q2' : ℝ) (hK : 0 ≤
     _ = T * (D / (D + 1)) := by ring
     _ ≤ T * 1 := mul_le_mul_of_nonneg_left (by rw [div_le_one (by linarith)]; linarith) hT.le
     _ = T := mul_one _
+
+/-- **WP5 combined value bound.** There is a separated `q2' ∈ [q2, q2+σ0]` and explicit
+parameters `ε, εA, δ, η` such that the computed remainder value at `q2'` is within `2T` of the
+exact remainder integral at `q2`. -/
+theorem schedRem_value_final (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa xb X : ℝ) (j R m : ℕ)
+    (hK : 0 < K) (hxab : xa ≤ xb) (T : ℝ) (hT : 0 < T)
+    (hL : 0 < schedLens s0 n0 L) (hL0 : 0 < L) (hn : 0 < n0)
+    (hxa : |xa| ≤ X) (hxb : |xb| ≤ X) (hX : (|s0.2.1| * n0) * X ≤ 1 / 2) :
+    ∃ q2' : ℝ, q2 ≤ q2' ∧ ∃ A B : ℝ, 0 ≤ A ∧ 0 ≤ B ∧
+      ‖remI c K j xa xb q0 q1 q2
+          (schedRem s0 n0 (fun l => mordellK |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) L) -
+        schedRemVal s0 n0 L q0 q1 q2' c K xa xb (T / (4 * (A + 1))) (T / (4 * (B + 1)))
+          (remParDelta s0 n0 L K xa xb j T) (remParEta s0 n0 L K xa xb j T) j R m‖ ≤ 2 * T := by
+  set Bs : ℝ := 35 * Real.sqrt ((n0 : ℝ) / (schedLens s0 n0 L : ℝ)) with hBs
+  have hBs0 : 0 ≤ Bs := by positivity
+  set D : ℝ := K ^ j * K * ((xb - xa) * (Bs * (2 * Real.pi * (|xa| + |xb|) ^ 2))) with hD
+  have hD0 : 0 ≤ D := by
+    have := Real.pi_pos
+    have : 0 ≤ xb - xa := by linarith
+    positivity
+  set σ0 : ℝ := T / (D + 1) with hσ0
+  have hσ0p : 0 < σ0 := by positivity
+  let c' : Fin (2 * L) → ℝ := fun i =>
+    if h : i.val < L then (lvTerm1 s0 n0 i.val).b2 else (lvTerm2 s0 (i.val - L)).b2
+  obtain ⟨q2', hq1, hq2', hsep⟩ := exists_separated q2 σ0 hσ0p (2 * L) c'
+  have hs1 : ∀ l < L, σ0 / (2 * ((2 * L : ℕ) : ℝ) + 2) ≤ |q2' + (lvTerm1 s0 n0 l).b2| := fun l hl => by
+    have := hsep ⟨l, by omega⟩
+    simpa [c', hl] using this
+  have hs2 : ∀ l < L, σ0 / (2 * ((2 * L : ℕ) : ℝ) + 2) ≤ |q2' + (lvTerm2 s0 l).b2| := fun l hl => by
+    have := hsep ⟨L + l, by omega⟩
+    have hn : ¬ (L + l < L) := by omega
+    simpa [c', hn] using this
+  have hσm : 0 < σ0 / (2 * ((2 * L : ℕ) : ℝ) + 2) := by positivity
+  obtain ⟨A, B, hA, hB, hrem⟩ := schedRemErr_le_T_sep s0 n0 L q0 q1 q2' c K xa xb j R m _ hK.le hxab T hT hL hL0 hn
+    hσm (by unfold remParEta; positivity) hs1 hs2
+  refine ⟨q2', hq1, A, B, hA, hB, ?_⟩
+  have hτ : ∀ l < L, 0 < |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| := fun l hl => by
+    have := tau_lower s0 n0 L l hl hL
+    rcases (abs_nonneg ((schedLevel (schedStates s0 l)).τ' (schedStates s0 l))).lt_or_eq with h | h
+    · exact h
+    · rw [← h] at this; simp at this; linarith
+  have hv := schedRem_value_perturbed s0 n0 L q0 q1 q2 q2' c K xa xb (T / (4 * (A + 1))) (T / (4 * (B + 1)))
+    (remParDelta s0 n0 L K xa xb j T) (remParEta s0 n0 L K xa xb j T) Bs j R m hτ hK hxab
+    (by positivity) (by positivity) (by unfold remParDelta; positivity) (by unfold remParEta; positivity)
+    (schedRem_sup_le s0 n0 L xa xb X hL hxa hxb hX)
+  have hp := perturb_term_le K j xa xb Bs T q2 q2' hK.le hxab hBs0 hT
+    (by rw [abs_sub_comm, abs_of_nonneg (by linarith)]; linarith)
+  linarith
 
 end ThreeTen
 end DirichletDivisor
