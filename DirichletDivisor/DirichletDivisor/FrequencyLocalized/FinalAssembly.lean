@@ -10,6 +10,60 @@ import DirichletDivisor.FrequencyLocalized.LowSide
 
 set_option linter.style.whitespace false
 
+/-!
+# Final `3/10` assembly: the target theorem and the glue from every regime
+
+Supersedes `GlobalAssemblySkeleton.lean` (kept, not deleted).  Everything below the module doc is
+checked by Lean; the only unproved statements are the four `sorry`s listed here, plus the hypotheses
+of `three_tenths_main`.
+
+## What is proved here
+
+* `R_eq_cumSum`, `R_cutoff_decomposition`: `R(N) = 2 (head + forest + cut) − square`, exactly, from
+  `Paired.cumSum_cutoff_split` at `W(z) = N − z`, `K = P` (WP1), given the root certificate `hc`.
+* One parameter set `paramP/paramY/paramX0/paramH` with `P ≤ N^{4/15}`, `Y^30 ≤ N^11`,
+  `1 ≤ X₀ ≤ Y ≤ N`, `H = N^{1/15}`, all simultaneously, for `N ≥ 2^36`.  `P` is chosen first and
+  `Y = ⌊√(N/(P+1))⌋` derived from it; defining `P := N/Y²` from a floor `Y` (as the reuse plan
+  suggests) makes `P` exceed `N^{4/15}` and breaks `lowSide_charge_at_balance`.
+* `topLoop_runs_to_column_Y`: the top loop is not stopped early, so its last column is `Y`.
+* `lowMid_env`: low + mid contribution approximable to `2/N` at cost `N^{3/10+η}`, from the two
+  evaluator families and weights `‖ω_h‖ ≤ 1/h²`.
+* `high_env`: the high-band certificate at `A = X₀`, `Y`, `H = N^{1/15}`: error `2/N`, cost `N^{3/10+η}`.
+* `forest_charge_at_params`: `lowSide_charge_at_balance` at `P = paramP N`.
+* `three_tenths_main`: composes everything; `hoyingSum n = round (Ahat (n+1))` for `N` large, with
+  cost `N^{3/10+η}` for every `η > 0` (in mixed regime units, see below).
+
+## Remaining obligations
+
+| name | content | closes it |
+|---|---|---|
+| `elem_env` | Fourier column identity: columns `a ≤ Y` = high target + low/mid Taylor + elementary remainder (weight partition, `A = X₀` seam, Taylor-block identification) | WP3 + WP4 |
+| `corr_env` | head-to-column correction (polygon, `S₂`, strips of roots `a ≤ P`) is an evaluable closed form | WP1 (seam 2 formula) + WP6 |
+| `forest_env` | forest value exactly evaluable at `N^{3/10+o(1)}`: `hLeaves`, `hSpines`, node count vs spine length, `TruncMatchesWeightedRun`, charge to bit cost | WP2 |
+| `square_env` | `∑_{x,y ≤ √N}(N − xy)` closed form | WP1/WP6 (elementary) |
+
+## Hypotheses of `three_tenths_main` (not sorries)
+
+* `M`, `hTime`: external single-call `minFac` machine (roadmap §5; port the companion theorem).
+* `FL : LowEvaluatorFamily C`, `FM : MidEvaluatorFamily`: the low evaluator (`lowQuadEval` with its
+  bit cost packaged, low roadmap item 4) and the Hiary cubic evaluator (`midEvaluatorFamily_of_paper`,
+  mid roadmap).
+* `hωL`, `hωM`: the weight bounds `‖ω_h‖ ≤ 1/h²` (WP3).
+* `hcert`: `TruncCert` at every emitted root (WP2(c), `Paired/TruncatedFromRoot` with Sladkey wide
+  root data).
+* `hcut`: **the cut residual `∑_{m(M) > P} W(M)` is evaluable to `c/N` at cost `N^{3/10+η}`.**  This
+  is the open 4/15 problem; no file in the repository evaluates it, and the near-diagonal
+  concentration of `m > P` nodes (`old_notes/3-10_lens_partition.md` §9) makes it the biggest risk.
+* `Cword`, `Cwide`: the certificate's operand-width constants (WP6).
+
+## Known mismatches carried
+
+* Cost units: `ApproxEnv.cost` is each regime's own unit (evaluator queries × per-query cost,
+  TM2 steps, branch-length charge).  Nothing converts them to one machine model (WP6).
+* `ApproxEnv` records an approximation and a cost *bound*, not an algorithm: it does not prove that a
+  machine computing the approximation exists with that cost.
+-/
+
 namespace DirichletDivisor
 namespace ThreeTen
 namespace FinalAssembly
@@ -572,13 +626,90 @@ weight partition and the identification of the Taylor blocks with the shell sums
 noncomputable def elemVal (C : ℕ) (ωL ωM : ℕ → ℕ → ℂ) (N : ℕ) : ℝ :=
   (colsVal N : ℝ) - highTarget N - lowMidTaylor C (ωL N) (ωM N) N (paramY N)
 
+theorem two_mul_le_paramY_pred_cube {N : ℕ} (hN : 2 ^ 36 ≤ N) :
+    2 * N ≤ (paramY N - 1) ^ 3 := by
+  have hb2 := two_le_paramB hN
+  have hb0 : 0 < paramB N := by linarith
+  set b := paramB N with hb
+  have hY1 := one_le_paramY hN
+  have hlt : N / (paramP N + 1) < (paramY N + 1) * (paramY N + 1) := Nat.lt_succ_sqrt _
+  have hlt2 : N < (paramY N + 1) * (paramY N + 1) * (paramP N + 1) :=
+    (Nat.div_lt_iff_lt_mul (Nat.succ_pos _)).1 hlt
+  have hltR : (N : ℝ) < ((paramY N : ℝ) + 1) * ((paramY N : ℝ) + 1) * ((paramP N : ℝ) + 1) := by
+    exact_mod_cast hlt2
+  have hP : (paramP N : ℝ) + 1 ≤ b ^ 8 + 1 := by have := paramP_le N (by omega); linarith
+  have hY0 : (0 : ℝ) ≤ (paramY N : ℝ) := Nat.cast_nonneg _
+  set v := b ^ 8 with hv
+  set u := b ^ 11 with hu
+  have hv256 : (256 : ℝ) ≤ v := by
+    calc (256 : ℝ) = 2 ^ 8 := by norm_num
+      _ ≤ b ^ 8 := pow_le_pow_left₀ (by norm_num) hb2 8
+  have hu8 : 8 * v ≤ u := by
+    have : u = b ^ 3 * v := by rw [hu, hv]; ring
+    rw [this]
+    have : (8 : ℝ) ≤ b ^ 3 := by
+      calc (8 : ℝ) = 2 ^ 3 := by norm_num
+        _ ≤ b ^ 3 := pow_le_pow_left₀ (by norm_num) hb2 3
+    nlinarith
+  have hN30 : (N : ℝ) = v * u ^ 2 := by
+    rw [← paramB_pow30 N, hu, hv]; ring
+  have hu0 : 0 < u := by positivity
+  have hv0 : 0 < v := by positivity
+  have h09 : 9 / 10 * u ≤ (paramY N : ℝ) + 1 := by
+    by_contra hcon
+    have hcon := not_le.mp hcon
+    have hsq : ((paramY N : ℝ) + 1) * ((paramY N : ℝ) + 1) < (9 / 10 * u) * (9 / 10 * u) :=
+      mul_self_lt_mul_self (by linarith) hcon
+    have h1 : v * u ^ 2 < ((paramY N : ℝ) + 1) * ((paramY N : ℝ) + 1) * (v + 1) := by
+      calc v * u ^ 2 = (N : ℝ) := hN30.symm
+        _ < ((paramY N : ℝ) + 1) * ((paramY N : ℝ) + 1) * ((paramP N : ℝ) + 1) := hltR
+        _ ≤ _ := mul_le_mul_of_nonneg_left hP (by positivity)
+    nlinarith [mul_pos hu0 hu0, hv256]
+  have hu20 : (20 : ℝ) ≤ u := by nlinarith
+  have h08 : 8 / 10 * u ≤ (paramY N : ℝ) - 1 := by linarith
+  have hcube : (8 / 10 * u) ^ 3 ≤ ((paramY N : ℝ) - 1) ^ 3 :=
+    pow_le_pow_left₀ (by positivity) h08 3
+  have hfin : (2 * N : ℝ) ≤ ((paramY N : ℝ) - 1) ^ 3 := by
+    rw [hN30]
+    nlinarith [mul_pos hu0 hu0, mul_pos hv0 hu0]
+  have : ((2 * N : ℕ) : ℝ) ≤ (((paramY N - 1 : ℕ) ^ 3 : ℕ) : ℝ) := by
+    push_cast
+    rw [Nat.cast_sub hY1]
+    push_cast
+    linarith
+  exact_mod_cast this
+
 /-- **Seam 2 (WP1): the top loop runs to the column `Y` after `K = P` roots.**  For every
 `1 ≤ a ≤ P`, `x_min < ⌊√(N/(a+1))⌋ < ⌊√N⌋`, so `genTopLoop` never stops early and its last column is
-`⌊√(N/(P+1))⌋ = paramY N`.  Needed to justify that `corrVal` is a polygon-plus-strips correction. -/
+`⌊√(N/(P+1))⌋ = paramY N`.  (Proved.)  What remains of seam 2 is the formula for `corrVal`. -/
 theorem topLoop_runs_to_column_Y (N : ℕ) (hN : 2 ^ 36 ≤ N) :
     ∀ a ∈ Finset.Icc 1 (paramP N),
       xMinOf N < Nat.sqrt (N / (a + 1)) ∧ Nat.sqrt (N / (a + 1)) < Nat.sqrt N := by
-  sorry
+  intro a ha
+  obtain ⟨ha1, haP⟩ := Finset.mem_Icc.mp ha
+  have hY1 := one_le_paramY hN
+  constructor
+  · have h1 : xMinOf N ≤ paramY N - 1 :=
+      (min_le_left _ _).trans (Sladkey.ceilCubeRoot_le_of_cube _ _ (two_mul_le_paramY_pred_cube hN))
+    have h2 : paramY N ≤ Nat.sqrt (N / (a + 1)) :=
+      Nat.sqrt_le_sqrt (Nat.div_le_div_left (by omega) (Nat.succ_pos _))
+    omega
+  · rw [Nat.sqrt_lt']
+    have hs : N < (Nat.sqrt N + 1) ^ 2 := by
+      have := Nat.lt_succ_sqrt' N; simpa using this
+    have hs3 : 3 ≤ Nat.sqrt N := by
+      have : 3 ^ 2 ≤ N := by
+        have : (2 : ℕ) ^ 36 ≤ N := hN
+        calc 3 ^ 2 ≤ 2 ^ 36 := by norm_num
+          _ ≤ N := this
+      exact Nat.le_sqrt'.2 this
+    have h2 : N / (a + 1) ≤ N / 2 := Nat.div_le_div_left (by omega) (by norm_num)
+    have : N / 2 < Nat.sqrt N ^ 2 := by
+      by_contra hcon
+      have hcon := not_lt.mp hcon
+      have h3 : N / 2 * 2 ≤ N := Nat.div_mul_le_self N 2
+      nlinarith [hs, hs3, hcon, h3]
+    omega
 
 /-- **WP1 seam 2 / WP6: the head-to-column correction is evaluable.**  Exact (error 0); cost is
 `P = N^{4/15}` strip closed forms plus one polygon, so `N^{4/15+o(1)}` bit operations. -/

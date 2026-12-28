@@ -257,7 +257,7 @@ theorem hoyingSum_eq_round_quad (ci : CitedInputs) (n : ℕ) (H sigh ε εQ εφ
     (hN : 2 ^ 65536 ≤ n + 1)
     (hsig0 : 0 ≤ sigh) (hsig1 : sigh ≤ 1)
     (hsigε : |etaVar - sigh| ≤ ε)
-    (hM1 : tailM0 ((n : ℝ) + 1) ≤ (M : ℝ)) (hM2 : (M : ℝ) ≤ tailM0 ((n : ℝ) + 1) + 1)
+    (hM1 : tailM0 ((n : ℝ) + 1) ≤ (M : ℝ)) (hM2 : (M : ℝ) ≤ 2 * tailM0 ((n : ℝ) + 1))
     (hεQ0 : 0 ≤ εQ) (hεφ0 : 0 ≤ εφ)
     (hquad : (1 + εφ) * εQ + 2 * εφ ≤ (((n : ℝ) + 1) ^ 5)⁻¹)
     (O : FsQuadOracle (parS (n + 1) H sigh) (parL (n + 1) H) M εQ εφ)

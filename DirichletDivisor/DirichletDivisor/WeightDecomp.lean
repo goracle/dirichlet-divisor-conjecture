@@ -1,4 +1,4 @@
-import DirichletDivisor.CubicGeneralWeight
+import DirichletDivisor.FrequencyLocalized.CubicGeneralWeight
 import DirichletDivisor.BandPartitionSmooth
 
 set_option linter.style.whitespace false

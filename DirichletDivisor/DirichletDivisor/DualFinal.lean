@@ -68,7 +68,7 @@ theorem hoyingSum_eq_round_final (ci : CitedInputs) (n : ℕ) (H sigh ε εQ ε�
     (hN : 2 ^ 65536 ≤ n + 1)
     (hsig0 : 0 ≤ sigh) (hsig1 : sigh ≤ 1)
     (hsigε : |etaVar - sigh| ≤ ε) (hε : ε ≤ (((n : ℝ) + 1) ^ 7)⁻¹)
-    (hM1 : tailM0 ((n : ℝ) + 1) ≤ (M : ℝ)) (hM2 : (M : ℝ) ≤ tailM0 ((n : ℝ) + 1) + 1)
+    (hM1 : tailM0 ((n : ℝ) + 1) ≤ (M : ℝ)) (hM2 : (M : ℝ) ≤ 2 * tailM0 ((n : ℝ) + 1))
     (hεQ0 : 0 ≤ εQ) (hεφ0 : 0 ≤ εφ)
     (hεQ : εQ ≤ (((n : ℝ) + 1) ^ 5)⁻¹ / 4) (hεφ : εφ ≤ (((n : ℝ) + 1) ^ 5)⁻¹ / 4)
     (O : FsQuadOracle (parS (n + 1) H sigh) (parL (n + 1) H) M εQ εφ) :

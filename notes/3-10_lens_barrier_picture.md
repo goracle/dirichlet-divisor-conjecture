@@ -82,4 +82,9 @@ problem itself at its balanced point. A resolution has to do one of:
    "factor each integer once" machinery on n instead of on m near N);
 4. accept a weaker theorem (9/28 conditional, 1/3 unconditional).
 
-Route 3 is the one not yet recorded anywhere in the notes and the cheapest to test numerically; it is the next item.
+Route 3 first look (2026-12-28, back-of-envelope, not a theorem): blocking n-space with a polynomial-phase Taylor needs
+A_nu = sqrt(N) n^{1/2-nu} K^nu <= 1; at n = N^{5/14} and nu = 2 this gives K <= N^{1/56}, so there are N^{5/14-1/56}
+blocks, far more than N^{3/10}. The n-space phase has slope sqrt(N/n) = N^{9/28}, so blocking in n loses to blocking in
+m at fixed h (which is what the Li tables already do, giving 9/28). Route 3 in this form is therefore not promising;
+it would need a short-interval divisor-moment evaluator below the n^{1/3} curvature count, which is the same barrier
+one level down. Remaining live routes: 1 (per-cell evaluator, N^{1/15} each), 2 (better balanced-sector table), 4.

@@ -232,7 +232,7 @@ theorem dual_integral_tsum (s L : ℝ) (hs : 0 < s) (hL0 : 0 ≤ L) (hLs : L < s
 /-! ## Truncation at `M` -/
 
 theorem dual_truncation (N s : ℝ) (M : ℕ) (hN : (2 : ℝ) ^ 65536 ≤ N)
-    (hM1 : tailM0 N ≤ (M : ℝ)) (hM2 : (M : ℝ) ≤ tailM0 N + 1)
+    (hM1 : tailM0 N ≤ (M : ℝ)) (hM2 : (M : ℝ) ≤ 2 * tailM0 N)
     (hs : 0 < s) (hsN : s ^ 2 ≤ N) (hLs : tailL N < s) (hδ : tailL N / s ≤ 1 / 2) :
     |(∫ u in (-1 : ℝ)..1, eta u * dualMain ((s + tailL N * u) ^ 2))
       - ∑ j ∈ Finset.range M, ∫ u in (-1 : ℝ)..1, Fterm s (tailL N) j u|

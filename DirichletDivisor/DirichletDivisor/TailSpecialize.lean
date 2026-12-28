@@ -134,7 +134,7 @@ theorem exp_two_le_eight : Real.exp 2 ≤ 8 := by
 (from `Fs_norm_le_exp`) and the weight prefactor `N^{3/4}`, is at most
 `2^34 (ln N)^4 N^{-193/28}`. -/
 theorem tail_param_bound (N : ℝ) (hN : (2 : ℝ) ^ 65536 ≤ N) (M n : ℕ)
-    (hM1 : tailM0 N ≤ (M : ℝ)) (hM2 : (M : ℝ) ≤ tailM0 N + 1) :
+    (hM1 : tailM0 N ≤ (M : ℝ)) (hM2 : (M : ℝ) ≤ 2 * tailM0 N) :
     (2 : ℝ) ^ 16 * N ^ (3 / 4 : ℝ) *
       ∑ j ∈ Finset.range n, (d (M + j + 1) : ℝ)
         * (((M + j + 1 : ℕ) : ℝ) ^ (-(3 / 4 : ℝ))
@@ -181,7 +181,7 @@ theorem tail_param_bound (N : ℝ) (hN : (2 : ℝ) ^ 65536 ≤ N) (M n : ℕ)
     ring
   have hexp' : Real.exp (-y) ≤ N ^ (-8 : ℝ) := hexp.trans hexp8.le
   have he2 := exp_two_le_eight
-  have hM2' : (M : ℝ) ≤ 2 * tailM0 N := by linarith
+  have hM2' : (M : ℝ) ≤ 2 * tailM0 N := hM2
   have hcM : tailC N * M ≤ 2 * (2 * tailM0 N) :=
     mul_le_mul hc2 hM2' hMpos.le (by norm_num)
   have hq : 8 * Real.exp 2 * (tailC N * M) ≤ 8 * 8 * (2 * (2 * tailM0 N)) :=
@@ -207,7 +207,7 @@ theorem tail_param_bound (N : ℝ) (hN : (2 : ℝ) ^ 65536 ≤ N) (M n : ℕ)
 
 /-- Absorbing the `2^34 (ln N)^4`: the tail is at most `N^{-6}` for `N ≥ 2^65536`. -/
 theorem tail_param_le (N : ℝ) (hN : (2 : ℝ) ^ 65536 ≤ N) (M n : ℕ)
-    (hM1 : tailM0 N ≤ (M : ℝ)) (hM2 : (M : ℝ) ≤ tailM0 N + 1) :
+    (hM1 : tailM0 N ≤ (M : ℝ)) (hM2 : (M : ℝ) ≤ 2 * tailM0 N) :
     (2 : ℝ) ^ 16 * N ^ (3 / 4 : ℝ) *
       ∑ j ∈ Finset.range n, (d (M + j + 1) : ℝ)
         * (((M + j + 1 : ℕ) : ℝ) ^ (-(3 / 4 : ℝ))

@@ -75,7 +75,7 @@ structure DualOracle (s L : ℝ) (M : ℕ) where
 /-! ## 3. `hdual` from the oracle -/
 
 theorem hdual_of_oracle (N s L : ℝ) (M : ℕ) (hN : (2 : ℝ) ^ 65536 ≤ N)
-    (hM1 : tailM0 N ≤ (M : ℝ)) (hM2 : (M : ℝ) ≤ tailM0 N + 1)
+    (hM1 : tailM0 N ≤ (M : ℝ)) (hM2 : (M : ℝ) ≤ 2 * tailM0 N)
     (hs : 0 < s) (hsN : s ^ 2 ≤ N) (hL : L = tailL N) (hLs : tailL N < s)
     (hδ : tailL N / s ≤ 1 / 2) (O : DualOracle s L M) :
     |(∑ j ∈ Finset.range M, O.comp j)
@@ -171,7 +171,7 @@ theorem hoyingSum_eq_round_oracle (ci : CitedInputs) (n : ℕ) (H sigh ε : ℝ)
     (hN : 2 ^ 65536 ≤ n + 1)
     (hsig0 : 0 ≤ sigh) (hsig1 : sigh ≤ 1)
     (hsigε : |etaVar - sigh| ≤ ε)
-    (hM1 : tailM0 ((n : ℝ) + 1) ≤ (M : ℝ)) (hM2 : (M : ℝ) ≤ tailM0 ((n : ℝ) + 1) + 1)
+    (hM1 : tailM0 ((n : ℝ) + 1) ≤ (M : ℝ)) (hM2 : (M : ℝ) ≤ 2 * tailM0 ((n : ℝ) + 1))
     (O : DualOracle (parS (n + 1) H sigh) (parL (n + 1) H) M)
     (hεsum : ∑ j ∈ Finset.range M, O.err j ≤ 2 ^ 58 * (((n : ℝ) + 1) ^ 4)⁻¹)
     (hσbud : H ^ 2 * ε * (1 + Real.log (2 * ((n : ℝ) + 1))) / 8
