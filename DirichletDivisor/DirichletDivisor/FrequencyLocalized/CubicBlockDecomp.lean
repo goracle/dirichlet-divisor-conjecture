@@ -217,16 +217,16 @@ theorem blockEvalC_zero (Rm : ℕ) (E : ℕ → ℕ → ℝ → ℝ → ℝ → 
 theorem blockCountC_zero (Rm : ℕ) : blockCountC Rm 0 = 0 := by
   rw [blockCountC]; simp
 
-theorem blockEvalC_error (Rm : ℕ) (E : ℕ → ℕ → ℝ → ℝ → ℝ → ℂ) (η κ : ℝ) (hη : 0 ≤ η)
-    (hE : ∀ R ≤ Rm, ∀ i a b c, 0 ≤ c → c * (((2 ^ Rm : ℕ) : ℝ)) ^ 2 ≤ κ →
+theorem blockEvalC_error (Rm : ℕ) (E : ℕ → ℕ → ℝ → ℝ → ℝ → ℂ) (η κ : ℝ) (J : ℕ) (hη : 0 ≤ η)
+    (hE : ∀ R ≤ Rm, ∀ i ≤ J, ∀ a b c, 0 ≤ c → c * (((2 ^ Rm : ℕ) : ℝ)) ^ 2 ≤ κ →
       ‖E R i a b c - cubicSumW (2 ^ R) i a b c‖ ≤ η * ((2 ^ R : ℕ) : ℝ) ^ i) :
-    ∀ (n j : ℕ) (a b c : ℝ), 0 ≤ c → c * (((2 ^ Rm : ℕ) : ℝ)) ^ 2 ≤ κ →
+    ∀ (n j : ℕ), j ≤ J → ∀ (a b c : ℝ), 0 ≤ c → c * (((2 ^ Rm : ℕ) : ℝ)) ^ 2 ≤ κ →
       ‖blockEvalC Rm E n j a b c - cubicSumW n j a b c‖ ≤
         (blockCountC Rm n : ℝ) * η * (n : ℝ) ^ j := by
   intro n
   induction n using Nat.strong_induction_on with
   | _ n ih =>
-    intro j a b c hc hcn
+    intro j hj a b c hc hcn
     by_cases hn : n = 0
     · subst hn
       simp [blockEvalC_zero, cubicSumW_zero, blockCountC_zero]
@@ -267,16 +267,16 @@ theorem blockEvalC_error (Rm : ℕ) (E : ℕ → ℕ → ℝ → ℝ → ℝ →
         simp only [mul_sub, Finset.sum_sub_distrib]
         ring
       rw [e]
-      have h1 := hE R (min_le_right _ _) j a b c hc hcn
+      have h1 := hE R (min_le_right _ _) j hj a b c hc hcn
       have h1' : ‖E R j a b c - cubicSumW N2 j a b c‖ ≤ η * (N2 : ℝ) ^ j := h1
       have hphn : ‖ph‖ = 1 := unitPhase_norm _
       have h2 : ‖∑ i ∈ Finset.range (j + 1), (j.choose i : ℂ) * ((N2 : ℂ) ^ (j - i)) *
           (blockEvalC Rm E t i a' b' c - cubicSumW t i a' b' c)‖ ≤
           ∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) * (N2 : ℝ) ^ (j - i) *
             ((blockCountC Rm t : ℝ) * η * (t : ℝ) ^ i) := by
-        refine (norm_sum_le _ _).trans (Finset.sum_le_sum (fun i _ => ?_))
+        refine (norm_sum_le _ _).trans (Finset.sum_le_sum (fun i hi => ?_))
         rw [norm_mul, norm_mul, norm_pow, Complex.norm_natCast, Complex.norm_natCast]
-        exact mul_le_mul_of_nonneg_left (ih t htn i a' b' c hc hcn) (by positivity)
+        exact mul_le_mul_of_nonneg_left (ih t htn i ((Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)).trans hj) a' b' c hc hcn) (by positivity)
       have h3 : ∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) * (N2 : ℝ) ^ (j - i) *
             ((blockCountC Rm t : ℝ) * η * (t : ℝ) ^ i) =
           (blockCountC Rm t : ℝ) * η * ((N2 : ℝ) + t) ^ j := by
