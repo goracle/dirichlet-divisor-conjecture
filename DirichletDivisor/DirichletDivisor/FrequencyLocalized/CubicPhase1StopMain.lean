@@ -455,6 +455,7 @@ theorem cubic_pow2_assembly (R j : ℕ) (hR : 1 ≤ R) (a b c : ℝ) (B : ℝ)
     (hlarge : ∀ K : ℕ, Λ / 2 ≤ (K : ℝ) + 1 → 32 * Real.log ((K : ℝ) / ε) + 8 + j ≤ (K : ℝ) / 4) :
     ∃ m ≤ R, ∃ (Kc Mf Me : ℕ → ℕ) (T Te₁ Te₃ : ℕ → ℝ → ℕ → ℂ) (L Le₁ Le₃ : ℕ → ℂ)
       (K0 M0 Ms : ℕ) (T₁ T₃ Ts : ℝ → ℕ → ℂ) (L₁ L₃ Ls : ℂ),
+      (∀ i ≤ m, 2 ^ (R - i) = Kc i + 1) ∧ 2 ^ R = K0 + 1 ∧
       ‖cubicSumW (2 ^ R) j a b c -
           (((K0 : ℂ) ^ j * ((L₁ + cubicEndpointsApprox K0 j M0 c T₁) +
               (L₃ + cubicEndpointsApprox K0 j M0 c T₃))) +
@@ -512,7 +513,8 @@ theorem cubic_pow2_assembly (R j : ℕ) (hR : 1 ≤ R) (a b c : ℝ) (B : ℝ)
   obtain ⟨M0, T₁, T₃, L₁, L₃, hedge'⟩ := hedge (hlarge K0 (by
     have : ((2 ^ R : ℕ) : ℝ) = (K0 : ℝ) + 1 := by exact_mod_cast hK0
     push_cast at this; linarith))
-  refine ⟨m, hmR, Kc, Mf, Me, T, Te₁, Te₃, L, Le₁, Le₃, K0, M0, Ms, T₁, T₃, Ts, L₁, L₃, Ls, ?_⟩
+  refine ⟨m, hmR, Kc, Mf, Me, T, Te₁, Te₃, L, Le₁, Le₃, K0, M0, Ms, T₁, T₃, Ts, L₁, L₃, Ls,
+    fun i hi => by simpa using (hKc i hi).1, hK0, ?_⟩
   set G0 := thetaG0 (2 ^ R) a (-1) b with hG0
   have hK0pos : (0 : ℝ) < (K0 : ℝ) := by exact_mod_cast (by omega : 0 < K0)
   have hKspos : (0 : ℝ) < (Kc m : ℝ) := by exact_mod_cast (by omega : 0 < Kc m)
