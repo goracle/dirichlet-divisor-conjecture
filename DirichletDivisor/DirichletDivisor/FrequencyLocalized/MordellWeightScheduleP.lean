@@ -136,5 +136,17 @@ theorem mordellRapproxWeightFxRatNormSum_le (Jr : ℕ) (u : ℝ) (K : ℕ)
   calc _ ≤ ∑ j ∈ Finset.range Jr, (1 : ℝ) := Finset.sum_le_sum hterm
     _ = Jr := by simp
 
+/-- **we0.**  For `u + K ≥ 1` and `1/2^p + 4/2^Q + 30(P+1)/2^P ≤ 1` the summed weight error is at most
+`Jr (2^-p + Jr^Jr (Jr+1) (ρ + 2^-p) 2^(Jr+1))` with `ρ = 1/2^p + 4/2^Q + 30(P+1)/2^P`. -/
+theorem mordellRapproxWeightFxRatErrorSum_le_schedule (p P Q Jr : ℕ) (u : ℝ) (K : ℕ)
+    (hJ : 1 ≤ Jr) (hv : 1 ≤ u + K)
+    (hρ1 : 1 / (2 : ℝ) ^ p + 4 * (1 / 2 ^ Q) + 30 * ((P : ℝ) + 1) / 2 ^ P ≤ 1) :
+    mordellRapproxWeightFxRatErrorSum p P Q Jr u K ≤
+      Jr * (1 / 2 ^ p + (Jr : ℝ) ^ Jr * ((Jr : ℝ) + 1) *
+        ((1 / (2 : ℝ) ^ p + 4 * (1 / 2 ^ Q) + 30 * ((P : ℝ) + 1) / 2 ^ P) + 1 / 2 ^ p) *
+          2 ^ (Jr + 1)) :=
+  mordellRapproxWeightFxRatErrorSum_le p P Q Jr u K hJ hv _ hρ1
+    (mordellRateInvFxErrorBound_le_of_one_le p P Q (u + K) hv)
+
 end ThreeTen
 end DirichletDivisor
