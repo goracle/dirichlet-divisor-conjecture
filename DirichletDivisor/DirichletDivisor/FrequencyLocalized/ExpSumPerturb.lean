@@ -91,5 +91,35 @@ theorem expSum_saddle_truncate (M l n S : ℕ) (a b c a2 α α1 G : ℝ) (hS : 2
     (fun k hk => (saddleF_poly_approx c a2 α α1 k S hS hc ha (ht k hk)).trans (hG k hk)) hn
   simpa [add_sub_cancel] using h
 
+theorem expPolySum_unfold (M l S : ℕ) (β : ℕ → ℝ) (hM : M ≠ 0) :
+    ∑ k ∈ Finset.range (M + 1), (k : ℂ) ^ l *
+        Complex.exp (2 * Real.pi * Complex.I * (∑ s ∈ Finset.Icc 1 S, ((β s * (k : ℝ) ^ s : ℝ) : ℂ))) =
+      (M : ℂ) ^ l * expPolySum M l S β := by
+  unfold expPolySum
+  have : (M : ℂ) ^ l ≠ 0 := pow_ne_zero _ (by exact_mod_cast hM)
+  field_simp
+
+/-- **Polynomial weights reduce to `expPolySum`** (Hiary (4.42)): a polynomial factor `Q(k)` in the
+summand becomes the combination `Σ_j q_j M^{l+j} expPolySum M (l+j) S β`. -/
+theorem expSum_polyweight (M l S : ℕ) (β : ℕ → ℝ) (Q : Polynomial ℝ) (hM : M ≠ 0) :
+    ∑ k ∈ Finset.range (M + 1), (k : ℂ) ^ l * ((Q.eval (k : ℝ) : ℝ) : ℂ) *
+        Complex.exp (2 * Real.pi * Complex.I * (∑ s ∈ Finset.Icc 1 S, ((β s * (k : ℝ) ^ s : ℝ) : ℂ))) =
+      ∑ j ∈ Finset.range (Q.natDegree + 1), ((Q.coeff j : ℝ) : ℂ) * ((M : ℂ) ^ (l + j) *
+        expPolySum M (l + j) S β) := by
+  have hQ : ∀ k : ℝ, Q.eval k = ∑ j ∈ Finset.range (Q.natDegree + 1), Q.coeff j * k ^ j := fun k =>
+    Polynomial.eval_eq_sum_range k
+  have h1 : ∀ k ∈ Finset.range (M + 1), (k : ℂ) ^ l * ((Q.eval (k : ℝ) : ℝ) : ℂ) *
+        Complex.exp (2 * Real.pi * Complex.I * (∑ s ∈ Finset.Icc 1 S, ((β s * (k : ℝ) ^ s : ℝ) : ℂ))) =
+      ∑ j ∈ Finset.range (Q.natDegree + 1), ((Q.coeff j : ℝ) : ℂ) * ((k : ℂ) ^ (l + j) *
+        Complex.exp (2 * Real.pi * Complex.I * (∑ s ∈ Finset.Icc 1 S, ((β s * (k : ℝ) ^ s : ℝ) : ℂ)))) := by
+    intro k _
+    rw [hQ]; push_cast
+    rw [Finset.mul_sum, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    ring
+  rw [Finset.sum_congr rfl h1, Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [← Finset.mul_sum, expPolySum_unfold M (l + j) S β hM]
+
 end ThreeTen
 end DirichletDivisor
