@@ -92,6 +92,8 @@ So $W$ is a dial: turn it up and the position side costs more, turn it down and 
 
 **Test of the shrinking question (degree-4 keys, $\nu=1..3$, resolution $K^{-\nu}$, balanced blocks, $N=10^{14}$).** Below the box size, distinct keys $\approx$ blocks (419/439, 2685/2769, 300/300). Oversubscribed, occurring keys fill the entire box: 64 of $2^6$ and 729 of $3^6$ with 81k and 54k blocks. So the one- and two-parameter families are equidistributed in the key box; there is no sparse sub-family, and the $K^{d(d-1)/2}$ size is sharp. The table route stays at $9/28$.
 
+**Literature and Euler-Maclaurin check.** Li (arXiv 2609.29949) gives $N^{9/28+o(1)}$, which matches the optimum of the table family above; no published divisor-sum algorithm is below $9/28$. Hiary's best single-point zeta exponent ($4/13$, Annals 2011) stops at cubic sums with small cubic coefficient, consistent with there being no polylog degree $\ge4$ evaluator. Euler-Maclaurin on a cut cell: the dual (stationary) count per frequency $h$ is the derivative range $hSW$ over the cell, so with $H_c$ modes the total is $H_c^2\sqrt{NS}$, and the sawtooth truncation needs $H_c$ far above $N^{1/15}$ for exactness; at the diagonal ($S=1$) this is $\ge N^{1/2}$. It also rederives the smoothing identity (see `old_notes/4-15_euler_maclaurin_actual_weight.md`). EM on the 1D dual variable $m$ would give $N^{3/10}$ blocks at $X=N^{2/5}$ (derivative range $\le1$ on $K=X^{3/2}/\sqrt N$), but only for a smooth weight; $D_{\rm bal}(m)$ is arithmetic, and per-$n$ blocks have derivative range $\gg1$.
+
 ## 3. Order
 
 Final statement (1) → exact identity (WP1) → seams (WP3, WP4) in parallel with forest hookup (WP2) → budgets (WP5, WP6) → assemble (WP7) → hygiene (WP8).
