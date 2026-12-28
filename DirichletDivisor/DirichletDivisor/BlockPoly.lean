@@ -130,4 +130,67 @@ theorem norm_blockF_le (c : ℂ) (δ s L a B K : ℝ) (V : ℂ → ℂ) (t : ℂ
           (by positivity)) hE (norm_nonneg _) (by positivity)
     _ = _ := by ring
 
+/-- If `w² = z` and `Re z > 0` then `|Im w| ≤ |Im z| / (2 √(Re z))`. -/
+theorem abs_im_sqrt_le (w z : ℂ) (hw : w ^ 2 = z) (hz : 0 < z.re) :
+    |w.im| ≤ |z.im| / (2 * Real.sqrt z.re) := by
+  have hre : w.re ^ 2 - w.im ^ 2 = z.re := by
+    have := congrArg Complex.re hw; simpa [pow_two, Complex.mul_re] using this
+  have him : 2 * w.re * w.im = z.im := by
+    have := congrArg Complex.im hw; simp [pow_two, Complex.mul_im] at this; linarith
+  have hx : Real.sqrt z.re ≤ |w.re| := by
+    rw [← Real.sqrt_sq_eq_abs]
+    exact Real.sqrt_le_sqrt (by nlinarith [sq_nonneg w.im])
+  have hs : 0 < Real.sqrt z.re := Real.sqrt_pos.2 hz
+  rw [le_div_iff₀ (by positivity)]
+  calc |w.im| * (2 * Real.sqrt z.re) ≤ |w.im| * (2 * |w.re|) :=
+        mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg _)
+    _ = |z.im| := by rw [← him, abs_mul, abs_mul]; simp; ring
+
+/-- **Scalar facts on `E₂` discharged.**  For `8K ≤ B`, `2 ≤ aB` and `‖V‖ ≤ Vm` on `E₂`,
+`‖blockF‖ ≤ ‖c‖ (3/2)^s e^{4πLY} e^{2π Vm}` on `E₂`, with `Y = 3aK / (16 √(aB/2))`. -/
+theorem blockF_bound_E2 (c : ℂ) (δ s L a B K : ℝ) (V : ℂ → ℂ) (Vm : ℝ)
+    (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1 / 2) (hs : 0 ≤ s) (hL : 0 ≤ L) (ha : 0 < a) (hB : 0 < B)
+    (hK0 : 0 ≤ K) (hK : 8 * K ≤ B) (haB : 2 ≤ a * B)
+    (hV : ∀ t ∈ filledE2, ‖V t‖ ≤ Vm) :
+    ∀ t ∈ filledE2, ‖blockF c δ s L a B K V t‖
+      ≤ ‖c‖ * ((3 / 2 : ℝ) ^ s * Real.exp (4 * Real.pi * L * (3 * a * K / (16 * Real.sqrt (a * B / 2)))))
+          * Real.exp (2 * Real.pi * Vm) := by
+  intro t ht
+  obtain ⟨hr1, hr2, hi⟩ := filledE2_bounds ht
+  have hzre : a * B / 2 ≤ ((a : ℂ) * ((B : ℂ) + (K : ℂ) * t)).re := by
+    have : ((a : ℂ) * ((B : ℂ) + (K : ℂ) * t)).re = a * (B + K * t.re) := by simp
+    rw [this]
+    have h1 : B / 2 ≤ B + K * t.re := by nlinarith [mul_le_mul_of_nonneg_left hr1 hK0]
+    nlinarith [mul_le_mul_of_nonneg_left h1 ha.le]
+  have hzim : |((a : ℂ) * ((B : ℂ) + (K : ℂ) * t)).im| ≤ 3 * a * K / 8 := by
+    have : ((a : ℂ) * ((B : ℂ) + (K : ℂ) * t)).im = a * K * t.im := by simp; ring
+    rw [this, abs_mul, abs_of_nonneg (by positivity : 0 ≤ a * K)]
+    nlinarith [mul_nonneg ha.le hK0]
+  have hpos : 0 < a * B / 2 := by positivity
+  have hzpos : 0 < ((a : ℂ) * ((B : ℂ) + (K : ℂ) * t)).re := lt_of_lt_of_le hpos hzre
+  refine norm_blockF_le c δ s L a B K V t hδ0 hδ1 hs hL _ _ ?_ ?_ ?_
+  · exact le_trans (by linarith) ((Complex.re_le_norm _).trans' hzre |>.trans' le_rfl)
+  · have hw : (((a : ℂ) * ((B : ℂ) + (K : ℂ) * t)) ^ (1 / 2 : ℂ)) ^ 2
+        = (a : ℂ) * ((B : ℂ) + (K : ℂ) * t) := by
+      have := Complex.cpow_nat_inv_pow ((a : ℂ) * ((B : ℂ) + (K : ℂ) * t)) (n := 2) (by norm_num)
+      simpa [one_div] using this
+    refine (abs_im_sqrt_le _ _ hw hzpos).trans ?_
+    have hsq : Real.sqrt (a * B / 2) ≤ Real.sqrt ((a * (B + K * t.re))) := by
+      apply Real.sqrt_le_sqrt
+      have : ((a : ℂ) * ((B : ℂ) + (K : ℂ) * t)).re = a * (B + K * t.re) := by simp
+      linarith
+    have hsq' : Real.sqrt (a * B / 2) ≤
+        Real.sqrt (((a : ℂ) * ((B : ℂ) + (K : ℂ) * t)).re) :=
+      Real.sqrt_le_sqrt hzre
+    have hsp : 0 < Real.sqrt (a * B / 2) := Real.sqrt_pos.2 hpos
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith [abs_nonneg ((a : ℂ) * ((B : ℂ) + (K : ℂ) * t)).im]
+  · have h := hV t ht
+    rw [Complex.norm_exp]
+    refine Real.exp_le_exp.2 ?_
+    have : (2 * Real.pi * Complex.I * V t).re = -(2 * Real.pi) * (V t).im := by
+      simp [Complex.mul_re, Complex.mul_im]
+    rw [this]
+    nlinarith [Real.pi_pos, Complex.abs_im_le_norm (V t), neg_abs_le (V t).im]
+
 end DirichletDivisor
