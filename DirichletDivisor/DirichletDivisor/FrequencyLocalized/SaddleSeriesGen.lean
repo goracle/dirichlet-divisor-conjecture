@@ -123,5 +123,23 @@ theorem saddleMoment_power (a2 t : ℝ) (ha : 0 < a2) (ht : t < 1) (p : ℕ) :
   rw [show (1 / 2 : ℝ) * -(((p : ℝ) + 1) / 2) = -(((p : ℝ) + 1) / 4) by ring]
   ring
 
+/-- Saddle moment of index `p` as a polynomial in `t` plus an explicit tail. -/
+theorem saddleMoment_poly (a2 t : ℝ) (ha : 0 < a2) (p S : ℕ)
+    (ht : |t| < 1) (hA : max |(-(((p : ℝ) + 1) / 4))| 1 * |t| < 1) :
+    |saddleFullMoment (2 * Real.pi * (Real.sqrt (1 - t) / (4 * a2))) p -
+        momKappa p * (Real.pi / (2 * a2)) ^ (-(((p : ℝ) + 1) / 2)) *
+          ∑ i ∈ Finset.range (S + 1), Ring.choose (-(((p : ℝ) + 1) / 4)) i * (-t) ^ i| ≤
+      |momKappa p * (Real.pi / (2 * a2)) ^ (-(((p : ℝ) + 1) / 2))| *
+        ((max |(-(((p : ℝ) + 1) / 4))| 1 * |t|) ^ (S + 1) /
+          (1 - max |(-(((p : ℝ) + 1) / 4))| 1 * |t|)) := by
+  have ht1 : t < 1 := (abs_lt.1 ht).2
+  rw [saddleMoment_power a2 t ha ht1 p, ← mul_sub, abs_mul]
+  have hx : |(-t)| < 1 := by rwa [abs_neg]
+  have hA' : max |(-(((p : ℝ) + 1) / 4))| 1 * |(-t)| < 1 := by rw [abs_neg t]; exact hA
+  have h := binomReal_tail (-(((p : ℝ) + 1) / 4)) (-t) hx hA' S
+  rw [abs_neg t] at h
+  rw [show 1 - t = 1 + -t by ring]
+  exact mul_le_mul_of_nonneg_left h (abs_nonneg _)
+
 end ThreeTen
 end DirichletDivisor
