@@ -403,6 +403,8 @@ import DirichletDivisor.FrequencyLocalized.L53Greedy
 import DirichletDivisor.FrequencyLocalized.L53Tiling
 import DirichletDivisor.FrequencyLocalized.L53Total
 import DirichletDivisor.FrequencyLocalized.L53TotalCost
+import DirichletDivisor.FrequencyLocalized.QuadPhase1TableL53
+import DirichletDivisor.FrequencyLocalized.QuadPhase1L53Data
 import DirichletDivisor.FrequencyLocalized.CubicEulerMaclaurin
 import DirichletDivisor.FrequencyLocalized.CubicDerivativeBound
 import DirichletDivisor.FrequencyLocalized.CubicEMRemainder
