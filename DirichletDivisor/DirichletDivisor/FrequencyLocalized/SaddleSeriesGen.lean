@@ -108,5 +108,20 @@ theorem saddleFullMoment_eq (b : ℝ) (hb : 0 < b) (p : ℕ) :
       rw [hexp]
       field_simp
 
+/-- The saddle moment at `β = √(1-t)/(4 a2)` is a constant times a real power of `1 - t`. -/
+theorem saddleMoment_power (a2 t : ℝ) (ha : 0 < a2) (ht : t < 1) (p : ℕ) :
+    saddleFullMoment (2 * Real.pi * (Real.sqrt (1 - t) / (4 * a2))) p =
+      momKappa p * (Real.pi / (2 * a2)) ^ (-(((p : ℝ) + 1) / 2)) *
+        (1 - t) ^ (-(((p : ℝ) + 1) / 4)) := by
+  have h1 : 0 < 1 - t := by linarith
+  have hs : 0 < Real.sqrt (1 - t) := Real.sqrt_pos.2 h1
+  have hb : 0 < 2 * Real.pi * (Real.sqrt (1 - t) / (4 * a2)) := by positivity
+  rw [saddleFullMoment_eq _ hb]
+  have : 2 * Real.pi * (Real.sqrt (1 - t) / (4 * a2)) = Real.pi / (2 * a2) * Real.sqrt (1 - t) := by
+    field_simp; ring
+  rw [this, Real.mul_rpow (by positivity) hs.le, Real.sqrt_eq_rpow, ← Real.rpow_mul h1.le]
+  rw [show (1 / 2 : ℝ) * -(((p : ℝ) + 1) / 2) = -(((p : ℝ) + 1) / 4) by ring]
+  ring
+
 end ThreeTen
 end DirichletDivisor
