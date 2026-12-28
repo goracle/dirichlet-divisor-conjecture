@@ -249,5 +249,43 @@ theorem mordellRemainderFullWorkspaceBitBudget_le_cube
   rw [mordellIntBitWidth_two_pow_local, mordellIntBitWidth_two_pow_local]
   omega
 
+/-- The remainder primitive-operation envelope is at most `200 T⁴`. -/
+theorem mordellRemainderPolynomialOperationEnvelope_le_quartic
+    (p P Q Jr T : ℕ) (hp : p + 1 ≤ T) (hP : P + 1 ≤ T) (hQ : Q + 1 ≤ T) (hJ : Jr + 1 ≤ T) :
+    mordellRemainderPolynomialOperationEnvelope p P Q Jr ≤ 200 * T ^ 4 := by
+  have hT : 1 ≤ T := by omega
+  have q2 : T ≤ T ^ 2 := by nlinarith
+  have q3 : T ^ 2 ≤ T ^ 3 := Nat.pow_le_pow_right hT (by norm_num)
+  have q4 : T ^ 3 ≤ T ^ 4 := Nat.pow_le_pow_right hT (by norm_num)
+  have m1 : P ^ 2 ≤ T ^ 2 := Nat.pow_le_pow_left (by omega) 2
+  have m2 : Jr ^ 2 ≤ T ^ 2 := Nat.pow_le_pow_left (by omega) 2
+  have m3 : P * Jr ≤ T ^ 2 := mordellNatBitWidth_mul_self_le (by omega) (by omega)
+  have hA : (Jr + 1 + Jr ^ 2) * (8 * P ^ 2 + 10 * P + 3 + P * Jr + 5 * Jr + p + 12) ≤
+      (2 * T ^ 2) * (40 * T ^ 2) := Nat.mul_le_mul (by omega) (by omega)
+  have hB : Jr * (8 * P ^ 2 + 10 * P + 3 + 3 * p + P + 2 * Q + Jr + 14) ≤
+      T * (42 * T ^ 2) := Nat.mul_le_mul (by omega) (by omega)
+  unfold mordellRemainderPolynomialOperationEnvelope
+  have e : (2 * T ^ 2) * (40 * T ^ 2) = 80 * T ^ 4 := by ring
+  have e' : T * (42 * T ^ 2) = 42 * T ^ 3 := by ring
+  omega
+
+/-- **Remainder bit cost, closed.**  The schoolbook bit cost of the literal-source remainder is at most
+`3.2e9 · Cword · T¹⁰`, a single polynomial in the scheduled parameters. -/
+theorem mordellRemainderLiteralSourceSchoolbookBitCost_le_poly
+    (Cword p P Q sn sd : ℕ) (vn : ℤ) (vd Jr T : ℕ)
+    (hp : p + 1 ≤ T) (hP : P + 1 ≤ T) (hQ : Q + 1 ≤ T) (hJ : Jr + 1 ≤ T)
+    (hsn : mordellIntBitWidth (sn : ℤ) ≤ T) (hsd : mordellIntBitWidth (sd : ℤ) ≤ T)
+    (hvn : mordellIntBitWidth vn ≤ T) (hvd : mordellIntBitWidth (vd : ℤ) ≤ T) :
+    mordellRemainderLiteralSourceSchoolbookBitCost Cword p P Q sn sd vn vd Jr ≤
+      3200000000 * Cword * T ^ 10 := by
+  have h1 := mordellRemainderLiteralSourceSchoolbookBitCost_le Cword p P Q sn sd vn vd Jr
+  have h2 := mordellRemainderPolynomialOperationEnvelope_le_quartic p P Q Jr T hp hP hQ hJ
+  have h3 := mordellRemainderFullWorkspaceBitBudget_le_cube p P Q sn sd vn vd Jr T
+    hp hP hQ hJ hsn hsd hvn hvd
+  refine le_trans h1 ?_
+  calc _ ≤ (200 * T ^ 4) * Cword * (4000 * T ^ 3) ^ 2 :=
+        Nat.mul_le_mul (Nat.mul_le_mul_right _ h2) (Nat.pow_le_pow_left h3 2)
+    _ = 3200000000 * Cword * T ^ 10 := by ring
+
 end ThreeTen
 end DirichletDivisor

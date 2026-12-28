@@ -12,7 +12,7 @@ Audit facts: no `sorry` in any low-band file (only `GlobalAssemblySkeleton`/`Hig
 `mordellRemainderFullWorkspaceBitBudget ≤ mordellRemainderFullRdivParameterWorkspaceBitBudget` is proved (`MordellRemainderFullRdivParameterEnvelope`), and every
 piece of that parameter envelope is already a closed form (no finite maxima left), so WP1 reduces to leaf-by-leaf polynomial bounds.
 
-1. **WP1 closure (in progress):** one polynomial bound `Wrem ≤ poly(p,P,Q,Jr, bitwidths of sn,sd,vn,vd)`; leaves: Machin-pi/sqrt2 workspaces, rate-inverse numerator/denominator, `mordellRemainderIntRangeMax` of powers, coefficient-table row/mul workspaces.
+1. **WP1: closed** (`MordellRemainderWorkspacePolynomial`): `Wrem ≤ 4000 T^3` and the remainder schoolbook bit cost `≤ 3.2e9 Cword T^10`, with `T = p+P+Q+Jr+w(sn)+w(sd)+w(vn)+w(vd)+1`. Constants are loose; tighten only if the final schedule needs it.
 2. **WP2 precision/parameter schedule:** nothing in Lean ties `p,q,P,Q,N_E,m,Jr,K` to `N`; the table error recurrence, theta per-level amplification and rational-witness growth are unproved. Largest remaining item.
 3. **WP4 small-tau branch:** the concrete recursion shortens only for `2 n tau >= 1`; `ThetaEvalNoDirect*` exist but no leaf/application bound for `2 n tau < 1`.
 4. **WP3 whole-recursion bit cost:** per-level sum times `floor(log2 n)+1` levels, plus uncharged integer pieces (rational phase angle, prefactor amplitude/phase words, integer division/sqrt, signed-shift words).
