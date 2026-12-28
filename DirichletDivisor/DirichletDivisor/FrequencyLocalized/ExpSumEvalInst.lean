@@ -112,5 +112,23 @@ noncomputable def expSumEvalInst : ExpSumEval expAdm
   ops M _l S _β ε := queryOps (expD M _l ε) S
   ops_le M l S β ε h := (queryOps_mono (expD_le M l ε h.1) S)
 
+/-- **Polynomial-weight sums through any `ExpSumEval`**: the weighted sum with phase `phasePoly S β`
+is within `Σ_j |q_j| M^{l+j} / 2^ε` of the evaluator combination. -/
+theorem expSum_polyweight_eval {adm : ℕ → ℕ → ℕ → (ℕ → ℝ) → Prop}
+    {cost : ℕ → ℕ → ℕ → ℕ → ℕ} (E : ExpSumEval adm cost) (M l S ε : ℕ) (β : ℕ → ℝ)
+    (Q : Polynomial ℝ) (hM : M ≠ 0) (hadm : ∀ j, adm M (l + j) S β) :
+    ‖∑ k ∈ Finset.range (M + 1), (k : ℂ) ^ l * ((Q.eval (k : ℝ) : ℝ) : ℂ) *
+        Complex.exp (2 * Real.pi * Complex.I * (∑ s ∈ Finset.Icc 1 S, ((β s * (k : ℝ) ^ s : ℝ) : ℂ))) -
+      ∑ j ∈ Finset.range (Q.natDegree + 1), ((Q.coeff j : ℝ) : ℂ) *
+        ((M : ℂ) ^ (l + j) * E.eval M (l + j) S β ε)‖ ≤
+      ∑ j ∈ Finset.range (Q.natDegree + 1), |Q.coeff j| * (M : ℝ) ^ (l + j) * (1 / 2 ^ ε) := by
+  rw [expSum_polyweight M l S β Q hM, ← Finset.sum_sub_distrib]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
+  rw [← mul_sub, ← mul_sub, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+    norm_pow, Complex.norm_natCast]
+  rw [mul_assoc]
+  exact mul_le_mul_of_nonneg_left
+    (mul_le_mul_of_nonneg_left (E.spec M (l + j) S β ε (hadm j)) (by positivity)) (abs_nonneg _)
+
 end ThreeTen
 end DirichletDivisor
