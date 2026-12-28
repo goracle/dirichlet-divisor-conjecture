@@ -62,5 +62,29 @@ theorem mordellCoefFxErrorBudget_le_closed
           rw [pow_succ] at h ⊢
           nlinarith [h]
 
+/-- Schedule form: with all input errors `2^{-p}` and coefficient bounds `≤ B`, the table at row `J`
+has error `≤ 2^{-p} · 3 (J+1)^2 (B+1) · (1 + J (B+1))^J`.  Choosing `p` that much larger than
+`log₂` of the target accuracy reduces the table error to the target. -/
+theorem mordellCoefFxErrorBudget_schedule
+    (p : ℕ) (B : ℝ) (hB : 0 ≤ B) (J : ℕ) :
+    mordellCoefFxErrorBudget p (1 / 2 ^ p) (1 / 2 ^ p) (1 / 2 ^ p) B B J ≤
+      (1 / 2 ^ p) * (3 * ((J : ℝ) + 1) ^ 2 * (B + 1)) * (1 + J * (B + 1)) ^ J := by
+  have hd : (0 : ℝ) ≤ 1 / 2 ^ p := by positivity
+  have hd1 : 1 / (2 : ℝ) ^ p ≤ 1 := by
+    rw [div_le_one (by positivity)]; exact one_le_pow₀ (by norm_num)
+  have h := mordellCoefFxErrorBudget_le_closed p (1 / 2 ^ p) (1 / 2 ^ p) (1 / 2 ^ p) B B
+    hd hd hd hB hB J J le_rfl
+  refine h.trans ?_
+  set δ : ℝ := 1 / 2 ^ p
+  have hJ0 : (0 : ℝ) ≤ J := Nat.cast_nonneg J
+  have hq : (1 + J * (B + δ)) ^ J ≤ (1 + J * (B + 1)) ^ J :=
+    pow_le_pow_left₀ (by positivity) (by nlinarith) J
+  have hfac : δ + J * (δ + J * (δ + δ * B)) ≤ δ * (3 * ((J : ℝ) + 1) ^ 2 * (B + 1)) := by
+    nlinarith [mul_nonneg hd hJ0, mul_nonneg hd hB, mul_nonneg (mul_nonneg hd hJ0) hB,
+      mul_nonneg (mul_nonneg hd hJ0) hJ0, mul_nonneg (mul_nonneg (mul_nonneg hd hJ0) hJ0) hB]
+  calc _ ≤ (δ + J * (δ + J * (δ + δ * B))) * (1 + J * (B + 1)) ^ J :=
+        mul_le_mul (by nlinarith) hq (by positivity) (by positivity)
+    _ ≤ _ := mul_le_mul_of_nonneg_right hfac (by positivity)
+
 end ThreeTen
 end DirichletDivisor
