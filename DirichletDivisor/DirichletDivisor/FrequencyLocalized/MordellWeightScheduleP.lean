@@ -88,5 +88,23 @@ theorem mordellRapproxWeightFxRatErrorSum_le (p P Q Jr : ℕ) (u : ℝ) (K : ℕ
         Finset.sum_le_sum hterm
     _ = _ := by simp; ring
 
+/-- Rate-inverse error for `v ≥ v0 > 0` (needed in the Watson branch, where the selector only gives
+`v² ≥ (4N+2) σ / 3`, so `1/v ≤ √D`-type bounds replace `v ≥ 1`). -/
+theorem mordellRateInvFxErrorBound_le_of_ge (p P Q : ℕ) (v v0 : ℝ) (hv0 : 0 < v0) (hv : v0 ≤ v) :
+    mordellRateInvFxErrorBound p P Q v ≤
+      1 / 2 ^ p + (4 * (1 / (2 : ℝ) ^ Q) + 3 / 2 * (20 * ((P : ℝ) + 1) / 2 ^ P)) / (12 * v0) := by
+  unfold mordellRateInvFxErrorBound
+  have hvp : 0 < v := lt_of_lt_of_le hv0 hv
+  have hnum : 0 ≤ 4 * (1 / (2 : ℝ) ^ Q) + 3 / 2 * (20 * ((P : ℝ) + 1) / 2 ^ P) := by positivity
+  have hdiv : (4 * (1 / (2 : ℝ) ^ Q) + 3 / 2 * (20 * ((P : ℝ) + 1) / 2 ^ P)) / (24 * v) ≤
+      (4 * (1 / (2 : ℝ) ^ Q) + 3 / 2 * (20 * ((P : ℝ) + 1) / 2 ^ P)) / (24 * v0) :=
+    div_le_div_of_nonneg_left hnum (by positivity) (by nlinarith)
+  have h2 : (1 : ℝ) / 2 ^ (p + 1) = (1 / 2 ^ p) / 2 := by rw [pow_succ]; field_simp
+  have e : (4 * (1 / (2 : ℝ) ^ Q) + 3 / 2 * (20 * ((P : ℝ) + 1) / 2 ^ P)) / (12 * v0) =
+      2 * ((4 * (1 / (2 : ℝ) ^ Q) + 3 / 2 * (20 * ((P : ℝ) + 1) / 2 ^ P)) / (24 * v0)) := by
+    field_simp; ring
+  rw [e]
+  nlinarith [hdiv, h2]
+
 end ThreeTen
 end DirichletDivisor
