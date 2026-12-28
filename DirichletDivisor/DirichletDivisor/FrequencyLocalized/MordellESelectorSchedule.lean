@@ -56,5 +56,37 @@ theorem mordellCoefRecFiniteNormBound_le_five (σ : ℝ) (hσ0 : 0 < σ) (hσ1 :
   have h4' : (0 : ℝ) ≤ 4 ^ N := by positivity
   nlinarith [Real.exp_pos (Real.pi * σ / 16)]
 
+/-- When the Watson selector fails, the entire-series scale `W = π v²/σ` is only `O(N)`:
+`W ≤ π (4N+2) / 3`. This replaces the (large) `π V²/s0` bound on that branch. -/
+theorem mordellW_le_of_selector_false (N sn sd vn vd : ℕ) (hsn : 0 < sn) (hsd : 0 < sd) (hvd : 0 < vd)
+    (hsel : mordellWatsonSafeSelector N sn sd vn vd = false) :
+    mordellW ((sn : ℝ) / sd) ((vn : ℝ) / vd) ≤ Real.pi * (4 * N + 2) / 3 := by
+  unfold mordellWatsonSafeSelector at hsel
+  have hnot := of_decide_eq_false hsel
+  have hsnR : (0 : ℝ) < sn := by exact_mod_cast hsn
+  have hsdR : (0 : ℝ) < sd := by exact_mod_cast hsd
+  have hvdR : (0 : ℝ) < vd := by exact_mod_cast hvd
+  have hpi := Real.pi_pos
+  unfold mordellW
+  by_cases hvn : 0 < vn
+  · have hlt : 3 * vn ^ 2 * sd < (4 * N + 2) * vd ^ 2 * sn := by
+      by_contra h
+      exact hnot ⟨hvn, not_lt.1 h⟩
+    have hltR : 3 * (vn : ℝ) ^ 2 * sd < (4 * N + 2) * (vd : ℝ) ^ 2 * sn := by exact_mod_cast hlt
+    have : ((vn : ℝ) / vd) ^ 2 / ((sn : ℝ) / sd) ≤ (4 * N + 2) / 3 := by
+      have e : ((vn : ℝ) / vd) ^ 2 / ((sn : ℝ) / sd) = ((vn : ℝ) ^ 2 * sd) / ((vd : ℝ) ^ 2 * sn) := by
+        field_simp
+      rw [e, div_le_div_iff₀ (by positivity) (by norm_num)]
+      nlinarith [hltR]
+    calc Real.pi * ((vn : ℝ) / vd) ^ 2 / ((sn : ℝ) / sd)
+        = Real.pi * (((vn : ℝ) / vd) ^ 2 / ((sn : ℝ) / sd)) := by ring
+      _ ≤ Real.pi * ((4 * N + 2) / 3) := mul_le_mul_of_nonneg_left this hpi.le
+      _ = _ := by ring
+  · have : vn = 0 := by omega
+    subst this
+    have hN : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+    simp
+    positivity
+
 end ThreeTen
 end DirichletDivisor
