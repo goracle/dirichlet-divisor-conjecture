@@ -217,5 +217,24 @@ theorem endSum_poly (q : ℕ → ℂ) (P : Finset ℕ) (a0 y : ℝ) (S : ℕ) (h
   rw [← mul_sub, norm_mul, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_left (endMomentFull_poly a0 y ha0 p S hy (hA p hp)) (norm_nonneg _)
 
+/-- A polynomial in an affine function of `k` is a polynomial in `k` of the same degree. -/
+theorem affine_poly_in_k (b : ℕ → ℝ) (S : ℕ) (u v : ℝ) :
+    ∃ Q : Polynomial ℝ, Q.natDegree ≤ S ∧ ∀ k : ℝ,
+      Q.eval k = ∑ j ∈ Finset.range (S + 1), b j * (u + v * k) ^ j := by
+  classical
+  let P : Polynomial ℝ := ∑ j ∈ Finset.range (S + 1), Polynomial.C (b j) * Polynomial.X ^ j
+  let L : Polynomial ℝ := Polynomial.C u + Polynomial.C v * Polynomial.X
+  refine ⟨P.comp L, ?_, fun k => ?_⟩
+  · refine (Polynomial.natDegree_comp_le).trans ?_
+    have hP : P.natDegree ≤ S := by
+      refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun j hj => ?_
+      exact (Polynomial.natDegree_C_mul_X_pow_le _ _).trans (by have := Finset.mem_range.1 hj; omega)
+    have hL : L.natDegree ≤ 1 := by
+      refine (Polynomial.natDegree_add_le _ _).trans (max_le (by simp) ?_)
+      simpa using Polynomial.natDegree_C_mul_X_pow_le v 1
+    calc P.natDegree * L.natDegree ≤ S * 1 := Nat.mul_le_mul hP hL
+      _ = S := mul_one S
+  · simp [P, L, Polynomial.eval_finsetSum]
+
 end ThreeTen
 end DirichletDivisor
