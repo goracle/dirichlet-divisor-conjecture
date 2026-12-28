@@ -1,5 +1,6 @@
 import DirichletDivisor.FrequencyLocalized.EdgeChebCoeff
 import DirichletDivisor.FrequencyLocalized.MordellEdgeSplit
+import DirichletDivisor.FrequencyLocalized.EdgeChebParams
 
 open MeasureTheory Set Finset Polynomial
 
@@ -125,6 +126,49 @@ theorem mordellMoment_edgePole_cheb (τ a α w : ℝ) (p L n m : ℕ) (hn : 0 < 
   have hθ : ‖mordellTheta⁻¹‖ = 1 := by rw [norm_inv, norm_mordellTheta_one]; simp
   rw [hθ] at hP
   linarith
+
+/-- Pole-cell parameters: window degree `n`, quadrature-free value precision `p`, half-degree `m`. -/
+noncomputable def poleCn (δ : ℝ) : ℕ := bitsFor (δ / 1440) + 1
+noncomputable def poleCp (δ : ℝ) : ℕ := bitsFor (δ / (8 * (poleCn δ : ℝ)))
+noncomputable def poleCm (σ δ : ℝ) : ℕ := poleM σ (δ / (2 * (poleCn δ : ℝ) + 1))
+
+theorem poleCn_pos (δ : ℝ) : 0 < poleCn δ := by unfold poleCn; omega
+
+theorem mordellMoment_edgePole_cheb_fixed (τ a α w δ : ℝ) (hδ : 0 < δ) (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4)
+    (hw : 0 < w) (hdw : |a + 1 / 2| + |α| * w ≤ Real.sqrt (2 * τ) / 8)
+    (hlo : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → 0 ≤ a + α * w * t + 1 / 2)
+    (x : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) w) :
+    ‖mordellMomentC (2 * τ) ((a + α * x : ℝ) : ℂ) -
+        ∑ q ∈ range (max (poleCn δ) (2 * poleCm (2 * τ) δ)),
+          edgePoleCoeff τ a α w (poleCp δ) (chebL τ) (poleCn δ) (poleCm (2 * τ) δ) q * (x : ℂ) ^ q‖ ≤ δ := by
+  have hσ : 0 < 2 * τ := by linarith
+  have hn := poleCn_pos δ
+  have hnr : (0 : ℝ) < poleCn δ := by exact_mod_cast hn
+  have h := mordellMoment_edgePole_cheb τ a α w (poleCp δ) (chebL τ) (poleCn δ) (poleCm (2 * τ) δ) hn hτ hτ4 hw
+    (chebL_spec τ hτ) hdw hlo x hx
+  have hMP := edgeConst_MP
+  have hE := pole_E_ok (2 * τ) (δ / (2 * (poleCn δ : ℝ) + 1)) hσ (by positivity) (poleCm (2 * τ) δ) le_rfl
+  set δE : ℝ := 6 * ((Real.pi / 4) ^ poleCm (2 * τ) δ / ((poleCm (2 * τ) δ).factorial : ℝ)) / Real.sqrt (2 * τ) with hδE
+  have hδE0 : 0 ≤ δE := by positivity
+  have h1 : (1 / 2 : ℝ) ^ poleCn δ ≤ δ / 1440 :=
+    ((pow_le_pow_of_le_one (by norm_num) (by norm_num) (Nat.le_succ _)).trans
+      (half_pow_bitsFor_le (δ / 1440) (by positivity)) : _)
+  have h2 := half_pow_bitsFor_le (δ / (8 * (poleCn δ : ℝ))) (by positivity)
+  have hT1 : 12 * (8 / (Real.pi * (Real.sqrt 2 / 2 - 2 * (31 / 100)))) * (1 / 2 : ℝ) ^ poleCn δ ≤ δ / 4 := by
+    calc _ ≤ 12 * 30 * (δ / 1440) := by
+          apply mul_le_mul (mul_le_mul_of_nonneg_left hMP (by norm_num)) h1 (by positivity) (by norm_num)
+      _ = δ / 4 := by ring
+  have hT2 : 2 * (poleCn δ : ℝ) * (1 / 2 : ℝ) ^ poleCp δ ≤ δ / 4 := by
+    calc _ ≤ 2 * (poleCn δ : ℝ) * (δ / (8 * (poleCn δ : ℝ))) :=
+          mul_le_mul_of_nonneg_left h2 (by positivity)
+      _ = δ / 4 := by field_simp; ring
+  have hT3 : (2 * (poleCn δ : ℝ) + 1) * δE ≤ δ / 2 := by
+    have : δE ≤ δ / (2 * (poleCn δ : ℝ) + 1) / 2 := hE
+    calc _ ≤ (2 * (poleCn δ : ℝ) + 1) * (δ / (2 * (poleCn δ : ℝ) + 1) / 2) :=
+          mul_le_mul_of_nonneg_left this (by positivity)
+      _ = δ / 2 := by field_simp
+  calc _ ≤ _ := h
+    _ ≤ δ := by nlinarith
 
 end ThreeTen
 end DirichletDivisor
