@@ -284,3 +284,7 @@ Residual kernel: e(kappa_m u_j G(k)), u_j = 1/(M+j), kappa_m ~ M^4 m/2, M=40..24
 ### Poisson in j on a constant-m_j piece (2026-12-28)
 
 Per piece, the DFT over j of w_j e(kappa m G(k)/(M+j)) (Hann window, k = M/4, M/2, M-1; M=60,120,240; s=1,3) has 99-100% of bins above 1e-3 of the peak: no sparse dual. Total phase swing over a piece is 2e6, 3e7, 5e8 at M=60,120,240 (~M^4.1), vs piece length <= M/s. Phase derivative per unit j >> 1, so the dual is fully aliased. Negative: Poisson in j does not smooth the wrap, it returns the same full-rank kernel.
+
+### Butterfly factorization test of the residual kernel (2026-12-28)
+
+Complementary-block ranks (rows R = piece length ~M/2 for s=1,m=2; cols M; row block R/2^a x col block M/2^(L-a); tol 1e-3 and 1e-6, identical): every block has rank = min(block dims), e.g. M=480: (198x3)->3, (99x7)->7, (49x15)->15, (24x30)->24, (12x60)->12. Balanced blocks: rank 6,12,15,24 at M=60,120,240,480 (grows ~M^0.8-1), never below min(dim). A butterfly (O(1) rank on complementary blocks) does not exist in the natural ordering; the tested blocks are rank-saturated so they carry no compressibility at all. Quotient-remainder structure (lambda = K_m/d with K_m = (m/2)(M^4 - sM^2 + s^2) minus a small term) is not exploited by any ordering tested here.
