@@ -96,5 +96,61 @@ theorem mordellMoment_central_cheb_signed (τ a β w : ℝ) (p L n : ℕ) (hn : 
     rw [e]
     simpa [chebCentralCoeffS, not_le.2 hβ] using this
 
+/-- Polynomial degree / node count for target accuracy `δ`: `n ≥ log₂(2·384/δ)`. -/
+noncomputable def chebN (δ : ℝ) : ℕ := ⌈Real.logb 2 (768 / δ)⌉₊ + 1
+
+/-- Per-node accuracy bits: `2^{-p} ≤ δ/(4n)`. -/
+noncomputable def chebBits (δ : ℝ) : ℕ := ⌈Real.logb 2 (4 * (chebN δ : ℝ) / δ)⌉₊ + 1
+
+theorem chebN_pos (δ : ℝ) : 0 < chebN δ := by unfold chebN; omega
+
+theorem half_pow_chebN_le (δ : ℝ) (hδ : 0 < δ) : 12 * 32 * (1 / 2 : ℝ) ^ (chebN δ) ≤ δ / 2 := by
+  unfold chebN
+  have h2 := Nat.le_ceil (Real.logb 2 (768 / δ))
+  have h3 : (768 / δ : ℝ) ≤ 2 ^ (⌈Real.logb 2 (768 / δ)⌉₊) := by
+    calc (768 / δ : ℝ) = 2 ^ (Real.logb 2 (768 / δ)) := (Real.rpow_logb (by norm_num) (by norm_num) (by positivity)).symm
+      _ ≤ 2 ^ ((⌈Real.logb 2 (768 / δ)⌉₊ : ℕ) : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) h2
+      _ = _ := by rw [Real.rpow_natCast]
+  rw [pow_succ, one_div, inv_pow]
+  have h4 : (0 : ℝ) < 2 ^ (⌈Real.logb 2 (768 / δ)⌉₊) := by positivity
+  rw [div_le_iff₀ hδ] at h3
+  rw [show (12 * 32 * ((2 ^ ⌈Real.logb 2 (768 / δ)⌉₊)⁻¹ * (2:ℝ)⁻¹)) = 192 / (2 ^ ⌈Real.logb 2 (768 / δ)⌉₊) by
+    field_simp; norm_num]
+  rw [div_le_iff₀ h4]
+  nlinarith
+
+theorem two_n_half_pow_le (δ : ℝ) (hδ : 0 < δ) :
+    2 * (chebN δ : ℝ) * (1 / 2 : ℝ) ^ (chebBits δ) ≤ δ / 2 := by
+  unfold chebBits
+  set X : ℝ := 4 * (chebN δ : ℝ) / δ with hX
+  have hn : (0 : ℝ) < chebN δ := by exact_mod_cast chebN_pos δ
+  have hXp : 0 < X := by positivity
+  have h2 := Nat.le_ceil (Real.logb 2 X)
+  have h3 : X ≤ 2 ^ (⌈Real.logb 2 X⌉₊) := by
+    calc X = 2 ^ (Real.logb 2 X) := (Real.rpow_logb (by norm_num) (by norm_num) hXp).symm
+      _ ≤ 2 ^ ((⌈Real.logb 2 X⌉₊ : ℕ) : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) h2
+      _ = _ := by rw [Real.rpow_natCast]
+  have h4 : (0 : ℝ) < 2 ^ (⌈Real.logb 2 X⌉₊) := by positivity
+  rw [hX, div_le_iff₀ hδ] at h3
+  rw [pow_succ, one_div, inv_pow]
+  rw [show 2 * (chebN δ : ℝ) * ((2 ^ ⌈Real.logb 2 X⌉₊)⁻¹ * (2:ℝ)⁻¹) = (chebN δ : ℝ) / (2 ^ ⌈Real.logb 2 X⌉₊) by
+    field_simp]
+  rw [div_le_iff₀ h4]
+  nlinarith
+
+/-- **Central window at accuracy `δ`** with `n = chebN δ` nodes, `p = chebBits δ`: all logarithmic. -/
+theorem mordellMoment_central_cheb_delta (τ a β w δ : ℝ) (L : ℕ) (hδ : 0 < δ) (hτ : 0 < τ)
+    (hτ4 : τ ≤ 1 / 4) (hL : 1 ≤ 2 ^ L * (2 * τ)) (ha : |a| ≤ 1 / 4) (hw : 0 < w)
+    (hβw : |β| * w ≤ 1 / 20) :
+    ∀ x : ℝ, 0 ≤ x → x ≤ w →
+      ‖mordellMomentC (2 * τ) ((a + β * x : ℝ) : ℂ) -
+          ∑ r ∈ range (chebN δ), chebCentralCoeffS τ a β w (chebBits δ) L (chebN δ) r * (x : ℂ) ^ r‖ ≤ δ := by
+  intro x hx0 hxw
+  have h := mordellMoment_central_cheb_signed τ a β w (chebBits δ) L (chebN δ) (chebN_pos δ) hτ hτ4 hL ha hw hβw
+    x hx0 hxw
+  have h1 := half_pow_chebN_le δ hδ
+  have h2 := two_n_half_pow_le δ hδ
+  linarith
+
 end ThreeTen
 end DirichletDivisor
