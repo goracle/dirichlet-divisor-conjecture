@@ -436,6 +436,8 @@ import DirichletDivisor.FrequencyLocalized.SchedPolylogFinal
 import DirichletDivisor.FrequencyLocalized.SchedTauLow
 import DirichletDivisor.FrequencyLocalized.TermBandsSize
 import DirichletDivisor.FrequencyLocalized.CoefWinNom
+import DirichletDivisor.FrequencyLocalized.RatHeight
+import DirichletDivisor.FrequencyLocalized.SchedRat
 import DirichletDivisor.FrequencyLocalized.CubicEulerMaclaurin
 import DirichletDivisor.FrequencyLocalized.CubicDerivativeBound
 import DirichletDivisor.FrequencyLocalized.CubicEMRemainder
