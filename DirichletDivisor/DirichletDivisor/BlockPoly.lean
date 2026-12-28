@@ -49,7 +49,7 @@ theorem filledE2_sub_blockU (B K : ℝ) (hK0 : 0 ≤ K) (hK : 8 * K ≤ B) (hB :
   rw [this]
   nlinarith
 
-theorem differentiableOn_blockF (c : ℂ) (δ s L a B K : ℝ) (V : ℂ → ℂ) (hV : Differentiable ℂ V)
+theorem differentiableOn_blockF (c : ℂ) (δ s L a B K : ℝ) (V : ℂ → ℂ) (hV : DifferentiableOn ℂ V (blockU B K))
     (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1 / 2) (hs : 0 ≤ s) (ha : 0 < a) :
     DifferentiableOn ℂ (blockF c δ s L a B K V) (blockU B K) := by
   intro t ht
@@ -66,7 +66,7 @@ theorem differentiableOn_blockF (c : ℂ) (δ s L a B K : ℝ) (V : ℂ → ℂ)
       (fun t : ℂ => FsC δ s (2 * (L : ℂ) * ((a : ℂ) * ((B : ℂ) + (K : ℂ) * t)) ^ (1 / 2 : ℂ))) t :=
     (differentiable_FsC δ s hδ0 hδ1 hs).differentiableAt.comp t (hp2.const_mul _)
   have hE : DifferentiableAt ℂ (fun t : ℂ => Complex.exp (2 * Real.pi * Complex.I * V t)) t :=
-    ((hV t).const_mul _).cexp
+    ((hV.differentiableAt ((isOpen_blockU B K).mem_nhds ht)).const_mul _).cexp
   have := ((hp1.const_mul c).mul hF).mul hE
   have hfun : blockF c δ s L a B K V = fun t : ℂ =>
       c * ((a * (B + K * t) : ℂ) ^ (-(3 / 4 : ℂ))) *
@@ -78,7 +78,7 @@ theorem differentiableOn_blockF (c : ℂ) (δ s L a B K : ℝ) (V : ℂ → ℂ)
 /-- **Block polynomial approximation.**  If `8K ≤ B` and `‖blockF‖ ≤ M` on `E₂`, there is a
 polynomial `P` with `‖blockF(x) − P(x)‖ ≤ 2M 2^{-D}` on `[0,1]` and monomial coefficient norm
 `≤ 3M(Λ/2)^D`. -/
-theorem block_poly_approx (c : ℂ) (δ s L a B K : ℝ) (V : ℂ → ℂ) (hV : Differentiable ℂ V)
+theorem block_poly_approx (c : ℂ) (δ s L a B K : ℝ) (V : ℂ → ℂ) (hV : DifferentiableOn ℂ V (blockU B K))
     (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1 / 2) (hs : 0 ≤ s) (ha : 0 < a) (hB : 0 < B) (hK0 : 0 ≤ K)
     (hK : 8 * K ≤ B) (M : ℝ) (hM0 : 0 ≤ M)
     (hM : ∀ t ∈ filledE2, ‖blockF c δ s L a B K V t‖ ≤ M) (D : ℕ) :
