@@ -242,5 +242,69 @@ theorem phase1_stop_value (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 : ℝ) (hα : 0
     exact phase1_stop_theta_near n0 hn0 a0 αG b0 hα B hB Λ c₀ R 1 j m hΛ hc hmR (not_lt.1 hlt) hcN
       ε ξ hε0 hε1 hξ cc
 
+/-- **Stop level for `αG < 0` (decoupled orientation).**  There are `K`, a table
+`T` of explicit `nearTotal` sums (data exposed through `phase1_table_family`) and a lead value `L`
+such that, once `Λ`-largeness holds, `K^{-j} phase1Main r` is within `Bε/2 + ξ/2` of
+`L + cubicEndpointsApprox`. -/
+theorem phase1_stop_theta_near_neg (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 : ℝ) (hα : αG < 0) (B : ℝ)
+    (hB : ∀ x, ‖thetaG0 n0 a0 αG b0 x‖ ≤ B) (Λ c₀ : ℝ) (R s j r : ℕ) (hΛ : 96 ≤ Λ) (hc : 0 ≤ c₀)
+    (hrR : r ≤ R) (hN : Λ ≤ phase1N (((2 ^ R * s : ℕ)) : ℝ) r)
+    (hcN : phase1c c₀ r * phase1N (((2 ^ R * s : ℕ)) : ℝ) r ^ 2 ≤ 2 / Λ)
+    (ε ξ : ℝ) (hε0 : 0 < ε) (hε1 : ε < Real.exp (-1)) (hξ : 0 < ξ) (cc : ℕ) :
+    ∃ K : ℕ, 2 ^ (R - r) * s = K + 1 ∧ 4 ≤ K ∧
+      (32 * Real.log ((K : ℝ) / ε) + 8 + j ≤ (K : ℝ) / 4 →
+        ∃ (M : ℕ) (T : ℝ → ℕ → ℂ) (L : ℂ),
+          ‖((K : ℂ) ^ j)⁻¹ * phase1Main (thetaG0 n0 a0 αG b0) R s j c₀ r -
+              (L + cubicEndpointsApprox K j M (8 ^ r * c₀) T)‖ ≤ B * ε * (1 / 2) + ξ / 2) := by
+  have hG : Continuous (thetaG0 n0 a0 αG b0) := by
+    unfold thetaG0; exact thetaSum_affine_continuous _ _ _ _
+  obtain ⟨K, hlen, h4, hmain⟩ := phase1_stop_main_error (thetaG0 n0 a0 αG b0) hG B hB Λ c₀ R s j r
+    hΛ hc hrR hN hcN
+  refine ⟨K, hlen, h4, fun hΛ' => ?_⟩
+  obtain ⟨M, hM1, hM, hM4⟩ := phase1_M_choice K j ε hε0 hε1 h4 hΛ'
+  obtain ⟨η, δ, hη, hδ, hηδ⟩ := phase1_eta_delta_choice
+    (cubicEndpointsWeight K j M (8 ^ r * c₀)) ξ (cubicEndpointsWeight_nonneg _ _ _ _) hξ
+  obtain ⟨T, -, -, -, -, -, -, -, hacc⟩ := phase1_table_family_neg n0 hn0 a0 αG b0 0 hα r (-1 / 4) (1 / 4)
+    (by norm_num) η hη cc
+  have hKp : (0 : ℝ) < K := by exact_mod_cast (by omega : 0 < K)
+  have hs : 0 < schedLens (phase1State a0 αG b0 r) n0 0 := by simpa [schedLens] using (by omega : 0 < n0)
+  obtain ⟨L, hL⟩ := phase1_L_exists_edge n0 a0 αG b0 r 0 K j (8 ^ r * c₀) (-1 / 4) (1 / 4)
+    (by norm_num) (fun l hl => absurd hl (Nat.not_lt_zero _)) hKp hs δ hδ
+  refine ⟨M, T, L, ?_⟩
+  have := hmain ε hε0 hε1 M hM1 hM hM4 η δ T L
+    (fun l _ => by rw [norm_sub_rev]; simpa using hacc 0 l)
+    (fun l _ => by rw [norm_sub_rev]; simpa using hacc (K : ℝ) l) hL
+  linarith
+
+/-- **Stop-level value, `αG < 0`.**  For block length `2^R` and
+`c₀ 4^R ≤ 1/Λ`, `Λ ≥ 96`, there is a stop level `m ≤ R` with the minimality hypothesis `hmin`
+(so levels `< m` fall under `phase1_total_explicit`) and either an exact closed form (boundary stop
+`N_m < Λ`) or the EM-form value with near-evaluator table and lead (`N_m ≥ Λ`). -/
+theorem phase1_stop_value_neg (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 : ℝ) (hα : αG < 0) (B : ℝ)
+    (hB : ∀ x, ‖thetaG0 n0 a0 αG b0 x‖ ≤ B) (Λ c₀ : ℝ) (R j : ℕ) (hΛ : 96 ≤ Λ) (hc : 0 ≤ c₀)
+    (h0 : c₀ * ((2 : ℝ) ^ R) ^ 2 ≤ 1 / Λ) (ε ξ : ℝ) (hε0 : 0 < ε) (hε1 : ε < Real.exp (-1))
+    (hξ : 0 < ξ) (cc : ℕ) :
+    ∃ m ≤ R, (∀ i < m, ¬(phase1N (((2 ^ R * 1 : ℕ)) : ℝ) i < Λ ∨
+        1 / Λ < phase1c c₀ i * phase1N (((2 ^ R * 1 : ℕ)) : ℝ) i ^ 2)) ∧
+      ((phase1N (((2 ^ R * 1 : ℕ)) : ℝ) m < Λ ∧
+        phase1Main (thetaG0 n0 a0 αG b0) R 1 j c₀ m =
+          ∑ k ∈ Finset.range (2 ^ (R - m) * 1), ((k : ℕ) : ℂ) ^ j *
+            unitPhase (8 ^ m * c₀ * (k : ℝ) ^ 3) *
+            ∑ q ∈ Finset.range n0, unitPhase (a0 * (q : ℝ) + b0 * (q : ℝ) ^ 2) *
+              halfSinc (αG / 2 ^ m * (q : ℝ) + (k : ℝ))) ∨
+       (Λ ≤ phase1N (((2 ^ R * 1 : ℕ)) : ℝ) m ∧
+        ∃ K : ℕ, 2 ^ (R - m) * 1 = K + 1 ∧ 4 ≤ K ∧
+          (32 * Real.log ((K : ℝ) / ε) + 8 + j ≤ (K : ℝ) / 4 →
+            ∃ (M : ℕ) (T : ℝ → ℕ → ℂ) (L : ℂ),
+              ‖((K : ℂ) ^ j)⁻¹ * phase1Main (thetaG0 n0 a0 αG b0) R 1 j c₀ m -
+                  (L + cubicEndpointsApprox K j M (8 ^ m * c₀) T)‖ ≤ B * ε * (1 / 2) + ξ / 2))) := by
+  obtain ⟨m, hmR, hmin, hstop, hcN⟩ := phase1_stop_dispatch Λ c₀ R (by linarith) hc h0
+  refine ⟨m, hmR, hmin, ?_⟩
+  by_cases hlt : phase1N (((2 ^ R * 1 : ℕ)) : ℝ) m < Λ
+  · exact Or.inl ⟨hlt, phase1_main_theta_closed n0 a0 αG b0 c₀ R 1 j m⟩
+  · refine Or.inr ⟨not_lt.1 hlt, ?_⟩
+    exact phase1_stop_theta_near_neg n0 hn0 a0 αG b0 hα B hB Λ c₀ R 1 j m hΛ hc hmR (not_lt.1 hlt) hcN
+      ε ξ hε0 hε1 hξ cc
+
 end ThreeTen
 end DirichletDivisor
