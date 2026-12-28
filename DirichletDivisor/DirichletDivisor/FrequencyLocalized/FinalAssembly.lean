@@ -520,6 +520,161 @@ theorem high_env (M : HighBandMinFacMachine)
   choose! a k hak using key
   exact ⟨a, k, C_total, max N₀ (2 ^ 36), fun N hN => hak N hN⟩
 
+/-! ### Forest: the charge at the common parameters -/
+
+theorem one_le_paramP {N : ℕ} (hN : 2 ^ 36 ≤ N) : 1 ≤ paramP N := by
+  have hb2 := two_le_paramB hN
+  unfold paramP
+  apply Nat.le_floor
+  push_cast
+  exact one_le_pow₀ (by linarith)
+
+open Sladkey in
+/-- **Forest cost row at `P = paramP N`.**  `lowSide_charge_at_balance` with the hypotheses
+`P ≤ N^{4/15}` and `1 ≤ P` discharged by the parameter set.  The leaf and spine hypotheses
+`hLeaves`, `hSpines` are *not* discharged: they are the open WP2 items (link `weightedRunLow`'s
+fallback leaves to `hLeaves`; supply `hSpines` from `Sladkey/Surv*`).  The charge bounds spine
+length, not node count: a node-count-versus-spine-length lemma is also still missing (WP2(b)). -/
+theorem forest_charge_at_params (N : ℕ) (hN : 2 ^ 36 ≤ N) (C : ℕ) (root : ℕ → Node)
+    (S : Finset (ℕ × List Bool))
+    (hLeaves : ∀ x ∈ S, ∃ M r w,
+      pathNode N C (root x.1) x.2 = some M ∧ step N C M = .leaf (.fallback r) w)
+    (hs : ∀ x ∈ S, 1 ≤ x.1)
+    (length : (ℕ × List Bool) → ℕ)
+    (hSpines : ∀ x ∈ lowProductFallbackSet (paramP N) S,
+      ∃ F k, length x = k ∧
+        ((0 < F.p ∧ 0 < F.q ∧ F.p ≤ F.q ∧ nodeF x = spineW F false k ∧
+            ((spineW F false k).D : ℝ) ≤ 62 / 100 * (N : ℝ) ^ (1 / 3 : ℝ)) ∨
+         (0 < F.p ∧ 0 < F.q ∧ F.q ≤ F.p ∧ nodeF x = spineW F true k ∧
+            ((spineW F true k).D : ℝ) ≤ 62 / 100 * (N : ℝ) ^ (1 / 3 : ℝ)))) :
+    (∑ x ∈ lowProductFallbackSet (paramP N) S, (length x : ℝ)) ≤
+      4 * (N : ℝ) ^ (3 / 10 : ℝ) * (1 + Real.log (N : ℝ) / 2) :=
+  lowSide_charge_at_balance N C root S (paramP N) hLeaves hs (one_le_paramP hN)
+    (N : ℝ) (by exact_mod_cast (show 1 ≤ N by omega)) (paramP_le_rpow (by omega)) length hSpines
+
+/-! ### Open obligations, each a named `sorry` with the work package that closes it -/
+
+/-- Exact column sums `∑_{x ≤ Y} ∑_{y ≤ N/x} (N - xy)` over the Fourier range of columns. -/
+noncomputable def colsVal (N : ℕ) : ℤ :=
+  ∑ x ∈ Finset.Icc 1 (paramY N), ∑ y ∈ Finset.Icc 1 (N / x), Wt N ((x : ℤ) * (y : ℤ))
+
+/-- The integer-arithmetic correction between the head value of the cut identity and the column
+sums: the polygon below the terminal line of slope `P + 1`, the middle block `S₂`, and the strips of
+the roots `a ≤ P`, together with the column overlap at `Y`.  Defined as the difference; its content
+is the obligation `corr_env` (everything in it is a closed form, but nobody has written the formula
+down: `Paired.genS1_add_S3G_eq_head` is the starting point). -/
+noncomputable def corrVal (N : ℕ) : ℤ := headVal N - colsVal N
+
+/-- The Fourier-side elementary remainder: column sums minus the high-band target minus the
+low/mid Taylor contribution.  Defined as the difference; its content is the obligation `elem_env`
+(harmonic-number terms `N² H_A − N A + A(A+1)/12` from `HigherSplineMain`, the central mode, the
+weight partition and the identification of the Taylor blocks with the shell sums). -/
+noncomputable def elemVal (C : ℕ) (ωL ωM : ℕ → ℕ → ℂ) (N : ℕ) : ℝ :=
+  (colsVal N : ℝ) - highTarget N - lowMidTaylor C (ωL N) (ωM N) N (paramY N)
+
+/-- **Seam 2 (WP1): the top loop runs to the column `Y` after `K = P` roots.**  For every
+`1 ≤ a ≤ P`, `x_min < ⌊√(N/(a+1))⌋ < ⌊√N⌋`, so `genTopLoop` never stops early and its last column is
+`⌊√(N/(P+1))⌋ = paramY N`.  Needed to justify that `corrVal` is a polygon-plus-strips correction. -/
+theorem topLoop_runs_to_column_Y (N : ℕ) (hN : 2 ^ 36 ≤ N) :
+    ∀ a ∈ Finset.Icc 1 (paramP N),
+      xMinOf N < Nat.sqrt (N / (a + 1)) ∧ Nat.sqrt (N / (a + 1)) < Nat.sqrt N := by
+  sorry
+
+/-- **WP1 seam 2 / WP6: the head-to-column correction is evaluable.**  Exact (error 0); cost is
+`P = N^{4/15}` strip closed forms plus one polygon, so `N^{4/15+o(1)}` bit operations. -/
+theorem corr_env : ApproxEnv (fun N => (corrVal N : ℝ)) 0 := by
+  sorry
+
+/-- **WP3 + WP4 (+ high-band bridge): the Fourier column identity.**  The column sums over `a ≤ Y`
+equal the high-band target (which already contains the `a < X₀` small columns through
+`splineBernS`) plus the low/mid Taylor contribution plus an elementary remainder.  This is the
+single statement that needs the weight partition `ω_low + ω_mid + high weights = 1/h²` with matching
+`H`, the column range `A = X₀` consistent in all three ledgers, and the Taylor-block identification.
+The remainder is elementary (harmonic numbers, central mode), evaluable exactly. -/
+theorem elem_env (C : ℕ) (ωL ωM : ℕ → ℕ → ℂ) : ApproxEnv (elemVal C ωL ωM) 0 := by
+  sorry
+
+/-- **Elementary closed form (WP1/WP6).**  `∑_{x,y ≤ √N} (N - xy) = N s² − (s(s+1)/2)²`, `s = ⌊√N⌋`. -/
+theorem square_env : ApproxEnv (fun N => (squareVal N : ℝ)) 0 := by
+  sorry
+
+/-- **WP2: the forest value is evaluable exactly at cost `N^{3/10+o(1)}`.**  Needs the leaf and
+spine hypotheses of `forest_charge_at_params`, the node-count-versus-spine-length lemma, the bridge
+from `truncRoots` to `weightedRunLow` (`TruncMatchesWeightedRun`), and the units conversion of
+branch-length charge to bit operations. -/
+theorem forest_env (Cn fuelN : ℕ → ℕ) :
+    ApproxEnv (fun N => (forestVal N (Cn N) (fuelN N) : ℝ)) 0 := by
+  sorry
+
+open Paired Sladkey in
+/-- **WP2(a), undecided.**  The spec-level framework (`Paired.truncRun`, used by
+`cumSum_cutoff_split`) and the executed framework (`Sladkey.weightedRunLow`) agree on the low
+value for every emitted root.  Not known whether it is true as stated (strip handling differs);
+whichever of the two frameworks is kept as primary, one direction has to be proved. -/
+def TruncMatchesWeightedRun (N C fuel : ℕ) : Prop :=
+  ∀ M ∈ (topRoots N).2,
+    (truncRun (Wt N) N C (paramP N) fuel M).1 = weightedRunLow N C (paramP N) fuel M
+
+/-! ### The assembled theorem -/
+
+theorem ApproxEnv.congr {v w : ℕ → ℝ} {c : ℝ} (hv : ApproxEnv v c) (N₁ : ℕ)
+    (h : ∀ N : ℕ, N₁ ≤ N → v N = w N) : ApproxEnv w c := by
+  intro η hη
+  obtain ⟨a, k, C, N₀, hh⟩ := hv η hη
+  refine ⟨a, k, C, max N₀ (N₁ : ℝ), fun N hN => ?_⟩
+  have hN1 : N₁ ≤ N := by exact_mod_cast (le_max_right _ _).trans hN
+  rw [← h N hN1]
+  exact hh N ((le_max_left _ _).trans hN)
+
+/-- **The `3/10` theorem, assembled.**  Hypotheses are exactly the external premises:
+the single-call `minFac` machine (`M`, `hTime`), the two evaluator families `FL`, `FM` with weights
+`‖ω_h‖ ≤ 1/h²`, the root-data certificate `hcert` (WP2(c)), and the cut-residual evaluator `hcut`,
+which is the open 4/15 problem and has no proof anywhere in the repository.  Every other gap is a
+`sorry` in this file (`#print axioms` shows them).  Conclusion: for every `η > 0`, the Hoying sum is
+the nearest integer to a quantity computed at cost `N^{3/10+η}` (in the mixed regime units; WP6). -/
+theorem three_tenths_main
+    (M : HighBandMinFacMachine) (hTime : HighBandSubexponentialBitTime M.machine.time)
+    (Cword Cwide : ℕ)
+    (C : ℕ) (FL : LowEvaluatorFamily C) (FM : MidEvaluatorFamily) (ωL ωM : ℕ → ℕ → ℂ)
+    (hωL : ∀ N, 2 ^ 36 ≤ N → ∀ h ∈ Finset.Icc 1 (lowBandL N C), ‖ωL N h‖ ≤ 1 / (h : ℝ) ^ 2)
+    (hωM : ∀ N, 2 ^ 36 ≤ N → ∀ h ∈ Finset.Icc 1 (cubicCutoff N), ‖ωM N h‖ ≤ 1 / (h : ℝ) ^ 2)
+    (Cn fuelN : ℕ → ℕ)
+    (hcert : ∀ N, 2 ^ 36 ≤ N → ∀ M ∈ (topRoots N).2,
+      Paired.TruncCert N (Cn N) (paramP N) (fuelN N) M)
+    (cCut : ℝ) (hcut : ApproxEnv (fun N => (cutVal N (Cn N) (fuelN N) : ℝ)) cCut) :
+    ∀ η : ℝ, 0 < η → ∃ (Ahat cost : ℕ → ℝ) (C₁ N₀ : ℝ), ∀ n : ℕ, N₀ ≤ (n : ℝ) + 1 →
+      (hoyingSum n : ℤ) = round (Ahat (n + 1)) ∧ cost (n + 1) ≤ C₁ * ((n : ℝ) + 1) ^ (3 / 10 + η) := by
+  have hexact : ∀ N : ℕ, 2 ^ 36 ≤ N →
+      (2 * (elemVal C ωL ωM N + (corrVal N : ℝ) + (forestVal N (Cn N) (fuelN N) : ℝ) +
+          (cutVal N (Cn N) (fuelN N) : ℝ) + highTarget N +
+          lowMidTaylor C (ωL N) (ωM N) N (paramY N)) + -(squareVal N : ℝ)) = R (N : ℝ) := by
+    intro N hN
+    rw [R_cutoff_decomposition N (Cn N) (fuelN N) (by omega) (hcert N hN)]
+    unfold elemVal corrVal
+    push_cast
+    ring
+  have hTot := ((((((elem_env C ωL ωM).add corr_env).add (forest_env Cn fuelN)).add hcut).add
+      (high_env M hTime Cword Cwide)).add (lowMid_env C FL FM ωL ωM hωL hωM)).const_mul 2 |>.add
+    square_env.neg
+  have hR := hTot.congr (2 ^ 36) (fun N hN => hexact N hN)
+  intro η hη
+  obtain ⟨a, k, C₁, N₁, hh⟩ := hR η hη
+  set c : ℝ := |(2 : ℝ)| * (0 + 0 + 0 + cCut + 2 + 2) + 0 with hc
+  refine ⟨a, k, C₁, max N₁ (max (4 * |c| + 1) 1), fun n hn => ?_⟩
+  have hN1 : N₁ ≤ ((n + 1 : ℕ) : ℝ) := by push_cast; exact (le_max_left _ _).trans hn
+  have hNc : 4 * |c| + 1 ≤ ((n + 1 : ℕ) : ℝ) := by
+    push_cast; exact (le_max_left _ _).trans ((le_max_right _ _).trans hn)
+  obtain ⟨he, hk⟩ := hh (n + 1) hN1
+  refine ⟨?_, by simpa using hk⟩
+  apply (round_eq_hoyingSum_of_R n (a (n + 1)) _).symm
+  have hNpos : (0 : ℝ) < ((n + 1 : ℕ) : ℝ) := by linarith [abs_nonneg c]
+  have h1 : |a (n + 1) - R (((n + 1 : ℕ) : ℝ))| ≤ c / ((n + 1 : ℕ) : ℝ) := he
+  have h2 : c / ((n + 1 : ℕ) : ℝ) < 1 / 4 := by
+    rw [div_lt_iff₀ hNpos]
+    nlinarith [le_abs_self c]
+  push_cast at h1 h2 ⊢
+  linarith
+
 end FinalAssembly
 end ThreeTen
 end DirichletDivisor
