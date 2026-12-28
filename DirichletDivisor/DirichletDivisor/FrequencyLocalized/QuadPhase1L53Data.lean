@@ -30,6 +30,7 @@ theorem phase1_total_theta_l53_neg (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 : ℝ)
     ∃ (Kc Mf Me : ℕ → ℕ) (ηf ηe : ℕ → ℝ) (T Te₁ Te₃ : ℕ → ℝ → ℕ → ℂ) (L Le₁ Le₃ : ℕ → ℂ)
       (fl0 fl1 fl2 : ℕ → ℝ → ℕ → List FarLeaf) (nl0 nl1 nl2 : ℕ → ℝ → ℕ → Option NearLeaf),
       (∀ i ≤ r, 2 ^ (R - i) * s = Kc i + 1 ∧ 4 ≤ Kc i) ∧
+      (∀ i ≤ r, 0 < ηf i ∧ 0 < ηe i) ∧
       (∀ i y l, T i y l = ((((-(αG / 2 ^ i) : ℝ) : ℂ) ^ (l + 1))⁻¹) *
         l53Value (a0 - αG / 2 ^ i * (1 / 2)) b0 (y / (-(αG / 2 ^ i))) ((-(αG / 2 ^ i)) * (1 / 4))
           ((-(αG / 2 ^ i)) * (3 / 4)) l (fl0 i y l) (nl0 i y l)) ∧
@@ -65,7 +66,7 @@ theorem phase1_total_theta_l53_neg (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 : ℝ)
   obtain ⟨T, Te₁, Te₃, fl0, fl1, fl2, nl0, nl1, nl2, hT, hT1, hT3, hB0, hB1, hB3, hA0, hA1, hA3⟩ :=
     phase1_tables_l53_neg n0 hn0 a0 αG b0 hα r ηf ηe
       (fun i hi => ⟨(hpos i hi).1, (hpos i hi).2.2.1⟩) cc
-  exact ⟨Kc, Mf, Me, ηf, ηe, T, Te₁, Te₃, L, Le₁, Le₃, fl0, fl1, fl2, nl0, nl1, nl2, hK, hT, hT1, hT3,
+  exact ⟨Kc, Mf, Me, ηf, ηe, T, Te₁, Te₃, L, Le₁, Le₃, fl0, fl1, fl2, nl0, nl1, nl2, hK, (fun i hi => ⟨(hpos i hi).1, (hpos i hi).2.2.1⟩), hT, hT1, hT3,
     hB0, hB1, hB3,
     hmain T Te₁ Te₃ L Le₁ Le₃ (fun i hi l _ => by rw [norm_sub_rev]; simpa using hA0 i hi.le 0 l)
       (fun i hi l _ => by rw [norm_sub_rev]; exact hA0 i hi.le _ l) h3

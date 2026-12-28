@@ -158,5 +158,21 @@ theorem phase1_tables_l53_neg (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 : ℝ) (hα
     fun i hi y l => (hA0 i hi).2 y l, fun i hi y l => by simpa using (hA1 i hi).2 y l,
     fun i hi y l => by simpa using (hA3 i hi).2 y l⟩
 
+/-- `T` is a leaf-list evaluator table for the piece `[w, z]`, shift `h`, level `i`, accuracy `η`:
+at every `(y, l)` it equals `(α'^(l+1))⁻¹ · l53Value …` with leaf lists obeying `TblBounds`. -/
+def IsL53Table (n0 : ℕ) (a0 αG b0 h w z : ℝ) (i : ℕ) (η : ℝ) (c : ℕ) (T : ℝ → ℕ → ℂ) : Prop :=
+  ∃ (fl : ℝ → ℕ → List FarLeaf) (nl : ℝ → ℕ → Option NearLeaf),
+    (∀ y l, T y l = ((((-(αG / 2 ^ i) : ℝ) : ℂ) ^ (l + 1))⁻¹) *
+      l53Value (a0 - αG / 2 ^ i * h) b0 (y / (-(αG / 2 ^ i))) ((-(αG / 2 ^ i)) * w)
+        ((-(αG / 2 ^ i)) * z) l (fl y l) (nl y l)) ∧
+    ∀ y l, TblBounds n0 αG i η c w z y l (fl y l) (nl y l)
+
+theorem phase1_table_family_neg_l53' (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 h : ℝ) (hα : αG < 0) (i : ℕ)
+    (w z : ℝ) (hwz : w ≤ z) (η : ℝ) (hη : 0 < η) (c : ℕ) :
+    ∃ T : ℝ → ℕ → ℂ, IsL53Table n0 a0 αG b0 h w z i η c T ∧
+      ∀ y l, ‖l53G (fun x => phase1G (thetaG0 n0 a0 αG b0) i (x - h)) l y w z - T y l‖ ≤ η := by
+  obtain ⟨T, fl, nl, hT, hb, hacc⟩ := phase1_table_family_neg_l53 n0 hn0 a0 αG b0 h hα i w z hwz η hη c
+  exact ⟨T, ⟨fl, nl, hT, hb⟩, hacc⟩
+
 end ThreeTen
 end DirichletDivisor
