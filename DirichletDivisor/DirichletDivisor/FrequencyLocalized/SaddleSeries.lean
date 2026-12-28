@@ -8,7 +8,7 @@ Here the coefficients `choose (3/2) n` are bounded by `3/2` (they are the paper'
 for `l ≥ 2`) and the Taylor tail after degree `S` is bounded by `(3/2)|x|^{S+1}/(1−|x|)`.
 -/
 
-open Finset
+open Finset Polynomial
 
 namespace DirichletDivisor
 namespace ThreeTen
@@ -144,6 +144,97 @@ theorem saddleF_poly_approx (c a2 α α1 k : ℝ) (S : ℕ) (hS : 2 ≤ S) (hc :
   rw [hmain, abs_div, hDabs, div_eq_inv_mul]
   rw [abs_neg] at htail
   exact mul_le_mul_of_nonneg_left htail (by positivity)
+
+
+theorem lin_pow_coeff_abs (a b : ℝ) (l s : ℕ) (M : ℝ) (hM : 0 ≤ M) :
+    |((C a * X + C b) ^ l).coeff s| * M ^ s ≤ (|a| * M + |b|) ^ l := by
+  have hexp : (C a * X + C b) ^ l = ∑ m ∈ range (l + 1), C (a ^ m * b ^ (l - m) * (l.choose m : ℝ)) * X ^ m := by
+    rw [(Commute.all (C a * X) (C b)).add_pow]
+    refine Finset.sum_congr rfl fun m _ => ?_
+    have hn : ((l.choose m : ℕ) : ℝ[X]) = C (l.choose m : ℝ) := by simp
+    rw [hn, mul_pow, ← C_pow, ← C_pow]
+    simp only [map_mul]
+    ring
+  have hc : ((C a * X + C b) ^ l).coeff s = if s ≤ l then a ^ s * b ^ (l - s) * (l.choose s : ℝ) else 0 := by
+    rw [hexp, Polynomial.finsetSum_coeff]
+    simp only [coeff_C_mul_X_pow]
+    rw [Finset.sum_ite_eq]
+    simp [Finset.mem_range, Nat.lt_succ_iff]
+  rw [hc]
+  split_ifs with h
+  · have : |a ^ s * b ^ (l - s) * (l.choose s : ℝ)| * M ^ s = (l.choose s : ℝ) * (|a| * M) ^ s * |b| ^ (l - s) := by
+      rw [abs_mul, abs_mul, abs_pow, abs_pow, Nat.abs_cast]; ring
+    rw [this]
+    have := (add_pow (|a| * M) |b| l)
+    rw [this]
+    have hsub : (l.choose s : ℝ) * (|a| * M) ^ s * |b| ^ (l - s) ≤
+        ∑ m ∈ range (l + 1), (|a| * M) ^ m * |b| ^ (l - m) * (l.choose m : ℝ) :=
+      le_trans (le_of_eq (by ring))
+        (Finset.single_le_sum (f := fun m => (|a| * M) ^ m * |b| ^ (l - m) * (l.choose m : ℝ))
+          (fun m _ => by positivity) (Finset.mem_range.2 (Nat.lt_succ_of_le h)))
+    exact hsub
+  · simp; positivity
+
+theorem lin_pow_coeff_zero (a b : ℝ) (l s : ℕ) (h : l < s) :
+    ((Polynomial.C a * Polynomial.X + Polynomial.C b) ^ l).coeff s = 0 := by
+  apply Polynomial.coeff_eq_zero_of_natDegree_lt
+  have h1 : (Polynomial.C a * Polynomial.X + Polynomial.C b).natDegree ≤ 1 := by
+    refine (Polynomial.natDegree_add_le _ _).trans ?_
+    simp only [max_le_iff]
+    exact ⟨(Polynomial.natDegree_C_mul_le _ _).trans (by simp), by simp⟩
+  have h2 := Polynomial.natDegree_pow_le (p := Polynomial.C a * Polynomial.X + Polynomial.C b) (n := l)
+  nlinarith
+
+theorem abs_sum_ite_bound (f g : ℕ → ℝ) (S s : ℕ) (K : ℝ) (hK : 0 ≤ K)
+    (h : ∀ l ∈ Finset.Ico 3 (S + 1), |f l| * K ≤ if s ≤ l then g l else 0) :
+    |∑ l ∈ Finset.Ico 3 (S + 1), f l| * K ≤ ∑ l ∈ Finset.Ico (max s 3) (S + 1), g l := by
+  calc |∑ l ∈ Finset.Ico 3 (S + 1), f l| * K ≤ (∑ l ∈ Finset.Ico 3 (S + 1), |f l|) * K :=
+        mul_le_mul_of_nonneg_right (Finset.abs_sum_le_sum_abs _ _) hK
+    _ = ∑ l ∈ Finset.Ico 3 (S + 1), |f l| * K := Finset.sum_mul _ _ _
+    _ ≤ ∑ l ∈ Finset.Ico 3 (S + 1), (if s ≤ l then g l else 0) := Finset.sum_le_sum h
+    _ = ∑ l ∈ Finset.Ico (max s 3) (S + 1), g l := by
+        rw [← Finset.sum_filter]
+        refine Finset.sum_congr ?_ fun _ _ => rfl
+        ext l; simp only [Finset.mem_filter, Finset.mem_Ico]; omega
+
+/-- **Coefficient bound** for the saddle polynomial (Hiary (4.36)): with
+`r = 24 c |α₂| (|α| M + |α₁|)`, `|d_s| M^s ≤ (864 c² |α₂|³)⁻¹ Σ_{l=max(s,3)}^{S} (3/2) r^l`. -/
+theorem saddlePoly_coeff_bound (c a2 α α1 M : ℝ) (S s : ℕ) (hM : 0 ≤ M) :
+    |(saddlePoly c a2 α α1 S).coeff s| * M ^ s ≤
+      (864 * c ^ 2 * |a2| ^ 3)⁻¹ * ∑ l ∈ Finset.Ico (max s 3) (S + 1),
+        (3 / 2) * (24 * |c| * |a2| * (|α| * M + |α1|)) ^ l := by
+  have hneg : ∀ l : ℕ, (-(saddleTPoly c a2 α α1)) ^ l =
+      (Polynomial.C (-(24 * c * a2 * α)) * Polynomial.X + Polynomial.C (24 * c * a2 * α1)) ^ l := by
+    intro l
+    have : -(saddleTPoly c a2 α α1) =
+        Polynomial.C (-(24 * c * a2 * α)) * Polynomial.X + Polynomial.C (24 * c * a2 * α1) := by
+      unfold saddleTPoly; simp only [map_neg]; ring
+    rw [this]
+  have hco : (saddlePoly c a2 α α1 S).coeff s = (864 * c ^ 2 * a2 ^ 3)⁻¹ *
+      ∑ l ∈ Finset.Ico 3 (S + 1), Ring.choose (3/2 : ℝ) l *
+        ((Polynomial.C (-(24 * c * a2 * α)) * Polynomial.X + Polynomial.C (24 * c * a2 * α1)) ^ l).coeff s := by
+    unfold saddlePoly
+    rw [Polynomial.coeff_C_mul, Polynomial.finsetSum_coeff]
+    simp only [hneg, Polynomial.coeff_C_mul]
+  have hDabs : |(864 * c ^ 2 * a2 ^ 3)⁻¹| = (864 * c ^ 2 * |a2| ^ 3)⁻¹ := by
+    rw [abs_inv, abs_mul, abs_mul, abs_of_pos (by norm_num : (0:ℝ) < 864), abs_of_nonneg (sq_nonneg c),
+      abs_pow]
+  have hr : |(-(24 * c * a2 * α))| * M + |24 * c * a2 * α1| = 24 * |c| * |a2| * (|α| * M + |α1|) := by
+    rw [abs_neg]; simp only [abs_mul, abs_of_pos (by norm_num : (0:ℝ) < 24)]; ring
+  rw [hco, abs_mul, hDabs, mul_assoc]
+  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+  have hterm : ∀ l ∈ Finset.Ico 3 (S + 1),
+      |Ring.choose (3/2 : ℝ) l *
+        ((Polynomial.C (-(24 * c * a2 * α)) * Polynomial.X + Polynomial.C (24 * c * a2 * α1)) ^ l).coeff s| * M ^ s ≤
+      if s ≤ l then (3 / 2) * (24 * |c| * |a2| * (|α| * M + |α1|)) ^ l else 0 := by
+    intro l _
+    split_ifs with hsl
+    · rw [abs_mul, mul_assoc]
+      have h1 := lin_pow_coeff_abs (-(24 * c * a2 * α)) (24 * c * a2 * α1) l s M hM
+      rw [hr] at h1
+      exact mul_le_mul (choose32_abs_le l) h1 (by positivity) (by norm_num)
+    · rw [lin_pow_coeff_zero _ _ l s (by omega)]; simp
+  exact abs_sum_ite_bound _ _ S s _ (by positivity) hterm
 
 end ThreeTen
 end DirichletDivisor
