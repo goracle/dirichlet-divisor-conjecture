@@ -180,6 +180,14 @@ Think of the lens as a thin curved sliver along the hyperbola $ab=N$, where the 
 
 So $W$ is a dial: turn it up and the position side costs more, turn it down and the dual side costs more. Along the **diagonal** $a\approx b\approx\sqrt N$ the curve is flattest (curvature radius $\approx\sqrt N$), so on a dual block of length $K$ the phase $2\sqrt{Nnk}$ bends only slowly and one needs many Taylor terms (degree $\ge 6$ to hit $3/10$) before a block looks polynomial. Away from the diagonal the curve bends faster, blocks are shorter but low-degree. The 3/10 plan sets the dial for the **column end** $a\approx Y$, where the dual is short and cubic tools suffice. Near the diagonal the same dial setting leaves $N^{2/5}$ dual pairs (cut cells), $N^{1/10}$ more than the budget, and the cubic toolbox cannot compress them. The barrier is therefore: **a flat curve needs high-degree phase sums, and the toolbox stops at degree 3.**
 
+### Follow-up: structural routes around degree 6 (both priced, neither closes)
+
+1. **Change of variables $(u,v)=(n+k,n-k)$.** The dual phase is $\tfrac{\sqrt N}2\sqrt{u^2-v^2}$: in $v$ it is quadratic with coefficient $\sqrt N/(4u)$ plus a quartic $\sqrt N v^4/(16u^3)$. At $X=N^{2/5}$ ($u\approx N^{1/5}$) the quartic stays $\le1$ only for $|v|\le N^{1/40}$, so one needs $N^{7/40}$ windows per $u$: total $N^{3/8}$. Worse than the $d=4$ table ($0.3545$).
+2. **Single-variable phase.** The dual phase depends only on $m=nk$: $\sum_m D_{\rm bal}(m)\,e(2\sqrt{Nm})$. In $m$-windows of length $J=N^{0.225}$ the phase is cubic, so Hiary's cubic applies, but the weight $D_{\rm bal}$ (balanced divisor count) is arithmetic. Writing $nk=m_0+\rho_n+ni$, each $n$ gives a cubic in $i$ with coefficients keyed by $(n,\rho_n=-m_0\bmod n)$; there are $N^{1/5}$ values of $n$ per window and $N^{0.175}$ windows, again $N^{3/8}$. Aggregating over $n$ needs structure in $(n,\rho_n)$; `old_notes/4-15_q1_q2_phase_aggregation.md` found none (full-occupancy, distinct keys).
+3. **Degree-6 evaluator.** Hiary §4.3's table is exactly the degree-$d$ Li table already priced above ($K^{d(d-1)/2}$ keys); it is not polylog without that table, and the table size is what produces $9/28$. A polylog degree-6 evaluator would be new mathematics (no reciprocity iteration is known past degree 2-3).
+
+**Remaining exponent:** $9/28$ (table route), $3/140$ above target. The sharp open question is now: can the table of degree-$d$ keys be shrunk using the one-parameter ($m_0$) / two-parameter ($n,\rho_n$) families that actually occur, instead of the full $K^{d(d-1)/2}$ box?
+
 ## 8. Order of attack
 
 1. Middle-mode items 1–3 (the only real research risk; everything else is engineering).
