@@ -147,6 +147,30 @@ A grep confirms that `FrequencyLocalized.lean` is the only file importing the hi
 
 **Consequences for the plan.** (1) "Forest done" means only the $m\le P$ charge. (2) WP1 must state the lens split with the cut residual as an explicit named piece (do not claim exact error 0, cost $N^{3/10}$). (3) The end-to-end theorem is not provable at $3/10$ until this item closes; the unconditional fallback is the known $N^{1/3}$ (Sladkey). (4) Not a Lean task: do not formalize `lens_branch_small` or R2.
 
+### Frequency-localized attack on the cut cells: result (bookkeeping, no proof)
+
+**Reformulation.** Localize the lens weight $(N-ab)_+$ in frequency/position. High modes live on the window $0<N-ab\le W$ (evaluate by factoring the $W$ integers $m\in(N-W,N]$, cost $W$, same mechanism as the high band). The smooth remainder is a 2D Poisson sum over dual pairs $(n,k)$ with $nk\lesssim M=N/W^2$ (dual sector $P<nk\le M$, $1\le b/a\le Q$ in the notes' older language). So "cut cells" $\leftrightarrow$ (window $W$, dual length $M$) trade-off, and every localized evaluator is a price for the balanced dual sum $\sum_{nk\sim X} e(2\sqrt{Nnk})$. This is not a new route; it is the R2/Li route read in position/frequency terms, and the cut-to-dual *identity* is still the missing theorem (R2 as stated is false, see above). Only the cost side is settled below.
+
+**Cost model.** On a block of length $K$ in the dual, with $A_\nu\ll\sqrt N X^{(1-\nu)/2}K^\nu$: a degree-$d$ Li table costs $K^{d(d-1)/2}(1+A_d)$ keys, blocks $X/K$, residual $A_{d+1}\le1$. Optimizing $K$ (script: scratchpad `tab.py`, exponents of $N$, $X=N^x$):
+
+| $x$ | $d=4$ | $d=5$ | $d=6$ |
+|---|---|---|---|
+| $4/15$ | 0.2600 | 0.2479 | 0.2500 |
+| $0.30$ | 0.2800 | 0.2750 | 0.2813 |
+| $1/3$ | 0.3030 | 0.3030 | 0.3125 |
+| $5/14$ | **0.3214 = 9/28** | 0.3247 | 0.3348 |
+| $0.40$ | **0.3545 = 39/110** | 0.3636 | 0.3750 |
+
+Rebalancing $W=N^w$ against $M=N/W^2$ with the $d=4$ price $N^{1/22}M^{17/22}$ gives exactly $w=9/28$. So $9/28$ is the optimum of the whole frequency-localized family, not an artifact of one parameter choice. Shells with $x\le 0.33$ price below $3/10$ ($d=5$: cost $10x/11$); the dual support of the lens reaches $5/14>0.33$, so the shortfall sits in the shells $0.33<x\le5/14$.
+
+**Audit flag.** The $29/96$ in `old_notes/3-10_lens_partition.md` §10.5 does not reproduce: at $X=N^{1/3}$ the $d=5$ table with $A_6\le1$ costs $\max(10k,\,x-k)=10/33$ ($K=N^{1/33}$), since $A_5<1$ there. The conclusion (a fixed loss over $3/10$) is unchanged.
+
+**What would close it.** Position-space windows: around $a_0=\sqrt{N/S}$ (slope band $S$) the phase $hN/(a_0+t)$ has $t^\nu$-coefficient $c_\nu=hN^{(1-\nu)/2}S^{(\nu+1)/2}$. If degree $\nu-1$ polynomial phases could be summed in polylog time per window, band $S$ costs $N^{1/(2\nu)}S^{1/(2\nu)}H^{1+1/\nu}$ with $H(S)=\sqrt{N/S}/W$, worst at $S=1$ (the diagonal), and the rebalanced exponent is
+$$w_\nu=\frac{\nu+2}{2(2\nu+1)}:\quad \nu=4:\ \tfrac13,\ \ \nu=5:\ \tfrac7{22},\ \ \nu=6:\ \tfrac4{13}\approx0.3077,\ \ \nu=7:\ \tfrac3{10}\ \text{exactly}.$$
+So a polylog evaluator for **degree-6 polynomial exponential sums** (with the usual precomputation budget $\le N^{3/10}$) would reach $3/10$ on the whole lens with the existing window mechanism. Degree 2 (theta/Gauss reciprocity) and degree 3 (Hiary/`Cubic*`, `Lemma55*`) are what the project has; degrees 4-6 are not known in polylog time (Li tables are the $K^{d(d-1)/2}$ substitute, priced above). Near-diagonal wedge $|a-b|\le N^{3/8}h^{-1/4}$ is an incomplete Gauss sum evaluable in polylog, but it contains only $N^{5/24}$ hull vertices, so it removes nothing.
+
+**Remaining exponent.** Rigorous-conditional best: $9/28$ ($3/140$ over $3/10$), conditional on the R2-type identity and the $hS$ remainder estimates. $3/10$ needs either an $N^{1/10}$ compression of the balanced dual sum on shells $x\in(0.33,5/14]$, or polylog evaluators for degree-6 phase sums. No such tool is in the frequency-localization toolbox; no Lean lemma is started because there is nothing sound to state yet (the identity it would rest on is the open item above).
+
 ## 8. Order of attack
 
 1. Middle-mode items 1–3 (the only real research risk; everything else is engineering).
