@@ -170,5 +170,123 @@ theorem moment_coeff_bits (a k W : ℝ) (p r : ℕ) (ha0 : 0 ≤ a) (hk0 : 0 ≤
       _ = 2 ^ (p * r + p + 1 + (2 * p + 2) * r) := (pow_add _ _ _).symm
       _ ≤ 2 ^ ((2 * p + 2) * (r + 1) + p * r + 1) := pow_le_pow_right₀ (by norm_num) (by nlinarith)
 
+/-- Parameter sizes at a moment call: `β > 0`, `1/β ≤ 2^p`, `β, |α|, |xa|, |xb| ≤ 2^p`. -/
+structure MomSize (p : ℕ) (α β xa xb : ℝ) : Prop where
+  pos : 0 < β
+  inv : 1 / β ≤ 2 ^ p
+  beta : β ≤ 2 ^ p
+  alpha : |α| ≤ 2 ^ p
+  xa_le : |xa| ≤ 2 ^ p
+  xb_le : |xb| ≤ 2 ^ p
+
+/-- The three derived sizes `a, k, W ≤ 2^(2p+3)` for the moment ledger of a shift call. -/
+theorem MomSize.shift_sizes {p : ℕ} {α β xa xb : ℝ} (h : MomSize p α β xa xb) :
+    (|α - 2 * β * xa| + |(-1 : ℝ)|) / (2 * β) ≤ 2 ^ (3 * p + 3) ∧
+    1 / (4 * Real.pi * β) ≤ 2 ^ (3 * p + 3) ∧ |xb - xa| ≤ 2 ^ (3 * p + 3) := by
+  have hp := Real.pi_gt_three
+  have h2 : (1 : ℝ) ≤ 2 ^ p := one_le_pow₀ (by norm_num)
+  have hβ := h.pos
+  have e8 : (2 : ℝ) ^ (3 * p + 3) = 8 * (2 ^ p * 2 ^ p * 2 ^ p) := by
+    rw [show 3 * p + 3 = (p + p + p) + 3 by ring, pow_add, pow_add, pow_add]; norm_num; ring
+  have hnum : |α - 2 * β * xa| + |(-1 : ℝ)| ≤ 4 * (2 ^ p * 2 ^ p) := by
+    have h1 : |α - 2 * β * xa| ≤ |α| + 2 * β * |xa| := by
+      calc _ ≤ |α| + |2 * β * xa| := abs_sub _ _
+        _ = _ := by rw [abs_mul, abs_mul, abs_of_pos hβ]; norm_num
+    have h3 : β * |xa| ≤ 2 ^ p * 2 ^ p := mul_le_mul h.beta h.xa_le (abs_nonneg _) (by positivity)
+    have := h.alpha
+    simp only [abs_neg, abs_one]
+    nlinarith
+  refine ⟨?_, ?_, ?_⟩
+  · rw [div_le_iff₀ (by positivity), e8]
+    have hinv : 1 ≤ 2 ^ p * β := by
+      have := h.inv; rw [div_le_iff₀ hβ] at this; linarith
+    nlinarith [mul_pos hβ hβ]
+  · have : 1 / (4 * Real.pi * β) ≤ 1 / β := by
+      apply one_div_le_one_div_of_le hβ; nlinarith
+    refine this.trans (h.inv.trans ?_)
+    exact pow_le_pow_right₀ (by norm_num) (by omega)
+  · have : |xb - xa| ≤ 2 ^ p + 2 ^ p := (abs_sub _ _).trans (add_le_add h.xb_le h.xa_le)
+    refine this.trans ?_
+    calc (2 : ℝ) ^ p + 2 ^ p = 2 ^ (p + 1) := by rw [pow_succ]; ring
+      _ ≤ _ := pow_le_pow_right₀ (by norm_num) (by omega)
+
+theorem MomSize.refl_sizes {p : ℕ} {α β xa xb : ℝ} (h : MomSize p α β xa xb) :
+    (|2 * β * xb - α| + |(-1 : ℝ)|) / (2 * β) ≤ 2 ^ (3 * p + 3) := by
+  have h2 : (1 : ℝ) ≤ 2 ^ p := one_le_pow₀ (by norm_num)
+  have hβ := h.pos
+  have e8 : (2 : ℝ) ^ (3 * p + 3) = 8 * (2 ^ p * 2 ^ p * 2 ^ p) := by
+    rw [show 3 * p + 3 = (p + p + p) + 3 by ring, pow_add, pow_add, pow_add]; norm_num; ring
+  have h1 : |2 * β * xb - α| ≤ 2 * β * |xb| + |α| := by
+    calc _ ≤ |2 * β * xb| + |α| := abs_sub _ _
+      _ = _ := by rw [abs_mul, abs_mul, abs_of_pos hβ]; norm_num
+  have h3 : β * |xb| ≤ 2 ^ p * 2 ^ p := mul_le_mul h.beta h.xb_le (abs_nonneg _) (by positivity)
+  have hnum : |2 * β * xb - α| + |(-1 : ℝ)| ≤ 4 * (2 ^ p * 2 ^ p) := by
+    have := h.alpha
+    simp only [abs_neg, abs_one]
+    nlinarith
+  rw [div_le_iff₀ (by positivity), e8]
+  have hinv : 1 ≤ 2 ^ p * β := by
+    have := h.inv; rw [div_le_iff₀ hβ] at this; linarith
+  nlinarith [mul_pos hβ hβ]
+
+theorem xmomentShiftErr_leaf (η α β c K xa xb : ℝ) (j r R m p : ℕ) (h : MomSize p α β xa xb)
+    (hr : r ≤ 2 ^ (3 * p + 3)) :
+    ∃ E EA : ℝ, E ≤ 2 ^ ((2 * (3 * p + 3) + 2) * (r + 1) + (3 * p + 3) * r + 1) ∧
+      EA ≤ 2 ^ ((2 * (3 * p + 3) + 2) * (r + 1) + (3 * p + 3) * r + 1) ∧
+      CMono (fun e eA => xmomentShiftErr η α β c K xa xb e eA j r R m) E EA := by
+  obtain ⟨ha, hk, hW⟩ := h.shift_sizes
+  set P := 3 * p + 3
+  have hβ := h.pos
+  have hp := Real.pi_pos
+  have ha0 : 0 ≤ (|α - 2 * β * xa| + |(-1 : ℝ)|) / (2 * β) := by positivity
+  have hk0 : 0 ≤ 1 / (4 * Real.pi * β) := by positivity
+  have hW1 : (1 : ℝ) ≤ 2 ^ P := one_le_pow₀ (by norm_num)
+  obtain ⟨b1, b2⟩ := moment_coeff_bits _ _ (2 ^ P) P r ha0 hk0 hW1 ha hk le_rfl hr
+  exact ⟨_, _, b1.trans (pow_le_pow_right₀ (by norm_num) (by omega)), b2, xmomentShiftErr_cmono η α β c K xa xb j r R m hβ (2 ^ P) hW1 hW _ _ rfl rfl⟩
+
+theorem xmomentReflErr_leaf (η α β c K xa xb : ℝ) (j r R m p : ℕ) (h : MomSize p α β xa xb)
+    (hr : r ≤ 2 ^ (3 * p + 3)) :
+    ∃ E EA : ℝ, E ≤ 2 ^ ((2 * (3 * p + 3) + 2) * (r + 1) + (3 * p + 3) * r + 1) ∧
+      EA ≤ 2 ^ ((2 * (3 * p + 3) + 2) * (r + 1) + (3 * p + 3) * r + 1) ∧
+      CMono (fun e eA => xmomentReflErr η α β c K xa xb e eA j r R m) E EA := by
+  obtain ⟨_, hk, hW⟩ := h.shift_sizes
+  have ha := h.refl_sizes
+  set P := 3 * p + 3
+  have hβ := h.pos
+  have hp := Real.pi_pos
+  have ha0 : 0 ≤ (|2 * β * xb - α| + |(-1 : ℝ)|) / (2 * β) := by positivity
+  have hk0 : 0 ≤ 1 / (4 * Real.pi * β) := by positivity
+  have hW1 : (1 : ℝ) ≤ 2 ^ P := one_le_pow₀ (by norm_num)
+  obtain ⟨b1, b2⟩ := moment_coeff_bits _ _ (2 ^ P) P r ha0 hk0 hW1 ha hk le_rfl hr
+  exact ⟨_, _, b1.trans (pow_le_pow_right₀ (by norm_num) (by omega)), b2,
+    xmomentReflErr_cmono η α β c K xa xb j r R m hβ (2 ^ P) hW1 hW _ _ rfl rfl⟩
+
+theorem qampErr_leaf (lam : ℂ) (a0 a1 a2 q0 q1 q2 c K xa xb η : ℝ) (j R m p cl : ℕ) (hlam : ‖lam‖ ≤ 2 ^ cl)
+    (h1 : q2 + a2 < 0 → MomSize p (q1 + a1) (-(q2 + a2)) xa xb)
+    (h2 : 0 < q2 + a2 → MomSize p (-(q1 + a1)) (q2 + a2) xa xb)
+    (h3 : ¬ q2 + a2 < 0 → ¬ 0 < q2 + a2 → MomSize p (q1 + a1) (-(-η)) xa xb) :
+    ∃ E EA : ℝ, E ≤ 2 ^ (cl + (2 * (3 * p + 3) + 3)) ∧ EA ≤ 2 ^ (cl + (2 * (3 * p + 3) + 3)) ∧
+      CMono (fun e eA => qampErr lam a0 a1 a2 q0 q1 q2 c K xa xb e eA η j R m) E EA := by
+  set Eb : ℝ := 2 ^ (2 * (3 * p + 3) + 3) with hEb
+  have hm : ∀ (E : ℝ), E ≤ 2 ^ ((2 * (3 * p + 3) + 2) * (0 + 1) + (3 * p + 3) * 0 + 1) → E ≤ Eb :=
+    fun E hE => hE.trans (pow_le_pow_right₀ (by norm_num) (by omega))
+  have L1 : q2 + a2 < 0 → CMono (fun e eA => xmomentShiftErr 0 (q1 + a1) (-(q2 + a2)) c K xa xb e eA j 0 R m) Eb Eb :=
+    fun hq => by
+      obtain ⟨E, EA, hE, hEA, hc⟩ := xmomentShiftErr_leaf 0 (q1 + a1) (-(q2 + a2)) c K xa xb j 0 R m p (h1 hq) (Nat.zero_le _)
+      exact hc.mono_bound (hm E hE) (hm EA hEA)
+  have L2 : 0 < q2 + a2 → CMono (fun e eA => xmomentReflErr 0 (-(q1 + a1)) (q2 + a2) (-c) K xa xb e eA j 0 R m) Eb Eb :=
+    fun hq => by
+      obtain ⟨E, EA, hE, hEA, hc⟩ := xmomentReflErr_leaf 0 (-(q1 + a1)) (q2 + a2) (-c) K xa xb j 0 R m p (h2 hq) (Nat.zero_le _)
+      exact hc.mono_bound (hm E hE) (hm EA hEA)
+  have L3 : ¬ q2 + a2 < 0 → ¬ 0 < q2 + a2 →
+      CMono (fun e eA => xmomentShiftErr 0 (q1 + a1) (-(-η)) c K xa xb e eA j 0 R m) Eb Eb :=
+    fun u v => by
+      obtain ⟨E, EA, hE, hEA, hc⟩ := xmomentShiftErr_leaf 0 (q1 + a1) (-(-η)) c K xa xb j 0 R m p (h3 u v) (Nat.zero_le _)
+      exact hc.mono_bound (hm E hE) (hm EA hEA)
+  have hC := qampErr_cmono lam a0 a1 a2 q0 q1 q2 c K xa xb η j R m Eb Eb L1 L2 L3
+  have hb : ‖lam‖ * Eb ≤ 2 ^ (cl + (2 * (3 * p + 3) + 3)) := by
+    rw [pow_add]; exact mul_le_mul_of_nonneg_right hlam (by positivity)
+  exact ⟨_, _, hb, hb, hC⟩
+
 end ThreeTen
 end DirichletDivisor
