@@ -32,5 +32,7 @@ Source: D. Li, arXiv 2609.29949 (Theorem 1: randomized, `D(N)` exactly in `N^{9/
 
 - `TableBuild.lean` (Section 5 table construction, structural): `momT_eq_dft` (the moment table entry is the length-`K` DFT of `v_k=(k/K)^r e(q₂..q₄ terms)`), `tableKeySet`/`card_tableKeySet` (`K^5|Q|(d+1)` transforms), `tableTicks` with `tableTicks_le` (`≤ 2L^w K^6|Q|(d+1)` when each DFT costs `≤ L^w K`), the restricted fourth-residue set `q4Set` (`card ≤ min(K⁴, 4+CK⁴)`, `q4_residue_mem` covering lemma from `|q₄−α₄|≤1`, `α₄∈[-CK⁴,0]`), and `tableTicks_q4_le` giving exactly the shape of `BlockCost.htc` (`≤ 8(L^w)² K⁶ min(K⁴,1+A_X)`). Still assumed: the DFT subroutine cost `cD ≤ L^w K` (Bluestein/FFT complexity, bits), and `C K⁴ ≤ 2A_X`, `α₄` bound `(5/64)√N X^{-3/2}K⁴` (paper eq. (15)).
 
+- `FourthCoeff.lean`: `choose_half_four` (`C(1/2,4) = -5/128`) and `alpha4_le` (paper eq. (15): `(5/64)√(NaB)(K/B)^4 ≤ (5/64)√N X^{-3/2}K^4` for `a ≤ B`, `X ≤ aB`), the input for the restricted residue set `q4Set`.
+
 ## Suggested next (not started)
 Gap 1 piece by piece: (a) polynomial-block lemma `|W(a(B+Kt)) − P(t)| ≤ 2^{-p}` from `Bernstein`+`ChebCoeff`; (b) the table identity (11) as a finite-sum identity (purely algebraic); (c) a `BlockOracle` structure with error `ε` replacing exact `hbo`, feeding `Ehank`-style budget.
