@@ -236,5 +236,36 @@ theorem affine_poly_in_k (b : ℕ → ℝ) (S : ℕ) (u v : ℝ) :
       _ = S := mul_one S
   · simp [P, L, Polynomial.eval_finsetSum]
 
+/-- **Taylor in `k`**: `C (1 − (τ0 + τ1 k))^a` agrees on `k ≤ M` with a real polynomial in `k` of degree
+`≤ S`, up to `|C| (A r)^{S+1}/(1 − A r)` where `r` bounds `|τ0 + τ1 k|`. -/
+theorem power_affine_poly (C a τ0 τ1 r : ℝ) (S M : ℕ) (hr : r < 1) (hA : max |a| 1 * r < 1)
+    (ht : ∀ k ∈ Finset.range (M + 1), |τ0 + τ1 * (k : ℝ)| ≤ r) :
+    ∃ Q : Polynomial ℝ, Q.natDegree ≤ S ∧ ∀ k ∈ Finset.range (M + 1),
+      |C * (1 - (τ0 + τ1 * (k : ℝ))) ^ a - Q.eval (k : ℝ)| ≤
+        |C| * ((max |a| 1 * r) ^ (S + 1) / (1 - max |a| 1 * r)) := by
+  obtain ⟨Q, hQd, hQe⟩ := affine_poly_in_k (fun j => C * Ring.choose a j) S (-τ0) (-τ1)
+  refine ⟨Q, hQd, fun k hk => ?_⟩
+  rw [hQe k]
+  have hx : |(-(τ0 + τ1 * (k : ℝ)))| ≤ r := by rw [abs_neg]; exact ht k hk
+  have hx1 : |(-(τ0 + τ1 * (k : ℝ)))| < 1 := lt_of_le_of_lt hx hr
+  have hAx : max |a| 1 * |(-(τ0 + τ1 * (k : ℝ)))| < 1 :=
+    lt_of_le_of_lt (mul_le_mul_of_nonneg_left hx (le_trans zero_le_one (le_max_right _ _))) hA
+  have h := binomReal_tail a _ hx1 hAx S
+  have hmono : (max |a| 1 * |(-(τ0 + τ1 * (k : ℝ)))|) ^ (S + 1) /
+      (1 - max |a| 1 * |(-(τ0 + τ1 * (k : ℝ)))|) ≤
+      (max |a| 1 * r) ^ (S + 1) / (1 - max |a| 1 * r) := by
+    have hm0 : 0 ≤ max |a| 1 := le_trans zero_le_one (le_max_right _ _)
+    have h0 : 0 ≤ max |a| 1 * |(-(τ0 + τ1 * (k : ℝ)))| := by positivity
+    have hle : max |a| 1 * |(-(τ0 + τ1 * (k : ℝ)))| ≤ max |a| 1 * r := mul_le_mul_of_nonneg_left hx hm0
+    have hr0 : 0 ≤ r := (abs_nonneg _).trans hx
+    exact div_le_div₀ (pow_nonneg (by positivity) _) (pow_le_pow_left₀ h0 hle _) (by linarith) (by linarith)
+  have e1 : ∑ j ∈ Finset.range (S + 1), C * Ring.choose a j * (-τ0 + -τ1 * (k : ℝ)) ^ j =
+      C * ∑ j ∈ Finset.range (S + 1), Ring.choose a j * (-(τ0 + τ1 * (k : ℝ))) ^ j := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [show (-τ0 + -τ1 * (k : ℝ)) = -(τ0 + τ1 * (k : ℝ)) by ring]; ring
+  rw [e1, show 1 - (τ0 + τ1 * (k : ℝ)) = 1 + -(τ0 + τ1 * (k : ℝ)) by ring, ← mul_sub, abs_mul]
+  exact mul_le_mul_of_nonneg_left (h.trans hmono) (abs_nonneg _)
+
 end ThreeTen
 end DirichletDivisor
