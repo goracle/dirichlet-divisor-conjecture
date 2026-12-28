@@ -254,5 +254,108 @@ theorem ktErr_coef_bound (τ : ℝ) (t : KTd) (q0 q1 q2 c K xa xb δ η : ℝ) (
     exact winSz3_window_le τ t.γ t.b1 t.b2 q1 q2 _ η δ xa xb xa xb _ hτ le_rfl hxab le_rfl Bq hq2 hη hB1 hB3
       Γ Bβ B1 B2 bmax hγ (by rw [hb0, abs_zero]; exact (abs_nonneg _).trans hβ) hb1 hb2 (hband3 hn hβn)
 
+theorem termBands_hband (τ : ℝ) (t : KTd) (xa xb : ℝ) (bmax : ℕ) (hb : TermBands t xa xb bmax) :
+    (0 < t.β → ∀ i < (csOf τ).W * NOf t.u0 t.β xa xb,
+      (nOf t.u0 t.β xa + ((i / (csOf τ).W : ℕ) : ℤ)).natAbs ≤ bmax) ∧
+    (¬ 0 < t.β → t.β < 0 → ∀ i < (csOf τ).W * NOf (-t.u0) (-t.β) xa xb,
+      (nOf (-t.u0) (-t.β) xa + ((i / (csOf τ).W : ℕ) : ℤ)).natAbs ≤ bmax) ∧
+    (¬ 0 < t.β → ¬ t.β < 0 → (⌊t.u0 + 1 / 2⌋).natAbs ≤ bmax) := by
+  have hbd : ∀ (u β : ℝ), (nOf u β xa).natAbs + NOf u β xa xb ≤ bmax →
+      ∀ i < (csOf τ).W * NOf u β xa xb, (nOf u β xa + ((i / (csOf τ).W : ℕ) : ℤ)).natAbs ≤ bmax := by
+    intro u β hb i hi
+    have : i / (csOf τ).W < NOf u β xa xb := Nat.div_lt_of_lt_mul hi
+    have h := Int.natAbs_add_le (nOf u β xa) ((i / (csOf τ).W : ℕ) : ℤ)
+    simp only [Int.natAbs_natCast] at h
+    omega
+  exact ⟨fun hp => hbd _ _ (hb.1 hp), fun hp hn => hbd _ _ (hb.2.1 hn), fun hp hn => hb.2.2 (by linarith [not_lt.1 hp, not_lt.1 hn])⟩
+
+/-- Per-level `S` (depends on the level's `τ'`). -/
+noncomputable def levelS (s0 : RecipState) (n0 : ℕ) (l : ℕ) (δ q1 q2 η Bq B1 B2 xa xb : ℝ) (bmax : ℕ) : ℝ :=
+  winSzBound |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| δ (Real.sqrt n0 / 2) (|s0.2.1| * n0)
+    (rhoP (alphaBound q1 q2 η B1 B2 (max |xa| |xb|)) Bq (xb - xa)) bmax
+
+theorem levelS_nonneg (s0 : RecipState) (n0 : ℕ) (l : ℕ) (δ q1 q2 η Bq B1 B2 xa xb : ℝ) (bmax : ℕ)
+    (hl : 0 < |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) :
+    0 ≤ levelS s0 n0 l δ q1 q2 η Bq B1 B2 xa xb bmax := by
+  unfold levelS winSzBound
+  have h := mordellCoeffAmp_nonneg (2 * |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) δ
+  have hs : 0 ≤ 2 / Real.sqrt (2 * |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) := by positivity
+  positivity
+
+/-- **Schedule remainder coefficient bound** with explicit `A = M · Σ_l S_l`. -/
+theorem schedRemErr_coef_bound (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa xb δ η : ℝ) (j R m : ℕ)
+    (Bq B1 B2 M : ℝ) (hxab : xa ≤ xb) (hδ : 0 < δ) (hL : 0 < schedLens s0 n0 L)
+    (hη : η ≠ 0) (hB3 : 1 / |η| ≤ Bq)
+    (hq1 : ∀ l < L, q2 + (lvTerm1 s0 n0 l).b2 ≠ 0 ∧ 1 / |q2 + (lvTerm1 s0 n0 l).b2| ≤ Bq)
+    (hq2 : ∀ l < L, q2 + (lvTerm2 s0 l).b2 ≠ 0 ∧ 1 / |q2 + (lvTerm2 s0 l).b2| ≤ Bq)
+    (hB1 : ∀ l < L, l * ((|s0.2.1| * n0) * n0 / 2) + (n0 + 1) * (|s0.2.1| * n0) ≤ B1)
+    (hB2 : ∀ l < L, l * ((|s0.2.1| * n0) ^ 2 * n0 / 2) ≤ B2)
+    (hM3 : 1 ≤ M)
+    (hM1 : ∀ l < L, (0 < (lvTerm1 s0 n0 l).β →
+        (((csOf |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|).W *
+          NOf (lvTerm1 s0 n0 l).u0 (lvTerm1 s0 n0 l).β xa xb : ℕ) : ℝ) ≤ M) ∧
+      (¬ 0 < (lvTerm1 s0 n0 l).β → (lvTerm1 s0 n0 l).β < 0 →
+        (((csOf |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|).W *
+          NOf (-(lvTerm1 s0 n0 l).u0) (-(lvTerm1 s0 n0 l).β) xa xb : ℕ) : ℝ) ≤ M))
+    (hM2 : ∀ l < L, (0 < (lvTerm2 s0 l).β →
+        (((csOf |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|).W *
+          NOf (lvTerm2 s0 l).u0 (lvTerm2 s0 l).β xa xb : ℕ) : ℝ) ≤ M) ∧
+      (¬ 0 < (lvTerm2 s0 l).β → (lvTerm2 s0 l).β < 0 →
+        (((csOf |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|).W *
+          NOf (-(lvTerm2 s0 l).u0) (-(lvTerm2 s0 l).β) xa xb : ℕ) : ℝ) ≤ M)) :
+    CoefLe (fun e eA => schedRemErr s0 n0 L q0 q1 q2 c K xa xb e eA δ η j R m)
+      (L * ((M * ∑ l ∈ range L, levelS s0 n0 l δ q1 q2 η Bq B1 B2 xa xb
+          ⌈(2 * n0 + 2) + 3 * (|s0.2.1| * n0) * (|xa| + |xb|) + 4⌉₊) +
+        (M * ∑ l ∈ range L, levelS s0 n0 l δ q1 q2 η Bq B1 B2 xa xb
+          ⌈(2 * n0 + 2) + 3 * (|s0.2.1| * n0) * (|xa| + |xb|) + 4⌉₊)))
+      (L * (2 * (M * ∑ l ∈ range L, levelS s0 n0 l δ q1 q2 η Bq B1 B2 xa xb
+          ⌈(2 * n0 + 2) + 3 * (|s0.2.1| * n0) * (|xa| + |xb|) + 4⌉₊) +
+        2 * (M * ∑ l ∈ range L, levelS s0 n0 l δ q1 q2 η Bq B1 B2 xa xb
+          ⌈(2 * n0 + 2) + 3 * (|s0.2.1| * n0) * (|xa| + |xb|) + 4⌉₊))) := by
+  set bmax : ℕ := ⌈(2 * n0 + 2) + 3 * (|s0.2.1| * n0) * (|xa| + |xb|) + 4⌉₊ with hbmax
+  set A : ℝ := M * ∑ l ∈ range L, levelS s0 n0 l δ q1 q2 η Bq B1 B2 xa xb bmax with hA
+  have hM0 : 0 ≤ M := by linarith
+  have hτl : ∀ l < L, 0 < |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| := fun l hl => by
+    have := tau_lower s0 n0 L l hl hL
+    rcases (abs_nonneg ((schedLevel (schedStates s0 l)).τ' (schedStates s0 l))).lt_or_eq with h | h
+    · exact h
+    · rw [← h] at this; simp at this; linarith
+  have hSl : ∀ l < L, M * levelS s0 n0 l δ q1 q2 η Bq B1 B2 xa xb bmax ≤ A := fun l hl => by
+    rw [hA]
+    apply mul_le_mul_of_nonneg_left _ hM0
+    exact Finset.single_le_sum (f := fun l => levelS s0 n0 l δ q1 q2 η Bq B1 B2 xa xb bmax)
+      (fun i hi => levelS_nonneg s0 n0 i δ q1 q2 η Bq B1 B2 xa xb bmax (hτl i (Finset.mem_range.1 hi)))
+      (Finset.mem_range.2 hl)
+  have key : ∀ l < L, ∀ (t : KTd), (|t.u0| ≤ 2 * n0 + 2 ∧ |t.β| ≤ |s0.2.1| * n0) →
+      ‖t.γ‖ ≤ Real.sqrt n0 / 2 → |t.b1| ≤ B1 → |t.b2| ≤ B2 →
+      q2 + t.b2 ≠ 0 → 1 / |q2 + t.b2| ≤ Bq →
+      (0 < t.β → (((csOf |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|).W *
+          NOf t.u0 t.β xa xb : ℕ) : ℝ) ≤ M) →
+      (¬ 0 < t.β → t.β < 0 → (((csOf |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|).W *
+          NOf (-t.u0) (-t.β) xa xb : ℕ) : ℝ) ≤ M) →
+      CoefLe (fun e eA => ktErr |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| t q0 q1 q2 c K xa xb e eA δ η j R m)
+        A (2 * A) := by
+    intro l hl t ht hγ hb1 hb2 hq hB hm1 hm2
+    have hbands := termBands_of_bounds t xa xb _ _ hxab ht.1 ht.2
+    have hh := termBands_hband |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| t xa xb _ hbands
+    have := ktErr_coef_bound |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| t q0 q1 q2 c K xa xb δ η j R m
+      Bq (Real.sqrt n0 / 2) (|s0.2.1| * n0) B1 B2 M bmax (hτl l hl) hδ hxab hq hη hB hB3 hγ ht.2 hb1 hb2
+      hm1 hm2 hM3 hh.1 hh.2.1 hh.2.2
+    have h0 := hSl l hl
+    unfold levelS at h0
+    exact this.mono h0 (by linarith)
+  have hΓ : ∀ l < L, ‖(lvTerm1 s0 n0 l).γ‖ ≤ Real.sqrt n0 / 2 ∧ ‖(lvTerm2 s0 l).γ‖ ≤ Real.sqrt n0 / 2 :=
+    fun l hl => lvTerm_gamma_le s0 n0 l _ (prefix_abs_le s0 n0 l
+      (lt_of_lt_of_le hL (schedLens_antitone s0 n0 hl.le)))
+  refine schedRemErr_coef_sized s0 n0 L q0 q1 q2 c K xa xb δ η j R m A ?_
+  intro l hl
+  have hl' := Finset.mem_range.1 hl
+  have hb := lvTerm_bounds s0 n0 L l hl' hL
+  have hp := lvTerm_phase_le s0 n0 L l hl' hL
+  refine ⟨key l hl' _ hb.1 (hΓ l hl').1 ((hp.1.1).trans (hB1 l hl')) ((hp.1.2).trans (hB2 l hl'))
+    (hq1 l hl').1 (hq1 l hl').2 (hM1 l hl').1 (hM1 l hl').2,
+    key l hl' _ hb.2 (hΓ l hl').2 ((hp.2.1).trans (hB1 l hl')) ((hp.2.2).trans (hB2 l hl'))
+    (hq2 l hl').1 (hq2 l hl').2 (hM2 l hl').1 (hM2 l hl').2⟩
+
 end ThreeTen
 end DirichletDivisor
