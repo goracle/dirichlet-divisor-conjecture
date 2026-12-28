@@ -65,10 +65,24 @@ theorem mordellEFxEffectiveErrorBound_le_BE
     have hmono := mordellEntireScheduleFactor_mono (Real.pi * (4 * N + 2) / 3) a0 hw0
       (le_trans hA0 ha0) hcut
     have hδ0 : 0 ≤ δ := by rw [hδ]; positivity
-    have := htail h
+    have ht := htail h
+    have hexp : Real.exp (mordellW ((sn : ℝ) / sd) ((vn : ℝ) / vd)) ≤
+        Real.exp (Real.pi * (4 * N + 2) / 3) := Real.exp_le_exp.mpr hW
+    have hpm : (0 : ℝ) ≤ (1 / 2 : ℝ) ^ m := by positivity
+    have hexp0 := Real.exp_pos (mordellW ((sn : ℝ) / sd) ((vn : ℝ) / vd))
+    have hexp1 := Real.exp_pos (Real.pi * (4 * N + 2) / 3)
+    have htl : 16 / 3 * mordellAmp ((sn : ℝ) / sd) ((vn : ℝ) / vd) *
+        Real.exp (mordellW ((sn : ℝ) / sd) ((vn : ℝ) / vd)) * (1 / 2 : ℝ) ^ m ≤ δ := by
+      refine le_trans ?_ ht
+      have h1 := mul_le_mul ha0 hexp hexp0.le (le_trans hA0 ha0)
+      have h2 := mul_le_mul_of_nonneg_right h1 hpm
+      nlinarith [h2]
     refine le_trans ?_ (le_max_right _ _)
-    rw [hδ] at *
-    nlinarith [mul_le_mul_of_nonneg_left hmono (by positivity : (0 : ℝ) ≤ 1 / 2 ^ p)]
+    subst hδ
+    have hF := mul_le_mul_of_nonneg_left hmono (by positivity : (0 : ℝ) ≤ 1 / 2 ^ p)
+    first
+    | linarith
+    | (unfold mordellEFxEffectiveErrorBound; linarith)
 
 end ThreeTen
 end DirichletDivisor
