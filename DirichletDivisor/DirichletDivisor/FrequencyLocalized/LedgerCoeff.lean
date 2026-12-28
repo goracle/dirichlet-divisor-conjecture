@@ -136,5 +136,39 @@ theorem CMono.congr {f g : ℝ → ℝ → ℝ} {E EA : ℝ} (hf : CMono f E EA)
   rw [h 0 0] at this
   rw [← h e eA]; exact this
 
+/-- Bit size of the moment ledger coefficients: with `a, k, W ≤ 2^p` (and `r ≤ 2^p`),
+`(a+1)(a+kr+1)^r ≤ 2^{(2p+2)(r+1)}` and `(kW^r+k)(a+kr+1)^r ≤ 2^{(2p+2)(r+1)+p r+1}`. -/
+theorem moment_coeff_bits (a k W : ℝ) (p r : ℕ) (ha0 : 0 ≤ a) (hk0 : 0 ≤ k) (hW : 1 ≤ W)
+    (ha : a ≤ 2 ^ p) (hk : k ≤ 2 ^ p) (hW2 : W ≤ 2 ^ p) (hr : r ≤ 2 ^ p) :
+    (a + 1) * (a + k * r + 1) ^ r ≤ 2 ^ ((2 * p + 2) * (r + 1)) ∧
+    (k * W ^ r + k) * (a + k * r + 1) ^ r ≤ 2 ^ ((2 * p + 2) * (r + 1) + p * r + 1) := by
+  have h2 : (1 : ℝ) ≤ 2 ^ p := one_le_pow₀ (by norm_num)
+  have hkr : k * r ≤ 2 ^ p * 2 ^ p := by
+    have : (r : ℝ) ≤ 2 ^ p := by exact_mod_cast hr
+    exact mul_le_mul hk this (by positivity) (by positivity)
+  have hB : a + k * r + 1 ≤ 2 ^ (2 * p + 2) := by
+    have : (2 : ℝ) ^ (2 * p + 2) = 4 * (2 ^ p * 2 ^ p) := by rw [pow_add, two_mul, pow_add]; ring
+    rw [this]; nlinarith
+  have hB0 : 0 ≤ a + k * r + 1 := by positivity
+  have hBr : (a + k * r + 1) ^ r ≤ 2 ^ ((2 * p + 2) * r) := by
+    rw [pow_mul]; exact pow_le_pow_left₀ hB0 hB r
+  have hA : a + 1 ≤ 2 ^ (p + 1) := by rw [pow_succ]; linarith
+  constructor
+  · calc (a + 1) * (a + k * r + 1) ^ r ≤ 2 ^ (p + 1) * 2 ^ ((2 * p + 2) * r) :=
+          mul_le_mul hA hBr (by positivity) (by positivity)
+      _ = 2 ^ (p + 1 + (2 * p + 2) * r) := (pow_add _ _ _).symm
+      _ ≤ 2 ^ ((2 * p + 2) * (r + 1)) := pow_le_pow_right₀ (by norm_num) (by nlinarith)
+  · have hWr : W ^ r ≤ 2 ^ (p * r) := by rw [pow_mul]; exact pow_le_pow_left₀ (by linarith) hW2 r
+    have hk1 : k * W ^ r + k ≤ 2 ^ (p * r + p + 1) := by
+      have : k * W ^ r ≤ 2 ^ p * 2 ^ (p * r) := mul_le_mul hk hWr (by positivity) (by positivity)
+      have h3 : (2 : ℝ) ^ (p * r + p + 1) = 2 * (2 ^ p * 2 ^ (p * r)) := by
+        rw [pow_succ, pow_add]; ring
+      have h4 : (1 : ℝ) ≤ 2 ^ (p * r) := one_le_pow₀ (by norm_num)
+      nlinarith
+    calc (k * W ^ r + k) * (a + k * r + 1) ^ r ≤ 2 ^ (p * r + p + 1) * 2 ^ ((2 * p + 2) * r) :=
+          mul_le_mul hk1 hBr (by positivity) (by positivity)
+      _ = 2 ^ (p * r + p + 1 + (2 * p + 2) * r) := (pow_add _ _ _).symm
+      _ ≤ 2 ^ ((2 * p + 2) * (r + 1) + p * r + 1) := pow_le_pow_right₀ (by norm_num) (by nlinarith)
+
 end ThreeTen
 end DirichletDivisor
