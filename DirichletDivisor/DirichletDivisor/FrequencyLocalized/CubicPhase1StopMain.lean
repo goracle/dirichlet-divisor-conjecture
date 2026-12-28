@@ -7,6 +7,7 @@ public import DirichletDivisor.FrequencyLocalized.CubicPhase1Params
 public import DirichletDivisor.FrequencyLocalized.QuadPhase1Hand
 public import DirichletDivisor.FrequencyLocalized.QuadPhase1TableForm
 public import DirichletDivisor.FrequencyLocalized.CubicPhase1Stop2
+public import DirichletDivisor.FrequencyLocalized.QuadPhase1NearData
 
 @[expose] public section
 
@@ -368,6 +369,208 @@ theorem phase1_edge0_error (G₀ : ℝ → ℂ) (hG : Continuous G₀) (B : ℝ)
   have hl : 2 ^ (R - 0) * 1 = K + 1 := hlen
   rw [hl]
   simpa using this
+
+/-- **Level-0 edge for `αG < 0` with near-evaluator tables and leads.** -/
+theorem phase1_edge0_theta_near_neg (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 : ℝ) (hα : αG < 0) (B : ℝ)
+    (hB : ∀ x, ‖thetaG0 n0 a0 αG b0 x‖ ≤ B) (Λ c : ℝ) (R j : ℕ) (hΛ : 96 ≤ Λ) (hc : 0 ≤ c)
+    (hN : Λ ≤ (2 : ℝ) ^ R) (hcN : c * ((2 : ℝ) ^ R) ^ 2 ≤ 2 / Λ)
+    (ε ξ : ℝ) (hε0 : 0 < ε) (hε1 : ε < Real.exp (-1)) (hξ : 0 < ξ) (cc : ℕ) :
+    ∃ K : ℕ, 2 ^ R = K + 1 ∧ 4 ≤ K ∧
+      (32 * Real.log ((K : ℝ) / ε) + 8 + j ≤ (K : ℝ) / 4 →
+        ∃ (M : ℕ) (T₁ T₃ : ℝ → ℕ → ℂ) (L₁ L₃ : ℂ),
+          ‖((K : ℂ) ^ j)⁻¹ * phase1Edge (thetaG0 n0 a0 αG b0) R 1 j c 0 -
+              ((L₁ + cubicEndpointsApprox K j M c T₁) +
+                (L₃ + cubicEndpointsApprox K j M c T₃))‖ ≤ 2 * (B * ε * (1 / 4)) + ξ) := by
+  have hG : Continuous (thetaG0 n0 a0 αG b0) := by
+    unfold thetaG0; exact thetaSum_affine_continuous _ _ _ _
+  obtain ⟨K, hlen, h4, hmain⟩ := phase1_edge0_error (thetaG0 n0 a0 αG b0) hG B hB Λ c R j hΛ hc hN hcN
+  refine ⟨K, hlen, h4, fun hΛ' => ?_⟩
+  obtain ⟨M, hM1, hM, hM4⟩ := phase1_M_choice K j ε hε0 hε1 h4 hΛ'
+  obtain ⟨η, δ, hη, hδ, hηδ⟩ := phase1_eta_delta_choice
+    (cubicEndpointsWeight K j M c) ξ (cubicEndpointsWeight_nonneg _ _ _ _) hξ
+  obtain ⟨T₁, -, -, -, -, -, -, -, hacc1⟩ := phase1_table_family_neg n0 hn0 a0 αG b0 0 hα 0
+    (-1 / 2) (-1 / 4) (by norm_num) η hη cc
+  obtain ⟨T₃, -, -, -, -, -, -, -, hacc3⟩ := phase1_table_family_neg n0 hn0 a0 αG b0 0 hα 0
+    (1 / 4) (1 / 2) (by norm_num) η hη cc
+  have hKp : (0 : ℝ) < K := by exact_mod_cast (by omega : 0 < K)
+  have hs : 0 < schedLens (phase1State a0 αG b0 0) n0 0 := by
+    simpa [schedLens] using (by omega : 0 < n0)
+  obtain ⟨L₁, hL1⟩ := phase1_L_exists_edge n0 a0 αG b0 0 0 K j c (-1 / 2) (-1 / 4)
+    (by norm_num) (fun l hl => absurd hl (Nat.not_lt_zero _)) hKp hs δ hδ
+  obtain ⟨L₃, hL3⟩ := phase1_L_exists_edge n0 a0 αG b0 0 0 K j c (1 / 4) (1 / 2)
+    (by norm_num) (fun l hl => absurd hl (Nat.not_lt_zero _)) hKp hs δ hδ
+  refine ⟨M, T₁, T₃, L₁, L₃, ?_⟩
+  have := hmain ε hε0 hε1 M hM1 hM hM4 η δ T₁ T₃ L₁ L₃
+    (fun l _ => by rw [norm_sub_rev]; simpa using hacc1 0 l)
+    (fun l _ => by rw [norm_sub_rev]; simpa using hacc1 (K : ℝ) l) hL1
+    (fun l _ => by rw [norm_sub_rev]; simpa using hacc3 0 l)
+    (fun l _ => by rw [norm_sub_rev]; simpa using hacc3 (K : ℝ) l) hL3
+  linarith
+
+/-- **Half-threshold dispatch.**  With the stop rule at `Λ ≥ 192`, every level `i ≤ m` (the stop
+level included) satisfies the level hypothesis at threshold `Λ/2`: `N_i ≥ Λ/2` and
+`c_i N_i² ≤ 2/Λ`.  This makes the stop level an ordinary EM level, so no separate boundary
+branch is needed. -/
+theorem phase1_dispatch_half (Λ c₀ : ℝ) (R : ℕ) (hΛ : 192 ≤ Λ) (hc : 0 ≤ c₀)
+    (hN0 : Λ ≤ (2 : ℝ) ^ R) (h0 : c₀ * ((2 : ℝ) ^ R) ^ 2 ≤ 1 / Λ) :
+    ∃ m ≤ R, (∀ i < m + 1, ¬(phase1N (((2 ^ R * 1 : ℕ)) : ℝ) i < Λ / 2 ∨
+        1 / (Λ / 2) < phase1c c₀ i * phase1N (((2 ^ R * 1 : ℕ)) : ℝ) i ^ 2)) ∧
+      Λ / 2 ≤ phase1N (((2 ^ R * 1 : ℕ)) : ℝ) m ∧
+      phase1c c₀ m * phase1N (((2 ^ R * 1 : ℕ)) : ℝ) m ^ 2 ≤ 2 / Λ := by
+  obtain ⟨m, hmR, hmin, -, hcN⟩ := phase1_stop_dispatch Λ c₀ R (by linarith) hc h0
+  have hΛ0 : 0 < Λ := by linarith
+  have h12 : 1 / Λ ≤ 2 / Λ := by gcongr; norm_num
+  have hdiv : 1 / (Λ / 2) = 2 / Λ := by field_simp
+  have hNm : Λ / 2 ≤ phase1N (((2 ^ R * 1 : ℕ)) : ℝ) m := by
+    rcases Nat.eq_zero_or_pos m with h | h
+    · subst h
+      unfold phase1N
+      have : ((2 ^ R * 1 : ℕ) : ℝ) = (2 : ℝ) ^ R := by push_cast; ring
+      rw [this]; simp only [pow_zero, div_one]; linarith
+    · have h1 := hmin (m - 1) (by omega)
+      simp only [not_or, not_lt] at h1
+      have e : phase1N (((2 ^ R * 1 : ℕ)) : ℝ) m = phase1N (((2 ^ R * 1 : ℕ)) : ℝ) (m - 1) / 2 := by
+        unfold phase1N
+        have : (2 : ℝ) ^ m = 2 ^ (m - 1) * 2 := by rw [← pow_succ]; congr 1; omega
+        rw [this]; field_simp
+      rw [e]; linarith [h1.1]
+  refine ⟨m, hmR, fun i hi => ?_, hNm, hcN⟩
+  rw [hdiv]
+  by_cases him : i < m
+  · have h1 := hmin i him
+    simp only [not_or, not_lt] at h1 ⊢
+    refine ⟨by linarith [h1.1], by linarith [h1.2]⟩
+  · have : i = m := by omega
+    subst this
+    simp only [not_or, not_lt]
+    exact ⟨hNm, hcN⟩
+
+/-- **Power-of-two cubic sum, assembled (c3).**  For `2^R ≥ Λ ≥ 192` and `c·4^R ≤ 1/Λ`, the cubic sum
+`∑_{k<2^R} k^j e(ak + bk² + ck³)` equals, up to an explicit error, the level-0 edge value plus the
+Phase 1 level terms plus the stop term, all in EM form with near-evaluator tables and leads. -/
+theorem cubic_pow2_assembly (R j : ℕ) (hR : 1 ≤ R) (a b c : ℝ) (B : ℝ)
+    (hB : ∀ x, ‖thetaG0 (2 ^ R) a (-1) b x‖ ≤ B) (Λ : ℝ) (hΛ : 192 ≤ Λ) (hc : 0 ≤ c)
+    (hN0 : Λ ≤ (2 : ℝ) ^ R) (h0 : c * ((2 : ℝ) ^ R) ^ 2 ≤ 1 / Λ)
+    (ε ξ : ℝ) (hε0 : 0 < ε) (hε1 : ε < Real.exp (-1)) (hξ : 0 < ξ) (cc : ℕ)
+    (hlarge : ∀ K : ℕ, Λ / 2 ≤ (K : ℝ) + 1 → 32 * Real.log ((K : ℝ) / ε) + 8 + j ≤ (K : ℝ) / 4) :
+    ∃ m ≤ R, ∃ (Kc Mf Me : ℕ → ℕ) (T Te₁ Te₃ : ℕ → ℝ → ℕ → ℂ) (L Le₁ Le₃ : ℕ → ℂ)
+      (K0 M0 Ms : ℕ) (T₁ T₃ Ts : ℝ → ℕ → ℂ) (L₁ L₃ Ls : ℂ),
+      ‖cubicSumW (2 ^ R) j a b c -
+          (((K0 : ℂ) ^ j * ((L₁ + cubicEndpointsApprox K0 j M0 c T₁) +
+              (L₃ + cubicEndpointsApprox K0 j M0 c T₃))) +
+            (2 ^ (m * j) * ((Kc m : ℂ) ^ j * (Ls + cubicEndpointsApprox (Kc m) j Ms (8 ^ m * c) Ts)) +
+              ∑ i ∈ Finset.range m, 2 ^ (i * j) *
+                (2 ^ j * (((Kc (i + 1) : ℝ) : ℂ) ^ j *
+                    ((Le₁ (i + 1) + cubicEndpointsApprox (Kc (i + 1)) j (Me (i + 1))
+                        (8 ^ (i + 1) * c) (Te₁ (i + 1))) +
+                      (Le₃ (i + 1) + cubicEndpointsApprox (Kc (i + 1)) j (Me (i + 1))
+                        (8 ^ (i + 1) * c) (Te₃ (i + 1))))) -
+                  ((Kc i : ℝ) : ℂ) ^ j *
+                    (L i + cubicEndpointsApprox (Kc i) j (Mf i) (8 ^ i * c) (T i)))))‖ ≤
+        (K0 : ℝ) ^ j * (2 * (B * ε * (1 / 4)) + ξ) +
+          (2 ^ (m * j) * ((Kc m : ℝ) ^ j * (B * ε * (1 / 2) + ξ / 2)) +
+            ∑ i ∈ Finset.range m, 2 ^ (i * j) *
+              (2 ^ j * ((Kc (i + 1) : ℝ) ^ j * (2 * (B * ε * (1 / 4)) + ξ)) +
+                (Kc i : ℝ) ^ j * (B * ε * (1 / 2) + ξ / 2))) := by
+  have hΛ0 : 0 < Λ := by linarith
+  have hn0 : 2 ≤ 2 ^ R := by
+    calc 2 = 2 ^ 1 := by norm_num
+      _ ≤ 2 ^ R := Nat.pow_le_pow_right (by norm_num) hR
+  obtain ⟨m, hmR, hmin, hNm, hcm⟩ := phase1_dispatch_half Λ c R hΛ hc hN0 h0
+  have hdiv : (2 : ℝ) / Λ ≤ 2 / (Λ / 2) := by
+    rw [div_le_div_iff₀ hΛ0 (by linarith)]; nlinarith
+  have hNm' : Λ / 2 ≤ ((2 ^ (R - m) * 1 : ℕ) : ℝ) := by
+    rw [← phase1N_eq_len R 1 m hmR]; exact hNm
+  have hN_i : ∀ i ≤ m, ∀ K : ℕ, 2 ^ (R - i) * 1 = K + 1 → Λ / 2 ≤ (K : ℝ) + 1 := by
+    intro i hi K hK
+    have hmono : ((2 ^ (R - m) * 1 : ℕ) : ℝ) ≤ ((2 ^ (R - i) * 1 : ℕ) : ℝ) := by
+      exact_mod_cast Nat.mul_le_mul_right 1 (Nat.pow_le_pow_right (by norm_num) (by omega))
+    rw [hK] at hmono
+    have hNm'' := hNm'
+    push_cast at hmono hNm''
+    linarith
+  -- totals over the levels `i < m`, with the stop level an ordinary EM level
+  obtain ⟨Kc, Mf, Me, T, Te₁, Te₃, L, Le₁, Le₃, -, -, -, -, hKc, htot⟩ :=
+    phase1_total_theta_near_neg (2 ^ R) hn0 a (-1) b (by norm_num) B hB (Λ / 2) c R 1 j
+      (by linarith) hc (m + 1) hmin m (by omega) hmR ε ξ hε0 hε1 hξ cc
+      (fun i hi K hK => hlarge K (hN_i i hi K hK))
+  -- stop term
+  have hcm' : phase1c c m * phase1N (((2 ^ R * 1 : ℕ)) : ℝ) m ^ 2 ≤ 2 / (Λ / 2) := hcm.trans hdiv
+  obtain ⟨Ks, hlens, h4s, hms⟩ := phase1_stop_theta_near_neg (2 ^ R) hn0 a (-1) b (by norm_num) B hB
+    (Λ / 2) c R 1 j m (by linarith) hc hmR hNm hcm' ε ξ hε0 hε1 hξ cc
+  have hKcm := (hKc m le_rfl)
+  have hKeq : Ks = Kc m := by omega
+  subst hKeq
+  obtain ⟨Ms, Ts, Ls, hstop⟩ := hms (hlarge (Kc m) (hN_i m le_rfl (Kc m) hlens))
+  -- level-0 edge
+  have hN0' : Λ / 2 ≤ (2 : ℝ) ^ R := by linarith
+  have hc0 : c * ((2 : ℝ) ^ R) ^ 2 ≤ 2 / (Λ / 2) := by
+    refine h0.trans ?_
+    rw [div_le_div_iff₀ hΛ0 (by linarith)]; nlinarith
+  obtain ⟨K0, hK0, h40, hedge⟩ := phase1_edge0_theta_near_neg (2 ^ R) hn0 a (-1) b (by norm_num) B hB
+    (Λ / 2) c R j (by linarith) hc hN0' hc0 ε ξ hε0 hε1 hξ cc
+  obtain ⟨M0, T₁, T₃, L₁, L₃, hedge'⟩ := hedge (hlarge K0 (by
+    have : ((2 ^ R : ℕ) : ℝ) = (K0 : ℝ) + 1 := by exact_mod_cast hK0
+    push_cast at this; linarith))
+  refine ⟨m, hmR, Kc, Mf, Me, T, Te₁, Te₃, L, Le₁, Le₃, K0, M0, Ms, T₁, T₃, Ts, L₁, L₃, Ls, ?_⟩
+  set G0 := thetaG0 (2 ^ R) a (-1) b with hG0
+  have hK0pos : (0 : ℝ) < (K0 : ℝ) := by exact_mod_cast (by omega : 0 < K0)
+  have hKspos : (0 : ℝ) < (Kc m : ℝ) := by exact_mod_cast (by omega : 0 < Kc m)
+  have e1 := norm_unnormalize (K0 : ℝ) hK0pos j _ _ _ (by simpa using hedge')
+  have e2 := norm_unnormalize (Kc m : ℝ) hKspos j _ _ _ (by simpa using hstop)
+  rw [cubicSumW_eq_phase1_zero R j a b c]
+  have h2n : ‖(2 : ℂ) ^ (m * j)‖ = 2 ^ (m * j) := by simp
+  have key : phase1Edge G0 R 1 j c 0 + phase1Main G0 R 1 j c 0 -
+      (((K0 : ℂ) ^ j * ((L₁ + cubicEndpointsApprox K0 j M0 c T₁) +
+              (L₃ + cubicEndpointsApprox K0 j M0 c T₃))) +
+            (2 ^ (m * j) * ((Kc m : ℂ) ^ j * (Ls + cubicEndpointsApprox (Kc m) j Ms (8 ^ m * c) Ts)) +
+              ∑ i ∈ Finset.range m, 2 ^ (i * j) *
+                (2 ^ j * (((Kc (i + 1) : ℝ) : ℂ) ^ j *
+                    ((Le₁ (i + 1) + cubicEndpointsApprox (Kc (i + 1)) j (Me (i + 1))
+                        (8 ^ (i + 1) * c) (Te₁ (i + 1))) +
+                      (Le₃ (i + 1) + cubicEndpointsApprox (Kc (i + 1)) j (Me (i + 1))
+                        (8 ^ (i + 1) * c) (Te₃ (i + 1))))) -
+                  ((Kc i : ℝ) : ℂ) ^ j *
+                    (L i + cubicEndpointsApprox (Kc i) j (Mf i) (8 ^ i * c) (T i))))) =
+      (phase1Edge G0 R 1 j c 0 - (K0 : ℂ) ^ j * ((L₁ + cubicEndpointsApprox K0 j M0 c T₁) +
+              (L₃ + cubicEndpointsApprox K0 j M0 c T₃))) +
+      ((phase1Main G0 R 1 j c 0 - 2 ^ (m * j) * phase1Main G0 R 1 j c m -
+          ∑ i ∈ Finset.range m, 2 ^ (i * j) *
+                (2 ^ j * (((Kc (i + 1) : ℝ) : ℂ) ^ j *
+                    ((Le₁ (i + 1) + cubicEndpointsApprox (Kc (i + 1)) j (Me (i + 1))
+                        (8 ^ (i + 1) * c) (Te₁ (i + 1))) +
+                      (Le₃ (i + 1) + cubicEndpointsApprox (Kc (i + 1)) j (Me (i + 1))
+                        (8 ^ (i + 1) * c) (Te₃ (i + 1))))) -
+                  ((Kc i : ℝ) : ℂ) ^ j *
+                    (L i + cubicEndpointsApprox (Kc i) j (Mf i) (8 ^ i * c) (T i))) ) +
+        2 ^ (m * j) * (phase1Main G0 R 1 j c m - (Kc m : ℂ) ^ j *
+          (Ls + cubicEndpointsApprox (Kc m) j Ms (8 ^ m * c) Ts))) := by
+    ring
+  rw [key]
+  refine (norm_add_le _ _).trans ?_
+  have hmul : ‖(2 : ℂ) ^ (m * j) * (phase1Main G0 R 1 j c m - (Kc m : ℂ) ^ j *
+          (Ls + cubicEndpointsApprox (Kc m) j Ms (8 ^ m * c) Ts))‖ ≤
+        2 ^ (m * j) * ((Kc m : ℝ) ^ j * (B * ε * (1 / 2) + ξ / 2)) := by
+    rw [norm_mul, h2n]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    simpa using e2
+  have h1 : ‖phase1Edge G0 R 1 j c 0 - (K0 : ℂ) ^ j * ((L₁ + cubicEndpointsApprox K0 j M0 c T₁) +
+              (L₃ + cubicEndpointsApprox K0 j M0 c T₃))‖ ≤ (K0 : ℝ) ^ j * (2 * (B * ε * (1 / 4)) + ξ) := by
+    simpa using e1
+  have h3 := htot
+  have h4 := norm_add_le ((phase1Main G0 R 1 j c 0 - 2 ^ (m * j) * phase1Main G0 R 1 j c m -
+          ∑ i ∈ Finset.range m, 2 ^ (i * j) *
+                (2 ^ j * (((Kc (i + 1) : ℝ) : ℂ) ^ j *
+                    ((Le₁ (i + 1) + cubicEndpointsApprox (Kc (i + 1)) j (Me (i + 1))
+                        (8 ^ (i + 1) * c) (Te₁ (i + 1))) +
+                      (Le₃ (i + 1) + cubicEndpointsApprox (Kc (i + 1)) j (Me (i + 1))
+                        (8 ^ (i + 1) * c) (Te₃ (i + 1))))) -
+                  ((Kc i : ℝ) : ℂ) ^ j *
+                    (L i + cubicEndpointsApprox (Kc i) j (Mf i) (8 ^ i * c) (T i))) ))
+    (2 ^ (m * j) * (phase1Main G0 R 1 j c m - (Kc m : ℂ) ^ j *
+          (Ls + cubicEndpointsApprox (Kc m) j Ms (8 ^ m * c) Ts))
+    )
+  linarith [h1, h3, hmul, h4]
 
 end ThreeTen
 end DirichletDivisor
