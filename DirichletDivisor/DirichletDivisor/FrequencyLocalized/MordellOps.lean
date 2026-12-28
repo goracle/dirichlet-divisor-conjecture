@@ -378,5 +378,86 @@ theorem schedOps_closed_cheb (L W N Nd nr : ℕ) (τ β xa xb δ : ℝ)
     ((Nat.cast_le.2 hD).trans (mordellNmax_le (2 * τ) δ (by linarith) hδ))
     ((Nat.cast_le.2 hR).trans (oracleNodeTerms_le τ δ hδ))
 
+theorem bitsFor_le_real (ε : ℝ) : (bitsFor ε : ℝ) ≤ max 0 (Real.logb 2 (1 / ε)) + 1 := by
+  unfold bitsFor
+  have h := Nat.ceil_lt_add_one (show 0 ≤ max 0 (Real.logb 2 (1 / ε)) from le_max_left _ _)
+  calc _ ≤ ((⌈max 0 (Real.logb 2 (1 / ε))⌉₊ : ℕ) : ℝ) := by
+        exact_mod_cast Nat.ceil_mono (le_max_right _ _)
+    _ ≤ _ := h.le
+
+/-- Uniform precision (bits) of the edge Chebyshev node oracle, over both cells. -/
+noncomputable def edgeBitsStar (σ δ : ℝ) : ℕ :=
+  max (poleCp δ) (bitsFor (δ / (8 * (edgeNstar σ δ : ℝ))))
+
+theorem edgeCp_le_star (σ δ c : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) (hc : edgeA σ < c) :
+    edgeCp c δ ≤ edgeBitsStar σ δ := by
+  unfold edgeBitsStar edgeCp
+  have hs : (0 : ℝ) < edgeNstar σ δ := by
+    have : 0 < edgeNstar σ δ := by unfold edgeNstar; omega
+    exact_mod_cast this
+  refine le_max_of_le_right (bitsFor_anti (by positivity) ?_)
+  have h := edgeCn_le_star σ δ c hσ hδ hc
+  have h0 : (0 : ℝ) < edgeCn c δ := by exact_mod_cast edgeCn_pos c δ
+  have h1 : (edgeCn c δ : ℝ) ≤ edgeNstar σ δ := by exact_mod_cast h
+  exact div_le_div_of_nonneg_left hδ.le (by positivity) (by linarith)
+
+/-- Per-node term count of the edge Chebyshev oracle (uniform over cells). -/
+noncomputable def edgeNodeTerms (σ δ : ℝ) : ℕ := kernelBaseTerms (edgeBitsStar σ δ) (chebL (σ / 2))
+
+theorem edgeBitsStar_le (σ δ : ℝ) (hδ : 0 < δ) (hσ : 0 < σ) :
+    (edgeBitsStar σ δ : ℝ) ≤
+      max (max 0 (Real.logb 2 (1 / (δ / (8 * (poleCn δ : ℝ))))) + 1)
+        (max 0 (Real.logb 2 (1 / (δ / (8 * (edgeNstar σ δ : ℝ))))) + 1) := by
+  unfold edgeBitsStar
+  have h1 : ((poleCp δ : ℕ) : ℝ) ≤ max 0 (Real.logb 2 (1 / (δ / (8 * (poleCn δ : ℝ))))) + 1 :=
+    bitsFor_le_real _
+  have h2 := bitsFor_le_real (δ / (8 * (edgeNstar σ δ : ℝ)))
+  rw [Nat.cast_max]
+  exact max_le_max h1 h2
+
+theorem edgeNodeTerms_le (σ δ : ℝ) (hδ : 0 < δ) (hσ : 0 < σ) :
+    (edgeNodeTerms σ δ : ℝ) ≤ 2356 * (max (max 0 (Real.logb 2 (1 / (δ / (8 * (poleCn δ : ℝ))))) + 1)
+        (max 0 (Real.logb 2 (1 / (δ / (8 * (edgeNstar σ δ : ℝ))))) + 1) +
+      (max 0 (Real.logb 2 (1 / (2 * (σ / 2)))) + 1) + 7) ^ 2 := by
+  unfold edgeNodeTerms
+  have h' : (kernelBaseTerms (edgeBitsStar σ δ) (chebL (σ / 2)) : ℝ) ≤
+      2356 * ((edgeBitsStar σ δ : ℝ) + chebL (σ / 2) + 7) ^ 2 := by
+    exact_mod_cast kernelBaseTerms_le (edgeBitsStar σ δ) (chebL (σ / 2))
+  refine h'.trans ?_
+  have h1 := edgeBitsStar_le σ δ hδ hσ
+  have h2 := chebL_le (σ / 2)
+  have h0 : (0 : ℝ) ≤ (edgeBitsStar σ δ : ℝ) + chebL (σ / 2) + 7 := by positivity
+  have := pow_le_pow_left₀ h0 (by linarith : (edgeBitsStar σ δ : ℝ) + chebL (σ / 2) + 7 ≤
+    max (max 0 (Real.logb 2 (1 / (δ / (8 * (poleCn δ : ℝ))))) + 1)
+        (max 0 (Real.logb 2 (1 / (δ / (8 * (edgeNstar σ δ : ℝ))))) + 1) +
+      (max 0 (Real.logb 2 (1 / (2 * (σ / 2)))) + 1) + 7) 2
+  linarith
+
+/-- Explicit real bound on the edge oracle per-node term count. -/
+noncomputable def edgeNodeBound (σ δ : ℝ) : ℝ :=
+  2356 * (max (max 0 (Real.logb 2 (1 / (δ / (8 * (poleCn δ : ℝ))))) + 1)
+        (max 0 (Real.logb 2 (1 / (δ / (8 * (edgeNstar σ δ : ℝ))))) + 1) +
+      (max 0 (Real.logb 2 (1 / (2 * (σ / 2)))) + 1) + 7) ^ 2
+
+/-- **Schedule cost with edge cells.** The per-node count `nr` covers the central oracle and the
+edge Chebyshev oracle; all degrees are `mordellDegBound` (central and edge). -/
+theorem schedOps_closed_edge (L W N Nd nr : ℕ) (τ β xa xb δ : ℝ)
+    (hP : ((W * N : ℕ) : ℝ) ≤ winCount τ β xa xb) (hτ : 0 < τ) (hδ : 0 < δ)
+    (hD : Nd ≤ mordellNmax (2 * τ) δ) (hR : nr ≤ max (oracleNodeTerms τ δ) (edgeNodeTerms (2 * τ) δ)) :
+    (schedOps L W N Nd nr : ℝ) ≤
+      2 * L * (winCount τ β xa xb * (mordellDegBound (2 * τ) δ *
+        (20 * (max (oracleNodeBound τ δ) (edgeNodeBound (2 * τ) δ) + 1) + 44) + 10) + 10) + 10 := by
+  have h1 := oracleNodeTerms_le τ δ hδ
+  have h2 := edgeNodeTerms_le (2 * τ) δ hδ (by linarith)
+  have hR' : (nr : ℝ) ≤ max (oracleNodeBound τ δ) (edgeNodeBound (2 * τ) δ) := by
+    have : (nr : ℝ) ≤ max (oracleNodeTerms τ δ : ℝ) (edgeNodeTerms (2 * τ) δ : ℝ) := by
+      rcases max_cases (oracleNodeTerms τ δ) (edgeNodeTerms (2 * τ) δ) with ⟨h, _⟩ | ⟨h, _⟩ <;>
+        [exact (Nat.cast_le.2 (h ▸ hR)).trans (le_max_left _ _); exact (Nat.cast_le.2 (h ▸ hR)).trans (le_max_right _ _)]
+    refine this.trans (max_le_max ?_ ?_)
+    · exact h1
+    · unfold edgeNodeBound; convert h2 using 3
+  exact schedOps_win_le L W N Nd nr _ _ _ hP
+    ((Nat.cast_le.2 hD).trans (mordellNmax_le (2 * τ) δ (by linarith) hδ)) hR'
+
 end ThreeTen
 end DirichletDivisor
