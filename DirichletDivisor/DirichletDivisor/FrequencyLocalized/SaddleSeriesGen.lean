@@ -1,6 +1,7 @@
 import DirichletDivisor.FrequencyLocalized.SaddleSeries
 import DirichletDivisor.FrequencyLocalized.CubicSaddleFullMoments
 import DirichletDivisor.FrequencyLocalized.CubicSaddleEndpointMoments
+import DirichletDivisor.FrequencyLocalized.CubicSaddleTwoSided
 
 /-!
 # WP9(i): binomial series of `(1+x)^a` for any real exponent, with explicit tail
@@ -183,6 +184,25 @@ theorem endRate_perturb (c a2 K t : ℝ) (ha0 : 2 * Real.pi * K * (1 / (2 * a2) 
   rw [mul_add, mul_one, mul_div_cancel₀ _ ha0]
   field_simp
   ring
+
+/-- Saddle part of `saddleTotalApprox` replaced by the `t`-polynomial forms of its moments. -/
+theorem saddleMainSum_poly (i n S : ℕ) (c a2 t : ℝ) (ha : 0 < a2) (ht : |t| < 1)
+    (hA : ∀ m ∈ Finset.range n,
+      max |(-((((i + 3 * m : ℕ) : ℝ) + 1) / 4))| 1 * |t| < 1) :
+    ‖(∑ m ∈ Finset.range n, saddleMomentCoeff i c m *
+        ((saddleFullMoment (2 * Real.pi * (Real.sqrt (1 - t) / (4 * a2))) (i + 3 * m) : ℝ) : ℂ)) -
+      ∑ m ∈ Finset.range n, saddleMomentCoeff i c m *
+        ((momKappa (i + 3 * m) * (Real.pi / (2 * a2)) ^ (-((((i + 3 * m : ℕ) : ℝ) + 1) / 2)) *
+          ∑ j ∈ Finset.range (S + 1),
+            Ring.choose (-((((i + 3 * m : ℕ) : ℝ) + 1) / 4)) j * (-t) ^ j : ℝ) : ℂ)‖ ≤
+      ∑ m ∈ Finset.range n, ‖saddleMomentCoeff i c m‖ *
+        (|momKappa (i + 3 * m) * (Real.pi / (2 * a2)) ^ (-((((i + 3 * m : ℕ) : ℝ) + 1) / 2))| *
+          ((max |(-((((i + 3 * m : ℕ) : ℝ) + 1) / 4))| 1 * |t|) ^ (S + 1) /
+            (1 - max |(-((((i + 3 * m : ℕ) : ℝ) + 1) / 4))| 1 * |t|))) := by
+  rw [← Finset.sum_sub_distrib]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun m hm => ?_)
+  rw [← mul_sub, norm_mul, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+  exact mul_le_mul_of_nonneg_left (saddleMoment_poly a2 t ha (i + 3 * m) S ht (hA m hm)) (norm_nonneg _)
 
 end ThreeTen
 end DirichletDivisor
