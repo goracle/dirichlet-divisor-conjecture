@@ -2,6 +2,7 @@ import DirichletDivisor.FrequencyLocalized.WinData
 import DirichletDivisor.FrequencyLocalized.SchedGamma
 import DirichletDivisor.FrequencyLocalized.FloorBBits
 import DirichletDivisor.FrequencyLocalized.SchedOpsPolylog
+import DirichletDivisor.FrequencyLocalized.SchedPolylogFinal
 
 /-!
 # `SchedLeafOK` from the input data of the schedule
@@ -151,6 +152,55 @@ theorem schedLeafOK_data (B bB : ℕ) (hB : 0 < B) (hBb : B ≤ 2 ^ bB) (s0 : Re
     exact hTle (bB * Rn) rfl
   exact ⟨key _ hgam.1 hu1 hT1.2 (lvTerm1_b2 s0 n0 l) (hq1b _ hb1.1),
     key _ hgam.2 hu2 hT2.2 (lvTerm2_b2 s0 l) (hq1b _ hb1.2)⟩
+
+set_option maxHeartbeats 1000000 in
+/-- **Unconditional polylog schedule accuracy**: only input-data hypotheses (rational invariant,
+heights, sizes). -/
+theorem schedule_polylog_data (s0 : RecipState) (n0 L W N Nd nr : ℕ) (q0 q1 q2 c K xa xb : ℝ) (j R m : ℕ)
+    (T0 P : ℝ) (hT : 0 < T0) (hK : 0 ≤ K) (hxab : xa ≤ xb) (hL : 0 < schedLens s0 n0 L)
+    (Rn k p ℓ t bB a H0 hq pm Nb : ℕ) (B : ℕ) (hB : 0 < B) (hrat : RatInv B s0) (hBb : B ≤ 2 ^ bB)
+    (hα : |s0.2.1| ≤ 2 ^ a) (hαr : RatH H0 s0.2.1) (hn0 : 1 ≤ n0) (hn0R : n0 ≤ 2 ^ Rn) (hKk : K ≤ 2 ^ k)
+    (hxa : |xa| ≤ 2 ^ p) (hxb : |xb| ≤ 2 ^ p) (hLℓ : L ≤ 2 ^ ℓ) (hTt : 1 / T0 ≤ 2 ^ t)
+    (hT4 : T0 ≤ 4)
+    (hq2 : RatH hq q2) (hq1 : |q1| ≤ 2 ^ hq)
+    (hp1 : bB + 1 ≤ pm) (hp2 : H0 + L * (2 * bB + 2) ≤ pm)
+    (hp3 : L * (((H0 + L * (2 * bB + 2)) + (H0 + L * (2 * bB + 2)) + (bB + 1 + 2)) + 1) ≤ pm)
+    (hp4 : hq ≤ pm) (hp5 : bB * Rn + a + bB + Rn + 3 ≤ pm) (hp6 : hq + 1 ≤ pm)
+    (hp7 : (bB * Rn + a) + p + Rn + 5 ≤ pm) (hp8 : p ≤ pm)
+    (hpE : (ℓ + (k * (j + 1) + (p + 1) + (2 * p + 5) + Rn +
+        ((((bB * Rn + a + Rn + 3) + p + 4) + 4 + Rn) + (9100 + 4 * ((ℓ + k * (j + 1) + p + Rn + t + 5) + Rn) + (7700 + 5 * (ℓ + k * (j + 1) + p + Rn + t + 5))) + 1)) + t + 4) ≤ pm)
+    (hNbd : 200000 * (((ℓ + k * (j + 1) + p + Rn + t + 5 : ℕ) : ℝ) + bB + 1) ≤ Nb)
+    (hNp : Nb ≤ 2 ^ (3 * (6 * pm + 8) + 3))
+    (hP : ((W * N : ℕ) : ℝ) ≤ P)
+    (hD : Nd ≤ mordellNmax (1 / (n0 : ℝ)) (remParDelta s0 n0 L K xa xb j T0))
+    (hR : nr ≤ max (oracleNodeTerms (1 / (n0 : ℝ) / 2) (remParDelta s0 n0 L K xa xb j T0))
+      (edgeNodeTerms (1 / (n0 : ℝ)) (remParDelta s0 n0 L K xa xb j T0) *
+        edgeQuadStar (1 / (n0 : ℝ)) (remParDelta s0 n0 L K xa xb j T0))) :
+    1 / remParDelta s0 n0 L K xa xb j T0 ≤ 2 ^ (ℓ + k * (j + 1) + p + Rn + t + 5) ∧
+    1 / remParEps s0 n0 L q0 q1 q2 c K xa xb j R m T0 ≤
+      2 ^ ((bB + 6 + pm + schedT pm (bB * Rn) Nb (ℓ + k * (j + 1) + p + Rn + t + 5) bB) + ℓ + t + 4) ∧
+    1 / remParEpsA s0 n0 L q0 q1 q2 c K xa xb j R m T0 ≤
+      2 ^ ((bB + 6 + pm + schedT pm (bB * Rn) Nb (ℓ + k * (j + 1) + p + Rn + t + 5) bB) + ℓ + t + 4) := by
+  have hδ := remParDelta_bits s0 n0 L K xa xb j T0 hT hK hxab hL Rn k p ℓ t hn0 hn0R hKk hxa hxb hLℓ hTt
+  have hd1 := remParDelta_le_quarter s0 n0 L K xa xb j T0 hT hT4
+  have hη := remParEta_bits s0 n0 L K xa xb j T0 hT hK hxab hL (2 ^ ((bB * Rn + a + Rn + 3) + p + 4))
+    (termBands_sched B hB s0 hrat n0 L hL xa xb hxab Rn bB a p hn0R hBb hα hxa hxb)
+    (tau_pos_of_lens s0 n0 L hL) Rn k p ((bB * Rn + a + Rn + 3) + p + 4) (ℓ + k * (j + 1) + p + Rn + t + 5) ℓ t hn0 hn0R hKk hxa hxb
+    le_rfl hLℓ hTt hd1 hδ
+  have hδ0 : 0 < remParDelta s0 n0 L K xa xb j T0 := by
+    unfold remParDelta; exact div_pos hT (by positivity)
+  have hη0 : 0 < remParEta s0 n0 L K xa xb j T0 := by
+    unfold remParEta; exact div_pos hT (by positivity)
+  have hη1 : remParEta s0 n0 L K xa xb j T0 ≤ 1 := by
+    unfold remParEta
+    rw [div_le_iff₀ (by positivity)]
+    have := abs_nonneg (schedFloorB s0 n0 L K xa xb (remParDelta s0 n0 L K xa xb j T0) j)
+    linarith
+  have hleaf := schedLeafOK_data B bB hB hBb s0 hrat n0 L Rn a H0 hq p pm (bB * Rn) Nb (ℓ + k * (j + 1) + p + Rn + t + 5) hL hn0R hα hαr
+    q0 q1 q2 c K xa xb _ _ j R m hxab hxa hxb hq2 hq1 hδ0 hd1 hη0 hη1 (hη.trans (pow_le_pow_right₀ (by norm_num) hpE)) hδ
+    hp1 hp2 hp3 hp4 hp5 hp6 hp7 hp8 hNbd hNp
+  have e := schedule_eps_bits s0 n0 L q0 q1 q2 c K xa xb j R m T0 hT _ _ ℓ t hLℓ hTt hleaf
+  exact ⟨hδ, e.1, e.2⟩
 
 end ThreeTen
 end DirichletDivisor
