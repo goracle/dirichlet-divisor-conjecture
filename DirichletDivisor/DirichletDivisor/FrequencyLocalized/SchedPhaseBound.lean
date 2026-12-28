@@ -483,5 +483,20 @@ theorem winSzBound_anti (τ τ' δ Γ Bβ P : ℝ) (bmax : ℕ) (hτ : 0 < τ) (
     mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hs hΓ) (Nat.cast_nonneg _)
   linarith
 
+/-- Each level's `S` is bounded by the value at the smallest admissible `τ = 1/(2 n0)`. -/
+theorem levelS_le (s0 : RecipState) (n0 L l : ℕ) (δ q1 q2 η Bq B1 B2 xa xb : ℝ) (bmax : ℕ)
+    (hl : l < L) (hL : 0 < schedLens s0 n0 L) (hδ : 0 < δ) (hn : 0 < n0)
+    (hΓ : 0 ≤ Real.sqrt n0 / 2) (hB : 0 ≤ |s0.2.1| * n0)
+    (hP : 0 ≤ rhoP (alphaBound q1 q2 η B1 B2 (max |xa| |xb|)) Bq (xb - xa)) :
+    levelS s0 n0 l δ q1 q2 η Bq B1 B2 xa xb bmax ≤
+      winSzBound (1 / (2 * n0)) δ (Real.sqrt n0 / 2) (|s0.2.1| * n0)
+        (rhoP (alphaBound q1 q2 η B1 B2 (max |xa| |xb|)) Bq (xb - xa)) bmax := by
+  have hn' : (0 : ℝ) < n0 := by exact_mod_cast hn
+  have h1 := tau_lower s0 n0 L l hl hL
+  have h4 := schedLevel_τ'_abs_le (schedStates s0 l)
+  unfold levelS
+  apply winSzBound_anti _ _ δ _ _ _ _ (by positivity) _ (by linarith) hδ hΓ hB hP
+  rw [div_le_iff₀ (by positivity)]; nlinarith
+
 end ThreeTen
 end DirichletDivisor
