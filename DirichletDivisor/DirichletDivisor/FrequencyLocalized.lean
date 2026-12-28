@@ -276,6 +276,7 @@ import DirichletDivisor.FrequencyLocalized.EdgeChebWindow
 import DirichletDivisor.FrequencyLocalized.EdgePeeledCheb
 import DirichletDivisor.FrequencyLocalized.EdgeChebCoeff
 import DirichletDivisor.FrequencyLocalized.EdgeChebParams
+import DirichletDivisor.FrequencyLocalized.EdgePoleCheb
 import DirichletDivisor.FrequencyLocalized.MordellCentralCheb
 import DirichletDivisor.FrequencyLocalized.RayMomentExists
 import DirichletDivisor.FrequencyLocalized.QuadPolyWeightValue
