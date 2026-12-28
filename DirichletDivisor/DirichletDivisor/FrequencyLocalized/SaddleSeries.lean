@@ -236,5 +236,25 @@ theorem saddlePoly_coeff_bound (c a2 α α1 M : ℝ) (S s : ℕ) (hM : 0 ≤ M) 
     · rw [lin_pow_coeff_zero _ _ l s (by omega)]; simp
   exact abs_sum_ite_bound _ _ S s _ (by positivity) hterm
 
+/-- **Geometric form of (4.36)**: if `r ≤ ρ < 1` with `r = 24 |c α₂| (|α| M + |α₁|)`, then for
+`s ≥ 3`, `|d_s| M^s ≤ (864 c² |α₂|³)⁻¹ · (3/2) ρ^s / (1 − ρ)`. -/
+theorem saddlePoly_coeff_geom (c a2 α α1 M ρ : ℝ) (S s : ℕ) (hM : 0 ≤ M) (hs : 3 ≤ s)
+    (hρ : 24 * |c| * |a2| * (|α| * M + |α1|) ≤ ρ) (hρ1 : ρ < 1) :
+    |(saddlePoly c a2 α α1 S).coeff s| * M ^ s ≤
+      (864 * c ^ 2 * |a2| ^ 3)⁻¹ * ((3 / 2) * ρ ^ s / (1 - ρ)) := by
+  refine (saddlePoly_coeff_bound c a2 α α1 M S s hM).trans ?_
+  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+  have hr0 : 0 ≤ 24 * |c| * |a2| * (|α| * M + |α1|) := by positivity
+  have hρ0 : 0 ≤ ρ := hr0.trans hρ
+  have hmax : max s 3 = s := max_eq_left hs
+  rw [hmax]
+  calc ∑ l ∈ Finset.Ico s (S + 1), (3 / 2) * (24 * |c| * |a2| * (|α| * M + |α1|)) ^ l
+      ≤ ∑ l ∈ Finset.Ico s (S + 1), (3 / 2) * ρ ^ l :=
+        Finset.sum_le_sum fun l _ => mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hr0 hρ l) (by norm_num)
+    _ = (3 / 2) * ∑ l ∈ Finset.Ico s (S + 1), ρ ^ l := by rw [Finset.mul_sum]
+    _ ≤ (3 / 2) * (ρ ^ s / (1 - ρ)) :=
+        mul_le_mul_of_nonneg_left (geom_sum_Ico_le_of_lt_one hρ0 hρ1) (by norm_num)
+    _ = (3 / 2) * ρ ^ s / (1 - ρ) := by ring
+
 end ThreeTen
 end DirichletDivisor
