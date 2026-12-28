@@ -40,5 +40,26 @@ theorem exists_reduced (M l S : ℕ) (β : ℕ → ℝ) :
   rw [show β s + -(round (β s) : ℝ) = β s - round (β s) by ring]
   exact this
 
+/-- **Weight replacement**: if the amplitude `w k` is within `δ` of a polynomial weight `Q(k)` for
+`k ≤ M`, replacing it changes an exponential sum by at most `(M+1) δ`. -/
+theorem expSum_weight_replace (M : ℕ) (w : ℕ → ℂ) (Q : Polynomial ℂ) (f : ℕ → ℝ) (δ : ℝ)
+    (h : ∀ k ∈ Finset.range (M + 1), ‖w k - Q.eval (k : ℂ)‖ ≤ δ) :
+    ‖∑ k ∈ Finset.range (M + 1), w k * Complex.exp (2 * Real.pi * Complex.I * (f k : ℂ)) -
+      ∑ k ∈ Finset.range (M + 1), Q.eval (k : ℂ) *
+        Complex.exp (2 * Real.pi * Complex.I * (f k : ℂ))‖ ≤ ((M : ℝ) + 1) * δ := by
+  rw [← Finset.sum_sub_distrib]
+  refine (norm_sum_le _ _).trans ?_
+  calc ∑ k ∈ Finset.range (M + 1), ‖w k * Complex.exp (2 * Real.pi * Complex.I * (f k : ℂ)) -
+          Q.eval (k : ℂ) * Complex.exp (2 * Real.pi * Complex.I * (f k : ℂ))‖
+      ≤ ∑ _k ∈ Finset.range (M + 1), δ := by
+        refine Finset.sum_le_sum fun k hk => ?_
+        rw [← sub_mul, norm_mul]
+        have he : ‖Complex.exp (2 * Real.pi * Complex.I * (f k : ℂ))‖ = 1 := by
+          rw [show 2 * Real.pi * Complex.I * (f k : ℂ) = ((2 * Real.pi * f k : ℝ) : ℂ) * Complex.I by
+            push_cast; ring]
+          exact Complex.norm_exp_ofReal_mul_I _
+        rw [he, mul_one]; exact h k hk
+    _ = ((M : ℝ) + 1) * δ := by simp
+
 end ThreeTen
 end DirichletDivisor
