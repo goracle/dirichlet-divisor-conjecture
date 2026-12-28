@@ -55,5 +55,27 @@ theorem saddleF_shift (c a2 u y0 z : ℝ) (ha : a2 ≠ 0)
   field_simp
   ring
 
+open MeasureTheory intervalIntegral in
+/-- **Recentring at the saddle** (4.32): `∫_0^N y^j e(f_k(y)) dy
+= e(f_k(y_k)) ∫_{-y_k}^{N-y_k} (y_k+z)^j e(h_k(z)) dz`. -/
+theorem saddle_recentre (c a2 u y0 N : ℝ) (j : ℕ) (ha : a2 ≠ 0)
+    (hd : 3 * c * y0 ^ 2 - y0 / (2 * a2) + u / (2 * a2) = 0) :
+    (∫ y in (0 : ℝ)..N, (y : ℂ) ^ j * Complex.exp (2 * Real.pi * Complex.I * (saddleF c a2 u y : ℂ))) =
+      Complex.exp (2 * Real.pi * Complex.I * (saddleF c a2 u y0 : ℂ)) *
+        ∫ z in (-y0 : ℝ)..(N - y0), ((y0 + z : ℝ) : ℂ) ^ j *
+          Complex.exp (2 * Real.pi * Complex.I * (saddleH c a2 y0 z : ℂ)) := by
+  have h := intervalIntegral.integral_comp_add_left
+    (fun y : ℝ => (y : ℂ) ^ j * Complex.exp (2 * Real.pi * Complex.I * (saddleF c a2 u y : ℂ))) y0
+    (a := -y0) (b := N - y0)
+  have e1 : y0 + -y0 = 0 := by ring
+  have e2 : y0 + (N - y0) = N := by ring
+  rw [e1, e2] at h
+  rw [← h, ← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun z _ => ?_
+  rw [saddleF_shift c a2 u y0 z ha hd]
+  push_cast
+  rw [mul_add, Complex.exp_add]
+  ring
+
 end ThreeTen
 end DirichletDivisor
