@@ -157,5 +157,24 @@ theorem weight_succ_le (K j M u : ℕ) (hK : 1 ≤ K) (c : ℝ) (hc : |c| * (K :
         rw [show 2 * u ^ 2 + 14 * u + 4 = (2 + 2 * u + (6 + u) * (2 * u)) + 2 by ring, pow_add (2 : ℝ) (2 + 2 * u + (6 + u) * (2 * u)) 2]
         ring
 
+/-- **Ops of a Phase 1 table at the explicit accuracy** `phase1EtaVal (cubicEndpointsWeight …) ξ`. -/
+theorem phase1Table_ops_explicit (R K j M : ℕ) (a b h w z ξ c' : ℝ) (i c u s0 : ℕ)
+    (T : ℝ → ℕ → ℂ)
+    (hT : IsL53Table (2 ^ R) a (-1) b h w z i
+      (phase1EtaVal (cubicEndpointsWeight K j M c') ξ) c T)
+    (hw : |w| ≤ 1) (hz : |z| ≤ 1) (hwz : w ≤ z) (hzw : z - w ≤ 1) (hξ : 0 < ξ)
+    (hK : 1 ≤ K) (hc' : |c'| * (K : ℝ) ^ 2 ≤ 1) (hu : 1 ≤ u) (hM : M ≤ u) (hj : j ≤ u)
+    (hi : i ≤ s0) (hR : R ≤ s0) (hc : c ≤ s0) (hus : 2 * u ^ 2 + 14 * u + 4 ≤ s0)
+    (hξs : 1 / ξ ≤ (2 : ℝ) ^ s0) (hCs : 7 * ((R : ℝ) + 1) + 1 ≤ (2 : ℝ) ^ s0) :
+    ∃ (fl : ℝ → ℕ → List FarLeaf) (nl : ℝ → ℕ → Option NearLeaf),
+      (∀ y l, T y l = ((((-(-1 / 2 ^ i) : ℝ) : ℂ) ^ (l + 1))⁻¹) *
+        l53Value (a - -1 / 2 ^ i * h) b (y / (-(-1 / 2 ^ i))) ((-(-1 / 2 ^ i)) * w)
+          ((-(-1 / 2 ^ i)) * z) l (fl y l) (nl y l)) ∧
+      ∀ y, ∀ l ≤ s0, l53Ops l c (fl y l) (nl y l) ≤ entryOps (6 * (s0 + 1) ^ 2) := by
+  have hwt := weight_succ_le K j M u hK c' hc' hu hM hj
+  refine phase1Table_ops R a b h w z ξ (cubicEndpointsWeight K j M c') i c s0 T hT hw hz hwz hzw hξ
+    (cubicEndpointsWeight_nonneg K j M c') hi hR hc hξs ?_ hCs
+  exact hwt.trans (pow_le_pow_right₀ (by norm_num) hus)
+
 end ThreeTen
 end DirichletDivisor
