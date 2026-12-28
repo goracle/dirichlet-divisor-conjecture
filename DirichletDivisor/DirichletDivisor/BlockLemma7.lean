@@ -26,8 +26,8 @@ coefficients and tail scale `A ρ^5 ≤ 1` (`ρ = K/B`), the block function
 `W(a(B+Kt)) e(V(t))` is within `2M 2^{-D} + (D+1) 2^{-q'}` on `[0,1]` of a polynomial of degree
 `≤ D` with coefficients in `2^{-q'}(ℤ+iℤ)` and `ℓ¹` norm `≤ 3M(Λ/2)^D + (D+1)2^{-q'}`,
 where `M = ‖c‖ (3/2)^s e^{4πLY} e^{64π}`, `Y = 3aK/(16√(aB/2))`. -/
-theorem block_lemma7 (c : ℂ) (δ s L a B K A : ℝ) (q : ℕ → ℤ)
-    (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1 / 2) (hs : 0 ≤ s) (hL : 0 ≤ L) (ha : 0 < a) (hB : 0 < B)
+theorem block_lemma7 (c : ℂ) (γ δ s L a B K A : ℝ) (q : ℕ → ℤ)
+    (hγ : 0 ≤ γ) (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1 / 2) (hs : 0 ≤ s) (hL : 0 ≤ L) (ha : 0 < a) (hB : 0 < B)
     (hK0 : 0 ≤ K) (hK : 8 * K ≤ B) (haB : 2 ≤ a * B) (hA : 0 ≤ A)
     (hq : ∀ j < 5, ‖(A : ℂ) * Ring.choose (1 / 2 : ℂ) j * ((K / B : ℝ) : ℂ) ^ j - q j‖ ≤ 1 / 2)
     (hAρ : A * (K / B) ^ 5 ≤ 1) (D q' : ℕ) :
@@ -35,7 +35,7 @@ theorem block_lemma7 (c : ℂ) (δ s L a B K A : ℝ) (q : ℕ → ℤ)
           * Real.exp (2 * Real.pi * 32)
     ∃ P' : ℂ[X], P'.natDegree ≤ D ∧ (∀ i, ∃ u v : ℤ, P'.coeff i = (((u : ℝ) / 2 ^ q' : ℝ) : ℂ) + (((v : ℝ) / 2 ^ q' : ℝ) : ℂ) * Complex.I) ∧
       (∀ x : ℝ, 0 ≤ x → x ≤ 1 →
-        ‖blockF c δ s L a B K (phaseV A (K / B) q) (x : ℂ) - P'.eval (x : ℂ)‖
+        ‖blockF c γ δ s L a B K (phaseV A (K / B) q) (x : ℂ) - P'.eval (x : ℂ)‖
           ≤ 2 * M * (1 / 2 : ℝ) ^ D + (D + 1) * (1 / 2 : ℝ) ^ q') ∧
       ∑ i ∈ range (D + 1), ‖P'.coeff i‖ ≤ 3 * M * (lam / 2) ^ D + (D + 1) * (1 / 2 : ℝ) ^ q' := by
   intro M
@@ -47,11 +47,11 @@ theorem block_lemma7 (c : ℂ) (δ s L a B K A : ℝ) (q : ℕ → ℤ)
     refine (Complex.norm_le_abs_re_add_abs_im t).trans ?_
     have : |t.re| ≤ 9 / 8 := abs_le.2 ⟨by linarith, h2⟩
     linarith
-  have hM : ∀ t ∈ filledE2, ‖blockF c δ s L a B K (phaseV A (K / B) q) t‖ ≤ M :=
-    blockF_bound_E2 c δ s L a B K _ 32 hδ0 hδ1 hs hL ha hB hK0 hK haB hV
+  have hM : ∀ t ∈ filledE2, ‖blockF c γ δ s L a B K (phaseV A (K / B) q) t‖ ≤ M :=
+    blockF_bound_E2 c γ δ s L a B K _ 32 hγ hδ0 hδ1 hs hL ha hB hK0 hK haB hV
   have hM0 : 0 ≤ M := by positivity
   obtain ⟨P, hdeg, herr, hl1⟩ := chebyshev_poly_approx_deg _ (blockU B K) (isOpen_blockU B K)
-    (differentiableOn_blockF c δ s L a B K _ (differentiableOn_phaseV A B K q hB) hδ0 hδ1 hs ha)
+    (differentiableOn_blockF c γ δ s L a B K _ (differentiableOn_phaseV A B K q hB) hδ0 hδ1 hs ha)
     (filledE2_sub_blockU B K hK0 hK hB) M hM hM0 D
   obtain ⟨P', hc, hev, hl⟩ := exists_dyadic_poly P (D + 1) q' (by omega)
   refine ⟨P', ?_, ?_, ?_, ?_⟩
@@ -68,7 +68,7 @@ theorem block_lemma7 (c : ℂ) (δ s L a B K A : ℝ) (q : ℕ → ℤ)
         Complex.ofReal_re, Complex.I_im]; ring
   · intro x h0 h1
     have := hev x h0 h1
-    calc _ = ‖(blockF c δ s L a B K (phaseV A (K / B) q) (x : ℂ) - P.eval (x : ℂ))
+    calc _ = ‖(blockF c γ δ s L a B K (phaseV A (K / B) q) (x : ℂ) - P.eval (x : ℂ))
             + (P.eval (x : ℂ) - P'.eval (x : ℂ))‖ := by ring_nf
       _ ≤ _ := (norm_add_le _ _).trans (add_le_add (herr x h0 h1) (by simpa using this))
   · have := hl1 (D + 1)
