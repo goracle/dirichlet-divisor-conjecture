@@ -3,6 +3,7 @@ module
 public import DirichletDivisor.FrequencyLocalized.L53Tiling
 public import DirichletDivisor.FrequencyLocalized.CubicFarPolylog
 public import DirichletDivisor.FrequencyLocalized.QuadPhase1TableForm
+public import DirichletDivisor.FrequencyLocalized.CubicNearPiecesT
 
 @[expose] public section
 
@@ -42,15 +43,16 @@ structure NearLeaf where
   p : ℕ
   n : ℕ
   N : ℕ
+  T : ℕ
   K : ℕ
   D : ℕ
   e : ℕ
 
 noncomputable def NearLeaf.value (a b t w z : ℝ) (l : ℕ) (f : NearLeaf) : ℂ :=
   unitPhase (a * (f.p : ℝ) + b * (f.p : ℝ) ^ 2) *
-    nearTotal f.N f.K (f.n - 1) f.D f.e l (a + 2 * b * (f.p : ℝ)) b (t - (f.p : ℝ)) w z
+    nearTotalT f.N f.T f.K (f.n - 1) f.D f.e l (a + 2 * b * (f.p : ℝ)) b (t - (f.p : ℝ)) w z
 
-def NearLeaf.ops (l c : ℕ) (f : NearLeaf) : ℕ := nearPartitionTOps f.N 1 (l + 1) f.D c
+def NearLeaf.ops (l c : ℕ) (f : NearLeaf) : ℕ := nearPartitionTOps f.N f.T (l + f.T) f.D c
 
 /-- Total evaluator value of a leaf list. -/
 noncomputable def l53Value (a b t w z : ℝ) (l : ℕ) (fl : List FarLeaf) (nl : Option NearLeaf) : ℂ :=
@@ -77,22 +79,29 @@ theorem far_leaf_exists (a b t w z : ℝ) (l p n : ℕ) (hn : 1 ≤ n)
 
 theorem near_leaf_exists (a b t w z R : ℝ) (l p s : ℕ) (hs1 : 1 ≤ s) (hwz : w ≤ z)
     (hR : ∀ x ∈ Set.Icc w z, |x| ≤ R) (η : ℝ) (hη : 0 < η) (c : ℕ) :
-    ∃ N K D e : ℕ, N = ⌈Real.pi * |t - (p : ℝ)| * (z - w)⌉₊ +
-      ⌈2 * (((s + 1 : ℕ) : ℝ) * R ^ l * (2 * Real.pi * |t - (p : ℝ)|) * (z - w) ^ 2) / η⌉₊ + 1 ∧
-      0 < K ∧ s ≤ K ∧
-      (∀ η' : ℝ, η' = (η / (2 * N)) / (1 + ∑ i ∈ Finset.range (l + 1), ‖farCoeff l i‖ * (2 * R ^ i)) →
-        K ≤ s + 1 + (l + 1) * (⌈3 * (s * (4 * Real.pi) * ((s : ℝ) + (s : ℝ) ^ 2)) / η'⌉₊ + 1) ∧
-        D ≤ (l + 1) * ((s + 1) * Nat.clog 2 ⌈1 + 3 * (1 + (s : ℝ) * (l + 1) * 2 ^ l) / η'⌉₊) ∧
-        e ≤ (l + 1) * ((l + 1) * Nat.clog 2 ⌈((D : ℝ) + 1) * ((K : ℝ) + s) ^ D⌉₊ +
-          Nat.clog 2 ⌈3 / η'⌉₊) ∧
-        nearPartitionTOps N 1 (l + 1) D c ≤ nearCostEnvelope (N + 1 + (l + 1) +
-          (l + 1) * ((s + 1) * Nat.clog 2 ⌈1 + 3 * (1 + (s : ℝ) * (l + 1) * 2 ^ l) / η'⌉₊) + c)) ∧
+    ∃ K D e : ℕ, 0 < K ∧ s ≤ K ∧
+      (∀ η' : ℝ, η' = nearEta3 s l R (t - (p : ℝ)) w z η →
+        K ≤ s + 1 + (l + nearTT s l R w z η - 1 + 1) *
+          (⌈3 * (s * (4 * Real.pi) * ((s : ℝ) + (s : ℝ) ^ 2)) / η'⌉₊ + 1) ∧
+        D ≤ (l + nearTT s l R w z η - 1 + 1) * ((s + 1) * Nat.clog 2
+          ⌈1 + 3 * (1 + (s : ℝ) * ((l + nearTT s l R w z η - 1 : ℕ) + 1) *
+            2 ^ (l + nearTT s l R w z η - 1)) / η'⌉₊) ∧
+        e ≤ (l + nearTT s l R w z η - 1 + 1) * ((l + nearTT s l R w z η - 1 + 1) *
+          Nat.clog 2 ⌈((D : ℝ) + 1) * ((K : ℝ) + s) ^ D⌉₊ + Nat.clog 2 ⌈3 / η'⌉₊) ∧
+        nearPartitionTOps (nearNT (t - (p : ℝ)) w z) (nearTT s l R w z η)
+            (l + nearTT s l R w z η) D c ≤
+          nearCostEnvelope (nearNT (t - (p : ℝ)) w z + nearTT s l R w z η +
+            (l + nearTT s l R w z η) +
+            (l + nearTT s l R w z η - 1 + 1) * ((s + 1) * Nat.clog 2
+              ⌈1 + 3 * (1 + (s : ℝ) * ((l + nearTT s l R w z η - 1 : ℕ) + 1) *
+                2 ^ (l + nearTT s l R w z η - 1)) / η'⌉₊) + c)) ∧
       ‖blockInt a b t w z l p (s + 1) -
-        NearLeaf.value a b t w z l ⟨p, s + 1, N, K, D, e⟩‖ ≤ η := by
-  obtain ⟨N, K, D, e, hN, hK, hsK, hb, hacc⟩ :=
-    lemma53_near_explicit_cost s l hs1 (a + 2 * b * (p : ℝ)) b (t - (p : ℝ)) w z R hwz hR η hη c
-  refine ⟨N, K, D, e, hN, hK, hsK, hb, ?_⟩
-  unfold blockInt NearLeaf.value nearTotal
+        NearLeaf.value a b t w z l ⟨p, s + 1, nearNT (t - (p : ℝ)) w z, nearTT s l R w z η,
+          K, D, e⟩‖ ≤ η := by
+  obtain ⟨K, D, e, hK, hsK, hb, hacc⟩ :=
+    lemma53_near_explicit_T_cost s l hs1 (a + 2 * b * (p : ℝ)) b (t - (p : ℝ)) w z R hwz hR η hη c
+  refine ⟨K, D, e, hK, hsK, hb, ?_⟩
+  unfold blockInt NearLeaf.value
   simp only [Nat.add_sub_cancel]
   rw [← mul_sub, norm_mul, unitPhase_norm, one_mul]
   exact hacc
@@ -138,19 +147,22 @@ theorem far_list_exists (a b t w z : ℝ) (l n0 : ℕ) (η : ℝ) (hη : 0 < η)
       push_cast
       nlinarith
 
-/-- Size data of a near leaf (the bounds of `lemma53_near_explicit_cost`). -/
+/-- Size data of a near leaf (the bounds of `lemma53_near_explicit_T_cost`). -/
 def NearLeafOK (R η t w z : ℝ) (l c : ℕ) (f : NearLeaf) : Prop :=
   ∃ s : ℕ, f.n = s + 1 ∧ 1 ≤ s ∧
-    f.N = ⌈Real.pi * |t - (f.p : ℝ)| * (z - w)⌉₊ +
-      ⌈2 * (((s + 1 : ℕ) : ℝ) * R ^ l * (2 * Real.pi * |t - (f.p : ℝ)|) * (z - w) ^ 2) / η⌉₊ + 1 ∧
+    f.N = nearNT (t - (f.p : ℝ)) w z ∧ f.T = nearTT s l R w z η ∧
     0 < f.K ∧ s ≤ f.K ∧
-    (∀ η' : ℝ, η' = (η / (2 * f.N)) / (1 + ∑ i ∈ Finset.range (l + 1), ‖farCoeff l i‖ * (2 * R ^ i)) →
-      f.K ≤ s + 1 + (l + 1) * (⌈3 * (s * (4 * Real.pi) * ((s : ℝ) + (s : ℝ) ^ 2)) / η'⌉₊ + 1) ∧
-      f.D ≤ (l + 1) * ((s + 1) * Nat.clog 2 ⌈1 + 3 * (1 + (s : ℝ) * (l + 1) * 2 ^ l) / η'⌉₊) ∧
-      f.e ≤ (l + 1) * ((l + 1) * Nat.clog 2 ⌈((f.D : ℝ) + 1) * ((f.K : ℝ) + s) ^ f.D⌉₊ +
-        Nat.clog 2 ⌈3 / η'⌉₊) ∧
-      nearPartitionTOps f.N 1 (l + 1) f.D c ≤ nearCostEnvelope (f.N + 1 + (l + 1) +
-        (l + 1) * ((s + 1) * Nat.clog 2 ⌈1 + 3 * (1 + (s : ℝ) * (l + 1) * 2 ^ l) / η'⌉₊) + c))
+    (∀ η' : ℝ, η' = nearEta3 s l R (t - (f.p : ℝ)) w z η →
+      f.K ≤ s + 1 + (l + f.T - 1 + 1) *
+          (⌈3 * (s * (4 * Real.pi) * ((s : ℝ) + (s : ℝ) ^ 2)) / η'⌉₊ + 1) ∧
+      f.D ≤ (l + f.T - 1 + 1) * ((s + 1) * Nat.clog 2
+          ⌈1 + 3 * (1 + (s : ℝ) * ((l + f.T - 1 : ℕ) + 1) * 2 ^ (l + f.T - 1)) / η'⌉₊) ∧
+      f.e ≤ (l + f.T - 1 + 1) * ((l + f.T - 1 + 1) *
+          Nat.clog 2 ⌈((f.D : ℝ) + 1) * ((f.K : ℝ) + s) ^ f.D⌉₊ + Nat.clog 2 ⌈3 / η'⌉₊) ∧
+      nearPartitionTOps f.N f.T (l + f.T) f.D c ≤
+        nearCostEnvelope (f.N + f.T + (l + f.T) +
+          (l + f.T - 1 + 1) * ((s + 1) * Nat.clog 2
+            ⌈1 + 3 * (1 + (s : ℝ) * ((l + f.T - 1 : ℕ) + 1) * 2 ^ (l + f.T - 1)) / η'⌉₊) + c))
 
 /-- **Lemma 5.3 total evaluator, polylog leaf count.** -/
 theorem l53_total_eval (a b t w z R : ℝ) (l n : ℕ) (hn : 2 ≤ n) (hwz : w ≤ z)
@@ -212,13 +224,13 @@ theorem l53_total_eval (a b t w z R : ℝ) (l n : ℕ) (hn : 2 ≤ n) (hwz : w �
     obtain ⟨hm2, hm8, hmlt⟩ := hnear
     obtain ⟨fl, hl, hok, hn', hacc⟩ := far_list_exists a b t w z l n η0 hη0pos hη01 Lf hfar
     obtain ⟨s, hs⟩ : ∃ s, mid.2 = s + 1 := ⟨mid.2 - 1, by omega⟩
-    obtain ⟨N, K, D, e, hN, hK, hsK, hb, herr⟩ := near_leaf_exists a b t w z R l mid.1 s (by omega) hwz hR
+    obtain ⟨K, D, e, hK, hsK, hb, herr⟩ := near_leaf_exists a b t w z R l mid.1 s (by omega) hwz hR
       η0 hη0pos c
-    refine ⟨fl, some ⟨mid.1, s + 1, N, K, D, e⟩, by omega, fun f hf => ⟨hok f hf, hn' f hf⟩, ?_, ?_⟩
+    refine ⟨fl, some ⟨mid.1, s + 1, nearNT (t - (mid.1 : ℝ)) w z, nearTT s l R w z η0, K, D, e⟩, by omega, fun f hf => ⟨hok f hf, hn' f hf⟩, ?_, ?_⟩
     · intro f hf
       simp only [Option.mem_def, Option.some.injEq] at hf
       subst hf
-      exact ⟨⟨s, rfl, by omega, hN, hK, hsK, hb⟩, by simp only; omega, by
+      exact ⟨⟨s, rfl, by omega, rfl, rfl, hK, hsK, hb⟩, by simp only; omega, by
         simp only
         have : (mid.2 : ℝ) ≤ 8 := by exact_mod_cast h8
         linarith⟩
@@ -227,9 +239,9 @@ theorem l53_total_eval (a b t w z R : ℝ) (l n : ℕ) (hn : 2 ≤ n) (hwz : w �
       rw [hb']
       have h1 : (Lf.map fun q => blockInt a b t w z l q.1 q.2).sum + blockInt a b t w z l mid.1 (s + 1) -
           ((fl.map (FarLeaf.value a b t w z l)).sum +
-            NearLeaf.value a b t w z l ⟨mid.1, s + 1, N, K, D, e⟩) =
+            NearLeaf.value a b t w z l ⟨mid.1, s + 1, nearNT (t - (mid.1 : ℝ)) w z, nearTT s l R w z η0, K, D, e⟩) =
           ((Lf.map fun q => blockInt a b t w z l q.1 q.2).sum - (fl.map (FarLeaf.value a b t w z l)).sum) +
-          (blockInt a b t w z l mid.1 (s + 1) - NearLeaf.value a b t w z l ⟨mid.1, s + 1, N, K, D, e⟩) := by
+          (blockInt a b t w z l mid.1 (s + 1) - NearLeaf.value a b t w z l ⟨mid.1, s + 1, nearNT (t - (mid.1 : ℝ)) w z, nearTT s l R w z η0, K, D, e⟩) := by
         ring
       rw [h1]
       refine (norm_add_le _ _).trans ?_

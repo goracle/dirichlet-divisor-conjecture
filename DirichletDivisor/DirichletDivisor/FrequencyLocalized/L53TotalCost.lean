@@ -28,19 +28,25 @@ theorem farDb_mono (s s' rmax : ℕ) (Λ : ℝ) (h : s ≤ s') (hΛ : 0 ≤ Λ) 
   have : (s : ℝ) ≤ s' := by exact_mod_cast h
   gcongr
 
-noncomputable def l53Nmax (R w z η0 : ℝ) (l : ℕ) : ℕ :=
-  ⌈Real.pi * 16 * (z - w)⌉₊ + ⌈2 * (8 * R ^ l * (2 * Real.pi * 16) * (z - w) ^ 2) / η0⌉₊ + 1
+/-- Piece-count bound for `|t - p| < 16`: independent of the accuracy. -/
+noncomputable def l53Nb (w z : ℝ) : ℕ := ⌈Real.pi * 16 * (z - w)⌉₊ + 1
 
-noncomputable def l53Sum (R : ℝ) (l : ℕ) : ℝ := 1 + ∑ i ∈ range (l + 1), ‖farCoeff l i‖ * (2 * R ^ i)
+/-- Taylor-degree bound (`n ≤ 8`): logarithmic in `1/η0`. -/
+noncomputable def l53Tb (R w z η0 : ℝ) (l : ℕ) : ℕ :=
+  Nat.clog 2 ⌈4 * 8 * R ^ l * (z - w) / η0⌉₊ + 1
 
+/-- Lower bound for the pole-evaluation target of every near leaf. -/
 noncomputable def l53EtaMin (R w z η0 : ℝ) (l : ℕ) : ℝ :=
-  (η0 / (2 * (l53Nmax R w z η0 l : ℕ))) / l53Sum R l
+  (η0 / (2 * (l53Nb w z : ℝ) * Real.exp (2 * Real.pi * 16 * (1 + R)))) /
+    nearC0 l (l53Tb R w z η0 l) R
 
 noncomputable def l53Dn (R w z η0 : ℝ) (l : ℕ) : ℕ :=
-  (l + 1) * (8 * Nat.clog 2 ⌈1 + 3 * (1 + (7 : ℝ) * (l + 1) * 2 ^ l) / l53EtaMin R w z η0 l⌉₊)
+  (l + l53Tb R w z η0 l) * (8 * Nat.clog 2
+    ⌈1 + 3 * (1 + (7 : ℝ) * ((l + l53Tb R w z η0 l : ℕ) : ℝ) * 2 ^ (l + l53Tb R w z η0 l)) /
+      l53EtaMin R w z η0 l⌉₊)
 
 noncomputable def l53B (R w z η0 : ℝ) (n l c : ℕ) : ℕ :=
-  l53Nmax R w z η0 l + 1 + (l + 1) + l53Dn R w z η0 l + c +
+  l53Nb w z + l53Tb R w z η0 l + (l + l53Tb R w z η0 l) + l53Dn R w z η0 l + c +
     farDb n (l + 1) ((1 + farWeightSum l w z) / η0)
 
 theorem far_ops_le (R w z η0 : ℝ) (n l c : ℕ) (f : FarLeaf) (hf : FarLeafOK w z l η0 f)
@@ -52,68 +58,105 @@ theorem far_ops_le (R w z η0 : ℝ) (n l c : ℕ) (f : FarLeaf) (hf : FarLeafOK
   have h1 : farEvalOps (l + 1) f.D c ≤ nearPartitionTOps 1 1 (l + 1) f.D c := by
     unfold nearPartitionTOps; omega
   refine h1.trans (nearPartitionTOps_le_envelope _ _ _ _ _ _ ?_ ?_ ?_ ?_ ?_) <;>
-    unfold l53B <;> omega
+    unfold l53B l53Nb l53Tb <;> omega
+
+theorem nearC0_mono (l T T' : ℕ) (R : ℝ) (hR : 0 ≤ R) (h : T ≤ T') :
+    nearC0 l T R ≤ nearC0 l T' R := by
+  unfold nearC0
+  have : ∑ i' ∈ range T, ∑ j ∈ range (l + i' + 1), ‖farCoeff (l + i') j‖ * (2 * R ^ j) ≤
+      ∑ i' ∈ range T', ∑ j ∈ range (l + i' + 1), ‖farCoeff (l + i') j‖ * (2 * R ^ j) :=
+    Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono h)
+      (fun _ _ _ => Finset.sum_nonneg fun _ _ => by positivity)
+  linarith
 
 theorem near_ops_le (R t w z η0 : ℝ) (n l c : ℕ) (f : NearLeaf) (hR0 : 0 ≤ R) (hwz : w ≤ z)
     (hη0 : 0 < η0) (hf : NearLeafOK R η0 t w z l c f) (hfn : f.n ≤ 8) (hτ : |t - (f.p : ℝ)| < 16) :
     f.ops l c ≤ nearCostEnvelope (l53B R w z η0 n l c) := by
-  obtain ⟨s, hs, hs1, hN, hK, hsK, hbd⟩ := hf
+  obtain ⟨s, hs, hs1, hN, hT, hK, hsK, hbd⟩ := hf
   have hs7 : s ≤ 7 := by omega
   have hs7R : ((s : ℕ) : ℝ) ≤ 7 := by exact_mod_cast hs7
+  have hs1R : ((s + 1 : ℕ) : ℝ) ≤ 8 := by push_cast; linarith
   have hzw : 0 ≤ z - w := by linarith
   have hπ := Real.pi_pos
   have hτ0 := abs_nonneg (t - (f.p : ℝ))
-  -- N ≤ Nmax
-  have hNle : f.N ≤ l53Nmax R w z η0 l := by
-    rw [hN]
-    unfold l53Nmax
-    have h1 : ⌈Real.pi * |t - (f.p : ℝ)| * (z - w)⌉₊ ≤ ⌈Real.pi * 16 * (z - w)⌉₊ := by
+  have hNle : f.N ≤ l53Nb w z := by
+    rw [hN, nearNT, l53Nb]
+    have : ⌈Real.pi * |t - (f.p : ℝ)| * (z - w)⌉₊ ≤ ⌈Real.pi * 16 * (z - w)⌉₊ := by
       apply Nat.ceil_mono; gcongr
-    have h2 : ⌈2 * (((s + 1 : ℕ) : ℝ) * R ^ l * (2 * Real.pi * |t - (f.p : ℝ)|) * (z - w) ^ 2) / η0⌉₊ ≤
-        ⌈2 * (8 * R ^ l * (2 * Real.pi * 16) * (z - w) ^ 2) / η0⌉₊ := by
+    omega
+  have hTle : f.T ≤ l53Tb R w z η0 l := by
+    rw [hT, nearTT, l53Tb]
+    have : Nat.clog 2 ⌈4 * ((s + 1 : ℕ) : ℝ) * R ^ l * (z - w) / η0⌉₊ ≤
+        Nat.clog 2 ⌈4 * 8 * R ^ l * (z - w) / η0⌉₊ := by
+      apply Nat.clog_mono_right
       apply Nat.ceil_mono
-      have : ((s + 1 : ℕ) : ℝ) ≤ 8 := by push_cast; linarith
       gcongr
     omega
-  have hNpos : 0 < f.N := by rw [hN]; omega
-  have hNmaxpos : 0 < l53Nmax R w z η0 l := by unfold l53Nmax; omega
-  have hSum : 0 < l53Sum R l := by
-    unfold l53Sum
-    have : 0 ≤ ∑ i ∈ range (l + 1), ‖farCoeff l i‖ * (2 * R ^ i) :=
-      Finset.sum_nonneg fun i _ => by positivity
-    linarith
+  have hNpos : 0 < f.N := by rw [hN, nearNT]; omega
+  have hNbpos : (0 : ℝ) < (l53Nb w z : ℝ) := by unfold l53Nb; positivity
+  have hTpos : 1 ≤ f.T := by rw [hT, nearTT]; omega
+  have hexp : Real.exp (2 * Real.pi * |t - (f.p : ℝ)| * (1 + R)) ≤
+      Real.exp (2 * Real.pi * 16 * (1 + R)) := by
+    apply Real.exp_le_exp.2
+    have : |t - (f.p : ℝ)| ≤ 16 := hτ.le
+    gcongr
+  have hC0 := nearC0_mono l f.T (l53Tb R w z η0 l) R hR0 hTle
+  have hC01 := nearC0_pos l f.T R hR0
+  have hη'pos := nearEta3_pos s l R (t - (f.p : ℝ)) w z η0 hR0 hη0
   have hEmin : 0 < l53EtaMin R w z η0 l := by
     unfold l53EtaMin
-    have : (0 : ℝ) < ((l53Nmax R w z η0 l : ℕ) : ℝ) := by exact_mod_cast hNmaxpos
+    have := nearC0_pos l (l53Tb R w z η0 l) R hR0
     positivity
-  set η' : ℝ := (η0 / (2 * f.N)) / (1 + ∑ i ∈ Finset.range (l + 1), ‖farCoeff l i‖ * (2 * R ^ i)) with hη'
-  have hη'ge : l53EtaMin R w z η0 l ≤ η' := by
-    unfold l53EtaMin
-    rw [hη']
-    change _ / l53Sum R l ≤ _ / l53Sum R l
-    apply div_le_div_of_nonneg_right _ hSum.le
+  have hη'ge : l53EtaMin R w z η0 l ≤ nearEta3 s l R (t - (f.p : ℝ)) w z η0 := by
+    unfold l53EtaMin nearEta3
+    rw [← hN, ← hT]
     have h1 : (0 : ℝ) < f.N := by exact_mod_cast hNpos
-    have h2 : (f.N : ℝ) ≤ (l53Nmax R w z η0 l : ℕ) := by exact_mod_cast hNle
-    exact div_le_div_of_nonneg_left hη0.le (by positivity) (by linarith)
-  have hη'pos : 0 < η' := lt_of_lt_of_le hEmin hη'ge
-  obtain ⟨-, -, -, hops⟩ := hbd η' rfl
+    have h2 : (f.N : ℝ) ≤ l53Nb w z := by exact_mod_cast hNle
+    have h3 : (0 : ℝ) < Real.exp (2 * Real.pi * |t - (f.p : ℝ)| * (1 + R)) := Real.exp_pos _
+    have h4 : 2 * (f.N : ℝ) * Real.exp (2 * Real.pi * |t - (f.p : ℝ)| * (1 + R)) ≤
+        2 * (l53Nb w z : ℝ) * Real.exp (2 * Real.pi * 16 * (1 + R)) := by
+      gcongr
+    have h5 : η0 / (2 * (l53Nb w z : ℝ) * Real.exp (2 * Real.pi * 16 * (1 + R))) ≤
+        η0 / (2 * (f.N : ℝ) * Real.exp (2 * Real.pi * |t - (f.p : ℝ)| * (1 + R))) :=
+      div_le_div_of_nonneg_left hη0.le (by positivity) h4
+    calc _ ≤ η0 / (2 * (f.N : ℝ) * Real.exp (2 * Real.pi * |t - (f.p : ℝ)| * (1 + R))) /
+          nearC0 l (l53Tb R w z η0 l) R := by
+          apply div_le_div_of_nonneg_right h5 (by linarith)
+      _ ≤ _ := by
+          apply div_le_div_of_nonneg_left (by positivity) (by linarith) hC0
+  obtain ⟨-, -, -, hops⟩ := hbd _ rfl
   unfold NearLeaf.ops
   refine hops.trans (nearCostEnvelope_mono ?_)
-  have hC : Nat.clog 2 ⌈1 + 3 * (1 + (s : ℝ) * (l + 1) * 2 ^ l) / η'⌉₊ ≤
-      Nat.clog 2 ⌈1 + 3 * (1 + (7 : ℝ) * (l + 1) * 2 ^ l) / l53EtaMin R w z η0 l⌉₊ := by
+  have hC : Nat.clog 2 ⌈1 + 3 * (1 + (s : ℝ) * ((l + f.T - 1 : ℕ) + 1) * 2 ^ (l + f.T - 1)) /
+      nearEta3 s l R (t - (f.p : ℝ)) w z η0⌉₊ ≤
+      Nat.clog 2 ⌈1 + 3 * (1 + (7 : ℝ) * ((l + l53Tb R w z η0 l : ℕ) : ℝ) *
+        2 ^ (l + l53Tb R w z η0 l)) / l53EtaMin R w z η0 l⌉₊ := by
     apply Nat.clog_mono_right
     apply Nat.ceil_mono
-    have h1 : (s : ℝ) * (l + 1) * 2 ^ l ≤ 7 * (l + 1) * 2 ^ l := by gcongr
-    have h2 : 3 * (1 + (s : ℝ) * (l + 1) * 2 ^ l) / η' ≤
-        3 * (1 + (7 : ℝ) * (l + 1) * 2 ^ l) / l53EtaMin R w z η0 l := by
+    have h1 : (s : ℝ) * (((l + f.T - 1 : ℕ) : ℝ) + 1) * 2 ^ (l + f.T - 1) ≤
+        7 * ((l + l53Tb R w z η0 l : ℕ) : ℝ) * 2 ^ (l + l53Tb R w z η0 l) := by
+      have e1 : ((l + f.T - 1 : ℕ) : ℝ) + 1 ≤ ((l + l53Tb R w z η0 l : ℕ) : ℝ) := by
+        have : l + f.T - 1 + 1 ≤ l + l53Tb R w z η0 l := by omega
+        exact_mod_cast this
+      have e2 : (2 : ℝ) ^ (l + f.T - 1) ≤ 2 ^ (l + l53Tb R w z η0 l) :=
+        pow_le_pow_right₀ (by norm_num) (by omega)
+      gcongr
+    have h2 : 3 * (1 + (s : ℝ) * (((l + f.T - 1 : ℕ) : ℝ) + 1) * 2 ^ (l + f.T - 1)) /
+        nearEta3 s l R (t - (f.p : ℝ)) w z η0 ≤
+        3 * (1 + (7 : ℝ) * ((l + l53Tb R w z η0 l : ℕ) : ℝ) * 2 ^ (l + l53Tb R w z η0 l)) /
+          l53EtaMin R w z η0 l := by
       apply div_le_div₀ (by positivity) (by linarith) hEmin hη'ge
     linarith
   unfold l53B l53Dn
-  have h3 : (l + 1) * ((s + 1) * Nat.clog 2 ⌈1 + 3 * (1 + (s : ℝ) * (l + 1) * 2 ^ l) / η'⌉₊) ≤
-      (l + 1) * (8 * Nat.clog 2 ⌈1 + 3 * (1 + (7 : ℝ) * (l + 1) * 2 ^ l) / l53EtaMin R w z η0 l⌉₊) := by
-    apply Nat.mul_le_mul_left
-    calc (s + 1) * Nat.clog 2 ⌈1 + 3 * (1 + (s : ℝ) * (l + 1) * 2 ^ l) / η'⌉₊
-        ≤ 8 * Nat.clog 2 ⌈1 + 3 * (1 + (s : ℝ) * (l + 1) * 2 ^ l) / η'⌉₊ :=
+  have h3 : (l + f.T - 1 + 1) * ((s + 1) * Nat.clog 2
+      ⌈1 + 3 * (1 + (s : ℝ) * ((l + f.T - 1 : ℕ) + 1) * 2 ^ (l + f.T - 1)) /
+        nearEta3 s l R (t - (f.p : ℝ)) w z η0⌉₊) ≤
+      (l + l53Tb R w z η0 l) * (8 * Nat.clog 2
+        ⌈1 + 3 * (1 + (7 : ℝ) * ((l + l53Tb R w z η0 l : ℕ) : ℝ) *
+          2 ^ (l + l53Tb R w z η0 l)) / l53EtaMin R w z η0 l⌉₊) := by
+    apply Nat.mul_le_mul (by omega)
+    calc _ ≤ 8 * Nat.clog 2 ⌈1 + 3 * (1 + (s : ℝ) * ((l + f.T - 1 : ℕ) + 1) *
+          2 ^ (l + f.T - 1)) / nearEta3 s l R (t - (f.p : ℝ)) w z η0⌉₊ :=
           Nat.mul_le_mul_right _ (by omega)
       _ ≤ _ := Nat.mul_le_mul_left _ hC
   omega
