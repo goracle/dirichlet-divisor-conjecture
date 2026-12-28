@@ -222,5 +222,44 @@ theorem tableFillBitCost_fill (M Nt q P l d rows Cword N T b : ℕ) (hM : 1 ≤ 
   have h := tableFillBitCost_le M Nt q P l d rows Cword 1 (fillWordBits q l N T b) hM hMN hrows
   simpa using h
 
+/-- **Precision threshold for the table fill**: `q₀ = 2⌈log₂(100·2^{2T+2} N^l)⌉ + 11 = O(T + l log N)`. -/
+def fillPrecision (T l N : ℕ) : ℕ := 2 * Nat.clog 2 (100 * 2 ^ (2 * T + 2) * N ^ l) + 11
+
+theorem fillPrecision_cond (T l N q : ℕ) (hq : fillPrecision T l N ≤ q) :
+    11 ≤ q ∧ 100 * (q + 1) * 2 ^ (2 * T + 2) * N ^ l ≤ 2 ^ q := by
+  refine ⟨by unfold fillPrecision at hq; omega, ?_⟩
+  have h := exists_pow_ge_mul ((100 * 2 ^ (2 * T + 2) * N ^ l : ℕ) : ℝ) (Nat.cast_nonneg _) q (by
+    have : ⌈((100 * 2 ^ (2 * T + 2) * N ^ l : ℕ) : ℝ)⌉₊ = 100 * 2 ^ (2 * T + 2) * N ^ l := Nat.ceil_natCast _
+    rw [this]; exact hq)
+  have h' : ((100 * 2 ^ (2 * T + 2) * N ^ l * (q + 1) : ℕ) : ℝ) ≤ ((2 ^ q : ℕ) : ℝ) := by
+    push_cast at h ⊢; exact h
+  have := Nat.cast_le.1 h'
+  calc 100 * (q + 1) * 2 ^ (2 * T + 2) * N ^ l = 100 * 2 ^ (2 * T + 2) * N ^ l * (q + 1) := by ring
+    _ ≤ 2 ^ q := this
+
+/-- **Budget instantiation**: for every `q ≥ fillPrecision T l N`, every FFT word of a row has at
+most `fftWordBits T (q+2) (2N^l)` bits, and the fill costs at most the ledger bound at width
+`fillWordBits q l N T b`. -/
+theorem tableFill_budget (M Nt q P l d rows Cword N T b : ℕ) (hq : fillPrecision T l N ≤ q)
+    (hM : 1 ≤ M) (hMN : M ^ 3 ≤ Nt) (hrows : (rows : ℝ) ≤ sixGridRows (M : ℝ) (Nt : ℝ))
+    (a : ℕ → ℤ) (dd : ℕ) (bb : ℤ) (hbb : 0 < bb) :
+    (∀ (k : ℕ) (i : ZMod (2 ^ T)),
+      |((fxEvalMX ((fftMachinePairs T (q + 2) (twiddleWord q q T)).drop k)
+        (phaseInputFx q q l N (2 ^ T) a dd bb) i).re : ℝ)| ≤ 2 ^ (fillWordBits q l N T b) ∧
+      |((fxEvalMX ((fftMachinePairs T (q + 2) (twiddleWord q q T)).drop k)
+        (phaseInputFx q q l N (2 ^ T) a dd bb) i).im : ℝ)| ≤ 2 ^ (fillWordBits q l N T b)) ∧
+    (tableFillWordOps M q P l d rows : ℝ) *
+        ((Cword : ℝ) * ((1 : ℝ) * (fillWordBits q l N T b : ℝ)) ^ 2) ≤
+      ((setupWordOps P q : ℝ) + 64 * (M : ℝ) * ((3 * q + 35 : ℕ) : ℝ) +
+        105 ^ 6 * (Nt : ℝ) ^ 3 * (M : ℝ) *
+          ((inputEntryOps q l d : ℝ) + 3 * (tableFFTLog M : ℝ) + 1)) *
+        ((Cword : ℝ) * ((1 : ℝ) * (fillWordBits q l N T b : ℝ)) ^ 2) := by
+  obtain ⟨h11, hc⟩ := fillPrecision_cond T l N q hq
+  refine ⟨fun k i => ?_, tableFillBitCost_fill M Nt q P l d rows Cword N T b hM hMN hrows⟩
+  have h := fillFFT_width_q q l N T a dd bb hbb h11 hc k i
+  have hle : (2 : ℝ) ^ (fftWordBits T (q + 2) (2 * N ^ l)) ≤ 2 ^ (fillWordBits q l N T b) :=
+    pow_le_pow_right₀ (by norm_num) (fftWordBits_le_fill q l N T b)
+  exact ⟨h.1.trans hle, h.2.trans hle⟩
+
 end ThreeTen
 end DirichletDivisor
