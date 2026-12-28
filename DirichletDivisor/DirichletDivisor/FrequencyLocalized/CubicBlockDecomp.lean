@@ -13,7 +13,7 @@ An evaluator `E R j a b c` for the power-of-two length sums `cubicSumW (2^R) j a
 evaluator `blockEval E n j a b c` for every length `n` by splitting off the top power of two
 (`n = 2^R + t`, `R = ⌊log₂ n⌋`, `t < 2^R`) with `cubicSumW_add` and recursing on the tail.  If `E`
 is `η (2^R)^i`-accurate on blocks, then `blockEval` is `(⌊log₂ n⌋+1) · η · n^j`-accurate, provided
-`c n² ≤ 1` (inherited by every block and tail).
+`c n² ≤ 4` (inherited by every block and tail).
 -/
 
 open Finset
@@ -48,9 +48,9 @@ theorem blockEval_zero (E : ℕ → ℕ → ℝ → ℝ → ℝ → ℂ) (j : �
 
 /-- **Accuracy of the block evaluator.** -/
 theorem blockEval_error (E : ℕ → ℕ → ℝ → ℝ → ℝ → ℂ) (η : ℝ) (hη : 0 ≤ η)
-    (hE : ∀ R i a b c, 0 ≤ c → c * (((2 ^ R : ℕ) : ℝ)) ^ 2 ≤ 1 →
+    (hE : ∀ R i a b c, 0 ≤ c → c * (((2 ^ R : ℕ) : ℝ)) ^ 2 ≤ 4 →
       ‖E R i a b c - cubicSumW (2 ^ R) i a b c‖ ≤ η * ((2 ^ R : ℕ) : ℝ) ^ i) :
-    ∀ (n j : ℕ) (a b c : ℝ), 0 ≤ c → c * (n : ℝ) ^ 2 ≤ 1 →
+    ∀ (n j : ℕ) (a b c : ℝ), 0 ≤ c → c * (n : ℝ) ^ 2 ≤ 4 →
       ‖blockEval E n j a b c - cubicSumW n j a b c‖ ≤ (blockCount n : ℝ) * η * (n : ℝ) ^ j := by
   intro n
   induction n using Nat.strong_induction_on with
@@ -68,10 +68,10 @@ theorem blockEval_error (E : ℕ → ℕ → ℝ → ℝ → ℝ → ℂ) (η : 
       have htn : t < n := by omega
       have hN2r : (N2 : ℝ) ≤ n := by exact_mod_cast hN2n
       have htr : (t : ℝ) ≤ n := by exact_mod_cast htn.le
-      have hc2 : c * (N2 : ℝ) ^ 2 ≤ 1 := by
+      have hc2 : c * (N2 : ℝ) ^ 2 ≤ 4 := by
         have : (N2 : ℝ) ^ 2 ≤ (n : ℝ) ^ 2 := pow_le_pow_left₀ (by positivity) hN2r 2
         nlinarith
-      have hct : c * (t : ℝ) ^ 2 ≤ 1 := by
+      have hct : c * (t : ℝ) ^ 2 ≤ 4 := by
         have : (t : ℝ) ^ 2 ≤ (n : ℝ) ^ 2 := pow_le_pow_left₀ (by positivity) htr 2
         nlinarith
       have htlt : t < 2 ^ R := by
@@ -138,6 +138,46 @@ theorem blockEval_error (E : ℕ → ℕ → ℝ → ℝ → ℝ → ℂ) (η : 
         _ ≤ (blockCount n : ℝ) * η * (n : ℝ) ^ j := by
             rw [hnR, hbc]
             nlinarith [mul_le_mul_of_nonneg_left hpow hη]
+
+/-- Paper-form evaluator from a power-of-two block evaluator: `G L j a b c = L^{-j} · blockEval (L+1)`. -/
+noncomputable def paperEval (E : ℕ → ℕ → ℝ → ℝ → ℝ → ℂ) (L j : ℕ) (a b c : ℝ) : ℂ :=
+  blockEval E (L + 1) j a b c / (L : ℂ) ^ j
+
+theorem paperCubicSum_eq_cubicSumW (L j : ℕ) (hL : 0 < L) (a b c : ℝ) :
+    paperCubicSum L j a b c = cubicSumW (L + 1) j a b c / (L : ℂ) ^ j := by
+  unfold paperCubicSum cubicSumW
+  rw [Finset.sum_div]
+  refine Finset.sum_congr rfl (fun k _ => ?_)
+  have : (L : ℂ) ≠ 0 := by exact_mod_cast hL.ne'
+  rw [div_pow]; ring
+
+/-- **Accuracy of the paper-form evaluator**: on `0 ≤ c ≤ L⁻²`, error `≤ blockCount(L+1) · η · 2^j`. -/
+theorem paperEval_error (E : ℕ → ℕ → ℝ → ℝ → ℝ → ℂ) (η : ℝ) (hη : 0 ≤ η)
+    (hE : ∀ R i a b c, 0 ≤ c → c * (((2 ^ R : ℕ) : ℝ)) ^ 2 ≤ 4 →
+      ‖E R i a b c - cubicSumW (2 ^ R) i a b c‖ ≤ η * ((2 ^ R : ℕ) : ℝ) ^ i)
+    (L j : ℕ) (hL : 0 < L) (a b c : ℝ) (hc : 0 ≤ c) (hcL : c ≤ 1 / (L : ℝ) ^ 2) :
+    ‖paperEval E L j a b c - paperCubicSum L j a b c‖ ≤ (blockCount (L + 1) : ℝ) * η * 2 ^ j := by
+  have hLr : (0 : ℝ) < L := by exact_mod_cast hL
+  have hcn : c * ((L + 1 : ℕ) : ℝ) ^ 2 ≤ 4 := by
+    have h1 : c * (L : ℝ) ^ 2 ≤ 1 := by
+      rw [le_div_iff₀ (by positivity)] at hcL; exact hcL
+    push_cast
+    have : ((L : ℝ) + 1) ^ 2 ≤ 4 * (L : ℝ) ^ 2 := by
+      have : (1 : ℝ) ≤ L := by exact_mod_cast hL
+      nlinarith
+    nlinarith
+  have h := blockEval_error E η hη hE (L + 1) j a b c hc hcn
+  rw [paperCubicSum_eq_cubicSumW L j hL, paperEval, ← sub_div, norm_div, norm_pow, Complex.norm_natCast]
+  have hLj : (0 : ℝ) < (L : ℝ) ^ j := by positivity
+  rw [div_le_iff₀ hLj]
+  refine h.trans ?_
+  have hr : ((L + 1 : ℕ) : ℝ) ^ j ≤ 2 ^ j * (L : ℝ) ^ j := by
+    rw [← mul_pow]
+    apply pow_le_pow_left₀ (by positivity)
+    have : (1 : ℝ) ≤ L := by exact_mod_cast hL
+    push_cast; linarith
+  have hb : 0 ≤ (blockCount (L + 1) : ℝ) * η := by positivity
+  nlinarith [mul_le_mul_of_nonneg_left hr hb]
 
 end ThreeTen
 end DirichletDivisor
