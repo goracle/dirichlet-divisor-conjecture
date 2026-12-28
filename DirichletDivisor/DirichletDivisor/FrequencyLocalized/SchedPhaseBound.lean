@@ -3,6 +3,7 @@ module
 public import DirichletDivisor.FrequencyLocalized.QuadBandSize
 public import DirichletDivisor.FrequencyLocalized.MordellLeafSum
 public import DirichletDivisor.FrequencyLocalized.QuadRemZeroValue
+public import DirichletDivisor.FrequencyLocalized.ThetaRemBound
 
 @[expose] public section
 
@@ -688,6 +689,41 @@ theorem schedRem_value_perturbed (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 q2' c 
         K ^ j * K * ((xb - xa) * (B * (2 * Real.pi * (|q2 - q2'| * (|xa| + |xb|) ^ 2)))) := by
   have h := schedRem_value s0 n0 L q0 q1 q2' c K xa xb ε εA δ η j R m hτ hK hxab hε hεA hδ hη
   exact rem_perturb_of c K j xa xb q0 q1 q2 q2' B _ (schedRem_continuous s0 n0 L hτ) hK.le hxab hB _ _ h
+
+/-- **Sup bound `B` of the remainder** on `[xa, xb]` when `|α_l x| ≤ 1/2` is guaranteed by `|x| ≤ X`. -/
+theorem schedRem_sup_le (s0 : RecipState) (n0 L : ℕ) (xa xb X : ℝ) (hL : 0 < schedLens s0 n0 L)
+    (hxa : |xa| ≤ X) (hxb : |xb| ≤ X) (hX : (|s0.2.1| * n0) * X ≤ 1 / 2) :
+    ∀ x : ℝ, xa ≤ x → x ≤ xb →
+      ‖schedRem s0 n0 (fun l => mordellK |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) L x‖ ≤
+        35 * Real.sqrt ((n0 : ℝ) / (schedLens s0 n0 L : ℝ)) := by
+  intro x h1 h2
+  have hx : |x| ≤ X := abs_le.2 ⟨by linarith [neg_abs_le xa], by linarith [le_abs_self xb]⟩
+  exact sched_rem_norm_le s0 n0 L x hL (fun l hl => by
+    have hl0 : 0 < schedLens s0 n0 l := lt_of_lt_of_le hL (schedLens_antitone s0 n0 hl.le)
+    have hα := state_alpha_le s0 n0 l hl0
+    rw [abs_mul]
+    have hX0 : 0 ≤ X := (abs_nonneg _).trans hxa
+    calc |(schedStates s0 l).2.1| * |x| ≤ (|s0.2.1| * n0) * X :=
+          mul_le_mul hα hx (abs_nonneg _) (by positivity)
+      _ ≤ 1 / 2 := hX)
+
+/-- **Choice of `σ0`**: the perturbation error is `≤ T`. -/
+theorem perturb_term_le (K : ℝ) (j : ℕ) (xa xb B T q2 q2' : ℝ) (hK : 0 ≤ K) (hxab : xa ≤ xb)
+    (hB : 0 ≤ B) (hT : 0 < T)
+    (hq : |q2 - q2'| ≤ T / (K ^ j * K * ((xb - xa) * (B * (2 * Real.pi * (|xa| + |xb|) ^ 2))) + 1)) :
+    K ^ j * K * ((xb - xa) * (B * (2 * Real.pi * (|q2 - q2'| * (|xa| + |xb|) ^ 2)))) ≤ T := by
+  set D := K ^ j * K * ((xb - xa) * (B * (2 * Real.pi * (|xa| + |xb|) ^ 2))) with hD
+  have hD0 : 0 ≤ D := by
+    have := Real.pi_pos
+    have : 0 ≤ xb - xa := by linarith
+    positivity
+  have e : K ^ j * K * ((xb - xa) * (B * (2 * Real.pi * (|q2 - q2'| * (|xa| + |xb|) ^ 2)))) = D * |q2 - q2'| := by
+    rw [hD]; ring
+  rw [e]
+  calc D * |q2 - q2'| ≤ D * (T / (D + 1)) := mul_le_mul_of_nonneg_left hq hD0
+    _ = T * (D / (D + 1)) := by ring
+    _ ≤ T * 1 := mul_le_mul_of_nonneg_left (by rw [div_le_one (by linarith)]; linarith) hT.le
+    _ = T := mul_one _
 
 end ThreeTen
 end DirichletDivisor
