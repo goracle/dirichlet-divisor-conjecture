@@ -430,3 +430,11 @@ Problem: the Phase 1 endpoint tables at `y = K_i` (frequency `t/α' ≈ 2^R`) us
 
 ## WP9. Degree-S exponential-sum table (the paper's lead evaluator; decided route, unconditional)
 Interface first (`ExpSumTableSpec`: `expPolySum M l S β`, `ExpSumEval adm cost`: value within `2^-ε` for every admissible `(M,l,S,β)`, ops ≤ `cost (log₂ M, l, S, ε)`). Then: (a) saddle extraction (Hiary §4.3): the `M`-term lead of `phase1_L_total_*` as an `O(ν)`-term combination of `expPolySum` with explicit `β_s`, `3 ≤ S ≤ 3 + log N / log M`, error `ε/K²`; (b) the table: dyadic `M = 2^n`, grid on the `β_s` (small, decreasing with `s`), FFT fill with ledger `≤ K^{4µ}`, Taylor query; (c) polylog query cost, then feed `ExpSumEval` into the lead ledger in place of `phase1LValAny`'s `n0`-term sum. The lead cost can be stated against the interface before (b) is proved.
+
+## Cost closure: remaining pieces (current state)
+Done and polylog: table ledger (`L53BPolylog`, `L53AssemblyLedger`), edge quadrature factor (`EdgeQuadPolylog`, `EdgeNodeQ`: `schedOps_closed_remQ` at `δ = remParDelta`), one bounded-η4 Airy call (`AirySelSizes.airyEvalSel_ops_le`, linear in `(d+1)j+d+b+w0+pb`), `lbN0_le`, ray-moment order (`RaySizes.rayP_le`; the op model `rayValOps` is stated, not tied).
+Open, in order of size:
+1. `lb55Val` per-call cost: calls are `6·sweepN·N + 1` Airy and `6·sweepN·N` ray calls (`valA/valC/valE`, `sweepVal`); needs `sweepN ≤ 2 + log_{3/2}(1+σ|e−y0|/ℓ0)` (`sweepN_bound`), the sizes of `lbParE` (`εo`, `ρ0` via `lbCRho`), and the side condition `2π|β|T² ≤ polylog` for `rayP_le` (a design constraint on the band context, to be discharged from the window choice).
+2. `ε`, `εA` lower bounds (`remParEps`, `remParEpsA`): need the affine coefficients `schedRemErr(1,0)−schedRemErr(0,0)` and `(0,1)−(0,0)` bounded polynomially (coefficient norms of the Mordell/xmoment ledgers); `δ` and `η` already have lower bounds (`remParDelta_ge_poly'`, `remParEta_ge_param`).
+3. Polylog schedule statement combining 1 and 2 with `schedOps_closed_remQ`.
+4. WP9 (degree-S exponential-sum table), R5 formal tie, explicit-`G` ledger.
