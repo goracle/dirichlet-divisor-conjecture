@@ -262,3 +262,13 @@ Sources read in full text: Hiary arXiv 0711.5005 (§2 Tables 1-2, §3-4 outline)
 4. Assembly (section 7), starting items 1–2, which can begin now against the existing interfaces, then 3–6 once the evaluators land.
 
 Li 9/28 route audit and gap list (what is formalized, undischarged hypotheses): `notes/9-28_li_audit.md`.
+
+### Binomial-family batch over harmonics j (probe, 2026-12-28)
+
+Setting: N=M^10, n=M^2+s, a_j=M^4(M+j), h_j=ceil(n a_j^2/N), q_j=sqrt(N h_j/n). Write q_j = M^4(M+j) + c_j.
+
+- Integer part: e(M^4(M+j)G(k)) = e(M^5 G(k)) e(j theta_k), theta_k = M^4 G(k) mod 1. This is a 1D nonuniform-to-uniform transform, cost ~M log M. The "M^6 space-bandwidth" objection does not apply because j is integer-spaced.
+- Residual: with m_j = ceil(s(M+j)^2/M^2) (at most 3s+1 pieces), c_j = -M^4 s(M+j)/(2n) + M^6 m_j/(2n(M+j)) + small. The first term is linear in j and folds into theta_k. The second gives kernel e(kappa_m G(k)/(M+j)), kappa_m ~ M^4 m/2.
+- Numerical test (SVD, tol 1e-3, M=40..120, s=0..3): the residual kernel is full rank on every constant-m piece and on the whole batch (e.g. M=120: 108/120, 115/120, 117/120 for s=1,2,3). No low-rank compression. This does not exclude a structured non-low-rank transform.
+- Not a quadratic chirp: G(k)=k-k^2/(4n)+k^3/(8n^2)-..., and the cubic phase kappa u k^3/(8n^2) is ~M^2 m, not negligible.
+- Open: a fast structured transform for e(kappa u_j G(k)), u_j=1/(M+j).
