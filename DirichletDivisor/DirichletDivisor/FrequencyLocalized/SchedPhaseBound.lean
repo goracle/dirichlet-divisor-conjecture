@@ -2,6 +2,7 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.QuadBandSize
 public import DirichletDivisor.FrequencyLocalized.MordellLeafSum
+public import DirichletDivisor.FrequencyLocalized.QuadRemZeroValue
 
 @[expose] public section
 
@@ -656,6 +657,37 @@ theorem schedRemErr_le_T_sep (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa xb 
   exact schedRemErr_le_T s0 n0 L q0 q1 q2 c K xa xb j R m Bq B1 B2 hK hxab T hT hL hL0 hn hη
     (le_max_right _ _) (fun l hl => key _ (hs1 l hl)) (fun l hl => key _ (hs2 l hl)) hB1 hB2
     (rhoP_nonneg _ _ _)
+
+theorem schedRem_continuous (s0 : RecipState) (n0 L : ℕ)
+    (hτ : ∀ l < L, 0 < |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) :
+    Continuous (schedRem s0 n0 (fun l => mordellK |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) L) := by
+  set τl : ℕ → ℝ := fun l => |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| with hτl
+  have hf : schedRem s0 n0 (fun l => mordellK (τl l)) L = fun x =>
+      (∑ l ∈ range L, (lvTerm1 s0 n0 l).eval (τl l) x) +
+        ∑ l ∈ range L, (lvTerm2 s0 l).eval (τl l) x := by
+    funext x
+    rw [schedRem_explicit, Finset.sum_add_distrib]
+  rw [hf]
+  have hc : ∀ (t : ℕ → KTd), Continuous fun x => ∑ l ∈ range L, (t l).eval (τl l) x := by
+    intro t
+    exact continuous_finsetSum _ (fun l hl => by
+      rw [KTd.eval_eq]; exact ktW_continuous _ _ (hτ l (Finset.mem_range.1 hl)) _ _ _ _ _ _)
+  exact (hc _).add (hc _)
+
+/-- **Perturbed remainder value.** The exact remainder integral at `q2` is within
+`schedRemErr(q2') + perturbation error` of the computed value at the separated `q2'`. -/
+theorem schedRem_value_perturbed (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 q2' c K xa xb ε εA δ η B : ℝ)
+    (j R m : ℕ) (hτ : ∀ l < L, 0 < |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|)
+    (hK : 0 < K) (hxab : xa ≤ xb) (hε : 0 < ε) (hεA : 0 < εA) (hδ : 0 < δ) (hη : 0 < η)
+    (hB : ∀ x : ℝ, xa ≤ x → x ≤ xb →
+      ‖schedRem s0 n0 (fun l => mordellK |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) L x‖ ≤ B) :
+    ‖remI c K j xa xb q0 q1 q2
+        (schedRem s0 n0 (fun l => mordellK |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) L) -
+      schedRemVal s0 n0 L q0 q1 q2' c K xa xb ε εA δ η j R m‖ ≤
+      schedRemErr s0 n0 L q0 q1 q2' c K xa xb ε εA δ η j R m +
+        K ^ j * K * ((xb - xa) * (B * (2 * Real.pi * (|q2 - q2'| * (|xa| + |xb|) ^ 2)))) := by
+  have h := schedRem_value s0 n0 L q0 q1 q2' c K xa xb ε εA δ η j R m hτ hK hxab hε hεA hδ hη
+  exact rem_perturb_of c K j xa xb q0 q1 q2 q2' B _ (schedRem_continuous s0 n0 L hτ) hK.le hxab hB _ _ h
 
 end ThreeTen
 end DirichletDivisor
