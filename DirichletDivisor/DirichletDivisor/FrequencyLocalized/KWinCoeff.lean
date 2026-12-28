@@ -223,5 +223,58 @@ theorem remParEpsA_ge (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa xb : ℝ) 
   apply div_le_div_of_nonneg_left hT.le (by positivity)
   linarith
 
+/-- Uniform bit-size form: if every level's two `ktErr` pieces are monotone-affine with coefficients
+`≤ 2^e` (both in ε and εA), `L ≤ 2^ℓ` and `1/T ≤ 2^t`, then `1/ε` and `1/εA` are `≤ 2^(e+ℓ+t+4)`. -/
+theorem remPar_eps_bits (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa xb : ℝ) (j R m : ℕ) (T : ℝ)
+    (hT : 0 < T) (e ℓ t : ℕ) (hL : L ≤ 2 ^ ℓ) (hTt : 1 / T ≤ 2 ^ t)
+    (h1 : ∀ l ∈ range L, ∃ E EA : ℝ, E ≤ 2 ^ e ∧ EA ≤ 2 ^ e ∧
+      CMono (fun x y => ktErr |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|
+        (lvTerm1 s0 n0 l) q0 q1 q2 c K xa xb x y (remParDelta s0 n0 L K xa xb j T)
+        (remParEta s0 n0 L K xa xb j T) j R m) E EA)
+    (h2 : ∀ l ∈ range L, ∃ E EA : ℝ, E ≤ 2 ^ e ∧ EA ≤ 2 ^ e ∧
+      CMono (fun x y => ktErr |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|
+        (lvTerm2 s0 l) q0 q1 q2 c K xa xb x y (remParDelta s0 n0 L K xa xb j T)
+        (remParEta s0 n0 L K xa xb j T) j R m) E EA) :
+    1 / remParEps s0 n0 L q0 q1 q2 c K xa xb j R m T ≤ 2 ^ (e + ℓ + t + 4) ∧
+    1 / remParEpsA s0 n0 L q0 q1 q2 c K xa xb j R m T ≤ 2 ^ (e + ℓ + t + 4) := by
+  choose! E1 EA1 hE1 hEA1 hc1 using h1
+  choose! E2 EA2 hE2 hEA2 hc2 using h2
+  have hcm := schedRemErr_cmono s0 n0 L q0 q1 q2 c K xa xb (remParDelta s0 n0 L K xa xb j T)
+    (remParEta s0 n0 L K xa xb j T) j R m E1 EA1 E2 EA2 hc1 hc2
+  set E := ∑ l ∈ range L, (E1 l + E2 l)
+  set EA := ∑ l ∈ range L, (EA1 l + EA2 l)
+  have hLr : (L : ℝ) ≤ 2 ^ ℓ := by exact_mod_cast hL
+  have hEb : E ≤ 2 ^ (e + ℓ + 1) := by
+    calc E ≤ ∑ l ∈ range L, (2 : ℝ) ^ (e + 1) := Finset.sum_le_sum (fun l hl => by
+          have := hE1 l hl; have := hE2 l hl; rw [pow_succ]; linarith)
+      _ = L * 2 ^ (e + 1) := by simp
+      _ ≤ 2 ^ ℓ * 2 ^ (e + 1) := mul_le_mul_of_nonneg_right hLr (by positivity)
+      _ = 2 ^ (e + ℓ + 1) := by rw [← pow_add]; congr 1; omega
+  have hEAb : EA ≤ 2 ^ (e + ℓ + 1) := by
+    calc EA ≤ ∑ l ∈ range L, (2 : ℝ) ^ (e + 1) := Finset.sum_le_sum (fun l hl => by
+          have := hEA1 l hl; have := hEA2 l hl; rw [pow_succ]; linarith)
+      _ = L * 2 ^ (e + 1) := by simp
+      _ ≤ 2 ^ ℓ * 2 ^ (e + 1) := mul_le_mul_of_nonneg_right hLr (by positivity)
+      _ = 2 ^ (e + ℓ + 1) := by rw [← pow_add]; congr 1; omega
+  have hE0 : 0 ≤ E := (abs_nonneg _).trans hcm.coeff_one_zero
+  have hEA0 : 0 ≤ EA := (abs_nonneg _).trans hcm.coeff_zero_one
+  have g1 := remParEps_ge s0 n0 L q0 q1 q2 c K xa xb j R m T E EA hT hcm
+  have g2 := remParEpsA_ge s0 n0 L q0 q1 q2 c K xa xb j R m T E EA hT hcm
+  have hp1 : (1 : ℝ) ≤ 2 ^ (e + ℓ + 1) := one_le_pow₀ (by norm_num)
+  have hpow : (2 : ℝ) ^ (e + ℓ + t + 4) = 4 * (2 * 2 ^ (e + ℓ + 1)) * 2 ^ t := by
+    rw [show e + ℓ + t + 4 = (e + ℓ + 1) + t + 3 by omega, pow_add, pow_add]; norm_num; ring
+  have key : ∀ X : ℝ, 0 ≤ X → X ≤ 2 ^ (e + ℓ + 1) → ∀ ε, T / (4 * (X + 1)) ≤ ε →
+      1 / ε ≤ 2 ^ (e + ℓ + t + 4) := by
+    intro X hX hXb ε hε
+    have hpos : 0 < T / (4 * (X + 1)) := by positivity
+    have hε0 : 0 < ε := lt_of_lt_of_le hpos hε
+    calc 1 / ε ≤ 1 / (T / (4 * (X + 1))) := one_div_le_one_div_of_le hpos hε
+      _ = 4 * (X + 1) * (1 / T) := by field_simp
+      _ ≤ (4 * (2 * 2 ^ (e + ℓ + 1))) * 2 ^ t := by
+          apply mul_le_mul _ hTt (by positivity) (by positivity)
+          linarith
+      _ = _ := hpow.symm
+  exact ⟨key E hE0 hEb _ g1, key EA hEA0 hEAb _ g2⟩
+
 end ThreeTen
 end DirichletDivisor
