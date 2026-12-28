@@ -334,6 +334,149 @@ theorem R_cutoff_decomposition (N C fuel : ℕ) (hN : 1 ≤ N)
   push_cast
   ring
 
+/-! ### Low and middle harmonics: from the oracle ledgers to a real-valued error
+
+The ledgers bound `∑_h (1/h²) ∑_p ‖oracle − Taylor‖`.  The exact low/mid Fourier contribution is a
+weighted combination of the Taylor blocks with coefficients `ω_h`; WP3 (weight partition seam) must
+supply `‖ω_h‖ ≤ 1/h²` for the low weights and the mid weights. -/
+
+theorem weighted_diff_le {ι κ : Type*} (s : Finset ι) (t : Finset κ) (ω : ι → ℂ) (w : ι → ℝ)
+    (hω : ∀ i ∈ s, ‖ω i‖ ≤ w i) (o τ : ι → κ → ℂ) :
+    ‖(∑ i ∈ s, ω i * ∑ k ∈ t, o i k) - ∑ i ∈ s, ω i * ∑ k ∈ t, τ i k‖ ≤
+      ∑ i ∈ s, w i * ∑ k ∈ t, ‖o i k - τ i k‖ := by
+  rw [← Finset.sum_sub_distrib]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i hi => ?_)
+  rw [← mul_sub, ← Finset.sum_sub_distrib, norm_mul]
+  exact mul_le_mul (hω i hi) (norm_sum_le _ _) (norm_nonneg _) ((norm_nonneg _).trans (hω i hi))
+
+/-- The exact (Taylor-block) low + middle contribution, with weights `ωL`, `ωM`. -/
+noncomputable def lowMidTaylor (C : ℕ) (ωL ωM : ℕ → ℂ) (N Y : ℕ) : ℝ :=
+  ((∑ h ∈ Finset.Icc 1 (cubicCutoff N), ωM h *
+      ∑ p ∈ cubicDyadicBlocks N Y,
+        cubicShellTaylorBlock N p.1 h p.2 (cubicBlockLength N p.1)) +
+    ∑ h ∈ Finset.Icc 1 (lowBandL N C), ωL h *
+      ∑ p ∈ cubicDyadicBlocks N Y,
+        lowShellTaylorBlock N p.1 h (lowBandL N C) p.2 (cubicBlockLength N p.1)).re
+
+/-- The same combination with the evaluators' oracle blocks. -/
+noncomputable def lowMidOracle (C : ℕ) (ωL ωM : ℕ → ℂ)
+    (evalL : ℕ → ℕ → ℕ → ℤ → ℤ → ℂ) (evalM : ℕ → ℕ → ℕ → ℤ → ℤ → ℤ → ℂ) (N Y : ℕ) : ℝ :=
+  ((∑ h ∈ Finset.Icc 1 (cubicCutoff N), ωM h *
+      ∑ p ∈ cubicDyadicBlocks N Y,
+        cubicShellOracleBlock evalM N p.1 h p.2 (cubicBlockLength N p.1)) +
+    ∑ h ∈ Finset.Icc 1 (lowBandL N C), ωL h *
+      ∑ p ∈ cubicDyadicBlocks N Y,
+        lowShellOracleBlock evalL N p.1 h (lowBandL N C) p.2 (cubicBlockLength N p.1)).re
+
+/-- **Low + mid error `≤ 2/N`** from the two weighted ledgers and `‖ω_h‖ ≤ 1/h²`. -/
+theorem lowMid_value_error_le (C : ℕ) (ωL ωM : ℕ → ℂ)
+    (evalL : ℕ → ℕ → ℕ → ℤ → ℤ → ℂ) (evalM : ℕ → ℕ → ℕ → ℤ → ℤ → ℤ → ℂ) (N Y : ℕ)
+    (hωL : ∀ h ∈ Finset.Icc 1 (lowBandL N C), ‖ωL h‖ ≤ 1 / (h : ℝ) ^ 2)
+    (hωM : ∀ h ∈ Finset.Icc 1 (cubicCutoff N), ‖ωM h‖ ≤ 1 / (h : ℝ) ^ 2)
+    (hLow : ∑ h ∈ Finset.Icc 1 (lowBandL N C), (1 / (h : ℝ) ^ 2) *
+        ∑ p ∈ cubicDyadicBlocks N Y,
+          ‖lowShellOracleBlock evalL N p.1 h (lowBandL N C) p.2 (cubicBlockLength N p.1) -
+            lowShellTaylorBlock N p.1 h (lowBandL N C) p.2 (cubicBlockLength N p.1)‖ ≤
+      1 / (N : ℝ))
+    (hMid : ∑ h ∈ Finset.Icc 1 (cubicCutoff N), (1 / (h : ℝ) ^ 2) *
+        ∑ p ∈ cubicDyadicBlocks N Y,
+          ‖cubicShellOracleBlock evalM N p.1 h p.2 (cubicBlockLength N p.1) -
+            cubicShellTaylorBlock N p.1 h p.2 (cubicBlockLength N p.1)‖ ≤
+      1 / (N : ℝ)) :
+    |lowMidOracle C ωL ωM evalL evalM N Y - lowMidTaylor C ωL ωM N Y| ≤ 2 / (N : ℝ) := by
+  unfold lowMidOracle lowMidTaylor
+  rw [← Complex.sub_re]
+  refine (Complex.abs_re_le_norm _).trans ?_
+  have hM := weighted_diff_le (Finset.Icc 1 (cubicCutoff N)) (cubicDyadicBlocks N Y) ωM
+    (fun h => 1 / (h : ℝ) ^ 2) hωM
+    (fun h p => cubicShellOracleBlock evalM N p.1 h p.2 (cubicBlockLength N p.1))
+    (fun h p => cubicShellTaylorBlock N p.1 h p.2 (cubicBlockLength N p.1))
+  have hL := weighted_diff_le (Finset.Icc 1 (lowBandL N C)) (cubicDyadicBlocks N Y) ωL
+    (fun h => 1 / (h : ℝ) ^ 2) hωL
+    (fun h p => lowShellOracleBlock evalL N p.1 h (lowBandL N C) p.2 (cubicBlockLength N p.1))
+    (fun h p => lowShellTaylorBlock N p.1 h (lowBandL N C) p.2 (cubicBlockLength N p.1))
+  calc _ = ‖((∑ h ∈ Finset.Icc 1 (cubicCutoff N), ωM h *
+        ∑ p ∈ cubicDyadicBlocks N Y,
+          cubicShellOracleBlock evalM N p.1 h p.2 (cubicBlockLength N p.1)) -
+        ∑ h ∈ Finset.Icc 1 (cubicCutoff N), ωM h *
+        ∑ p ∈ cubicDyadicBlocks N Y,
+          cubicShellTaylorBlock N p.1 h p.2 (cubicBlockLength N p.1)) +
+      ((∑ h ∈ Finset.Icc 1 (lowBandL N C), ωL h *
+        ∑ p ∈ cubicDyadicBlocks N Y,
+          lowShellOracleBlock evalL N p.1 h (lowBandL N C) p.2 (cubicBlockLength N p.1)) -
+        ∑ h ∈ Finset.Icc 1 (lowBandL N C), ωL h *
+        ∑ p ∈ cubicDyadicBlocks N Y,
+          lowShellTaylorBlock N p.1 h (lowBandL N C) p.2 (cubicBlockLength N p.1))‖ := by
+        congr 1; ring
+    _ ≤ _ := (norm_add_le _ _).trans (add_le_add hM hL)
+    _ ≤ 1 / (N : ℝ) + 1 / (N : ℝ) := add_le_add hMid hLow
+    _ = 2 / (N : ℝ) := by ring
+
+/-- Polylogarithmic factors are absorbed by any power of `N`. -/
+theorem polylog_absorb (k : ℕ) (η : ℝ) (hη : 0 < η) :
+    ∃ N₀ : ℝ, 1 ≤ N₀ ∧ ∀ N : ℕ, N₀ ≤ (N : ℝ) →
+      (N : ℝ) ^ (3 / 10 : ℝ) * (Real.log (N : ℝ)) ^ k ≤ (N : ℝ) ^ (3 / 10 + η) := by
+  obtain ⟨N₀, h1, h⟩ := polylog_add_one_le_rpow k η hη
+  refine ⟨N₀, h1, fun N hN => ?_⟩
+  have hN0 : (0 : ℝ) < N := by linarith
+  have := h N hN
+  rw [Real.rpow_add hN0]
+  exact mul_le_mul_of_nonneg_left (by linarith) (Real.rpow_nonneg hN0.le _)
+
+/-- **Low + mid regime.**  Given the two evaluator families (the hypotheses closing the low and
+middle bands; `FL` is closed by `lowQuadEval` once its bit cost is packaged, `FM` by the Hiary cubic
+evaluator, `midEvaluatorFamily_of_paper`) and weights with `‖ω_h‖ ≤ 1/h²`, the Taylor-block low+mid
+contribution is approximable to `2/N` at cost `N^{3/10+η}`. -/
+theorem lowMid_env (C : ℕ) (FL : LowEvaluatorFamily C) (FM : MidEvaluatorFamily)
+    (ωL ωM : ℕ → ℕ → ℂ)
+    (hωL : ∀ N, 2 ^ 36 ≤ N → ∀ h ∈ Finset.Icc 1 (lowBandL N C), ‖ωL N h‖ ≤ 1 / (h : ℝ) ^ 2)
+    (hωM : ∀ N, 2 ^ 36 ≤ N → ∀ h ∈ Finset.Icc 1 (cubicCutoff N), ‖ωM N h‖ ≤ 1 / (h : ℝ) ^ 2) :
+    ApproxEnv (fun N => lowMidTaylor C (ωL N) (ωM N) N (paramY N)) 2 := by
+  intro η hη
+  obtain ⟨Ns, hNs, hspec⟩ := lowBandL_spec C
+  obtain ⟨Na, hNa1, hNa⟩ := polylog_absorb (C + 2 + FL.j) η hη
+  obtain ⟨Nb, hNb1, hNb⟩ := polylog_absorb (2 + FM.j) η hη
+  refine ⟨fun N => lowMidOracle C (ωL N) (ωM N) (FL.eval N) (FM.eval N) N (paramY N),
+    fun N => (((lowBandL N C : ℝ) * ((cubicDyadicBlocks N (paramY N)).card : ℝ)) *
+        ((672 * lowBandL N C + 24 * Nat.log 2 N + 6734 : ℕ) : ℝ)) * FL.cost N +
+      ((cubicCutoff N : ℝ) * ((cubicDyadicBlocks N (paramY N)).card : ℝ)) *
+        ((24 * Nat.log 2 N + 7694 : ℕ) : ℝ) * FM.cost N,
+    300000 * FL.K0 + 300000 * FM.K0, max (Ns : ℝ) (max Na Nb), fun N hN => ?_⟩
+  have hNsN : Ns ≤ N := by
+    have := (le_max_left _ _).trans hN
+    exact_mod_cast this
+  have hN36 : 2 ^ 36 ≤ N := hNs.trans hNsN
+  obtain ⟨hL1, hLN, hLH, hLc⟩ := hspec N hNsN
+  have hY := one_le_paramY hN36
+  have hYN := paramY_le hN36
+  have hNa' : Na ≤ (N : ℝ) := (le_max_left _ _).trans ((le_max_right _ _).trans hN)
+  have hNb' : Nb ≤ (N : ℝ) := (le_max_right _ _).trans ((le_max_right _ _).trans hN)
+  have hN0 : (0 : ℝ) < N := by
+    have : (0 : ℝ) < (2 : ℝ) ^ 36 := by norm_num
+    have h2 : ((2 ^ 36 : ℕ) : ℝ) ≤ N := by exact_mod_cast hN36
+    push_cast at h2
+    linarith
+  refine ⟨?_, ?_⟩
+  · refine (lowMid_value_error_le C (ωL N) (ωM N) (FL.eval N) (FM.eval N) N (paramY N)
+      (hωL N hN36) (hωM N hN36)
+      (FL.oracle_error_le_inv N (paramY N) hN36 hY hLH)
+      (FM.oracle_error_le_inv N (paramY N) hN36 hY hYN)).trans ?_
+    exact le_refl _
+  · have h1 := FL.low_cost_le N (paramY N) hN36 hYN hLc
+    have h2 := FM.mid_cost_le N (paramY N) hN36 hYN
+    have h3 := hNa N hNa'
+    have h4 := hNb N hNb'
+    have hK1 : 0 ≤ 300000 * FL.K0 := mul_nonneg (by norm_num) FL.hK0
+    have hK2 : 0 ≤ 300000 * FM.K0 := mul_nonneg (by norm_num) FM.hK0
+    calc _ ≤ 300000 * FL.K0 * (N : ℝ) ^ (3 / 10 : ℝ) * (Real.log (N : ℝ)) ^ (C + 2 + FL.j) +
+          300000 * FM.K0 * (N : ℝ) ^ (3 / 10 : ℝ) * (Real.log (N : ℝ)) ^ (2 + FM.j) :=
+          add_le_add h1 h2
+      _ = 300000 * FL.K0 * ((N : ℝ) ^ (3 / 10 : ℝ) * (Real.log (N : ℝ)) ^ (C + 2 + FL.j)) +
+          300000 * FM.K0 * ((N : ℝ) ^ (3 / 10 : ℝ) * (Real.log (N : ℝ)) ^ (2 + FM.j)) := by ring
+      _ ≤ 300000 * FL.K0 * (N : ℝ) ^ (3 / 10 + η) + 300000 * FM.K0 * (N : ℝ) ^ (3 / 10 + η) :=
+          add_le_add (mul_le_mul_of_nonneg_left h3 hK1) (mul_le_mul_of_nonneg_left h4 hK2)
+      _ = _ := by ring
+
 end FinalAssembly
 end ThreeTen
 end DirichletDivisor
