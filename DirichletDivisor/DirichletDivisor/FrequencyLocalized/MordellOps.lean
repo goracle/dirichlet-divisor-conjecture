@@ -511,5 +511,37 @@ theorem edgeNodeBound_le (σ δ : ℝ) (hδ : 0 < δ) (hσ : 0 < σ) :
       (max 0 (Real.logb 2 (1 / (2 * (σ / 2)))) + 1) + 7) 2
   linarith
 
+/-- Fully explicit pole degree bound (no `poleCn` cast). -/
+noncomputable def poleSelBoundE (σ δ : ℝ) : ℝ :=
+  poleCnBound δ + 2 * (8 + (5 * max 0 (Real.log (15 * (112 / Real.pi) / (3 * (δ / (2 * poleCnBound δ + 1)) / 8))) + 2) +
+      (max 0 (Real.log (12 / ((δ / (2 * poleCnBound δ + 1)) * Real.sqrt σ))) + 1))
+
+theorem poleSelBound_le (σ δ : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) : poleSelBound σ δ ≤ poleSelBoundE σ δ := by
+  unfold poleSelBound poleSelBoundE
+  have hc := poleCn_le δ
+  have hp : (1 : ℝ) ≤ poleCn δ := poleCn_pos' δ
+  have hB : (poleCn δ : ℝ) ≤ poleCnBound δ := by unfold poleCnBound; exact hc
+  have hd0 : 0 < δ / (2 * poleCnBound δ + 1) := by
+    have : 0 < poleCnBound δ := by linarith
+    positivity
+  have hdle : δ / (2 * poleCnBound δ + 1) ≤ δ / (2 * (poleCn δ : ℝ) + 1) :=
+    div_le_div_of_nonneg_left hδ.le (by positivity) (by linarith)
+  have hd1 : 0 < δ / (2 * (poleCn δ : ℝ) + 1) := by positivity
+  have hpi := Real.pi_pos
+  have l1 : Real.log (15 * (112 / Real.pi) / (3 * (δ / (2 * (poleCn δ : ℝ) + 1)) / 8)) ≤
+      Real.log (15 * (112 / Real.pi) / (3 * (δ / (2 * poleCnBound δ + 1)) / 8)) := by
+    apply Real.log_le_log (by positivity)
+    apply div_le_div_of_nonneg_left (by positivity) (by positivity)
+    linarith
+  have l2 : Real.log (12 / ((δ / (2 * (poleCn δ : ℝ) + 1)) * Real.sqrt σ)) ≤
+      Real.log (12 / ((δ / (2 * poleCnBound δ + 1)) * Real.sqrt σ)) := by
+    have hs := Real.sqrt_pos.2 hσ
+    apply Real.log_le_log (by positivity)
+    apply div_le_div_of_nonneg_left (by positivity) (by positivity)
+    exact mul_le_mul_of_nonneg_right hdle hs.le |> fun h => by nlinarith
+  have m1 := max_le_max (le_refl (0 : ℝ)) l1
+  have m2 := max_le_max (le_refl (0 : ℝ)) l2
+  linarith
+
 end ThreeTen
 end DirichletDivisor
