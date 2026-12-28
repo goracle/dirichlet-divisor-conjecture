@@ -530,5 +530,25 @@ theorem csW_le_bits (τ : ℝ) (hτ : 0 < τ) (hτ1 : 2 * τ ≤ 1) :
     rw [pow_add]; omega
   exact h2.trans h3
 
+theorem lvLeafOK_mono {T T' : ℕ} (hT : T ≤ T') {cj : Bool} {τ : ℝ} {γ : ℂ} {b0 b1 b2 u β q0 q1 q2 c K xa xb δ η : ℝ}
+    {j R m : ℕ} {n0 : ℤ} {N : ℕ} (h : LvLeafOK T cj τ γ b0 b1 b2 u β q0 q1 q2 c K xa xb δ η j R m n0 N) :
+    LvLeafOK T' cj τ γ b0 b1 b2 u β q0 q1 q2 c K xa xb δ η j R m n0 N := by
+  intro i hi
+  obtain ⟨E, EA, h1, h2, h3⟩ := h i hi
+  have hle : (2 : ℝ) ^ T ≤ 2 ^ T' := pow_le_pow_right₀ (by norm_num) hT
+  exact ⟨E, EA, h1.trans hle, h2.trans hle, h3⟩
+
+theorem ktLeafOK_mono {T T' cnt cnt' : ℕ} (hT : T ≤ T') (hc : cnt ≤ cnt') {τ : ℝ} {t : KTd}
+    {q0 q1 q2 c K xa xb δ η : ℝ} {j R m : ℕ} (h : KtLeafOK T cnt τ t q0 q1 q2 c K xa xb δ η j R m) :
+    KtLeafOK T' cnt' τ t q0 q1 q2 c K xa xb δ η j R m := by
+  have hle : (2 : ℝ) ^ (cnt + T) ≤ 2 ^ (cnt' + T') := pow_le_pow_right₀ (by norm_num) (by omega)
+  refine ⟨fun hb => ?_, fun hb => ?_, fun hb => ?_⟩
+  · obtain ⟨a, b⟩ := h.1 hb
+    exact ⟨a.trans (by exact_mod_cast pow_le_pow_right₀ (by norm_num : 1 ≤ 2) hc), lvLeafOK_mono hT b⟩
+  · obtain ⟨a, b⟩ := h.2.1 hb
+    exact ⟨a.trans (by exact_mod_cast pow_le_pow_right₀ (by norm_num : 1 ≤ 2) hc), lvLeafOK_mono hT b⟩
+  · obtain ⟨E, EA, h1, h2, h3⟩ := h.2.2 hb
+    exact ⟨E, EA, h1.trans hle, h2.trans hle, h3⟩
+
 end ThreeTen
 end DirichletDivisor
