@@ -73,8 +73,8 @@ The EM main term (via `CubicEMAiryBridge`), the two endpoint terms and $2M$ Bern
 - Closed already: query-coefficient widths (`CubicQueryCoeffWidth`, $e+3$ bits).
 
 **WP7. Precomputation table (risk R3).** Independent of WP1–5.
-Shell bookkeeping is done (`CubicTableBudget`, `MidHiaryTableBudget`: $\sum_X K_X^{4\mu_X}\le J+18N^{4/15}$, six-grid counts under Hiary's three table-dimension inequalities). Unproved:
-FFT fill operation count and its width contract (`CubicTableFillBitCost` still carries entries up to $2^TK^l$ as a hypothesis), interpolation runtime, certified bit operations.
+Done: shell bookkeeping (`CubicTableBudget`, `MidHiaryTableBudget`), accuracy of fill and FFT (`CubicTableInputFx`, `CubicTableFFTError`, `CubicTableRowFx`), word-operation ledger (`CubicTableFillBitCost`), query cost (`CubicQueryWordOps`, `CubicQueryCoeffWidth`), and the width contract: `CubicTableFFTWidth` bounds every intermediate FFT state, `CubicTableEntryError.phaseInputFx_norm_le` bounds the input vector by `N^l(1+E)`, and `CubicWidthInstances` has `fillFFT_width` (every FFT word of a row has at most `fftWordBits T (q+2) (2 N^l)` bits when the phase accuracy is ≤ 1 and the twiddle accuracy ε satisfies `ε·2^{2T+1}·2N^l ≤ 1`) and `fftWordBits_le` (that width is `p + 36 + (4+l)⌈log₂ M⌉` for `2^T ≤ 64M`, `N^l ≤ M^l`).
+Open: derive the twiddle accuracy `ε` from `q` (so `hεW` becomes a condition `q ≥ c·(T + l log M)`), connect the per-word widths of the non-FFT operations (rounded products inside `ratUnitPhaseFx`, exact integer scalings) to a single `W·S`, and instantiate `tableFillBitCost_le` with it for the budgeted `(M, Nt, q, P, l, d)`; interpolation runtime is `cubicQueryBitCost_width`.
 
 **WP8. Close the contract.** Apply `midEvaluatorFamily_of_paper` to the concrete $G$; discharge its polylog `cost` hypothesis from WP4–7.
 

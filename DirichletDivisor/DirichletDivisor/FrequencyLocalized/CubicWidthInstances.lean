@@ -3,6 +3,7 @@ module
 public import DirichletDivisor.FrequencyLocalized.CubicQueryWordOps
 public import DirichletDivisor.FrequencyLocalized.CubicTableFFTWidth
 public import DirichletDivisor.FrequencyLocalized.CubicQueryCoeffWidth
+public import DirichletDivisor.FrequencyLocalized.CubicTableEntryError
 
 @[expose] public section
 
@@ -74,6 +75,31 @@ theorem fftWordBits_le (T p X M l : ℕ) (hM : 1 ≤ M) (hl : 1 ≤ l) (hT : 2 ^
     nlinarith
   unfold fftWordBits
   nlinarith
+
+/-- **Width of every FFT state in a table row** fed by the fixed-point phase input: with phase
+accuracy `≤ 1` the input norm is `≤ 2 N^l`, so all FFT states have words of at most
+`fftWordBits T (q+2) (2 N^l)` bits, hence `≤ (q+2) + 36 + (4+l)⌈log₂ N⌉ + 1` when `N ≤ M`. -/
+theorem fillFFT_width (q P l N T : ℕ) (a : ℕ → ℤ) (d : ℕ) (b : ℤ) (hb : 0 < b)
+    (hq : 5 ≤ q) (hP : 10 ≤ P) (herr : thetaRationalPhaseError q P ≤ 1)
+    (w : ℕ → ZMod (2 ^ T) → GFx) (ε : ℝ) (hε : 0 ≤ ε) (hε1 : ε ≤ 1)
+    (hεW : ε * (2 ^ (2 * T + 1) * ((2 * N ^ l : ℕ) : ℝ)) ≤ 1)
+    (hw : ∀ n, 1 ≤ n → n ≤ T → ∀ i, ‖GFx.val (q + 2) (w n i) - TauCeti.twiddleMatrix T n i i‖ ≤ ε)
+    (k : ℕ) (i : ZMod (2 ^ T)) :
+    |((fxEvalMX ((fftMachinePairs T (q + 2) w).drop k) (phaseInputFx q P l N (2 ^ T) a d b) i).re : ℝ)| ≤
+        2 ^ (fftWordBits T (q + 2) (2 * N ^ l)) ∧
+      |((fxEvalMX ((fftMachinePairs T (q + 2) w).drop k) (phaseInputFx q P l N (2 ^ T) a d b) i).im : ℝ)| ≤
+        2 ^ (fftWordBits T (q + 2) (2 * N ^ l)) := by
+  have hX : ‖gfxEv (q + 2) (phaseInputFx q P l N (2 ^ T) a d b)‖ ≤ ((2 * N ^ l : ℕ) : ℝ) := by
+    have h := phaseInputFx_norm_le q P l N T a d b hb hq hP
+    have hN : (0 : ℝ) ≤ (N : ℝ) ^ l := by positivity
+    refine h.trans ?_
+    push_cast
+    nlinarith
+  have := fft_int_bound_pow2 T (q + 2) w ε (2 * N ^ l) hε hε1 hεW hw _ hX k i
+  have hle : (2 : ℝ) ^ ((q + 2) + 2 * (2 * T + 1) + Nat.clog 2 (2 * N ^ l + 2 * (2 * T + 1))) ≤
+      2 ^ (fftWordBits T (q + 2) (2 * N ^ l)) :=
+    pow_le_pow_right₀ (by norm_num) (by unfold fftWordBits; omega)
+  exact ⟨this.1.trans hle, this.2.trans hle⟩
 
 end ThreeTen
 end DirichletDivisor
