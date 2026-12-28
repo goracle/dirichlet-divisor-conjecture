@@ -564,5 +564,23 @@ theorem schedRemErr_coef_final (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa x
   · have := mul_le_mul_of_nonneg_left hsum hM0
     nlinarith [Nat.cast_nonneg (α := ℝ) L]
 
+/-- **WP5 remainder bound**: the schedule remainder is `≤ T` at explicit parameters. -/
+theorem schedRemErr_le_T (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa xb : ℝ) (j R m : ℕ)
+    (Bq B1 B2 : ℝ) (hK : 0 ≤ K) (hxab : xa ≤ xb) (T : ℝ) (hT : 0 < T)
+    (hL : 0 < schedLens s0 n0 L) (hL0 : 0 < L) (hn : 0 < n0)
+    (hη : remParEta s0 n0 L K xa xb j T ≠ 0) (hB3 : 1 / |remParEta s0 n0 L K xa xb j T| ≤ Bq)
+    (hq1 : ∀ l < L, q2 + (lvTerm1 s0 n0 l).b2 ≠ 0 ∧ 1 / |q2 + (lvTerm1 s0 n0 l).b2| ≤ Bq)
+    (hq2 : ∀ l < L, q2 + (lvTerm2 s0 l).b2 ≠ 0 ∧ 1 / |q2 + (lvTerm2 s0 l).b2| ≤ Bq)
+    (hB1 : ∀ l < L, l * ((|s0.2.1| * n0) * n0 / 2) + (n0 + 1) * (|s0.2.1| * n0) ≤ B1)
+    (hB2 : ∀ l < L, l * ((|s0.2.1| * n0) ^ 2 * n0 / 2) ≤ B2)
+    (hP : 0 ≤ rhoP (alphaBound q1 q2 (remParEta s0 n0 L K xa xb j T) B1 B2 (max |xa| |xb|)) Bq (xb - xa)) :
+    ∃ A B : ℝ, 0 ≤ A ∧ 0 ≤ B ∧
+      schedRemErr s0 n0 L q0 q1 q2 c K xa xb (T / (4 * (A + 1))) (T / (4 * (B + 1)))
+        (remParDelta s0 n0 L K xa xb j T) (remParEta s0 n0 L K xa xb j T) j R m ≤ T := by
+  have hδ : 0 < remParDelta s0 n0 L K xa xb j T := by unfold remParDelta; positivity
+  obtain ⟨A, B, hA, hB, hco⟩ := schedRemErr_coef_final s0 n0 L q0 q1 q2 c K xa xb _ _ j R m Bq B1 B2
+    hxab hδ hL hL0 hn hη hB3 hq1 hq2 hB1 hB2 hP
+  exact ⟨A, B, hA, hB, schedRemErr_param_sized s0 n0 L q0 q1 q2 c K xa xb j R m hK hxab T hT A B hA hB hco⟩
+
 end ThreeTen
 end DirichletDivisor
