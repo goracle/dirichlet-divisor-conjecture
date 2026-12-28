@@ -424,6 +424,7 @@ import DirichletDivisor.FrequencyLocalized.RaySizes
 import DirichletDivisor.FrequencyLocalized.Lb55Ops
 import DirichletDivisor.FrequencyLocalized.MomCoeffSize
 import DirichletDivisor.FrequencyLocalized.LedgerCoeff
+import DirichletDivisor.FrequencyLocalized.KWinCoeff
 import DirichletDivisor.FrequencyLocalized.CubicEulerMaclaurin
 import DirichletDivisor.FrequencyLocalized.CubicDerivativeBound
 import DirichletDivisor.FrequencyLocalized.CubicEMRemainder

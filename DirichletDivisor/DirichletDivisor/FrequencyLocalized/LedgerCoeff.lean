@@ -115,5 +115,26 @@ theorem qampErr_cmono (lam : ℂ) (a0 a1 a2 q0 q1 q2 c K xa xb η : ℝ) (j R m 
       have := ((h3 c1 c2).add (CMono.const (K ^ j * K * ((xb - xa) * (1 * (2 * Real.pi * (|0 - -η| * (|xa| + |xb|) ^ 2))))))).mul_left hn
       simpa using this
 
+/-- The common shape of every window error: `g·Σ_k A_k X_k + Σ_i Q_i + const`. -/
+theorem CMono.window_shape {N b : ℕ} (g C : ℝ) (hg : 0 ≤ g) (A : ℕ → ℝ) (hA : ∀ k, 0 ≤ A k)
+    (X Q : ℕ → ℝ → ℝ → ℝ) (Ex EAx Eq EAq : ℕ → ℝ)
+    (hX : ∀ k ∈ Finset.range N, CMono (X k) (Ex k) (EAx k))
+    (hQ : ∀ i ∈ Finset.range b, CMono (Q i) (Eq i) (EAq i)) :
+    CMono (fun e eA => g * (∑ k ∈ Finset.range N, A k * X k e eA) + ∑ i ∈ Finset.range b, Q i e eA + C)
+      (g * ∑ k ∈ Finset.range N, A k * Ex k + ∑ i ∈ Finset.range b, Eq i)
+      (g * ∑ k ∈ Finset.range N, A k * EAx k + ∑ i ∈ Finset.range b, EAq i) := by
+  have h1 := CMono.sum (Finset.range N) (fun k hk => (hX k hk).mul_left (hA k))
+  have h2 := (h1.mul_left hg).add (CMono.sum (Finset.range b) hQ)
+  have h3 := h2.add (CMono.const C)
+  simp only [add_zero, ← Finset.mul_sum] at h3 ⊢
+  simpa [Finset.mul_sum] using h3
+
+theorem CMono.congr {f g : ℝ → ℝ → ℝ} {E EA : ℝ} (hf : CMono f E EA) (h : ∀ e eA, f e eA = g e eA) :
+    CMono g E EA := by
+  intro e eA he heA
+  have := hf e eA he heA
+  rw [h 0 0] at this
+  rw [← h e eA]; exact this
+
 end ThreeTen
 end DirichletDivisor
