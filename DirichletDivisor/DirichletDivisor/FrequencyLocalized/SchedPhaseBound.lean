@@ -582,5 +582,49 @@ theorem schedRemErr_le_T (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa xb : �
     hxab hδ hL hL0 hn hη hB3 hq1 hq2 hB1 hB2 hP
   exact ⟨A, B, hA, hB, schedRemErr_param_sized s0 n0 L q0 q1 q2 c K xa xb j R m hK hxab T hT A B hA hB hco⟩
 
+/-- Nondegeneracy of `q2 + b2`: if `|q2| ≥ 2 B2` and `q2 ≠ 0` then `1/|q2+b2| ≤ 2/|q2|`. -/
+theorem q2_nondeg (q2 b2 B2 : ℝ) (hq : q2 ≠ 0) (hB : 2 * B2 ≤ |q2|) (hb : |b2| ≤ B2) :
+    q2 + b2 ≠ 0 ∧ 1 / |q2 + b2| ≤ 2 / |q2| := by
+  have hq0 : 0 < |q2| := abs_pos.2 hq
+  have h : |q2| / 2 ≤ |q2 + b2| := by
+    have := abs_sub_abs_le_abs_sub q2 (-b2)
+    rw [sub_neg_eq_add, abs_neg] at this
+    linarith
+  have hp : 0 < |q2 + b2| := lt_of_lt_of_le (by positivity) h
+  refine ⟨fun h0 => by rw [h0, abs_zero] at hp; exact lt_irrefl _ hp, ?_⟩
+  rw [div_le_div_iff₀ hp hq0]; linarith
+
+/-- **WP5 remainder bound in terms of the free parameters** `q1, q2, η`. -/
+theorem schedRemErr_le_T_free (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa xb : ℝ) (j R m : ℕ)
+    (hK : 0 ≤ K) (hxab : xa ≤ xb) (T : ℝ) (hT : 0 < T)
+    (hL : 0 < schedLens s0 n0 L) (hL0 : 0 < L) (hn : 0 < n0)
+    (hq : q2 ≠ 0) (hη : remParEta s0 n0 L K xa xb j T ≠ 0)
+    (hq2B : 2 * ((L : ℝ) * ((|s0.2.1| * n0) ^ 2 * n0 / 2)) ≤ |q2|) :
+    ∃ A B : ℝ, 0 ≤ A ∧ 0 ≤ B ∧
+      schedRemErr s0 n0 L q0 q1 q2 c K xa xb (T / (4 * (A + 1))) (T / (4 * (B + 1)))
+        (remParDelta s0 n0 L K xa xb j T) (remParEta s0 n0 L K xa xb j T) j R m ≤ T := by
+  set η := remParEta s0 n0 L K xa xb j T with hηd
+  set B1 : ℝ := L * ((|s0.2.1| * n0) * n0 / 2) + (n0 + 1) * (|s0.2.1| * n0) with hB1d
+  set B2 : ℝ := L * ((|s0.2.1| * n0) ^ 2 * n0 / 2) with hB2d
+  set Bq : ℝ := max (2 / |q2|) (1 / |η|) with hBq
+  have hB1 : ∀ l < L, l * ((|s0.2.1| * n0) * n0 / 2) + (n0 + 1) * (|s0.2.1| * n0) ≤ B1 := fun l hl => by
+    have : (l : ℝ) ≤ L := by exact_mod_cast hl.le
+    have h0 : 0 ≤ (|s0.2.1| * n0) * n0 / 2 := by positivity
+    rw [hB1d]; nlinarith
+  have hB2 : ∀ l < L, l * ((|s0.2.1| * n0) ^ 2 * n0 / 2) ≤ B2 := fun l hl => by
+    have : (l : ℝ) ≤ L := by exact_mod_cast hl.le
+    have h0 : 0 ≤ (|s0.2.1| * n0) ^ 2 * n0 / 2 := by positivity
+    rw [hB2d]; nlinarith
+  have hq1 : ∀ l < L, q2 + (lvTerm1 s0 n0 l).b2 ≠ 0 ∧ 1 / |q2 + (lvTerm1 s0 n0 l).b2| ≤ Bq := fun l hl => by
+    have hp := lvTerm_phase_le s0 n0 L l hl hL
+    have := q2_nondeg q2 _ B2 hq hq2B (hp.1.2.trans (hB2 l hl))
+    exact ⟨this.1, this.2.trans (le_max_left _ _)⟩
+  have hq2' : ∀ l < L, q2 + (lvTerm2 s0 l).b2 ≠ 0 ∧ 1 / |q2 + (lvTerm2 s0 l).b2| ≤ Bq := fun l hl => by
+    have hp := lvTerm_phase_le s0 n0 L l hl hL
+    have := q2_nondeg q2 _ B2 hq hq2B (hp.2.2.trans (hB2 l hl))
+    exact ⟨this.1, this.2.trans (le_max_left _ _)⟩
+  exact schedRemErr_le_T s0 n0 L q0 q1 q2 c K xa xb j R m Bq B1 B2 hK hxab T hT hL hL0 hn hη
+    (le_max_right _ _) hq1 hq2' hB1 hB2 (rhoP_nonneg _ _ _)
+
 end ThreeTen
 end DirichletDivisor
