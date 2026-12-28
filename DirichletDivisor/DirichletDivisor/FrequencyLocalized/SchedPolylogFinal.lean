@@ -93,19 +93,25 @@ theorem schedOps_polylog_bits (s0 : RecipState) (n0 L W N Nd nr : ℕ) (K xa xb 
     unfold nrPoly; positivity
   gcongr
 
+theorem remParDelta_le_quarter (s0 : RecipState) (n0 L : ℕ) (K xa xb : ℝ) (j : ℕ) (T : ℝ)
+    (hT : 0 < T) (hT4 : T ≤ 4) : remParDelta s0 n0 L K xa xb j T ≤ 1 := by
+  unfold remParDelta
+  have : (0 : ℝ) ≤ |schedFloorA s0 n0 L K xa xb j| := abs_nonneg _
+  rw [div_le_one (by positivity)]
+  nlinarith
+
 /-- **Conditional end-to-end polylog schedule theorem.** Under the leaf condition `SchedLeafOK`
 (every window error monotone affine with coefficients `≤ 2^T`, `≤ 2^cnt` windows per level) and
 bit-size hypotheses on `n0, K, xa, xb, L, 1/T, bmax`, all four accuracy parameters satisfy
 `1/δ, 1/η, 1/ε, 1/εA ≤ 2^polylog`, and the op count is bounded by an explicit polynomial. -/
 theorem schedule_polylog (s0 : RecipState) (n0 L W N Nd nr : ℕ) (q0 q1 q2 c K xa xb : ℝ) (j R m : ℕ)
     (T0 P : ℝ) (hT : 0 < T0) (hK : 0 ≤ K) (hxab : xa ≤ xb) (hL : 0 < schedLens s0 n0 L)
-    (Rn k p ℓ t bb dd T cnt : ℕ) (bmax : ℕ) (hn0 : 1 ≤ n0) (hn0R : n0 ≤ 2 ^ Rn) (hKk : K ≤ 2 ^ k)
+    (Rn k p ℓ t bb T cnt : ℕ) (bmax : ℕ) (hn0 : 1 ≤ n0) (hn0R : n0 ≤ 2 ^ Rn) (hKk : K ≤ 2 ^ k)
     (hxa : |xa| ≤ 2 ^ p) (hxb : |xb| ≤ 2 ^ p) (hLℓ : L ≤ 2 ^ ℓ) (hTt : 1 / T0 ≤ 2 ^ t)
-    (hd1 : remParDelta s0 n0 L K xa xb j T0 ≤ 1)
+    (hT4 : T0 ≤ 4)
     (hbm : bmax ≤ 2 ^ bb)
     (hbands : ∀ l < L, TermBands (lvTerm1 s0 n0 l) xa xb bmax ∧ TermBands (lvTerm2 s0 l) xa xb bmax)
     (hτ : ∀ l < L, 0 < |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|)
-    (hdd : 1 / remParDelta s0 n0 L K xa xb j T0 ≤ 2 ^ dd)
     (hleaf : SchedLeafOK T cnt s0 n0 L q0 q1 q2 c K xa xb (remParDelta s0 n0 L K xa xb j T0)
       (remParEta s0 n0 L K xa xb j T0) j R m)
     (hP : ((W * N : ℕ) : ℝ) ≤ P)
@@ -116,16 +122,17 @@ theorem schedule_polylog (s0 : RecipState) (n0 L W N Nd nr : ℕ) (q0 q1 q2 c K 
     1 / remParDelta s0 n0 L K xa xb j T0 ≤ 2 ^ (ℓ + k * (j + 1) + p + Rn + t + 5) ∧
     1 / remParEta s0 n0 L K xa xb j T0 ≤
       2 ^ (ℓ + (k * (j + 1) + (p + 1) + (2 * p + 5) + Rn +
-        ((bb + 4 + Rn) + (9100 + 4 * (dd + Rn) + (7700 + 5 * dd)) + 1)) + t + 4) ∧
+        ((bb + 4 + Rn) + (9100 + 4 * ((ℓ + k * (j + 1) + p + Rn + t + 5) + Rn) + (7700 + 5 * (ℓ + k * (j + 1) + p + Rn + t + 5))) + 1)) + t + 4) ∧
     1 / remParEps s0 n0 L q0 q1 q2 c K xa xb j R m T0 ≤ 2 ^ ((cnt + T) + ℓ + t + 4) ∧
     1 / remParEpsA s0 n0 L q0 q1 q2 c K xa xb j R m T0 ≤ 2 ^ ((cnt + T) + ℓ + t + 4) ∧
     (schedOps L W N Nd nr : ℝ) ≤
       2 * L * (P * (200000 * (((ℓ + k * (j + 1) + p + Rn + t + 5 : ℕ) : ℝ) + Rn + 1) *
         (20 * (nrPoly (((ℓ + k * (j + 1) + p + Rn + t + 5 : ℕ) : ℝ) + Rn) + 1) + 44) + 10) + 10) + 10 := by
+  have hd1 := remParDelta_le_quarter s0 n0 L K xa xb j T0 hT hT4
   have e := schedule_eps_bits s0 n0 L q0 q1 q2 c K xa xb j R m T0 hT T cnt ℓ t hLℓ hTt hleaf
   exact ⟨remParDelta_bits s0 n0 L K xa xb j T0 hT hK hxab hL Rn k p ℓ t hn0 hn0R hKk hxa hxb hLℓ hTt,
-    remParEta_bits s0 n0 L K xa xb j T0 hT hK hxab hL bmax hbands hτ Rn k p bb dd ℓ t hn0 hn0R hKk hxa hxb
-      hbm hLℓ hTt hd1 hdd,
+    remParEta_bits s0 n0 L K xa xb j T0 hT hK hxab hL bmax hbands hτ Rn k p bb (ℓ + k * (j + 1) + p + Rn + t + 5) ℓ t hn0 hn0R hKk hxa hxb
+      hbm hLℓ hTt hd1 (remParDelta_bits s0 n0 L K xa xb j T0 hT hK hxab hL Rn k p ℓ t hn0 hn0R hKk hxa hxb hLℓ hTt),
     e.1, e.2,
     schedOps_polylog_bits s0 n0 L W N Nd nr K xa xb j T0 P hT hK hxab hL Rn k p ℓ t hn0 hn0R hKk hxa hxb
       hLℓ hTt hd1 hP hD hR⟩
