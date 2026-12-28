@@ -68,5 +68,49 @@ theorem assembly_table_ops_polylog (S nT : ℕ → ℕ) (K1 : ℝ) (a : ℕ) (hK
   natCost_polylog (fun N => nT N * (2 * ((S N + 1) * entryOps (S N)))) (fun N => S N + 1)
     (2808 * 200000 ^ 7) 24 K1 a hK1 (fun N => assembly_table_ops_le (S N) (nT N) (hnT N)) hS
 
+/-- **Ops of a Phase 1 table** (`αG = -1`, accuracy `η = ξ/(4(wt+1))`), with all geometry and
+`1/η0` hypotheses discharged: scale `s0` bounds `R, i, c, l`, `1/ξ`, `wt+1` and `7(R+1)+1`; the
+per-entry bound is `entryOps (6 (s0+1)^2)`-shaped. -/
+theorem phase1Table_ops (R : ℕ) (a b h w z ξ wt : ℝ) (i c s0 : ℕ) (T : ℝ → ℕ → ℂ)
+    (hT : IsL53Table (2 ^ R) a (-1) b h w z i (ξ / (4 * (wt + 1))) c T)
+    (hw : |w| ≤ 1) (hz : |z| ≤ 1) (hwz : w ≤ z) (hzw : z - w ≤ 1)
+    (hξ : 0 < ξ) (hwt : 0 ≤ wt) (hi : i ≤ s0) (hR : R ≤ s0) (hc : c ≤ s0)
+    (hξs : 1 / ξ ≤ (2 : ℝ) ^ s0) (hws : wt + 1 ≤ (2 : ℝ) ^ s0)
+    (hCs : 7 * ((R : ℝ) + 1) + 1 ≤ (2 : ℝ) ^ s0) :
+    ∃ (fl : ℝ → ℕ → List FarLeaf) (nl : ℝ → ℕ → Option NearLeaf),
+      (∀ y l, T y l = ((((-(-1 / 2 ^ i) : ℝ) : ℂ) ^ (l + 1))⁻¹) *
+        l53Value (a - -1 / 2 ^ i * h) b (y / (-(-1 / 2 ^ i))) ((-(-1 / 2 ^ i)) * w)
+          ((-(-1 / 2 ^ i)) * z) l (fl y l) (nl y l)) ∧
+      ∀ y, ∀ l ≤ s0, l53Ops l c (fl y l) (nl y l) ≤ entryOps (6 * (s0 + 1) ^ 2) := by
+  set S1 := 6 * (s0 + 1) ^ 2 with hS1
+  have hα : -(-1 / (2 : ℝ) ^ i) = 1 / 2 ^ i := by ring
+  have hpos : 0 < -(-1 / (2 : ℝ) ^ i) := by rw [hα]; positivity
+  have hα1 : -(-1 / (2 : ℝ) ^ i) ≤ 1 := by
+    rw [hα]; exact div_le_one_of_le₀ (one_le_pow₀ (by norm_num)) (by positivity)
+  have hηpos : 0 < ξ / (4 * (wt + 1)) := by positivity
+  have hnlog : Nat.log 2 (2 ^ R) = R := Nat.log_pow (by norm_num) R
+  have hs1 : s0 ≤ S1 := by nlinarith
+  have hbig : s0 + 2 + s0 + (s0 + 1) * s0 + s0 ≤ S1 := by nlinarith
+  obtain ⟨fl, nl, hv, hops⟩ := isL53Table_ops (2 ^ R) a (-1) b h w z i _ c S1 s0 hs1 T hT
+    (by rw [abs_of_pos hpos, hα]
+        have : (1 : ℝ) / 2 ^ i ≤ 1 := div_le_one_of_le₀ (one_le_pow₀ (by norm_num)) (by positivity)
+        nlinarith [abs_nonneg w, abs_nonneg z]) (by linarith) (by linarith) hwz hzw hηpos hpos hα1 (hc.trans hs1)
+    (by exact Nat.pow_le_pow_right (by norm_num) (by omega))
+    (by
+      intro l hl
+      have hA : 1 / |(-(-1 / (2 : ℝ) ^ i))| ≤ (2 : ℝ) ^ s0 := by
+        rw [abs_of_pos hpos, hα, one_div_one_div]
+        exact pow_le_pow_right₀ (by norm_num) hi
+      have := eta0_inv_le |(-(-1 / (2 : ℝ) ^ i))| ξ wt (2 ^ R) l s0 s0 s0 s0
+        (abs_pos.2 hpos.ne') hξ hwt hA hξs hws (by rw [hnlog]; exact hCs)
+      refine this.trans (pow_le_pow_right₀ (by norm_num) ?_)
+      nlinarith)
+  refine ⟨fl, nl, hv, fun y l hl => ?_⟩
+  refine (hops y l hl).trans ?_
+  rw [hnlog]
+  unfold entryOps
+  gcongr
+  omega
+
 end ThreeTen
 end DirichletDivisor
