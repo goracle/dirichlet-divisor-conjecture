@@ -192,10 +192,51 @@ theorem peeled_leaf_le (σ u0 β Yp ρ : ℝ) (Np n : ℕ) (hσ : 0 < σ) (hYp :
 /-- The size parameter of the moment-weighted leaf sums. -/
 noncomputable def mordellLeafR (σ δ β ρ : ℝ) (n : ℕ) : ℝ :=
   max (2 * Real.pi * |β| * mordellYmax σ δ * ρ)
-    (max (32 * (n * (|β| * ρ)) / Real.sqrt σ)
+    (max (64 * (n * (|β| * ρ)) / Real.sqrt σ)
       (2 * Real.pi * max 1 (2 / (Real.pi * σ)) * (Real.sqrt σ / 16 + n * (|β| * ρ))))
 
-theorem leaf_edgeSel_le (σ u0 β ρ δ : ℝ) (hσ : 0 < σ) (hρ : 0 ≤ ρ)
+theorem leaf_from_size (n : ℕ) (c : ℕ → ℂ) (A m ρ : ℝ) (hρ : 0 ≤ ρ)
+    (hs : ∑ k ∈ range n, ‖c k‖ * ((n : ℝ) * ρ) ^ k ≤ A * m ^ n) :
+    ∑ k ∈ range n, ‖c k‖ * (ρ ^ k * ((k + 1).factorial : ℝ)) ≤ n * (A * m ^ n) := by
+  calc _ ≤ ∑ k ∈ range n, (n : ℝ) * (‖c k‖ * ((n : ℝ) * ρ) ^ k) := by
+        apply Finset.sum_le_sum; intro k hk
+        have := fact_weight_le n k (Finset.mem_range.1 hk) ρ hρ
+        calc _ ≤ ‖c k‖ * ((n : ℝ) * ((n : ℝ) * ρ) ^ k) := mul_le_mul_of_nonneg_left this (norm_nonneg _)
+          _ = _ := by ring
+    _ = (n : ℝ) * ∑ k ∈ range n, ‖c k‖ * ((n : ℝ) * ρ) ^ k := by rw [← Finset.mul_sum]
+    _ ≤ _ := mul_le_mul_of_nonneg_left hs (Nat.cast_nonneg _)
+
+theorem leaf_finish (n : ℕ) (hn : 1 ≤ n) (A B m M : ℝ) (hAB : A ≤ B) (hA : 0 ≤ A) (hm0 : 0 ≤ m)
+    (hmM : m ≤ M) : (n : ℝ) * (A * m ^ n) ≤ B * ((n : ℝ) * n * M ^ n) := by
+  have h1 : m ^ n ≤ M ^ n := pow_le_pow_left₀ hm0 hmM n
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hB : 0 ≤ B := hA.trans hAB
+  have hM : 0 ≤ M ^ n := (pow_nonneg hm0 n).trans h1
+  have h2 : A * m ^ n ≤ B * M ^ n := mul_le_mul hAB h1 (pow_nonneg hm0 n) hB
+  have h3 : (n : ℝ) ≤ n * n := by nlinarith
+  calc (n : ℝ) * (A * m ^ n) ≤ (n : ℝ) * (B * M ^ n) := mul_le_mul_of_nonneg_left h2 (by positivity)
+    _ = B * ((n : ℝ) * M ^ n) := by ring
+    _ ≤ B * ((n : ℝ) * n * M ^ n) := by
+        apply mul_le_mul_of_nonneg_left _ hB
+        exact mul_le_mul_of_nonneg_right h3 hM
+
+theorem pole_ratio_le (σ c t : ℝ) (hσ : 0 < σ) (hc : 0 ≤ c) (hcp : c ≤ edgeA σ) (ht : 0 ≤ t) :
+    (c + t) / poleT σ ≤ max 1 (64 * t / Real.sqrt σ) := by
+  have hsq : 0 < Real.sqrt σ := Real.sqrt_pos.2 hσ
+  have hT : poleT σ = Real.sqrt σ / 8 := poleT_eq σ
+  have hT0 : 0 < poleT σ := poleT_pos σ hσ
+  rw [div_le_iff₀ hT0, hT]
+  unfold edgeA at hcp
+  by_cases h : 8 * t ≤ Real.sqrt σ / 2
+  · have : (1 : ℝ) ≤ max 1 (64 * t / Real.sqrt σ) := le_max_left _ _
+    nlinarith [mul_le_mul_of_nonneg_right this hsq.le]
+  · rw [not_le] at h
+    have h2 : 64 * t / Real.sqrt σ * Real.sqrt σ = 64 * t := by field_simp
+    have : 64 * t / Real.sqrt σ ≤ max 1 (64 * t / Real.sqrt σ) := le_max_right _ _
+    have h3 := mul_le_mul_of_nonneg_right this hsq.le
+    nlinarith
+
+theorem leaf_edgeSel_le_riem (σ u0 β ρ δ : ℝ) (hσ : 0 < σ) (hρ : 0 ≤ ρ) (hσ2 : ¬σ ≤ 1 / 2)
     (hu1 : |u0 + 1 / 2| ≤ 1 / 4) (hu0 : 0 ≤ 2 * u0 + 1) :
     ∑ k ∈ range (edgeSelN σ u0 δ), ‖edgeSelCoeff σ u0 β δ k‖ * (ρ ^ k * ((k + 1).factorial : ℝ)) ≤
       mordellCoeffAmp σ δ * ((edgeSelN σ u0 δ : ℝ) * edgeSelN σ u0 δ *
@@ -216,6 +257,7 @@ theorem leaf_edgeSel_le (σ u0 β ρ δ : ℝ) (hσ : 0 < σ) (hρ : 0 ≤ ρ)
     (by linarith [habs.1, habs.2]) (by linarith [habs.1])
   have hNp : 0 < edgeNp σ δ := by unfold edgeNp; omega
   unfold edgeSelN edgeSelCoeff
+  simp only [if_neg hσ2]
   by_cases hp : u0 + 1 / 2 ≤ edgeA σ
   · simp only [if_pos hp]
     unfold mordellEdgeCoeffD
@@ -279,6 +321,10 @@ theorem leaf_edgeSel_le (σ u0 β ρ δ : ℝ) (hσ : 0 < σ) (hρ : 0 ≤ ρ)
     have h7 := edgeY_nonneg σ δ
     have h9 := chebAmp_pos δ
     have h8 : 0 ≤ (6 * centralY δ + 2 * edgeY σ δ + chebAmp δ) * ((n : ℝ) * n * (max 1 R) ^ n) := by positivity
+    have hPD : 0 ≤ (polePoleAmp σ δ + dyadAmp σ δ) * ((n : ℝ) * n * (max 1 R) ^ n) := by
+      have := polePoleAmp_nonneg σ δ
+      have := dyadAmp_nonneg σ δ
+      positivity
     nlinarith [mul_le_mul_of_nonneg_right hc3 h5]
   · simp only [if_neg hp]
     have hc : 0 < u0 + 1 / 2 := by linarith [not_le.1 hp, edgeA_nonneg σ]
@@ -327,14 +373,14 @@ theorem leaf_edgeSel_le (σ u0 β ρ δ : ℝ) (hσ : 0 < σ) (hρ : 0 ≤ ρ)
       set t : ℝ := n * (|β| * ρ) with ht
       rw [div_le_div_iff₀ (by positivity) hsq]
       have hpi := Real.pi_pos
-      have : Real.sqrt σ * (2 * Real.pi * t) ≤ 32 * t * (Real.pi * Real.sqrt 2 * (u0 + 1 / 2)) := by
+      have : Real.sqrt σ * (2 * Real.pi * t) ≤ 64 * t * (Real.pi * Real.sqrt 2 * (u0 + 1 / 2)) := by
         have hs2 : (1 : ℝ) ≤ Real.sqrt 2 := by
           rw [show (1 : ℝ) = Real.sqrt 1 by simp]; exact Real.sqrt_le_sqrt (by norm_num)
         have : Real.sqrt σ ≤ 16 * (u0 + 1 / 2) := by linarith
         have h9 : 0 ≤ Real.pi * t * (u0 + 1 / 2) := by positivity
         have h10 : Real.sqrt σ * (2 * Real.pi * t) ≤ 16 * (u0 + 1 / 2) * (2 * Real.pi * t) :=
           mul_le_mul_of_nonneg_right this (by positivity)
-        nlinarith [mul_nonneg (sub_nonneg.2 hs2) h9]
+        nlinarith [mul_nonneg (sub_nonneg.2 hs2) h9, mul_nonneg (Real.sqrt_nonneg 2) h9]
       linarith
     have hmx := pow_le_pow_left₀ (le_trans zero_le_one (le_max_left _ _))
       (max_le_max (le_refl (1 : ℝ)) hr) n
@@ -365,10 +411,73 @@ theorem leaf_edgeSel_le (σ u0 β ρ δ : ℝ) (hσ : 0 < σ) (hρ : 0 ≤ ρ)
     have h7 := edgeY_nonneg σ δ
     have h9 := chebAmp_pos δ
     have h8 : 0 ≤ (6 * centralY δ + 2 * edgeY σ δ + chebAmp δ) * ((n : ℝ) * n * (max 1 R) ^ n) := by positivity
+    have hPD : 0 ≤ (polePoleAmp σ δ + dyadAmp σ δ) * ((n : ℝ) * n * (max 1 R) ^ n) := by
+      have := polePoleAmp_nonneg σ δ
+      have := dyadAmp_nonneg σ δ
+      positivity
     nlinarith
 
+theorem leaf_edgeSel_le_cheb (σ u0 β ρ δ : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) (hρ : 0 ≤ ρ) (hσ2 : σ ≤ 1 / 2)
+    (hu1 : |u0 + 1 / 2| ≤ 1 / 4) (hu0 : 0 ≤ 2 * u0 + 1) :
+    ∑ k ∈ range (edgeSelN σ u0 δ), ‖edgeSelCoeff σ u0 β δ k‖ * (ρ ^ k * ((k + 1).factorial : ℝ)) ≤
+      mordellCoeffAmp σ δ * ((edgeSelN σ u0 δ : ℝ) * edgeSelN σ u0 δ *
+        (max 1 (mordellLeafR σ δ β ρ (edgeSelN σ u0 δ))) ^ edgeSelN σ u0 δ) := by
+  have habs := abs_le.1 hu1
+  have hc0 : 0 ≤ u0 + 1 / 2 := by linarith [habs.1]
+  have hsq : 0 < Real.sqrt σ := Real.sqrt_pos.2 hσ
+  have hAmpC : polePoleAmp σ δ ≤ mordellCoeffAmp σ δ ∧ dyadAmp σ δ ≤ mordellCoeffAmp σ δ := by
+    unfold mordellCoeffAmp
+    have h1 := centralY_nonneg δ
+    have h2 : 0 ≤ edgeYp δ := centralY_nonneg _
+    have h3 := edgeY_nonneg σ δ
+    have h4 : 0 ≤ 15 / Real.sqrt σ := by positivity
+    have h5 := chebAmp_pos δ
+    have h6 := polePoleAmp_nonneg σ δ
+    have h7 := dyadAmp_nonneg σ δ
+    constructor <;> linarith
+  unfold edgeSelN edgeSelCoeff
+  simp only [if_pos hσ2]
+  by_cases hp : u0 + 1 / 2 ≤ edgeA σ
+  · simp only [if_pos hp]
+    set n := poleSelN σ δ with hn
+    set R := mordellLeafR σ δ β ρ n with hR
+    have hn1 : 1 ≤ n := poleSelN_pos σ δ
+    have hs := poleSel_size_wide σ u0 β ((n : ℝ) * ρ) δ hσ hσ2 hδ (by positivity) hc0
+    have hratio : (u0 + 1 / 2 + |β| * ((n : ℝ) * ρ)) / poleT σ ≤ max 1 R := by
+      refine (pole_ratio_le σ _ _ hσ hc0 hp (by positivity)).trans (max_le_max le_rfl ?_)
+      refine le_trans ?_ (le_trans (le_max_left _ _) (le_max_right _ _))
+      have e : |β| * ((n : ℝ) * ρ) = n * (|β| * ρ) := by ring
+      rw [e]
+    have hm0 : 0 ≤ max 1 ((u0 + 1 / 2 + |β| * ((n : ℝ) * ρ)) / poleT σ) := le_trans zero_le_one (le_max_left _ _)
+    refine (leaf_from_size n _ _ _ ρ hρ hs).trans ?_
+    exact leaf_finish n hn1 _ _ _ _ hAmpC.1 (polePoleAmp_nonneg σ δ) hm0
+      (max_le (le_max_left _ _) hratio)
+  · simp only [if_neg hp]
+    set n := edgeCn (u0 + 1 / 2) δ with hn
+    set R := mordellLeafR σ δ β ρ n with hR
+    have hn1 : 1 ≤ n := edgeCn_pos _ δ
+    have hc : edgeA σ < u0 + 1 / 2 := not_le.1 hp
+    have hs := dyadSel_size_wide σ u0 β ((n : ℝ) * ρ) δ hσ hσ2 hδ (by positivity) hc (by linarith [habs.2])
+    have hratio : 64 * (|β| * ((n : ℝ) * ρ)) / Real.sqrt σ ≤ R := by
+      refine le_trans ?_ (le_trans (le_max_left _ _) (le_max_right _ _))
+      have e : |β| * ((n : ℝ) * ρ) = n * (|β| * ρ) := by ring
+      rw [e]
+    have hm0 : 0 ≤ max 1 (64 * (|β| * ((n : ℝ) * ρ)) / Real.sqrt σ) := le_trans zero_le_one (le_max_left _ _)
+    refine (leaf_from_size n _ _ _ ρ hρ hs).trans ?_
+    exact leaf_finish n hn1 _ _ _ _ hAmpC.2 (dyadAmp_nonneg σ δ) hm0
+      (max_le_max le_rfl hratio)
+
+theorem leaf_edgeSel_le (σ u0 β ρ δ : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) (hρ : 0 ≤ ρ)
+    (hu1 : |u0 + 1 / 2| ≤ 1 / 4) (hu0 : 0 ≤ 2 * u0 + 1) :
+    ∑ k ∈ range (edgeSelN σ u0 δ), ‖edgeSelCoeff σ u0 β δ k‖ * (ρ ^ k * ((k + 1).factorial : ℝ)) ≤
+      mordellCoeffAmp σ δ * ((edgeSelN σ u0 δ : ℝ) * edgeSelN σ u0 δ *
+        (max 1 (mordellLeafR σ δ β ρ (edgeSelN σ u0 δ))) ^ edgeSelN σ u0 δ) := by
+  by_cases hσ2 : σ ≤ 1 / 2
+  · exact leaf_edgeSel_le_cheb σ u0 β ρ δ hσ hδ hρ hσ2 hu1 hu0
+  · exact leaf_edgeSel_le_riem σ u0 β ρ δ hσ hρ hσ2 hu1 hu0
+
 /-- **Moment-weighted leaf sum of all Mordell coefficients** (no cell hypothesis). -/
-theorem leaf_mordellAll_le (σ u0 β ρ δ : ℝ) (hσ : 0 < σ) (hρ : 0 ≤ ρ) (hu : |u0| ≤ 1 / 2) :
+theorem leaf_mordellAll_le (σ u0 β ρ δ : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) (hρ : 0 ≤ ρ) (hu : |u0| ≤ 1 / 2) :
     ∑ k ∈ range (mordellAllN σ u0 δ), ‖mordellAllCoeff σ u0 β δ k‖ *
         (ρ ^ k * ((k + 1).factorial : ℝ)) ≤
       mordellCoeffAmp σ δ * ((mordellAllN σ u0 δ : ℝ) * mordellAllN σ u0 δ *
@@ -409,6 +518,8 @@ theorem leaf_mordellAll_le (σ u0 β ρ δ : ℝ) (hσ : 0 < σ) (hρ : 0 ≤ ρ
         have := edgeY_nonneg σ δ
         have : 0 ≤ edgeYp δ := centralY_nonneg _
         have : 0 ≤ 15 / Real.sqrt σ := by positivity
+        have := polePoleAmp_nonneg σ δ
+        have := dyadAmp_nonneg σ δ
         linarith
       calc _ ≤ ∑ k ∈ range n, n * (‖chebCentralAll (σ / 2) u0 β δ k‖ * (n * ρ) ^ k) := Finset.sum_le_sum hfw
         _ = n * ∑ k ∈ range n, ‖chebCentralAll (σ / 2) u0 β δ k‖ * (n * ρ) ^ k := by rw [← Finset.mul_sum]
@@ -449,15 +560,15 @@ theorem leaf_mordellAll_le (σ u0 β ρ δ : ℝ) (hσ : 0 < σ) (hρ : 0 ≤ ρ
           6 * centralY δ * ((n : ℝ) * n * (max 1 R) ^ n) := by
             apply mul_le_mul_of_nonneg_left _ (by positivity)
             exact mul_le_mul_of_nonneg_left hp h5
-        _ ≤ _ := by nlinarith [mul_nonneg (add_nonneg (add_nonneg (add_nonneg h8 h7) h9) (chebAmp_pos δ).le) h6]
+        _ ≤ _ := by nlinarith [mul_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg h8 h7) h9) (chebAmp_pos δ).le) (polePoleAmp_nonneg σ δ)) (dyadAmp_nonneg σ δ)) h6]
   · have hc' : 1 / 4 < |u0| := not_le.mp h1
     by_cases hn : u0 < 0
     · have hlt : u0 < -1 / 4 := by rcases abs_cases u0 with ⟨h, _⟩ | ⟨h, _⟩ <;> linarith
       simp only [mordellAllN, mordellAllCoeff, if_neg h1, if_pos hn]
-      exact leaf_edgeSel_le σ u0 β ρ δ hσ hρ (by rw [abs_le]; constructor <;> linarith) (by linarith)
+      exact leaf_edgeSel_le σ u0 β ρ δ hσ hδ hρ (by rw [abs_le]; constructor <;> linarith) (by linarith)
     · have hgt : 1 / 4 < u0 := by rcases abs_cases u0 with ⟨h, _⟩ | ⟨h, _⟩ <;> linarith
       simp only [mordellAllN, mordellAllCoeff, if_neg h1, if_neg hn]
-      have := leaf_edgeSel_le σ (-u0) (-β) ρ δ hσ hρ (by rw [abs_le]; constructor <;> linarith) (by linarith)
+      have := leaf_edgeSel_le σ (-u0) (-β) ρ δ hσ hδ hρ (by rw [abs_le]; constructor <;> linarith) (by linarith)
       simpa only [mordellLeafR, abs_neg] using this
 
 theorem dyadicDeg_anti (a c δ : ℝ) (ha : 0 < a) (hac : a ≤ c) (hδ : 0 < δ) :
@@ -483,19 +594,29 @@ theorem dyadicDeg_anti (a c δ : ℝ) (ha : 0 < a) (hac : a ≤ c) (hδ : 0 < δ
 
 /-- Uniform degree bound (`|u0| ≤ 1/2`). -/
 noncomputable def mordellNmax (σ δ : ℝ) : ℕ :=
-  max (max (centralN δ) (chebN δ)) (max (2 * poleM σ δ) (edgeNDy (edgeA σ) δ))
+  max (max (centralN δ) (chebN δ))
+    (max (max (2 * poleM σ δ) (edgeNDy (edgeA σ) δ)) (max (poleSelN σ δ) (edgeNstar σ δ)))
 
 theorem mordellAllN_le_max (σ u0 δ : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) :
     mordellAllN σ u0 δ ≤ mordellNmax σ δ := by
   have hA : 0 < edgeA σ := by unfold edgeA; have := Real.sqrt_pos.2 hσ; positivity
-  have hsel : ∀ v : ℝ, edgeSelN σ v δ ≤ max (2 * poleM σ δ) (edgeNDy (edgeA σ) δ) := by
+  have hsel : ∀ v : ℝ, edgeSelN σ v δ ≤
+      max (max (2 * poleM σ δ) (edgeNDy (edgeA σ) δ)) (max (poleSelN σ δ) (edgeNstar σ δ)) := by
     intro v
     unfold edgeSelN
-    split_ifs with h
-    · exact le_max_left _ _
-    · refine le_trans ?_ (le_max_right _ _)
-      unfold edgeNDy
-      exact max_le_max le_rfl (dyadicDeg_anti _ _ δ hA (le_of_lt (not_le.1 h)) hδ)
+    by_cases h2 : σ ≤ 1 / 2
+    · rw [if_pos h2]
+      by_cases h : v + 1 / 2 ≤ edgeA σ
+      · rw [if_pos h]; exact le_max_of_le_right (le_max_left _ _)
+      · rw [if_neg h]
+        exact (edgeCn_le_star σ δ _ hσ hδ (not_le.1 h)).trans (le_max_of_le_right (le_max_right _ _))
+    · rw [if_neg h2]
+      by_cases h : v + 1 / 2 ≤ edgeA σ
+      · rw [if_pos h]; exact le_max_of_le_left (le_max_left _ _)
+      · rw [if_neg h]
+        refine le_max_of_le_left (le_trans ?_ (le_max_right _ _))
+        unfold edgeNDy
+        exact max_le_max le_rfl (dyadicDeg_anti _ _ δ hA (le_of_lt (not_le.1 h)) hδ)
   have hcen : centralSelN σ δ ≤ max (centralN δ) (chebN δ) := by
     unfold centralSelN; split_ifs
     · exact le_max_right _ _
@@ -524,7 +645,7 @@ theorem leaf_mordellAll_uniform (σ u0 β ρ δ : ℝ) (hσ : 0 < σ) (hδ : 0 <
         (ρ ^ k * ((k + 1).factorial : ℝ)) ≤
       mordellCoeffAmp σ δ * ((mordellNmax σ δ : ℝ) * mordellNmax σ δ *
         (max 1 (mordellLeafR σ δ β ρ (mordellNmax σ δ))) ^ mordellNmax σ δ) := by
-  have h := leaf_mordellAll_le σ u0 β ρ δ hσ hρ hu
+  have h := leaf_mordellAll_le σ u0 β ρ δ hσ hδ hρ hu
   have hN := mordellAllN_le_max σ u0 δ hσ hδ
   set N := mordellAllN σ u0 δ
   set Nm := mordellNmax σ δ
@@ -1096,7 +1217,7 @@ theorem remParEta_ge_param (s0 : RecipState) (n0 L : ℕ) (K xa xb : ℝ) (j : �
         (remParDelta s0 n0 L K xa xb j T) j) + 1)) ≤ remParEta s0 n0 L K xa xb j T := by
   refine remParEta_ge s0 n0 L K xa xb j T _ hT ?_
   rw [abs_of_nonneg (schedFloorB_nonneg s0 n0 L K xa xb _ j hK hxab hτ)]
-  exact schedFloorB_le_param s0 n0 L K xa xb _ j hK hxab hL bmax hb
+  exact schedFloorB_le_param s0 n0 L K xa xb _ j hK hxab hL bmax hb (by unfold remParDelta; positivity)
 
 end ThreeTen
 end DirichletDivisor

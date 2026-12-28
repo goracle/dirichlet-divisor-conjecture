@@ -354,7 +354,7 @@ noncomputable def chebAmp (δ : ℝ) : ℝ :=
 theorem chebAmp_pos (δ : ℝ) : 0 < chebAmp δ := lt_of_lt_of_le one_pos (le_max_left _ _)
 
 noncomputable def mordellCoeffAmp (σ δ : ℝ) : ℝ :=
-  6 * centralY δ + 2 * edgeYp δ + 2 * edgeY σ δ + 15 / Real.sqrt σ + chebAmp δ
+  6 * centralY δ + 2 * edgeYp δ + 2 * edgeY σ δ + 15 / Real.sqrt σ + chebAmp δ + polePoleAmp σ δ + dyadAmp σ δ
 
 theorem mordellCoeffAmp_nonneg (σ δ : ℝ) : 0 ≤ mordellCoeffAmp σ δ := by
   have h1 := centralY_nonneg δ
@@ -363,6 +363,8 @@ theorem mordellCoeffAmp_nonneg (σ δ : ℝ) : 0 ≤ mordellCoeffAmp σ δ := by
   unfold mordellCoeffAmp
   have : 0 ≤ 15 / Real.sqrt σ := by positivity
   have := chebAmp_pos δ
+  have := polePoleAmp_nonneg σ δ
+  have := dyadAmp_nonneg σ δ
   linarith
 
 theorem mordellYmax_nonneg (σ δ : ℝ) : 0 ≤ mordellYmax σ δ := by
@@ -392,7 +394,8 @@ theorem norm_theta_inv_mul (z : ℂ) : ‖mordellTheta⁻¹ * z‖ = ‖z‖ := 
   rw [norm_mul, norm_inv, norm_mordellTheta_one]; simp
 
 theorem sum_edgeSel_le (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤ w)
-    (hu1 : |u0 + 1 / 2| ≤ 1 / 4) (hu0 : 0 ≤ 2 * u0 + 1) (hcell : CellL σ (u0 + 1 / 2) (|β| * w)) :
+    (hu1 : |u0 + 1 / 2| ≤ 1 / 4) (hu0 : 0 ≤ 2 * u0 + 1) (hcell : CellL σ (u0 + 1 / 2) (|β| * w))
+    (hs : |β| * w ≤ 1 / 20) (hδ : 0 < δ) :
     ∑ k ∈ range (edgeSelN σ u0 δ), ‖edgeSelCoeff σ u0 β δ k‖ * w ^ k ≤
       mordellCoeffAmp σ δ * Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) := by
   have habs := abs_le.1 hu1
@@ -413,6 +416,35 @@ theorem sum_edgeSel_le (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤ w)
     (by linarith [habs.1, habs.2]) (by linarith [habs.1])
   have hA := mordellCoeffAmp_nonneg σ δ
   unfold edgeSelN edgeSelCoeff
+  by_cases hσ2 : σ ≤ 1 / 2
+  · simp only [if_pos hσ2]
+    have hPA := polePoleAmp_nonneg σ δ
+    have hDA := dyadAmp_nonneg σ δ
+    have hAmpC : polePoleAmp σ δ ≤ mordellCoeffAmp σ δ ∧ dyadAmp σ δ ≤ mordellCoeffAmp σ δ := by
+      unfold mordellCoeffAmp
+      have h1 := centralY_nonneg δ
+      have h2 : 0 ≤ edgeYp δ := centralY_nonneg _
+      have h3 := edgeY_nonneg σ δ
+      have h4 : 0 ≤ 15 / Real.sqrt σ := by positivity
+      have h5 := chebAmp_pos δ
+      constructor <;> linarith
+    have hle : ∀ B : ℝ, B ≤ mordellCoeffAmp σ δ → B ≤ mordellCoeffAmp σ δ *
+        Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) := fun B hB =>
+      hB.trans (le_mul_of_one_le_right hA hE1)
+    by_cases hp : u0 + 1 / 2 ≤ edgeA σ
+    · simp only [if_pos hp]
+      exact hle _ ((poleSel_size_amp σ u0 β w δ hσ hσ2 hδ hw (by linarith [habs.1]) (by
+        rcases hcell with ⟨_, h2⟩ | ⟨h1, _⟩
+        · exact h2
+        · exact absurd hp (not_le.2 h1))).trans hAmpC.1)
+    · simp only [if_neg hp]
+      have hc : edgeA σ < u0 + 1 / 2 := not_le.1 hp
+      have hcc : |β| * w ≤ (u0 + 1 / 2) / 4 := by
+        rcases hcell with ⟨h1, _⟩ | ⟨_, h2⟩
+        · exact absurd h1 hp
+        · exact h2
+      exact hle _ ((dyadSel_size_star σ u0 β w δ hσ hσ2 hδ hw hc (by linarith [habs.2]) hs hcc).trans hAmpC.2)
+  simp only [if_neg hσ2]
   by_cases hp : u0 + 1 / 2 ≤ edgeA σ
   · simp only [if_pos hp]
     unfold mordellEdgeCoeffD
@@ -450,6 +482,10 @@ theorem sum_edgeSel_le (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤ w)
     have h6 := centralY_nonneg δ
     have h8 := chebAmp_pos δ
     have h7 : 0 ≤ (6 * centralY δ + 2 * edgeY σ δ + chebAmp δ) * Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) := by
+      positivity
+    have hPD : 0 ≤ (polePoleAmp σ δ + dyadAmp σ δ) * Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) := by
+      have := polePoleAmp_nonneg σ δ
+      have := dyadAmp_nonneg σ δ
       positivity
     nlinarith
   · simp only [if_neg hp]
@@ -498,11 +534,15 @@ theorem sum_edgeSel_le (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤ w)
     have h8 := chebAmp_pos δ
     have h7 : 0 ≤ (6 * centralY δ + 2 * edgeY σ δ + chebAmp δ) * Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) := by
       positivity
+    have hPD : 0 ≤ (polePoleAmp σ δ + dyadAmp σ δ) * Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) := by
+      have := polePoleAmp_nonneg σ δ
+      have := dyadAmp_nonneg σ δ
+      positivity
     nlinarith
 
 /-- **All Mordell coefficients, summed against `w^k`**, on one cell. -/
 theorem sum_mordellAllCoeff_le (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤ w) (hu : |u0| ≤ 1 / 2)
-    (hcell : EdgeCell σ u0 β w) :
+    (hcell : EdgeCell σ u0 β w) (hs : |β| * w ≤ 1 / 20) (hδ : 0 < δ) :
     ∑ k ∈ range (mordellAllN σ u0 δ), ‖mordellAllCoeff σ u0 β δ k‖ * w ^ k ≤
       mordellCoeffAmp σ δ * Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) := by
   have hc := centralY_nonneg δ
@@ -533,7 +573,12 @@ theorem sum_mordellAllCoeff_le (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤ 
       calc _ ≤ chebAmp δ * Real.exp (2 * Real.pi * |β| * w * (2 * chebN δ)) := hch
         _ ≤ chebAmp δ * Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) :=
             mul_le_mul_of_nonneg_left hE hcp.le
-        _ ≤ _ := by nlinarith
+        _ ≤ _ := by
+            have hPD : 0 ≤ (polePoleAmp σ δ + dyadAmp σ δ) * Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) := by
+              have := polePoleAmp_nonneg σ δ
+              have := dyadAmp_nonneg σ δ
+              positivity
+            nlinarith
     · simp only [if_neg hs2]
       have hexp : 2 * Real.pi * |β| * centralY δ * w ≤ 2 * Real.pi * |β| * mordellYmax σ δ * w := by
         have : centralY δ ≤ mordellYmax σ δ := le_trans (le_max_left _ _) (le_max_left _ _)
@@ -561,6 +606,10 @@ theorem sum_mordellAllCoeff_le (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤ 
               have : 0 ≤ edgeYp δ := centralY_nonneg _
               have := chebAmp_pos δ
               positivity
+            have hPD : 0 ≤ (polePoleAmp σ δ + dyadAmp σ δ) * Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * w) := by
+              have := polePoleAmp_nonneg σ δ
+              have := dyadAmp_nonneg σ δ
+              positivity
             nlinarith
   · have hc' : 1 / 4 < |u0| := not_le.mp h1
     unfold EdgeCell at hcell
@@ -573,7 +622,7 @@ theorem sum_mordellAllCoeff_le (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤ 
         · exact absurd h h1
         · exact h
         · linarith
-      exact sum_edgeSel_le σ u0 β w δ hσ hw (by rw [abs_le]; constructor <;> linarith) (by linarith) hcl
+      exact sum_edgeSel_le σ u0 β w δ hσ hw (by rw [abs_le]; constructor <;> linarith) (by linarith) hcl hs hδ
     · have hgt : 1 / 4 < u0 := by rcases abs_cases u0 with ⟨h, _⟩ | ⟨h, _⟩ <;> linarith
       simp only [mordellAllN, mordellAllCoeff, if_neg h1, if_neg hn]
       have hcl : CellL σ (-u0 + 1 / 2) (|-β| * w) := by
@@ -583,7 +632,7 @@ theorem sum_mordellAllCoeff_le (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤ 
         · linarith
         · exact h
       have := sum_edgeSel_le σ (-u0) (-β) w δ hσ hw (by rw [abs_le]; constructor <;> linarith)
-        (by linarith) hcl
+        (by linarith) hcl (by rwa [abs_neg]) hδ
       rwa [abs_neg] at this
 
 /-- `ρ^k (k+1)! ≤ N (Nρ)^k` for `k < N`. -/
@@ -602,23 +651,6 @@ theorem fact_weight_le (N k : ℕ) (hk : k < N) (ρ : ℝ) (hρ : 0 ≤ ρ) :
         exact mul_le_mul h2 h1 (Nat.cast_nonneg _) (Nat.cast_nonneg _)
     _ = _ := by ring
 
-/-- **Moment-weighted leaf sum** (weight `ρ^k (k+1)!`): `N` times the polynomial bound at window `Nρ`;
-the cell hypothesis is for the enlarged window `N ρ`. -/
-theorem leaf_sum_mordellAll_le (σ u0 β ρ δ : ℝ) (hσ : 0 < σ) (hρ : 0 ≤ ρ) (hu : |u0| ≤ 1 / 2)
-    (hcell : EdgeCell σ u0 β (mordellAllN σ u0 δ * ρ)) :
-    ∑ k ∈ range (mordellAllN σ u0 δ), ‖mordellAllCoeff σ u0 β δ k‖ *
-        (ρ ^ k * ((k + 1).factorial : ℝ)) ≤
-      mordellAllN σ u0 δ * (mordellCoeffAmp σ δ *
-        Real.exp (2 * Real.pi * |β| * mordellYmax σ δ * (mordellAllN σ u0 δ * ρ))) := by
-  set N := mordellAllN σ u0 δ with hN
-  have h := sum_mordellAllCoeff_le σ u0 β (N * ρ) δ hσ (by positivity) hu hcell
-  calc _ ≤ ∑ k ∈ range N, ‖mordellAllCoeff σ u0 β δ k‖ * (N * (N * ρ) ^ k) := by
-        apply Finset.sum_le_sum; intro k hk
-        exact mul_le_mul_of_nonneg_left (fact_weight_le N k (Finset.mem_range.1 hk) ρ hρ) (norm_nonneg _)
-    _ = N * ∑ k ∈ range N, ‖mordellAllCoeff σ u0 β δ k‖ * (N * ρ) ^ k := by
-        rw [Finset.mul_sum]; refine Finset.sum_congr rfl (fun k _ => ?_); ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left h (Nat.cast_nonneg _)
-
 theorem norm_mordellKCoeff_eq (τ u0 β δ : ℝ) (k : ℕ) :
     ‖mordellKCoeff τ u0 β δ k‖ = ‖mordellAllCoeff (2 * τ) u0 β δ k‖ := by
   unfold mordellKCoeff
@@ -626,12 +658,12 @@ theorem norm_mordellKCoeff_eq (τ u0 β δ : ℝ) (k : ℕ) :
 
 /-- **Polynomial magnitude bound** `polyBnd ≤ A e^{2π|β| Ymax w}` on one cell. -/
 theorem polyBnd_le (τ u0 β δ w : ℝ) (hτ : 0 < τ) (hw : 0 ≤ w) (hu : |u0| ≤ 1 / 2)
-    (hcell : EdgeCell (2 * τ) u0 β w) :
+    (hcell : EdgeCell (2 * τ) u0 β w) (hs : |β| * w ≤ 1 / 20) (hδ : 0 < δ) :
     polyBnd τ u0 β δ (mordellAllN (2 * τ) u0 δ) w ≤
       mordellCoeffAmp (2 * τ) δ * Real.exp (2 * Real.pi * |β| * mordellYmax (2 * τ) δ * w) := by
   unfold polyBnd
   simp only [norm_mordellKCoeff_eq]
-  exact sum_mordellAllCoeff_le (2 * τ) u0 β w δ (by linarith) hw hu hcell
+  exact sum_mordellAllCoeff_le (2 * τ) u0 β w δ (by linarith) hw hu hcell hs hδ
 
 theorem abs_intB (n : ℤ) (β : ℝ) : |intB n β| = |β| := by
   unfold intB; split_ifs <;> simp
@@ -651,7 +683,7 @@ theorem intU_branch (n : ℤ) (u0 β x : ℝ) (h : |u0 + β * x - (n : ℝ)| ≤
 /-- **Window polynomial magnitude**: `lvB ≤ A e^{π Ymax / 10}` on every window of a level. -/
 theorem lvB_le (τ u0 β xa xb δ : ℝ) (n0 : ℤ) (N i : ℕ) (hτ : 0 < τ) (hβ : 0 < β) (hxab : xa ≤ xb)
     (hℓ0 : ellK u0 β n0 0 ≤ xa) (hℓ1 : xa ≤ ellK u0 β n0 1) (hℓN1 : ellK u0 β n0 (N - 1) ≤ xb)
-    (hi : i < (csOf τ).W * N) :
+    (hi : i < (csOf τ).W * N) (hδ : 0 < δ) :
     lvB τ (csOf τ) u0 β xa xb δ n0 i ≤
       mordellCoeffAmp (2 * τ) δ * Real.exp (Real.pi * mordellYmax (2 * τ) δ / 10) := by
   unfold lvB
@@ -662,7 +694,7 @@ theorem lvB_le (τ u0 β xa xb δ : ℝ) (n0 : ℤ) (N i : ℕ) (hτ : 0 < τ) (
   have hu := intU_branch (n0 + ((i / (csOf τ).W : ℕ) : ℤ)) u0 β _ hbr
   have hlen : 0 ≤ rSub (csOf τ) u0 β xa xb n0 (i + 1) - rSub (csOf τ) u0 β xa xb n0 i := by
     linarith
-  refine (polyBnd_le τ _ _ δ _ hτ hlen hu (hcA i (Finset.mem_range.2 hi))).trans ?_
+  refine (polyBnd_le τ _ _ δ _ hτ hlen hu (hcA i (Finset.mem_range.2 hi)) (by rw [abs_intB]; exact hsh i (Finset.mem_range.2 hi)) hδ).trans ?_
   apply mul_le_mul_of_nonneg_left _ (mordellCoeffAmp_nonneg _ _)
   apply Real.exp_le_exp.2
   rw [abs_intB, abs_of_pos hβ]
@@ -695,7 +727,7 @@ theorem lvB_nonneg (τ u0 β xa xb δ : ℝ) (n0 : ℤ) (i : ℕ) (hβ : 0 < β)
 theorem lvFloorB_le_explicit (cj : Bool) (τ : ℝ) (γ : ℂ) (u0 β K xa xb δ : ℝ) (j : ℕ) (n0 : ℤ)
     (N : ℕ) (hτ : 0 < τ) (hβ : 0 < β) (hK : 0 ≤ K) (hxab : xa ≤ xb)
     (hℓ0 : ellK u0 β n0 0 ≤ xa) (hℓ1 : xa ≤ ellK u0 β n0 1) (hℓN1 : ellK u0 β n0 (N - 1) ≤ xb) (Γ : ℝ) (hΓ : ‖γ‖ ≤ Γ)
-    (bmax : ℕ) (hb : ∀ i < (csOf τ).W * N, (n0 + ((i / (csOf τ).W : ℕ) : ℤ)).natAbs ≤ bmax) :
+    (bmax : ℕ) (hb : ∀ i < (csOf τ).W * N, (n0 + ((i / (csOf τ).W : ℕ) : ℤ)).natAbs ≤ bmax) (hδ : 0 < δ) :
     lvFloorB cj τ γ u0 β K xa xb δ j n0 N ≤
       K ^ j * K * ((xb - xa) * (2 * Real.pi * (2 * max |xa| |xb|) ^ 2)) *
         (Γ * ((bmax : ℝ) * (2 / Real.sqrt (2 * τ)) +
@@ -707,11 +739,13 @@ theorem lvFloorB_le_explicit (cj : Bool) (τ : ℝ) (γ : ℂ) (u0 β K xa xb δ
     have h2 : 0 ≤ edgeYp δ := centralY_nonneg _
     have h3 := edgeY_nonneg (2 * τ) δ
     have h4 := chebAmp_pos δ
+    have h5 := polePoleAmp_nonneg (2 * τ) δ
+    have h6 := dyadAmp_nonneg (2 * τ) δ
     unfold mordellCoeffAmp; positivity
   apply lvFloorB_le cj τ γ u0 β K xa xb δ j n0 N hβ hK hxab _ (by positivity)
   intro i hi
   have hbi := hb i hi
-  have hB := lvB_le τ u0 β xa xb δ n0 N i hτ hβ hxab hℓ0 hℓ1 hℓN1 hi
+  have hB := lvB_le τ u0 β xa xb δ n0 N i hτ hβ hxab hℓ0 hℓ1 hℓN1 hi hδ
   have hB0 := lvB_nonneg τ u0 β xa xb δ n0 i hβ
   have hsum : (∑ k ∈ Finset.range ((n0 + ((i / (csOf τ).W : ℕ) : ℤ)).natAbs),
       ‖γ * bdLam τ (n0 + ((i / (csOf τ).W : ℕ) : ℤ)).natAbs k‖) ≤ Γ * ((bmax : ℝ) * (2 / Real.sqrt (2 * τ))) := by
@@ -741,7 +775,7 @@ theorem ktFloorB_le (τ : ℝ) (t : KTd) (K xa xb δ : ℝ) (j : ℕ) (hτ : 0 <
     (hxab : xa ≤ xb) (Γ : ℝ) (hΓ : ‖t.γ‖ ≤ Γ) (bmax : ℕ)
     (h1 : 0 < t.β → (nOf t.u0 t.β xa).natAbs + NOf t.u0 t.β xa xb ≤ bmax)
     (h2 : t.β < 0 → (nOf (-t.u0) (-t.β) xa).natAbs + NOf (-t.u0) (-t.β) xa xb ≤ bmax)
-    (h3 : t.β = 0 → (⌊t.u0 + 1 / 2⌋).natAbs ≤ bmax) :
+    (h3 : t.β = 0 → (⌊t.u0 + 1 / 2⌋).natAbs ≤ bmax) (hδ : 0 < δ) :
     ktFloorB τ t K xa xb δ j ≤ floorBBound τ Γ bmax K xa xb δ j := by
   have hbd : ∀ (u β : ℝ), 0 < β → (nOf u β xa).natAbs + NOf u β xa xb ≤ bmax →
       ∀ i < (csOf τ).W * NOf u β xa xb, (nOf u β xa + ((i / (csOf τ).W : ℕ) : ℤ)).natAbs ≤ bmax := by
@@ -753,10 +787,10 @@ theorem ktFloorB_le (τ : ℝ) (t : KTd) (K xa xb δ : ℝ) (j : ℕ) (hτ : 0 <
   unfold ktFloorB floorBBound
   split_ifs with hp hn
   · exact lvFloorB_le_explicit _ τ _ _ _ K xa xb δ j _ _ hτ hp hK hxab (nOf_ell0 _ _ _ xb hp) (nOf_ell1 _ _ _ hp)
-      (NOf_ellN1 _ _ _ _ hp hxab) Γ hΓ bmax (hbd _ _ hp (h1 hp))
+      (NOf_ellN1 _ _ _ _ hp hxab) Γ hΓ bmax (hbd _ _ hp (h1 hp)) hδ
   · have hp' : 0 < -t.β := by linarith
     exact lvFloorB_le_explicit _ τ _ _ _ K xa xb δ j _ _ hτ hp' hK hxab (nOf_ell0 _ _ _ xb hp') (nOf_ell1 _ _ _ hp')
-      (NOf_ellN1 _ _ _ _ hp' hxab) Γ (by simpa using hΓ) bmax (hbd _ _ hp' (h2 hn))
+      (NOf_ellN1 _ _ _ _ hp' hxab) Γ (by simpa using hΓ) bmax (hbd _ _ hp' (h2 hn)) hδ
   · have hz : t.β = 0 := by linarith [not_lt.1 hp, not_lt.1 hn]
     have hb3 := h3 hz
     have hΓ0 : 0 ≤ Γ := le_trans (norm_nonneg _) hΓ
@@ -781,7 +815,7 @@ theorem ktFloorB_le (τ : ℝ) (t : KTd) (K xa xb δ : ℝ) (j : ℕ) (hτ : 0 <
         unfold EdgeCell
         have e0 : |intB ⌊t.u0 + 1 / 2⌋ 0| * (xb - xa) = 0 := by rw [hb0, abs_zero, zero_mul]
         rw [e0]; exact EdgeCellL_zero _ _ hu
-      refine (polyBnd_le τ _ _ δ _ hτ (by linarith) hu hcz).trans ?_
+      refine (polyBnd_le τ _ _ δ _ hτ (by linarith) hu hcz (by rw [hb0]; simp) hδ).trans ?_
       rw [hb0]; simp
     have hz0 : 0 ≤ zeroBnd τ t.u0 δ xa xb := by
       unfold zeroBnd polyBnd
@@ -837,7 +871,7 @@ theorem schedFloorB_le (s0 : RecipState) (n0 L : ℕ) (K xa xb δ : ℝ) (j : �
     (hxab : xa ≤ xb) (Γ : ℝ) (bmax : ℕ)
     (hτ : ∀ l < L, 0 < |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|)
     (hΓ : ∀ l < L, ‖(lvTerm1 s0 n0 l).γ‖ ≤ Γ ∧ ‖(lvTerm2 s0 l).γ‖ ≤ Γ)
-    (hb : ∀ l < L, TermBands (lvTerm1 s0 n0 l) xa xb bmax ∧ TermBands (lvTerm2 s0 l) xa xb bmax) :
+    (hb : ∀ l < L, TermBands (lvTerm1 s0 n0 l) xa xb bmax ∧ TermBands (lvTerm2 s0 l) xa xb bmax) (hδ : 0 < δ) :
     schedFloorB s0 n0 L K xa xb δ j ≤ ∑ l ∈ Finset.range L,
       2 * floorBBound |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| Γ bmax K xa xb δ j := by
   unfold schedFloorB
@@ -845,9 +879,9 @@ theorem schedFloorB_le (s0 : RecipState) (n0 L : ℕ) (K xa xb δ : ℝ) (j : �
   intro l hl
   have hl' := Finset.mem_range.1 hl
   have a := ktFloorB_le _ (lvTerm1 s0 n0 l) K xa xb δ j (hτ l hl') hK hxab Γ (hΓ l hl').1 bmax
-    (hb l hl').1.1 (hb l hl').1.2.1 (hb l hl').1.2.2
+    (hb l hl').1.1 (hb l hl').1.2.1 (hb l hl').1.2.2 hδ
   have b := ktFloorB_le _ (lvTerm2 s0 l) K xa xb δ j (hτ l hl') hK hxab Γ (hΓ l hl').2 bmax
-    (hb l hl').2.1 (hb l hl').2.2.1 (hb l hl').2.2.2
+    (hb l hl').2.1 (hb l hl').2.2.1 (hb l hl').2.2.2 hδ
   linarith
 
 theorem edgeY_anti (σ σ' δ : ℝ) (h0 : 0 < σ) (h : σ ≤ σ') : edgeY σ' δ ≤ edgeY σ δ := by
@@ -863,16 +897,18 @@ theorem mordellYmax_anti (σ σ' δ : ℝ) (h0 : 0 < σ) (h : σ ≤ σ') :
   unfold mordellYmax
   exact le_rfl
 
-theorem mordellCoeffAmp_anti (σ σ' δ : ℝ) (h0 : 0 < σ) (h : σ ≤ σ') :
+theorem mordellCoeffAmp_anti (σ σ' δ : ℝ) (h0 : 0 < σ) (h : σ ≤ σ') (hδ : 0 < δ) :
     mordellCoeffAmp σ' δ ≤ mordellCoeffAmp σ δ := by
   unfold mordellCoeffAmp
   have := edgeY_anti σ σ' δ h0 h
   have h2 : 15 / Real.sqrt σ' ≤ 15 / Real.sqrt σ :=
     div_le_div_of_nonneg_left (by norm_num) (Real.sqrt_pos.2 h0) (Real.sqrt_le_sqrt h)
+  have := polePoleAmp_anti σ σ' δ h0 h
+  have := dyadAmp_anti σ σ' δ h0 h hδ
   linarith
 
 theorem floorBBound_anti (τ τ' Γ : ℝ) (bmax : ℕ) (K xa xb δ : ℝ) (j : ℕ) (hτ : 0 < τ) (h : τ ≤ τ')
-    (hK : 0 ≤ K) (hx : xa ≤ xb) (hΓ : 0 ≤ Γ) :
+    (hK : 0 ≤ K) (hx : xa ≤ xb) (hΓ : 0 ≤ Γ) (hδ : 0 < δ) :
     floorBBound τ' Γ bmax K xa xb δ j ≤ floorBBound τ Γ bmax K xa xb δ j := by
   unfold floorBBound
   have hA' := mordellCoeffAmp_nonneg (2 * τ') δ
@@ -895,13 +931,13 @@ theorem floorBBound_anti (τ τ' Γ : ℝ) (bmax : ℕ) (K xa xb δ : ℝ) (j : 
     mul_le_mul_of_nonneg_left hs (Nat.cast_nonneg _)
   have h2 : mordellCoeffAmp (2 * τ') δ * Real.exp (Real.pi * mordellYmax (2 * τ') δ / 10) ≤
       mordellCoeffAmp (2 * τ) δ * Real.exp (Real.pi * mordellYmax (2 * τ) δ / 10) :=
-    mul_le_mul hab he (Real.exp_pos _).le (mordellCoeffAmp_nonneg _ _)
+    mul_le_mul (hab hδ) he (Real.exp_pos _).le (mordellCoeffAmp_nonneg _ _)
   linarith
 
 /-- **η-floor of the remainder, parametric in `1/τ_min = 2 n0`.** -/
 theorem schedFloorB_le_param (s0 : RecipState) (n0 L : ℕ) (K xa xb δ : ℝ) (j : ℕ) (hK : 0 ≤ K)
     (hxab : xa ≤ xb) (hL : 0 < schedLens s0 n0 L) (bmax : ℕ)
-    (hb : ∀ l < L, TermBands (lvTerm1 s0 n0 l) xa xb bmax ∧ TermBands (lvTerm2 s0 l) xa xb bmax) :
+    (hb : ∀ l < L, TermBands (lvTerm1 s0 n0 l) xa xb bmax ∧ TermBands (lvTerm2 s0 l) xa xb bmax) (hδ : 0 < δ) :
     schedFloorB s0 n0 L K xa xb δ j ≤
       L * (2 * floorBBound (1 / (2 * (n0 : ℝ))) (Real.sqrt n0 / 2) bmax K xa xb δ j) := by
   have hn0 : (0 : ℝ) < n0 := by
@@ -917,7 +953,7 @@ theorem schedFloorB_le_param (s0 : RecipState) (n0 L : ℕ) (K xa xb δ : ℝ) (
     fun l hl => lvTerm_gamma_le s0 n0 l _ (prefix_abs_le s0 n0 l
       (lt_of_lt_of_le hL (schedLens_antitone s0 n0 hl.le)))
   refine (schedFloorB_le s0 n0 L K xa xb δ j hK hxab (Real.sqrt n0 / 2) bmax
-    (fun l hl => tau_pos s0 n0 L l hl hL) hΓ hb).trans ?_
+    (fun l hl => tau_pos s0 n0 L l hl hL) hΓ hb hδ).trans ?_
   calc _ ≤ ∑ _l ∈ Finset.range L, 2 * floorBBound (1 / (2 * (n0 : ℝ))) (Real.sqrt n0 / 2) bmax K xa xb δ j := by
         apply Finset.sum_le_sum; intro l hl
         have hl' := Finset.mem_range.1 hl
@@ -925,7 +961,7 @@ theorem schedFloorB_le_param (s0 : RecipState) (n0 L : ℕ) (K xa xb δ : ℝ) (
         have hτ : 1 / (2 * (n0 : ℝ)) ≤ |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| := by
           rw [div_le_iff₀ (by positivity)]; linarith
         have := floorBBound_anti (1 / (2 * (n0 : ℝ))) _ (Real.sqrt n0 / 2) bmax K xa xb δ j
-          (by positivity) hτ hK hxab (by positivity)
+          (by positivity) hτ hK hxab (by positivity) hδ
         linarith
     _ = _ := by simp
 

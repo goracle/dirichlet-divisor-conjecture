@@ -85,10 +85,10 @@ theorem edgeEOps_mono {n n' p p' d d' : ℕ} (hn : n ≤ n') (hp : p ≤ p') (hd
 
 /-- **Sync**: the pole-cell series length is the value definition's `poleM`-based degree
 (`edgeSelN = 2 * poleM` in the pole cell), so `e0PoleOps` loops over at most `edgeSelN` terms. -/
-theorem e0PoleOps_sync (σ u0 δ : ℝ) (h : u0 + 1 / 2 ≤ edgeA σ) :
+theorem e0PoleOps_sync (σ u0 δ : ℝ) (h : u0 + 1 / 2 ≤ edgeA σ) (hσ2 : ¬σ ≤ 1 / 2) :
     e0PoleOps (poleM σ δ) ≤ e0PoleOps (edgeSelN σ u0 δ) := by
   unfold edgeSelN
-  rw [if_pos h]
+  rw [if_neg hσ2, if_pos h]
   unfold e0PoleOps; omega
 
 /-- `centralN` is logarithmic in `1/δ`. -/
@@ -153,6 +153,34 @@ theorem chebN_le (δ : ℝ) : (chebN δ : ℝ) ≤ max 0 (Real.logb 2 (768 / δ)
   push_cast
   linarith
 
+/-- Degree bound of the pole Chebyshev cell (in terms of `poleCn δ`, itself logarithmic). -/
+noncomputable def poleSelBound (σ δ : ℝ) : ℝ :=
+  (poleCn δ : ℝ) + 2 * (8 + (5 * max 0 (Real.log (15 * (112 / Real.pi) / (3 * (δ / (2 * (poleCn δ : ℝ) + 1)) / 8))) + 2) +
+      (max 0 (Real.log (12 / ((δ / (2 * (poleCn δ : ℝ) + 1)) * Real.sqrt σ))) + 1))
+
+theorem poleSelN_le (σ δ : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) : (poleSelN σ δ : ℝ) ≤ poleSelBound σ δ := by
+  have hc : (0 : ℝ) < 2 * (poleCn δ : ℝ) + 1 := by positivity
+  have h := poleM_le σ (δ / (2 * (poleCn δ : ℝ) + 1)) hσ (div_pos hδ hc)
+  unfold poleSelN poleSelBound
+  have hm : ((max (poleCn δ) (2 * poleCm σ δ) : ℕ) : ℝ) ≤ (poleCn δ : ℝ) + 2 * (poleCm σ δ : ℝ) := by
+    exact_mod_cast max_le (Nat.le_add_right _ _) (Nat.le_add_left _ _)
+  have e : (poleCm σ δ : ℝ) = (poleM σ (δ / (2 * (poleCn δ : ℝ) + 1)) : ℝ) := rfl
+  rw [e] at hm
+  linarith
+
+/-- Uniform degree of the dyadic Chebyshev cell. -/
+noncomputable def edgeNstarBound (σ δ : ℝ) : ℝ :=
+  max 0 (Real.logb 2 (1 / (δ / (48 * (30 + 32 / Real.sqrt σ))))) + 2
+
+theorem edgeNstar_le (σ δ : ℝ) : (edgeNstar σ δ : ℝ) ≤ edgeNstarBound σ δ := by
+  unfold edgeNstar edgeNstarBound bitsFor
+  have h := Nat.ceil_lt_add_one (show 0 ≤ max 0 (Real.logb 2 (1 / (δ / (48 * (30 + 32 / Real.sqrt σ))))) from le_max_left _ _)
+  have h2 : ((⌈Real.logb 2 (1 / (δ / (48 * (30 + 32 / Real.sqrt σ))))⌉₊ : ℕ) : ℝ) ≤
+      ((⌈max 0 (Real.logb 2 (1 / (δ / (48 * (30 + 32 / Real.sqrt σ)))))⌉₊ : ℕ) : ℝ) :=
+    by exact_mod_cast Nat.ceil_mono (le_max_right _ _)
+  push_cast
+  linarith
+
 /-- **`mordellNmax` is logarithmic in `1/δ` and `1/σ`** (uniform degree of all Mordell windows). -/
 theorem mordellNmax_le (σ δ : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) :
     (mordellNmax σ δ : ℝ) ≤
@@ -160,16 +188,22 @@ theorem mordellNmax_le (σ δ : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) :
       (2 * (8 + (5 * max 0 (Real.log (15 * (112 / Real.pi) / (3 * δ / 8))) + 2) +
         (max 0 (Real.log (12 / (δ * Real.sqrt σ))) + 1)) +
       ((5 * max 0 (Real.log (15 * (112 / Real.pi) / (3 * δ / 8))) + 2) +
-        (max 0 (Real.log (4 / (Real.pi * edgeA σ * (Real.sqrt 2 - 1 / 2) * δ)) / Real.log (5 / 3)) + 1))) := by
+        (max 0 (Real.log (4 / (Real.pi * edgeA σ * (Real.sqrt 2 - 1 / 2) * δ)) / Real.log (5 / 3)) + 1))) +
+      (poleSelBound σ δ + edgeNstarBound σ δ) := by
   unfold mordellNmax
   have h1 := centralN_le δ
   have h0 := chebN_le δ
   have h2 := poleM_le σ δ hσ hδ
   have h3 := edgeNDy_le (edgeA σ) δ
   have h2' : ((2 * poleM σ δ : ℕ) : ℝ) = 2 * (poleM σ δ : ℝ) := by push_cast; ring
-  have hm : ((max (max (centralN δ) (chebN δ)) (max (2 * poleM σ δ) (edgeNDy (edgeA σ) δ)) : ℕ) : ℝ) ≤
-      (centralN δ : ℝ) + (chebN δ : ℝ) + ((2 * poleM σ δ : ℕ) : ℝ) + (edgeNDy (edgeA σ) δ : ℝ) := by
-    exact_mod_cast max_le (max_le (by omega) (by omega)) (max_le (by omega) (by omega))
+  have h4 := poleSelN_le σ δ hσ hδ
+  have h5 := edgeNstar_le σ δ
+  have hm : ((max (max (centralN δ) (chebN δ))
+      (max (max (2 * poleM σ δ) (edgeNDy (edgeA σ) δ)) (max (poleSelN σ δ) (edgeNstar σ δ))) : ℕ) : ℝ) ≤
+      (centralN δ : ℝ) + (chebN δ : ℝ) + ((2 * poleM σ δ : ℕ) : ℝ) + (edgeNDy (edgeA σ) δ : ℝ) +
+        (poleSelN σ δ : ℝ) + (edgeNstar σ δ : ℝ) := by
+    exact_mod_cast max_le (max_le (by omega) (by omega))
+      (max_le (max_le (by omega) (by omega)) (max_le (by omega) (by omega)))
   rw [h2'] at hm
   linarith
 
@@ -243,7 +277,8 @@ noncomputable def mordellDegBound (σ δ : ℝ) : ℝ :=
   (2 * (8 + (5 * max 0 (Real.log (15 * (112 / Real.pi) / (3 * δ / 8))) + 2) +
     (max 0 (Real.log (12 / (δ * Real.sqrt σ))) + 1)) +
   ((5 * max 0 (Real.log (15 * (112 / Real.pi) / (3 * δ / 8))) + 2) +
-    (max 0 (Real.log (4 / (Real.pi * edgeA σ * (Real.sqrt 2 - 1 / 2) * δ)) / Real.log (5 / 3)) + 1)))
+    (max 0 (Real.log (4 / (Real.pi * edgeA σ * (Real.sqrt 2 - 1 / 2) * δ)) / Real.log (5 / 3)) + 1))) +
+  (poleSelBound σ δ + edgeNstarBound σ δ)
 
 /-- Explicit real node bound `centralNr_le` as a definition. -/
 noncomputable def centralNodeBound (σ u0 δ : ℝ) : ℝ :=

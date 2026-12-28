@@ -4,6 +4,7 @@ public import DirichletDivisor.FrequencyLocalized.MordellEdgeFixed
 public import DirichletDivisor.FrequencyLocalized.MordellCentralCheb
 public import DirichletDivisor.FrequencyLocalized.MordellEdgeDyadicFixed
 public import DirichletDivisor.FrequencyLocalized.MordellEdgeCuts
+public import DirichletDivisor.FrequencyLocalized.EdgeSelCheb
 public import DirichletDivisor.FrequencyLocalized.MordellKernelPoly
 public import DirichletDivisor.FrequencyLocalized.MordellKernelIntegerShift
 
@@ -26,11 +27,15 @@ def EdgeCell (σ u0 β w : ℝ) : Prop := EdgeCellL σ u0 (|β| * w)
 
 /-- Degree on the left edge (`s0 = u0 + 1/2`). -/
 noncomputable def edgeSelN (σ u0 δ : ℝ) : ℕ :=
-  if u0 + 1 / 2 ≤ edgeA σ then 2 * poleM σ δ else edgeNDy (u0 + 1 / 2) δ
+  if σ ≤ 1 / 2 then
+    (if u0 + 1 / 2 ≤ edgeA σ then poleSelN σ δ else edgeCn (u0 + 1 / 2) δ)
+  else if u0 + 1 / 2 ≤ edgeA σ then 2 * poleM σ δ else edgeNDy (u0 + 1 / 2) δ
 
 /-- Coefficients on the left edge: pole-cell polynomial near the pole, dyadic one otherwise. -/
 noncomputable def edgeSelCoeff (σ u0 β δ : ℝ) (k : ℕ) : ℂ :=
-  if u0 + 1 / 2 ≤ edgeA σ then
+  if σ ≤ 1 / 2 then
+    (if u0 + 1 / 2 ≤ edgeA σ then poleSelCoeff σ u0 β δ k else dyadSelCoeff σ u0 β δ k)
+  else if u0 + 1 / 2 ≤ edgeA σ then
     mordellEdgeCoeffD σ u0 β (edgeYp δ) 0 (edgeNp σ δ) (2 * poleM σ δ) k
   else
     mordellEdgeCoeffD σ u0 β (edgeYp δ) (u0 + 1 / 2) (edgeNp σ δ) (edgeNDy (u0 + 1 / 2) δ) k
@@ -54,13 +59,30 @@ noncomputable def mordellAllCoeff (σ u0 β δ : ℝ) (k : ℕ) : ℂ :=
 
 theorem edgeSel_fixed (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤ w) (hδ : 0 < δ)
     (hu1 : |u0 + 1 / 2| ≤ 1 / 4) (hu0 : 0 ≤ 2 * u0 + 1) (hs : |β| * w ≤ 1 / 20)
-    (hcell : CellL σ (u0 + 1 / 2) (|β| * w)) :
+    (hcell : CellL σ (u0 + 1 / 2) (|β| * w)) (hseg : -(1 / 2) ≤ u0 + β * w) :
     ∀ x : ℝ, 0 ≤ x → x ≤ w →
       ‖mordellMomentC σ (((u0 + β * x : ℝ)) : ℂ) -
         ∑ k ∈ range (edgeSelN σ u0 δ), edgeSelCoeff σ u0 β δ k * (x : ℂ) ^ k‖ ≤ δ := by
   have hA : 0 < edgeA σ := by unfold edgeA; have := Real.sqrt_pos.2 hσ; positivity
   have hs0 : 0 ≤ u0 + 1 / 2 := by linarith
   unfold edgeSelN edgeSelCoeff
+  by_cases hσ2 : σ ≤ 1 / 2
+  · simp only [if_pos hσ2]
+    by_cases hp : u0 + 1 / 2 ≤ edgeA σ
+    · simp only [if_pos hp]
+      have hℓ : u0 + 1 / 2 + |β| * w ≤ poleT σ := by
+        rcases hcell with ⟨_, h2⟩ | ⟨h1, _⟩
+        · exact h2
+        · exact absurd hp (not_le.2 h1)
+      exact poleSel_fixed σ u0 β w δ hσ hσ2 hδ hw hs0 (by linarith) hℓ
+    · simp only [if_neg hp]
+      have hc : 0 < u0 + 1 / 2 := by linarith [not_le.1 hp]
+      have hcc : |β| * w ≤ (u0 + 1 / 2) / 4 := by
+        rcases hcell with ⟨h1, _⟩ | ⟨_, h2⟩
+        · exact absurd h1 hp
+        · exact h2
+      exact dyadSel_fixed σ u0 β w δ hσ hσ2 hδ hw hc (by linarith [(abs_le.1 hu1).2]) hs hcc
+  simp only [if_neg hσ2]
   by_cases hp : u0 + 1 / 2 ≤ edgeA σ
   · simp only [if_pos hp]
     have hc : |u0 + 1 / 2| + |β| * w ≤ Real.sqrt σ / 8 := by
@@ -106,6 +128,7 @@ theorem mordellMoment_all_fixed (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤
       · exact h
       · linarith
     exact edgeSel_fixed σ u0 β w δ hσ hw hδ (by rw [abs_le]; constructor <;> linarith) (by linarith) hs hcl
+      (by have := (abs_le.1 (hseg w hw le_rfl)).1; linarith)
   · have hgt : 1 / 4 < u0 := by
       rcases abs_cases u0 with ⟨h, _⟩ | ⟨h, _⟩ <;> linarith
     simp only [mordellAllN, mordellAllCoeff, if_neg hc, if_neg hn]
@@ -117,7 +140,8 @@ theorem mordellMoment_all_fixed (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤
       · exact h
     intro x hx0 hxw
     have := edgeSel_fixed σ (-u0) (-β) w δ hσ hw hδ (by rw [abs_le]; constructor <;> linarith)
-      (by linarith) (by rwa [abs_neg]) hcl x hx0 hxw
+      (by linarith) (by rwa [abs_neg]) hcl
+      (by have := (abs_le.1 (hseg w hw le_rfl)).2; linarith) x hx0 hxw
     rwa [show (((-u0 + -β * x : ℝ)) : ℂ) = -(((u0 + β * x : ℝ)) : ℂ) by push_cast; ring,
       mordellMomentC_neg] at this
 
