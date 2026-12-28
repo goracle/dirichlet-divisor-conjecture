@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.QuadBandSize
+public import DirichletDivisor.FrequencyLocalized.MordellLeafSum
 
 @[expose] public section
 
@@ -193,6 +194,65 @@ theorem alpha_args_le (q1 q2 η b1 b2 xa xb B1 B2 X : ℝ) (hb1 : |b1| ≤ B1) (
       _ ≤ _ := by rw [abs_neg]; linarith
   · calc _ ≤ |q1 + b1| + |2 * (-(-η)) * xa| := abs_sub _ _
       _ ≤ _ := by linarith
+
+/-- **Per-window size `S`**: every subwindow `[ra, rb] ⊆ [xa, xb]` of a term with controlled data. -/
+theorem winSz3_window_le (τ : ℝ) (γ : ℂ) (b1 b2 q1 q2 β η δ xa xb ra rb : ℝ) (b : ℕ) (hτ : 0 < τ)
+    (hxa : xa ≤ ra) (hab : ra ≤ rb) (hrb : rb ≤ xb)
+    (Bq : ℝ) (hq2 : q2 + b2 ≠ 0) (hη : η ≠ 0) (hB1 : 1 / |q2 + b2| ≤ Bq) (hB3 : 1 / |η| ≤ Bq)
+    (Γ Bβ B1 B2 : ℝ) (bmax : ℕ) (hγ : ‖γ‖ ≤ Γ) (hβ : |β| ≤ Bβ) (hb1 : |b1| ≤ B1) (hb2 : |b2| ≤ B2)
+    (hb : b ≤ bmax) :
+    winSz3 τ γ b1 b2 q1 q2 β η δ ra rb b ≤
+      winSzBound τ δ Γ Bβ (rhoP (alphaBound q1 q2 η B1 B2 (max |xa| |xb|)) Bq (xb - xa)) bmax := by
+  have hX : ∀ x, xa ≤ x → x ≤ xb → |x| ≤ max |xa| |xb| := fun x h1 h2 =>
+    abs_le.2 ⟨by
+      have := neg_abs_le xa; have := le_max_left |xa| |xb|; linarith [abs_nonneg xa],
+      by have := le_abs_self xb; have := le_max_right |xa| |xb|; linarith⟩
+  have ha := alpha_args_le q1 q2 η b1 b2 ra rb B1 B2 (max |xa| |xb|) hb1 hb2
+    (hX ra hxa (hab.trans hrb)) (hX rb (hxa.trans hab) hrb)
+  exact winSz3_le_bound τ γ b1 b2 q1 q2 β η δ ra rb b hτ hab _ Bq (xb - xa) (by linarith)
+    ha.1 ha.2.1 ha.2.2 hq2 hη hB1 hB3 Γ Bβ bmax hγ hβ hb
+
+/-- **`ktErr` coefficient bound with explicit `S` and `M`.** -/
+theorem ktErr_coef_bound (τ : ℝ) (t : KTd) (q0 q1 q2 c K xa xb δ η : ℝ) (j R m : ℕ)
+    (Bq Γ Bβ B1 B2 M : ℝ) (bmax : ℕ) (hτ : 0 < τ) (hδ : 0 < δ) (hxab : xa ≤ xb)
+    (hq2 : q2 + t.b2 ≠ 0) (hη : η ≠ 0) (hB1 : 1 / |q2 + t.b2| ≤ Bq) (hB3 : 1 / |η| ≤ Bq)
+    (hγ : ‖t.γ‖ ≤ Γ) (hβ : |t.β| ≤ Bβ) (hb1 : |t.b1| ≤ B1) (hb2 : |t.b2| ≤ B2)
+    (hM1 : 0 < t.β → (((csOf τ).W * NOf t.u0 t.β xa xb : ℕ) : ℝ) ≤ M)
+    (hM2 : ¬ 0 < t.β → t.β < 0 → (((csOf τ).W * NOf (-t.u0) (-t.β) xa xb : ℕ) : ℝ) ≤ M) (hM3 : 1 ≤ M)
+    (hband1 : 0 < t.β → ∀ i < (csOf τ).W * NOf t.u0 t.β xa xb,
+      (nOf t.u0 t.β xa + ((i / (csOf τ).W : ℕ) : ℤ)).natAbs ≤ bmax)
+    (hband2 : ¬ 0 < t.β → t.β < 0 → ∀ i < (csOf τ).W * NOf (-t.u0) (-t.β) xa xb,
+      (nOf (-t.u0) (-t.β) xa + ((i / (csOf τ).W : ℕ) : ℤ)).natAbs ≤ bmax)
+    (hband3 : ¬ 0 < t.β → ¬ t.β < 0 → (⌊t.u0 + 1 / 2⌋).natAbs ≤ bmax) :
+    CoefLe (fun e eA => ktErr τ t q0 q1 q2 c K xa xb e eA δ η j R m)
+      (M * winSzBound τ δ Γ Bβ (rhoP (alphaBound q1 q2 η B1 B2 (max |xa| |xb|)) Bq (xb - xa)) bmax)
+      (M * (2 * winSzBound τ δ Γ Bβ (rhoP (alphaBound q1 q2 η B1 B2 (max |xa| |xb|)) Bq (xb - xa)) bmax)) := by
+  have hS0 : 0 ≤ winSzBound τ δ Γ Bβ (rhoP (alphaBound q1 q2 η B1 B2 (max |xa| |xb|)) Bq (xb - xa)) bmax := by
+    have hΓ : 0 ≤ Γ := (norm_nonneg _).trans hγ
+    have hB0 : 0 ≤ Bβ := (abs_nonneg _).trans hβ
+    unfold winSzBound
+    have := mordellCoeffAmp_nonneg (2 * τ) δ
+    have hs : 0 ≤ 2 / Real.sqrt (2 * τ) := by positivity
+    positivity
+  refine ktErr_coef_sized τ t q0 q1 q2 c K xa xb δ η j R m _ M hS0 hM1 hM2 hM3 hτ hδ hxab ?_ ?_ ?_
+  · intro hβp i hi
+    have hm := rSub_mem (csOf τ) t.u0 t.β xa xb (nOf t.u0 t.β xa) i hxab
+    have hm1 := rSub_mem (csOf τ) t.u0 t.β xa xb (nOf t.u0 t.β xa) (i + 1) hxab
+    have hmo := rSub_mono (csOf τ) t.u0 t.β xa xb (nOf t.u0 t.β xa) i hβp
+    exact winSz3_window_le τ t.γ t.b1 t.b2 q1 q2 _ η δ xa xb _ _ _ hτ hm.1 hmo hm1.2 Bq hq2 hη hB1 hB3
+      Γ Bβ B1 B2 bmax hγ (by rw [abs_intB]; exact hβ) hb1 hb2 (hband1 hβp i (Finset.mem_range.1 hi))
+  · intro hn hβn i hi
+    have hβ' : 0 < -t.β := by linarith
+    have hm := rSub_mem (csOf τ) (-t.u0) (-t.β) xa xb (nOf (-t.u0) (-t.β) xa) i hxab
+    have hm1 := rSub_mem (csOf τ) (-t.u0) (-t.β) xa xb (nOf (-t.u0) (-t.β) xa) (i + 1) hxab
+    have hmo := rSub_mono (csOf τ) (-t.u0) (-t.β) xa xb (nOf (-t.u0) (-t.β) xa) i hβ'
+    exact winSz3_window_le τ t.γ t.b1 t.b2 q1 q2 _ η δ xa xb _ _ _ hτ hm.1 hmo hm1.2 Bq hq2 hη hB1 hB3
+      Γ Bβ B1 B2 bmax hγ (by rw [abs_intB, abs_neg]; exact hβ) hb1 hb2 (hband2 hn hβn i (Finset.mem_range.1 hi))
+  · intro hn hβn
+    have hz : t.β = 0 := by linarith [not_lt.1 hn, not_lt.1 hβn]
+    have hb0 : intB ⌊t.u0 + 1 / 2⌋ 0 = 0 := by unfold intB; split_ifs <;> simp
+    exact winSz3_window_le τ t.γ t.b1 t.b2 q1 q2 _ η δ xa xb xa xb _ hτ le_rfl hxab le_rfl Bq hq2 hη hB1 hB3
+      Γ Bβ B1 B2 bmax hγ (by rw [hb0, abs_zero]; exact (abs_nonneg _).trans hβ) hb1 hb2 (hband3 hn hβn)
 
 end ThreeTen
 end DirichletDivisor
