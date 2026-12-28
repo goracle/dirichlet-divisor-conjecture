@@ -1,5 +1,6 @@
 import DirichletDivisor.FrequencyLocalized.SaddleAlg
 import DirichletDivisor.FrequencyLocalized.CubicSaddleTotal
+import DirichletDivisor.FrequencyLocalized.CubicSaddleTwoSided
 
 /-!
 # WP9(a): matching the recentred integrand to the Lemma 5.5 evaluator (Hiary (4.32)–(4.39))
@@ -135,6 +136,45 @@ theorem saddle_two_sided_assembly (c β y0 KR : ℝ) (j : ℕ) (hy0 : 0 ≤ y0) 
   refine (norm_add_le _ _).trans ?_
   rw [norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul]
   exact add_le_add (hR i hi) (hL i hi)
+
+/-- The hypotheses of `saddle_total_error'` for one component `i`, packaged. -/
+def SaddleParamsOK (c β R K T T' : ℝ) (n nE : ℕ) : Prop :=
+  K = R * (Real.sqrt 2 / 2) ∧ 0 < n ∧ 0 < nE ∧ 0 < β ∧ 0 < R ∧ |c| * R ≤ β / 3 ∧ 0 < T ∧
+    T ≤ R ∧ 2 * Real.pi * |c| * T ^ 3 ≤ 1 ∧ 0 < T' ∧ T' ≤ K ∧
+    4 * Real.pi * β * T' ^ 2 + 2 * Real.pi * |c| * T' ^ 3 ≤ 1
+
+theorem saddle_component_bound (i : ℕ) (c β R K T T' : ℝ) (n nE : ℕ)
+    (h : SaddleParamsOK c β R K T T' n nE) :
+    ‖(∫ y in (0 : ℝ)..K, saddleIntegrand i c β (y : ℂ)) - saddleTotalApprox i c β K n nE‖ ≤
+      saddleTotalErr i c β K R T T' n nE := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩ := h
+  exact saddle_total_error' i c β R K T T' n nE h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12
+
+/-- **`I_{k,j}` up to explicit error** (Hiary (4.39) skeleton, fully instantiated): both halves are
+evaluated by the Lemma 5.5 cubic saddle evaluator with per-component parameters. -/
+theorem saddle_Ikj_approx (c a2 y0 N : ℝ) (j : ℕ) (hy0 : 0 ≤ y0)
+    (RR TR TR' RL TL TL' : ℕ → ℝ) (nR nER nL nEL : ℕ → ℕ)
+    (hR : ∀ i ∈ Finset.range (j + 1),
+      SaddleParamsOK c (saddleBeta c a2 y0) (RR i) (N - y0) (TR i) (TR' i) (nR i) (nER i))
+    (hL : ∀ i ∈ Finset.range (j + 1),
+      SaddleParamsOK (-c) (saddleBeta c a2 y0) (RL i) y0 (TL i) (TL' i) (nL i) (nEL i)) :
+    ‖(∫ z in (-y0 : ℝ)..(N - y0), ((y0 + z : ℝ) : ℂ) ^ j *
+          Complex.exp (2 * Real.pi * Complex.I * (saddleH c a2 y0 z : ℂ))) -
+        ∑ i ∈ Finset.range (j + 1), ((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i) *
+          (saddleTotalApprox i c (saddleBeta c a2 y0) (N - y0) (nR i) (nER i) +
+            (-1) ^ i * saddleTotalApprox i (-c) (saddleBeta c a2 y0) y0 (nL i) (nEL i))‖ ≤
+      ∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) * y0 ^ (j - i) *
+        (saddleTotalErr i c (saddleBeta c a2 y0) (N - y0) (RR i) (TR i) (TR' i) (nR i) (nER i) +
+          saddleTotalErr i (-c) (saddleBeta c a2 y0) y0 (RL i) (TL i) (TL' i) (nL i) (nEL i)) := by
+  have hfun : (fun z : ℝ => ((y0 + z : ℝ) : ℂ) ^ j *
+      Complex.exp (2 * Real.pi * Complex.I * (saddleH c a2 y0 z : ℂ))) =
+      fun z : ℝ => ∑ i ∈ Finset.range (j + 1), ((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i) *
+        saddleIntegrand i c (saddleBeta c a2 y0) (z : ℂ) :=
+    funext fun z => saddle_integrand_eq c a2 y0 j z
+  rw [hfun]
+  exact saddle_two_sided_assembly c (saddleBeta c a2 y0) y0 (N - y0) j hy0 _ _ _ _
+    (fun i hi => saddle_component_bound i c _ _ _ _ _ _ _ (hR i hi))
+    (fun i hi => saddle_component_bound i (-c) _ _ _ _ _ _ _ (hL i hi))
 
 end ThreeTen
 end DirichletDivisor
