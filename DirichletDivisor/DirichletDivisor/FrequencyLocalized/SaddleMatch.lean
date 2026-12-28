@@ -86,5 +86,55 @@ theorem saddle_left_piece (i : ℕ) (c β y0 : ℝ) :
   push_cast
   rw [saddleIntegrand_neg]
 
+theorem saddleIntegrand_cont (i : ℕ) (c β : ℝ) :
+    Continuous fun z : ℝ => saddleIntegrand i c β (z : ℂ) :=
+  (saddleIntegrand_differentiable i c β).continuous.comp Complex.continuous_ofReal
+
+/-- **Two-sided assembly of `I_{k,j}`** (Hiary (4.37)–(4.39) skeleton): the recentred integral over
+`[−y₀, K_R]` is a binomial combination of the right-piece approximations `AR i` (family `c`, length
+`K_R`) and the reflected left-piece approximations `AL i` (family `−c`, length `y₀`), with the
+errors adding. -/
+theorem saddle_two_sided_assembly (c β y0 KR : ℝ) (j : ℕ) (hy0 : 0 ≤ y0) (AR AL : ℕ → ℂ) (eR' eL' : ℕ → ℝ)
+    (hR : ∀ i ∈ Finset.range (j + 1),
+      ‖(∫ z in (0 : ℝ)..KR, saddleIntegrand i c β (z : ℂ)) - AR i‖ ≤ eR' i)
+    (hL : ∀ i ∈ Finset.range (j + 1),
+      ‖(∫ z in (0 : ℝ)..y0, saddleIntegrand i (-c) β (z : ℂ)) - AL i‖ ≤ eL' i) :
+    ‖(∫ z in (-y0 : ℝ)..KR, ∑ i ∈ Finset.range (j + 1), ((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i) *
+          saddleIntegrand i c β (z : ℂ)) -
+        ∑ i ∈ Finset.range (j + 1), ((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i) *
+          (AR i + (-1) ^ i * AL i)‖ ≤
+      ∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) * y0 ^ (j - i) * (eR' i + eL' i) := by
+  have hint : ∀ i : ℕ, ∀ a b : ℝ, IntervalIntegrable
+      (fun z : ℝ => ((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i) * saddleIntegrand i c β (z : ℂ))
+      MeasureTheory.volume a b := fun i a b =>
+    (continuous_const.mul (saddleIntegrand_cont i c β)).intervalIntegrable a b
+  have hsplit : (∫ z in (-y0 : ℝ)..KR, ∑ i ∈ Finset.range (j + 1), ((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i) *
+          saddleIntegrand i c β (z : ℂ)) =
+      ∑ i ∈ Finset.range (j + 1), ((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i) *
+        ((-1) ^ i * (∫ z in (0 : ℝ)..y0, saddleIntegrand i (-c) β (z : ℂ)) +
+          ∫ z in (0 : ℝ)..KR, saddleIntegrand i c β (z : ℂ)) := by
+    rw [intervalIntegral.integral_finsetSum (fun i _ => hint i _ _)]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [intervalIntegral.integral_const_mul]
+    congr 1
+    rw [← intervalIntegral.integral_add_adjacent_intervals
+      (b := 0) ((saddleIntegrand_cont i c β).intervalIntegrable _ _)
+      ((saddleIntegrand_cont i c β).intervalIntegrable _ _), saddle_left_piece]
+  rw [hsplit, ← Finset.sum_sub_distrib]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i hi => ?_)
+  have : ((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i) *
+        ((-1) ^ i * (∫ z in (0 : ℝ)..y0, saddleIntegrand i (-c) β (z : ℂ)) +
+          ∫ z in (0 : ℝ)..KR, saddleIntegrand i c β (z : ℂ)) -
+      ((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i) * (AR i + (-1) ^ i * AL i) =
+      ((j.choose i : ℕ) : ℂ) * (y0 : ℂ) ^ (j - i) *
+        (((∫ z in (0 : ℝ)..KR, saddleIntegrand i c β (z : ℂ)) - AR i) +
+          (-1) ^ i * ((∫ z in (0 : ℝ)..y0, saddleIntegrand i (-c) β (z : ℂ)) - AL i)) := by ring
+  rw [this, norm_mul, norm_mul, Complex.norm_natCast, norm_pow, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_nonneg hy0]
+  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+  refine (norm_add_le _ _).trans ?_
+  rw [norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul]
+  exact add_le_add (hR i hi) (hL i hi)
+
 end ThreeTen
 end DirichletDivisor
