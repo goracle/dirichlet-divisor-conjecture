@@ -26,10 +26,10 @@ theorem pow_cover (n m : ℕ) (hm : m = Nat.log 2 n + 1) : (n : ℝ) + 1 ≤ 2 ^
 theorem l53_tiling (a b t w z : ℝ) (l n : ℕ) (hn : 2 ≤ n) :
     ∃ (Lf : List (ℕ × ℕ)) (mid : ℕ × ℕ),
       Lf.length ≤ 7 * (Nat.log 2 n + 1) ∧
-      (∀ q ∈ Lf, 1 ≤ q.2 ∧ 2 * (q.2 : ℝ) ≤ |t - (q.1 : ℝ)|) ∧
+      (∀ q ∈ Lf, 1 ≤ q.2 ∧ 2 * (q.2 : ℝ) ≤ |t - (q.1 : ℝ)| ∧ q.2 ≤ n) ∧
       (mid.2 = 0 ∨ (1 ≤ mid.2 ∧ 2 * (mid.2 : ℝ) ≤ |t - (mid.1 : ℝ)|) ∨
         (2 ≤ mid.2 ∧ mid.2 ≤ 8 ∧ |t - (mid.1 : ℝ)| < 2 * (mid.2 : ℝ))) ∧
-      mid.2 ≤ 8 ∧
+      mid.2 ≤ 8 ∧ mid.2 ≤ n ∧
       (Lf.map fun q => blockInt a b t w z l q.1 q.2).sum + blockInt a b t w z l mid.1 mid.2 =
         blockInt a b t w z l 0 n := by
   classical
@@ -42,7 +42,7 @@ theorem l53_tiling (a b t w z : ℝ) (l n : ℕ) (hn : 2 ≤ n) :
   have hcover := pow_cover n m hm
   -- left tiling
   obtain ⟨Ll, hLl, hLlf, hLls⟩ : ∃ L : List (ℕ × ℕ), L.length ≤ 3 * m ∧
-      (∀ q ∈ L, 1 ≤ q.2 ∧ 2 * (q.2 : ℝ) ≤ |t - (q.1 : ℝ)|) ∧
+      (∀ q ∈ L, 1 ≤ q.2 ∧ 2 * (q.2 : ℝ) ≤ |t - (q.1 : ℝ)| ∧ q.2 ≤ A) ∧
       (L.map fun q => blockInt a b t w z l q.1 q.2).sum = blockInt a b t w z l 0 A := by
     rcases Nat.eq_zero_or_pos A with h0 | hpos
     · refine ⟨[], by simp, by simp, ?_⟩
@@ -74,7 +74,7 @@ theorem l53_tiling (a b t w z : ℝ) (l n : ℕ) (hn : 2 ≤ n) :
             mul_le_mul_of_nonneg_right hpow (by linarith)
   -- right tiling
   obtain ⟨Lr, hLr, hLrf, hLrs⟩ : ∃ L : List (ℕ × ℕ), L.length ≤ 4 * m ∧
-      (∀ q ∈ L, 1 ≤ q.2 ∧ 2 * (q.2 : ℝ) ≤ |t - (q.1 : ℝ)|) ∧
+      (∀ q ∈ L, 1 ≤ q.2 ∧ 2 * (q.2 : ℝ) ≤ |t - (q.1 : ℝ)| ∧ q.2 ≤ n - B) ∧
       (L.map fun q => blockInt a b t w z l q.1 q.2).sum = blockInt a b t w z l B (n - B) := by
     rcases Nat.eq_zero_or_pos (n - B) with h0 | hpos
     · refine ⟨[], by simp, by simp, ?_⟩
@@ -100,12 +100,12 @@ theorem l53_tiling (a b t w z : ℝ) (l n : ℕ) (hn : 2 ≤ n) :
             apply mul_le_mul_of_nonneg_right _ hu0.le
             linarith
         _ ≤ (5 / 4 : ℝ) ^ (4 * m) * ((B : ℝ) - t) := mul_le_mul_of_nonneg_right hpow hu0.le
-  refine ⟨Ll ++ Lr, (A, B - A), ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨Ll ++ Lr, (A, B - A), ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp only [List.length_append]; omega
   · intro q hq
     rcases List.mem_append.1 hq with h | h
-    · exact hLlf q h
-    · exact hLrf q h
+    · exact ⟨(hLlf q h).1, (hLlf q h).2.1, (hLlf q h).2.2.trans (min_le_left _ _)⟩
+    · exact ⟨(hLrf q h).1, (hLrf q h).2.1, (hLrf q h).2.2.trans (Nat.sub_le _ _)⟩
   · simp only
     have hz : (z0 : ℝ) ≤ t ∨ z0 = 0 := by
       by_cases h0 : z0 = 0
@@ -134,6 +134,7 @@ theorem l53_tiling (a b t w z : ℝ) (l n : ℕ) (hn : 2 ≤ n) :
         norm_num
         linarith
       exact ⟨hlen2, by omega, not_le.1 hfar⟩
+  · simp only; omega
   · simp only; omega
   · simp only [List.map_append, List.sum_append]
     rw [hLls, hLrs]

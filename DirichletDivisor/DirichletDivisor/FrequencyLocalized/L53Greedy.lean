@@ -27,7 +27,7 @@ theorem blockInt_len_zero (a b t w z : ℝ) (l p : ℕ) : blockInt a b t w z l p
 theorem greedy_left (a b t w z : ℝ) (l : ℕ) :
     ∀ (k A : ℕ) (u : ℝ), 3 ≤ u → u = t - (A : ℝ) → (A : ℝ) + u ≤ (4 / 3 : ℝ) ^ k * u →
       ∃ L : List (ℕ × ℕ), L.length ≤ k ∧
-        (∀ q ∈ L, 1 ≤ q.2 ∧ 2 * (q.2 : ℝ) ≤ |t - (q.1 : ℝ)|) ∧
+        (∀ q ∈ L, 1 ≤ q.2 ∧ 2 * (q.2 : ℝ) ≤ |t - (q.1 : ℝ)| ∧ q.2 ≤ A) ∧
         (L.map fun q => blockInt a b t w z l q.1 q.2).sum = blockInt a b t w z l 0 A := by
   intro k
   induction k with
@@ -81,12 +81,12 @@ theorem greedy_left (a b t w z : ℝ) (l : ℕ) :
       · simp only [List.length_cons]; omega
       · intro q hq
         rcases List.mem_cons.1 hq with rfl | hq
-        · refine ⟨hℓ1, ?_⟩
+        · refine ⟨hℓ1, ?_, hℓA⟩
           simp only
           have : t - ((A - ℓ : ℕ) : ℝ) = u + ℓ := hu'.symm
           rw [this, abs_of_nonneg (by linarith)]
           linarith
-        · exact hfar q hq
+        · exact ⟨(hfar q hq).1, (hfar q hq).2.1, (hfar q hq).2.2.trans (Nat.sub_le _ _)⟩
       · simp only [List.map_cons, List.sum_cons]
         have hsplit : A = (A - ℓ) + ℓ := by omega
         conv_rhs => rw [hsplit, blockInt_add]
@@ -95,7 +95,7 @@ theorem greedy_left (a b t w z : ℝ) (l : ℕ) :
 theorem greedy_right (a b t w z : ℝ) (l : ℕ) :
     ∀ (k B r : ℕ) (u : ℝ), 3 ≤ u → u = (B : ℝ) - t → (r : ℝ) + u ≤ (5 / 4 : ℝ) ^ k * u →
       ∃ L : List (ℕ × ℕ), L.length ≤ k ∧
-        (∀ q ∈ L, 1 ≤ q.2 ∧ 2 * (q.2 : ℝ) ≤ |t - (q.1 : ℝ)|) ∧
+        (∀ q ∈ L, 1 ≤ q.2 ∧ 2 * (q.2 : ℝ) ≤ |t - (q.1 : ℝ)| ∧ q.2 ≤ r) ∧
         (L.map fun q => blockInt a b t w z l q.1 q.2).sum = blockInt a b t w z l B r := by
   intro k
   induction k with
@@ -152,12 +152,12 @@ theorem greedy_right (a b t w z : ℝ) (l : ℕ) :
       · simp only [List.length_cons]; omega
       · intro q hq
         rcases List.mem_cons.1 hq with rfl | hq
-        · refine ⟨hℓ1, ?_⟩
+        · refine ⟨hℓ1, ?_, hℓr⟩
           simp only
           have : t - (B : ℝ) = -u := by linarith
           rw [this, abs_neg, abs_of_nonneg (by linarith)]
           linarith
-        · exact hfar q hq
+        · exact ⟨(hfar q hq).1, (hfar q hq).2.1, (hfar q hq).2.2.trans (Nat.sub_le _ _)⟩
       · simp only [List.map_cons, List.sum_cons]
         have hsplit : r = ℓ + (r - ℓ) := by omega
         conv_rhs => rw [hsplit, blockInt_add]
