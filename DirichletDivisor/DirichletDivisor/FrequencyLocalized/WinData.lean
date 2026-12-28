@@ -337,5 +337,51 @@ theorem kwinErrAllc_data (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa x
       rw [show q1 + (b1 + -(bdA1 τ β (u0 + β * xa) xa b i)) = (q1 + b1) + -(bdA1 τ β (u0 + β * xa) xa b i) by ring]
       exact this.2)).2.2 h1 h2)
 
+theorem intB_zero (n : ℤ) : intB n 0 = 0 := by unfold intB; split_ifs <;> simp
+
+theorem intU_start (n : ℤ) (u : ℝ) (h : |u - n| ≤ 1 / 2) : |(intU n u + 0 * 0) - (n.natAbs : ℝ)| ≤ 1 / 2 := by
+  unfold intU
+  split_ifs with hn
+  · have : (n.natAbs : ℝ) = (n : ℝ) := by
+      rw [Nat.cast_natAbs, Int.cast_abs]; exact abs_of_nonneg (by exact_mod_cast hn)
+    rw [this]; simpa using h
+  · have : (n.natAbs : ℝ) = -(n : ℝ) := by
+      rw [Nat.cast_natAbs, Int.cast_abs]; exact abs_of_nonpos (by exact_mod_cast (not_le.1 hn).le)
+    rw [this]
+    have e : -u + 0 * 0 - -(n : ℝ) = (n : ℝ) - u := by ring
+    rw [e]; simpa [abs_sub_comm] using h
+
+/-- The `β = 0` leaf: `zeroErr` is monotone affine with coefficients `≤ 2^T`. -/
+theorem zeroErr_data (cj : Bool) (τ : ℝ) (γ : ℂ) (b0 b1 b2 u q0 q1 q2 c K xa xb δ η : ℝ) (j R m : ℕ)
+    (pm cg Nb : ℕ)
+    (hτ0 : 0 < τ) (hτ1 : 2 * τ ≤ 1) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) (hη0 : 0 < η) (hη1 : η ≤ 1)
+    (hτinv : 1 / τ ≤ 2 ^ pm) (hηinv : 1 / η ≤ 2 ^ pm) (hb : (⌊u + 1 / 2⌋).natAbs ≤ 2 ^ pm)
+    (hxa : |xa| ≤ 2 ^ pm) (hxb : |xb| ≤ 2 ^ pm) (hg : ‖γ‖ ≤ 2 ^ cg)
+    (hq2 : RatH pm q2) (hb2 : RatH pm b2) (hτr : RatH pm τ)
+    (hq1b1 : |q1 + b1| ≤ 2 ^ pm)
+    (hNb : 200000 * (lgu δ + lgu (2 * τ) + 1) ≤ (Nb : ℝ)) (hNp : Nb ≤ 2 ^ (3 * (6 * pm + 8) + 3)) :
+    ∃ E EA : ℝ, E ≤ 2 ^ (cg + (3 * (6 * pm + 8) + 3) + (9100 + 4 * (⌈lgu δ⌉₊ + ⌈lgu (2 * τ)⌉₊) + (7700 + 5 * ⌈lgu δ⌉₊) + (pm + 7 + ⌈lgu (2 * τ)⌉₊) * Nb)
+        + ((3 * (3 * (6 * pm + 8) + 3) + 2) * Nb + 1) + pm + ((cg + 4 + ⌈lgu (2 * τ)⌉₊) + (2 * (3 * (6 * pm + 8) + 3) + 3)) + 1) ∧
+      EA ≤ 2 ^ (cg + (3 * (6 * pm + 8) + 3) + (9100 + 4 * (⌈lgu δ⌉₊ + ⌈lgu (2 * τ)⌉₊) + (7700 + 5 * ⌈lgu δ⌉₊) + (pm + 7 + ⌈lgu (2 * τ)⌉₊) * Nb)
+        + ((3 * (3 * (6 * pm + 8) + 3) + 2) * Nb + 1) + pm + ((cg + 4 + ⌈lgu (2 * τ)⌉₊) + (2 * (3 * (6 * pm + 8) + 3) + 3)) + 1) ∧
+      CMono (fun e eA => zeroErr cj τ γ b0 b1 b2 u q0 q1 q2 c K xa xb e eA δ η j R m) E EA := by
+  have hfl : |u - (⌊u + 1 / 2⌋ : ℤ)| ≤ 1 / 2 := by
+    have h1 := Int.floor_le (u + 1 / 2); have h2 := Int.lt_floor_add_one (u + 1 / 2)
+    rw [abs_le]; constructor <;> linarith
+  have hst := intU_start ⌊u + 1 / 2⌋ u hfl
+  have hβr : RatH pm (intB ⌊u + 1 / 2⌋ 0) := by rw [intB_zero]; exact RatH.zero _
+  have hβ : |intB ⌊u + 1 / 2⌋ 0| ≤ 2 ^ pm := by rw [intB_zero]; simp
+  have hst' : |(intU ⌊u + 1 / 2⌋ u + intB ⌊u + 1 / 2⌋ 0 * xa) - ((⌊u + 1 / 2⌋).natAbs : ℕ)| ≤ 1 / 2 := by
+    rw [intB_zero]; simpa using hst
+  have hst'' : |(intU ⌊u + 1 / 2⌋ u + intB ⌊u + 1 / 2⌋ 0 * xb) - ((⌊u + 1 / 2⌋).natAbs : ℕ)| ≤ 1 / 2 := by
+    rw [intB_zero]; simpa using hst
+  cases cj
+  · obtain ⟨E, EA, h1, h2, h3⟩ := kwinErrAll_data τ γ b0 b1 b2 (intU ⌊u + 1 / 2⌋ u) (intB ⌊u + 1 / 2⌋ 0) q0 q1 q2 c K xa xb δ η
+      (zeroBnd τ u δ xa xb) j R m (⌊u + 1 / 2⌋).natAbs pm cg Nb hτ0 hτ1 hδ0 hδ1 hη0 hη1 hτinv hηinv hβ hb hst' hst'' hxa hxb hg hq2 hb2 hβr hτr hq1b1 hNb hNp
+    exact ⟨E, EA, h1, h2, by simpa [zeroErr] using h3⟩
+  · obtain ⟨E, EA, h1, h2, h3⟩ := kwinErrAllc_data τ γ b0 b1 b2 (intU ⌊u + 1 / 2⌋ u) (intB ⌊u + 1 / 2⌋ 0) q0 q1 q2 c K xa xb δ η
+      (zeroBnd τ u δ xa xb) j R m (⌊u + 1 / 2⌋).natAbs pm cg Nb hτ0 hτ1 hδ0 hδ1 hη0 hη1 hτinv hηinv hβ hb hst' hst'' hxa hxb hg hq2 hb2 hβr hτr hq1b1 hNb hNp
+    exact ⟨E, EA, h1, h2, by simpa [zeroErr] using h3⟩
+
 end ThreeTen
 end DirichletDivisor
