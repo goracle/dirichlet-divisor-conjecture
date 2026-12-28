@@ -113,5 +113,61 @@ theorem tau_low_of_lens (B : ℕ) (hB : 0 < B) (s0 : RecipState) (h : RatInv B s
   · rw [h0] at hp; simp at hp
   · exact h1
 
+/-- `α` grows by at most a factor `B` per level (while `τ'` is bounded below). -/
+theorem alpha_states_le (B : ℕ) (hB : 0 < B) (s0 : RecipState) (h : RatInv B s0) (n0 L : ℕ)
+    (hL : 0 < schedLens s0 n0 L) : ∀ l ≤ L, |(schedStates s0 l).2.1| ≤ (B : ℝ) ^ l * |s0.2.1| := by
+  intro l
+  induction l with
+  | zero => intro _; simp [schedStates]
+  | succ l ih =>
+    intro hl
+    have hlow := tau_low_of_lens B hB s0 h n0 L hL l (by omega)
+    have hpos : (0 : ℝ) < |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| :=
+      tau_pos_of_lens s0 n0 L hL l (by omega)
+    have hBr : (0 : ℝ) < B := by exact_mod_cast hB
+    have step : |(schedStates s0 (l + 1)).2.1| = |(schedStates s0 l).2.1| /
+        (2 * |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) := by
+      simp only [schedStates, RecipLevel.next2]
+      rw [abs_div, abs_of_pos (by positivity : (0 : ℝ) < 2 * |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|)]
+    rw [step, div_le_iff₀ (by positivity)]
+    have h1 := ih (by omega)
+    have h2 : 1 ≤ 2 * (B : ℝ) * |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| := by
+      have := mul_le_mul_of_nonneg_left hlow (by positivity : (0 : ℝ) ≤ 2 * B)
+      have e : 2 * (B : ℝ) * (1 / (2 * B)) = 1 := by field_simp
+      linarith
+    calc |(schedStates s0 l).2.1| ≤ (B : ℝ) ^ l * |s0.2.1| := h1
+      _ ≤ (B : ℝ) ^ l * |s0.2.1| * (2 * B * |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) := by
+          have : 0 ≤ (B : ℝ) ^ l * |s0.2.1| := by positivity
+          nlinarith
+      _ = (B : ℝ) ^ (l + 1) * |s0.2.1| * (2 * |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|) := by
+          rw [pow_succ]; ring
+
+/-- Level `z` and `τ` sizes after the first level. -/
+theorem zt_states_le (B : ℕ) (hB : 0 < B) (s0 : RecipState) (h : RatInv B s0) (n0 L : ℕ)
+    (hL : 0 < schedLens s0 n0 L) (l : ℕ) (hl : l < L) :
+    |(schedStates s0 (l + 1)).1| ≤ B ∧ |(schedStates s0 (l + 1)).2.2| ≤ B := by
+  have hlow := tau_low_of_lens B hB s0 h n0 L hL l hl
+  have hpos := tau_pos_of_lens s0 n0 L hL l hl
+  have hBr : (0 : ℝ) < B := by exact_mod_cast hB
+  set τ' := |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| with hτ'
+  have hz := schedLevel_z'_abs_le (schedStates s0 l)
+  have hzz : (schedLevel (schedStates s0 l)).z' (schedStates s0 l) = (schedLevel (schedStates s0 l)).z' (schedStates s0 l) := rfl
+  have hinv : 1 / (2 * τ') ≤ B := by
+    rw [div_le_iff₀ (by positivity)]
+    have := mul_le_mul_of_nonneg_left hlow (by positivity : (0 : ℝ) ≤ 2 * B)
+    have e : 2 * (B : ℝ) * (1 / (2 * B)) = 1 := by field_simp
+    nlinarith
+  constructor
+  · simp only [schedStates, RecipLevel.next2]
+    rw [abs_div, abs_of_pos (by positivity : (0 : ℝ) < 2 * τ')]
+    rw [div_le_iff₀ (by positivity)]
+    have : (B : ℝ) * (2 * τ') ≥ 1 := by nlinarith [hinv, (by positivity : (0:ℝ) < 2 * τ'), div_mul_cancel₀ (1 : ℝ) (by positivity : (2 * τ') ≠ 0)]
+    nlinarith
+  · simp only [schedStates, RecipLevel.next2]
+    rw [show |(-1 : ℝ) / (4 * (schedLevel (schedStates s0 l)).τ' (schedStates s0 l))| = 1 / (4 * τ') by
+      rw [abs_div, abs_mul, abs_neg, abs_one, abs_of_pos (by norm_num : (0 : ℝ) < 4)]]
+    have : 1 / (4 * τ') ≤ 1 / (2 * τ') := one_div_le_one_div_of_le (by positivity) (by nlinarith)
+    linarith
+
 end ThreeTen
 end DirichletDivisor
