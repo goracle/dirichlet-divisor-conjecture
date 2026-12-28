@@ -7,7 +7,7 @@ open Finset
 
 namespace DirichletDivisor
 
-/-! # DRAFT (not compiled): concrete cost model for the block / table / row stages
+/-! # concrete cost model for the block / table / row stages
 
 Per-shell costs are summed over the shells `X_j = N^{9/28} 2^j ≤ M`, each multiplied by a
 polylog unit-work factor `(log N)^w` (the note's `(log N)^{O(1)}` bit-operation overhead;

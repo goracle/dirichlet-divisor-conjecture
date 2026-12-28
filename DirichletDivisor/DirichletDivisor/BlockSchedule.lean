@@ -6,7 +6,7 @@ open Finset
 
 namespace DirichletDivisor
 
-/-! # DRAFT (not compiled): the concrete shell schedule and `BlkValSpec` for `blockStage`
+/-! # the concrete shell schedule and `BlkValSpec` for `blockStage`
 
 With `N = n + 1`, `X_j = N^{9/28} 2^j` (`shellX`):
 

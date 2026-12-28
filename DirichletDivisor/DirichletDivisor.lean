@@ -67,6 +67,7 @@ import DirichletDivisor.BlockStage
 import DirichletDivisor.BlockSchedule
 import DirichletDivisor.BlockCost
 import DirichletDivisor.LocalStage
+import DirichletDivisor.ProgramBridge
 import DirichletDivisor.LocalCover
 
 import DirichletDivisor.Paired.NodeRegion

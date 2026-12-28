@@ -6,7 +6,7 @@ open Finset
 
 namespace DirichletDivisor
 
-/-! # DRAFT (not compiled): remaining cost fields and the assembled instance
+/-! # remaining cost fields and the assembled instance
 
 Diagonal, small shells and local window, then `AlgorithmData.ofLedger`: an `AlgorithmData`
 whose **cost side is fully proved** and whose only free inputs are the §6 ledger claims

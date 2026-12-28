@@ -7,7 +7,7 @@ open Finset
 
 namespace DirichletDivisor
 
-/-! # DRAFT (not compiled): stage-level specification of the 9/28 algorithm
+/-! # stage-level specification of the 9/28 algorithm
 
 Source: open_items_v3_16.pdf, §3-§5 and "Status of the exponent".
 Everything here is a *specification skeleton*.  Definitions are meant to be copied

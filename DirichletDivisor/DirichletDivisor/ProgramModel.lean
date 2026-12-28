@@ -6,7 +6,7 @@ open Finset
 
 namespace DirichletDivisor
 
-/-! # DRAFT (not compiled): cost-instrumented programs for the diagonal and small-shell stages
+/-! # cost-instrumented programs for the diagonal and small-shell stages
 
 Each stage is a structurally recursive loop returning `(value, ticks)`.  The oracle
 `f : ℕ → ℝ` (the dual-term evaluation) costs `c` ticks per call, plus one tick of loop

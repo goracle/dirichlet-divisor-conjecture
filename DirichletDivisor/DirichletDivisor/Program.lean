@@ -6,7 +6,7 @@ open Finset
 
 namespace DirichletDivisor
 
-/-! # DRAFT (not compiled): one program, one `Ahat`, one tick count
+/-! # one program, one `Ahat`, one tick count
 
 `AlgProgram.Ahat` and `AlgProgram.ticks` are projections of the SAME run, so the
 correctness and cost statements below are about the same object (this was not the case in

@@ -6,7 +6,7 @@ open Finset
 
 namespace DirichletDivisor
 
-/-! # DRAFT (not compiled): the block stage as an actual loop nest
+/-! # the block stage as an actual loop nest
 
 Structure (all structurally recursive, returning `(value, ticks)`):
 

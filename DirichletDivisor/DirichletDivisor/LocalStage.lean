@@ -6,7 +6,7 @@ open Finset
 
 namespace DirichletDivisor
 
-/-! # DRAFT (not compiled): the local correction window as an actual loop
+/-! # the local correction window as an actual loop
 
 `P.loc n` in `AlgProgram` was abstract.  Here it is a loop over the `2⌈H⌉ + 5` integers
 `lo, lo+1, …` around `N = n + 1`, where `H = N^{9/28}`.  Per integer `k` the loop

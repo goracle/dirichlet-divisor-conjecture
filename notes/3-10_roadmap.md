@@ -194,3 +194,5 @@ So $W$ is a dial: turn it up and the position side costs more, turn it down and 
 2. In parallel, low-mode items 1–4 (independent files).
 3. High-band gaps 2, 3, 5 (section 5), low priority.
 4. Assembly (section 7), starting items 1–2, which can begin now against the existing interfaces, then 3–6 once the evaluators land.
+
+Li 9/28 route audit and gap list (what is formalized, undischarged hypotheses): `notes/9-28_li_audit.md`.

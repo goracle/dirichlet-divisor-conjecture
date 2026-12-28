@@ -6,7 +6,7 @@ open Finset
 
 namespace DirichletDivisor
 
-/-! # DRAFT (not compiled): cost of the concrete block stage, and the assembled theorem
+/-! # cost of the concrete block stage, and the assembled theorem
 
 Per live shell `j < J` (`X = X_j`, `K = ⌊blkLen⌋ ≥ 1`, `lo = ⌊X⌋`, `hi ≤ 2X`, `D = hi - lo ≤ 2X`,
 `k = ⌊√hi⌋ ≤ (3/2)√X`, `1 + ln k ≤ cLog · ln N`), with `cb + 1 ≤ L^w`, `c + 2 ≤ L^w`,
