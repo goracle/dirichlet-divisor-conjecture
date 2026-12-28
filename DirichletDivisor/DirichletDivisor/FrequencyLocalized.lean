@@ -433,6 +433,7 @@ import DirichletDivisor.FrequencyLocalized.SchedLeafOK
 import DirichletDivisor.FrequencyLocalized.FloorBBits
 import DirichletDivisor.FrequencyLocalized.SchedOpsPolylog
 import DirichletDivisor.FrequencyLocalized.SchedPolylogFinal
+import DirichletDivisor.FrequencyLocalized.SchedTauLow
 import DirichletDivisor.FrequencyLocalized.CubicEulerMaclaurin
 import DirichletDivisor.FrequencyLocalized.CubicDerivativeBound
 import DirichletDivisor.FrequencyLocalized.CubicEMRemainder
