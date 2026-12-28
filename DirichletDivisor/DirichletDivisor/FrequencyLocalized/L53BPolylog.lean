@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.L53TotalCost
+public import DirichletDivisor.FrequencyLocalized.QuadPhase1TableL53
 
 @[expose] public section
 
@@ -271,6 +272,23 @@ theorem l53B_le (R w z η0 : ℝ) (n l c S : ℕ) (hR0 : 0 ≤ R) (hR2 : R ≤ 2
   have h1 : 1 ≤ S + 1 := by omega
   nlinarith [Nat.zero_le S, hNb, hTb, hDn', hFd', pow_pos (by omega : 0 < S + 1) 3,
     Nat.mul_le_mul h1 h1]
+
+/-- **Op count of one table entry**: a leaf list satisfying `L53Bounds` costs at most
+`(7(log₂ n+1)+2) · nearCostEnvelope(10^5 (S+1)^3)`. -/
+theorem l53Ops_poly (R t w z η0 : ℝ) (n l c S : ℕ) (fl : List FarLeaf) (nl : Option NearLeaf)
+    (hR0 : 0 ≤ R) (hR2 : R ≤ 2) (hw : |w| ≤ 2) (hz : |z| ≤ 2) (hwz : w ≤ z) (hzw : z - w ≤ 1)
+    (hη0 : 0 < η0) (hηS : 1 / η0 ≤ (2 : ℝ) ^ S) (hl : l ≤ S) (hc : c ≤ S) (hn : n ≤ 2 ^ S)
+    (hb : L53Bounds R η0 t w z n l c fl nl) :
+    l53Ops l c fl nl ≤ (7 * (Nat.log 2 n + 1) + 2) * nearCostEnvelope (100000 * (S + 1) ^ 3) := by
+  obtain ⟨hlen, hfl, hnl⟩ := hb
+  have hΛ : 0 ≤ (1 + farWeightSum l w z) / η0 := by
+    have : 0 ≤ farWeightSum l w z := Finset.sum_nonneg fun _ _ => by positivity
+    positivity
+  refine (l53Ops_le R t w z η0 n l c fl nl hR0 hwz hη0 hfl hnl hΛ).trans ?_
+  have hB := l53B_le R w z η0 n l c S hR0 hR2 hw hz hwz hzw hη0 hηS hl hc hn
+  have hm : nearCostEnvelope (l53B R w z η0 n l c) ≤ nearCostEnvelope (100000 * (S + 1) ^ 3) := by
+    unfold nearCostEnvelope; gcongr
+  exact Nat.mul_le_mul (by omega) hm
 
 end ThreeTen
 end DirichletDivisor
