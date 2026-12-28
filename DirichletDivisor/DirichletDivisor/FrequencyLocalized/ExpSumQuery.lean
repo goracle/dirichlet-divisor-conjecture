@@ -122,5 +122,32 @@ theorem polyQueryApprox_sub_le (D S : ℕ) (δ : ℕ → ℝ) (T U : ℕ → ℂ
   rw [hc]
   exact (mul_le_mul_of_nonneg_left hin (by positivity)).trans (le_of_eq (by ring))
 
+/-- **Total query error at degree `S`**: stored-entry error `η` (doubled by the Taylor weights) plus
+the interpolation error. -/
+theorem polyQuery_total_error (N l D S : ℕ) (P₀ : ℝ[X]) (δ : ℕ → ℝ) (ρ : ℝ)
+    (hρ : ρ / (D.succ : ℝ) ≤ 1 / 2)
+    (hQ : ∀ k ∈ Finset.range N, 2 * Real.pi * |(phasePoly S δ).eval (k : ℝ)| ≤ ρ)
+    (hL : 2 * Real.pi * ∑ s ∈ Finset.Icc 1 S, |δ s| ≤ 1 / 2)
+    (T : ℕ → ℂ) (η : ℝ) (hT : ∀ r ≤ S * D, ‖T r - polyExpSum N (l + r) P₀‖ ≤ η) :
+    ‖polyQueryApprox D S δ T - polyExpSum N l (P₀ + phasePoly S δ)‖ ≤
+      2 * η + (N : ℝ) ^ (l + 1) * (ρ ^ D / (D.factorial : ℝ) * 2) := by
+  have hη : 0 ≤ η := le_trans (norm_nonneg _) (hT 0 (Nat.zero_le _))
+  have hL0 : 0 ≤ ∑ s ∈ Finset.Icc 1 S, |δ s| := Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hser := cubicQuery_series_le D _ hL0 hL
+  have hpert := polyQueryApprox_sub_le D S δ T (fun r => polyExpSum N (l + r) P₀) η hT
+  have e1 := polyInterpApprox_eq_polyQuery N l D S P₀ δ
+  have hgrid := polyExpSum_interp_error N l D P₀ (phasePoly S δ) ρ hρ hQ
+  have hq : ‖polyQueryApprox D S δ (fun r => polyExpSum N (l + r) P₀) -
+      polyExpSum N l (P₀ + phasePoly S δ)‖ ≤ (N : ℝ) ^ (l + 1) * (ρ ^ D / (D.factorial : ℝ) * 2) := by
+    rw [← e1, norm_sub_rev]
+    exact hgrid
+  have step := norm_sub_le_norm_sub_add_norm_sub (polyQueryApprox D S δ T)
+    (polyQueryApprox D S δ (fun r => polyExpSum N (l + r) P₀))
+    (polyExpSum N l (P₀ + phasePoly S δ))
+  have hmul : η * ∑ n ∈ Finset.range D,
+      (2 * Real.pi) ^ n / (n.factorial : ℝ) * (∑ s ∈ Finset.Icc 1 S, |δ s|) ^ n ≤ η * 2 :=
+    mul_le_mul_of_nonneg_left hser hη
+  linarith
+
 end ThreeTen
 end DirichletDivisor
