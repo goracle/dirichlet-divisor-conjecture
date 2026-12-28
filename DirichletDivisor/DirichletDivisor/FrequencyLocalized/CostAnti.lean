@@ -163,5 +163,70 @@ theorem edgeNodeBoundE_anti (σ δ δ' : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) (h :
     linarith
   exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hN this 2) (by norm_num)
 
+/-- **Schedule cost at a lower bound `δlo ≤ δ`**: every node/degree bound is evaluated at `δlo`. -/
+theorem schedOps_closed_lo (L W N Nd nr : ℕ) (τ β xa xb δ δlo : ℝ)
+    (hP : ((W * N : ℕ) : ℝ) ≤ winCount τ β xa xb) (hτ : 0 < τ) (hδlo : 0 < δlo) (hlo : δlo ≤ δ)
+    (hD : Nd ≤ mordellNmax (2 * τ) δ) (hR : nr ≤ max (oracleNodeTerms τ δ) (edgeNodeTerms (2 * τ) δ))
+    (h2 : 2 * τ ≤ 1 / 2) :
+    (schedOps L W N Nd nr : ℝ) ≤
+      2 * L * (winCount τ β xa xb * (mordellDegBoundE (2 * τ) δlo *
+        (20 * (max (oracleNodeBound τ δlo) (edgeNodeBoundE (2 * τ) δlo) + 1) + 44) + 10) + 10) + 10 := by
+  have hδ : 0 < δ := lt_of_lt_of_le hδlo hlo
+  have h := schedOps_closed_edge L W N Nd nr τ β xa xb δ hP hτ hδ hD hR
+  refine h.trans ?_
+  have hσ : 0 < 2 * τ := by linarith
+  have d1 : mordellDegBound (2 * τ) δ ≤ mordellDegBoundE (2 * τ) δlo :=
+    (mordellDegBound_le_E _ δ hσ hδ).trans (mordellDegBoundE_anti _ δlo δ hσ hδlo hlo)
+  have d2 : edgeNodeBound (2 * τ) δ ≤ edgeNodeBoundE (2 * τ) δlo :=
+    (edgeNodeBound_le _ δ hδ hσ).trans (edgeNodeBoundE_anti _ δlo δ hσ hδlo hlo)
+  have d3 := oracleNodeBound_anti τ δlo δ hδlo hlo
+  have hm : max (oracleNodeBound τ δ) (edgeNodeBound (2 * τ) δ) ≤
+      max (oracleNodeBound τ δlo) (edgeNodeBoundE (2 * τ) δlo) := max_le_max d3 d2
+  have hw : 0 ≤ winCount τ β xa xb := by
+    have := Nat.cast_nonneg (α := ℝ) (W * N)
+    linarith
+  have hm0 : 0 ≤ max (oracleNodeBound τ δ) (edgeNodeBound (2 * τ) δ) + 1 := by
+    have : 0 ≤ oracleNodeBound τ δ := by unfold oracleNodeBound; positivity
+    have := le_max_left (oracleNodeBound τ δ) (edgeNodeBound (2 * τ) δ)
+    linarith
+  have hdeg0 : 0 ≤ mordellDegBoundE (2 * τ) δlo := by
+    have := poleCnBound_pos δlo
+    have h3 : 0 ≤ edgeNstarBound (2 * τ) δlo := by unfold edgeNstarBound; positivity
+    unfold mordellDegBoundE poleSelBoundE
+    positivity
+  have s1 : mordellDegBound (2 * τ) δ * (20 * (max (oracleNodeBound τ δ) (edgeNodeBound (2 * τ) δ) + 1) + 44) ≤
+      mordellDegBoundE (2 * τ) δlo * (20 * (max (oracleNodeBound τ δlo) (edgeNodeBoundE (2 * τ) δlo) + 1) + 44) :=
+    mul_le_mul d1 (by linarith) (by linarith) hdeg0
+  have s2 := mul_le_mul_of_nonneg_left (add_le_add_right s1 10) hw
+  have s3 := add_le_add_right s2 10
+  have s4 := mul_le_mul_of_nonneg_left s3 (by positivity : (0 : ℝ) ≤ 2 * L)
+  have s5 := add_le_add_right s4 10
+  linarith [s5]
+
+/-- **WP5 polylog schedule cost at the remainder parameter `δ = remParDelta`.** -/
+theorem schedOps_closed_rem (s0 : RecipState) (n0 L W N Nd nr : ℕ) (K xa xb β : ℝ) (j : ℕ) (T : ℝ)
+    (hT : 0 < T) (hK : 0 ≤ K) (hxab : xa ≤ xb) (hL : 0 < schedLens s0 n0 L) (hn : 2 ≤ n0)
+    (hP : ((W * N : ℕ) : ℝ) ≤ winCount (1 / (2 * n0)) β xa xb)
+    (hD : Nd ≤ mordellNmax (2 * (1 / (2 * (n0 : ℝ)))) (remParDelta s0 n0 L K xa xb j T))
+    (hR : nr ≤ max (oracleNodeTerms (1 / (2 * (n0 : ℝ))) (remParDelta s0 n0 L K xa xb j T))
+      (edgeNodeTerms (2 * (1 / (2 * (n0 : ℝ)))) (remParDelta s0 n0 L K xa xb j T))) :
+    (schedOps L W N Nd nr : ℝ) ≤
+      2 * L * (winCount (1 / (2 * n0)) β xa xb *
+        (mordellDegBoundE (2 * (1 / (2 * (n0 : ℝ))))
+            (T / (4 * (L * (2 * (K ^ j * K * ((xb - xa) * (Real.sqrt n0 / 2)))) + 1))) *
+          (20 * (max (oracleNodeBound (1 / (2 * (n0 : ℝ)))
+              (T / (4 * (L * (2 * (K ^ j * K * ((xb - xa) * (Real.sqrt n0 / 2)))) + 1))))
+            (edgeNodeBoundE (2 * (1 / (2 * (n0 : ℝ))))
+              (T / (4 * (L * (2 * (K ^ j * K * ((xb - xa) * (Real.sqrt n0 / 2)))) + 1)))) + 1) + 44) + 10) +
+        10) + 10 := by
+  have hn' : (2 : ℝ) ≤ n0 := by exact_mod_cast hn
+  have hxw : 0 ≤ xb - xa := by linarith
+  have hlo := remParDelta_ge_poly' s0 n0 L K xa xb j T hT hK hxab hL
+  have hpos : 0 < T / (4 * (L * (2 * (K ^ j * K * ((xb - xa) * (Real.sqrt n0 / 2)))) + 1)) := by
+    have := Real.sqrt_nonneg (n0 : ℝ)
+    positivity
+  exact schedOps_closed_lo L W N Nd nr (1 / (2 * n0)) β xa xb _ _ hP (by positivity) hpos hlo hD hR
+    (by rw [show 2 * (1 / (2 * (n0 : ℝ))) = 1 / n0 by field_simp]; rw [div_le_div_iff₀ (by linarith) (by norm_num)]; linarith)
+
 end ThreeTen
 end DirichletDivisor
