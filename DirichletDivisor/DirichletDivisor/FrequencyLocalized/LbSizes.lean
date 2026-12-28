@@ -137,5 +137,95 @@ theorem cRho_le (N : ℕ) (B εo ℓ0 σ y0 e : ℝ) (q : ℕ) (hB0 : 0 ≤ B) (
             2 ^ (N + (1 + 3 * N + q * (N + 2))) by simp only [pow_add, pow_one]]
         congr 1; ring
 
+theorem lbCRho_le_six (N : ℕ) (α s β w g K B εo X : ℝ)
+    (h1 : cRho N B εo (-(α + s * lbQ1 α s g K)) (-s) (lbQ1 α s g K) 0 ≤ X)
+    (h2 : cRho N B εo (2 * β * w - (α + s * lbQ1 α s g K)) (-s) (lbQ1 α s g K) 0 ≤ X)
+    (h3 : cRho N B εo (α + s * lbQ2 α s g K) s (lbQ2 α s g K) (lbQ3 α s β w g K) ≤ X)
+    (h4 : cRho N B εo (2 * β * w - (α + s * lbQ3 α s β w g K)) (-s) (lbQ3 α s β w g K)
+      (lbQ2 α s g K) ≤ X)
+    (h5 : cRho N B εo (α + s * lbQ4 α s β w g K) s (lbQ4 α s β w g K) K ≤ X)
+    (h6 : cRho N B εo (α + s * lbQ4 α s β w g K - 2 * β * w) s (lbQ4 α s β w g K) K ≤ X)
+    (hX : 0 ≤ X) : lbCRho N α s β w g K B εo ≤ 6 * X := by
+  unfold lbCRho
+  split_ifs <;> linarith
+
+theorem lbG_inv_le (δ s β B : ℝ) (f e e' q : ℕ) (hδ : 0 < δ) (hs : 0 < s) (hβ : 0 < β) (hB : 0 ≤ B)
+    (hδf : 1 / δ ≤ 2 ^ f) (hse : 1 / s ≤ 2 ^ e) (hβe : 1 / Real.sqrt β ≤ 2 ^ e')
+    (hBq : B ≤ 2 ^ q) :
+    1 / (δ * s * Real.sqrt β / (80 * B + 1)) ≤ 2 ^ (q + 7 + f + e + e') := by
+  have hsq : 0 < Real.sqrt β := Real.sqrt_pos.2 hβ
+  have e1 : 1 / (δ * s * Real.sqrt β / (80 * B + 1)) = (80 * B + 1) * (1 / δ) * (1 / s) * (1 / Real.sqrt β) := by
+    field_simp
+  rw [e1]
+  have hq1 : (1 : ℝ) ≤ 2 ^ q := one_le_pow₀ (by norm_num)
+  have hB' : 80 * B + 1 ≤ 2 ^ (q + 7) := by
+    rw [pow_add]; nlinarith
+  have e2 : (2 : ℝ) ^ (q + 7 + f + e + e') = 2 ^ (q + 7) * 2 ^ f * 2 ^ e * 2 ^ e' := by
+    simp only [pow_add]
+  rw [e2]
+  have a0 : 0 ≤ 1 / δ := by positivity
+  have a1 : 0 ≤ 1 / s := by positivity
+  have a2 : 0 ≤ 1 / Real.sqrt β := by positivity
+  exact mul_le_mul (mul_le_mul (mul_le_mul hB' hδf a0 (by positivity)) hse a1 (by positivity)) hβe a2
+    (by positivity)
+
+theorem lbEo_inv_le (N : ℕ) (δ s K g : ℝ) (f a q : ℕ) (hδ : 0 < δ) (hg : 0 < g) (hs : 0 < s)
+    (hK : 0 ≤ K) (hδf : 1 / δ ≤ 2 ^ f) (hga : 1 / g ≤ 2 ^ a) (hsq : s * (1 + K) ≤ 2 ^ q) :
+    1 / (δ / 60 * (2 * Real.pi * g) /
+      ((2 * (1 + s * K / g) + 1) * (∑ k ∈ Finset.range N, (s * (1 + K) / g) ^ k + 1))) ≤
+      2 ^ (9 + f + 2 * a + q + N + (q + a) * N) := by
+  set Y : ℝ := 2 ^ (q + a) with hY
+  have hY1 : (1 : ℝ) ≤ Y := one_le_pow₀ (by norm_num)
+  have hy : s * (1 + K) / g ≤ Y := by
+    have e1 : s * (1 + K) / g = s * (1 + K) * (1 / g) := by ring
+    rw [e1, hY, pow_add]
+    exact mul_le_mul hsq hga (by positivity) (by positivity)
+  have hy0 : 0 ≤ s * (1 + K) / g := by positivity
+  have hD : 2 * (1 + s * K / g) + 1 ≤ 2 ^ (q + a + 3) := by
+    have : s * K / g ≤ Y := le_trans (div_le_div_of_nonneg_right (by nlinarith) hg.le) hy
+    rw [pow_add _ (q + a) 3, ← hY]
+    nlinarith
+  have hS : ∑ k ∈ Finset.range N, (s * (1 + K) / g) ^ k + 1 ≤ 2 ^ N * Y ^ N := by
+    have h1 : ∑ k ∈ Finset.range N, (s * (1 + K) / g) ^ k ≤ ∑ _k ∈ Finset.range N, Y ^ N := by
+      apply Finset.sum_le_sum
+      intro k hk
+      calc (s * (1 + K) / g) ^ k ≤ Y ^ k := pow_le_pow_left₀ hy0 hy k
+        _ ≤ Y ^ N := pow_le_pow_right₀ hY1 (Finset.mem_range.1 hk).le
+    have h2 : ∑ _k ∈ Finset.range N, Y ^ N = N * Y ^ N := by simp
+    have hN : (N : ℝ) + 1 ≤ 2 ^ N := by exact_mod_cast Nat.lt_two_pow_self
+    have hYN : 1 ≤ Y ^ N := one_le_pow₀ hY1
+    nlinarith
+  have hδ60 : 1 / (δ / 60) ≤ 2 ^ (6 + f) := by
+    have : 1 / (δ / 60) = 60 * (1 / δ) := by field_simp
+    rw [this, pow_add]
+    have h0 : (0 : ℝ) ≤ 2 ^ f := by positivity
+    have h6 : (2 : ℝ) ^ 6 = 64 := by norm_num
+    rw [h6]
+    linarith
+  have hpi : 1 ≤ 2 * Real.pi := by linarith [Real.pi_gt_three]
+  have e1 : 1 / (δ / 60 * (2 * Real.pi * g) /
+      ((2 * (1 + s * K / g) + 1) * (∑ k ∈ Finset.range N, (s * (1 + K) / g) ^ k + 1))) =
+      (1 / (δ / 60)) * (1 / (2 * Real.pi)) * (1 / g) * (2 * (1 + s * K / g) + 1) *
+        (∑ k ∈ Finset.range N, (s * (1 + K) / g) ^ k + 1) := by
+    field_simp
+  rw [e1]
+  have hpi' : 1 / (2 * Real.pi) ≤ 1 := by
+    rw [div_le_one (by positivity)]; exact hpi
+  have hpos1 : 0 ≤ 1 / (δ / 60) := by positivity
+  have hpos2 : 0 ≤ 1 / (2 * Real.pi) := by positivity
+  have hpos3 : 0 ≤ 1 / g := by positivity
+  have hD0 : 0 ≤ 2 * (1 + s * K / g) + 1 := by positivity
+  have hS0 : 0 ≤ ∑ k ∈ Finset.range N, (s * (1 + K) / g) ^ k + 1 := by positivity
+  have t1 : (1 / (δ / 60)) * (1 / (2 * Real.pi)) ≤ 2 ^ (6 + f) * 1 :=
+    mul_le_mul hδ60 hpi' hpos2 (by positivity)
+  have t2 : (1 / (δ / 60)) * (1 / (2 * Real.pi)) * (1 / g) ≤ 2 ^ (6 + f) * 1 * 2 ^ a :=
+    mul_le_mul t1 hga hpos3 (by positivity)
+  have t3 := mul_le_mul t2 hD (by positivity) (by positivity)
+  have t4 := mul_le_mul t3 hS hS0 (by positivity)
+  refine t4.trans (le_of_eq ?_)
+  rw [hY, ← pow_mul]
+  simp only [pow_add, mul_one]
+  ring
+
 end ThreeTen
 end DirichletDivisor
