@@ -65,5 +65,26 @@ theorem saddleBeta_ge (c a2 u : ℝ) (hc : c ≠ 0) (ha : 0 < a2) (h : |24 * c *
   rw [div_le_div_iff₀ (by positivity) (by positivity)]
   nlinarith
 
+/-- Reflection of the family: `saddleIntegrand i c β (−z) = (−1)^i saddleIntegrand i (−c) β z`. -/
+theorem saddleIntegrand_neg (i : ℕ) (c β : ℝ) (z : ℂ) :
+    saddleIntegrand i c β (-z) = (-1) ^ i * saddleIntegrand i (-c) β z := by
+  unfold saddleIntegrand
+  rw [neg_pow, show (-z) ^ 3 = -z ^ 3 by ring, show (-z) ^ 2 = z ^ 2 by ring]
+  push_cast
+  rw [show (-(c : ℂ)) * z ^ 3 - β * z ^ 2 = -((c : ℂ) * (-z ^ 3 * -1) ) - β * z ^ 2 by ring]
+  ring_nf
+
+/-- Left piece reflected onto `[0, y0]`. -/
+theorem saddle_left_piece (i : ℕ) (c β y0 : ℝ) :
+    (∫ z in (-y0 : ℝ)..0, saddleIntegrand i c β (z : ℂ)) =
+      (-1) ^ i * ∫ z in (0 : ℝ)..y0, saddleIntegrand i (-c) β (z : ℂ) := by
+  have h := intervalIntegral.integral_comp_neg (a := 0) (b := y0)
+    (fun z : ℝ => saddleIntegrand i c β (z : ℂ))
+  simp only [neg_zero] at h
+  rw [← h, ← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun z _ => ?_
+  push_cast
+  rw [saddleIntegrand_neg]
+
 end ThreeTen
 end DirichletDivisor
