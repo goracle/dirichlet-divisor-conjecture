@@ -204,6 +204,19 @@ So $W$ is a dial: turn it up and the position side costs more, turn it down and 
 
 **Coefficients of the column phase and non-adjacent grouping.** On a block $a=a_0+t$ the phase is $hN/(a_0+t)=\Lambda\,g(t/a_0)$ with $\Lambda=hN/a_0$, $g(u)=1/(1+u)$, so $c_\nu=\Lambda(-1/a_0)^\nu$: a geometric sequence. In a window of length $T$ the normalized sizes are $\Lambda\rho^\nu$ with $\rho=T/a_0$; the degree needed is $d\approx\log\Lambda/\log(1/\rho)$ and the whole key tuple $(\Lambda\rho^\nu\bmod1)_{\nu\le d}$ is a curve parametrized by just $(\Lambda,\rho)$. The occupancy test shows this curve is equidistributed in the $d$-torus at the table resolution, so no interpolation in $(\Lambda,\rho)$ beats the box (the dependence on $\Lambda$ is through $\Lambda\rho^\nu \bmod 1$, not smooth). Non-adjacent columns $a=a_0+rj$ replace $\rho$ by $r\rho$ (worse: higher degree for the same length). Columns $a=cd$ ($c$ fixed) give $hN/(cd)$, the same problem for $N/c$ with dual length multiplied by $c$ (self-similar, worse). No pattern found that lowers the degree.
 
+### Research plan: polylog degree-$\le6$ block sums (needed for $3/10$)
+
+**Literature (search 2026-12-28).** Hiary (Annals 2011, arXiv 0711.5005) gives cubic sums with small cubic coefficient by van der Corput iteration; the iterated sum "is not necessarily cubic and can be of high degree" and is handled by evaluating to a tolerance, not exactly. No source found extending this to quartic or higher phases (Weyl-sum literature is estimates, not algorithms). So this is open as far as the search shows.
+
+**What we have.** Degree 2: exact reciprocity (Mordell/Gauss, `Mordell*`, `Quad*`). Degree 3 with small cubic term: Taylor-absorb the cubic into quadratic prefix moments (`Cubic*`, low modes $q_3=0$), plus the table for large cubic coefficient.
+
+**Obvious generalization and its price (computed).** Absorb coefficients $\nu=3..d$ by Taylor-expanding $e(\gamma_\nu t^\nu)$ into monomial-weighted quadratic sums (polylog each). Terms needed $\approx\prod_{\nu\ge3}\max(1,A_\nu)$ per window. Optimizing the window length in the dual model ($A_\nu=\sqrt N X^{(1-\nu)/2}T^\nu$) gives cost $\ge N^{1/2}$ at $x\ge1/3$ (and $N^{x}$ at best, no gain over enumeration): the product of absorbed sizes grows faster than the window length saves. So plain absorption works only while $\prod A_\nu=N^{o(1)}$, i.e. it is the degree-3 small-coefficient regime already used, and cannot supply degree 6.
+
+**Concrete sub-questions for a degree-6 route.**
+1. Does Hiary's iteration (quadratic reciprocity on the leading part, keep the perturbation) close for $\nu=4,5,6$ when the lower coefficients are the geometric family $\Lambda\rho^\nu$? The tolerance-based argument needs the perturbation to stay of controlled degree after each step; check the degree growth of the iterate against $\rho$.
+2. Use the geometric (two-parameter) structure: the phase is $\Lambda g(t/a_0)$ with $g=1/(1+u)$, i.e. *rational*, not a generic polynomial. A Mobius change $t\mapsto t/(1+\lambda t)$ preserves the form and acts like an $SL_2$ move on the window; look for a reduction of $\Lambda/(a_0+t)$ sums to shorter sums of the same shape (this is the B-process again, so measure whether iterating it to a window where Hiary's cubic applies beats $9/28$).
+3. Cost accounting target: per window polylog after a precomputation $\le N^{3/10}$; windows $N^{1/14}h^{1/7}$ at the diagonal for degree 6.
+
 ## 8. Order of attack
 
 1. Middle-mode items 1–3 (the only real research risk; everything else is engineering).
