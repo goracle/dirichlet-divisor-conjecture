@@ -288,3 +288,7 @@ Per piece, the DFT over j of w_j e(kappa m G(k)/(M+j)) (Hann window, k = M/4, M/
 ### Butterfly factorization test of the residual kernel (2026-12-28)
 
 Complementary-block ranks (rows R = piece length ~M/2 for s=1,m=2; cols M; row block R/2^a x col block M/2^(L-a); tol 1e-3 and 1e-6, identical): every block has rank = min(block dims), e.g. M=480: (198x3)->3, (99x7)->7, (49x15)->15, (24x30)->24, (12x60)->12. Balanced blocks: rank 6,12,15,24 at M=60,120,240,480 (grows ~M^0.8-1), never below min(dim). A butterfly (O(1) rank on complementary blocks) does not exist in the natural ordering; the tested blocks are rank-saturated so they carry no compressibility at all. Quotient-remainder structure (lambda = K_m/d with K_m = (m/2)(M^4 - sM^2 + s^2) minus a small term) is not exploited by any ordering tested here.
+
+### Butterfly block ranks under arithmetic orderings (2026-12-28)
+
+Same complementary-block test (M=120,240,480; s=1,m=2; tol 1e-3) with rows ordered naturally, by frac(lambda_d), by quotient floor(lambda_d), and columns naturally / by frac(G) / by frac(M^4 G): every block of every ordering is rank-saturated (rank = min dim), including a random-permutation control, with identical balanced-block ranks 12, 15, 24. No ordering drops any block below its smaller dimension. Caveat: the complementary blocks have area ~M, so a generic matrix is already full rank there; the test can only detect compressibility at larger block sizes, which this piece (M<=480, ~M/2 rows) cannot supply. Needs M>=~2000 with a larger-piece family (small s) to say more.
