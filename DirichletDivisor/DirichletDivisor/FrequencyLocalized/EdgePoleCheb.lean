@@ -22,7 +22,7 @@ noncomputable def edgePoleCoeff (τ a α w : ℝ) (p L n m : ℕ) (q : ℕ) : �
 
 theorem edgePoleEor_err (τ a α w : ℝ) (n m : ℕ) (hτ : 0 < τ)
     (hdw : |a + 1 / 2| + |α| * w ≤ Real.sqrt (2 * τ) / 8) (hw : 0 ≤ w)
-    (j : ℕ) (hj : 0 ≤ a + α * w * chebNode n j + 1 / 2 ∧ True) (hnode : chebNode n j ∈ Set.Icc (0 : ℝ) 1) :
+    (j : ℕ) (hnode : chebNode n j ∈ Set.Icc (0 : ℝ) 1) :
     ‖edgePoleEor τ a w α n m j - edgeE (2 * τ) (a + α * w * chebNode n j + 1 / 2)‖ ≤
       6 * ((Real.pi / 4) ^ m / (m.factorial : ℝ)) / Real.sqrt (2 * τ) := by
   have hσ : 0 < 2 * τ := by linarith
@@ -75,8 +75,7 @@ theorem mordellMoment_edgePole_cheb (τ a α w : ℝ) (p L n m : ℕ) (hn : 0 < 
   set δE : ℝ := 6 * ((Real.pi / 4) ^ m / (m.factorial : ℝ)) / Real.sqrt σ with hδE
   have hEor : ∀ j < n, ‖edgePoleEor τ a w α n m j - edgeE σ (a + α * w * chebNode n j + 1 / 2)‖ ≤ δE := by
     intro j _
-    exact edgePoleEor_err τ a α w n m hτ hdw hw.le j ⟨hlo _ (chebNode_mem n j).1 (chebNode_mem n j).2, trivial⟩
-      (chebNode_mem n j)
+    exact edgePoleEor_err τ a α w n m hτ hdw hw.le j (chebNode_mem n j)
   have hP := edgePeeled_window_chebG τ a α w p L n (edgePoleEor τ a w α n m) δE hn hτ hτ4 hw hL r hr2 hrc hlo hEor x hx
   have hE := edgeE0_window_poly σ (a + 1 / 2) α w x m hσ hx.1 hx.2 hdw
   have hdegP := chebQ_natDegree_lt (chebSampleV n (edgePeeledValsG τ a w α p L n (edgePoleEor τ a w α n m))) n hn
@@ -127,6 +126,73 @@ theorem mordellMoment_edgePole_cheb (τ a α w : ℝ) (p L n m : ℕ) (hn : 0 < 
   rw [hθ] at hP
   linarith
 
+/-- **Size of the pole-cell coefficients**. -/
+theorem sum_edgePoleCoeff_le (τ a α w δE : ℝ) (p L n m : ℕ) (hn : 0 < n) (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4)
+    (hw : 0 < w) (hL : 1 ≤ 2 ^ L * (2 * τ))
+    (hdw : |a + 1 / 2| + |α| * w ≤ Real.sqrt (2 * τ) / 8)
+    (hlo : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → 0 ≤ a + α * w * t + 1 / 2)
+    (hEor : ∀ j < n, ‖edgePoleEor τ a w α n m j - edgeE (2 * τ) (a + α * w * chebNode n j + 1 / 2)‖ ≤ δE)
+    (x : ℝ) (hx0 : 0 ≤ x) (hxw : x ≤ w) :
+    ∑ q ∈ range (max n (2 * m)), ‖edgePoleCoeff τ a α w p L n m q‖ * x ^ q ≤
+      15 * (8 / (Real.pi * (Real.sqrt 2 / 2 - 2 * (31 / 100)))) * (lam / 2) ^ n +
+        3 * ((1 / 2 : ℝ) ^ p + δE) * lam ^ n + 3 / Real.sqrt (2 * τ) := by
+  have hσ : 0 < 2 * τ := by linarith
+  have hs2 : (1.414 : ℝ) < Real.sqrt 2 := by rw [Real.lt_sqrt (by norm_num)]; norm_num
+  have hr2 : 2 * (31 / 100 : ℝ) < Real.sqrt 2 / 2 := by linarith
+  have hσ1 : Real.sqrt (2 * τ) ≤ 1 := by rw [Real.sqrt_le_one]; linarith
+  have hrc : |a + 1 / 2| + 9 / 8 * (|α| * w) ≤ 31 / 100 := by
+    have := mul_nonneg (abs_nonneg α) hw.le
+    have hs0 := Real.sqrt_nonneg (2 * τ)
+    have h3 := abs_nonneg (a + 1 / 2)
+    linarith
+  have hPl := edgePeeled_window_l1G τ a α w p L n (edgePoleEor τ a w α n m) δE hn hτ hτ4 hw hL (31 / 100) hr2 hrc
+    hlo hEor n
+  have hθ : ‖mordellTheta⁻¹‖ = 1 := by rw [norm_inv, norm_mordellTheta_one]; simp
+  rw [hθ, one_mul] at hPl
+  set Qp : ℂ[X] := ∑ k ∈ range n, C (chebSampleV n (edgePeeledValsG τ a w α p L n (edgePoleEor τ a w α n m)) k) * chebP k with hQp
+  have hdeg : Qp.natDegree < n := chebQ_natDegree_lt _ n hn
+  have hP2 : ∑ q ∈ range (max n (2 * m)), ‖Qp.coeff q / (w : ℂ) ^ q‖ * x ^ q ≤
+      15 * (8 / (Real.pi * (Real.sqrt 2 / 2 - 2 * (31 / 100)))) * (lam / 2) ^ n +
+        3 * ((1 / 2 : ℝ) ^ p + δE) * lam ^ n := by
+    refine le_trans ?_ hPl
+    have hz : ∀ q ∈ range (max n (2 * m)), q ∉ range n → ‖Qp.coeff q / (w : ℂ) ^ q‖ * x ^ q = 0 := by
+      intro q _ hq
+      simp only [Finset.mem_range, not_lt] at hq
+      rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)]; simp
+    rw [← Finset.sum_subset (Finset.range_subset_range.2 (le_max_left n (2 * m))) hz]
+    unfold l1
+    refine Finset.sum_le_sum fun q _ => ?_
+    rw [norm_div, norm_pow, Complex.norm_real, Real.norm_of_nonneg hw.le]
+    have hp : 0 < w ^ q := pow_pos hw q
+    calc ‖Qp.coeff q‖ / w ^ q * x ^ q ≤ ‖Qp.coeff q‖ / w ^ q * w ^ q :=
+          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hx0 hxw q) (by positivity)
+      _ = _ := by field_simp
+  have hd : |(a + 1 / 2)| + |α| * x ≤ Real.sqrt (2 * τ) / 8 := by
+    have := mul_le_mul_of_nonneg_left hxw (abs_nonneg α)
+    linarith
+  have hE2 : ∑ q ∈ range (max n (2 * m)), ‖edgeEwinCoef (2 * τ) 0 (a + 1 / 2) α (2 * m) q‖ * x ^ q ≤
+      3 / Real.sqrt (2 * τ) := by
+    have hz : ∀ q ∈ range (max n (2 * m)), q ∉ range (2 * m) →
+        ‖edgeEwinCoef (2 * τ) 0 (a + 1 / 2) α (2 * m) q‖ * x ^ q = 0 := by
+      intro q _ hq
+      simp only [Finset.mem_range, not_lt] at hq
+      simp [edgeEwinCoef, Finset.Ico_eq_empty_of_le hq]
+    rw [← Finset.sum_subset (Finset.range_subset_range.2 (le_max_right n (2 * m))) hz]
+    exact (ewin_sum_le (2 * τ) 0 (a + 1 / 2) α x (2 * m) hx0).trans
+      (E_sum_pole (2 * τ) (|a + 1 / 2| + |α| * x) (2 * m) hσ (by positivity) hd)
+  calc _ ≤ ∑ q ∈ range (max n (2 * m)), (‖Qp.coeff q / (w : ℂ) ^ q‖ * x ^ q +
+        ‖edgeEwinCoef (2 * τ) 0 (a + 1 / 2) α (2 * m) q‖ * x ^ q) := by
+        refine Finset.sum_le_sum fun q _ => ?_
+        unfold edgePoleCoeff
+        rw [show edgePolePoly τ a w α p L n m = Qp from rfl]
+        have h1 := norm_add_le (Qp.coeff q / (w : ℂ) ^ q)
+          (mordellTheta⁻¹ * edgeEwinCoef (2 * τ) 0 (a + 1 / 2) α (2 * m) q)
+        rw [norm_mul, hθ, one_mul] at h1
+        have := mul_le_mul_of_nonneg_right h1 (pow_nonneg hx0 q)
+        linarith
+    _ = _ := by rw [Finset.sum_add_distrib]
+    _ ≤ _ := by linarith
+
 /-- Pole-cell parameters: window degree `n`, quadrature-free value precision `p`, half-degree `m`. -/
 noncomputable def poleCn (δ : ℝ) : ℕ := bitsFor (δ / 1440) + 1
 noncomputable def poleCp (δ : ℝ) : ℕ := bitsFor (δ / (8 * (poleCn δ : ℝ)))
@@ -169,6 +235,39 @@ theorem mordellMoment_edgePole_cheb_fixed (τ a α w δ : ℝ) (hδ : 0 < δ) (h
       _ = δ / 2 := by field_simp
   calc _ ≤ _ := h
     _ ≤ δ := by nlinarith
+
+theorem sum_edgePoleCoeff_fixed (τ a α w δ : ℝ) (hδ : 0 < δ) (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4)
+    (hw : 0 < w) (hdw : |a + 1 / 2| + |α| * w ≤ Real.sqrt (2 * τ) / 8)
+    (hlo : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → 0 ≤ a + α * w * t + 1 / 2)
+    (x : ℝ) (hx0 : 0 ≤ x) (hxw : x ≤ w) :
+    ∑ q ∈ range (max (poleCn δ) (2 * poleCm (2 * τ) δ)),
+      ‖edgePoleCoeff τ a α w (poleCp δ) (chebL τ) (poleCn δ) (poleCm (2 * τ) δ) q‖ * x ^ q ≤
+      450 * (lam / 2) ^ poleCn δ + 3 * δ * lam ^ poleCn δ + 3 / Real.sqrt (2 * τ) := by
+  have hσ : 0 < 2 * τ := by linarith
+  have hn := poleCn_pos δ
+  have hnr : (1 : ℝ) ≤ poleCn δ := by exact_mod_cast hn
+  have hE := pole_E_ok (2 * τ) (δ / (2 * (poleCn δ : ℝ) + 1)) hσ (by positivity) (poleCm (2 * τ) δ) le_rfl
+  set δE : ℝ := 6 * ((Real.pi / 4) ^ poleCm (2 * τ) δ / ((poleCm (2 * τ) δ).factorial : ℝ)) / Real.sqrt (2 * τ) with hδE
+  have h2 := half_pow_bitsFor_le (δ / (8 * (poleCn δ : ℝ))) (by positivity)
+  have hδE1 : δE ≤ δ / 2 := by
+    have : δ / (2 * (poleCn δ : ℝ) + 1) / 2 ≤ δ / 2 := by
+      apply div_le_div_of_nonneg_right _ (by norm_num)
+      apply div_le_self hδ.le; linarith
+    exact hE.trans this
+  have hp8 : (1 / 2 : ℝ) ^ poleCp δ ≤ δ / 8 := by
+    refine h2.trans ?_
+    apply div_le_div_of_nonneg_left hδ.le (by norm_num); nlinarith
+  have hMP := edgeConst_MP
+  have hEor : ∀ j < poleCn δ, ‖edgePoleEor τ a w α (poleCn δ) (poleCm (2 * τ) δ) j -
+      edgeE (2 * τ) (a + α * w * chebNode (poleCn δ) j + 1 / 2)‖ ≤ δE := fun j _ =>
+    edgePoleEor_err τ a α w _ _ hτ hdw hw.le j (chebNode_mem _ j)
+  have h := sum_edgePoleCoeff_le τ a α w δE (poleCp δ) (chebL τ) (poleCn δ) (poleCm (2 * τ) δ) hn hτ hτ4 hw
+    (chebL_spec τ hτ) hdw hlo hEor x hx0 hxw
+  have hl1 : 0 ≤ (lam / 2) ^ poleCn δ := pow_nonneg (by have := lam_pos; positivity) _
+  have hl2 : 0 ≤ lam ^ poleCn δ := pow_nonneg lam_pos.le _
+  have t1 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hMP (by norm_num : (0 : ℝ) ≤ 15)) hl1
+  have t2 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (add_le_add hp8 hδE1) (by norm_num : (0 : ℝ) ≤ 3)) hl2
+  nlinarith
 
 end ThreeTen
 end DirichletDivisor
