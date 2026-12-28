@@ -5,6 +5,20 @@ Background: `3-10_low_bit_cost_scoping.md`, `3-10_theta_reduction_blueprint.md`.
 Modules live in `DirichletDivisor/FrequencyLocalized/`. Effort estimate: **~65-70%** (the notes' estimate, not recomputed).
 Verify with a full `lake build` before trusting any "done"; several recent modules were source-added with their builds unconfirmed.
 
+## 0. Open items, ranked (audit 2026-12-28)
+
+Audit facts: no `sorry` in any low-band file (only `GlobalAssemblySkeleton`/`HighBandBinaryQuotientProgram` carry them). `LowEvaluatorFamily` is used only in
+`LowEvaluatorContract`/`LowEvaluatorInstance`, and the instance uses the analytic `lowQuadEval`, so the contract is not discharged by any concrete bit-level evaluator.
+`mordellRemainderFullWorkspaceBitBudget ≤ mordellRemainderFullRdivParameterWorkspaceBitBudget` is proved (`MordellRemainderFullRdivParameterEnvelope`), and every
+piece of that parameter envelope is already a closed form (no finite maxima left), so WP1 reduces to leaf-by-leaf polynomial bounds.
+
+1. **WP1 closure (in progress):** one polynomial bound `Wrem ≤ poly(p,P,Q,Jr, bitwidths of sn,sd,vn,vd)`; leaves: Machin-pi/sqrt2 workspaces, rate-inverse numerator/denominator, `mordellRemainderIntRangeMax` of powers, coefficient-table row/mul workspaces.
+2. **WP2 precision/parameter schedule:** nothing in Lean ties `p,q,P,Q,N_E,m,Jr,K` to `N`; the table error recurrence, theta per-level amplification and rational-witness growth are unproved. Largest remaining item.
+3. **WP4 small-tau branch:** the concrete recursion shortens only for `2 n tau >= 1`; `ThetaEvalNoDirect*` exist but no leaf/application bound for `2 n tau < 1`.
+4. **WP3 whole-recursion bit cost:** per-level sum times `floor(log2 n)+1` levels, plus uncharged integer pieces (rational phase angle, prefactor amplitude/phase words, integer division/sqrt, signed-shift words).
+5. **WP5 moment-level accuracy** (theta evaluator error + `QuadraticPrefixMoment` identity + key reduction, against `cubicPrefixMoment`), then **WP6** instantiate `LowEvaluatorFamily` and replace `lowQuadEval`.
+6. Cross-band: the R5 op-model ties (operation counts to certified bit operations) are shared with the mid band and not owned here; end-to-end glue is `GlobalAssemblySkeleton` (all sorry).
+
 ## 1. What the band must deliver
 
 Table-free Taylor absorption of the cubic phase ($q_3=0$, order $D_{\rm low}=O(L+\log N)$, error $2/N^2$ per sample): each block needs the
