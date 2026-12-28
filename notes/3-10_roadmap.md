@@ -272,3 +272,11 @@ Setting: N=M^10, n=M^2+s, a_j=M^4(M+j), h_j=ceil(n a_j^2/N), q_j=sqrt(N h_j/n). 
 - Numerical test (SVD, tol 1e-3, M=40..120, s=0..3): the residual kernel is full rank on every constant-m piece and on the whole batch (e.g. M=120: 108/120, 115/120, 117/120 for s=1,2,3). No low-rank compression. This does not exclude a structured non-low-rank transform.
 - Not a quadratic chirp: G(k)=k-k^2/(4n)+k^3/(8n^2)-..., and the cubic phase kappa u k^3/(8n^2) is ~M^2 m, not negligible.
 - Open: a fast structured transform for e(kappa u_j G(k)), u_j=1/(M+j).
+
+### Pricing the two structured routes for the residual kernel (2026-12-28)
+
+Residual kernel: e(kappa_m u_j G(k)), u_j = 1/(M+j), kappa_m ~ M^4 m/2, M=40..240, s=1..3 (piece m=2s).
+
+- **Bluestein/chirp-z (bilinear removal per block).** After removing the best-fit separable + bilinear phase on a B x B block, the leftover phase swing is 370, 1.2e3, 5.7e3, 2.8e4 for B=2,4,8,16 (M=60, s=1) and grows like M^2 at fixed B (M=60,120,240: 370, 1451, 5747 at B=2). Already at B=2 the non-bilinear remainder is >>1, because u_j is nonlinear in j, so kappa*u_j*k is not bilinear. Blocks collapse to single points: cost M^2 per (n), i.e. M per query, no gain over direct summation. Failure mode: the 1/(M+j) node, not G's cubic term, is what breaks the chirp.
+- **Farey/lattice-line mixing.** Partition the (h,a) box H x T into lattice lines of direction (dh,da), length L points, h-extent s=dh*L. Along a line the phase is N dh/da - N D/(da a), D = cross product ~ dh*a0. Taylor sizes A_nu = s*a0*rho_line^(nu-1) with rho_line = da*L/a0, against the fixed-h window sums A_nu = h*a0*rho^nu. So lines lose a factor a0/T in A_nu unless s <~ H*T/a0, and the number of evaluator calls HT/L is >= the H calls of the fixed-h windows (L<=T). Dominated: no exponent gain. (Mediant chains (p+kp')/(q+kq') reproduce exactly the 1/a node.)
+- Net: both routes reduce to the same full-rank rational-node kernel; 9/28 unchanged.
