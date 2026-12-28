@@ -1,5 +1,6 @@
 import DirichletDivisor.FrequencyLocalized.ExpSumGrid
 import DirichletDivisor.FrequencyLocalized.CubicTableQueryError
+import DirichletDivisor.FrequencyLocalized.CubicTableEntryError
 
 /-!
 # WP9(b'): general-degree table query error (generalizing `CubicTableQueryError` to degree `S`)
@@ -148,6 +149,41 @@ theorem polyQuery_total_error (N l D S : ℕ) (P₀ : ℝ[X]) (δ : ℕ → ℝ)
       (2 * Real.pi) ^ n / (n.factorial : ℝ) * (∑ s ∈ Finset.Icc 1 S, |δ s|) ^ n ≤ η * 2 :=
     mul_le_mul_of_nonneg_left hser hη
   linarith
+
+/-- **Fixed-point query error at degree `S`** (generalizes `cubicTable_query_fx_error`): the table
+entries are the fixed-point FFT rows at `P₀ = m₁ X/2^T + polyPhasePoly a d b`. -/
+theorem polyQuery_fx_error (q P l N T D S : ℕ) (hN : 1 ≤ N) (hNR : N ≤ 2 ^ T)
+    (a : ℕ → ℤ) (d : ℕ) (b : ℤ) (hb : 0 < b) (hq : 5 ≤ q) (hP : 10 ≤ P)
+    (hE : thetaRationalPhaseError q P ≤ 1) (m₁ : ℤ) (δ : ℕ → ℝ) (ρ : ℝ)
+    (hρ : ρ / (D.succ : ℝ) ≤ 1 / 2)
+    (hQ : ∀ k ∈ Finset.range N, 2 * Real.pi * |(phasePoly S δ).eval (k : ℝ)| ≤ ρ)
+    (hL : 2 * Real.pi * ∑ s ∈ Finset.Icc 1 S, |δ s| ≤ 1 / 2) :
+    ‖polyQueryApprox D S δ
+          (fun r => gfxEv (q + 2) (fxEvalMX (fftMachinePairs T (q + 2) (twiddleWord q P T))
+            (phaseInputFx q P (l + r) N (2 ^ T) a d b)) (-(m₁ : ZMod (2 ^ T)))) -
+        polyExpSum N l
+          ((Polynomial.C ((m₁ : ℝ) / ((2 ^ T : ℕ) : ℝ)) * Polynomial.X +
+            polyPhasePoly a d b) + phasePoly S δ)‖ ≤
+      2 * ((N : ℝ) ^ (l + S * D) *
+          (((fftFactors T).length : ℝ) * 3 ^ (fftFactors T).length / 2 ^ (q + 2) +
+            (2 * ((fftFactors T).length : ℝ) + 1) * 6 ^ (fftFactors T).length *
+              thetaRationalPhaseError q P)) +
+        (N : ℝ) ^ (l + 1) * (ρ ^ D / (D.factorial : ℝ) * 2) := by
+  have hE0 := thetaRationalPhaseError_nonneg q P
+  have hN' : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+  set n := (fftFactors T).length with hn
+  set K : ℝ := (n : ℝ) * 3 ^ n / 2 ^ (q + 2) +
+    (2 * (n : ℝ) + 1) * 6 ^ n * thetaRationalPhaseError q P with hK
+  have hK0 : 0 ≤ K := by rw [hK]; positivity
+  refine polyQuery_total_error N l D S _ δ ρ hρ hQ hL _
+    ((N : ℝ) ^ (l + S * D) * K) ?_
+  intro r hr
+  have hrow := cubicTableRowFx_error_simple q P (l + r) N T a d b hb hq hP hNR m₁ hE
+  have hb2 := rowErrBound_le q P (l + r) N n hN hE
+  have hmono : (N : ℝ) ^ (l + r) ≤ (N : ℝ) ^ (l + S * D) :=
+    pow_le_pow_right₀ hN' (by omega)
+  refine hrow.trans (hb2.trans ?_)
+  exact mul_le_mul_of_nonneg_right hmono hK0
 
 end ThreeTen
 end DirichletDivisor
