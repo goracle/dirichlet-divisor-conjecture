@@ -31,5 +31,39 @@ theorem saddle_integrand_eq (c a2 y0 : ℝ) (j : ℕ) (z : ℝ) :
   refine Finset.sum_congr rfl fun i _ => ?_
   ring_nf
 
+/-- At the saddle point, `β = √(1 − 24 c α₂ u) / (4 α₂)`. -/
+theorem saddleBeta_at_saddle (c a2 u : ℝ) (hc : c ≠ 0) (ha : a2 ≠ 0) :
+    saddleBeta c a2 (saddleY c a2 u) = Real.sqrt (1 - 24 * c * a2 * u) / (4 * a2) := by
+  unfold saddleBeta saddleY
+  field_simp
+  ring
+
+theorem saddleBeta_pos (c a2 u : ℝ) (hc : c ≠ 0) (ha : 0 < a2) (h : 24 * c * a2 * u < 1) :
+    0 < saddleBeta c a2 (saddleY c a2 u) := by
+  rw [saddleBeta_at_saddle c a2 u hc ha.ne']
+  have : 0 < 1 - 24 * c * a2 * u := by linarith
+  positivity
+
+theorem saddleBeta_neg (c a2 u : ℝ) (hc : c ≠ 0) (ha : a2 < 0) (h : 24 * c * a2 * u < 1) :
+    saddleBeta c a2 (saddleY c a2 u) < 0 := by
+  rw [saddleBeta_at_saddle c a2 u hc ha.ne]
+  have : 0 < 1 - 24 * c * a2 * u := by linarith
+  have := Real.sqrt_pos.2 this
+  exact div_neg_of_pos_of_neg this (by linarith)
+
+/-- Size window for the evaluator hypothesis `|c| R ≤ β/3`: with `|t| ≤ 1/2` and `a2>0`,
+`β ≥ 1/(4√2 a2)·…`; here the clean statement `β ≥ (1/4)/(a2·√2)`-free form `β ≥ 1/(8 a2)`. -/
+theorem saddleBeta_ge (c a2 u : ℝ) (hc : c ≠ 0) (ha : 0 < a2) (h : |24 * c * a2 * u| ≤ 1 / 2) :
+    1 / (8 * a2) ≤ saddleBeta c a2 (saddleY c a2 u) := by
+  rw [saddleBeta_at_saddle c a2 u hc ha.ne']
+  have h1 := (abs_le.1 h).2
+  have h0 : (1 / 2 : ℝ) ≤ 1 - 24 * c * a2 * u := by linarith
+  have hs : (1 / 2 : ℝ) ≤ Real.sqrt (1 - 24 * c * a2 * u) := by
+    rw [show (1 / 2 : ℝ) = Real.sqrt (1 / 4) by
+      rw [show (1 / 4 : ℝ) = (1 / 2) ^ 2 by norm_num]; exact (Real.sqrt_sq (by norm_num)).symm]
+    exact Real.sqrt_le_sqrt (by linarith)
+  rw [div_le_div_iff₀ (by positivity) (by positivity)]
+  nlinarith
+
 end ThreeTen
 end DirichletDivisor
