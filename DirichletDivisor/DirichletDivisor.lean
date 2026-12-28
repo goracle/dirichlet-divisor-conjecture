@@ -74,7 +74,6 @@ import DirichletDivisor.Paired.Rectangle
 import DirichletDivisor.Paired.FareyChart
 import DirichletDivisor.Paired.NodeRegion
 import DirichletDivisor.Paired.CommonBranch
-import DirichletDivisor.Paired.Mismatch
 import DirichletDivisor.Paired.StepBridge
 import DirichletDivisor.Paired.WeightedRunCut
 import DirichletDivisor.Paired.SplitDisplacement
@@ -82,7 +81,6 @@ import DirichletDivisor.Paired.RootBalanced
 import DirichletDivisor.Paired.RootStability
 import DirichletDivisor.Paired.RootStrips
 import DirichletDivisor.Paired.FourThreshold
-import DirichletDivisor.Paired.ConditionalFourFifteen
 import DirichletDivisor.Paired.GeneralWeightPartition
 import DirichletDivisor.Paired.TruncatedRun
 import DirichletDivisor.Paired.TruncatedCertificate
@@ -320,19 +318,9 @@ import DirichletDivisor.HigherSpline
 import DirichletDivisor.HigherSplineAux
 import DirichletDivisor.HigherSplineRiesz
 import DirichletDivisor.HigherSplineTransition
-import DirichletDivisor.HigherSplineBands
-import DirichletDivisor.HigherSplineDisplacement
 import DirichletDivisor.HigherSplineFaulhaber
 import DirichletDivisor.HigherSplineBernoulli
 import DirichletDivisor.HigherSplineMain
-import DirichletDivisor.HigherSplineMatch
-import DirichletDivisor.HigherSplineCell
-import DirichletDivisor.HigherSplineTruncSplit
-import DirichletDivisor.HigherSplineTopDecomp
-import DirichletDivisor.HigherSplineCutoff
-import DirichletDivisor.HigherSplineTailBound
-import DirichletDivisor.HigherSplineResidual
-import DirichletDivisor.HigherSplineCoupled
 
 import DirichletDivisor.FrequencyLocalized
 
