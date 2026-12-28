@@ -59,6 +59,120 @@ theorem ktErr_of_leafOK (T cnt : ℕ) (τ : ℝ) (t : KTd) (q0 q1 q2 c K xa xb �
     (fun hb => lvErrP_of_leafOK T cnt _ τ _ _ _ _ _ _ q0 q1 q2 c K xa xb δ η j R m _ _ (h.2.1 hb).1 (h.2.1 hb).2)
     h.2.2
 
+/-- Dispatch (plain): bundles the three branch hypotheses by sign of `q2+b2`. -/
+theorem kwinErrAll_full (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η B : ℝ) (j R m b : ℕ)
+    (p pw Nb cg cl bb : ℕ)
+    (cwD : (q2 + b2 < 0) → (CoefWin (2 * τ) ((u0 + β * xa) - b) β (xb - xa) δ pw))
+    (hND : (q2 + b2 < 0) → (mordellAllN (2 * τ) ((u0 + β * xa) - b) δ ≤ Nb))
+    (hNpD : (q2 + b2 < 0) → (Nb ≤ 2 ^ (3 * p + 3)))
+    (hgD : (q2 + b2 < 0) → (‖γ‖ ≤ 2 ^ cg))
+    (hbD : (q2 + b2 < 0) → (b ≤ 2 ^ bb))
+    (hmD : (q2 + b2 < 0) → (MomSize p (q1 + b1) (-(q2 + b2)) xa xb))
+    (hlamD : (q2 + b2 < 0) → (∀ i ∈ range b, ‖γ * bdLam τ b i‖ ≤ 2 ^ cl))
+    (h1D : (q2 + b2 < 0) → (∀ i ∈ range b, q2 + (b2 + bdA2 τ β) < 0 →
+      MomSize p (q1 + (b1 + bdA1 τ β (u0 + β * xa) xa b i)) (-(q2 + (b2 + bdA2 τ β))) xa xb))
+    (h2D : (q2 + b2 < 0) → (∀ i ∈ range b, 0 < q2 + (b2 + bdA2 τ β) →
+      MomSize p (-(q1 + (b1 + bdA1 τ β (u0 + β * xa) xa b i))) (q2 + (b2 + bdA2 τ β)) xa xb))
+    (h3D : (q2 + b2 < 0) → (∀ i ∈ range b, ¬ q2 + (b2 + bdA2 τ β) < 0 → ¬ 0 < q2 + (b2 + bdA2 τ β) →
+      MomSize p (q1 + (b1 + bdA1 τ β (u0 + β * xa) xa b i)) (-(-η)) xa xb))
+    (cwP : (0 < q2 + b2) → (CoefWin (2 * τ) (u0 + β * xb - b) (-β) (xb - xa) δ pw))
+    (hNP : (0 < q2 + b2) → (mordellAllN (2 * τ) (u0 + β * xb - b) δ ≤ Nb))
+    (hNpP : (0 < q2 + b2) → (Nb ≤ 2 ^ (3 * p + 3)))
+    (hgP : (0 < q2 + b2) → (‖γ‖ ≤ 2 ^ cg))
+    (hbP : (0 < q2 + b2) → (b ≤ 2 ^ bb))
+    (hmP : (0 < q2 + b2) → (MomSize p (-(q1 + b1)) (q2 + b2) xa xb))
+    (hlamP : (0 < q2 + b2) → (∀ i ∈ range b, ‖γ * bdLam τ b i‖ ≤ 2 ^ cl))
+    (h1P : (0 < q2 + b2) → (∀ i ∈ range b, q2 + (b2 + bdR2 τ β) < 0 →
+      MomSize p (q1 + (b1 + bdR1 τ (-β) (u0 + β * xb) xb b i)) (-(q2 + (b2 + bdR2 τ β))) xa xb))
+    (h2P : (0 < q2 + b2) → (∀ i ∈ range b, 0 < q2 + (b2 + bdR2 τ β) →
+      MomSize p (-(q1 + (b1 + bdR1 τ (-β) (u0 + β * xb) xb b i))) (q2 + (b2 + bdR2 τ β)) xa xb))
+    (h3P : (0 < q2 + b2) → (∀ i ∈ range b, ¬ q2 + (b2 + bdR2 τ β) < 0 → ¬ 0 < q2 + (b2 + bdR2 τ β) →
+      MomSize p (q1 + (b1 + bdR1 τ (-β) (u0 + β * xb) xb b i)) (-(-η)) xa xb))
+    (cwZ : (¬ q2 + b2 < 0 ∧ ¬ 0 < q2 + b2) → (CoefWin (2 * τ) (u0 + β * xa - b) (β) (xb - xa) δ pw))
+    (hNZ : (¬ q2 + b2 < 0 ∧ ¬ 0 < q2 + b2) → (mordellAllN (2 * τ) (u0 + β * xa - b) δ ≤ Nb))
+    (hNpZ : (¬ q2 + b2 < 0 ∧ ¬ 0 < q2 + b2) → (Nb ≤ 2 ^ (3 * p + 3)))
+    (hgZ : (¬ q2 + b2 < 0 ∧ ¬ 0 < q2 + b2) → (‖γ‖ ≤ 2 ^ cg))
+    (hbZ : (¬ q2 + b2 < 0 ∧ ¬ 0 < q2 + b2) → (b ≤ 2 ^ bb))
+    (hmZ : (¬ q2 + b2 < 0 ∧ ¬ 0 < q2 + b2) → (MomSize p (q1 + b1) (-(-η)) xa xb))
+    (hlamZ : (¬ q2 + b2 < 0 ∧ ¬ 0 < q2 + b2) → (∀ i ∈ range b, ‖γ * bdLam τ b i‖ ≤ 2 ^ cl))
+    (h1Z : (¬ q2 + b2 < 0 ∧ ¬ 0 < q2 + b2) → (∀ i ∈ range b, q2 + (b2 + bdA2 τ β) < 0 →
+      MomSize p (q1 + (b1 + bdA1 τ β (u0 + β * xa) xa b i)) (-(q2 + (b2 + bdA2 τ β))) xa xb))
+    (h2Z : (¬ q2 + b2 < 0 ∧ ¬ 0 < q2 + b2) → (∀ i ∈ range b, 0 < q2 + (b2 + bdA2 τ β) →
+      MomSize p (-(q1 + (b1 + bdA1 τ β (u0 + β * xa) xa b i))) (q2 + (b2 + bdA2 τ β)) xa xb))
+    (h3Z : (¬ q2 + b2 < 0 ∧ ¬ 0 < q2 + b2) → (∀ i ∈ range b, ¬ q2 + (b2 + bdA2 τ β) < 0 → ¬ 0 < q2 + (b2 + bdA2 τ β) →
+      MomSize p (q1 + (b1 + bdA1 τ β (u0 + β * xa) xa b i)) (-(-η)) xa xb)) :
+    ∃ E EA : ℝ, E ≤ 2 ^ (cg + (3 * p + 3) + (9100 + 4 * (⌈lgu δ⌉₊ + ⌈lgu (2 * τ)⌉₊) + (7700 + 5 * ⌈lgu δ⌉₊) + pw * Nb)
+        + ((3 * (3 * p + 3) + 2) * Nb + 1) + bb + (cl + (2 * (3 * p + 3) + 3)) + 1) ∧ EA ≤ 2 ^ (cg + (3 * p + 3) + (9100 + 4 * (⌈lgu δ⌉₊ + ⌈lgu (2 * τ)⌉₊) + (7700 + 5 * ⌈lgu δ⌉₊) + pw * Nb)
+        + ((3 * (3 * p + 3) + 2) * Nb + 1) + bb + (cl + (2 * (3 * p + 3) + 3)) + 1) ∧
+      CMono (fun e eA => kwinErrAll τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb e eA δ η B j R m b) E EA := by
+  refine kwinErrAll_bits τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η B j R m b _ ?_ ?_ ?_
+  · intro hg0
+    obtain ⟨E, EA, a, b', c'⟩ := kwinErrD_full τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η j R m b p pw Nb cg cl bb (cwD hg0) (hND hg0) (hNpD hg0) (hgD hg0) (hbD hg0) (hmD hg0) (hlamD hg0) (h1D hg0) (h2D hg0) (h3D hg0)
+    exact ⟨E, EA, a, b', c'⟩
+  · intro hg0
+    obtain ⟨E, EA, a, b', c'⟩ := kwinErrP_full τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η j R m b p pw Nb cg cl bb (cwP hg0) (hNP hg0) (hNpP hg0) (hgP hg0) (hbP hg0) (hmP hg0) (hlamP hg0) (h1P hg0) (h2P hg0) (h3P hg0)
+    exact ⟨E, EA, a, b', c'⟩
+  · intro hz1 hz2
+    obtain ⟨E, EA, a, b', c'⟩ := kwinErrZ_full τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η B j R m b p pw Nb cg cl bb (cwZ ⟨hz1, hz2⟩) (hNZ ⟨hz1, hz2⟩) (hNpZ ⟨hz1, hz2⟩) (hgZ ⟨hz1, hz2⟩) (hbZ ⟨hz1, hz2⟩) (hmZ ⟨hz1, hz2⟩) (hlamZ ⟨hz1, hz2⟩) (h1Z ⟨hz1, hz2⟩) (h2Z ⟨hz1, hz2⟩) (h3Z ⟨hz1, hz2⟩)
+    exact ⟨E, EA, a, b', c'⟩
+
+/-- Dispatch (conjugate). -/
+theorem kwinErrAllc_full (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η B : ℝ) (j R m b : ℕ)
+    (p pw Nb cg cl bb : ℕ)
+    (cwD : (q2 + b2 < 0) → (CoefWin (2 * τ) (u0 + β * xa - b) (β) (xb - xa) δ pw))
+    (hND : (q2 + b2 < 0) → (mordellAllN (2 * τ) (u0 + β * xa - b) δ ≤ Nb))
+    (hNpD : (q2 + b2 < 0) → (Nb ≤ 2 ^ (3 * p + 3)))
+    (hgD : (q2 + b2 < 0) → (‖γ‖ ≤ 2 ^ cg))
+    (hbD : (q2 + b2 < 0) → (b ≤ 2 ^ bb))
+    (hmD : (q2 + b2 < 0) → (MomSize p (q1 + b1) (-(q2 + b2)) xa xb))
+    (hlamD : (q2 + b2 < 0) → (∀ i ∈ range b, ‖γ * bdLam τ b i‖ ≤ 2 ^ cl))
+    (h1D : (q2 + b2 < 0) → (∀ i ∈ range b, q2 + (b2 + -(bdA2 τ β)) < 0 →
+      MomSize p (q1 + (b1 + -(bdA1 τ β (u0 + β * xa) xa b i))) (-(q2 + (b2 + -(bdA2 τ β)))) xa xb))
+    (h2D : (q2 + b2 < 0) → (∀ i ∈ range b, 0 < q2 + (b2 + -(bdA2 τ β)) →
+      MomSize p (-(q1 + (b1 + -(bdA1 τ β (u0 + β * xa) xa b i)))) (q2 + (b2 + -(bdA2 τ β))) xa xb))
+    (h3D : (q2 + b2 < 0) → (∀ i ∈ range b, ¬ q2 + (b2 + -(bdA2 τ β)) < 0 → ¬ 0 < q2 + (b2 + -(bdA2 τ β)) →
+      MomSize p (q1 + (b1 + -(bdA1 τ β (u0 + β * xa) xa b i))) (-(-η)) xa xb))
+    (cwP : (0 < q2 + b2) → (CoefWin (2 * τ) (u0 + β * xb - b) (-β) (xb - xa) δ pw))
+    (hNP : (0 < q2 + b2) → (mordellAllN (2 * τ) (u0 + β * xb - b) δ ≤ Nb))
+    (hNpP : (0 < q2 + b2) → (Nb ≤ 2 ^ (3 * p + 3)))
+    (hgP : (0 < q2 + b2) → (‖γ‖ ≤ 2 ^ cg))
+    (hbP : (0 < q2 + b2) → (b ≤ 2 ^ bb))
+    (hmP : (0 < q2 + b2) → (MomSize p (-(q1 + b1)) (q2 + b2) xa xb))
+    (hlamP : (0 < q2 + b2) → (∀ i ∈ range b, ‖γ * bdLam τ b i‖ ≤ 2 ^ cl))
+    (h1P : (0 < q2 + b2) → (∀ i ∈ range b, q2 + (b2 + -(bdR2 τ β)) < 0 →
+      MomSize p (q1 + (b1 + -(bdR1 τ (-β) (u0 + β * xb) xb b i))) (-(q2 + (b2 + -(bdR2 τ β)))) xa xb))
+    (h2P : (0 < q2 + b2) → (∀ i ∈ range b, 0 < q2 + (b2 + -(bdR2 τ β)) →
+      MomSize p (-(q1 + (b1 + -(bdR1 τ (-β) (u0 + β * xb) xb b i)))) (q2 + (b2 + -(bdR2 τ β))) xa xb))
+    (h3P : (0 < q2 + b2) → (∀ i ∈ range b, ¬ q2 + (b2 + -(bdR2 τ β)) < 0 → ¬ 0 < q2 + (b2 + -(bdR2 τ β)) →
+      MomSize p (q1 + (b1 + -(bdR1 τ (-β) (u0 + β * xb) xb b i))) (-(-η)) xa xb))
+    (cwZ : (¬ q2 + b2 < 0 ∧ ¬ 0 < q2 + b2) → (CoefWin (2 * τ) (u0 + β * xa - b) (β) (xb - xa) δ pw))
+    (hNZ : (¬ q2 + b2 < 0 ∧ ¬ 0 < q2 + b2) → (mordellAllN (2 * τ) (u0 + β * xa - b) δ ≤ Nb))
+    (hNpZ : (¬ q2 + b2 < 0 ∧ ¬ 0 < q2 + b2) → (Nb ≤ 2 ^ (3 * p + 3)))
+    (hgZ : (¬ q2 + b2 < 0 ∧ ¬ 0 < q2 + b2) → (‖γ‖ ≤ 2 ^ cg))
+    (hbZ : (¬ q2 + b2 < 0 ∧ ¬ 0 < q2 + b2) → (b ≤ 2 ^ bb))
+    (hmZ : (¬ q2 + b2 < 0 ∧ ¬ 0 < q2 + b2) → (MomSize p (q1 + b1) (-(-η)) xa xb))
+    (hlamZ : (¬ q2 + b2 < 0 ∧ ¬ 0 < q2 + b2) → (∀ i ∈ range b, ‖γ * bdLam τ b i‖ ≤ 2 ^ cl))
+    (h1Z : (¬ q2 + b2 < 0 ∧ ¬ 0 < q2 + b2) → (∀ i ∈ range b, q2 + (b2 + -(bdA2 τ β)) < 0 →
+      MomSize p (q1 + (b1 + -(bdA1 τ β (u0 + β * xa) xa b i))) (-(q2 + (b2 + -(bdA2 τ β)))) xa xb))
+    (h2Z : (¬ q2 + b2 < 0 ∧ ¬ 0 < q2 + b2) → (∀ i ∈ range b, 0 < q2 + (b2 + -(bdA2 τ β)) →
+      MomSize p (-(q1 + (b1 + -(bdA1 τ β (u0 + β * xa) xa b i)))) (q2 + (b2 + -(bdA2 τ β))) xa xb))
+    (h3Z : (¬ q2 + b2 < 0 ∧ ¬ 0 < q2 + b2) → (∀ i ∈ range b, ¬ q2 + (b2 + -(bdA2 τ β)) < 0 → ¬ 0 < q2 + (b2 + -(bdA2 τ β)) →
+      MomSize p (q1 + (b1 + -(bdA1 τ β (u0 + β * xa) xa b i))) (-(-η)) xa xb)) :
+    ∃ E EA : ℝ, E ≤ 2 ^ (cg + (3 * p + 3) + (9100 + 4 * (⌈lgu δ⌉₊ + ⌈lgu (2 * τ)⌉₊) + (7700 + 5 * ⌈lgu δ⌉₊) + pw * Nb)
+        + ((3 * (3 * p + 3) + 2) * Nb + 1) + bb + (cl + (2 * (3 * p + 3) + 3)) + 1) ∧ EA ≤ 2 ^ (cg + (3 * p + 3) + (9100 + 4 * (⌈lgu δ⌉₊ + ⌈lgu (2 * τ)⌉₊) + (7700 + 5 * ⌈lgu δ⌉₊) + pw * Nb)
+        + ((3 * (3 * p + 3) + 2) * Nb + 1) + bb + (cl + (2 * (3 * p + 3) + 3)) + 1) ∧
+      CMono (fun e eA => kwinErrAllc τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb e eA δ η B j R m b) E EA := by
+  refine kwinErrAllc_bits τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η B j R m b _ ?_ ?_ ?_
+  · intro hg0
+    obtain ⟨E, EA, a, b', c'⟩ := kwinErrDc_full τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η j R m b p pw Nb cg cl bb (cwD hg0) (hND hg0) (hNpD hg0) (hgD hg0) (hbD hg0) (hmD hg0) (hlamD hg0) (h1D hg0) (h2D hg0) (h3D hg0)
+    exact ⟨E, EA, a, b', c'⟩
+  · intro hg0
+    obtain ⟨E, EA, a, b', c'⟩ := kwinErrPc_full τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η j R m b p pw Nb cg cl bb (cwP hg0) (hNP hg0) (hNpP hg0) (hgP hg0) (hbP hg0) (hmP hg0) (hlamP hg0) (h1P hg0) (h2P hg0) (h3P hg0)
+    exact ⟨E, EA, a, b', c'⟩
+  · intro hz1 hz2
+    obtain ⟨E, EA, a, b', c'⟩ := kwinErrZc_full τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η B j R m b p pw Nb cg cl bb (cwZ ⟨hz1, hz2⟩) (hNZ ⟨hz1, hz2⟩) (hNpZ ⟨hz1, hz2⟩) (hgZ ⟨hz1, hz2⟩) (hbZ ⟨hz1, hz2⟩) (hmZ ⟨hz1, hz2⟩) (hlamZ ⟨hz1, hz2⟩) (h1Z ⟨hz1, hz2⟩) (h2Z ⟨hz1, hz2⟩) (h3Z ⟨hz1, hz2⟩)
+    exact ⟨E, EA, a, b', c'⟩
+
 /-- Leaf condition for the whole schedule: every level and both terms. -/
 def SchedLeafOK (T cnt : ℕ) (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa xb δ η : ℝ) (j R m : ℕ) : Prop :=
   ∀ l ∈ range L,
