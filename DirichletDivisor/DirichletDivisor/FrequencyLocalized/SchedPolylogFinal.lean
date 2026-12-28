@@ -50,5 +50,47 @@ theorem schedOps_polylog (L W N Nd nr : ℕ) (P σ δ : ℝ) (hσ : 0 < σ) (hσ
     (Nat.cast_le.2 hD).trans (mordellNmax_le_w σ δ hσ hσ1 hδ)
   exact schedOps_win_le L W N Nd nr P _ _ hP hDb (nr_le_nrPoly σ δ hσ hσ1 hδ nr hR)
 
+theorem nrPoly_mono {a b : ℝ} (ha : 0 ≤ a) (h : a ≤ b) : nrPoly a ≤ nrPoly b := by
+  unfold nrPoly; gcongr
+
+/-- **Polylog schedule ops with explicit bit size.** At `σ = 1/n0`, `δ = remParDelta`, the op count
+is bounded by the polynomial with `w ≤ Wb := (ℓ + k(j+1) + p + R + t + 5) + R`. -/
+theorem schedOps_polylog_bits (s0 : RecipState) (n0 L W N Nd nr : ℕ) (K xa xb : ℝ) (j : ℕ) (T P : ℝ)
+    (hT : 0 < T) (hK : 0 ≤ K) (hxab : xa ≤ xb) (hL : 0 < schedLens s0 n0 L)
+    (R k p ℓ t : ℕ) (hn0 : 1 ≤ n0) (hn0R : n0 ≤ 2 ^ R) (hKk : K ≤ 2 ^ k)
+    (hxa : |xa| ≤ 2 ^ p) (hxb : |xb| ≤ 2 ^ p) (hLℓ : L ≤ 2 ^ ℓ) (hTt : 1 / T ≤ 2 ^ t)
+    (hd1 : remParDelta s0 n0 L K xa xb j T ≤ 1)
+    (hP : ((W * N : ℕ) : ℝ) ≤ P)
+    (hD : Nd ≤ mordellNmax (1 / (n0 : ℝ)) (remParDelta s0 n0 L K xa xb j T))
+    (hR : nr ≤ max (oracleNodeTerms (1 / (n0 : ℝ) / 2) (remParDelta s0 n0 L K xa xb j T))
+      (edgeNodeTerms (1 / (n0 : ℝ)) (remParDelta s0 n0 L K xa xb j T) *
+        edgeQuadStar (1 / (n0 : ℝ)) (remParDelta s0 n0 L K xa xb j T))) :
+    (schedOps L W N Nd nr : ℝ) ≤
+      2 * L * (P * (200000 * (((ℓ + k * (j + 1) + p + R + t + 5 : ℕ) : ℝ) + R + 1) *
+        (20 * (nrPoly (((ℓ + k * (j + 1) + p + R + t + 5 : ℕ) : ℝ) + R) + 1) + 44) + 10) + 10) + 10 := by
+  have hn0r : (1 : ℝ) ≤ n0 := by exact_mod_cast hn0
+  have hn0pos : (0 : ℝ) < n0 := by linarith
+  have hσ : 0 < 1 / (n0 : ℝ) := by positivity
+  have hσ1 : 1 / (n0 : ℝ) ≤ 1 := div_le_one_of_le₀ hn0r hn0pos.le
+  have hδpos : 0 < remParDelta s0 n0 L K xa xb j T := by unfold remParDelta; positivity
+  have hb := remParDelta_bits s0 n0 L K xa xb j T hT hK hxab hL R k p ℓ t hn0 hn0R hKk hxa hxb hLℓ hTt
+  have hlδ : lgu (remParDelta s0 n0 L K xa xb j T) ≤ ((ℓ + k * (j + 1) + p + R + t + 5 : ℕ) : ℝ) :=
+    lgu_le_of_inv _ hδpos _ hb
+  have hlσ : lgu (1 / (n0 : ℝ)) ≤ R := by
+    apply lgu_le_of_inv _ hσ
+    simpa using (show (n0 : ℝ) ≤ 2 ^ R by exact_mod_cast hn0R)
+  have hmain := schedOps_polylog L W N Nd nr P _ _ hσ hσ1 hδpos hP hD hR
+  have hw0 : 0 ≤ lgu (remParDelta s0 n0 L K xa xb j T) + lgu (1 / (n0 : ℝ)) :=
+    add_nonneg (lgu_nonneg _) (lgu_nonneg _)
+  have hwb : lgu (remParDelta s0 n0 L K xa xb j T) + lgu (1 / (n0 : ℝ)) ≤
+      ((ℓ + k * (j + 1) + p + R + t + 5 : ℕ) : ℝ) + R := by linarith
+  have hnp := nrPoly_mono hw0 hwb
+  have hP0 : 0 ≤ P := le_trans (Nat.cast_nonneg _) hP
+  refine hmain.trans ?_
+  have hL0 : (0 : ℝ) ≤ L := Nat.cast_nonneg _
+  have hnn : 0 ≤ nrPoly (lgu (remParDelta s0 n0 L K xa xb j T) + lgu (1 / (n0 : ℝ))) := by
+    unfold nrPoly; positivity
+  gcongr
+
 end ThreeTen
 end DirichletDivisor
