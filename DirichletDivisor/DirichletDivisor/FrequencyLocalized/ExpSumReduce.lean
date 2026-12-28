@@ -61,5 +61,24 @@ theorem expSum_weight_replace (M : ℕ) (w : ℕ → ℂ) (Q : Polynomial ℂ) (
         rw [he, mul_one]; exact h k hk
     _ = ((M : ℝ) + 1) * δ := by simp
 
+/-- **Bulk/tail split** (Hiary §4.3): dropping the terms outside `[a, b)` costs at most
+`(a + (M + 1 − b))` times the bound `B` on the dropped terms. -/
+theorem sum_bulk_tail (M a b : ℕ) (hab : a ≤ b) (hbM : b ≤ M + 1) (t : ℕ → ℂ) (B : ℝ) (hB0 : 0 ≤ B)
+    (hB : ∀ k ∈ Finset.range (M + 1), k ∉ Finset.Ico a b → ‖t k‖ ≤ B) :
+    ‖∑ k ∈ Finset.range (M + 1), t k - ∑ k ∈ Finset.Ico a b, t k‖ ≤ ((a + (M + 1 - b) : ℕ) : ℝ) * B := by
+  have hsub : Finset.Ico a b ⊆ Finset.range (M + 1) := by
+    intro k hk; rw [Finset.mem_Ico] at hk; rw [Finset.mem_range]; omega
+  rw [← Finset.sum_sdiff hsub, add_sub_cancel_right]
+  refine (norm_sum_le _ _).trans ?_
+  calc ∑ k ∈ Finset.range (M + 1) \ Finset.Ico a b, ‖t k‖
+      ≤ ∑ _k ∈ Finset.range (M + 1) \ Finset.Ico a b, B :=
+        Finset.sum_le_sum fun k hk => by
+          rw [Finset.mem_sdiff] at hk; exact hB k hk.1 hk.2
+    _ = ((Finset.range (M + 1) \ Finset.Ico a b).card : ℝ) * B := by simp
+    _ = ((a + (M + 1 - b) : ℕ) : ℝ) * B := by
+        congr 2
+        rw [Finset.card_sdiff_of_subset hsub, Finset.card_range, Nat.card_Ico]
+        omega
+
 end ThreeTen
 end DirichletDivisor
