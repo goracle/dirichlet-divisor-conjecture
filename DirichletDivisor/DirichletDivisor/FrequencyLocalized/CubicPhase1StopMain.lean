@@ -306,5 +306,68 @@ theorem phase1_stop_value_neg (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 : ℝ) (hα
     exact phase1_stop_theta_near_neg n0 hn0 a0 αG b0 hα B hB Λ c₀ R 1 j m hΛ hc hmR (not_lt.1 hlt) hcN
       ε ξ hε0 hε1 hξ cc
 
+/-- The decoupled quadratic factor is the theta factor with `αG = -1`. -/
+theorem quadSumF_fun_eq_thetaG0 (n0 : ℕ) (a b : ℝ) :
+    (fun x : ℝ => quadSumF n0 a b x) = thetaG0 n0 a (-1) b := by
+  funext x
+  rw [quadSumF_eq_thetaSum]
+  unfold thetaG0
+  congr 1
+  ring
+
+/-- **Level-0 decomposition (c2).**  The power-of-two cubic sum is the level-0 edge plus the level-0
+main term of Phase 1, with `G₀ = thetaG0 (2^R) a (-1) b`. -/
+theorem cubicSumW_eq_phase1_zero (R j : ℕ) (a b c : ℝ) :
+    cubicSumW (2 ^ R) j a b c =
+      phase1Edge (thetaG0 (2 ^ R) a (-1) b) R 1 j c 0 +
+        phase1Main (thetaG0 (2 ^ R) a (-1) b) R 1 j c 0 := by
+  rw [cubic_decouple_split]
+  have hG : (fun x : ℝ => quadSumF (2 ^ R) a b x) = thetaG0 (2 ^ R) a (-1) b :=
+    quadSumF_fun_eq_thetaG0 _ a b
+  unfold decoupleIntegrand phase1Edge phase1Main cubicS phase1G
+  simp only [pow_zero, div_one, Nat.sub_zero, mul_one]
+  have hfun : ∀ x : ℝ, quadSumF (2 ^ R) a b x = thetaG0 (2 ^ R) a (-1) b x := fun x =>
+    congrFun hG x
+  simp_rw [hfun]
+  ring
+
+/-- **Level-0 edge error (c2).**  For block length `2^R ≥ Λ ≥ 96` and `c · 4^R ≤ 2/Λ`, the level-0
+edge `phase1Edge … 0` is approximated in EM form exactly as at a level. -/
+theorem phase1_edge0_error (G₀ : ℝ → ℂ) (hG : Continuous G₀) (B : ℝ)
+    (hB : ∀ x, ‖G₀ x‖ ≤ B) (Λ c : ℝ) (R j : ℕ) (hΛ : 96 ≤ Λ) (hc : 0 ≤ c)
+    (hN : Λ ≤ (2 : ℝ) ^ R) (hcN : c * ((2 : ℝ) ^ R) ^ 2 ≤ 2 / Λ) :
+    ∃ K : ℕ, 2 ^ R = K + 1 ∧ 4 ≤ K ∧
+      ∀ (ε : ℝ) (hε0 : 0 < ε) (hε1 : ε < Real.exp (-1)) (M : ℕ) (hM1 : 1 ≤ M)
+        (hM : 8 * Real.log ((K : ℝ) / ε) ≤ (M : ℝ)) (hΛ' : 4 * (M : ℝ) + j ≤ (K : ℝ) / 4)
+        (η δ : ℝ) (T₁ T₃ : ℝ → ℕ → ℂ) (L₁ L₃ : ℂ)
+        (hT10 : ∀ l ≤ 2 * M, ‖T₁ 0 l - l53G (phase1G G₀ 0) l 0 (-1 / 2) (-1 / 4)‖ ≤ η)
+        (hT1K : ∀ l ≤ 2 * M,
+          ‖T₁ (K : ℝ) l - l53G (phase1G G₀ 0) l (K : ℝ) (-1 / 2) (-1 / 4)‖ ≤ η)
+        (hL1 : ‖L₁ - ∫ x in (-1 / 2 : ℝ)..(-1 / 4), phase1G G₀ 0 x *
+          (∫ y in (0 : ℝ)..(K : ℝ), cubicIntegrand K j x c y)‖ ≤ δ)
+        (hT30 : ∀ l ≤ 2 * M, ‖T₃ 0 l - l53G (phase1G G₀ 0) l 0 (1 / 4) (1 / 2)‖ ≤ η)
+        (hT3K : ∀ l ≤ 2 * M,
+          ‖T₃ (K : ℝ) l - l53G (phase1G G₀ 0) l (K : ℝ) (1 / 4) (1 / 2)‖ ≤ η)
+        (hL3 : ‖L₃ - ∫ x in (1 / 4 : ℝ)..(1 / 2), phase1G G₀ 0 x *
+          (∫ y in (0 : ℝ)..(K : ℝ), cubicIntegrand K j x c y)‖ ≤ δ),
+        ‖((K : ℂ) ^ j)⁻¹ * phase1Edge G₀ R 1 j c 0 -
+            ((L₁ + cubicEndpointsApprox K j M c T₁) +
+              (L₃ + cubicEndpointsApprox K j M c T₃))‖ ≤
+          2 * (B * ε * (1 / 4) + η * cubicEndpointsWeight K j M c + δ) := by
+  have hN' : Λ ≤ phase1N (((2 ^ R * 1 : ℕ)) : ℝ) 0 := by
+    unfold phase1N; push_cast; simpa using hN
+  have hcN' : phase1c c 0 * phase1N (((2 ^ R * 1 : ℕ)) : ℝ) 0 ^ 2 ≤ 2 / Λ := by
+    unfold phase1c phase1N; push_cast; simpa using hcN
+  obtain ⟨K, hlen, h4, hcK⟩ := phase1_stop_len_cond Λ c R 1 0 hΛ hc (Nat.zero_le _) hN' hcN'
+  refine ⟨K, by simpa using hlen, h4, fun ε hε0 hε1 M hM1 hM hΛ' η δ T₁ T₃ L₁ L₃ hT10 hT1K hL1 hT30 hT3K hL3 => ?_⟩
+  simp only [pow_zero, one_mul] at hcK
+  have := phase1_edge_error (phase1G G₀ 0) (phase1G_continuous G₀ hG 0) B
+    (fun x _ => phase1G_norm_le G₀ B hB 0 x) K j h4 c hcK hε0 hε1 hM1 hM hΛ' η δ
+    T₁ T₃ L₁ L₃ hT10 hT1K hL1 hT30 hT3K hL3
+  unfold phase1Edge
+  have hl : 2 ^ (R - 0) * 1 = K + 1 := hlen
+  rw [hl]
+  simpa using this
+
 end ThreeTen
 end DirichletDivisor
