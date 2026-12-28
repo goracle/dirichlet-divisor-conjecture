@@ -6,6 +6,7 @@ public import DirichletDivisor.FrequencyLocalized.CubicPhase1Piece
 public import DirichletDivisor.FrequencyLocalized.CubicPhase1Params
 public import DirichletDivisor.FrequencyLocalized.QuadPhase1Hand
 public import DirichletDivisor.FrequencyLocalized.QuadPhase1TableForm
+public import DirichletDivisor.FrequencyLocalized.CubicPhase1Stop2
 
 @[expose] public section
 
@@ -116,6 +117,130 @@ theorem phase1_stop_theta_near (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 : ℝ) (h�
     (fun l _ => by rw [norm_sub_rev]; simpa using hacc 0 l)
     (fun l _ => by rw [norm_sub_rev]; simpa using hacc (K : ℝ) l) hL
   linarith
+
+/-- **Stop dispatch for `K = 2^R`** (block length `s = 1`): the least stop level `m ≤ R` together with
+minimality (`hmin` for all earlier levels), the stop disjunction and `c_m N_m² ≤ 2/Λ`. -/
+theorem phase1_stop_dispatch (Λ c₀ : ℝ) (R : ℕ) (hΛ : 1 < Λ) (hc : 0 ≤ c₀)
+    (h0 : c₀ * ((2 : ℝ) ^ R) ^ 2 ≤ 1 / Λ) :
+    ∃ m ≤ R, (∀ i < m, ¬(phase1N (((2 ^ R * 1 : ℕ)) : ℝ) i < Λ ∨
+        1 / Λ < phase1c c₀ i * phase1N (((2 ^ R * 1 : ℕ)) : ℝ) i ^ 2)) ∧
+      (phase1N (((2 ^ R * 1 : ℕ)) : ℝ) m < Λ ∨
+        1 / Λ < phase1c c₀ m * phase1N (((2 ^ R * 1 : ℕ)) : ℝ) m ^ 2) ∧
+      phase1c c₀ m * phase1N (((2 ^ R * 1 : ℕ)) : ℝ) m ^ 2 ≤ 2 / Λ := by
+  classical
+  have hK : (((2 ^ R * 1 : ℕ)) : ℝ) = (2 : ℝ) ^ R := by push_cast; ring
+  rw [hK]
+  set K : ℝ := (2 : ℝ) ^ R with hKdef
+  let P : ℕ → Prop := fun m => phase1N K m < Λ ∨ 1 / Λ < phase1c c₀ m * phase1N K m ^ 2
+  have hPR : P R := by
+    left
+    unfold phase1N
+    rw [hKdef, div_self (by positivity)]
+    exact hΛ
+  have hex : ∃ m, P m := ⟨R, hPR⟩
+  refine ⟨Nat.find hex, Nat.find_min' hex hPR, fun i hi => Nat.find_min hex hi,
+    Nat.find_spec hex, ?_⟩
+  have hΛ0 : 0 < Λ := by linarith
+  rcases Nat.eq_zero_or_pos (Nat.find hex) with h | h
+  · rw [h, phase1_cN_sq]
+    simp only [pow_zero, one_mul]
+    have : (0 : ℝ) ≤ 1 / Λ := by positivity
+    have h2 : 1 / Λ ≤ 2 / Λ := by gcongr; norm_num
+    linarith
+  · have hmin := Nat.find_min hex (show Nat.find hex - 1 < Nat.find hex by omega)
+    simp only [P, not_or, not_lt] at hmin
+    obtain ⟨_, hle⟩ := hmin
+    rw [phase1_cN_sq] at hle ⊢
+    have e : (2 : ℝ) ^ Nat.find hex = 2 * 2 ^ (Nat.find hex - 1) := by
+      rw [← pow_succ']; congr 1; omega
+    rw [e]
+    have : 2 * 2 ^ (Nat.find hex - 1) * c₀ * K ^ 2 = 2 * (2 ^ (Nat.find hex - 1) * c₀ * K ^ 2) := by
+      ring
+    rw [this, show 2 / Λ = 2 * (1 / Λ) by ring]
+    linarith
+
+/-- Closed form of `∫_{-1/4}^{1/4} e(t x) dx` (zero frequency gives `1/2`). -/
+noncomputable def halfSinc (t : ℝ) : ℂ :=
+  if t = 0 then 1 / 2 else (unitPhase (t / 4) - unitPhase (-t / 4)) / (2 * Real.pi * Complex.I * t)
+
+theorem integral_unitPhase_mul (t : ℝ) :
+    (∫ x in (-1 / 4 : ℝ)..(1 / 4), unitPhase (t * x)) = halfSinc t := by
+  unfold halfSinc
+  split_ifs with h
+  · subst h; simp [unitPhase]; norm_num
+  · have hc : (2 * Real.pi * Complex.I * (t : ℂ)) ≠ 0 := by
+      have : (t : ℂ) ≠ 0 := by exact_mod_cast h
+      simp [Real.pi_ne_zero, Complex.I_ne_zero, this]
+    have e : ∀ x : ℝ, unitPhase (t * x) = Complex.exp ((2 * Real.pi * Complex.I * (t : ℂ)) * (x : ℂ)) := by
+      intro x; unfold unitPhase; push_cast; ring_nf
+    simp_rw [e]
+    rw [integral_exp_mul_complex hc]
+    unfold unitPhase
+    push_cast
+    congr 2 <;> ring_nf
+
+/-- **Boundary stop for the theta sum, exact closed form.**  Every term is an integral of a pure
+exponential, so `phase1Main i` equals an explicit finite sum of `halfSinc` values: no evaluator,
+no error. -/
+theorem phase1_main_theta_closed (n0 : ℕ) (a0 αG b0 c₀ : ℝ) (R s j i : ℕ) :
+    phase1Main (thetaG0 n0 a0 αG b0) R s j c₀ i =
+      ∑ k ∈ Finset.range (2 ^ (R - i) * s), ((k : ℕ) : ℂ) ^ j * unitPhase (8 ^ i * c₀ * (k : ℝ) ^ 3) *
+        ∑ m ∈ Finset.range n0, unitPhase (a0 * (m : ℝ) + b0 * (m : ℝ) ^ 2) *
+          halfSinc (αG / 2 ^ i * (m : ℝ) + (k : ℝ)) := by
+  have hG : Continuous (thetaG0 n0 a0 αG b0) := by
+    unfold thetaG0; exact thetaSum_affine_continuous _ _ _ _
+  rw [phase1_main_expand _ hG]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  congr 1
+  have h1 : ∀ x : ℝ, phase1G (thetaG0 n0 a0 αG b0) i x * unitPhase ((k : ℝ) * x) =
+      ∑ m ∈ Finset.range n0, unitPhase (a0 * (m : ℝ) + b0 * (m : ℝ) ^ 2) *
+        unitPhase ((αG / 2 ^ i * (m : ℝ) + (k : ℝ)) * x) := by
+    intro x
+    rw [phase1G_theta]
+    unfold thetaSum phase1State
+    simp only
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun m _ => ?_
+    rw [← unitPhase_add, ← unitPhase_add]
+    congr 1
+    ring
+  simp_rw [h1]
+  rw [intervalIntegral.integral_finsetSum]
+  · refine Finset.sum_congr rfl fun m _ => ?_
+    rw [intervalIntegral.integral_const_mul, integral_unitPhase_mul]
+  · intro m _
+    exact (continuous_const.mul (unitPhase_continuous.comp
+      (continuous_const.mul continuous_id))).intervalIntegrable _ _
+
+/-- **Stop-level value for the theta sum (part (b) closed).**  For block length `2^R` and
+`c₀ 4^R ≤ 1/Λ`, `Λ ≥ 96`, there is a stop level `m ≤ R` with the minimality hypothesis `hmin`
+(so levels `< m` fall under `phase1_total_explicit`) and either an exact closed form (boundary stop
+`N_m < Λ`) or the EM-form value with near-evaluator table and lead (`N_m ≥ Λ`). -/
+theorem phase1_stop_value (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 : ℝ) (hα : 0 < αG) (B : ℝ)
+    (hB : ∀ x, ‖thetaG0 n0 a0 αG b0 x‖ ≤ B) (Λ c₀ : ℝ) (R j : ℕ) (hΛ : 96 ≤ Λ) (hc : 0 ≤ c₀)
+    (h0 : c₀ * ((2 : ℝ) ^ R) ^ 2 ≤ 1 / Λ) (ε ξ : ℝ) (hε0 : 0 < ε) (hε1 : ε < Real.exp (-1))
+    (hξ : 0 < ξ) (cc : ℕ) :
+    ∃ m ≤ R, (∀ i < m, ¬(phase1N (((2 ^ R * 1 : ℕ)) : ℝ) i < Λ ∨
+        1 / Λ < phase1c c₀ i * phase1N (((2 ^ R * 1 : ℕ)) : ℝ) i ^ 2)) ∧
+      ((phase1N (((2 ^ R * 1 : ℕ)) : ℝ) m < Λ ∧
+        phase1Main (thetaG0 n0 a0 αG b0) R 1 j c₀ m =
+          ∑ k ∈ Finset.range (2 ^ (R - m) * 1), ((k : ℕ) : ℂ) ^ j *
+            unitPhase (8 ^ m * c₀ * (k : ℝ) ^ 3) *
+            ∑ q ∈ Finset.range n0, unitPhase (a0 * (q : ℝ) + b0 * (q : ℝ) ^ 2) *
+              halfSinc (αG / 2 ^ m * (q : ℝ) + (k : ℝ))) ∨
+       (Λ ≤ phase1N (((2 ^ R * 1 : ℕ)) : ℝ) m ∧
+        ∃ K : ℕ, 2 ^ (R - m) * 1 = K + 1 ∧ 4 ≤ K ∧
+          (32 * Real.log ((K : ℝ) / ε) + 8 + j ≤ (K : ℝ) / 4 →
+            ∃ (M : ℕ) (T : ℝ → ℕ → ℂ) (L : ℂ),
+              ‖((K : ℂ) ^ j)⁻¹ * phase1Main (thetaG0 n0 a0 αG b0) R 1 j c₀ m -
+                  (L + cubicEndpointsApprox K j M (8 ^ m * c₀) T)‖ ≤ B * ε * (1 / 2) + ξ / 2))) := by
+  obtain ⟨m, hmR, hmin, hstop, hcN⟩ := phase1_stop_dispatch Λ c₀ R (by linarith) hc h0
+  refine ⟨m, hmR, hmin, ?_⟩
+  by_cases hlt : phase1N (((2 ^ R * 1 : ℕ)) : ℝ) m < Λ
+  · exact Or.inl ⟨hlt, phase1_main_theta_closed n0 a0 αG b0 c₀ R 1 j m⟩
+  · refine Or.inr ⟨not_lt.1 hlt, ?_⟩
+    exact phase1_stop_theta_near n0 hn0 a0 αG b0 hα B hB Λ c₀ R 1 j m hΛ hc hmR (not_lt.1 hlt) hcN
+      ε ξ hε0 hε1 hξ cc
 
 end ThreeTen
 end DirichletDivisor
