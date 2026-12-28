@@ -1,4 +1,5 @@
 import DirichletDivisor.FrequencyLocalized.QuadXMomentExplicit
+import DirichletDivisor.FrequencyLocalized.QuadXMomentValue
 
 /-!
 # Size of the moment polynomials `momAP`, `momCP`
@@ -153,6 +154,58 @@ theorem Ln_momCP_le (n : ℕ) (u v κ w : ℂ) (a k W : ℝ) (hu : ‖u‖ + ‖
       rw [norm_mul, norm_neg, norm_pow]
       exact mul_le_mul hκ (hWr i hi) (by positivity) hk)) r le_rfl
   exact h.1
+
+theorem Ln_momDP_le (n : ℕ) (u v κ : ℂ) (a k : ℝ) (hu : ‖u‖ + ‖v‖ ≤ a) (hκ : ‖κ‖ ≤ k)
+    (ha : 0 ≤ a) (hk : 0 ≤ k) (r : ℕ) :
+    Ln n (momDP u v κ r) ≤ k * (a + k * r + 1) ^ r := by
+  unfold momDP
+  have h := Ln_momP_le n u v κ 0 (C κ) (fun _ => 0) a k k r hu hκ ha hk hk (by simp [Ln]; exact hk)
+    ((Ln_C_le n κ).trans hκ) r rfl (fun i _ => by simpa [Ln] using hk) r le_rfl
+  exact h.1
+
+/-- Coefficients of the x-moment error ledger: `xmomentErr = Cε · ε + CA · εA`, with sizes bounded
+by `(a+1)(a+kr+1)^r` and `(k W^r + k)(a+kr+1)^r`, `a = (|α|+|θ|)/(2β)`, `k = 1/(4πβ)`. -/
+theorem xmomentErr_coeffs (η α β θ c K w : ℝ) (j r : ℕ) (hβ : 0 < β) (W : ℝ) (hW : 1 ≤ W)
+    (hw : |w| ≤ W) :
+    ∃ Ce CA : ℝ, 0 ≤ Ce ∧ 0 ≤ CA ∧
+      (∀ e eA, xmomentErr η α β θ c K w eA j r (fun _ => e) = Ce * e + CA * eA) ∧
+      Ce ≤ ((|α| + |θ|) / (2 * β) + 1) * ((|α| + |θ|) / (2 * β) + 1 / (4 * Real.pi * β) * r + 1) ^ r ∧
+      CA ≤ (1 / (4 * Real.pi * β) * W ^ r + 1 / (4 * Real.pi * β)) *
+        ((|α| + |θ|) / (2 * β) + 1 / (4 * Real.pi * β) * r + 1) ^ r := by
+  set u : ℂ := (α : ℂ) / (2 * (β : ℂ)) with hu
+  set v : ℂ := (-(θ : ℂ)) / (2 * (β : ℂ)) with hv
+  set κ : ℂ := 1 / (4 * (Real.pi : ℂ) * Complex.I * (β : ℂ)) with hκ
+  set a : ℝ := (|α| + |θ|) / (2 * β) with ha
+  set k : ℝ := 1 / (4 * Real.pi * β) with hk
+  have hpi := Real.pi_pos
+  have ha0 : 0 ≤ a := by positivity
+  have hk0 : 0 ≤ k := by positivity
+  have hnu : ‖u‖ + ‖v‖ ≤ a := by
+    rw [hu, hv, norm_div, norm_div, norm_neg, Complex.norm_real, Complex.norm_real]
+    have h2 : ‖(2 * (β : ℂ))‖ = 2 * β := by
+      rw [norm_mul]; simp [abs_of_pos hβ]
+    rw [h2, Real.norm_eq_abs, Real.norm_eq_abs, ha, add_div]
+  have hnκ : ‖κ‖ ≤ k := by
+    rw [hκ, norm_div, norm_one]
+    have : ‖(4 * (Real.pi : ℂ) * Complex.I * (β : ℂ))‖ = 4 * Real.pi * β := by
+      simp [norm_mul, abs_of_pos hpi, abs_of_pos hβ]
+    rw [this]
+  have hnw : ‖(w : ℂ)‖ ≤ W := by rw [Complex.norm_real, Real.norm_eq_abs]; exact hw
+  refine ⟨∑ i ∈ Finset.range (r + 1), ‖(momAP u v κ r).coeff i‖,
+    (∑ i ∈ Finset.range (r + 1), ‖(momCP u v κ (w : ℂ) r).coeff i‖) +
+      ∑ i ∈ Finset.range (r + 1), ‖(momDP u v κ r).coeff i‖,
+    Finset.sum_nonneg (fun _ _ => norm_nonneg _),
+    add_nonneg (Finset.sum_nonneg (fun _ _ => norm_nonneg _)) (Finset.sum_nonneg (fun _ _ => norm_nonneg _)),
+    ?_, ?_, ?_⟩
+  · intro e eA
+    unfold xmomentErr
+    simp only [← Finset.sum_mul]
+    ring
+  · exact Ln_momAP_le (r + 1) u v κ a k hnu hnκ ha0 hk0 r
+  · have h1 := Ln_momCP_le (r + 1) u v κ (w : ℂ) a k W hnu hnκ hnw ha0 hk0 hW r
+    have h2 := Ln_momDP_le (r + 1) u v κ a k hnu hnκ ha0 hk0 r
+    show Ln (r + 1) (momCP u v κ (w : ℂ) r) + Ln (r + 1) (momDP u v κ r) ≤ _
+    nlinarith
 
 end ThreeTen
 end DirichletDivisor
