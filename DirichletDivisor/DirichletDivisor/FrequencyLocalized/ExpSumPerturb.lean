@@ -121,5 +121,44 @@ theorem expSum_polyweight (M l S : ℕ) (β : ℕ → ℝ) (Q : Polynomial ℝ) 
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [← Finset.mul_sum, expPolySum_unfold M (l + j) S β hM]
 
+/-- `e(x) − e(y)` is at most `2π |x − y|`. -/
+theorem norm_e_sub_e (x y : ℝ) :
+    ‖Complex.exp (2 * Real.pi * Complex.I * (x : ℂ)) - Complex.exp (2 * Real.pi * Complex.I * (y : ℂ))‖ ≤
+      2 * Real.pi * |x - y| := by
+  have h := Real.norm_exp_I_mul_ofReal_sub_one_le (x := 2 * Real.pi * (x - y))
+  have e : Complex.exp (2 * Real.pi * Complex.I * (x : ℂ)) - Complex.exp (2 * Real.pi * Complex.I * (y : ℂ)) =
+      Complex.exp (2 * Real.pi * Complex.I * (y : ℂ)) *
+        (Complex.exp (Complex.I * ((2 * Real.pi * (x - y) : ℝ) : ℂ)) - 1) := by
+    rw [mul_sub, ← Complex.exp_add, mul_one]
+    congr 2; push_cast; ring
+  have hy : ‖Complex.exp (2 * Real.pi * Complex.I * (y : ℂ))‖ = 1 := by
+    rw [show (2 * Real.pi * Complex.I * (y : ℂ)) = ((2 * Real.pi * y : ℝ) : ℂ) * Complex.I by
+      push_cast; ring]
+    exact Complex.norm_exp_ofReal_mul_I _
+  rw [e, norm_mul, hy, one_mul]
+  refine h.trans ?_
+  rw [Real.norm_eq_abs, abs_mul, abs_of_pos (by positivity : (0:ℝ) < 2 * Real.pi)]
+
+/-- Replacing the phase `f` by `p` with `|f − p| ≤ ε` on `0 ≤ k ≤ M` costs `(M+1) M^l 2π ε`. -/
+theorem expSum_phase_replace (M l : ℕ) (P f p : ℕ → ℝ) (ε : ℝ)
+    (h : ∀ k ∈ Finset.range (M + 1), |f k - p k| ≤ ε) :
+    ‖∑ k ∈ Finset.range (M + 1), (k : ℂ) ^ l * Complex.exp (2 * Real.pi * Complex.I * ((P k + f k : ℝ) : ℂ)) -
+      ∑ k ∈ Finset.range (M + 1), (k : ℂ) ^ l * Complex.exp (2 * Real.pi * Complex.I * ((P k + p k : ℝ) : ℂ))‖ ≤
+      ((M : ℝ) + 1) * (M : ℝ) ^ l * (2 * Real.pi * ε) := by
+  rw [← Finset.sum_sub_distrib]
+  refine (norm_sum_le _ _).trans ?_
+  have hk : ∀ k ∈ Finset.range (M + 1), ‖(k : ℂ) ^ l * Complex.exp (2 * Real.pi * Complex.I * ((P k + f k : ℝ) : ℂ)) -
+      (k : ℂ) ^ l * Complex.exp (2 * Real.pi * Complex.I * ((P k + p k : ℝ) : ℂ))‖ ≤
+      (M : ℝ) ^ l * (2 * Real.pi * ε) := by
+    intro k hk
+    have hkle : (k : ℝ) ≤ M := by exact_mod_cast Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)
+    rw [← mul_sub, norm_mul, norm_pow, Complex.norm_natCast]
+    refine mul_le_mul (pow_le_pow_left₀ (Nat.cast_nonneg _) hkle l) ?_ (norm_nonneg _) (by positivity)
+    refine (norm_e_sub_e _ _).trans ?_
+    have : |P k + f k - (P k + p k)| ≤ ε := by rw [add_sub_add_left_eq_sub]; exact h k hk
+    nlinarith [Real.pi_pos]
+  calc _ ≤ ∑ k ∈ Finset.range (M + 1), (M : ℝ) ^ l * (2 * Real.pi * ε) := Finset.sum_le_sum hk
+    _ = _ := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]; push_cast; ring
+
 end ThreeTen
 end DirichletDivisor

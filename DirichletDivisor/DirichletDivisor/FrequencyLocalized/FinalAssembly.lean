@@ -477,6 +477,49 @@ theorem lowMid_env (C : ℕ) (FL : LowEvaluatorFamily C) (FM : MidEvaluatorFamil
           add_le_add (mul_le_mul_of_nonneg_left h3 hK1) (mul_le_mul_of_nonneg_left h4 hK2)
       _ = _ := by ring
 
+/-! ### High band: the certificate at the common parameters -/
+
+/-- The high-band target: small columns `a < X₀` through `splineBernS`, plus the large-column
+band harmonic sums over `X₀ ≤ a ≤ Y`, at the common parameters.  This is exactly the object the
+certificate approximates. -/
+noncomputable def highTarget (N : ℕ) : ℝ :=
+  ((-2 * Real.pi ^ 2) * (splineBernS 0 1 N (paramX0 N - 1) : ℝ)) +
+    ∑ a ∈ Finset.Icc (paramX0 N) (paramY N),
+      ∑ j ∈ Finset.range (highBandFiniteBandCount N),
+        highBandColumnBandHarmonicSum N a (paramH N) j
+
+/-- **High regime at the common parameters** (`A = X₀`, `Y`, `H = N^{1/15}`).  The only premise is
+the external single-call `minFac` machine (`HighBandMinFacMachine`, `HighBandSubexponentialBitTime`),
+to be removed by the companion port (roadmap §5).  `Cword`, `Cwide` are the certificate's
+operand-word-width constants, which the final runtime budget (WP6) must instantiate. -/
+theorem high_env (M : HighBandMinFacMachine)
+    (hTime : HighBandSubexponentialBitTime M.machine.time) (Cword Cwide : ℕ) :
+    ApproxEnv highTarget 2 := by
+  intro η hη
+  obtain ⟨C_time, C_machine, C_work, C_cache, C_total, N₀, -, -, -, -, hCt, hN₀, -, hmain⟩ :=
+    highBand_splineBernS_and_spectral_large_column_total_bit_time_certificate
+      M hTime η hη Cword Cwide
+  have key : ∀ N : ℕ, max N₀ (2 ^ 36) ≤ (N : ℝ) → ∃ a k : ℝ,
+      |a - highTarget N| ≤ 2 / (N : ℝ) ∧ k ≤ C_total * (N : ℝ) ^ (3 / 10 + η) := by
+    intro N hN
+    have hN₀' : N₀ ≤ (N : ℝ) := (le_max_left _ _).trans hN
+    have hN36 : 2 ^ 36 ≤ N := by
+      have h2 : ((2 ^ 36 : ℕ) : ℝ) ≤ N := by
+        have := (le_max_right N₀ (2 ^ 36)).trans hN
+        exact_mod_cast this
+      exact_mod_cast h2
+    obtain ⟨err, h1, h2, -, -, h5⟩ := hmain N (paramY N) (paramX0 N) (paramH N) hN₀'
+      (one_le_paramY hN36) (paramY_pow30_le hN36) (one_le_paramX0 hN36)
+      (paramX0_le_paramY hN36) (paramH_ge N)
+    refine ⟨((-2 * Real.pi ^ 2) * (splineBernS 0 1 N (paramX0 N - 1) : ℝ)) +
+        highBandEtaSpectralCachedPairApproxSum N (paramY N) (paramX0 N) (paramH N)
+          (highBandEtaSpectralCanonicalKernelCachedTables N), _, ?_, h5⟩
+    unfold highTarget
+    rw [show _ - _ = -err by linarith [h1], abs_neg]
+    exact h2
+  choose! a k hak using key
+  exact ⟨a, k, C_total, max N₀ (2 ^ 36), fun N hN => hak N hN⟩
+
 end FinalAssembly
 end ThreeTen
 end DirichletDivisor
