@@ -357,5 +357,131 @@ theorem schedRemErr_coef_bound (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa x
     key l hl' _ hb.2 (hΓ l hl').2 ((hp.2.1).trans (hB1 l hl')) ((hp.2.2).trans (hB2 l hl'))
     (hq2 l hl').1 (hq2 l hl').2 (hM2 l hl').1 (hM2 l hl').2⟩
 
+theorem winCount_anti (τ τ' β β' xa xb : ℝ) (hτ : 0 < τ) (h : τ ≤ τ') (hβ : |β| ≤ |β'|) (hx : xa ≤ xb) :
+    winCount τ' β xa xb ≤ winCount τ β' xa xb := by
+  unfold winCount
+  have hA : 0 < edgeA (2 * τ) := edgeA_pos _ (by linarith)
+  have hAm : edgeA (2 * τ) ≤ edgeA (2 * τ') := by
+    unfold edgeA
+    have := Real.sqrt_le_sqrt (show 2 * τ ≤ 2 * τ' by linarith)
+    linarith
+  have hm : min (edgeA (2 * τ)) (1 / 20) ≤ min (edgeA (2 * τ')) (1 / 20) := min_le_min hAm le_rfl
+  have hm0 : 0 < min (edgeA (2 * τ)) (1 / 20) := lt_min hA (by norm_num)
+  have hl : Real.logb (5 / 4) (1 / (5 * min (edgeA (2 * τ')) (1 / 20))) ≤
+      Real.logb (5 / 4) (1 / (5 * min (edgeA (2 * τ)) (1 / 20))) := by
+    apply Real.logb_le_logb_of_le (by norm_num) (one_div_pos.2 (by linarith))
+    exact one_div_le_one_div_of_le (by linarith) (by linarith)
+  have hc := Nat.ceil_mono hl
+  have hn : ((2 * (⌈Real.logb (5 / 4) (1 / (5 * min (edgeA (2 * τ')) (1 / 20)))⌉₊ + 7) : ℕ) : ℝ) ≤
+      ((2 * (⌈Real.logb (5 / 4) (1 / (5 * min (edgeA (2 * τ)) (1 / 20)))⌉₊ + 7) : ℕ) : ℝ) := by
+    exact_mod_cast (by omega)
+  have hw : 0 ≤ xb - xa := by linarith
+  have h2 : |β| * (xb - xa) + 2 ≤ |β'| * (xb - xa) + 2 := by nlinarith
+  exact mul_le_mul hn h2 (by positivity) (Nat.cast_nonneg _)
+
+theorem poleM_anti (σ σ' δ : ℝ) (h0 : 0 < σ) (h : σ ≤ σ') (hδ : 0 < δ) : poleM σ' δ ≤ poleM σ δ := by
+  unfold poleM
+  have hs := Real.sqrt_pos.2 h0
+  have hs' : Real.sqrt σ ≤ Real.sqrt σ' := Real.sqrt_le_sqrt h
+  have : Real.log (12 / (δ * Real.sqrt σ')) ≤ Real.log (12 / (δ * Real.sqrt σ)) := by
+    apply Real.log_le_log (by have := lt_of_lt_of_le hs hs'; positivity)
+    exact div_le_div_of_nonneg_left (by norm_num) (by positivity) (mul_le_mul_of_nonneg_left hs' hδ.le)
+  have hc := Nat.ceil_mono this
+  exact max_le_max le_rfl hc
+
+theorem mordellNmax_anti (σ σ' δ : ℝ) (h0 : 0 < σ) (h : σ ≤ σ') (hδ : 0 < δ) :
+    mordellNmax σ' δ ≤ mordellNmax σ δ := by
+  unfold mordellNmax
+  have hA : 0 < edgeA σ := edgeA_pos σ h0
+  have hAle : edgeA σ ≤ edgeA σ' := by
+    unfold edgeA
+    have := Real.sqrt_le_sqrt h
+    linarith
+  have e1 : edgeNDy (edgeA σ') δ ≤ edgeNDy (edgeA σ) δ := by
+    unfold edgeNDy
+    exact max_le_max le_rfl (dyadicDeg_anti _ _ δ hA hAle hδ)
+  have e2 := poleM_anti σ σ' δ h0 h hδ
+  have e3 : poleSelN σ' δ ≤ poleSelN σ δ := by
+    unfold poleSelN poleCm
+    exact max_le_max le_rfl (by have := poleM_anti σ σ' (δ / (2 * (poleCn δ : ℝ) + 1)) h0 h
+                                  (by have := poleCn_pos δ; positivity); omega)
+  have e4 := edgeNstar_mono σ σ' δ h0 h hδ
+  omega
+
+theorem mordellLeafR_sigma_anti (σ σ' δ β ρ : ℝ) (n n' : ℕ) (h0 : 0 < σ) (h : σ ≤ σ') (h2 : σ' ≤ 1 / 2)
+    (hρ : 0 ≤ ρ) (hn : n' ≤ n) :
+    mordellLeafR σ' δ β ρ n' ≤ mordellLeafR σ δ β ρ n := by
+  unfold mordellLeafR
+  have hY : mordellYmax σ' δ = mordellYmax σ δ := rfl
+  have hs := Real.sqrt_pos.2 h0
+  have hs' : Real.sqrt σ ≤ Real.sqrt σ' := Real.sqrt_le_sqrt h
+  have hpi := Real.pi_pos
+  have hnn : (n' : ℝ) ≤ n := by exact_mod_cast hn
+  have hb : 0 ≤ |β| * ρ := by positivity
+  have h0' : 0 < σ' := lt_of_lt_of_le h0 h
+  have hq : (1 : ℝ) ≤ 2 / (Real.pi * σ) := by
+    rw [le_div_iff₀ (by positivity)]
+    nlinarith [Real.pi_lt_d2, Real.pi_gt_three]
+  have hq' : (1 : ℝ) ≤ 2 / (Real.pi * σ') := by
+    rw [le_div_iff₀ (by positivity)]
+    nlinarith [Real.pi_lt_d2, Real.pi_gt_three]
+  rw [max_eq_right hq, max_eq_right hq', hY]
+  refine max_le_max le_rfl (max_le_max ?_ ?_)
+  · apply div_le_div₀ (by positivity) (by have := mul_le_mul_of_nonneg_right hnn hb; linarith) hs hs'
+  · have ea : σ = Real.sqrt σ ^ 2 := (Real.sq_sqrt h0.le).symm
+    have ea' : σ' = Real.sqrt σ' ^ 2 := (Real.sq_sqrt (by linarith)).symm
+    set a := Real.sqrt σ with ha
+    set a' := Real.sqrt σ' with ha'
+    have hap : 0 < a' := lt_of_lt_of_le hs hs'
+    have e1 : 2 * Real.pi * (2 / (Real.pi * σ)) = 4 / a ^ 2 := by rw [ea]; field_simp; ring
+    have e2 : 2 * Real.pi * (2 / (Real.pi * σ')) = 4 / a' ^ 2 := by rw [ea']; field_simp; ring
+    rw [e1, e2]
+    have hb' : 0 ≤ (n : ℝ) * (|β| * ρ) := by positivity
+    have t1 : 4 / a' ^ 2 * (a' / 16) ≤ 4 / a ^ 2 * (a / 16) := by
+      have : 4 / a' ^ 2 * (a' / 16) = 1 / (4 * a') := by field_simp; ring
+      have h2' : 4 / a ^ 2 * (a / 16) = 1 / (4 * a) := by field_simp; ring
+      rw [this, h2']
+      exact one_div_le_one_div_of_le (by positivity) (by linarith)
+    have t2 : 4 / a' ^ 2 * (n' * (|β| * ρ)) ≤ 4 / a ^ 2 * (n * (|β| * ρ)) := by
+      have : 4 / a' ^ 2 ≤ 4 / a ^ 2 := div_le_div_of_nonneg_left (by norm_num) (by positivity) (by nlinarith)
+      have h5 : (n' : ℝ) * (|β| * ρ) ≤ n * (|β| * ρ) := mul_le_mul_of_nonneg_right hnn hb
+      exact mul_le_mul this h5 (by positivity) (by positivity)
+    nlinarith [t1, t2]
+
+theorem winSzBound_anti (τ τ' δ Γ Bβ P : ℝ) (bmax : ℕ) (hτ : 0 < τ) (h : τ ≤ τ') (h2 : 2 * τ' ≤ 1 / 2)
+    (hδ : 0 < δ) (hΓ : 0 ≤ Γ) (hB : 0 ≤ Bβ) (hP : 0 ≤ P) :
+    winSzBound τ' δ Γ Bβ P bmax ≤ winSzBound τ δ Γ Bβ P bmax := by
+  unfold winSzBound
+  have hN : mordellNmax (2 * τ') δ ≤ mordellNmax (2 * τ) δ :=
+    mordellNmax_anti _ _ δ (by linarith) (by linarith) hδ
+  have hNr : ((mordellNmax (2 * τ') δ : ℕ) : ℝ) ≤ mordellNmax (2 * τ) δ := by exact_mod_cast hN
+  have hR := mordellLeafR_sigma_anti (2 * τ) (2 * τ') δ Bβ P _ _ (by linarith) (by linarith) h2 hP hN
+  have hm : max 1 (mordellLeafR (2 * τ') δ Bβ P (mordellNmax (2 * τ') δ)) ≤
+      max 1 (mordellLeafR (2 * τ) δ Bβ P (mordellNmax (2 * τ) δ)) := max_le_max le_rfl hR
+  have hm1 : (1 : ℝ) ≤ max 1 (mordellLeafR (2 * τ') δ Bβ P (mordellNmax (2 * τ') δ)) := le_max_left _ _
+  have hp1 := pow_le_pow_left₀ (by linarith) hm (mordellNmax (2 * τ') δ)
+  have hp2 : max 1 (mordellLeafR (2 * τ) δ Bβ P (mordellNmax (2 * τ) δ)) ^ mordellNmax (2 * τ') δ ≤
+      max 1 (mordellLeafR (2 * τ) δ Bβ P (mordellNmax (2 * τ) δ)) ^ mordellNmax (2 * τ) δ :=
+    pow_le_pow_right₀ (le_trans hm1 hm) hN
+  have hpp := hp1.trans hp2
+  have hAm := mordellCoeffAmp_anti (2 * τ) (2 * τ') δ (by linarith) (by linarith) hδ
+  have hA0 := mordellCoeffAmp_nonneg (2 * τ') δ
+  have hn0 : (0 : ℝ) ≤ mordellNmax (2 * τ') δ := Nat.cast_nonneg _
+  have hs : 2 / Real.sqrt (2 * τ') ≤ 2 / Real.sqrt (2 * τ) :=
+    div_le_div_of_nonneg_left (by norm_num) (Real.sqrt_pos.2 (by linarith)) (Real.sqrt_le_sqrt (by linarith))
+  have hpw : 0 ≤ max 1 (mordellLeafR (2 * τ') δ Bβ P (mordellNmax (2 * τ') δ)) ^ mordellNmax (2 * τ') δ := by positivity
+  have hnn : (mordellNmax (2 * τ') δ : ℝ) * mordellNmax (2 * τ') δ ≤ (mordellNmax (2 * τ) δ : ℝ) * mordellNmax (2 * τ) δ :=
+    mul_le_mul hNr hNr hn0 (Nat.cast_nonneg _)
+  have hq : (mordellNmax (2 * τ') δ : ℝ) * mordellNmax (2 * τ') δ *
+        max 1 (mordellLeafR (2 * τ') δ Bβ P (mordellNmax (2 * τ') δ)) ^ mordellNmax (2 * τ') δ ≤
+      (mordellNmax (2 * τ) δ : ℝ) * mordellNmax (2 * τ) δ *
+        max 1 (mordellLeafR (2 * τ) δ Bβ P (mordellNmax (2 * τ) δ)) ^ mordellNmax (2 * τ) δ :=
+    mul_le_mul hnn hpp hpw (by positivity)
+  have hq' := mul_le_mul hAm hq (by positivity) (mordellCoeffAmp_nonneg _ _)
+  have h1 := mul_le_mul_of_nonneg_left hq' hΓ
+  have h3 : (bmax : ℝ) * (Γ * (2 / Real.sqrt (2 * τ'))) ≤ bmax * (Γ * (2 / Real.sqrt (2 * τ))) :=
+    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hs hΓ) (Nat.cast_nonneg _)
+  linarith
+
 end ThreeTen
 end DirichletDivisor
