@@ -2,6 +2,8 @@ import DirichletDivisor.FrequencyLocalized.LinCoefSize
 import DirichletDivisor.FrequencyLocalized.CoefWinNom
 import DirichletDivisor.FrequencyLocalized.SchedLeafOK
 import DirichletDivisor.FrequencyLocalized.MomLeaf
+import DirichletDivisor.FrequencyLocalized.QuadBandSize
+import DirichletDivisor.FrequencyLocalized.MordellLeafSum
 import DirichletDivisor.FrequencyLocalized.QuadKLevelAuto
 
 /-!
@@ -426,6 +428,73 @@ theorem lvLeafOK_data (cj : Bool) (τ : ℝ) (γ : ℂ) (b0 b1 b2 u β q0 q1 q2 
   · obtain ⟨E, EA, h1, h2, h3⟩ := kwinErrAllc_data τ γ b0 b1 b2 _ _ q0 q1 q2 c K _ _ δ η _ j R m _ pm cg Nb
       hτ0 hτ1 hδ0 hδ1 hη0 hη1 hτinv hηinv hβb (hbn i hi) hstA hstB hsa hsb hg hq2 hb2 hβi hτr hq1b1 hNb hNp
     exact ⟨E, EA, h1, h2, by simpa using h3⟩
+
+theorem nat_count_le {pm cw : ℕ} {W N : ℕ} (hW : W ≤ 2 ^ cw) (hN : (N : ℝ) ≤ 2 ^ pm) :
+    W * N ≤ 2 ^ (cw + pm) := by
+  have : (N : ℕ) ≤ 2 ^ pm := by exact_mod_cast hN
+  rw [pow_add]; exact Nat.mul_le_mul hW this
+
+/-- **Kernel-term leaf (data form).** -/
+theorem ktLeafOK_data (τ : ℝ) (t : KTd) (q0 q1 q2 c K xa xb δ η : ℝ) (j R m : ℕ)
+    (pm cg Nb cw : ℕ)
+    (hτ0 : 0 < τ) (hτ1 : 2 * τ ≤ 1) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) (hη0 : 0 < η) (hη1 : η ≤ 1)
+    (hxab : xa ≤ xb) (hτinv : 1 / τ ≤ 2 ^ pm) (hηinv : 1 / η ≤ 2 ^ pm)
+    (hW : (csOf τ).W ≤ 2 ^ cw)
+    (hβ : |t.β| ≤ 2 ^ pm)
+    (hsz : |t.u0| + 3 * |t.β| * (|xa| + |xb|) + 4 ≤ 2 ^ pm)
+    (hxa : |xa| ≤ 2 ^ pm) (hxb : |xb| ≤ 2 ^ pm) (hg : ‖t.γ‖ ≤ 2 ^ cg)
+    (hq2 : RatH pm q2) (hb2 : RatH pm t.b2) (hβr : RatH pm t.β) (hτr : RatH pm τ)
+    (hq1b1 : |q1 + t.b1| ≤ 2 ^ pm)
+    (hNb : 200000 * (lgu δ + lgu (2 * τ) + 1) ≤ (Nb : ℝ)) (hNp : Nb ≤ 2 ^ (3 * (6 * pm + 8) + 3)) :
+    KtLeafOK (cg + (3 * (6 * pm + 8) + 3) + (9100 + 4 * (⌈lgu δ⌉₊ + ⌈lgu (2 * τ)⌉₊) + (7700 + 5 * ⌈lgu δ⌉₊) + (pm + 7 + ⌈lgu (2 * τ)⌉₊) * Nb)
+        + ((3 * (3 * (6 * pm + 8) + 3) + 2) * Nb + 1) + pm + ((cg + 4 + ⌈lgu (2 * τ)⌉₊) + (2 * (3 * (6 * pm + 8) + 3) + 3)) + 1) (cw + pm) τ t q0 q1 q2 c K xa xb δ η j R m := by
+  have hc : ∀ (u β : ℝ), 0 < β → |u| + 3 * |β| * (|xa| + |xb|) + 4 ≤ 2 ^ pm →
+      (csOf τ).W * NOf u β xa xb ≤ 2 ^ (cw + pm) ∧
+      (∀ i ∈ Finset.range ((csOf τ).W * NOf u β xa xb),
+        ((nOf u β xa) + ((i / (csOf τ).W : ℕ) : ℤ)).natAbs ≤ 2 ^ pm) := by
+    intro u β hβ0 hs
+    have h1 := nOf_size u β xa xb hxab
+    have hN : (NOf u β xa xb : ℝ) ≤ 2 ^ pm := by
+      have := (Nat.cast_nonneg ((nOf u β xa).natAbs) : (0:ℝ) ≤ _); linarith
+    refine ⟨nat_count_le hW hN, fun i hi => ?_⟩
+    have hi' : i / (csOf τ).W < NOf u β xa xb := by
+      have hWpos : 0 < (csOf τ).W := by
+        by_contra h0; have : (csOf τ).W = 0 := by omega
+        rw [this] at hi; simp at hi
+      exact Nat.div_lt_of_lt_mul (Finset.mem_range.1 hi)
+    have h2 : ((nOf u β xa) + ((i / (csOf τ).W : ℕ) : ℤ)).natAbs ≤ (nOf u β xa).natAbs + NOf u β xa xb := by
+      have := Int.natAbs_add_le (nOf u β xa) ((i / (csOf τ).W : ℕ) : ℤ)
+      rw [Int.natAbs_natCast] at this; omega
+    have h3 : (((nOf u β xa).natAbs + NOf u β xa xb : ℕ) : ℝ) ≤ 2 ^ pm := by push_cast; linarith
+    have : (nOf u β xa).natAbs + NOf u β xa xb ≤ 2 ^ pm := by exact_mod_cast h3
+    omega
+  refine ⟨fun hb0 => ?_, fun hb0 => ?_, fun hb0 => ?_⟩
+  · obtain ⟨hcn, hbn⟩ := hc t.u0 t.β hb0 hsz
+    exact ⟨hcn, lvLeafOK_data t.cj τ t.γ t.b0 t.b1 t.b2 t.u0 t.β q0 q1 q2 c K xa xb δ η j R m _ _ pm cg Nb
+      hτ0 hτ1 hδ0 hδ1 hη0 hη1 hb0 hxab (nOf_ell0 _ _ xa xb hb0) (nOf_ell1 _ _ xa hb0) (NOf_ellN1 _ _ xa xb hb0 hxab)
+      hτinv hηinv ((le_abs_self _).trans hβ) hbn hxa hxb hg hq2 hb2 hβr hτr hq1b1 hNb hNp⟩
+  · have hb0' : 0 < -t.β := by linarith
+    have hsz' : |-t.u0| + 3 * |-t.β| * (|xa| + |xb|) + 4 ≤ 2 ^ pm := by simpa [abs_neg] using hsz
+    obtain ⟨hcn, hbn⟩ := hc (-t.u0) (-t.β) hb0' hsz'
+    exact ⟨hcn, lvLeafOK_data t.cj τ t.γ t.b0 t.b1 t.b2 (-t.u0) (-t.β) q0 q1 q2 c K xa xb δ η j R m _ _ pm cg Nb
+      hτ0 hτ1 hδ0 hδ1 hη0 hη1 hb0' hxab (nOf_ell0 _ _ xa xb hb0') (nOf_ell1 _ _ xa hb0') (NOf_ellN1 _ _ xa xb hb0' hxab)
+      hτinv hηinv ((neg_le_abs _).trans hβ) hbn hxa hxb hg hq2 hb2 hβr.neg hτr hq1b1 hNb hNp⟩
+  · have hfl : (⌊t.u0 + 1 / 2⌋).natAbs ≤ 2 ^ pm := by
+      have h1 : (((⌊t.u0 + 1 / 2⌋).natAbs : ℕ) : ℝ) ≤ |t.u0| + 1 := by
+        have := Int.floor_le (t.u0 + 1 / 2); have h2 := Int.lt_floor_add_one (t.u0 + 1 / 2)
+        rw [Nat.cast_natAbs, Int.cast_abs]
+        cases abs_cases t.u0 <;> cases abs_cases (⌊t.u0 + 1 / 2⌋ : ℝ) <;> linarith
+      have h3 : (((⌊t.u0 + 1 / 2⌋).natAbs : ℕ) : ℝ) ≤ 2 ^ pm := by
+        have : 0 ≤ 3 * |t.β| * (|xa| + |xb|) := by positivity
+        linarith
+      exact_mod_cast h3
+    obtain ⟨E, EA, h1, h2, h3⟩ := zeroErr_data t.cj τ t.γ t.b0 t.b1 t.b2 t.u0 q0 q1 q2 c K xa xb δ η j R m pm cg Nb
+      hτ0 hτ1 hδ0 hδ1 hη0 hη1 hτinv hηinv hfl hxa hxb hg hq2 hb2 hτr hq1b1 hNb hNp
+    have hle : (2 : ℝ) ^ (cg + (3 * (6 * pm + 8) + 3) + (9100 + 4 * (⌈lgu δ⌉₊ + ⌈lgu (2 * τ)⌉₊) + (7700 + 5 * ⌈lgu δ⌉₊) + (pm + 7 + ⌈lgu (2 * τ)⌉₊) * Nb)
+        + ((3 * (3 * (6 * pm + 8) + 3) + 2) * Nb + 1) + pm + ((cg + 4 + ⌈lgu (2 * τ)⌉₊) + (2 * (3 * (6 * pm + 8) + 3) + 3)) + 1) ≤ 2 ^ (cw + pm + (cg + (3 * (6 * pm + 8) + 3) + (9100 + 4 * (⌈lgu δ⌉₊ + ⌈lgu (2 * τ)⌉₊) + (7700 + 5 * ⌈lgu δ⌉₊) + (pm + 7 + ⌈lgu (2 * τ)⌉₊) * Nb)
+        + ((3 * (3 * (6 * pm + 8) + 3) + 2) * Nb + 1) + pm + ((cg + 4 + ⌈lgu (2 * τ)⌉₊) + (2 * (3 * (6 * pm + 8) + 3) + 3)) + 1)) :=
+      pow_le_pow_right₀ (by norm_num) (by omega)
+    exact ⟨E, EA, h1.trans hle, h2.trans hle, h3⟩
 
 end ThreeTen
 end DirichletDivisor
