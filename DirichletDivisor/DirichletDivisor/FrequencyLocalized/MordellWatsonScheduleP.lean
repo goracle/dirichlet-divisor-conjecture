@@ -44,5 +44,32 @@ theorem mordellWatsonFxErrorBound_le_schedule (p P Q N : ℕ) (σ v η : ℝ) (h
   have h3 : mordellRateInvFxErrorBound p P Q v * N ≤ η * N := mul_le_mul_of_nonneg_right hr hN
   nlinarith [h2, h3, mul_nonneg hN hη0, mul_nonneg hN hδ, mul_nonneg (mul_nonneg hN hN) hη0]
 
+/-- Watson error for `v ≥ v0 > 0` (the selector only gives `v² ≥ (4N+2) σ / 3`):
+`≤ δ + (1/(6 v0) + η) · N (4 (2 N η + δ)) + η N`. -/
+theorem mordellWatsonFxErrorBound_le_schedule_v0 (p P Q N : ℕ) (σ v v0 η : ℝ) (hσ : 0 ≤ σ) (hv0 : 0 < v0)
+    (hv : v0 ≤ v)
+    (hρ : mordellRhoFxErrorBound p P σ v ≤ η)
+    (hr : mordellRateInvFxErrorBound p P Q v ≤ η) :
+    mordellWatsonFxErrorBound p P Q N σ v ≤
+      1 / 2 ^ p + (1 / (6 * v0) + η) * ((N : ℝ) * (4 * (2 * N * η + 1 / 2 ^ p))) + η * N := by
+  unfold mordellWatsonFxErrorBound
+  have hvp : 0 < v := lt_of_lt_of_le hv0 hv
+  have hN : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+  have hδ : (0 : ℝ) ≤ 1 / 2 ^ p := by positivity
+  have hr0 : 0 ≤ mordellRateInvFxErrorBound p P Q v := by
+    unfold mordellRateInvFxErrorBound; positivity
+  have hη0 : 0 ≤ η := le_trans hr0 hr
+  have hc : 1 / (6 * v) + mordellRateInvFxErrorBound p P Q v ≤ 1 / (6 * v0) + η := by
+    have : 1 / (6 * v) ≤ 1 / (6 * v0) := one_div_le_one_div_of_le (by positivity) (by nlinarith)
+    linarith
+  have hc0 : 0 ≤ 1 / (6 * v) + mordellRateInvFxErrorBound p P Q v := by positivity
+  have hρ0 : 0 ≤ mordellRhoFxErrorBound p P σ v := by
+    unfold mordellRhoFxErrorBound; positivity
+  have h1 : (N : ℝ) * (4 * (2 * N * mordellRhoFxErrorBound p P σ v + 1 / 2 ^ p)) ≤
+      N * (4 * (2 * N * η + 1 / 2 ^ p)) := by gcongr
+  have h2 := mul_le_mul hc h1 (by positivity) (by positivity)
+  have h3 : mordellRateInvFxErrorBound p P Q v * N ≤ η * N := mul_le_mul_of_nonneg_right hr hN
+  linarith
+
 end ThreeTen
 end DirichletDivisor
