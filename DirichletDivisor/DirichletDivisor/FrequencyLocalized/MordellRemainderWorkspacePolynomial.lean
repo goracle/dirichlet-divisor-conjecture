@@ -149,12 +149,12 @@ theorem mordellRemainderCoefficientInputRdivFullyReducedWorkspaceBitBudget_le_sq
   unfold mordellRemainderCoefficientInputRdivFullyReducedWorkspaceBitBudget
   exact max_le (by omega) h2
 
-/-- The factorial/rate weight-stream workspace (explicit chain parameters) is at most `100 T²`. -/
+/-- The factorial/rate weight-stream workspace (explicit chain parameters) is at most `200 T²`. -/
 theorem mordellRemainderWeightStreamParameterFactorialReducedWorkspaceBitBudget_le_sq
     (p P Q : ℕ) (vn : ℤ) (vd Jr T : ℕ) (hp : p + 1 ≤ T) (hP : P + 1 ≤ T) (hQ : Q + 1 ≤ T)
     (hJ : Jr + 1 ≤ T) (hvn : mordellIntBitWidth vn ≤ T) (hvd : mordellIntBitWidth (vd : ℤ) ≤ T) :
     mordellRemainderWeightStreamParameterFactorialReducedWorkspaceBitBudget p P Q vn vd Jr ≤
-      100 * T ^ 2 := by
+      200 * T ^ 2 := by
   have hT : 1 ≤ T := by omega
   have hpi := mordellPiWorkspaceBitBudget_le_linear P
   have hu := mordellIntBitWidth_piFx_le_linear P
@@ -174,7 +174,7 @@ theorem mordellRemainderWeightStreamParameterFactorialReducedWorkspaceBitBudget_
           ≤ T * (7 * T) := Nat.mul_le_mul hJ (by omega)
         _ = 7 * T ^ 2 := by ring
     omega
-  have hRate : mordellRemainderRateInvInputDyadicReducedWorkspaceBitBudget p P Q vn vd ≤ 40 * T := by
+  have hRate : mordellRemainderRateInvInputDyadicReducedWorkspaceBitBudget p P Q vn vd ≤ 80 * T := by
     have hn := mordellRatInvNumeratorBitBudget_eq_explicit p P Q vd
     have hd := mordellRatInvDenominatorBitBudget_eq_explicit P Q vn
     have hr := mordellRdivGWorkspaceBitBudget_le_sum
@@ -190,6 +190,62 @@ theorem mordellRemainderWeightStreamParameterFactorialReducedWorkspaceBitBudget_
     mordellRemainderFactorialWordFactorialReducedBitBudget,
     mordellRemainderFactorialRangeWidthBudget, mordellGFxMulRWorkspaceBitBudget,
     mordellGFxMulBitBudget]
+  rw [mordellIntBitWidth_two_pow_local, mordellIntBitWidth_two_pow_local]
+  omega
+
+/-- The persistent coefficient-table workspace is at most `1000 T³`. -/
+theorem mordellRemainderConcreteCoefficientTableRdivFullyReducedWorkspaceBitBudget_le_cube
+    (p P sn sd Jr T : ℕ) (hp : p + 1 ≤ T) (hP : P + 1 ≤ T) (hJ : Jr + 1 ≤ T)
+    (hsn : mordellIntBitWidth (sn : ℤ) ≤ T) (hsd : mordellIntBitWidth (sd : ℤ) ≤ T) :
+    mordellRemainderConcreteCoefficientTableRdivFullyReducedWorkspaceBitBudget p P sn sd Jr ≤
+      1000 * T ^ 3 := by
+  have hT : 1 ≤ T := by omega
+  have hG := mordellRemainderCoefficientInputRdivFullyReducedWorkspaceBitBudget_le_sq
+    p P sn sd Jr T hp hP hJ hsn hsd
+  have hpoly :=
+    mordellRemainderConcreteCoefficientTableRdivFullyReducedWorkspaceBitBudget_le_polynomial
+      p P sn sd Jr
+  set G := mordellRemainderCoefficientInputRdivFullyReducedWorkspaceBitBudget p P sn sd Jr with hGdef
+  have e2 : T ^ 2 ≤ T ^ 3 := Nat.pow_le_pow_right hT (by norm_num)
+  have e1 : T ≤ T ^ 3 := le_trans (by nlinarith) e2
+  have e0 : 1 ≤ T ^ 3 := Nat.one_le_pow _ _ hT
+  have hJG : Jr * (G + Jr + 3) ≤ 304 * T ^ 3 := by
+    calc Jr * (G + Jr + 3) ≤ T * (300 * T ^ 2 + T + 3) :=
+          Nat.mul_le_mul (by omega) (by omega)
+      _ = 300 * T ^ 3 + T ^ 2 + 3 * T := by ring
+      _ ≤ 304 * T ^ 3 := by omega
+  have hb := mordellNatBitWidth_le_succ Jr
+  have h2p : mordellIntBitWidth (2 ^ p : ℤ) = p + 1 := mordellIntBitWidth_two_pow_local p
+  have h2p1 : mordellIntBitWidth (2 ^ (p + 1) : ℤ) = p + 2 := mordellIntBitWidth_two_pow_local (p + 1)
+  refine le_trans hpoly ?_
+  unfold mordellRemainderCoefficientTablePolynomialFullWorkspaceBitBudget
+    mordellRemainderCoefficientTablePolynomialBitBudget
+  rw [h2p, h2p1]
+  omega
+
+/-- **One polynomial bound for the whole remainder workspace.**  With
+`T = max`-free sum of the scheduled parameters, the source-derived remainder workspace is at most
+`4000 T³`. -/
+theorem mordellRemainderFullWorkspaceBitBudget_le_cube
+    (p P Q sn sd : ℕ) (vn : ℤ) (vd Jr T : ℕ)
+    (hp : p + 1 ≤ T) (hP : P + 1 ≤ T) (hQ : Q + 1 ≤ T) (hJ : Jr + 1 ≤ T)
+    (hsn : mordellIntBitWidth (sn : ℤ) ≤ T) (hsd : mordellIntBitWidth (sd : ℤ) ≤ T)
+    (hvn : mordellIntBitWidth vn ≤ T) (hvd : mordellIntBitWidth (vd : ℤ) ≤ T) :
+    mordellRemainderFullWorkspaceBitBudget p P Q sn sd vn vd Jr ≤ 4000 * T ^ 3 := by
+  have hT : 1 ≤ T := by omega
+  have e2 : T ^ 2 ≤ T ^ 3 := Nat.pow_le_pow_right hT (by norm_num)
+  have e1 : T ≤ T ^ 3 := le_trans (by nlinarith) e2
+  have e0 : 1 ≤ T ^ 3 := Nat.one_le_pow _ _ hT
+  have hTbl :=
+    mordellRemainderConcreteCoefficientTableRdivFullyReducedWorkspaceBitBudget_le_cube
+      p P sn sd Jr T hp hP hJ hsn hsd
+  have hWt :=
+    mordellRemainderWeightStreamParameterFactorialReducedWorkspaceBitBudget_le_sq
+      p P Q vn vd Jr T hp hP hQ hJ hvn hvd
+  have hb := mordellNatBitWidth_le_succ Jr
+  refine le_trans (mordellRemainderFullWorkspaceBitBudget_le_rdivParameter p P Q sn sd vn vd Jr) ?_
+  unfold mordellRemainderFullRdivParameterWorkspaceBitBudget mordellGFxMulRWorkspaceBitBudget
+    mordellGFxMulBitBudget
   rw [mordellIntBitWidth_two_pow_local, mordellIntBitWidth_two_pow_local]
   omega
 
