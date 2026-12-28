@@ -1,6 +1,7 @@
 import DirichletDivisor.FrequencyLocalized.MordellPhase2Outer
 import DirichletDivisor.FrequencyLocalized.MordellPhase2Final
 import DirichletDivisor.FrequencyLocalized.MordellPhase2Size
+import DirichletDivisor.FrequencyLocalized.MordellPeelSplit
 
 /-!
 # Central Mordell window from `n` oracle values (polylog route)
@@ -67,6 +68,33 @@ theorem mordellMoment_central_cheb (τ a w α : ℝ) (p L n : ℕ) (hn : 0 < n) 
     have := pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) n
     nlinarith
   linarith
+
+/-- Signed version: `β < 0` reduces to `(-a, -β)` by evenness of the moment. -/
+noncomputable def chebCentralCoeffS (τ a β w : ℝ) (p L n : ℕ) (r : ℕ) : ℂ :=
+  if 0 ≤ β then chebCentralCoeff τ a w β p L n r else chebCentralCoeff τ (-a) w (-β) p L n r
+
+theorem mordellMoment_central_cheb_signed (τ a β w : ℝ) (p L n : ℕ) (hn : 0 < n) (hτ : 0 < τ)
+    (hτ4 : τ ≤ 1 / 4) (hL : 1 ≤ 2 ^ L * (2 * τ)) (ha : |a| ≤ 1 / 4) (hw : 0 < w)
+    (hβw : |β| * w ≤ 1 / 20) :
+    ∀ x : ℝ, 0 ≤ x → x ≤ w →
+      ‖mordellMomentC (2 * τ) ((a + β * x : ℝ) : ℂ) -
+          ∑ r ∈ range n, chebCentralCoeffS τ a β w p L n r * (x : ℂ) ^ r‖ ≤
+        12 * 32 * (1 / 2 : ℝ) ^ n + 2 * n * (1 / 2 : ℝ) ^ p := by
+  intro x hx0 hxw
+  by_cases hβ : 0 ≤ β
+  · have := mordellMoment_central_cheb τ a w β p L n hn hτ hτ4 hL ha hβ hw
+      (by rw [abs_of_nonneg hβ] at hβw; nlinarith) x hx0 hxw
+    simpa [chebCentralCoeffS, hβ] using this
+  · rw [not_le] at hβ
+    have hab : |-a| ≤ 1 / 4 := by rwa [abs_neg]
+    have := mordellMoment_central_cheb τ (-a) w (-β) p L n hn hτ hτ4 hL hab (by linarith) hw
+      (by rw [abs_of_neg hβ] at hβw; nlinarith) x hx0 hxw
+    have e : mordellMomentC (2 * τ) ((a + β * x : ℝ) : ℂ) =
+        mordellMomentC (2 * τ) ((-a + -β * x : ℝ) : ℂ) := by
+      rw [← mordellMomentC_neg (2 * τ) (((a + β * x : ℝ)) : ℂ)]
+      congr 1; push_cast; ring
+    rw [e]
+    simpa [chebCentralCoeffS, not_le.2 hβ] using this
 
 end ThreeTen
 end DirichletDivisor
