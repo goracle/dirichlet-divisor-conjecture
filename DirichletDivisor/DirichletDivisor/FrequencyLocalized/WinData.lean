@@ -496,5 +496,39 @@ theorem ktLeafOK_data (τ : ℝ) (t : KTd) (q0 q1 q2 c K xa xb δ η : ℝ) (j R
       pow_le_pow_right₀ (by norm_num) (by omega)
     exact ⟨E, EA, h1.trans hle, h2.trans hle, h3⟩
 
+/-- Bit bound on the number of cuts. -/
+theorem csW_le_bits (τ : ℝ) (hτ : 0 < τ) (hτ1 : 2 * τ ≤ 1) :
+    (csOf τ).W ≤ 2 ^ (⌈lgu (2 * τ)⌉₊ + 6) := by
+  have hσ : 0 < 2 * τ := by linarith
+  have hW := cutsAt_W_le (2 * τ) hσ
+  have hs := T4 (2 * τ) hσ hτ1
+  have hq := Real.sqrt_pos.2 hσ
+  set c0 := ⌈lgu (2 * τ)⌉₊
+  have hmin : 0 < min (edgeA (2 * τ)) (1 / 20) := lt_min (by unfold edgeA; positivity) (by norm_num)
+  have hx : 1 / (5 * min (edgeA (2 * τ)) (1 / 20)) ≤ 2 ^ (4 + c0) := by
+    have h4 : (4 : ℝ) ≤ 2 ^ (4 + c0) := by
+      calc (4 : ℝ) = 2 ^ 2 := by norm_num
+        _ ≤ 2 ^ (4 + c0) := pow_le_pow_right₀ (by norm_num) (by omega)
+    have h5 : 16 / (5 * Real.sqrt (2 * τ)) ≤ 2 ^ (4 + c0) := by
+      refine le_trans ?_ hs
+      rw [div_le_div_iff₀ (by positivity) hq]; nlinarith
+    rcases min_choice (edgeA (2 * τ)) (1 / 20) with h | h
+    · rw [h]; unfold edgeA
+      have : 1 / (5 * (Real.sqrt (2 * τ) / 16)) = 16 / (5 * Real.sqrt (2 * τ)) := by field_simp
+      rw [this]; exact h5
+    · rw [h]; norm_num; linarith
+  have hl : Real.logb (5 / 4) (1 / (5 * min (edgeA (2 * τ)) (1 / 20))) ≤ ((4 * (4 + c0) : ℕ) : ℝ) := by
+    rw [Real.logb_le_iff_le_rpow (by norm_num) (by positivity), Real.rpow_natCast]
+    refine hx.trans ?_
+    calc (2 : ℝ) ^ (4 + c0) ≤ (625 / 256) ^ (4 + c0) := pow_le_pow_left₀ (by norm_num) (by norm_num) _
+      _ = (5 / 4) ^ (4 * (4 + c0)) := by rw [pow_mul]; norm_num
+  have hc : ⌈Real.logb (5 / 4) (1 / (5 * min (edgeA (2 * τ)) (1 / 20)))⌉₊ ≤ 4 * (4 + c0) :=
+    Nat.ceil_le.2 hl
+  have h2 : (csOf τ).W ≤ 8 * c0 + 46 := by unfold csOf; omega
+  have h3 : 8 * c0 + 46 ≤ 2 ^ (c0 + 6) := by
+    have : c0 + 1 ≤ 2 ^ c0 := Nat.lt_two_pow_self
+    rw [pow_add]; omega
+  exact h2.trans h3
+
 end ThreeTen
 end DirichletDivisor
