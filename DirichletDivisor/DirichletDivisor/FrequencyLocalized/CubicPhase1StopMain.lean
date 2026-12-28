@@ -3,6 +3,9 @@ module
 public import DirichletDivisor.FrequencyLocalized.CubicPhase1Bridge
 public import DirichletDivisor.FrequencyLocalized.CubicPhase1Exists
 public import DirichletDivisor.FrequencyLocalized.CubicPhase1Piece
+public import DirichletDivisor.FrequencyLocalized.CubicPhase1Params
+public import DirichletDivisor.FrequencyLocalized.QuadPhase1Hand
+public import DirichletDivisor.FrequencyLocalized.QuadPhase1TableForm
 
 @[expose] public section
 
@@ -79,6 +82,40 @@ theorem phase1_stop_main_error (G₀ : ℝ → ℂ) (hG : Continuous G₀) (B : 
   unfold phase1Main
   rw [hlen]
   exact this
+
+/-- **Stop level (`N_r ≥ Λ`) for the theta sum with near-evaluator tables.**  There are `K`, a table
+`T` of explicit `nearTotal` sums (data exposed through `phase1_table_family`) and a lead value `L`
+such that, once `Λ`-largeness holds, `K^{-j} phase1Main r` is within `Bε/2 + ξ/2` of
+`L + cubicEndpointsApprox`. -/
+theorem phase1_stop_theta_near (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 : ℝ) (hα : 0 < αG) (B : ℝ)
+    (hB : ∀ x, ‖thetaG0 n0 a0 αG b0 x‖ ≤ B) (Λ c₀ : ℝ) (R s j r : ℕ) (hΛ : 96 ≤ Λ) (hc : 0 ≤ c₀)
+    (hrR : r ≤ R) (hN : Λ ≤ phase1N (((2 ^ R * s : ℕ)) : ℝ) r)
+    (hcN : phase1c c₀ r * phase1N (((2 ^ R * s : ℕ)) : ℝ) r ^ 2 ≤ 2 / Λ)
+    (ε ξ : ℝ) (hε0 : 0 < ε) (hε1 : ε < Real.exp (-1)) (hξ : 0 < ξ) (cc : ℕ) :
+    ∃ K : ℕ, 2 ^ (R - r) * s = K + 1 ∧ 4 ≤ K ∧
+      (32 * Real.log ((K : ℝ) / ε) + 8 + j ≤ (K : ℝ) / 4 →
+        ∃ (M : ℕ) (T : ℝ → ℕ → ℂ) (L : ℂ),
+          ‖((K : ℂ) ^ j)⁻¹ * phase1Main (thetaG0 n0 a0 αG b0) R s j c₀ r -
+              (L + cubicEndpointsApprox K j M (8 ^ r * c₀) T)‖ ≤ B * ε * (1 / 2) + ξ / 2) := by
+  have hG : Continuous (thetaG0 n0 a0 αG b0) := by
+    unfold thetaG0; exact thetaSum_affine_continuous _ _ _ _
+  obtain ⟨K, hlen, h4, hmain⟩ := phase1_stop_main_error (thetaG0 n0 a0 αG b0) hG B hB Λ c₀ R s j r
+    hΛ hc hrR hN hcN
+  refine ⟨K, hlen, h4, fun hΛ' => ?_⟩
+  obtain ⟨M, hM1, hM, hM4⟩ := phase1_M_choice K j ε hε0 hε1 h4 hΛ'
+  obtain ⟨η, δ, hη, hδ, hηδ⟩ := phase1_eta_delta_choice
+    (cubicEndpointsWeight K j M (8 ^ r * c₀)) ξ (cubicEndpointsWeight_nonneg _ _ _ _) hξ
+  obtain ⟨T, -, -, -, -, -, -, -, hacc⟩ := phase1_table_family n0 hn0 a0 αG b0 0 hα r (-1 / 4) (1 / 4)
+    (by norm_num) η hη cc
+  have hKp : (0 : ℝ) < K := by exact_mod_cast (by omega : 0 < K)
+  have hs : 0 < schedLens (phase1State a0 αG b0 r) n0 0 := by simpa [schedLens] using (by omega : 0 < n0)
+  obtain ⟨L, hL⟩ := phase1_L_exists_edge n0 a0 αG b0 r 0 K j (8 ^ r * c₀) (-1 / 4) (1 / 4)
+    (by norm_num) (fun l hl => absurd hl (Nat.not_lt_zero _)) hKp hs δ hδ
+  refine ⟨M, T, L, ?_⟩
+  have := hmain ε hε0 hε1 M hM1 hM hM4 η δ T L
+    (fun l _ => by rw [norm_sub_rev]; simpa using hacc 0 l)
+    (fun l _ => by rw [norm_sub_rev]; simpa using hacc (K : ℝ) l) hL
+  linarith
 
 end ThreeTen
 end DirichletDivisor
