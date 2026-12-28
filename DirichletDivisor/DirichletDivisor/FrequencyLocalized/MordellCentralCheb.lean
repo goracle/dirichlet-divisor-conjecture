@@ -152,5 +152,49 @@ theorem mordellMoment_central_cheb_delta (τ a β w δ : ℝ) (L : ℕ) (hδ : 0
   have h2 := two_n_half_pow_le δ hδ
   linarith
 
+/-- **ℓ¹ size of the central window polynomial** (all coefficients, rescaled to the unit interval). -/
+theorem chebCentralPoly_l1 (τ a w α : ℝ) (p L n : ℕ) (hn : 0 < n) (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4)
+    (hL : 1 ≤ 2 ^ L * (2 * τ)) (ha : |a| ≤ 1 / 4) (hα : 0 ≤ α) (hw : 0 < w) (hαw : α * w ≤ 1 / 20) (m : ℕ) :
+    l1 m (chebCentralPoly τ a w α p L n) ≤ 15 * 32 * (lam / 2) ^ n + 3 * (1 / 2 : ℝ) ^ p * lam ^ n := by
+  have hU : 2 * (|a| + 9 / 8 * (α * w)) < Real.sqrt 2 / 2 := by
+    have h2 : (1.414 : ℝ) < Real.sqrt 2 := by
+      rw [Real.lt_sqrt (by norm_num)]; norm_num
+    nlinarith
+  have hσ : 0 < 2 * τ := by linarith
+  have hv := mordellOracleVals_node_err τ a w α p L n hτ hτ4 hα hw hU hL
+  set v := mordellOracleVals τ a w α p L n with hvdef
+  set U := |a| + 9 / 8 * (α * w) with hUdef
+  have hc := mordellDecayRate_pos U hU
+  set M := 8 / mordellDecayRate U with hMdef
+  have hM0 : 0 ≤ M := by positivity
+  set f : ℂ → ℂ := mordellSampleFn (2 * τ) a (α * w) with hf
+  have hfd : DifferentiableOn ℂ f Set.univ := by
+    intro z _
+    refine ((differentiableAt_mordellMomentC (2 * τ) hσ _).comp z ?_).differentiableWithinAt
+    fun_prop
+  have hbd : ∀ t ∈ filledE2, ‖f t‖ ≤ M := by
+    intro t ht
+    have ht' := norm_filledE2_le ht
+    refine norm_mordellMomentC_le_unif (2 * τ) U hσ hU _ ?_
+    calc ‖(a : ℂ) + ((α * w : ℝ) : ℂ) * t‖ ≤ ‖(a : ℂ)‖ + ‖((α * w : ℝ) : ℂ) * t‖ := norm_add_le _ _
+      _ = |a| + (α * w) * ‖t‖ := by
+          rw [Complex.norm_real, Real.norm_eq_abs, norm_mul, Complex.norm_real, Real.norm_of_nonneg
+            (mul_nonneg hα hw.le)]
+      _ ≤ U := by
+          rw [hUdef]
+          have := mul_le_mul_of_nonneg_left ht' (mul_nonneg hα hw.le)
+          linarith
+  obtain ⟨c, hc', happ⟩ := chebyshev_approx_E2 f Set.univ isOpen_univ hfd (Set.subset_univ _) M hbd
+  have hU' : |a| + 9 / 8 * (α * w) ≤ 49 / 160 := by nlinarith
+  have hdr := decayRate_central_ge _ hU'
+  have hMle : M ≤ 32 := by
+    rw [hMdef, div_le_iff₀ (by linarith)]; linarith
+  have hl := chebSampleV_l1 n hn f c M hM0 hc' happ v ((1 / 2 : ℝ) ^ p) hv m
+  unfold chebCentralPoly
+  refine hl.trans ?_
+  have hlam : 0 < lam / 2 := by linarith [lam_ge_six]
+  have := pow_pos hlam n
+  nlinarith
+
 end ThreeTen
 end DirichletDivisor
