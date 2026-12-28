@@ -160,5 +160,72 @@ theorem expSum_phase_replace (M l : ℕ) (P f p : ℕ → ℝ) (ε : ℝ)
   calc _ ≤ ∑ k ∈ Finset.range (M + 1), (M : ℝ) ^ l * (2 * Real.pi * ε) := Finset.sum_le_sum hk
     _ = _ := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]; push_cast; ring
 
+theorem phasePoly_eval (S : ℕ) (β : ℕ → ℝ) (x : ℝ) :
+    (phasePoly S β).eval x = ∑ s ∈ Finset.Icc 1 S, β s * x ^ s := by
+  unfold phasePoly
+  simp [Polynomial.eval_finsetSum]
+
+/-- **Assembly of (4.42)**: an exponential sum whose phase is, up to `ε_r`, a constant plus a
+degree-`S` table phase `A = phasePoly S β` plus a small polynomial `G'` (`|G'| ≤ G`) equals
+`e(c₀) Σ_{m<n} (2πi)^m/m! Σ_j (G'^m)_j M^{l+j} expPolySum M (l+j) S β` with explicit error. -/
+theorem expSum_assemble (M l n S : ℕ) (β : ℕ → ℝ) (c0 : ℝ) (G' : Polynomial ℝ) (f : ℕ → ℝ)
+    (εr G : ℝ) (hM : M ≠ 0)
+    (hf : ∀ k ∈ Finset.range (M + 1), |f k - (c0 + (phasePoly S β).eval (k : ℝ) + G'.eval (k : ℝ))| ≤ εr)
+    (hG : ∀ k ∈ Finset.range (M + 1), |G'.eval (k : ℝ)| ≤ G)
+    (hn : 2 * (2 * Real.pi * G) ≤ (n : ℝ) + 1) :
+    ‖∑ k ∈ Finset.range (M + 1), (k : ℂ) ^ l * Complex.exp (2 * Real.pi * Complex.I * (f k : ℂ)) -
+      Complex.exp (2 * Real.pi * Complex.I * (c0 : ℂ)) *
+        ∑ m ∈ Finset.range n, (2 * Real.pi * Complex.I) ^ m / (m.factorial : ℂ) *
+          ∑ j ∈ Finset.range ((G' ^ m).natDegree + 1), (((G' ^ m).coeff j : ℝ) : ℂ) *
+            ((M : ℂ) ^ (l + j) * expPolySum M (l + j) S β)‖ ≤
+      ((M : ℝ) + 1) * (M : ℝ) ^ l *
+        (2 * Real.pi * εr + 2 * (2 * Real.pi * G) ^ n / (n.factorial : ℝ)) := by
+  set A := fun k : ℕ => (phasePoly S β).eval (k : ℝ) with hA
+  have h1 := expSum_phase_replace M l (fun _ => 0) f (fun k => c0 + A k + G'.eval (k : ℝ)) εr
+    (by simpa using hf)
+  have h2 := expSum_perturb M l n (fun k => A k) (fun k => G'.eval (k : ℝ)) G hG hn
+  have hphase : ∀ k : ℕ, Complex.exp (2 * Real.pi * Complex.I * ((0 + (c0 + A k + G'.eval (k : ℝ)) : ℝ) : ℂ)) =
+      Complex.exp (2 * Real.pi * Complex.I * (c0 : ℂ)) *
+        Complex.exp (2 * Real.pi * Complex.I * ((A k + G'.eval (k : ℝ) : ℝ) : ℂ)) := by
+    intro k; rw [← Complex.exp_add]; congr 1; push_cast; ring
+  simp only [hphase] at h1
+  have hsum : ∑ k ∈ Finset.range (M + 1), (k : ℂ) ^ l *
+      (Complex.exp (2 * Real.pi * Complex.I * (c0 : ℂ)) *
+        Complex.exp (2 * Real.pi * Complex.I * ((A k + G'.eval (k : ℝ) : ℝ) : ℂ))) =
+      Complex.exp (2 * Real.pi * Complex.I * (c0 : ℂ)) * ∑ k ∈ Finset.range (M + 1), (k : ℂ) ^ l *
+        Complex.exp (2 * Real.pi * Complex.I * ((A k + G'.eval (k : ℝ) : ℝ) : ℂ)) := by
+    rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun k _ => by ring
+  rw [hsum] at h1
+  simp only [zero_add] at h1
+  have hpw : ∀ m : ℕ, ∑ k ∈ Finset.range (M + 1), (k : ℂ) ^ l * ((G'.eval (k : ℝ) : ℝ) : ℂ) ^ m *
+        Complex.exp (2 * Real.pi * Complex.I * ((A k : ℝ) : ℂ)) =
+      ∑ j ∈ Finset.range ((G' ^ m).natDegree + 1), (((G' ^ m).coeff j : ℝ) : ℂ) *
+        ((M : ℂ) ^ (l + j) * expPolySum M (l + j) S β) := by
+    intro m
+    rw [← expSum_polyweight M l S β (G' ^ m) hM]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [Polynomial.eval_pow, hA]
+    simp only [phasePoly_eval]
+    push_cast; ring
+  simp only [hpw] at h2
+  -- combine: ‖Σe(f) − e(c0)·T‖ ≤ ‖Σe(f) − e(c0)Σe(A+G')‖ + ‖e(c0)‖·‖Σe(A+G') − T‖
+  set Sf := ∑ k ∈ Finset.range (M + 1), (k : ℂ) ^ l * Complex.exp (2 * Real.pi * Complex.I * (f k : ℂ))
+  set Sm := ∑ k ∈ Finset.range (M + 1), (k : ℂ) ^ l *
+        Complex.exp (2 * Real.pi * Complex.I * ((A k + G'.eval (k : ℝ) : ℝ) : ℂ))
+  set T := ∑ m ∈ Finset.range n, (2 * Real.pi * Complex.I) ^ m / (m.factorial : ℂ) *
+          ∑ j ∈ Finset.range ((G' ^ m).natDegree + 1), (((G' ^ m).coeff j : ℝ) : ℂ) *
+            ((M : ℂ) ^ (l + j) * expPolySum M (l + j) S β)
+  have hc0 : ‖Complex.exp (2 * Real.pi * Complex.I * (c0 : ℂ))‖ = 1 := by
+    rw [show (2 * Real.pi * Complex.I * (c0 : ℂ)) = ((2 * Real.pi * c0 : ℝ) : ℂ) * Complex.I by
+      push_cast; ring]
+    exact Complex.norm_exp_ofReal_mul_I _
+  have e : Sf - Complex.exp (2 * Real.pi * Complex.I * (c0 : ℂ)) * T =
+      (Sf - Complex.exp (2 * Real.pi * Complex.I * (c0 : ℂ)) * Sm) +
+        Complex.exp (2 * Real.pi * Complex.I * (c0 : ℂ)) * (Sm - T) := by ring
+  rw [e]
+  refine (norm_add_le _ _).trans ?_
+  rw [norm_mul, hc0, one_mul]
+  nlinarith [h1, h2]
+
 end ThreeTen
 end DirichletDivisor
