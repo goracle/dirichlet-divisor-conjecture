@@ -4,6 +4,8 @@ public import DirichletDivisor.FrequencyLocalized.CubicQueryWordOps
 public import DirichletDivisor.FrequencyLocalized.CubicTableFFTWidth
 public import DirichletDivisor.FrequencyLocalized.CubicQueryCoeffWidth
 public import DirichletDivisor.FrequencyLocalized.CubicTableEntryError
+public import DirichletDivisor.FrequencyLocalized.CubicTablePrecision
+public import DirichletDivisor.FrequencyLocalized.CubicTableRowFx
 
 @[expose] public section
 
@@ -100,6 +102,57 @@ theorem fillFFT_width (q P l N T : ℕ) (a : ℕ → ℤ) (d : ℕ) (b : ℤ) (h
       2 ^ (fftWordBits T (q + 2) (2 * N ^ l)) :=
     pow_le_pow_right₀ (by norm_num) (by unfold fftWordBits; omega)
   exact ⟨this.1.trans hle, this.2.trans hle⟩
+
+/-- **Twiddle-accuracy condition as a condition on `q`** (`P = q`): `ε = thetaRationalPhaseError q q`
+satisfies `ε ≤ 1` and `ε · 2^{2T+1} · 2N^l ≤ 1` as soon as `100 (q+1) 2^{2T+2} N^l ≤ 2^q`. -/
+theorem twiddle_eps_of_q (q T l N : ℕ) (hq : 11 ≤ q) (hcond : 100 * (q + 1) * 2 ^ (2 * T + 2) * N ^ l ≤ 2 ^ q) :
+    thetaRationalPhaseError q q ≤ 1 ∧
+      thetaRationalPhaseError q q * (2 ^ (2 * T + 1) * ((2 * N ^ l : ℕ) : ℝ)) ≤ 1 := by
+  have h := thetaRationalPhaseError_self_le q hq
+  have hc : (100 : ℝ) * ((q : ℝ) + 1) * 2 ^ (2 * T + 2) * (N : ℝ) ^ l ≤ 2 ^ q := by exact_mod_cast hcond
+  have hq0 : (0 : ℝ) < 2 ^ q := by positivity
+  have hX : (0 : ℝ) ≤ (N : ℝ) ^ l := by positivity
+  have hP : (0 : ℝ) ≤ 2 ^ (2 * T + 1) := by positivity
+  have e1 : 100 * (((q : ℝ) + 1) / 2 ^ q) * (2 ^ (2 * T + 1) * ((2 * N ^ l : ℕ) : ℝ)) =
+      100 * ((q : ℝ) + 1) * 2 ^ (2 * T + 2) * (N : ℝ) ^ l / 2 ^ q := by
+    push_cast; field_simp; ring
+  have e2 : 100 * ((q : ℝ) + 1) * 2 ^ (2 * T + 2) * (N : ℝ) ^ l / 2 ^ q ≤ 1 := by
+    rw [div_le_one hq0]; exact hc
+  have hE0 := thetaRationalPhaseError_nonneg q q
+  have hX2 : (0 : ℝ) ≤ 2 ^ (2 * T + 1) * ((2 * N ^ l : ℕ) : ℝ) := by positivity
+  have hmain : thetaRationalPhaseError q q * (2 ^ (2 * T + 1) * ((2 * N ^ l : ℕ) : ℝ)) ≤ 1 :=
+    (mul_le_mul_of_nonneg_right h hX2).trans (by rw [e1]; exact e2)
+  refine ⟨?_, hmain⟩
+  have h1 : (1 : ℝ) ≤ 2 ^ (2 * T + 1) * ((2 * N ^ l : ℕ) : ℝ) ∨ N ^ l = 0 := by
+    by_cases hz : N ^ l = 0
+    · exact Or.inr hz
+    · left
+      have : (1 : ℝ) ≤ ((2 * N ^ l : ℕ) : ℝ) := by
+        have : 1 ≤ 2 * N ^ l := by omega
+        exact_mod_cast this
+      have h2 : (1 : ℝ) ≤ 2 ^ (2 * T + 1) := one_le_pow₀ (by norm_num)
+      nlinarith
+  rcases h1 with h1 | hz
+  · nlinarith
+  · have : (N : ℝ) ^ l = 0 := by exact_mod_cast hz
+    -- N = 0 case: bound ε ≤ 100(q+1)/2^q ≤ 1
+    have ht : (100 : ℝ) * ((q : ℝ) + 1) ≤ 2 ^ q := by exact_mod_cast hundred_succ_le_two_pow q hq
+    have : 100 * (((q : ℝ) + 1) / 2 ^ q) ≤ 1 := by
+      rw [← mul_div_assoc, div_le_one hq0]; exact ht
+    linarith
+
+/-- **FFT word width with the concrete twiddle words and `P = q`**: the only condition on `q` is
+`100 (q+1) 2^{2T+2} N^l ≤ 2^q` (so `q ≥ 11` and `q = O(T + l log N + log q)`). -/
+theorem fillFFT_width_q (q l N T : ℕ) (a : ℕ → ℤ) (d : ℕ) (b : ℤ) (hb : 0 < b) (hq : 11 ≤ q)
+    (hcond : 100 * (q + 1) * 2 ^ (2 * T + 2) * N ^ l ≤ 2 ^ q) (k : ℕ) (i : ZMod (2 ^ T)) :
+    |((fxEvalMX ((fftMachinePairs T (q + 2) (twiddleWord q q T)).drop k)
+        (phaseInputFx q q l N (2 ^ T) a d b) i).re : ℝ)| ≤ 2 ^ (fftWordBits T (q + 2) (2 * N ^ l)) ∧
+      |((fxEvalMX ((fftMachinePairs T (q + 2) (twiddleWord q q T)).drop k)
+        (phaseInputFx q q l N (2 ^ T) a d b) i).im : ℝ)| ≤ 2 ^ (fftWordBits T (q + 2) (2 * N ^ l)) := by
+  obtain ⟨h1, h2⟩ := twiddle_eps_of_q q T l N hq hcond
+  exact fillFFT_width q q l N T a d b hb (by omega) (by omega) h1 (twiddleWord q q T)
+    (thetaRationalPhaseError q q) (thetaRationalPhaseError_nonneg q q) h1 h2
+    (fun n _ _ i => twiddleWord_error q q T n i (by omega) (by omega)) k i
 
 end ThreeTen
 end DirichletDivisor
