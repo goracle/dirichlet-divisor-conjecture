@@ -515,5 +515,54 @@ theorem windowCount_le (s0 : RecipState) (n0 L l : ℕ) (u β xa xb Bβ : ℝ)
     (by positivity) ?_ (hβ.trans (le_abs_self _)) hxab)
   rw [div_le_iff₀ (by positivity)]; nlinarith
 
+/-- **WP5 final coefficient bound**: explicit `A, B` for `schedRemErr` at any `δ > 0`. -/
+theorem schedRemErr_coef_final (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa xb δ η : ℝ) (j R m : ℕ)
+    (Bq B1 B2 : ℝ) (hxab : xa ≤ xb) (hδ : 0 < δ) (hL : 0 < schedLens s0 n0 L) (hL0 : 0 < L) (hn : 0 < n0)
+    (hη : η ≠ 0) (hB3 : 1 / |η| ≤ Bq)
+    (hq1 : ∀ l < L, q2 + (lvTerm1 s0 n0 l).b2 ≠ 0 ∧ 1 / |q2 + (lvTerm1 s0 n0 l).b2| ≤ Bq)
+    (hq2 : ∀ l < L, q2 + (lvTerm2 s0 l).b2 ≠ 0 ∧ 1 / |q2 + (lvTerm2 s0 l).b2| ≤ Bq)
+    (hB1 : ∀ l < L, l * ((|s0.2.1| * n0) * n0 / 2) + (n0 + 1) * (|s0.2.1| * n0) ≤ B1)
+    (hB2 : ∀ l < L, l * ((|s0.2.1| * n0) ^ 2 * n0 / 2) ≤ B2)
+    (hP : 0 ≤ rhoP (alphaBound q1 q2 η B1 B2 (max |xa| |xb|)) Bq (xb - xa)) :
+    ∃ A B : ℝ, 0 ≤ A ∧ 0 ≤ B ∧ CoefLe (fun e eA => schedRemErr s0 n0 L q0 q1 q2 c K xa xb e eA δ η j R m) A B := by
+  set bmax : ℕ := ⌈(2 * n0 + 2) + 3 * (|s0.2.1| * n0) * (|xa| + |xb|) + 4⌉₊ with hbmax
+  set S0 := winSzBound (1 / (2 * n0)) δ (Real.sqrt n0 / 2) (|s0.2.1| * n0)
+    (rhoP (alphaBound q1 q2 η B1 B2 (max |xa| |xb|)) Bq (xb - xa)) bmax with hS0
+  set M : ℝ := max 1 (winCount (1 / (2 * n0)) (|s0.2.1| * n0) xa xb) with hM
+  have hM0 : 0 ≤ M := le_trans zero_le_one (le_max_left _ _)
+  have hn' : (0 : ℝ) < n0 := by exact_mod_cast hn
+  have hl0 : 0 < L := hL0
+  have hτl : ∀ l < L, 0 < |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| := fun l hl => by
+    have := tau_lower s0 n0 L l hl hL
+    rcases (abs_nonneg ((schedLevel (schedStates s0 l)).τ' (schedStates s0 l))).lt_or_eq with h | h
+    · exact h
+    · rw [← h] at this; simp at this; linarith
+  have hΓ : (0 : ℝ) ≤ Real.sqrt n0 / 2 := by positivity
+  have hB : (0 : ℝ) ≤ |s0.2.1| * n0 := by positivity
+  have hSl : ∀ l < L, levelS s0 n0 l δ q1 q2 η Bq B1 B2 xa xb bmax ≤ S0 := fun l hl =>
+    levelS_le s0 n0 L l δ q1 q2 η Bq B1 B2 xa xb bmax hl hL hδ hn hΓ hB hP
+  have hS00 : 0 ≤ S0 := le_trans (levelS_nonneg s0 n0 0 δ q1 q2 η Bq B1 B2 xa xb bmax (hτl 0 hl0)) (hSl 0 hl0)
+  have hsum : ∑ l ∈ range L, levelS s0 n0 l δ q1 q2 η Bq B1 B2 xa xb bmax ≤ L * S0 := by
+    calc _ ≤ ∑ l ∈ range L, S0 := Finset.sum_le_sum (fun l hl => hSl l (Finset.mem_range.1 hl))
+      _ = L * S0 := by simp
+  have hbd : ∀ l < L, ∀ t : KTd, (|t.u0| ≤ 2 * n0 + 2 ∧ |t.β| ≤ |s0.2.1| * n0) →
+      (0 < t.β → (((csOf |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|).W *
+          NOf t.u0 t.β xa xb : ℕ) : ℝ) ≤ M) ∧
+      (¬ 0 < t.β → t.β < 0 → (((csOf |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|).W *
+          NOf (-t.u0) (-t.β) xa xb : ℕ) : ℝ) ≤ M) := fun l hl t ht =>
+    ⟨fun hp => (windowCount_le s0 n0 L l _ _ xa xb _ hl hL hn hxab hp ht.2).trans (le_max_right _ _),
+     fun _ hn' => (windowCount_le s0 n0 L l _ _ xa xb _ hl hL hn hxab (by linarith) (by rw [abs_neg]; exact ht.2)).trans (le_max_right _ _)⟩
+  have hbl : ∀ l < L, (|(lvTerm1 s0 n0 l).u0| ≤ 2 * n0 + 2 ∧ |(lvTerm1 s0 n0 l).β| ≤ |s0.2.1| * n0) ∧
+      (|(lvTerm2 s0 l).u0| ≤ 2 * n0 + 2 ∧ |(lvTerm2 s0 l).β| ≤ |s0.2.1| * n0) := fun l hl =>
+    lvTerm_bounds s0 n0 L l hl hL
+  have h := schedRemErr_coef_bound s0 n0 L q0 q1 q2 c K xa xb δ η j R m Bq B1 B2 M hxab hδ hL hη hB3
+    hq1 hq2 hB1 hB2 (le_max_left _ _) (fun l hl => hbd l hl _ (hbl l hl).1) (fun l hl => hbd l hl _ (hbl l hl).2)
+  have hLM : (0 : ℝ) ≤ L * (L * S0 * M) := by positivity
+  refine ⟨L * (2 * (M * (L * S0))), L * (2 * (2 * (M * (L * S0)))), by positivity, by positivity, h.mono ?_ ?_⟩
+  · have := mul_le_mul_of_nonneg_left hsum hM0
+    nlinarith [Nat.cast_nonneg (α := ℝ) L]
+  · have := mul_le_mul_of_nonneg_left hsum hM0
+    nlinarith [Nat.cast_nonneg (α := ℝ) L]
+
 end ThreeTen
 end DirichletDivisor
