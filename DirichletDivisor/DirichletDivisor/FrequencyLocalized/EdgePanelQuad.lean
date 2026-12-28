@@ -171,9 +171,9 @@ noncomputable def compQuad (σ s Y : ℝ) (P n : ℕ) : ℂ :=
   ∑ j ∈ range P, panelQuad σ s (j * (Y / P)) (Y / P) n
 
 theorem compQuad_err (σ s Y : ℝ) (P n : ℕ) (hP : 0 < P) (hn : 0 < n) (hσ : 0 ≤ σ) (hs : 0 ≤ s)
-    (hY : 0 < Y) (hYP : Y / P ≤ 1) :
+    (hY : 0 < Y) (L0 : ℝ) (hL0 : 0 < L0) (hYP : Y / P ≤ L0) :
     ‖(∫ y in (0 : ℝ)..Y, mordellNum σ s y) - compQuad σ s Y P n‖ ≤
-      12 * Real.exp (Real.pi * σ * (81 / 64) + 2 * Real.pi * s * (9 / 8)) * (1 / 2 : ℝ) ^ n * Y := by
+      12 * Real.exp (Real.pi * σ * (L0 ^ 2 * (81 / 64)) + 2 * Real.pi * s * (L0 * (9 / 8))) * (1 / 2 : ℝ) ^ n * Y := by
   set ℓ := Y / (P : ℝ) with hℓ
   have hPpos : (0 : ℝ) < P := by exact_mod_cast hP
   have hℓ0 : 0 < ℓ := div_pos hY hPpos
@@ -192,14 +192,14 @@ theorem compQuad_err (σ s Y : ℝ) (P n : ℕ) (hP : 0 < P) (hn : 0 < n) (hσ :
   rw [hsum, ← Finset.sum_sub_distrib]
   refine (norm_sum_le _ _).trans ?_
   have hM : ∀ j ∈ range P, ‖(∫ y in ((j : ℝ) * ℓ)..(((j : ℝ) * ℓ) + ℓ), mordellNum σ s y) -
-      panelQuad σ s (j * ℓ) ℓ n‖ ≤ 12 * Real.exp (Real.pi * σ * (81 / 64) + 2 * Real.pi * s * (9 / 8)) *
+      panelQuad σ s (j * ℓ) ℓ n‖ ≤ 12 * Real.exp (Real.pi * σ * (L0 ^ 2 * (81 / 64)) + 2 * Real.pi * s * (L0 * (9 / 8))) *
         (1 / 2 : ℝ) ^ n * ℓ := by
     intro j _
     refine (panelQuad_err σ s (j * ℓ) ℓ n hn hσ hs (by positivity) hℓ0).trans ?_
     have h1 : Real.exp (Real.pi * σ * (ℓ ^ 2 * (81 / 64)) + 2 * Real.pi * s * (ℓ * (9 / 8))) ≤
-        Real.exp (Real.pi * σ * (81 / 64) + 2 * Real.pi * s * (9 / 8)) := by
+        Real.exp (Real.pi * σ * (L0 ^ 2 * (81 / 64)) + 2 * Real.pi * s * (L0 * (9 / 8))) := by
       apply Real.exp_le_exp.2
-      have hℓ2 : ℓ ^ 2 ≤ 1 := by nlinarith
+      have hℓ2 : ℓ ^ 2 ≤ L0 ^ 2 := by nlinarith
       have hpσ : 0 ≤ Real.pi * σ := by positivity
       have hps : 0 ≤ 2 * Real.pi * s := by positivity
       nlinarith [mul_le_mul_of_nonneg_left hℓ2 hpσ, mul_le_mul_of_nonneg_left hYP hps]
@@ -209,7 +209,7 @@ theorem compQuad_err (σ s Y : ℝ) (P n : ℕ) (hP : 0 < P) (hn : 0 < n) (hσ :
   rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   have : (P : ℝ) * ℓ = Y := by rw [hℓ]; field_simp
   refine le_of_eq ?_
-  calc (P : ℝ) * _ = 12 * Real.exp (Real.pi * σ * (81 / 64) + 2 * Real.pi * s * (9 / 8)) *
+  calc (P : ℝ) * _ = 12 * Real.exp (Real.pi * σ * (L0 ^ 2 * (81 / 64)) + 2 * Real.pi * s * (L0 * (9 / 8))) *
         (1 / 2 : ℝ) ^ n * ((P : ℝ) * ℓ) := by ring
     _ = _ := by rw [this]
 

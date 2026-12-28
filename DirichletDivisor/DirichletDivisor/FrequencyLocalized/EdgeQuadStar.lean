@@ -52,23 +52,57 @@ theorem edgeCY_le_star (σ δ c : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) (hc : edgeA
   · have h1 : L1 < 0 := by linarith
     exact le_trans (div_nonpos_of_nonpos_of_nonneg h1.le hkp.le |>.trans zero_le_one) (le_max_left _ _)
 
-noncomputable def edgeQuadStar (σ δ : ℝ) : ℕ :=
-  (⌈edgeCYstar σ δ⌉₊ + 1) *
-    (bitsFor (δ / (384 * (edgeNstar σ δ : ℝ) * Real.exp 5 * edgeCYstar σ δ)) + 1)
+noncomputable def edgeKap1 : ℝ := Real.pi * Real.sqrt 2 * (3 / 4)
 
-theorem edgeQuad_le_star (σ δ c : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) (hc : edgeA σ < c) :
+theorem edgeKap1_pos : 0 < edgeKap1 := by unfold edgeKap1; positivity
+
+theorem edgeCkap_eq (c : ℝ) : edgeCkap c = edgeKap1 * c := by unfold edgeCkap edgeKap1; ring
+
+noncomputable def edgePstar (σ δ : ℝ) : ℕ :=
+  ⌈max 1 (Real.log (32 * (edgeNstar σ δ : ℝ) / (edgeKap0 σ * δ)) / edgeKap1)⌉₊
+
+theorem edgeCPn_le_star (σ δ c : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) (hc : edgeA σ < c) (hc1 : c ≤ 1) :
+    edgeCPn c δ ≤ edgePstar σ δ := by
+  have hA := edgeA_pos σ hσ
+  have hcpos : 0 < c := lt_trans hA hc
+  have hk0 := edgeKap0_pos σ hσ
+  have hk := edgeKap0_le σ c hc
+  have hn : (edgeCn c δ : ℝ) ≤ edgeNstar σ δ := by exact_mod_cast edgeCn_le_star σ δ c hσ hδ hc
+  have hn0 : (0 : ℝ) < edgeCn c δ := by exact_mod_cast edgeCn_pos c δ
+  have hkp : 0 < edgeCkap c := lt_of_lt_of_le hk0 hk
+  have hL : Real.log (32 * (edgeCn c δ : ℝ) / (edgeCkap c * δ)) ≤
+      Real.log (32 * (edgeNstar σ δ : ℝ) / (edgeKap0 σ * δ)) := by
+    apply Real.log_le_log (by positivity)
+    apply div_le_div₀ (by positivity) (by linarith) (by positivity)
+    nlinarith
+  unfold edgeCPn edgePstar edgeCY
+  apply Nat.ceil_mono
+  rw [max_mul_of_nonneg _ _ hcpos.le]
+  have e : Real.log (32 * (edgeCn c δ : ℝ) / (edgeCkap c * δ)) / edgeCkap c * c =
+      Real.log (32 * (edgeCn c δ : ℝ) / (edgeCkap c * δ)) / edgeKap1 := by
+    rw [edgeCkap_eq]; have := edgeKap1_pos; field_simp
+  rw [e, one_mul]
+  refine max_le (le_trans hc1 (le_max_left _ _)) (le_trans ?_ (le_max_right _ _))
+  exact div_le_div_of_nonneg_right hL edgeKap1_pos.le
+
+noncomputable def edgeQuadStar (σ δ : ℝ) : ℕ :=
+  (edgePstar σ δ + 1) *
+    (bitsFor (δ / (384 * (edgeNstar σ δ : ℝ) * Real.exp 1030 * edgeCYstar σ δ)) + 1)
+
+theorem edgeQuad_le_star (σ δ c : ℝ) (hσ : 0 < σ) (hδ : 0 < δ) (hc : edgeA σ < c) (hc1 : c ≤ 1) :
     (edgeCPn c δ + 1) * edgeCnq c δ ≤ edgeQuadStar σ δ := by
   have hY := edgeCY_le_star σ δ c hσ hδ hc
   have hn : (edgeCn c δ : ℝ) ≤ edgeNstar σ δ := by exact_mod_cast edgeCn_le_star σ δ c hσ hδ hc
   have hn0 : (0 : ℝ) < edgeCn c δ := by exact_mod_cast edgeCn_pos c δ
   have hY1 := one_le_edgeCY c δ
-  unfold edgeQuadStar edgeCPn edgeCnq
-  refine Nat.mul_le_mul (by have := Nat.ceil_mono hY; omega) ?_
+  have hP := edgeCPn_le_star σ δ c hσ hδ hc hc1
+  unfold edgeQuadStar edgeCnq
+  refine Nat.mul_le_mul (by omega) ?_
   have hYs : 1 ≤ edgeCYstar σ δ := hY1.trans hY
   have hY0 : 0 < edgeCY c δ := by linarith
-  have hE := Real.exp_pos 5
-  have : bitsFor (δ / (384 * (edgeCn c δ : ℝ) * Real.exp 5 * edgeCY c δ)) ≤
-      bitsFor (δ / (384 * (edgeNstar σ δ : ℝ) * Real.exp 5 * edgeCYstar σ δ)) := by
+  have hE := Real.exp_pos 1030
+  have : bitsFor (δ / (384 * (edgeCn c δ : ℝ) * Real.exp 1030 * edgeCY c δ)) ≤
+      bitsFor (δ / (384 * (edgeNstar σ δ : ℝ) * Real.exp 1030 * edgeCYstar σ δ)) := by
     have hnS : (0 : ℝ) < edgeNstar σ δ := lt_of_lt_of_le hn0 hn
     apply bitsFor_anti (by positivity)
     apply div_le_div_of_nonneg_left hδ.le (by positivity)

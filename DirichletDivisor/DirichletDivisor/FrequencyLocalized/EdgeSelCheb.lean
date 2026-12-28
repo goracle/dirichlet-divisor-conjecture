@@ -164,7 +164,8 @@ theorem dyadOmega_pos (u0 : ℝ) (hc : 0 < u0 + 1 / 2) : 0 < dyadOmega u0 := by
 
 theorem dyadSel_fixed (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hσ2 : σ ≤ 1 / 2) (hδ : 0 < δ) (hw : 0 ≤ w)
     (hc : 0 < u0 + 1 / 2) (hc4 : u0 + 1 / 2 ≤ 1 / 4) (hs : |β| * w ≤ 1 / 20)
-    (hcell : |β| * w ≤ (u0 + 1 / 2) / 4) :
+    (hcell : |β| * w ≤ (u0 + 1 / 2) / 4)
+    (hσc : σ ≤ 256 * (u0 + 1 / 2) ^ 2) :
     ∀ x : ℝ, 0 ≤ x → x ≤ w →
       ‖mordellMomentC σ ((u0 + β * x : ℝ) : ℂ) -
         ∑ k ∈ range (edgeCn (u0 + 1 / 2) δ), dyadSelCoeff σ u0 β δ k * (x : ℂ) ^ k‖ ≤ δ := by
@@ -175,7 +176,7 @@ theorem dyadSel_fixed (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hσ2 : σ ≤ 1 / 2)
   have hN := edgeCn_pos (u0 + 1 / 2) δ
   by_cases hβ : β = 0
   · have hmain := mordellMoment_edge_dyadic_cheb_fixed (σ / 2) u0 0 1 δ hδ hτ hτ4 one_pos hc hc4
-      (by simp) (by simp only [abs_zero, zero_mul]; positivity) 0 le_rfl zero_le_one
+      (by simp) (by simp only [abs_zero, zero_mul]; positivity) (by rw [e2]; exact hσc) 0 le_rfl zero_le_one
     simp only [e2, mul_zero, add_zero] at hmain
     simp only [dyadSelCoeff, if_pos hβ]
     subst hβ
@@ -196,7 +197,7 @@ theorem dyadSel_fixed (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hσ2 : σ ≤ 1 / 2)
     have h1 : |β| * (dyadOmega u0 / |β|) ≤ 1 / 20 := by rw [hbw']; exact min_le_left _ _
     have h2 : |β| * (dyadOmega u0 / |β|) ≤ (u0 + 1 / 2) / 4 := by rw [hbw']; exact min_le_right _ _
     have hmain := mordellMoment_edge_dyadic_cheb_fixed (σ / 2) u0 β (dyadOmega u0 / |β|) δ hδ hτ hτ4 hw'pos hc hc4
-      h1 h2 x hx0 hxw'
+      h1 h2 (by rw [e2]; exact hσc) x hx0 hxw'
     simp only [e2] at hmain
     simp only [dyadSelCoeff, if_neg hβ, dyadCoefAW]
     exact hmain
@@ -204,16 +205,18 @@ theorem dyadSel_fixed (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hσ2 : σ ≤ 1 / 2)
 /-- Dyadic-cell coefficient size, slope-free. -/
 theorem dyadSel_size (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hσ2 : σ ≤ 1 / 2) (hδ : 0 < δ) (hw : 0 ≤ w)
     (hc : 0 < u0 + 1 / 2) (hc4 : u0 + 1 / 2 ≤ 1 / 4) (hs : |β| * w ≤ 1 / 20)
-    (hcell : |β| * w ≤ (u0 + 1 / 2) / 4) :
+    (hcell : |β| * w ≤ (u0 + 1 / 2) / 4)
+    (hσc : σ ≤ 256 * (u0 + 1 / 2) ^ 2) :
     ∑ k ∈ range (edgeCn (u0 + 1 / 2) δ), ‖dyadSelCoeff σ u0 β δ k‖ * w ^ k ≤
       15 * (30 + 2 / (u0 + 1 / 2)) * (lam / 2) ^ edgeCn (u0 + 1 / 2) δ +
         2 * δ * lam ^ edgeCn (u0 + 1 / 2) δ := by
   have hτ : 0 < σ / 2 := by linarith
   have hτ4 : σ / 2 ≤ 1 / 4 := by linarith
+  have e2 : 2 * (σ / 2) = σ := by ring
   have hN := edgeCn_pos (u0 + 1 / 2) δ
   by_cases hβ : β = 0
   · have hmain := sum_edgeChebCoeff_dyadic_fixed (σ / 2) u0 0 1 δ hδ hτ hτ4 one_pos hc hc4
-      (by simp) (by simp only [abs_zero, zero_mul]; positivity) 0 le_rfl zero_le_one
+      (by simp) (by simp only [abs_zero, zero_mul]; positivity) (by rw [e2]; exact hσc) 0 le_rfl zero_le_one
     simp only [dyadSelCoeff, if_pos hβ]
     subst hβ
     rw [Finset.sum_eq_single_of_mem 0 (Finset.mem_range.2 hN)]
@@ -232,7 +235,7 @@ theorem dyadSel_size (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hσ2 : σ ≤ 1 / 2) 
     have h1 : |β| * (dyadOmega u0 / |β|) ≤ 1 / 20 := by rw [hbw']; exact min_le_left _ _
     have h2 : |β| * (dyadOmega u0 / |β|) ≤ (u0 + 1 / 2) / 4 := by rw [hbw']; exact min_le_right _ _
     have hmain := sum_edgeChebCoeff_dyadic_fixed (σ / 2) u0 β (dyadOmega u0 / |β|) δ hδ hτ hτ4 hw'pos hc hc4
-      h1 h2 w hw hxw'
+      h1 h2 (by rw [e2]; exact hσc) w hw hxw'
     simp only [dyadSelCoeff, if_neg hβ, dyadCoefAW]
     exact hmain
 
@@ -289,7 +292,11 @@ theorem dyadSel_size_star (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hσ2 : σ ≤ 1 
   have hA := edgeA_pos σ hσ
   have hsq : 0 < Real.sqrt σ := Real.sqrt_pos.2 hσ
   have hcpos : 0 < u0 + 1 / 2 := lt_trans hA hc
-  refine (dyadSel_size σ u0 β w δ hσ hσ2 hδ hw hcpos hc4 hs hcell).trans ?_
+  have hσc : σ ≤ 256 * (u0 + 1 / 2) ^ 2 := by
+    unfold edgeA at hc
+    have h2 := Real.sq_sqrt hσ.le
+    nlinarith [Real.sqrt_nonneg σ]
+  refine (dyadSel_size σ u0 β w δ hσ hσ2 hδ hw hcpos hc4 hs hcell hσc).trans ?_
   have hn := edgeCn_le_star σ δ _ hσ hδ hc
   have h1 : 2 / (u0 + 1 / 2) ≤ 32 / Real.sqrt σ := by
     rw [div_le_div_iff₀ hcpos hsq]

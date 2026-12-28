@@ -24,7 +24,7 @@ noncomputable def edgeChebCoeff (τ a α w : ℝ) (p L n nq Pn : ℕ) (Y : ℝ) 
 
 theorem mordellMoment_edgeCheb (τ a α w : ℝ) (p L n nq Pn : ℕ) (hn : 0 < n) (hnq : 0 < nq) (hPn : 0 < Pn)
     (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4) (hw : 0 < w) (hL : 1 ≤ 2 ^ L * (2 * τ))
-    (Y s0 smax r : ℝ) (hY : 0 < Y) (hYP : Y / Pn ≤ 1) (hs0 : 0 < s0) (hr : 2 * r < Real.sqrt 2 / 2)
+    (Y s0 smax r : ℝ) (hY : 0 < Y) (L0 : ℝ) (hL0 : 0 < L0) (hYP : Y / Pn ≤ L0) (hs0 : 0 < s0) (hr : 2 * r < Real.sqrt 2 / 2)
     (hrc : |a + 1 / 2| + 9 / 8 * (|α| * w) ≤ r)
     (hlo : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → s0 ≤ a + α * w * t + 1 / 2)
     (hhi : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → a + α * w * t + 1 / 2 ≤ smax)
@@ -34,18 +34,18 @@ theorem mordellMoment_edgeCheb (τ a α w : ℝ) (p L n nq Pn : ℕ) (hn : 0 < n
       (12 * (8 / (Real.pi * (Real.sqrt 2 / 2 - 2 * r))) * (1 / 2 : ℝ) ^ n +
         2 * n * ((1 / 2 : ℝ) ^ p +
           ‖mordellTheta⁻¹‖ * (2 * (Real.exp (-(Real.pi * Real.sqrt 2 * s0 * Y)) / (Real.pi * Real.sqrt 2 * s0)) +
-            2 * (12 * Real.exp (Real.pi * (2 * τ) * (81 / 64) + 2 * Real.pi * smax * (9 / 8)) *
+            2 * (12 * Real.exp (Real.pi * (2 * τ) * (L0 ^ 2 * (81 / 64)) + 2 * Real.pi * smax * (L0 * (9 / 8))) *
               (1 / 2 : ℝ) ^ nq * Y)))) +
       ‖mordellTheta⁻¹‖ * (12 * (2 * (Real.exp (2 * Real.pi * (|a + 1 / 2| + 9 / 8 * (|α| * w)) ^ 2 / (2 * τ)) *
             (Real.sqrt (2 / (2 * τ)) / 2))) * (1 / 2 : ℝ) ^ n +
         2 * n * (2 * (Real.exp (-(Real.pi * Real.sqrt 2 * s0 * Y)) / (Real.pi * Real.sqrt 2 * s0)) +
-          2 * (12 * Real.exp (Real.pi * (2 * τ) * (81 / 64) + 2 * Real.pi * smax * (9 / 8)) *
+          2 * (12 * Real.exp (Real.pi * (2 * τ) * (L0 ^ 2 * (81 / 64)) + 2 * Real.pi * smax * (L0 * (9 / 8))) *
             (1 / 2 : ℝ) ^ nq * Y))) := by
   set σ : ℝ := 2 * τ with hσdef
   have hσ : 0 < σ := by rw [hσdef]; linarith
-  have hP := edgePeeled_window_cheb τ a α w p L n nq Pn hn hnq hPn hτ hτ4 hw hL Y s0 smax r hY hYP hs0 hr hrc
+  have hP := edgePeeled_window_cheb τ a α w p L n nq Pn hn hnq hPn hτ hτ4 hw hL Y s0 smax r hY L0 hL0 hYP hs0 hr hrc
     hlo hhi x hx
-  have hE := edgeE_window_cheb σ (a + 1 / 2) α w n nq Pn hn hnq hPn hσ hw Y s0 smax hY hYP hs0
+  have hE := edgeE_window_cheb σ (a + 1 / 2) α w n nq Pn hn hnq hPn hσ hw Y s0 smax hY L0 hL0 hYP hs0
     (fun t h0 h1 => by have := hlo t h0 h1; linarith)
     (fun t h0 h1 => by have := hhi t h0 h1; linarith) x hx
   have hdegP := chebQ_natDegree_lt (chebSampleV n (edgePeeledVals τ a w α p L n Y Pn nq)) n hn
@@ -103,29 +103,29 @@ theorem mordellMoment_edgeCheb (τ a α w : ℝ) (p L n nq Pn : ℕ) (hn : 0 < n
 
 theorem sum_edgeChebCoeff_le (τ a α w : ℝ) (p L n nq Pn : ℕ) (hn : 0 < n) (hnq : 0 < nq) (hPn : 0 < Pn)
     (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4) (hw : 0 < w) (hL : 1 ≤ 2 ^ L * (2 * τ))
-    (Y s0 smax r : ℝ) (hY : 0 < Y) (hYP : Y / Pn ≤ 1) (hs0 : 0 < s0) (hr : 2 * r < Real.sqrt 2 / 2)
+    (Y s0 smax r : ℝ) (hY : 0 < Y) (L0 : ℝ) (hL0 : 0 < L0) (hYP : Y / Pn ≤ L0) (hs0 : 0 < s0) (hr : 2 * r < Real.sqrt 2 / 2)
     (hrc : |a + 1 / 2| + 9 / 8 * (|α| * w) ≤ r)
     (hlo : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → s0 ≤ a + α * w * t + 1 / 2)
     (hhi : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → a + α * w * t + 1 / 2 ≤ smax) (x : ℝ) (hx0 : 0 ≤ x) (hxw : x ≤ w) :
     ∑ q ∈ range n, ‖edgeChebCoeff τ a α w p L n nq Pn Y q‖ * x ^ q ≤
       (15 * (8 / (Real.pi * (Real.sqrt 2 / 2 - 2 * r))) * (lam / 2) ^ n + 3 * ((1 / 2 : ℝ) ^ p + ‖mordellTheta⁻¹‖ * (2 * (Real.exp (-(Real.pi * Real.sqrt 2 * s0 * Y)) / (Real.pi * Real.sqrt 2 * s0)) +
-            2 * (12 * Real.exp (Real.pi * (2 * τ) * (81 / 64) + 2 * Real.pi * smax * (9 / 8)) *
+            2 * (12 * Real.exp (Real.pi * (2 * τ) * (L0 ^ 2 * (81 / 64)) + 2 * Real.pi * smax * (L0 * (9 / 8))) *
               (1 / 2 : ℝ) ^ nq * Y))) * lam ^ n) +
       (15 * (2 * (Real.exp (2 * Real.pi * (|a + 1 / 2| + 9 / 8 * (|α| * w)) ^ 2 / (2 * τ)) * (Real.sqrt (2 / (2 * τ)) / 2))) * (lam / 2) ^ n +
         3 * (2 * (Real.exp (-(Real.pi * Real.sqrt 2 * s0 * Y)) / (Real.pi * Real.sqrt 2 * s0)) +
-            2 * (12 * Real.exp (Real.pi * (2 * τ) * (81 / 64) + 2 * Real.pi * smax * (9 / 8)) *
+            2 * (12 * Real.exp (Real.pi * (2 * τ) * (L0 ^ 2 * (81 / 64)) + 2 * Real.pi * smax * (L0 * (9 / 8))) *
               (1 / 2 : ℝ) ^ nq * Y)) * lam ^ n) := by
   set σ : ℝ := 2 * τ with hσdef
   have hσ : 0 < σ := by rw [hσdef]; linarith
-  have hPl := edgePeeled_window_l1 τ a α w p L n nq Pn hn hnq hPn hτ hτ4 hw hL Y s0 smax r hY hYP hs0 hr hrc
+  have hPl := edgePeeled_window_l1 τ a α w p L n nq Pn hn hnq hPn hτ hτ4 hw hL Y s0 smax r hY L0 hL0 hYP hs0 hr hrc
     hlo hhi n
-  have hEl := sum_edgeWinCoeff_le σ (a + 1 / 2) α w n nq Pn hn hnq hPn hσ hw Y s0 smax hY hYP hs0
+  have hEl := sum_edgeWinCoeff_le σ (a + 1 / 2) α w n nq Pn hn hnq hPn hσ hw Y s0 smax hY L0 hL0 hYP hs0
     (fun t h0 h1 => by have := hlo t h0 h1; linarith)
     (fun t h0 h1 => by have := hhi t h0 h1; linarith) x hx0 hxw
   have hθ : ‖mordellTheta⁻¹‖ = 1 := by rw [norm_inv, norm_mordellTheta_one]; simp
   have hP2 : ∑ q ∈ range n, ‖(edgePeeledPoly τ a w α p L n Y Pn nq).coeff q / (w : ℂ) ^ q‖ * x ^ q ≤
       15 * (8 / (Real.pi * (Real.sqrt 2 / 2 - 2 * r))) * (lam / 2) ^ n + 3 * ((1 / 2 : ℝ) ^ p + ‖mordellTheta⁻¹‖ * (2 * (Real.exp (-(Real.pi * Real.sqrt 2 * s0 * Y)) / (Real.pi * Real.sqrt 2 * s0)) +
-            2 * (12 * Real.exp (Real.pi * (2 * τ) * (81 / 64) + 2 * Real.pi * smax * (9 / 8)) *
+            2 * (12 * Real.exp (Real.pi * (2 * τ) * (L0 ^ 2 * (81 / 64)) + 2 * Real.pi * smax * (L0 * (9 / 8))) *
               (1 / 2 : ℝ) ^ nq * Y))) * lam ^ n := by
     refine le_trans ?_ hPl
     unfold l1
@@ -154,7 +154,7 @@ theorem mordellMoment_edgeCheb_gen (τ a α w : ℝ) (p L n nq Pn : ℕ) (M : �
     (hMbd : ∀ t : ℂ, ‖t‖ ≤ 9 / 8 → ‖edgeEZ (2 * τ) (((a + 1 / 2 : ℝ) : ℂ) + ((α * w : ℝ) : ℂ) * t)‖ ≤ M)
     (hn : 0 < n) (hnq : 0 < nq) (hPn : 0 < Pn)
     (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4) (hw : 0 < w) (hL : 1 ≤ 2 ^ L * (2 * τ))
-    (Y s0 smax r : ℝ) (hY : 0 < Y) (hYP : Y / Pn ≤ 1) (hs0 : 0 < s0) (hr : 2 * r < Real.sqrt 2 / 2)
+    (Y s0 smax r : ℝ) (hY : 0 < Y) (L0 : ℝ) (hL0 : 0 < L0) (hYP : Y / Pn ≤ L0) (hs0 : 0 < s0) (hr : 2 * r < Real.sqrt 2 / 2)
     (hrc : |a + 1 / 2| + 9 / 8 * (|α| * w) ≤ r)
     (hlo : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → s0 ≤ a + α * w * t + 1 / 2)
     (hhi : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → a + α * w * t + 1 / 2 ≤ smax)
@@ -164,17 +164,17 @@ theorem mordellMoment_edgeCheb_gen (τ a α w : ℝ) (p L n nq Pn : ℕ) (M : �
       (12 * (8 / (Real.pi * (Real.sqrt 2 / 2 - 2 * r))) * (1 / 2 : ℝ) ^ n +
         2 * n * ((1 / 2 : ℝ) ^ p +
           ‖mordellTheta⁻¹‖ * (2 * (Real.exp (-(Real.pi * Real.sqrt 2 * s0 * Y)) / (Real.pi * Real.sqrt 2 * s0)) +
-            2 * (12 * Real.exp (Real.pi * (2 * τ) * (81 / 64) + 2 * Real.pi * smax * (9 / 8)) *
+            2 * (12 * Real.exp (Real.pi * (2 * τ) * (L0 ^ 2 * (81 / 64)) + 2 * Real.pi * smax * (L0 * (9 / 8))) *
               (1 / 2 : ℝ) ^ nq * Y)))) +
       ‖mordellTheta⁻¹‖ * (12 * (M) * (1 / 2 : ℝ) ^ n +
         2 * n * (2 * (Real.exp (-(Real.pi * Real.sqrt 2 * s0 * Y)) / (Real.pi * Real.sqrt 2 * s0)) +
-          2 * (12 * Real.exp (Real.pi * (2 * τ) * (81 / 64) + 2 * Real.pi * smax * (9 / 8)) *
+          2 * (12 * Real.exp (Real.pi * (2 * τ) * (L0 ^ 2 * (81 / 64)) + 2 * Real.pi * smax * (L0 * (9 / 8))) *
             (1 / 2 : ℝ) ^ nq * Y))) := by
   set σ : ℝ := 2 * τ with hσdef
   have hσ : 0 < σ := by rw [hσdef]; linarith
-  have hP := edgePeeled_window_cheb τ a α w p L n nq Pn hn hnq hPn hτ hτ4 hw hL Y s0 smax r hY hYP hs0 hr hrc
+  have hP := edgePeeled_window_cheb τ a α w p L n nq Pn hn hnq hPn hτ hτ4 hw hL Y s0 smax r hY L0 hL0 hYP hs0 hr hrc
     hlo hhi x hx
-  have hE := edgeE_window_cheb_gen σ (a + 1 / 2) α w n nq Pn M hM0 hMbd hn hnq hPn hσ hw Y s0 smax hY hYP hs0
+  have hE := edgeE_window_cheb_gen σ (a + 1 / 2) α w n nq Pn M hM0 hMbd hn hnq hPn hσ hw Y s0 smax hY L0 hL0 hYP hs0
     (fun t h0 h1 => by have := hlo t h0 h1; linarith)
     (fun t h0 h1 => by have := hhi t h0 h1; linarith) x hx
   have hdegP := chebQ_natDegree_lt (chebSampleV n (edgePeeledVals τ a w α p L n Y Pn nq)) n hn
@@ -234,29 +234,29 @@ theorem sum_edgeChebCoeff_le_gen (τ a α w : ℝ) (p L n nq Pn : ℕ) (M : ℝ)
     (hMbd : ∀ t : ℂ, ‖t‖ ≤ 9 / 8 → ‖edgeEZ (2 * τ) (((a + 1 / 2 : ℝ) : ℂ) + ((α * w : ℝ) : ℂ) * t)‖ ≤ M)
     (hn : 0 < n) (hnq : 0 < nq) (hPn : 0 < Pn)
     (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4) (hw : 0 < w) (hL : 1 ≤ 2 ^ L * (2 * τ))
-    (Y s0 smax r : ℝ) (hY : 0 < Y) (hYP : Y / Pn ≤ 1) (hs0 : 0 < s0) (hr : 2 * r < Real.sqrt 2 / 2)
+    (Y s0 smax r : ℝ) (hY : 0 < Y) (L0 : ℝ) (hL0 : 0 < L0) (hYP : Y / Pn ≤ L0) (hs0 : 0 < s0) (hr : 2 * r < Real.sqrt 2 / 2)
     (hrc : |a + 1 / 2| + 9 / 8 * (|α| * w) ≤ r)
     (hlo : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → s0 ≤ a + α * w * t + 1 / 2)
     (hhi : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → a + α * w * t + 1 / 2 ≤ smax) (x : ℝ) (hx0 : 0 ≤ x) (hxw : x ≤ w) :
     ∑ q ∈ range n, ‖edgeChebCoeff τ a α w p L n nq Pn Y q‖ * x ^ q ≤
       (15 * (8 / (Real.pi * (Real.sqrt 2 / 2 - 2 * r))) * (lam / 2) ^ n + 3 * ((1 / 2 : ℝ) ^ p + ‖mordellTheta⁻¹‖ * (2 * (Real.exp (-(Real.pi * Real.sqrt 2 * s0 * Y)) / (Real.pi * Real.sqrt 2 * s0)) +
-            2 * (12 * Real.exp (Real.pi * (2 * τ) * (81 / 64) + 2 * Real.pi * smax * (9 / 8)) *
+            2 * (12 * Real.exp (Real.pi * (2 * τ) * (L0 ^ 2 * (81 / 64)) + 2 * Real.pi * smax * (L0 * (9 / 8))) *
               (1 / 2 : ℝ) ^ nq * Y))) * lam ^ n) +
       (15 * (M) * (lam / 2) ^ n +
         3 * (2 * (Real.exp (-(Real.pi * Real.sqrt 2 * s0 * Y)) / (Real.pi * Real.sqrt 2 * s0)) +
-            2 * (12 * Real.exp (Real.pi * (2 * τ) * (81 / 64) + 2 * Real.pi * smax * (9 / 8)) *
+            2 * (12 * Real.exp (Real.pi * (2 * τ) * (L0 ^ 2 * (81 / 64)) + 2 * Real.pi * smax * (L0 * (9 / 8))) *
               (1 / 2 : ℝ) ^ nq * Y)) * lam ^ n) := by
   set σ : ℝ := 2 * τ with hσdef
   have hσ : 0 < σ := by rw [hσdef]; linarith
-  have hPl := edgePeeled_window_l1 τ a α w p L n nq Pn hn hnq hPn hτ hτ4 hw hL Y s0 smax r hY hYP hs0 hr hrc
+  have hPl := edgePeeled_window_l1 τ a α w p L n nq Pn hn hnq hPn hτ hτ4 hw hL Y s0 smax r hY L0 hL0 hYP hs0 hr hrc
     hlo hhi n
-  have hEl := sum_edgeWinCoeff_le_gen σ (a + 1 / 2) α w n nq Pn M hM0 hMbd hn hnq hPn hσ hw Y s0 smax hY hYP hs0
+  have hEl := sum_edgeWinCoeff_le_gen σ (a + 1 / 2) α w n nq Pn M hM0 hMbd hn hnq hPn hσ hw Y s0 smax hY L0 hL0 hYP hs0
     (fun t h0 h1 => by have := hlo t h0 h1; linarith)
     (fun t h0 h1 => by have := hhi t h0 h1; linarith) x hx0 hxw
   have hθ : ‖mordellTheta⁻¹‖ = 1 := by rw [norm_inv, norm_mordellTheta_one]; simp
   have hP2 : ∑ q ∈ range n, ‖(edgePeeledPoly τ a w α p L n Y Pn nq).coeff q / (w : ℂ) ^ q‖ * x ^ q ≤
       15 * (8 / (Real.pi * (Real.sqrt 2 / 2 - 2 * r))) * (lam / 2) ^ n + 3 * ((1 / 2 : ℝ) ^ p + ‖mordellTheta⁻¹‖ * (2 * (Real.exp (-(Real.pi * Real.sqrt 2 * s0 * Y)) / (Real.pi * Real.sqrt 2 * s0)) +
-            2 * (12 * Real.exp (Real.pi * (2 * τ) * (81 / 64) + 2 * Real.pi * smax * (9 / 8)) *
+            2 * (12 * Real.exp (Real.pi * (2 * τ) * (L0 ^ 2 * (81 / 64)) + 2 * Real.pi * smax * (L0 * (9 / 8))) *
               (1 / 2 : ℝ) ^ nq * Y))) * lam ^ n := by
     refine le_trans ?_ hPl
     unfold l1

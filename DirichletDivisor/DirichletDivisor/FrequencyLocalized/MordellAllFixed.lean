@@ -81,7 +81,12 @@ theorem edgeSel_fixed (σ u0 β w δ : ℝ) (hσ : 0 < σ) (hw : 0 ≤ w) (hδ :
         rcases hcell with ⟨h1, _⟩ | ⟨_, h2⟩
         · exact absurd h1 hp
         · exact h2
-      exact dyadSel_fixed σ u0 β w δ hσ hσ2 hδ hw hc (by linarith [(abs_le.1 hu1).2]) hs hcc
+      have hσc : σ ≤ 256 * (u0 + 1 / 2) ^ 2 := by
+        have h1 := not_le.1 hp
+        unfold edgeA at h1
+        have h2 := Real.sq_sqrt hσ.le
+        nlinarith [Real.sqrt_nonneg σ]
+      exact dyadSel_fixed σ u0 β w δ hσ hσ2 hδ hw hc (by linarith [(abs_le.1 hu1).2]) hs hcc hσc
   simp only [if_neg hσ2]
   by_cases hp : u0 + 1 / 2 ≤ edgeA σ
   · simp only [if_pos hp]

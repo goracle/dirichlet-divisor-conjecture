@@ -44,7 +44,7 @@ noncomputable def edgePeeledVals (τ a w α : ℝ) (p L n : ℕ) (Y : ℝ) (Pn n
 
 theorem edgePeeled_window_cheb (τ a α w : ℝ) (p L n nq Pn : ℕ) (hn : 0 < n) (hnq : 0 < nq) (hPn : 0 < Pn)
     (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4) (hw : 0 < w) (hL : 1 ≤ 2 ^ L * (2 * τ))
-    (Y s0 smax r : ℝ) (hY : 0 < Y) (hYP : Y / Pn ≤ 1) (hs0 : 0 < s0) (hr : 2 * r < Real.sqrt 2 / 2)
+    (Y s0 smax r : ℝ) (hY : 0 < Y) (L0 : ℝ) (hL0 : 0 < L0) (hYP : Y / Pn ≤ L0) (hs0 : 0 < s0) (hr : 2 * r < Real.sqrt 2 / 2)
     (hrc : |a + 1 / 2| + 9 / 8 * (|α| * w) ≤ r)
     (hlo : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → s0 ≤ a + α * w * t + 1 / 2)
     (hhi : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → a + α * w * t + 1 / 2 ≤ smax)
@@ -57,7 +57,7 @@ theorem edgePeeled_window_cheb (τ a α w : ℝ) (p L n nq Pn : ℕ) (hn : 0 < n
       12 * (8 / (Real.pi * (Real.sqrt 2 / 2 - 2 * r))) * (1 / 2 : ℝ) ^ n +
         2 * n * ((1 / 2 : ℝ) ^ p +
           ‖mordellTheta⁻¹‖ * (2 * (Real.exp (-(Real.pi * Real.sqrt 2 * s0 * Y)) / (Real.pi * Real.sqrt 2 * s0)) +
-            2 * (12 * Real.exp (Real.pi * (2 * τ) * (81 / 64) + 2 * Real.pi * smax * (9 / 8)) *
+            2 * (12 * Real.exp (Real.pi * (2 * τ) * (L0 ^ 2 * (81 / 64)) + 2 * Real.pi * smax * (L0 * (9 / 8))) *
               (1 / 2 : ℝ) ^ nq * Y))) := by
   set σ : ℝ := 2 * τ with hσdef
   have hσ : 0 < σ := by rw [hσdef]; linarith
@@ -83,7 +83,7 @@ theorem edgePeeled_window_cheb (τ a α w : ℝ) (p L n nq Pn : ℕ) (hn : 0 < n
           have := mul_le_mul_of_nonneg_left ht' (mul_nonneg (abs_nonneg α) hw.le)
           linarith
   set δ' : ℝ := 2 * (Real.exp (-(Real.pi * Real.sqrt 2 * s0 * Y)) / (Real.pi * Real.sqrt 2 * s0)) +
-            2 * (12 * Real.exp (Real.pi * σ * (81 / 64) + 2 * Real.pi * smax * (9 / 8)) *
+            2 * (12 * Real.exp (Real.pi * σ * (L0 ^ 2 * (81 / 64)) + 2 * Real.pi * smax * (L0 * (9 / 8))) *
               (1 / 2 : ℝ) ^ nq * Y) with hδ'
   have hv : ∀ j < n, ‖edgePeeledVals τ a w α p L n Y Pn nq j - f ((chebNode n j : ℝ) : ℂ)‖ ≤
       (1 / 2 : ℝ) ^ p + ‖mordellTheta⁻¹‖ * δ' := by
@@ -120,7 +120,7 @@ theorem edgePeeled_window_cheb (τ a α w : ℝ) (p L n nq Pn : ℕ) (hn : 0 < n
       have := le_abs_self (u + 1 / 2)
       linarith
     have ho := norm_oracle_sub_moment_params τ u hτ hτ4 hu0 hu1 p L hL
-    have heo := edgeE0Oracle_err σ (u + 1 / 2) Y s0 smax Pn nq hnq hPn hσ hY hYP hs0 hlo' hhi'
+    have heo := edgeE0Oracle_err σ (u + 1 / 2) Y s0 smax Pn nq hnq hPn hσ hY L0 hL0 hYP hs0 hlo' hhi'
     have e1 : edgePeeledVals τ a w α p L n Y Pn nq j - f ((chebNode n j : ℝ) : ℂ) =
         (mordellOracleVals τ a w α p L n j - mordellMomentC σ ((u : ℝ) : ℂ)) -
           mordellTheta⁻¹ * (edgeE0Oracle σ (u + 1 / 2) Y Pn nq - edgeE σ (u + 1 / 2)) := by
@@ -145,13 +145,13 @@ theorem edgePeeled_window_cheb (τ a α w : ℝ) (p L n nq Pn : ℕ) (hn : 0 < n
 
 theorem edgePeeled_window_l1 (τ a α w : ℝ) (p L n nq Pn : ℕ) (hn : 0 < n) (hnq : 0 < nq) (hPn : 0 < Pn)
     (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4) (hw : 0 < w) (hL : 1 ≤ 2 ^ L * (2 * τ))
-    (Y s0 smax r : ℝ) (hY : 0 < Y) (hYP : Y / Pn ≤ 1) (hs0 : 0 < s0) (hr : 2 * r < Real.sqrt 2 / 2)
+    (Y s0 smax r : ℝ) (hY : 0 < Y) (L0 : ℝ) (hL0 : 0 < L0) (hYP : Y / Pn ≤ L0) (hs0 : 0 < s0) (hr : 2 * r < Real.sqrt 2 / 2)
     (hrc : |a + 1 / 2| + 9 / 8 * (|α| * w) ≤ r)
     (hlo : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → s0 ≤ a + α * w * t + 1 / 2)
     (hhi : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → a + α * w * t + 1 / 2 ≤ smax) (m : ℕ) :
     l1 m (∑ k ∈ range n, C (chebSampleV n (edgePeeledVals τ a w α p L n Y Pn nq) k) * chebP k) ≤
       15 * (8 / (Real.pi * (Real.sqrt 2 / 2 - 2 * r))) * (lam / 2) ^ n + 3 * ((1 / 2 : ℝ) ^ p + ‖mordellTheta⁻¹‖ * (2 * (Real.exp (-(Real.pi * Real.sqrt 2 * s0 * Y)) / (Real.pi * Real.sqrt 2 * s0)) +
-            2 * (12 * Real.exp (Real.pi * (2 * τ) * (81 / 64) + 2 * Real.pi * smax * (9 / 8)) *
+            2 * (12 * Real.exp (Real.pi * (2 * τ) * (L0 ^ 2 * (81 / 64)) + 2 * Real.pi * smax * (L0 * (9 / 8))) *
               (1 / 2 : ℝ) ^ nq * Y))) * lam ^ n := by
   set σ : ℝ := 2 * τ with hσdef
   have hσ : 0 < σ := by rw [hσdef]; linarith
@@ -177,7 +177,7 @@ theorem edgePeeled_window_l1 (τ a α w : ℝ) (p L n nq Pn : ℕ) (hn : 0 < n) 
           have := mul_le_mul_of_nonneg_left ht' (mul_nonneg (abs_nonneg α) hw.le)
           linarith
   set δ' : ℝ := 2 * (Real.exp (-(Real.pi * Real.sqrt 2 * s0 * Y)) / (Real.pi * Real.sqrt 2 * s0)) +
-            2 * (12 * Real.exp (Real.pi * σ * (81 / 64) + 2 * Real.pi * smax * (9 / 8)) *
+            2 * (12 * Real.exp (Real.pi * σ * (L0 ^ 2 * (81 / 64)) + 2 * Real.pi * smax * (L0 * (9 / 8))) *
               (1 / 2 : ℝ) ^ nq * Y) with hδ'
   have hv : ∀ j < n, ‖edgePeeledVals τ a w α p L n Y Pn nq j - f ((chebNode n j : ℝ) : ℂ)‖ ≤
       (1 / 2 : ℝ) ^ p + ‖mordellTheta⁻¹‖ * δ' := by
@@ -214,7 +214,7 @@ theorem edgePeeled_window_l1 (τ a α w : ℝ) (p L n nq Pn : ℕ) (hn : 0 < n) 
       have := le_abs_self (u + 1 / 2)
       linarith
     have ho := norm_oracle_sub_moment_params τ u hτ hτ4 hu0 hu1 p L hL
-    have heo := edgeE0Oracle_err σ (u + 1 / 2) Y s0 smax Pn nq hnq hPn hσ hY hYP hs0 hlo' hhi'
+    have heo := edgeE0Oracle_err σ (u + 1 / 2) Y s0 smax Pn nq hnq hPn hσ hY L0 hL0 hYP hs0 hlo' hhi'
     have e1 : edgePeeledVals τ a w α p L n Y Pn nq j - f ((chebNode n j : ℝ) : ℂ) =
         (mordellOracleVals τ a w α p L n j - mordellMomentC σ ((u : ℝ) : ℂ)) -
           mordellTheta⁻¹ * (edgeE0Oracle σ (u + 1 / 2) Y Pn nq - edgeE σ (u + 1 / 2)) := by
