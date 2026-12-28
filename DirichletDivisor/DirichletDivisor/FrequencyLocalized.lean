@@ -270,6 +270,7 @@ import DirichletDivisor.FrequencyLocalized.MordellLeafSum
 import DirichletDivisor.FrequencyLocalized.GaussHalfMoment
 import DirichletDivisor.FrequencyLocalized.EdgeE0Series
 import DirichletDivisor.FrequencyLocalized.MordellOps
+import DirichletDivisor.FrequencyLocalized.CostAnti
 import DirichletDivisor.FrequencyLocalized.EdgePanelQuad
 import DirichletDivisor.FrequencyLocalized.EdgeE0Cheb
 import DirichletDivisor.FrequencyLocalized.EdgeEZ
