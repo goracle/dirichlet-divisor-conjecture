@@ -444,7 +444,6 @@ import DirichletDivisor.FrequencyLocalized.SchedGamma
 import DirichletDivisor.FrequencyLocalized.WinData
 import DirichletDivisor.FrequencyLocalized.SchedLeafData
 import DirichletDivisor.FrequencyLocalized.OpTrace
-import DirichletDivisor.FrequencyLocalized.ExpSumTaylor
 import DirichletDivisor.FrequencyLocalized.CubicEulerMaclaurin
 import DirichletDivisor.FrequencyLocalized.CubicDerivativeBound
 import DirichletDivisor.FrequencyLocalized.CubicEMRemainder
