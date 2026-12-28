@@ -370,3 +370,13 @@ and $R_\sigma$ is an integral with **uniform** exponential decay $e^{-c|y|}$, $c
 **Dyadic edge cell: polylog and closed (`EdgeChebParams`).** `mordellMoment_edge_dyadic_cheb_fixed`: for `σ=2τ≤1/2`, `c=u0+½∈(0,¼]`, `|β|w ≤ min(1/20, c/4)`, the explicit coefficients `edgeChebCoeff τ u0 β w (edgeCp c δ) (chebL τ) (edgeCn c δ) (edgeCnq c δ) (edgeCPn c δ) (edgeCY c δ)` approximate `M₀` within `δ`; all parameters are `O(log(1/(cδ)))`-sized (`bitsFor`, `edgeCY = max 1 (log(32n/(κδ))/κ)`, `κ=π√2·3c/4`), panels `edgeCPn=⌈Y⌉`. Ingredients: `norm_edgeEZ_le_re` (σ-free bound `32/(7πc)` on the s-ellipse), generic-`M` window theorems, `edgeConst_{MP,ME,Mq}`, `edgeFinal_arith`.
 **Pole cell plan** (`c ≤ edgeA σ = √σ/16`, `s` may reach 0): the exp-tail node bound degenerates at `s→0`. Singular part: keep the exact Gaussian-moment series (`edgeEcoef σ 0 k`, `edge_pole_taylor`; already polylog, `e0PoleOps`). Peeled part: Chebyshev-in-u (`edgePeeled_window_cheb`) needs E-node values at `s_j ∈ [0,√σ/8]`: take them from the pole Taylor polynomial (`edge_pole_taylor`, error `6(π/4)^m/m!/√σ`). To reuse the window theorems, refactor `edgePeeledVals` to take an abstract E-oracle `Eor : ℝ → ℂ` with hypothesis `‖Eor s − edgeE σ s‖ ≤ δE` on the window nodes.
 Remaining after that: dispatch wiring (`edgeSelCoeff`, `edgeSelN`, `mordellEdgeCoeffD` consumers in `MordellCoeffSize`/`MordellLeafSum`: sizes via `sum_edgeChebCoeff_le_gen`), ops model for the new coefficients, final `schedOps_closed` for all σ ≤ 1/2 cells, then WP5/7/8.
+
+## Chebyshev edge cells: current state
+
+Edge cells now use polylog Chebyshev coefficients (`EdgeSelCheb`, `EdgePoleCheb`, `EdgeChebParams`), wired into the dispatch `mordellAllCoeff`/`mordellAllN` for σ ≤ 1/2.
+- Pole cell: one fixed polynomial `poleG` on `[0, poleT σ]` (T = √σ/8), recentred at `u0+1/2` with slope β (`poleSelCoeff`). Slope-free, so leaf weights stay bounded for any β sign and any small `u0+1/2`.
+- Dyadic cell: `dyadSelCoeff`, window `dyadOmega/|β|`, uniform amplitude `dyadAmp` with degree cap `edgeNstar`.
+- Size chain (`MordellCoeffSize`): `sum_edgeSel_le` has the Cheb branch (new hypotheses `|β|w ≤ 1/20`, `0 < δ`, threaded through `lvB_le` up to `schedFloorB_le_param`). `mordellCoeffAmp` includes `polePoleAmp + dyadAmp`.
+- Leaf sums (`MordellLeafSum`): `leaf_edgeSel_le` dispatches to `leaf_edgeSel_le_cheb` / `_riem`; `mordellLeafR` uses constant 64.
+- Degrees: `mordellNmax` and `mordellDegBound` include `poleSelN`, `edgeNstar`.
+- Remaining: the op-count model (`MordellOps`, `edgeEOps`, per-node costs) still uses the hand-synchronised Riemann counts and is not yet tied to the Chebyshev node counts; final polylog schedule bound with edge cells; numeric hypotheses of `schedRemErr_param_sized`.
