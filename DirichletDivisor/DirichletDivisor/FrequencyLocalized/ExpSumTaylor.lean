@@ -102,5 +102,60 @@ theorem expPolyTaylor_error (M l S n : ℕ) (hM : 0 < M) (β δ : ℕ → ℝ) (
         push_cast; ring
     _ = 2 * ((M : ℝ) + 1) * r ^ n / (n.factorial : ℝ) := by rw [hMl]; ring
 
+/-- The offset phase as a polynomial in `k`: `Σ_s δ_s X^s`. -/
+noncomputable def offsetPoly (S : ℕ) (δ : ℕ → ℝ) : Polynomial ℝ :=
+  ∑ s ∈ Finset.Icc 1 S, Polynomial.C (δ s) * Polynomial.X ^ s
+
+theorem offsetPoly_eval (S : ℕ) (δ : ℕ → ℝ) (k : ℕ) :
+    (offsetPoly S δ).eval (k : ℝ) = offsetQ S δ k := by
+  unfold offsetPoly offsetQ
+  simp [Polynomial.eval_finsetSum]
+
+theorem offsetPoly_natDegree (S : ℕ) (δ : ℕ → ℝ) (m : ℕ) :
+    ((offsetPoly S δ) ^ m).natDegree ≤ m * S := by
+  refine (Polynomial.natDegree_pow_le).trans (Nat.mul_le_mul_left _ ?_)
+  unfold offsetPoly
+  refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun s hs => ?_
+  have hs' := (Finset.mem_Icc.1 hs).2
+  exact (Polynomial.natDegree_C_mul_le _ _).trans (by rw [Polynomial.natDegree_X_pow]; exact hs')
+
+/-- Grid-point moment `Σ_k k^q e(P*(k))` (the stored table entries). -/
+noncomputable def gridMoment (M S q : ℕ) (β : ℕ → ℝ) : ℂ :=
+  ∑ k ∈ Finset.range (M + 1), ((k : ℂ) ^ q) * Complex.exp (2 * Real.pi * Complex.I * (gridQ S β k : ℝ))
+
+/-- The query is a polynomial in `δ` with the stored moments as coefficients. -/
+theorem expPolyTaylor_eq (M l S n : ℕ) (β δ : ℕ → ℝ) :
+    expPolyTaylor M l S n β δ = ((M : ℂ) ^ l)⁻¹ * ∑ m ∈ Finset.range n,
+      (2 * Real.pi * Complex.I) ^ m / (m.factorial : ℂ) *
+        ∑ r ∈ Finset.range (m * S + 1),
+          (((offsetPoly S δ) ^ m).coeff r : ℂ) * gridMoment M S (l + r) β := by
+  unfold expPolyTaylor
+  congr 1
+  have hQ : ∀ (k m : ℕ), ((offsetQ S δ k : ℝ) : ℂ) ^ m =
+      ∑ r ∈ Finset.range (m * S + 1), (((offsetPoly S δ) ^ m).coeff r : ℂ) * (k : ℂ) ^ r := by
+    intro k m
+    have h1 : (((offsetPoly S δ ^ m).eval (k : ℝ) : ℝ) : ℂ) = ((offsetQ S δ k : ℝ) : ℂ) ^ m := by
+      rw [Polynomial.eval_pow, offsetPoly_eval]; push_cast; rfl
+    rw [← h1, Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le (offsetPoly_natDegree S δ m))]
+    push_cast; rfl
+  have hL : ∀ k : ℕ, ((k : ℂ) ^ l) * Complex.exp (2 * Real.pi * Complex.I * (gridQ S β k : ℝ)) *
+      ∑ m ∈ Finset.range n, (2 * Real.pi * Complex.I * (offsetQ S δ k : ℝ)) ^ m / (m.factorial : ℂ) =
+      ∑ m ∈ Finset.range n, ∑ r ∈ Finset.range (m * S + 1),
+        (2 * Real.pi * Complex.I) ^ m / (m.factorial : ℂ) *
+          ((((offsetPoly S δ) ^ m).coeff r : ℂ) *
+            ((k : ℂ) ^ (l + r) * Complex.exp (2 * Real.pi * Complex.I * (gridQ S β k : ℝ)))) := by
+    intro k
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun m _ => ?_
+    rw [mul_pow, hQ k m]
+    simp only [div_eq_mul_inv, Finset.sum_mul, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun r _ => ?_
+    rw [pow_add]; ring
+  rw [Finset.sum_congr rfl fun k _ => hL k, Finset.sum_comm]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [Finset.sum_comm]
+  unfold gridMoment
+  simp only [Finset.mul_sum]
+
 end ThreeTen
 end DirichletDivisor
