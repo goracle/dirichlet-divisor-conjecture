@@ -1018,3 +1018,8 @@ iterating the reciprocity step on G0 = F(K; a + alpha x, b) BEFORE any x-expansi
 Lemma 5.5 integrals have beta = alpha_{2,m0}.  The existing Phase 2 files (`quadOuterTermLin`,
 `Lemma55*`) are the right target; the missing glue is the (4.13)-(4.16) iteration with its D_l,
 alpha_{1,l}, alpha_{2,l} bookkeeping and stopping rule C1-C3 (not yet formalized), plus the remainders R_m.
+
+
+## 4/15 material and this plan
+
+No work package in this plan uses the 4/15 files. The only contact is a cross-check: `old_notes/4-15_proof_ledger.md` §10.29 shows a direct Hiary Theorem 2.2 call needs the raw cubic coefficient $c\le K^{-2}$; confirm `PaperCubicAccuracy` and the mid-band parameters encode that condition. The reuse plan for the forest, column split and exact identities is in `3-10_4-15_reuse_plan.md`.

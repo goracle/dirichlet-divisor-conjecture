@@ -89,11 +89,19 @@ A grep confirms that `FrequencyLocalized.lean` is the only file importing the hi
 `Final.lean` / `Main.lean` currently take an arbitrary $\hat A$ with $|\hat A-R(N)|<1/4$.
 
 1. **Fix one parameter set** ($X_0=A$, $Y$, $H$, $C$) and show each piece's hypotheses hold simultaneously for $N\ge N_0$.
-2. **Seams to check:** the small-column / large-column boundary $A$ in the high certificate vs. $X_0$ in the low/mid ledgers; the column range $a\le Y$ on the Fourier side vs. $a>Y$ in the Sladkey forest; the harmonic partition ($\psi_{\rm low}+\psi_{\rm mid}+\sum\phi_j$) vs. the weights each ledger assumes.
+2. **Seams to check** (the column seam at $Y$ is given by `Paired.cumSum_cutoff_split`, see 7b): the small-column / large-column boundary $A$ in the high certificate vs. $X_0$ in the low/mid ledgers; the column range $a\le Y$ on the Fourier side vs. $a>Y$ in the Sladkey forest; the harmonic partition ($\psi_{\rm low}+\psi_{\rm mid}+\sum\phi_j$) vs. the weights each ledger assumes.
 3. **Error:** sum the pieces (high $2/N$, low+mid $2/N$, forest, small columns) to $<1/4$ and produce $\hat A$ for `hoyingSum_eq_round`.
 4. **Runtime:** sum to $N^{3/10+o(1)}$ including the forest charge (`LowSide`, `LowForestPlan`).
 5. **Axiom and hypothesis audit:** `#print axioms` on the final theorem; list every remaining external premise (single-call `minFac`, anything in `Cited.lean`, any unproved evaluator contract).
 6. Stale statement hygiene: `ThreeTen/` hypotheses labelled "Open" must not leak into the final theorem's premises.
+
+## 7b. Reuse of the 4/15 material (details: `3-10_4-15_reuse_plan.md`)
+
+4/15 is not proved (its high side is open), so nothing is cited from it. The exact low-side plumbing is reusable because the forest is the 4/15 low side at $P=N^{4/15}$:
+- WP1 / seam 2: `Paired.cumSum_cutoff_split` with $W(z)=n-z$, $K=P=\lfloor N/Y^2\rfloor$ gives the column split at $Y=\sqrt{n/(P+1)}$ as a theorem.
+- WP2: `Paired.WeightedRunCut` (`weightedRunLow_add_cutRun`, `weightedRegionSpec_eq_runLow_add_cutSpec`) is the exact-once low/cut split for the executed recursion; connect it to `lowSide_charge_at_balance`.
+- `HigherSplineRiesz`/`HigherSplineTransition`: small columns $\leftrightarrow$ `weightedS1`, and `hoyingSum` $\leftrightarrow$ the Riesz sum.
+- **Open and not reusable:** the cut residual $\sum_{m(M)>P}\mathcal W(M)$ (the 4/15 open problem; near-diagonal cells, `old_notes/3-10_lens_partition.md` §9). "Forest done" in section 2 covers only the $m\le P$ charge until WP1 says who evaluates the cut cells. The 4/15 correction-sum transfer does not substitute for anything here.
 
 ## 8. Order of attack
 

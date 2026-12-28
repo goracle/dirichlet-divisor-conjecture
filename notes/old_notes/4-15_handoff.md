@@ -1,5 +1,7 @@
 # Handoff: 4/15 work (2026-12-06)
 
+> 3/10 reuse of these files (what fits, what does not, the cut-residual gap): see `../3-10_4-15_reuse_plan.md`.
+
 ## Working rules
 - Repo: github.com/goracle/dirichlet-divisor-conjecture (public). Lake project: `DirichletDivisor/`.
 - The owner builds Lean locally and reports errors. Do not install Lean or Mathlib in a cloud workspace.
