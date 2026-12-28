@@ -322,5 +322,37 @@ theorem eta0_inv_le (a ξ wt : ℝ) (n l A B W C : ℕ) (ha : 0 < a) (hξ : 0 < 
         mul_le_mul hC hm (by positivity) (by positivity)
     _ = _ := by rw [← pow_add]; ring_nf
 
+/-- **Ops of one `IsL53Table`**: a table of Phase 1 has leaf lists whose ops, at every shift `y` and
+every order `l ≤ S`, are at most `(7(log₂ n0+1)+2) · nearCostEnvelope(10^5 (S+1)^3)`. -/
+theorem isL53Table_ops (n0 : ℕ) (a0 αG b0 h w z : ℝ) (i : ℕ) (η : ℝ) (c S : ℕ)
+    (T : ℝ → ℕ → ℂ) (hT : IsL53Table n0 a0 αG b0 h w z i η c T)
+    (hR2 : |(-(αG / 2 ^ i))| * (|w| + |z|) ≤ 2) (hw : |w| ≤ 2) (hz : |z| ≤ 2) (hwz : w ≤ z)
+    (hzw : z - w ≤ 1) (hη : 0 < η) (hα : 0 < -(αG / 2 ^ i)) (hα1 : -(αG / 2 ^ i) ≤ 1) (hcS : c ≤ S) (hn : n0 ≤ 2 ^ S)
+    (hηS : ∀ l ≤ S, 1 / (min 1 (|(-(αG / 2 ^ i))| ^ (l + 1) * η) /
+        (7 * ((Nat.log 2 n0 : ℝ) + 1) + 1)) ≤ (2 : ℝ) ^ S) :
+    ∃ (fl : ℝ → ℕ → List FarLeaf) (nl : ℝ → ℕ → Option NearLeaf),
+      (∀ y l, T y l = ((((-(αG / 2 ^ i) : ℝ) : ℂ) ^ (l + 1))⁻¹) *
+        l53Value (a0 - αG / 2 ^ i * h) b0 (y / (-(αG / 2 ^ i))) ((-(αG / 2 ^ i)) * w)
+          ((-(αG / 2 ^ i)) * z) l (fl y l) (nl y l)) ∧
+      ∀ y, ∀ l ≤ S, l53Ops l c (fl y l) (nl y l) ≤
+        (7 * (Nat.log 2 n0 + 1) + 2) * nearCostEnvelope (100000 * (S + 1) ^ 3) := by
+  obtain ⟨fl, nl, hval, hb⟩ := hT
+  refine ⟨fl, nl, hval, fun y l hl => ?_⟩
+  have hη0 : 0 < min 1 (|(-(αG / 2 ^ i))| ^ (l + 1) * η) / (7 * ((Nat.log 2 n0 : ℝ) + 1) + 1) := by
+    have : 0 < 7 * ((Nat.log 2 n0 : ℝ) + 1) + 1 := by positivity
+    exact div_pos (lt_min one_pos (by positivity)) this
+  have hR0 : 0 ≤ |(-(αG / 2 ^ i))| * (|w| + |z|) := by positivity
+  have hαa : 0 < |(-(αG / 2 ^ i))| := abs_pos.2 hα.ne'
+  have hab : |(-(αG / 2 ^ i))| = -(αG / 2 ^ i) := abs_of_pos hα
+  have hw' : |(-(αG / 2 ^ i)) * w| ≤ 2 := by
+    rw [abs_mul, hab]; nlinarith [abs_nonneg w]
+  have hz' : |(-(αG / 2 ^ i)) * z| ≤ 2 := by
+    rw [abs_mul, hab]; nlinarith [abs_nonneg z]
+  have hwz' : (-(αG / 2 ^ i)) * w ≤ (-(αG / 2 ^ i)) * z := mul_le_mul_of_nonneg_left hwz hα.le
+  have hzw' : (-(αG / 2 ^ i)) * z - (-(αG / 2 ^ i)) * w ≤ 1 := by
+    rw [← mul_sub]; nlinarith
+  exact l53Ops_poly _ _ (((-(αG / 2 ^ i))) * w) (((-(αG / 2 ^ i))) * z) _ n0 l c S (fl y l) (nl y l)
+    hR0 hR2 hw' hz' hwz' hzw' hη0 (hηS l hl) hl hcS hn (hb y l)
+
 end ThreeTen
 end DirichletDivisor
