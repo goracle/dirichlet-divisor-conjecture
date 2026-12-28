@@ -1,4 +1,10 @@
-import DirichletDivisor.FrequencyLocalized.EdgeE0Cheb
+module
+
+public import DirichletDivisor.FrequencyLocalized.EdgeE0Cheb
+
+@[expose] public section
+
+set_option linter.style.whitespace false
 
 open MeasureTheory Set Finset
 

@@ -1,6 +1,12 @@
-import DirichletDivisor.FrequencyLocalized.EdgeChebCoeff
-import DirichletDivisor.FrequencyLocalized.MordellEdgeSplit
-import DirichletDivisor.FrequencyLocalized.EdgeChebParams
+module
+
+public import DirichletDivisor.FrequencyLocalized.EdgeChebCoeff
+public import DirichletDivisor.FrequencyLocalized.MordellEdgeSplit
+public import DirichletDivisor.FrequencyLocalized.EdgeChebParams
+
+@[expose] public section
+
+set_option linter.style.whitespace false
 
 open MeasureTheory Set Finset Polynomial
 

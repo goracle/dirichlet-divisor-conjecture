@@ -1,9 +1,15 @@
-import DirichletDivisor.FrequencyLocalized.EdgeChebWindow
-import DirichletDivisor.FrequencyLocalized.MordellPeeledTaylorX
-import DirichletDivisor.FrequencyLocalized.MordellPeelSplit
-import DirichletDivisor.FrequencyLocalized.MordellPeeledBound
-import DirichletDivisor.FrequencyLocalized.MordellPhase2Final
-import DirichletDivisor.FrequencyLocalized.MordellKLink
+module
+
+public import DirichletDivisor.FrequencyLocalized.EdgeChebWindow
+public import DirichletDivisor.FrequencyLocalized.MordellPeeledTaylorX
+public import DirichletDivisor.FrequencyLocalized.MordellPeelSplit
+public import DirichletDivisor.FrequencyLocalized.MordellPeeledBound
+public import DirichletDivisor.FrequencyLocalized.MordellPhase2Final
+public import DirichletDivisor.FrequencyLocalized.MordellKLink
+
+@[expose] public section
+
+set_option linter.style.whitespace false
 
 open MeasureTheory Set Finset Polynomial
 

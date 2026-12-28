@@ -1,5 +1,11 @@
-import DirichletDivisor.FrequencyLocalized.EdgePeeledCheb
-import DirichletDivisor.FrequencyLocalized.MordellPhase2Size
+module
+
+public import DirichletDivisor.FrequencyLocalized.EdgePeeledCheb
+public import DirichletDivisor.FrequencyLocalized.MordellPhase2Size
+
+@[expose] public section
+
+set_option linter.style.whitespace false
 
 open MeasureTheory Set Finset Polynomial
 

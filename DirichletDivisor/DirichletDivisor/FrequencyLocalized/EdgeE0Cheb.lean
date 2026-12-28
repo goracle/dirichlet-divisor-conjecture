@@ -1,5 +1,11 @@
-import DirichletDivisor.FrequencyLocalized.EdgeE0Series
-import DirichletDivisor.FrequencyLocalized.EdgePanelQuad
+module
+
+public import DirichletDivisor.FrequencyLocalized.EdgeE0Series
+public import DirichletDivisor.FrequencyLocalized.EdgePanelQuad
+
+@[expose] public section
+
+set_option linter.style.whitespace false
 
 open Finset
 

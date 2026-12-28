@@ -1,6 +1,12 @@
-import DirichletDivisor.FrequencyLocalized.MordellEdgeCoefSum
-import DirichletDivisor.FrequencyLocalized.GaussHalfMoment
-import DirichletDivisor.FrequencyLocalized.RiemannSumError
+module
+
+public import DirichletDivisor.FrequencyLocalized.MordellEdgeCoefSum
+public import DirichletDivisor.FrequencyLocalized.GaussHalfMoment
+public import DirichletDivisor.FrequencyLocalized.RiemannSumError
+
+@[expose] public section
+
+set_option linter.style.whitespace false
 
 open Finset
 
