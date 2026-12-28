@@ -73,6 +73,15 @@ So a polylog evaluator for **degree-6 polynomial exponential sums** (with the us
 
 **Remaining exponent.** Rigorous-conditional best: $9/28$ ($3/140$ over $3/10$), conditional on the R2-type identity and the $hS$ remainder estimates. $3/10$ needs either an $N^{1/10}$ compression of the balanced dual sum on shells $x\in(0.33,5/14]$, or polylog evaluators for degree-6 phase sums. No such tool is in the frequency-localization toolbox; no Lean lemma is started because there is nothing sound to state yet (the identity it would rest on is the open item above).
 
+### Intuitive picture of the barrier
+
+Think of the lens as a thin curved sliver along the hyperbola $ab=N$, where the sliver's lattice points carry weight $N-ab$. Two ways to read the same sliver:
+
+- **Position view.** Points within distance $W$ of the curve are few ($\approx W\log$) and are found by factoring the integers $m\in(N-W,N]$. Points deeper inside are far from the curve, so their weight is a smooth function and only low frequencies see them.
+- **Frequency view.** A weight that is smooth at scale $W$ has dual frequencies up to $\sqrt N/W$ in each direction, i.e. $M=N/W^2$ dual pairs $(n,k)$. Wider window means fewer dual pairs.
+
+So $W$ is a dial: turn it up and the position side costs more, turn it down and the dual side costs more. Along the **diagonal** $a\approx b\approx\sqrt N$ the curve is flattest (curvature radius $\approx\sqrt N$), so on a dual block of length $K$ the phase $2\sqrt{Nnk}$ bends only slowly and one needs many Taylor terms (degree $\ge 6$ to hit $3/10$) before a block looks polynomial. Away from the diagonal the curve bends faster, blocks are shorter but low-degree. The 3/10 plan sets the dial for the **column end** $a\approx Y$, where the dual is short and cubic tools suffice. Near the diagonal the same dial setting leaves $N^{2/5}$ dual pairs (cut cells), $N^{1/10}$ more than the budget, and the cubic toolbox cannot compress them. The barrier is therefore: **a flat curve needs high-degree phase sums, and the toolbox stops at degree 3.**
+
 ## 3. Order
 
 Final statement (1) → exact identity (WP1) → seams (WP3, WP4) in parallel with forest hookup (WP2) → budgets (WP5, WP6) → assemble (WP7) → hygiene (WP8).
