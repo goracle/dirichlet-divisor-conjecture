@@ -1,5 +1,6 @@
 import DirichletDivisor.FrequencyLocalized.SaddleSeries
 import DirichletDivisor.FrequencyLocalized.CubicSaddleFullMoments
+import DirichletDivisor.FrequencyLocalized.CubicSaddleEndpointMoments
 
 /-!
 # WP9(i): binomial series of `(1+x)^a` for any real exponent, with explicit tail
@@ -140,6 +141,25 @@ theorem saddleMoment_poly (a2 t : ℝ) (ha : 0 < a2) (p S : ℕ)
   rw [abs_neg t] at h
   rw [show 1 - t = 1 + -t by ring]
   exact mul_le_mul_of_nonneg_left h (abs_nonneg _)
+
+/-- Endpoint moment at a perturbed rate `a = a0 (1+y)`: constant times `(1+y)^{-(p+1)}`. -/
+theorem endMomentFull_perturb (a0 y : ℝ) (ha0 : 0 < a0) (hy : -1 < y) (p : ℕ) :
+    endMomentFull (a0 * (1 + y)) p = (p.factorial : ℝ) / a0 ^ (p + 1) * (1 + y) ^ (-((p : ℝ) + 1)) := by
+  unfold endMomentFull
+  have h1 : 0 < 1 + y := by linarith
+  rw [mul_pow, div_mul_eq_mul_div, Real.rpow_neg h1.le, show ((p : ℝ) + 1) = ((p + 1 : ℕ) : ℝ) by push_cast; ring,
+    Real.rpow_natCast]
+  field_simp
+
+/-- Its Taylor polynomial in `y` with explicit tail. -/
+theorem endMomentFull_poly (a0 y : ℝ) (ha0 : 0 < a0) (p S : ℕ) (hy : |y| < 1)
+    (hA : max |(-((p : ℝ) + 1))| 1 * |y| < 1) :
+    |endMomentFull (a0 * (1 + y)) p - (p.factorial : ℝ) / a0 ^ (p + 1) *
+        ∑ i ∈ Finset.range (S + 1), Ring.choose (-((p : ℝ) + 1)) i * y ^ i| ≤
+      |(p.factorial : ℝ) / a0 ^ (p + 1)| * ((max |(-((p : ℝ) + 1))| 1 * |y|) ^ (S + 1) /
+        (1 - max |(-((p : ℝ) + 1))| 1 * |y|)) := by
+  rw [endMomentFull_perturb a0 y ha0 (abs_lt.1 hy).1 p, ← mul_sub, abs_mul]
+  exact mul_le_mul_of_nonneg_left (binomReal_tail _ y hy hA S) (abs_nonneg _)
 
 end ThreeTen
 end DirichletDivisor
