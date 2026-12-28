@@ -1,4 +1,5 @@
 import DirichletDivisor.FrequencyLocalized.MordellLeafSum
+import DirichletDivisor.FrequencyLocalized.LowEvaluatorTerms
 
 /-!
 # Hand-synchronised operation counts for the Mordell window evaluator (WP6, risk R5)
@@ -277,6 +278,70 @@ theorem winCount_le (τ β xa xb : ℝ) (hx : xa ≤ xb) :
     have := abs_nonneg β; nlinarith
   push_cast
   exact mul_le_mul_of_nonneg_right (by linarith) hp
+
+/-- Real bound on `chebBits`. -/
+theorem chebBits_le (δ : ℝ) (hδ : 0 < δ) :
+    (chebBits δ : ℝ) ≤ max 0 (Real.logb 2 (4 * ((max 0 (Real.logb 2 (768 / δ)) + 2)) / δ)) + 2 := by
+  unfold chebBits
+  have hn := chebN_le δ
+  have hn0 : (0 : ℝ) < chebN δ := by exact_mod_cast chebN_pos δ
+  have hmono : Real.logb 2 (4 * (chebN δ : ℝ) / δ) ≤ Real.logb 2 (4 * ((max 0 (Real.logb 2 (768 / δ)) + 2)) / δ) := by
+    apply Real.logb_le_logb_of_le (by norm_num) (by positivity)
+    apply div_le_div_of_nonneg_right _ hδ.le
+    linarith
+  have h := Nat.ceil_lt_add_one (show 0 ≤ max 0 (Real.logb 2 (4 * (chebN δ : ℝ) / δ)) from le_max_left _ _)
+  have hm : ((⌈Real.logb 2 (4 * (chebN δ : ℝ) / δ)⌉₊ : ℕ) : ℝ) ≤ max 0 (Real.logb 2 (4 * (chebN δ : ℝ) / δ)) + 1 := by
+    calc _ ≤ ((⌈max 0 (Real.logb 2 (4 * (chebN δ : ℝ) / δ))⌉₊ : ℕ) : ℝ) := by
+          exact_mod_cast Nat.ceil_mono (le_max_right _ _)
+      _ ≤ _ := h.le
+  push_cast
+  have := max_le_max (le_refl (0 : ℝ)) hmono
+  linarith
+
+/-- Real bound on `chebL`. -/
+theorem chebL_le (τ : ℝ) : (chebL τ : ℝ) ≤ max 0 (Real.logb 2 (1 / (2 * τ))) + 1 := by
+  unfold chebL
+  have h := Nat.ceil_lt_add_one (show 0 ≤ max 0 (Real.logb 2 (1 / (2 * τ))) from le_max_left _ _)
+  calc _ ≤ ((⌈max 0 (Real.logb 2 (1 / (2 * τ)))⌉₊ : ℕ) : ℝ) := by
+        exact_mod_cast Nat.ceil_mono (le_max_right _ _)
+    _ ≤ _ := h.le
+
+/-- Per-node cost of the oracle evaluator `mordellKApprox` at precision `chebBits δ`, level `chebL τ`. -/
+noncomputable def oracleNodeTerms (τ δ : ℝ) : ℕ := kernelBaseTerms (chebBits δ) (chebL τ)
+
+theorem oracleNodeTerms_le (τ δ : ℝ) (hδ : 0 < δ) :
+    (oracleNodeTerms τ δ : ℝ) ≤ 2356 *
+      (max 0 (Real.logb 2 (4 * ((max 0 (Real.logb 2 (768 / δ)) + 2)) / δ)) + 2 +
+        (max 0 (Real.logb 2 (1 / (2 * τ))) + 1) + 7) ^ 2 := by
+  unfold oracleNodeTerms
+  have h := kernelBaseTerms_le (chebBits δ) (chebL τ)
+  have h' : (kernelBaseTerms (chebBits δ) (chebL τ) : ℝ) ≤ 2356 * ((chebBits δ : ℝ) + chebL τ + 7) ^ 2 := by
+    exact_mod_cast h
+  refine h'.trans ?_
+  have h1 := chebBits_le δ hδ
+  have h2 := chebL_le τ
+  have h0 : (0 : ℝ) ≤ (chebBits δ : ℝ) + chebL τ + 7 := by positivity
+  have := pow_le_pow_left₀ h0 (by linarith : (chebBits δ : ℝ) + chebL τ + 7 ≤
+    max 0 (Real.logb 2 (4 * ((max 0 (Real.logb 2 (768 / δ)) + 2)) / δ)) + 2 +
+        (max 0 (Real.logb 2 (1 / (2 * τ))) + 1) + 7) 2
+  linarith
+
+/-- Explicit real bound on the oracle per-node term count. -/
+noncomputable def oracleNodeBound (τ δ : ℝ) : ℝ :=
+  2356 * (max 0 (Real.logb 2 (4 * ((max 0 (Real.logb 2 (768 / δ)) + 2)) / δ)) + 2 +
+    (max 0 (Real.logb 2 (1 / (2 * τ))) + 1) + 7) ^ 2
+
+/-- **Schedule cost, polylog form (`σ = 2τ ≤ 1/2`).** Every size is logarithmic in `1/δ`, `1/τ`
+(degree `mordellDegBound`, per-node cost `oracleNodeBound`); the only non-logarithmic factor is the
+window count `winCount`, itself logarithmic in `1/τ` times the linear piece count. -/
+theorem schedOps_closed_cheb (L W N Nd nr : ℕ) (τ β xa xb δ : ℝ)
+    (hP : ((W * N : ℕ) : ℝ) ≤ winCount τ β xa xb) (hτ : 0 < τ) (hδ : 0 < δ)
+    (hD : Nd ≤ mordellNmax (2 * τ) δ) (hR : nr ≤ oracleNodeTerms τ δ) :
+    (schedOps L W N Nd nr : ℝ) ≤
+      2 * L * (winCount τ β xa xb * (mordellDegBound (2 * τ) δ * (20 * (oracleNodeBound τ δ + 1) + 44) + 10) + 10) + 10 :=
+  schedOps_win_le L W N Nd nr _ _ _ hP
+    ((Nat.cast_le.2 hD).trans (mordellNmax_le (2 * τ) δ (by linarith) hδ))
+    ((Nat.cast_le.2 hR).trans (oracleNodeTerms_le τ δ hδ))
 
 end ThreeTen
 end DirichletDivisor
