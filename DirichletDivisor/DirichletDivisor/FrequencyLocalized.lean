@@ -440,6 +440,7 @@ import DirichletDivisor.FrequencyLocalized.RatHeight
 import DirichletDivisor.FrequencyLocalized.SchedRat
 import DirichletDivisor.FrequencyLocalized.MomLeaf
 import DirichletDivisor.FrequencyLocalized.LinCoefSize
+import DirichletDivisor.FrequencyLocalized.SchedGamma
 import DirichletDivisor.FrequencyLocalized.WinData
 import DirichletDivisor.FrequencyLocalized.CubicEulerMaclaurin
 import DirichletDivisor.FrequencyLocalized.CubicDerivativeBound
