@@ -258,6 +258,7 @@ import DirichletDivisor.FrequencyLocalized.QuadPrefixBound
 import DirichletDivisor.FrequencyLocalized.QuadFloorBSize
 import DirichletDivisor.FrequencyLocalized.MordellCoeffSize
 import DirichletDivisor.FrequencyLocalized.QuadBandSize
+import DirichletDivisor.FrequencyLocalized.SchedPhaseBound
 import DirichletDivisor.FrequencyLocalized.QuadSeparation
 import DirichletDivisor.FrequencyLocalized.QuadMomCoeffSize
 import DirichletDivisor.FrequencyLocalized.QuadEpsCoef
