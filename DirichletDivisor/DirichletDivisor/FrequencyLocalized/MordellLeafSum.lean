@@ -915,6 +915,52 @@ theorem winCoefSz_mono (τ : ℝ) (γ : ℂ) (β δ : ℝ) (b : ℕ) (hτ : 0 < 
   have h2 := pow_le_pow_left₀ (le_trans zero_le_one (le_max_left _ _)) h1 (mordellNmax (2 * τ) δ)
   gcongr
 
+theorem mordellLeafR_beta_mono (σ δ β β' ρ : ℝ) (hσ : 0 < σ) (n : ℕ) (hρ : 0 ≤ ρ) (h : |β| ≤ |β'|) :
+    mordellLeafR σ δ β ρ n ≤ mordellLeafR σ δ β' ρ n := by
+  unfold mordellLeafR
+  have hY := mordellYmax_nonneg σ δ
+  have hsq : 0 < Real.sqrt σ := Real.sqrt_pos.2 hσ
+  have hM : 0 ≤ 2 * Real.pi * max 1 (2 / (Real.pi * σ)) := by positivity
+  have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+  refine max_le_max ?_ (max_le_max ?_ ?_)
+  · have : 0 ≤ 2 * Real.pi * mordellYmax σ δ * ρ := by positivity
+    nlinarith
+  · exact div_le_div_of_nonneg_right (by have := mul_le_mul_of_nonneg_right h hρ; have := mul_le_mul_of_nonneg_left this hn; linarith) hsq.le
+  · gcongr
+
+/-- Uniform window size: all parameters bounded by `Γ`, `Bβ`, `P`, `bmax`. -/
+noncomputable def winSzBound (τ δ Γ Bβ P : ℝ) (bmax : ℕ) : ℝ :=
+  Γ * (mordellCoeffAmp (2 * τ) δ * ((mordellNmax (2 * τ) δ : ℝ) * mordellNmax (2 * τ) δ *
+    (max 1 (mordellLeafR (2 * τ) δ Bβ P (mordellNmax (2 * τ) δ))) ^ mordellNmax (2 * τ) δ)) +
+    bmax * (Γ * (2 / Real.sqrt (2 * τ)))
+
+theorem winCoefSz_le_bound (τ : ℝ) (γ : ℂ) (β δ ρ Γ Bβ P : ℝ) (b bmax : ℕ) (hτ : 0 < τ)
+    (hγ : ‖γ‖ ≤ Γ) (hβ : |β| ≤ Bβ) (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ P) (hb : b ≤ bmax) :
+    winCoefSz τ γ β δ ρ b ≤ winSzBound τ δ Γ Bβ P bmax := by
+  unfold winCoefSz winSzBound
+  have hΓ : 0 ≤ Γ := (norm_nonneg _).trans hγ
+  have hB0 : 0 ≤ Bβ := (abs_nonneg _).trans hβ
+  have hR1 := mordellLeafR_rho_mono (2 * τ) δ β (by linarith) (mordellNmax (2 * τ) δ) hρ0 hρ
+  have hR2 := mordellLeafR_beta_mono (2 * τ) δ β Bβ P (by linarith) (mordellNmax (2 * τ) δ)
+    (hρ0.trans hρ) (by rw [abs_of_nonneg hB0]; exact hβ)
+  have h1 : max 1 (mordellLeafR (2 * τ) δ β ρ (mordellNmax (2 * τ) δ)) ≤
+      max 1 (mordellLeafR (2 * τ) δ Bβ P (mordellNmax (2 * τ) δ)) := max_le_max le_rfl (hR1.trans hR2)
+  have h2 := pow_le_pow_left₀ (le_trans zero_le_one (le_max_left _ _)) h1 (mordellNmax (2 * τ) δ)
+  have hA := mordellCoeffAmp_nonneg (2 * τ) δ
+  have hbb : (b : ℝ) ≤ bmax := by exact_mod_cast hb
+  have hs : 0 ≤ 2 / Real.sqrt (2 * τ) := by positivity
+  have hg : ‖γ‖ * (2 / Real.sqrt (2 * τ)) ≤ Γ * (2 / Real.sqrt (2 * τ)) := mul_le_mul_of_nonneg_right hγ hs
+  have e1 : ‖γ‖ * (mordellCoeffAmp (2 * τ) δ * ((mordellNmax (2 * τ) δ : ℝ) * mordellNmax (2 * τ) δ *
+      (max 1 (mordellLeafR (2 * τ) δ β ρ (mordellNmax (2 * τ) δ))) ^ mordellNmax (2 * τ) δ)) ≤
+      Γ * (mordellCoeffAmp (2 * τ) δ * ((mordellNmax (2 * τ) δ : ℝ) * mordellNmax (2 * τ) δ *
+      (max 1 (mordellLeafR (2 * τ) δ Bβ P (mordellNmax (2 * τ) δ))) ^ mordellNmax (2 * τ) δ)) := by
+    apply mul_le_mul hγ _ (by positivity) hΓ
+    apply mul_le_mul_of_nonneg_left _ hA
+    exact mul_le_mul_of_nonneg_left h2 (by positivity)
+  have e2 : (b : ℝ) * (‖γ‖ * (2 / Real.sqrt (2 * τ))) ≤ bmax * (Γ * (2 / Real.sqrt (2 * τ))) :=
+    mul_le_mul hbb hg (by positivity) (Nat.cast_nonneg _)
+  linarith
+
 /-- Uniform window-size bound: every branch `ρ` is at most `P`, provided the three moment-size
 arguments are controlled by `Aα` (numerators), `Bβ` (`|β|`-type lower bounds) and `w`. -/
 theorem winSz3_le (τ : ℝ) (γ : ℂ) (b1 b2 q1 q2 β η δ xa xb : ℝ) (b : ℕ) (hτ : 0 < τ) (P : ℝ)
@@ -1062,6 +1108,24 @@ theorem winSz3_P (τ : ℝ) (γ : ℂ) (b1 b2 q1 q2 β η δ xa xb : ℝ) (b : �
   · exact rho_arg_le _ _ _ w Aα Bq hA1 (by rw [abs_neg]; exact hB1) (neg_ne_zero.2 hq2) hw
   · exact rho_arg_le _ _ _ w Aα Bq hA2 hB1 hq2 hw
   · exact rho_arg_le _ _ _ w Aα Bq hA3 (by simpa using hB3) (by simpa using hη) hw
+
+theorem rhoP_nonneg (Aα Bq w : ℝ) : 0 ≤ rhoP Aα Bq w :=
+  le_trans zero_le_one (le_max_left _ _)
+
+/-- **Uniform window size of one level**: `winSz3 ≤ winSzBound` whenever the phase parameters are
+controlled (`Aα`, `Bq`, `w`) and the term data are bounded (`Γ`, `Bβ`, `bmax`). -/
+theorem winSz3_le_bound (τ : ℝ) (γ : ℂ) (b1 b2 q1 q2 β η δ xa xb : ℝ) (b : ℕ) (hτ : 0 < τ)
+    (hxab : xa ≤ xb) (Aα Bq w : ℝ) (hw : xb - xa ≤ w)
+    (hA1 : |(q1 + b1) - 2 * (-(q2 + b2)) * xa| ≤ Aα) (hA2 : |2 * (q2 + b2) * xb - (-(q1 + b1))| ≤ Aα)
+    (hA3 : |(q1 + b1) - 2 * (-(-η)) * xa| ≤ Aα)
+    (hq2 : q2 + b2 ≠ 0) (hη : η ≠ 0)
+    (hB1 : 1 / |q2 + b2| ≤ Bq) (hB3 : 1 / |η| ≤ Bq)
+    (Γ Bβ : ℝ) (bmax : ℕ) (hγ : ‖γ‖ ≤ Γ) (hβ : |β| ≤ Bβ) (hb : b ≤ bmax) :
+    winSz3 τ γ b1 b2 q1 q2 β η δ xa xb b ≤ winSzBound τ δ Γ Bβ (rhoP Aα Bq w) bmax := by
+  refine (winSz3_P τ γ b1 b2 q1 q2 β η δ xa xb b hτ hxab Aα Bq w hw hA1 hA2 hA3 hq2 hη hB1 hB3).trans ?_
+  refine max_le ?_ ?_
+  · exact winCoefSz_le_bound τ γ β δ _ Γ Bβ _ b bmax hτ hγ hβ (rhoP_nonneg _ _ _) le_rfl hb
+  · exact winCoefSz_le_bound τ γ (-β) δ _ Γ Bβ _ b bmax hτ hγ (by rwa [abs_neg]) (rhoP_nonneg _ _ _) le_rfl hb
 
 theorem schedRemErr_param_sized (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa xb : ℝ) (j R m : ℕ)
     (hK : 0 ≤ K) (hx : xa ≤ xb) (T : ℝ) (hT : 0 < T) (A B : ℝ) (hA0 : 0 ≤ A) (hB0 : 0 ≤ B)

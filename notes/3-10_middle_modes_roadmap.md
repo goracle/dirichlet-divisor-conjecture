@@ -380,3 +380,9 @@ Edge cells now use polylog Chebyshev coefficients (`EdgeSelCheb`, `EdgePoleCheb`
 - Leaf sums (`MordellLeafSum`): `leaf_edgeSel_le` dispatches to `leaf_edgeSel_le_cheb` / `_riem`; `mordellLeafR` uses constant 64.
 - Degrees: `mordellNmax` and `mordellDegBound` include `poleSelN`, `edgeNstar`.
 - Remaining: the op-count model (`MordellOps`, `edgeEOps`, per-node costs) still uses the hand-synchronised Riemann counts and is not yet tied to the Chebyshev node counts; final polylog schedule bound with edge cells; numeric hypotheses of `schedRemErr_param_sized`.
+
+## WP5 numerics: current state
+
+Chain: `schedRemErr_param_sized` (needs `hco : CoefLe … A B`) ← `schedRemErr_coef_sized` ← `ktErr_coef_sized` (needs per-window `winSz3 ≤ S`, window count `M`) ← `winSz3_le_bound` (done: `winSz3 ≤ winSzBound τ δ Γ Bβ (rhoP Aα Bq w) bmax`, via `winSz3_P`, `winCoefSz_le_bound`, `mordellLeafR_beta_mono`).
+Still to supply, per level, from the RecipState sizes (`lvTerm_bounds`, `prefix_abs_le`, `tau_lower`) and the schedule parameters (q1, q2, η): `Aα`, `Bq` (lower bounds for `|q2+b2|`, `|η|`), `w`, `Γ`, `Bβ`, `bmax`; then S = `winSzBound`, M from `csW_NOf_le`, and A, B for `schedRemErr_param_sized`.
+Cost: `schedOps_closed_edge` (edge node cost explicit: `edgeNodeBoundE`, `poleSelBoundE`); edge singular-part quadrature cost not yet in the model.
