@@ -54,7 +54,7 @@ theorem thetaEvalFixedPointConcreteErrorAux_unroll
         A ^ f * (ℓ + f * c) := by
   intro f
   induction f with
-  | zero => intro n S z τ hz hτRat hτ4; simp [thetaEvalFixedPointConcreteErrorAux]
+  | zero => intro n S z τ hz hτRat hτ4; simpa [thetaEvalFixedPointConcreteErrorAux] using hℓ0
   | succ f ih =>
     intro n S z τ hz hτRat hτ4
     have hA0 : 0 ≤ A := by linarith
@@ -70,7 +70,7 @@ theorem thetaEvalFixedPointConcreteErrorAux_unroll
       · simp only [hτ0, if_true]
         refine le_trans (hleaf S n z hz) ?_
         push_cast
-        rw [pow_succ]
+        rw [pow_succ A f]
         nlinarith [mul_nonneg hℓ0 (by linarith : (0:ℝ) ≤ A ^ f * A - 1), mul_nonneg hc0 hf,
           mul_nonneg (mul_nonneg hc0 hf) (by linarith : (0:ℝ) ≤ A ^ f * A - 1),
           mul_nonneg hc0 (by linarith : (0:ℝ) ≤ A ^ f * A)]
@@ -97,8 +97,9 @@ theorem thetaEvalFixedPointConcreteErrorAux_unroll
             A * (A ^ f * (ℓ + f * c)) :=
           mul_le_mul hamp hrec hrec0 hA0
         push_cast
-        rw [pow_succ]
-        nlinarith [mul_nonneg hc0 (by linarith : (0:ℝ) ≤ A ^ f * A - 1)]
+        rw [pow_succ A f]
+        simp only [one_div] at hloc hmul ⊢
+        nlinarith [mul_nonneg hc0 (by linarith : (0:ℝ) ≤ A ^ f * A - 1), hloc, hmul]
 
 end ThreeTen
 end DirichletDivisor
