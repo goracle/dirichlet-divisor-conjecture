@@ -30,6 +30,11 @@ theorem phase1_total_explicit (G₀ : ℝ → ℂ) (hG : Continuous G₀) (B : �
     ∃ (Kc Mf Me : ℕ → ℕ) (ηf δf ηe δe : ℕ → ℝ),
       (∀ i ≤ r, 2 ^ (R - i) * s = Kc i + 1 ∧ 4 ≤ Kc i) ∧
       (∀ i ≤ r, 0 < ηf i ∧ 0 < δf i ∧ 0 < ηe i ∧ 0 < δe i) ∧
+      (∀ i ≤ r, Mf i = phase1MVal (Kc i) ε ∧
+        ηf i = phase1EtaVal (cubicEndpointsWeight (Kc i) j (Mf i) (8 ^ i * c₀)) ξ ∧
+        δf i = phase1DeltaVal ξ ∧ Me i = phase1MVal (Kc i) ε ∧
+        ηe i = phase1EtaVal (cubicEndpointsWeight (Kc i) j (Me i) (8 ^ i * c₀)) ξ ∧
+        δe i = phase1DeltaVal ξ) ∧
       ∀ (T Te₁ Te₃ : ℕ → ℝ → ℕ → ℂ) (L Le₁ Le₃ : ℕ → ℂ)
         (hT0 : ∀ i < r, ∀ l ≤ 2 * Mf i,
           ‖T i 0 l - l53G (fun y => phase1G G₀ i (y - 1 / 2)) l 0 (1 / 4) (3 / 4)‖ ≤ ηf i)
@@ -76,13 +81,15 @@ theorem phase1_total_explicit (G₀ : ℝ → ℂ) (hG : Continuous G₀) (B : �
         (hL : ‖L - ∫ x in (1 / 4 : ℝ)..(3 / 4), phase1G G₀ i (x - 1 / 2) *
           (∫ y in (0 : ℝ)..(K : ℝ), cubicIntegrand K j x (8 ^ i * c₀) y)‖ ≤ δ),
         ‖((K : ℂ) ^ j)⁻¹ * phase1Four G₀ R s j c₀ i -
-          (L + cubicEndpointsApprox K j M (8 ^ i * c₀) T)‖ ≤ B * ε * (1 / 2) + ξ / 2)) := by
+          (L + cubicEndpointsApprox K j M (8 ^ i * c₀) T)‖ ≤ B * ε * (1 / 2) + ξ / 2) ∧
+      M = phase1MVal K ε ∧
+        η = phase1EtaVal (cubicEndpointsWeight K j M (8 ^ i * c₀)) ξ ∧ δ = phase1DeltaVal ξ) := by
     intro i
     by_cases hi : i ≤ r
     · obtain ⟨K, hlen, h4, hmain⟩ := phase1_level_four_explicit G₀ hG B hB Λ c₀ R s j hΛ hc m hmin
         i (by omega) (by omega) ε ξ hε0 hε1 hξ
-      obtain ⟨M, η, δ, hη, hδ, hd⟩ := hmain (hlarge i hi K hlen)
-      exact ⟨K, M, η, δ, h4, fun _ => ⟨hlen, hη, hδ, fun _ => hd⟩⟩
+      obtain ⟨M, η, δ, hM, hηe, hδe, hη, hδ, hd⟩ := hmain (hlarge i hi K hlen)
+      exact ⟨K, M, η, δ, h4, fun _ => ⟨hlen, hη, hδ, fun _ => hd, hM, hηe, hδe⟩⟩
     · exact ⟨4, 0, 1, 1, le_rfl, fun h => absurd h hi⟩
   have hE : ∀ i, ∃ K : ℕ, ∃ M : ℕ, ∃ η δ : ℝ, 4 ≤ K ∧ (i ≤ r → 2 ^ (R - i) * s = K + 1 ∧
       0 < η ∧ 0 < δ ∧ (1 ≤ i → ∀ (T₁ T₃ : ℝ → ℕ → ℂ) (L₁ L₃ : ℂ)
@@ -98,13 +105,15 @@ theorem phase1_total_explicit (G₀ : ℝ → ℂ) (hG : Continuous G₀) (B : �
           (∫ y in (0 : ℝ)..(K : ℝ), cubicIntegrand K j x (8 ^ i * c₀) y)‖ ≤ δ),
         ‖((K : ℂ) ^ j)⁻¹ * phase1Edge G₀ R s j c₀ i -
           ((L₁ + cubicEndpointsApprox K j M (8 ^ i * c₀) T₁) +
-            (L₃ + cubicEndpointsApprox K j M (8 ^ i * c₀) T₃))‖ ≤ 2 * (B * ε * (1 / 4)) + ξ)) := by
+            (L₃ + cubicEndpointsApprox K j M (8 ^ i * c₀) T₃))‖ ≤ 2 * (B * ε * (1 / 4)) + ξ) ∧
+      M = phase1MVal K ε ∧
+        η = phase1EtaVal (cubicEndpointsWeight K j M (8 ^ i * c₀)) ξ ∧ δ = phase1DeltaVal ξ) := by
     intro i
     by_cases hi : i ≤ r
     · obtain ⟨K, hlen, h4, hmain⟩ := phase1_level_edge_explicit G₀ hG B hB Λ c₀ R s j hΛ hc m hmin
         i (by omega) (by omega) ε ξ hε0 hε1 hξ
-      obtain ⟨M, η, δ, hη, hδ, hd⟩ := hmain (hlarge i hi K hlen)
-      exact ⟨K, M, η, δ, h4, fun _ => ⟨hlen, hη, hδ, fun _ => hd⟩⟩
+      obtain ⟨M, η, δ, hM, hηe, hδe, hη, hδ, hd⟩ := hmain (hlarge i hi K hlen)
+      exact ⟨K, M, η, δ, h4, fun _ => ⟨hlen, hη, hδ, fun _ => hd, hM, hηe, hδe⟩⟩
     · exact ⟨4, 0, 1, 1, le_rfl, fun h => absurd h hi⟩
   choose Kc Mf ηf δf hFd using hF
   choose Ke Me ηe δe hEd using hE
@@ -115,7 +124,12 @@ theorem phase1_total_explicit (G₀ : ℝ → ℂ) (hG : Continuous G₀) (B : �
     omega
   refine ⟨Kc, Mf, Me, ηf, δf, ηe, δe, fun i hi => ⟨((hFd i).2 hi).1, (hFd i).1⟩,
     fun i hi => ⟨((hFd i).2 hi).2.1, ((hFd i).2 hi).2.2.1, ((hEd i).2 hi).2.1,
-      ((hEd i).2 hi).2.2.1⟩, ?_⟩
+      ((hEd i).2 hi).2.2.1⟩, fun i hi => ?_, ?_⟩
+  · obtain ⟨hMf, hηf, hδf⟩ := ((hFd i).2 hi).2.2.2.2
+    obtain ⟨hMe, hηe, hδe⟩ := ((hEd i).2 hi).2.2.2.2
+    have hk := hKeq i hi
+    rw [hk] at hMe hηe
+    exact ⟨hMf, hηf, hδf, hMe, hηe, hδe⟩
   intro T Te₁ Te₃ L Le₁ Le₃ hT0 hTK hL hT10 hT1K hL1 hT30 hT3K hL3
   have hKpos : ∀ i, 0 < (Kc i : ℝ) := fun i => by
     have := (hFd i).1; exact_mod_cast (by omega : 0 < Kc i)
@@ -129,12 +143,12 @@ theorem phase1_total_explicit (G₀ : ℝ → ℂ) (hG : Continuous G₀) (B : �
     (fun _ => 2 * (B * ε * (1 / 4)) + ξ) (fun _ => B * ε * (1 / 2) + ξ / 2) ?_ ?_
   · intro i hi
     have hk := hKe (i + 1) (by omega)
-    have hd := ((hEd (i + 1)).2 (by omega)).2.2.2 (by omega)
+    have hd := ((hEd (i + 1)).2 (by omega)).2.2.2.1 (by omega)
     rw [hk] at hd
     exact hd (Te₁ (i + 1)) (Te₃ (i + 1)) (Le₁ (i + 1)) (Le₃ (i + 1)) (hT10 i hi) (hT1K i hi)
       (hL1 i hi) (hT30 i hi) (hT3K i hi) (hL3 i hi)
   · intro i hi
-    exact ((hFd i).2 (by omega)).2.2.2 (by omega) (T i) (L i) (hT0 i hi) (hTK i hi) (hL i hi)
+    exact ((hFd i).2 (by omega)).2.2.2.1 (by omega) (T i) (L i) (hT0 i hi) (hTK i hi) (hL i hi)
       
 end ThreeTen
 end DirichletDivisor

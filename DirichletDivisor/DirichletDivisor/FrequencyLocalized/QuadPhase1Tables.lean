@@ -125,7 +125,7 @@ theorem phase1_total_theta (n0 : ℕ) (hn0 : 0 < n0) (a0 αG b0 : ℝ) (B : ℝ)
               (Kc i : ℝ) ^ j * (B * ε * (1 / 2) + ξ / 2)) := by
   have hG : Continuous (thetaG0 n0 a0 αG b0) := by
     unfold thetaG0; exact thetaSum_affine_continuous _ _ _ _
-  obtain ⟨Kc, Mf, Me, ηf, δf, ηe, δe, hK, hpos, hmain⟩ :=
+  obtain ⟨Kc, Mf, Me, ηf, δf, ηe, δe, hK, hpos, hveq, hmain⟩ :=
     phase1_total_explicit (thetaG0 n0 a0 αG b0) hG B hB Λ c₀ R s j hΛ hc m hmin r hrm hrR ε ξ hε0 hε1
       hξ hlarge
   obtain ⟨T, Te₁, Te₃, L, Le₁, Le₃, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ :=

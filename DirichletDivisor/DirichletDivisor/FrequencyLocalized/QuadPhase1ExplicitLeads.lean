@@ -31,6 +31,11 @@ theorem phase1_total_theta_explicit_neg (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 :
       (fl0 fl1 fl2 : ℕ → ℝ → ℕ → List FarLeaf) (nl0 nl1 nl2 : ℕ → ℝ → ℕ → Option NearLeaf),
       (∀ i ≤ r, 2 ^ (R - i) * s = Kc i + 1 ∧ 4 ≤ Kc i) ∧
       (∀ i ≤ r, 0 < ηf i ∧ 0 < ηe i ∧ 0 < δf i ∧ 0 < δe i) ∧
+      (∀ i ≤ r, Mf i = phase1MVal (Kc i) ε ∧
+        ηf i = phase1EtaVal (cubicEndpointsWeight (Kc i) j (Mf i) (8 ^ i * c₀)) ξ ∧
+        δf i = phase1DeltaVal ξ ∧ Me i = phase1MVal (Kc i) ε ∧
+        ηe i = phase1EtaVal (cubicEndpointsWeight (Kc i) j (Me i) (8 ^ i * c₀)) ξ ∧
+        δe i = phase1DeltaVal ξ) ∧
       (∀ i, L i = phase1LValAny n0 (a0 - αG / 2 ^ (i + 1)) αG b0 i 0 (1 / 4) (3 / 4) (8 ^ i * c₀)
         (Kc i) j (δf i)) ∧
       (∀ i, Le₁ i = phase1LValAny n0 a0 αG b0 i 0 (-1 / 2) (-1 / 4) (8 ^ i * c₀) (Kc i) j (δe i)) ∧
@@ -62,7 +67,7 @@ theorem phase1_total_theta_explicit_neg (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 :
               (Kc i : ℝ) ^ j * (B * ε * (1 / 2) + ξ / 2))   := by
   have hG : Continuous (thetaG0 n0 a0 αG b0) := by
     unfold thetaG0; exact thetaSum_affine_continuous _ _ _ _
-  obtain ⟨Kc, Mf, Me, ηf, δf, ηe, δe, hK, hpos, hmain⟩ :=
+  obtain ⟨Kc, Mf, Me, ηf, δf, ηe, δe, hK, hpos, hveq, hmain⟩ :=
     phase1_total_explicit (thetaG0 n0 a0 αG b0) hG B hB Λ c₀ R s j hΛ hc m hmin r hrm hrR ε ξ hε0 hε1
       hξ hlarge
   have hKp : ∀ i ≤ r, 0 < (Kc i : ℝ) := fun i hi => by
@@ -101,7 +106,7 @@ theorem phase1_total_theta_explicit_neg (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 :
     phase1_tables_l53_neg n0 hn0 a0 αG b0 hα r ηf ηe
       (fun i hi => ⟨(hpos i hi).1, (hpos i hi).2.2.1⟩) cc
   exact ⟨Kc, Mf, Me, ηf, ηe, δf, δe, T, Te₁, Te₃, L, Le₁, Le₃, fl0, fl1, fl2, nl0, nl1, nl2, hK, (fun i hi => ⟨(hpos i hi).1, (hpos i hi).2.2.1, (hpos i hi).2.1, (hpos i hi).2.2.2⟩),
-    fun _ => rfl, fun _ => rfl, fun _ => rfl, hT, hT1, hT3,
+    hveq, fun _ => rfl, fun _ => rfl, fun _ => rfl, hT, hT1, hT3,
     hB0, hB1, hB3,
     hmain T Te₁ Te₃ L Le₁ Le₃ (fun i hi l _ => by rw [norm_sub_rev]; simpa using hA0 i hi.le 0 l)
       (fun i hi l _ => by rw [norm_sub_rev]; exact hA0 i hi.le _ l) h3

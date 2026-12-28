@@ -29,6 +29,16 @@ theorem cubic_pow2_assembly_explicit (R j : ℕ) (hR : 1 ≤ R) (a b c : ℝ) (B
       (K0 M0 Ms : ℕ) (η0 ηs δ0 δs : ℝ) (T₁ T₃ Ts : ℝ → ℕ → ℂ) (L₁ L₃ Ls : ℂ),
       (∀ i ≤ m, 2 ^ (R - i) = Kc i + 1) ∧ 2 ^ R = K0 + 1 ∧
       (∀ i ≤ m, 0 < ηf i ∧ 0 < ηe i ∧ 0 < δf i ∧ 0 < δe i) ∧ 0 < η0 ∧ 0 < ηs ∧ 0 < δ0 ∧ 0 < δs ∧
+      (∀ i ≤ m, Mf i = phase1MVal (Kc i) ε ∧
+        ηf i = phase1EtaVal (cubicEndpointsWeight (Kc i) j (Mf i) (8 ^ i * c)) ξ ∧
+        δf i = phase1DeltaVal ξ ∧ Me i = phase1MVal (Kc i) ε ∧
+        ηe i = phase1EtaVal (cubicEndpointsWeight (Kc i) j (Me i) (8 ^ i * c)) ξ ∧
+        δe i = phase1DeltaVal ξ) ∧
+      (Ms = phase1MVal (Kc m) ε ∧
+        ηs = phase1EtaVal (cubicEndpointsWeight (Kc m) j Ms (8 ^ m * c)) ξ ∧
+        δs = phase1DeltaVal ξ) ∧
+      (M0 = phase1MVal K0 ε ∧ η0 = phase1EtaVal (cubicEndpointsWeight K0 j M0 c) ξ ∧
+        δ0 = phase1DeltaVal ξ) ∧
       (∀ i, L i = phase1LValAny (2 ^ R) (a - (-1) / 2 ^ (i + 1)) (-1) b i 0 (1 / 4) (3 / 4)
         (8 ^ i * c) (Kc i) j (δf i)) ∧
       (∀ i, Le₁ i = phase1LValAny (2 ^ R) a (-1) b i 0 (-1 / 2) (-1 / 4) (8 ^ i * c) (Kc i) j (δe i)) ∧
@@ -78,7 +88,7 @@ theorem cubic_pow2_assembly_explicit (R j : ℕ) (hR : 1 ≤ R) (a b c : ℝ) (B
     push_cast at hmono hNm''
     linarith
   -- totals over the levels `i < m`, with the stop level an ordinary EM level
-  obtain ⟨Kc, Mf, Me, ηf, ηe, δf, δe, T, Te₁, Te₃, L, Le₁, Le₃, fl0, fl1, fl2, nl0, nl1, nl2, hKc, hηp,
+  obtain ⟨Kc, Mf, Me, ηf, ηe, δf, δe, T, Te₁, Te₃, L, Le₁, Le₃, fl0, fl1, fl2, nl0, nl1, nl2, hKc, hηp, hveq,
     hLe, hLe1, hLe3, hTf, hTf1, hTf3, hBf0, hBf1, hBf3, htot⟩ :=
     phase1_total_theta_explicit_neg (2 ^ R) hn0 a (-1) b (by norm_num) B hB (Λ / 2) c R 1 j
       (by linarith) hc (m + 1) hmin m (by omega) hmR ε ξ hε0 hε1 hξ cc
@@ -90,7 +100,7 @@ theorem cubic_pow2_assembly_explicit (R j : ℕ) (hR : 1 ≤ R) (a b c : ℝ) (B
   have hKcm := (hKc m le_rfl)
   have hKeq : Ks = Kc m := by omega
   subst hKeq
-  obtain ⟨Ms, ηs, δs, Ts, Ls, hηs, hδs, hTs, hLs, hstop⟩ := hms (hlarge (Kc m) (hN_i m le_rfl (Kc m) hlens))
+  obtain ⟨Ms, ηs, δs, Ts, Ls, hMs, hηse, hδse, hηs, hδs, hTs, hLs, hstop⟩ := hms (hlarge (Kc m) (hN_i m le_rfl (Kc m) hlens))
   -- level-0 edge
   have hN0' : Λ / 2 ≤ (2 : ℝ) ^ R := by linarith
   have hc0 : c * ((2 : ℝ) ^ R) ^ 2 ≤ 2 / (Λ / 2) := by
@@ -98,11 +108,11 @@ theorem cubic_pow2_assembly_explicit (R j : ℕ) (hR : 1 ≤ R) (a b c : ℝ) (B
     rw [div_le_div_iff₀ hΛ0 (by linarith)]; nlinarith
   obtain ⟨K0, hK0, h40, hedge⟩ := phase1_edge0_theta_explicit_neg (2 ^ R) hn0 a (-1) b (by norm_num) B hB
     (Λ / 2) c R j (by linarith) hc hN0' hc0 ε ξ hε0 hε1 hξ cc
-  obtain ⟨M0, η0, δ0, T₁, T₃, L₁, L₃, hη0, hδ0, hL1, hL3, hT1, hT3, hedge'⟩ := hedge (hlarge K0 (by
+  obtain ⟨M0, η0, δ0, T₁, T₃, L₁, L₃, hM0, hη0e, hδ0e, hη0, hδ0, hL1, hL3, hT1, hT3, hedge'⟩ := hedge (hlarge K0 (by
     have : ((2 ^ R : ℕ) : ℝ) = (K0 : ℝ) + 1 := by exact_mod_cast hK0
     push_cast at this; linarith))
   refine ⟨m, hmR, Kc, Mf, Me, ηf, ηe, δf, δe, T, Te₁, Te₃, L, Le₁, Le₃, K0, M0, Ms, η0, ηs, δ0, δs,
-    T₁, T₃, Ts, L₁, L₃, Ls, fun i hi => by simpa using (hKc i hi).1, hK0, hηp, hη0, hηs, hδ0, hδs,
+    T₁, T₃, Ts, L₁, L₃, Ls, fun i hi => by simpa using (hKc i hi).1, hK0, hηp, hη0, hηs, hδ0, hδs, hveq, ⟨hMs, hηse, hδse⟩, ⟨hM0, hη0e, hδ0e⟩,
     hLe, hLe1, hLe3, hLs, hL1, hL3,
     (fun i hi => ⟨⟨fl0 i, nl0 i, hTf i, hBf0 i hi⟩, ⟨fl1 i, nl1 i, hTf1 i, hBf1 i hi⟩,
       ⟨fl2 i, nl2 i, hTf3 i, hBf3 i hi⟩⟩), hTs, hT1, hT3, ?_⟩

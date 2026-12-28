@@ -23,7 +23,9 @@ theorem phase1_stop_theta_explicit_neg (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 : 
     (ε ξ : ℝ) (hε0 : 0 < ε) (hε1 : ε < Real.exp (-1)) (hξ : 0 < ξ) (cc : ℕ) :
     ∃ K : ℕ, 2 ^ (R - r) * s = K + 1 ∧ 4 ≤ K ∧
       (32 * Real.log ((K : ℝ) / ε) + 8 + j ≤ (K : ℝ) / 4 →
-        ∃ (M : ℕ) (η δ : ℝ) (T : ℝ → ℕ → ℂ) (L : ℂ), 0 < η ∧ 0 < δ ∧
+        ∃ (M : ℕ) (η δ : ℝ) (T : ℝ → ℕ → ℂ) (L : ℂ), M = phase1MVal K ε ∧
+          η = phase1EtaVal (cubicEndpointsWeight K j M (8 ^ r * c₀)) ξ ∧
+          δ = phase1DeltaVal ξ ∧ 0 < η ∧ 0 < δ ∧
           IsL53Table n0 a0 αG b0 0 (-1 / 4) (1 / 4) r η cc T ∧
           L = phase1LValAny n0 a0 αG b0 r 0 (-1 / 4) (1 / 4) (8 ^ r * c₀) K j δ ∧
           ‖((K : ℂ) ^ j)⁻¹ * phase1Main (thetaG0 n0 a0 αG b0) R s j c₀ r -
@@ -33,9 +35,12 @@ theorem phase1_stop_theta_explicit_neg (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 : 
   obtain ⟨K, hlen, h4, hmain⟩ := phase1_stop_main_error (thetaG0 n0 a0 αG b0) hG B hB Λ c₀ R s j r
     hΛ hc hrR hN hcN
   refine ⟨K, hlen, h4, fun hΛ' => ?_⟩
-  obtain ⟨M, hM1, hM, hM4⟩ := phase1_M_choice K j ε hε0 hε1 h4 hΛ'
-  obtain ⟨η, δ, hη, hδ, hηδ⟩ := phase1_eta_delta_choice
-    (cubicEndpointsWeight K j M (8 ^ r * c₀)) ξ (cubicEndpointsWeight_nonneg _ _ _ _) hξ
+  obtain ⟨hM1, hM, hM4⟩ := phase1_M_val K j ε hε0 hε1 h4 hΛ'
+  obtain ⟨hη, hδ, hηδ⟩ := phase1_eta_delta_val
+    (cubicEndpointsWeight K j (phase1MVal K ε) (8 ^ r * c₀)) ξ (cubicEndpointsWeight_nonneg _ _ _ _) hξ
+  set M := phase1MVal K ε with hMdef
+  set η := phase1EtaVal (cubicEndpointsWeight K j M (8 ^ r * c₀)) ξ with hηdef
+  set δ := phase1DeltaVal ξ with hδdef
   obtain ⟨T, hTT, hacc⟩ := phase1_table_family_neg_l53' n0 hn0 a0 αG b0 0 hα r (-1 / 4) (1 / 4)
     (by norm_num) η hη cc
   have hKp : (0 : ℝ) < K := by exact_mod_cast (by omega : 0 < K)
@@ -46,7 +51,7 @@ theorem phase1_stop_theta_explicit_neg (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 : 
       ∫ x in (-1 / 4 : ℝ)..(1 / 4), phase1G (thetaG0 n0 a0 αG b0) r x *
         (∫ y in (0 : ℝ)..(K : ℝ), cubicIntegrand K j x (8 ^ r * c₀) y)‖ ≤ δ := by
     rw [norm_sub_rev]; exact hL0
-  refine ⟨M, η, δ, T, _, hη, hδ, hTT, rfl, ?_⟩
+  refine ⟨M, η, δ, T, _, rfl, rfl, rfl, hη, hδ, hTT, rfl, ?_⟩
   have := hmain ε hε0 hε1 M hM1 hM hM4 η δ T _
     (fun l _ => by rw [norm_sub_rev]; simpa using hacc 0 l)
     (fun l _ => by rw [norm_sub_rev]; simpa using hacc (K : ℝ) l) hL
@@ -59,7 +64,9 @@ theorem phase1_edge0_theta_explicit_neg (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 :
     (ε ξ : ℝ) (hε0 : 0 < ε) (hε1 : ε < Real.exp (-1)) (hξ : 0 < ξ) (cc : ℕ) :
     ∃ K : ℕ, 2 ^ R = K + 1 ∧ 4 ≤ K ∧
       (32 * Real.log ((K : ℝ) / ε) + 8 + j ≤ (K : ℝ) / 4 →
-        ∃ (M : ℕ) (η δ : ℝ) (T₁ T₃ : ℝ → ℕ → ℂ) (L₁ L₃ : ℂ), 0 < η ∧ 0 < δ ∧
+        ∃ (M : ℕ) (η δ : ℝ) (T₁ T₃ : ℝ → ℕ → ℂ) (L₁ L₃ : ℂ), M = phase1MVal K ε ∧
+          η = phase1EtaVal (cubicEndpointsWeight K j M c) ξ ∧
+          δ = phase1DeltaVal ξ ∧ 0 < η ∧ 0 < δ ∧
           L₁ = phase1LValAny n0 a0 αG b0 0 0 (-1 / 2) (-1 / 4) c K j δ ∧
           L₃ = phase1LValAny n0 a0 αG b0 0 0 (1 / 4) (1 / 2) c K j δ ∧
           IsL53Table n0 a0 αG b0 0 (-1 / 2) (-1 / 4) 0 η cc T₁ ∧
@@ -71,9 +78,12 @@ theorem phase1_edge0_theta_explicit_neg (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 :
     unfold thetaG0; exact thetaSum_affine_continuous _ _ _ _
   obtain ⟨K, hlen, h4, hmain⟩ := phase1_edge0_error (thetaG0 n0 a0 αG b0) hG B hB Λ c R j hΛ hc hN hcN
   refine ⟨K, hlen, h4, fun hΛ' => ?_⟩
-  obtain ⟨M, hM1, hM, hM4⟩ := phase1_M_choice K j ε hε0 hε1 h4 hΛ'
-  obtain ⟨η, δ, hη, hδ, hηδ⟩ := phase1_eta_delta_choice
-    (cubicEndpointsWeight K j M c) ξ (cubicEndpointsWeight_nonneg _ _ _ _) hξ
+  obtain ⟨hM1, hM, hM4⟩ := phase1_M_val K j ε hε0 hε1 h4 hΛ'
+  obtain ⟨hη, hδ, hηδ⟩ := phase1_eta_delta_val
+    (cubicEndpointsWeight K j (phase1MVal K ε) c) ξ (cubicEndpointsWeight_nonneg _ _ _ _) hξ
+  set M := phase1MVal K ε with hMdef
+  set η := phase1EtaVal (cubicEndpointsWeight K j M c) ξ with hηdef
+  set δ := phase1DeltaVal ξ with hδdef
   obtain ⟨T₁, hT1, hacc1⟩ := phase1_table_family_neg_l53' n0 hn0 a0 αG b0 0 hα 0
     (-1 / 2) (-1 / 4) (by norm_num) η hη cc
   obtain ⟨T₃, hT3, hacc3⟩ := phase1_table_family_neg_l53' n0 hn0 a0 αG b0 0 hα 0
@@ -87,7 +97,7 @@ theorem phase1_edge0_theta_explicit_neg (n0 : ℕ) (hn0 : 2 ≤ n0) (a0 αG b0 :
     (1 / 4) (1 / 2) c K j (by norm_num) hKp hs δ hδ
   have hL1 := by rw [norm_sub_rev] at hL10; exact hL10
   have hL3 := by rw [norm_sub_rev] at hL30; exact hL30
-  refine ⟨M, η, δ, T₁, T₃, _, _, hη, hδ, rfl, rfl, hT1, hT3, ?_⟩
+  refine ⟨M, η, δ, T₁, T₃, _, _, rfl, rfl, rfl, hη, hδ, rfl, rfl, hT1, hT3, ?_⟩
   have := hmain ε hε0 hε1 M hM1 hM hM4 η δ T₁ T₃ _ _
     (fun l _ => by rw [norm_sub_rev]; simpa using hacc1 0 l)
     (fun l _ => by rw [norm_sub_rev]; simpa using hacc1 (K : ℝ) l) hL1
