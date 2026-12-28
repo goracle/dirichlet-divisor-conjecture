@@ -2,6 +2,7 @@ import DirichletDivisor.FrequencyLocalized.LinCoefSize
 import DirichletDivisor.FrequencyLocalized.CoefWinNom
 import DirichletDivisor.FrequencyLocalized.SchedLeafOK
 import DirichletDivisor.FrequencyLocalized.MomLeaf
+import DirichletDivisor.FrequencyLocalized.QuadKLevelAuto
 
 /-!
 # Window data: discharging the `kwinErrAll_full` hypotheses from sizes and heights
@@ -382,6 +383,49 @@ theorem zeroErr_data (cj : Bool) (τ : ℝ) (γ : ℂ) (b0 b1 b2 u q0 q1 q2 c K 
   · obtain ⟨E, EA, h1, h2, h3⟩ := kwinErrAllc_data τ γ b0 b1 b2 (intU ⌊u + 1 / 2⌋ u) (intB ⌊u + 1 / 2⌋ 0) q0 q1 q2 c K xa xb δ η
       (zeroBnd τ u δ xa xb) j R m (⌊u + 1 / 2⌋).natAbs pm cg Nb hτ0 hτ1 hδ0 hδ1 hη0 hη1 hτinv hηinv hβ hb hst' hst'' hxa hxb hg hq2 hb2 hβr hτr hq1b1 hNb hNp
     exact ⟨E, EA, h1, h2, by simpa [zeroErr] using h3⟩
+
+/-- **Level leaf (data form).** Every window of a level is monotone affine with coefficients
+`≤ 2^T` once the sizes/heights of the level data are polylog. -/
+theorem lvLeafOK_data (cj : Bool) (τ : ℝ) (γ : ℂ) (b0 b1 b2 u β q0 q1 q2 c K xa xb δ η : ℝ)
+    (j R m : ℕ) (n0 : ℤ) (N pm cg Nb : ℕ)
+    (hτ0 : 0 < τ) (hτ1 : 2 * τ ≤ 1) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) (hη0 : 0 < η) (hη1 : η ≤ 1)
+    (hβ0 : 0 < β) (hxab : xa ≤ xb)
+    (hℓ0 : ellK u β n0 0 ≤ xa) (hℓ1 : xa ≤ ellK u β n0 1) (hℓN1 : ellK u β n0 (N - 1) ≤ xb)
+    (hτinv : 1 / τ ≤ 2 ^ pm) (hηinv : 1 / η ≤ 2 ^ pm) (hβ : β ≤ 2 ^ pm)
+    (hbn : ∀ i ∈ Finset.range ((csOf τ).W * N), (n0 + ((i / (csOf τ).W : ℕ) : ℤ)).natAbs ≤ 2 ^ pm)
+    (hxa : |xa| ≤ 2 ^ pm) (hxb : |xb| ≤ 2 ^ pm) (hg : ‖γ‖ ≤ 2 ^ cg)
+    (hq2 : RatH pm q2) (hb2 : RatH pm b2) (hβr : RatH pm β) (hτr : RatH pm τ)
+    (hq1b1 : |q1 + b1| ≤ 2 ^ pm)
+    (hNb : 200000 * (lgu δ + lgu (2 * τ) + 1) ≤ (Nb : ℝ)) (hNp : Nb ≤ 2 ^ (3 * (6 * pm + 8) + 3)) :
+    LvLeafOK (cg + (3 * (6 * pm + 8) + 3) + (9100 + 4 * (⌈lgu δ⌉₊ + ⌈lgu (2 * τ)⌉₊) + (7700 + 5 * ⌈lgu δ⌉₊) + (pm + 7 + ⌈lgu (2 * τ)⌉₊) * Nb)
+        + ((3 * (3 * (6 * pm + 8) + 3) + 2) * Nb + 1) + pm + ((cg + 4 + ⌈lgu (2 * τ)⌉₊) + (2 * (3 * (6 * pm + 8) + 3) + 3)) + 1) cj τ γ b0 b1 b2 u β q0 q1 q2 c K xa xb δ η j R m n0 N := by
+  intro i hi
+  have hσ : 0 < 2 * τ := by linarith
+  have hW := rSub_level_hyps (csOf τ) hσ u β xa xb n0 N hβ0 hxab hℓ0 hℓ1 hℓN1
+  have hm1 := rSub_mem (csOf τ) u β xa xb n0 i hxab
+  have hm2 := rSub_mem (csOf τ) u β xa xb n0 (i + 1) hxab
+  have hsa : |rSub (csOf τ) u β xa xb n0 i| ≤ 2 ^ pm := by
+    rw [abs_le] at hxa hxb ⊢; constructor <;> linarith [hm1.1, hm1.2]
+  have hsb : |rSub (csOf τ) u β xa xb n0 (i + 1)| ≤ 2 ^ pm := by
+    rw [abs_le] at hxa hxb ⊢; constructor <;> linarith [hm2.1, hm2.2]
+  have hbr := hW.2.2.1 i hi
+  have hxle := (hW.1 i hi)
+  have hstA := intU_branch _ u β _ (hbr _ le_rfl hxle)
+  have hstB := intU_branch _ u β _ (hbr _ hxle le_rfl)
+  have hβb : |intB (n0 + ((i / (csOf τ).W : ℕ) : ℤ)) β| ≤ 2 ^ pm := by
+    unfold intB; split_ifs <;> simp [abs_of_pos hβ0, hβ]
+  have hβi : RatH pm (intB (n0 + ((i / (csOf τ).W : ℕ) : ℤ)) β) := by
+    unfold intB; split_ifs
+    · exact hβr
+    · exact hβr.neg
+  unfold winTerm
+  cases cj
+  · obtain ⟨E, EA, h1, h2, h3⟩ := kwinErrAll_data τ γ b0 b1 b2 _ _ q0 q1 q2 c K _ _ δ η _ j R m _ pm cg Nb
+      hτ0 hτ1 hδ0 hδ1 hη0 hη1 hτinv hηinv hβb (hbn i hi) hstA hstB hsa hsb hg hq2 hb2 hβi hτr hq1b1 hNb hNp
+    exact ⟨E, EA, h1, h2, by simpa using h3⟩
+  · obtain ⟨E, EA, h1, h2, h3⟩ := kwinErrAllc_data τ γ b0 b1 b2 _ _ q0 q1 q2 c K _ _ δ η _ j R m _ pm cg Nb
+      hτ0 hτ1 hδ0 hδ1 hη0 hη1 hτinv hηinv hβb (hbn i hi) hstA hstB hsa hsb hg hq2 hb2 hβi hτr hq1b1 hNb hNp
+    exact ⟨E, EA, h1, h2, by simpa using h3⟩
 
 end ThreeTen
 end DirichletDivisor
