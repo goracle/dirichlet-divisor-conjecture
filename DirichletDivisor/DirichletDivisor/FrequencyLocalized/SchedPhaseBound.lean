@@ -498,5 +498,22 @@ theorem levelS_le (s0 : RecipState) (n0 L l : ℕ) (δ q1 q2 η Bq B1 B2 xa xb :
   apply winSzBound_anti _ _ δ _ _ _ _ (by positivity) _ (by linarith) hδ hΓ hB hP
   rw [div_le_iff₀ (by positivity)]; nlinarith
 
+/-- Window-count `M` for any term of level `l`: bounded by `winCount` at `τ = 1/(2 n0)`. -/
+theorem windowCount_le (s0 : RecipState) (n0 L l : ℕ) (u β xa xb Bβ : ℝ)
+    (hl : l < L) (hL : 0 < schedLens s0 n0 L) (hn : 0 < n0) (hxab : xa ≤ xb)
+    (hβp : 0 < β) (hβ : |β| ≤ Bβ) :
+    (((csOf |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|).W * NOf u β xa xb : ℕ) : ℝ) ≤
+      winCount (1 / (2 * n0)) Bβ xa xb := by
+  have hn' : (0 : ℝ) < n0 := by exact_mod_cast hn
+  have h1 := tau_lower s0 n0 L l hl hL
+  have h4 := schedLevel_τ'_abs_le (schedStates s0 l)
+  have hτ : 0 < |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)| := by
+    rcases (abs_nonneg ((schedLevel (schedStates s0 l)).τ' (schedStates s0 l))).lt_or_eq with h | h
+    · exact h
+    · rw [← h] at h1; simp at h1; linarith
+  refine (csW_NOf_le _ u β xa xb hτ hβp hxab).trans (winCount_anti (1 / (2 * n0)) _ β Bβ xa xb
+    (by positivity) ?_ (hβ.trans (le_abs_self _)) hxab)
+  rw [div_le_iff₀ (by positivity)]; nlinarith
+
 end ThreeTen
 end DirichletDivisor
