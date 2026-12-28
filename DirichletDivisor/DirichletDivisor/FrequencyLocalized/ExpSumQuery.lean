@@ -1,0 +1,126 @@
+import DirichletDivisor.FrequencyLocalized.ExpSumGrid
+import DirichletDivisor.FrequencyLocalized.CubicTableQueryError
+
+/-!
+# WP9(b'): general-degree table query error (generalizing `CubicTableQueryError` to degree `S`)
+
+The query reads the stored grid moments `T r ≈ Σ k^{l+r} e(P₀(k))` for `r ≤ S(D−1)` and forms the
+Taylor combination with the offset polynomial `phasePoly S δ`.  Its error is
+`η · Σ_n (2π)^n/n! · (Σ_s |δ_s|)^n` from the stored-entry error `η` (the `ℓ¹` mass of the
+coefficients of `Q^n` is at most `(Σ_s |δ_s|)^n`).
+-/
+
+open Finset Polynomial
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+theorem phasePoly_succ (S : ℕ) (β : ℕ → ℝ) :
+    phasePoly (S + 1) β = phasePoly S β + C (β (S + 1)) * X ^ (S + 1) := by
+  unfold phasePoly
+  rw [Finset.sum_Icc_succ_top (by omega)]
+
+theorem realCoeffDom_phasePoly (S : ℕ) (δ : ℕ → ℝ) :
+    RealCoeffDom (phasePoly S δ) (phasePoly S (fun s => |δ s|)) := by
+  induction S with
+  | zero => intro m; simp [phasePoly]
+  | succ S ih =>
+    rw [phasePoly_succ, phasePoly_succ]
+    exact ih.add (realCoeffDom_monomial _ _)
+
+theorem phasePoly_natDegree_le (S : ℕ) (δ : ℕ → ℝ) : (phasePoly S δ).natDegree ≤ S := by
+  induction S with
+  | zero => simp [phasePoly]
+  | succ S ih =>
+    rw [phasePoly_succ]
+    refine (Polynomial.natDegree_add_le _ _).trans (max_le (ih.trans (by omega)) ?_)
+    exact (Polynomial.natDegree_C_mul_X_pow_le _ _)
+
+theorem phasePoly_eval_one (S : ℕ) (δ : ℕ → ℝ) :
+    (phasePoly S δ).eval 1 = ∑ s ∈ Finset.Icc 1 S, δ s := by
+  rw [phasePoly_eval]; simp
+
+/-- `ℓ¹` mass of the first `S n + 1` coefficients of `Qⁿ`. -/
+theorem phasePoly_pow_l1_le (S : ℕ) (δ : ℕ → ℝ) (n : ℕ) :
+    ∑ r ∈ Finset.range (S * n + 1), ‖((phasePoly S δ) ^ n).coeff r‖ ≤
+      (∑ s ∈ Finset.Icc 1 S, |δ s|) ^ n := by
+  have hd := (realCoeffDom_phasePoly S δ).pow n
+  have h1 : ∑ r ∈ Finset.range (S * n + 1), ‖((phasePoly S δ) ^ n).coeff r‖ ≤
+      ∑ r ∈ Finset.range (S * n + 1), ((phasePoly S (fun s => |δ s|)) ^ n).coeff r :=
+    Finset.sum_le_sum fun r _ => hd r
+  have hdeg : ((phasePoly S (fun s => |δ s|)) ^ n).natDegree ≤ S * n :=
+    (Polynomial.natDegree_pow_le).trans (by
+      have := phasePoly_natDegree_le S (fun s => |δ s|)
+      nlinarith)
+  have hev := Polynomial.eval_eq_sum_range' (p := (phasePoly S (fun s => |δ s|)) ^ n)
+    (n := S * n + 1) (by omega) (1 : ℝ)
+  simp only [one_pow, mul_one] at hev
+  have hev' : ((phasePoly S (fun s => |δ s|)) ^ n).eval 1 = (∑ s ∈ Finset.Icc 1 S, |δ s|) ^ n := by
+    rw [Polynomial.eval_pow, phasePoly_eval_one]
+  linarith [hev, hev', h1]
+
+/-- The query value computed from stored entries `T r`. -/
+noncomputable def polyQueryApprox (D S : ℕ) (δ : ℕ → ℝ) (T : ℕ → ℂ) : ℂ :=
+  ∑ n ∈ Finset.range D,
+    ((2 * (Real.pi : ℂ) * Complex.I) ^ n / (n.factorial : ℂ)) *
+      ∑ r ∈ Finset.range (S * n + 1),
+        ((((phasePoly S δ) ^ n).coeff r : ℝ) : ℂ) * T r
+
+theorem polyInterpApprox_eq_polyQuery (N l D S : ℕ) (P₀ : ℝ[X]) (δ : ℕ → ℝ) :
+    polyInterpApprox N l D P₀ (phasePoly S δ) =
+      polyQueryApprox D S δ (fun r => polyExpSum N (l + r) P₀) := by
+  unfold polyInterpApprox polyQueryApprox
+  refine Finset.sum_congr rfl fun n _ => ?_
+  congr 1
+  have hdeg : ((phasePoly S δ) ^ n).natDegree ≤ S * n :=
+    (Polynomial.natDegree_pow_le).trans (by
+      have := phasePoly_natDegree_le S δ
+      nlinarith)
+  refine Finset.sum_subset (Finset.range_subset_range.2 (by omega)) fun r _ hr => ?_
+  have : ((phasePoly S δ) ^ n).coeff r = 0 :=
+    Polynomial.coeff_eq_zero_of_natDegree_lt (by rw [Finset.mem_range] at hr; omega)
+  simp [this]
+
+theorem polyQueryApprox_sub_le (D S : ℕ) (δ : ℕ → ℝ) (T U : ℕ → ℂ) (η : ℝ)
+    (h : ∀ r ≤ S * D, ‖T r - U r‖ ≤ η) :
+    ‖polyQueryApprox D S δ T - polyQueryApprox D S δ U‖ ≤
+      η * ∑ n ∈ Finset.range D,
+        (2 * Real.pi) ^ n / (n.factorial : ℝ) * (∑ s ∈ Finset.Icc 1 S, |δ s|) ^ n := by
+  unfold polyQueryApprox
+  rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun n hn => ?_)
+  have hnD : n < D := Finset.mem_range.mp hn
+  rw [← mul_sub, norm_mul]
+  have h2pi : ‖2 * (Real.pi : ℂ) * Complex.I‖ = 2 * Real.pi := by
+    have h := norm_twoPiI_real 1
+    simpa using h
+  have hc : ‖(2 * (Real.pi : ℂ) * Complex.I) ^ n / (n.factorial : ℂ)‖ =
+      (2 * Real.pi) ^ n / (n.factorial : ℝ) := by
+    rw [norm_div, norm_pow, h2pi, Complex.norm_natCast]
+  have hη : 0 ≤ η := le_trans (norm_nonneg _) (h 0 (Nat.zero_le _))
+  have hin : ‖∑ r ∈ Finset.range (S * n + 1),
+        ((((phasePoly S δ) ^ n).coeff r : ℝ) : ℂ) * T r -
+      ∑ r ∈ Finset.range (S * n + 1),
+        ((((phasePoly S δ) ^ n).coeff r : ℝ) : ℂ) * U r‖ ≤
+      η * (∑ s ∈ Finset.Icc 1 S, |δ s|) ^ n := by
+    rw [← Finset.sum_sub_distrib]
+    refine (norm_sum_le _ _).trans ?_
+    calc ∑ r ∈ Finset.range (S * n + 1),
+          ‖((((phasePoly S δ) ^ n).coeff r : ℝ) : ℂ) * T r -
+            ((((phasePoly S δ) ^ n).coeff r : ℝ) : ℂ) * U r‖
+        ≤ ∑ r ∈ Finset.range (S * n + 1), η * ‖((phasePoly S δ) ^ n).coeff r‖ := by
+          refine Finset.sum_le_sum fun r hr => ?_
+          have hr' := Finset.mem_range.mp hr
+          rw [← mul_sub, norm_mul, Complex.norm_real]
+          refine (mul_le_mul_of_nonneg_left (h r ?_) (norm_nonneg _)).trans (le_of_eq (mul_comm _ _))
+          have : S * n ≤ S * D := Nat.mul_le_mul_left S hnD.le
+          omega
+      _ = η * ∑ r ∈ Finset.range (S * n + 1), ‖((phasePoly S δ) ^ n).coeff r‖ := by
+          rw [Finset.mul_sum]
+      _ ≤ η * (∑ s ∈ Finset.Icc 1 S, |δ s|) ^ n :=
+          mul_le_mul_of_nonneg_left (phasePoly_pow_l1_le S δ n) hη
+  rw [hc]
+  exact (mul_le_mul_of_nonneg_left hin (by positivity)).trans (le_of_eq (by ring))
+
+end ThreeTen
+end DirichletDivisor
