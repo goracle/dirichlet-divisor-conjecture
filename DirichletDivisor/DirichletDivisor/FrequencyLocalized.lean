@@ -455,6 +455,7 @@ import DirichletDivisor.FrequencyLocalized.ExpSumEvaluator
 import DirichletDivisor.FrequencyLocalized.ExpSumEvalInst
 import DirichletDivisor.FrequencyLocalized.ExpSumGridCount
 import DirichletDivisor.FrequencyLocalized.ExpSumReduce
+import DirichletDivisor.FrequencyLocalized.SaddleSeriesGen
 import DirichletDivisor.FrequencyLocalized.CubicEulerMaclaurin
 import DirichletDivisor.FrequencyLocalized.CubicDerivativeBound
 import DirichletDivisor.FrequencyLocalized.CubicEMRemainder

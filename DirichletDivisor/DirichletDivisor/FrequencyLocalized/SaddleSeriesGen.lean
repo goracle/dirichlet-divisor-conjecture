@@ -1,0 +1,82 @@
+import DirichletDivisor.FrequencyLocalized.SaddleSeries
+
+/-!
+# WP9(i): binomial series of `(1+x)^a` for any real exponent, with explicit tail
+
+The saddle moments scale like `β^{-(i+3m+1)/2}` with `β = √(1−t)/(4α₂)`, so the `k`-dependence of
+the saddle part of `I_{k,j}` is a real power of `1 − t_k`.  This file gives, for every real `a`,
+`|choose a n| ≤ A^n` (`A = max |a| 1`) and the Taylor tail bound for `(1+x)^a`.
+-/
+
+open Finset
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+theorem choose_real_succ (a : ℝ) (n : ℕ) :
+    Ring.choose a (n + 1) = Ring.choose a n * (a - n) / (n + 1) := by
+  have h := fun m : ℕ => Ring.descPochhammer_eq_factorial_smul_choose a m
+  have hs : (descPochhammer ℤ (n + 1)).smeval a = (descPochhammer ℤ n).smeval a * (a - n) := by
+    simp [descPochhammer_succ_right, Polynomial.smeval_mul, Polynomial.smeval_natCast]
+  rw [h (n + 1), h n, nsmul_eq_mul, nsmul_eq_mul, Nat.factorial_succ] at hs
+  push_cast at hs
+  have hf : (n.factorial : ℝ) ≠ 0 := by positivity
+  have h2 : ((n : ℝ) + 1) * Ring.choose a (n + 1) = Ring.choose a n * (a - n) :=
+    mul_left_cancel₀ hf (by linarith)
+  rw [eq_div_iff (by positivity)]; linarith
+
+theorem choose_real_abs_le (a : ℝ) (n : ℕ) : |Ring.choose a n| ≤ (max |a| 1) ^ n := by
+  induction n with
+  | zero => simp [Ring.choose_zero_right]
+  | succ n ih =>
+    rw [choose_real_succ, abs_div, abs_mul, pow_succ]
+    have hA : 1 ≤ max |a| 1 := le_max_right _ _
+    have hn1 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+    have h1 : |a - n| ≤ max |a| 1 * ((n : ℝ) + 1) := by
+      have : |a - n| ≤ |a| + n := by
+        calc |a - n| ≤ |a| + |(n : ℝ)| := abs_sub _ _
+          _ = |a| + n := by rw [Nat.abs_cast]
+      have hA' : |a| ≤ max |a| 1 := le_max_left _ _
+      nlinarith [Nat.cast_nonneg (α := ℝ) n]
+    rw [abs_of_pos hn1, div_le_iff₀ hn1]
+    calc |Ring.choose a n| * |a - n| ≤ (max |a| 1) ^ n * (max |a| 1 * ((n : ℝ) + 1)) :=
+          mul_le_mul ih h1 (abs_nonneg _) (by positivity)
+      _ = (max |a| 1) ^ n * max |a| 1 * ((n : ℝ) + 1) := by ring
+
+theorem binomReal_hasSum (a x : ℝ) (hx : |x| < 1) :
+    HasSum (fun n : ℕ => Ring.choose a n * x ^ n) ((1 + x) ^ a) := by
+  have h := (Real.one_add_rpow_hasFPowerSeriesOnBall_zero (a := a)).hasSum (y := x)
+    (by simpa [Metric.mem_eball, edist_dist, Real.dist_eq, ENNReal.ofReal_lt_one] using hx)
+  have e : ∀ n : ℕ, (binomialSeries ℝ a).coeff n = Ring.choose a n := by
+    intro n
+    have := binomialSeries_apply ℝ a (n := n) (fun _ => (1 : ℝ))
+    simpa [FormalMultilinearSeries.apply_eq_prod_smul_coeff] using this
+  simpa [binomialSeries_apply, List.ofFn_const, List.prod_replicate, mul_comm, zero_add, e] using h
+
+/-- **Binomial Taylor tail, any real exponent**: for `A |x| < 1`, `A = max |a| 1`. -/
+theorem binomReal_tail (a x : ℝ) (hx : |x| < 1) (hAx : max |a| 1 * |x| < 1) (S : ℕ) :
+    |(1 + x) ^ a - ∑ i ∈ range (S + 1), Ring.choose a i * x ^ i| ≤
+      (max |a| 1 * |x|) ^ (S + 1) / (1 - max |a| 1 * |x|) := by
+  set A := max |a| 1 with hA
+  have hA1 : 1 ≤ A := le_max_right _ _
+  have h2 := (hasSum_nat_add_iff' (S + 1)).2 (binomReal_hasSum a x hx)
+  have hr0 : 0 ≤ A * |x| := by positivity
+  have hg : HasSum (fun n : ℕ => (A * |x|) ^ (S + 1) * (A * |x|) ^ n)
+      ((A * |x|) ^ (S + 1) / (1 - A * |x|)) := by
+    have := (hasSum_geometric_of_lt_one hr0 hAx).mul_left ((A * |x|) ^ (S + 1))
+    simpa [div_eq_mul_inv] using this
+  have hb : ∀ n : ℕ, ‖Ring.choose a (n + (S + 1)) * x ^ (n + (S + 1))‖ ≤
+      (A * |x|) ^ (S + 1) * (A * |x|) ^ n := by
+    intro n
+    rw [Real.norm_eq_abs, abs_mul, abs_pow]
+    have := choose_real_abs_le a (n + (S + 1))
+    calc |Ring.choose a (n + (S + 1))| * |x| ^ (n + (S + 1))
+        ≤ A ^ (n + (S + 1)) * |x| ^ (n + (S + 1)) :=
+          mul_le_mul_of_nonneg_right this (by positivity)
+      _ = (A * |x|) ^ (S + 1) * (A * |x|) ^ n := by rw [← mul_pow, pow_add]; ring
+  have := tsum_of_norm_bounded hg hb
+  rw [h2.tsum_eq] at this
+  simpa [Real.norm_eq_abs] using this
+
+end ThreeTen
+end DirichletDivisor
