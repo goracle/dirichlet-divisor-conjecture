@@ -398,3 +398,10 @@ The Chebyshev edge coefficients (`poleG`, `dyadSelCoeff`) are built from `edgePo
 
 R5 (formally tying the op model to the value definitions) stays open and is to be revisited after WP7 and WP8.
 
+### WP5 assembly, three parts (status)
+
+**Design choice for arbitrary length (part a).** The Phase 1 chain (`phase1_total_explicit`, level lengths `2^(R-i)·s = K_i+1`) needs block lengths of the form `2^R·s`, while `PaperCubicAccuracy` quantifies over every `L > 0`. The even/odd identity itself is exact for any length (ceil/floor halves), but carrying two lengths per level would rewrite the whole Phase 1 chain. Chosen route: **head/tail splitting.** Write `L+1 = 2^R s + t` with `s` in the Phase 1 range and `t < 2^R`; `cubicSumW_add` (done, `CubicParitySplit`) expresses the tail as `≤ j+1` cubic sums with shifted coefficients `(a+2bn+3cn², b+3cn, c)` and binomial weights; recurse on `t`. This gives `O(log L)` blocks, each of the existing form, and the condition `c ≤ L^{-2} ≤ n_b^{-2}` is inherited by every block. Cost: an extra `log L` factor in the polylog (no change in the exponent), error budget `ε/(blocks·binomial mass)` per block. Rounding `L` instead would need a tail bound of size `t`, which is not small enough, so it is rejected.
+(a) status: splitting identity done; block decomposition of `L+1` (existence of `R, s` per block, `s ∈ [Λ, 2Λ)`), per-block parameter bounds and error budget open.
+(b) stop-level value: open.
+(c) combined `G`: open.
+

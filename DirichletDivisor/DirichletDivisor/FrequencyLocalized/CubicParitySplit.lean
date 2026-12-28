@@ -122,5 +122,42 @@ theorem cubicSumW_even_odd (K j : ℕ) (a b c : ℝ) :
   rw [← e, ← o]
   exact h
 
+/-- **Head/tail splitting of a cubic sum** (the arbitrary-length reduction for Phase I): the tail
+of length `m` after a head of length `n` is again a family of cubic sums, with shifted
+coefficients `(a + 2bn + 3cn², b + 3cn, c)` and binomial weights. -/
+theorem cubicSumW_add (n m j : ℕ) (a b c : ℝ) :
+    cubicSumW (n + m) j a b c = cubicSumW n j a b c +
+      unitPhase (a * (n : ℝ) + b * (n : ℝ) ^ 2 + c * (n : ℝ) ^ 3) *
+        ∑ i ∈ Finset.range (j + 1), (j.choose i : ℂ) * ((n : ℂ) ^ (j - i)) *
+          cubicSumW m i (a + 2 * b * n + 3 * c * n ^ 2) (b + 3 * c * n) c := by
+  unfold cubicSumW
+  rw [Finset.sum_range_add]
+  congr 1
+  have hk : ∀ k : ℕ, ((n + k : ℕ) : ℂ) ^ j *
+      unitPhase (a * ((n + k : ℕ) : ℝ) + b * ((n + k : ℕ) : ℝ) ^ 2 + c * ((n + k : ℕ) : ℝ) ^ 3) =
+      unitPhase (a * (n : ℝ) + b * (n : ℝ) ^ 2 + c * (n : ℝ) ^ 3) *
+        ∑ i ∈ Finset.range (j + 1), (j.choose i : ℂ) * ((n : ℂ) ^ (j - i)) *
+          (((k : ℕ) : ℂ) ^ i * unitPhase ((a + 2 * b * n + 3 * c * n ^ 2) * (k : ℝ) +
+            (b + 3 * c * n) * (k : ℝ) ^ 2 + c * (k : ℝ) ^ 3)) := by
+    intro k
+    have hph : unitPhase (a * ((n + k : ℕ) : ℝ) + b * ((n + k : ℕ) : ℝ) ^ 2 + c * ((n + k : ℕ) : ℝ) ^ 3) =
+        unitPhase (a * (n : ℝ) + b * (n : ℝ) ^ 2 + c * (n : ℝ) ^ 3) *
+          unitPhase ((a + 2 * b * n + 3 * c * n ^ 2) * (k : ℝ) +
+            (b + 3 * c * n) * (k : ℝ) ^ 2 + c * (k : ℝ) ^ 3) := by
+      rw [← unitPhase_add]; congr 1; push_cast; ring
+    have hpow : ((n + k : ℕ) : ℂ) ^ j = ∑ i ∈ Finset.range (j + 1),
+        (j.choose i : ℂ) * ((n : ℂ) ^ (j - i)) * ((k : ℂ) ^ i) := by
+      push_cast
+      rw [add_comm, add_pow]
+      refine Finset.sum_congr rfl (fun i _ => ?_)
+      ring
+    rw [hph, hpow, Finset.sum_mul, Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun i _ => ?_)
+    ring
+  rw [Finset.sum_congr rfl (fun k _ => hk k), ← Finset.mul_sum, Finset.sum_comm]
+  congr 1
+  refine Finset.sum_congr rfl (fun i _ => ?_)
+  rw [← Finset.mul_sum]
+
 end ThreeTen
 end DirichletDivisor
