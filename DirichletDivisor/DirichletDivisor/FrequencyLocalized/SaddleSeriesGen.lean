@@ -161,5 +161,28 @@ theorem endMomentFull_poly (a0 y : ℝ) (ha0 : 0 < a0) (p S : ℕ) (hy : |y| < 1
   rw [endMomentFull_perturb a0 y ha0 (abs_lt.1 hy).1 p, ← mul_sub, abs_mul]
   exact mul_le_mul_of_nonneg_left (binomReal_tail _ y hy hA S) (abs_nonneg _)
 
+theorem abs_sqrt_one_sub_sub_one (t : ℝ) (ht : t ≤ 1) : |Real.sqrt (1 - t) - 1| ≤ |t| := by
+  have h0 : 0 ≤ 1 - t := by linarith
+  have hs := Real.sq_sqrt h0
+  have hn := Real.sqrt_nonneg (1 - t)
+  have : (Real.sqrt (1 - t) - 1) * (Real.sqrt (1 - t) + 1) = -t := by nlinarith
+  have h1 : 1 ≤ Real.sqrt (1 - t) + 1 := by linarith
+  calc |Real.sqrt (1 - t) - 1| ≤ |Real.sqrt (1 - t) - 1| * (Real.sqrt (1 - t) + 1) :=
+        le_mul_of_one_le_right (abs_nonneg _) h1
+    _ = |t| := by
+        rw [← abs_of_pos (show 0 < Real.sqrt (1 - t) + 1 by linarith), ← abs_mul, this, abs_neg]
+
+/-- Endpoint rate at the saddle `β` as `a₀ (1 + y)`, `a₀ = 2πK(1/(2a₂) − 3cK)`. -/
+theorem endRate_perturb (c a2 K t : ℝ) (ha0 : 2 * Real.pi * K * (1 / (2 * a2) - 3 * c * K) ≠ 0)
+    (ha : a2 ≠ 0) :
+    endRate c (Real.sqrt (1 - t) / (4 * a2)) K =
+      (2 * Real.pi * K * (1 / (2 * a2) - 3 * c * K)) *
+        (1 + (2 * Real.pi * K * ((Real.sqrt (1 - t) - 1) / (2 * a2))) /
+          (2 * Real.pi * K * (1 / (2 * a2) - 3 * c * K))) := by
+  unfold endRate
+  rw [mul_add, mul_one, mul_div_cancel₀ _ ha0]
+  field_simp
+  ring
+
 end ThreeTen
 end DirichletDivisor
