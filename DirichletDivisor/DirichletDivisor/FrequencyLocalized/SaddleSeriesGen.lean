@@ -204,5 +204,18 @@ theorem saddleMainSum_poly (i n S : ℕ) (c a2 t : ℝ) (ha : 0 < a2) (ht : |t| 
   rw [← mul_sub, norm_mul, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_left (saddleMoment_poly a2 t ha (i + 3 * m) S ht (hA m hm)) (norm_nonneg _)
 
+/-- Endpoint sum with rate `a₀(1+y)` replaced by the `y`-polynomial forms of its moments. -/
+theorem endSum_poly (q : ℕ → ℂ) (P : Finset ℕ) (a0 y : ℝ) (S : ℕ) (ha0 : 0 < a0) (hy : |y| < 1)
+    (hA : ∀ p ∈ P, max |(-((p : ℝ) + 1))| 1 * |y| < 1) :
+    ‖(∑ p ∈ P, q p * ((endMomentFull (a0 * (1 + y)) p : ℝ) : ℂ)) -
+      ∑ p ∈ P, q p * (((p.factorial : ℝ) / a0 ^ (p + 1) *
+        ∑ i ∈ Finset.range (S + 1), Ring.choose (-((p : ℝ) + 1)) i * y ^ i : ℝ) : ℂ)‖ ≤
+      ∑ p ∈ P, ‖q p‖ * (|(p.factorial : ℝ) / a0 ^ (p + 1)| *
+        ((max |(-((p : ℝ) + 1))| 1 * |y|) ^ (S + 1) / (1 - max |(-((p : ℝ) + 1))| 1 * |y|))) := by
+  rw [← Finset.sum_sub_distrib]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun p hp => ?_)
+  rw [← mul_sub, norm_mul, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+  exact mul_le_mul_of_nonneg_left (endMomentFull_poly a0 y ha0 p S hy (hA p hp)) (norm_nonneg _)
+
 end ThreeTen
 end DirichletDivisor
