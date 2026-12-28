@@ -228,5 +228,114 @@ theorem kwinErrAll_data (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb
       rw [show q1 + (b1 + bdA1 τ β (u0 + β * xa) xa b i) = (q1 + b1) + bdA1 τ β (u0 + β * xa) xa b i by ring]
       exact this.1)).2.2 h1 h2)
 
+/-- **Window data (conjugate variant).** All hypotheses of `kwinErrAllc_full` follow from size and height
+data on the window. Exponents: `p = 6 pm + 8`, `bb = pm`, `cl = cg + 4 + ⌈lgu 2τ⌉`,
+`pw = pm + 7 + ⌈lgu 2τ⌉`. -/
+theorem kwinErrAllc_data (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η B : ℝ) (j R m b : ℕ)
+    (pm cg Nb : ℕ)
+    (hτ0 : 0 < τ) (hτ1 : 2 * τ ≤ 1) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) (hη0 : 0 < η) (hη1 : η ≤ 1)
+    (hτinv : 1 / τ ≤ 2 ^ pm) (hηinv : 1 / η ≤ 2 ^ pm) (hβ : |β| ≤ 2 ^ pm) (hb : b ≤ 2 ^ pm)
+    (hstA : |(u0 + β * xa) - b| ≤ 1 / 2) (hstB : |(u0 + β * xb) - b| ≤ 1 / 2)
+    (hxa : |xa| ≤ 2 ^ pm) (hxb : |xb| ≤ 2 ^ pm) (hg : ‖γ‖ ≤ 2 ^ cg)
+    (hq2 : RatH pm q2) (hb2 : RatH pm b2) (hβr : RatH pm β) (hτr : RatH pm τ)
+    (hq1b1 : |q1 + b1| ≤ 2 ^ pm)
+    (hNb : 200000 * (lgu δ + lgu (2 * τ) + 1) ≤ (Nb : ℝ)) (hNp : Nb ≤ 2 ^ (3 * (6 * pm + 8) + 3)) :
+    ∃ E EA : ℝ, E ≤ 2 ^ (cg + (3 * (6 * pm + 8) + 3) + (9100 + 4 * (⌈lgu δ⌉₊ + ⌈lgu (2 * τ)⌉₊) + (7700 + 5 * ⌈lgu δ⌉₊) + (pm + 7 + ⌈lgu (2 * τ)⌉₊) * Nb)
+        + ((3 * (3 * (6 * pm + 8) + 3) + 2) * Nb + 1) + pm + ((cg + 4 + ⌈lgu (2 * τ)⌉₊) + (2 * (3 * (6 * pm + 8) + 3) + 3)) + 1) ∧
+      EA ≤ 2 ^ (cg + (3 * (6 * pm + 8) + 3) + (9100 + 4 * (⌈lgu δ⌉₊ + ⌈lgu (2 * τ)⌉₊) + (7700 + 5 * ⌈lgu δ⌉₊) + (pm + 7 + ⌈lgu (2 * τ)⌉₊) * Nb)
+        + ((3 * (3 * (6 * pm + 8) + 3) + 2) * Nb + 1) + pm + ((cg + 4 + ⌈lgu (2 * τ)⌉₊) + (2 * (3 * (6 * pm + 8) + 3) + 3)) + 1) ∧
+      CMono (fun e eA => kwinErrAllc τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb e eA δ η B j R m b) E EA := by
+  have hσ : 0 < 2 * τ := by linarith
+  obtain ⟨wn, hw⟩ := coefWin_nom2 (2 * τ) β δ pm hσ hτ1 hβ hδ0 hδ1
+  have hNN : ∀ u : ℝ, mordellAllN (2 * τ) u δ ≤ Nb := by
+    intro u
+    have h1 : (mordellAllN (2 * τ) u δ : ℝ) ≤ mordellNmax (2 * τ) δ :=
+      by exact_mod_cast mordellAllN_le_max (2 * τ) u δ hσ hδ0
+    have h2 := mordellNmax_le_w (2 * τ) δ hσ hτ1 hδ0
+    have : (mordellAllN (2 * τ) u δ : ℝ) ≤ Nb := by linarith
+    exact_mod_cast this
+  have hτne : τ ≠ 0 := hτ0.ne'
+  have hpm : pm ≤ 6 * pm + 8 := by omega
+  have hxa' : |xa| ≤ 2 ^ (6 * pm + 8) := hxa.trans (pow_le_pow_right₀ (by norm_num) hpm)
+  have hxb' : |xb| ≤ 2 ^ (6 * pm + 8) := hxb.trans (pow_le_pow_right₀ (by norm_num) hpm)
+  have hQ0 : RatH (6 * pm + 8) (q2 + b2) := (hq2.add hb2).mono (by omega)
+  have hQd : RatH (6 * pm + 8) (q2 + (b2 + bdA2 τ β)) := by
+    have := quadBd_total_ratH hq2 hb2 hβr hτr hτne false
+    simp only [Bool.false_eq_true, if_false] at this
+    exact this.mono (by omega)
+  have hQdn : RatH (6 * pm + 8) (q2 + (b2 + -(bdA2 τ β))) := by
+    have := quadBd_total_ratH hq2 hb2 hβr hτr hτne true
+    simp only [if_true] at this
+    exact this.mono (by omega)
+  have hQr : RatH (6 * pm + 8) (q2 + (b2 + bdR2 τ β)) := hQd
+  have hQrn : RatH (6 * pm + 8) (q2 + (b2 + -(bdR2 τ β))) := hQdn
+  have hA0 : |q1 + b1| ≤ 2 ^ (6 * pm + 8) := hq1b1.trans (pow_le_pow_right₀ (by norm_num) hpm)
+  have hβ' : |-β| ≤ 2 ^ pm := by rwa [abs_neg]
+  have hstA' := start_plus_le hstA hb
+  have hstB' := start_plus_le hstB hb
+  have hbX : (b : ℝ) ≤ 2 ^ (pm + 1) := by
+    have : (b : ℝ) ≤ 2 ^ pm := by exact_mod_cast hb
+    exact this.trans (pow_le_pow_right₀ (by norm_num) (by omega))
+  have hxaX : |xa| ≤ 2 ^ (pm + 1) := hxa.trans (pow_le_pow_right₀ (by norm_num) (by omega))
+  have hxbX : |xb| ≤ 2 ^ (pm + 1) := hxb.trans (pow_le_pow_right₀ (by norm_num) (by omega))
+  have hbdA : ∀ i, i < b → |bdA1 τ β (u0 + β * xa) xa b i| ≤ 2 ^ (4 * pm + 5) := by
+    intro i hi
+    have := bdA1_abs_le τ β (u0 + β * xa) xa b i hτ0 hi pm pm (pm + 1) hτinv hβ hstA' hbX hxaX
+    exact this.trans (pow_le_pow_right₀ (by norm_num) (by omega))
+  have hbdR : ∀ i, i < b → |bdR1 τ (-β) (u0 + β * xb) xb b i| ≤ 2 ^ (4 * pm + 5) := by
+    intro i hi
+    have := bdR1_abs_le τ (-β) (u0 + β * xb) xb b i hτ0 hi pm pm (pm + 1) hτinv hβ' hstB' hbX hxbX
+    exact this.trans (pow_le_pow_right₀ (by norm_num) (by omega))
+  have tripA : ∀ i, i < b → ∀ (a : ℝ) (y : ℝ), RatH (6 * pm + 8) y → |a| ≤ 2 ^ (6 * pm + 8) →
+      (y < 0 → MomSize (6 * pm + 8) a (-y) xa xb) ∧ (0 < y → MomSize (6 * pm + 8) (-a) y xa xb) ∧
+      (¬ y < 0 → ¬ 0 < y → MomSize (6 * pm + 8) a (-(-η)) xa xb) :=
+    fun i _ a y hy ha => momSize_triple hy le_rfl ha hxa' hxb' hη0 hη1 hηinv hpm
+  have hlam : ∀ i : ℕ, ‖γ * bdLam τ b i‖ ≤ 2 ^ (cg + 4 + ⌈lgu (2 * τ)⌉₊) :=
+    fun i => bdLam_bits τ γ b i cg hτ0 hτ1 hg
+  refine kwinErrAllc_full τ γ b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η B j R m b wn (6 * pm + 8)
+    (pm + 7 + ⌈lgu (2 * τ)⌉₊) Nb cg (cg + 4 + ⌈lgu (2 * τ)⌉₊) pm
+    (fun _ => (hw _ hstA).1) (fun _ => hNN _) (fun _ => hNp) (fun _ => hg) (fun _ => hb)
+    (fun hq => momSize_neg hQ0 hq le_rfl hA0 hxa' hxb') (fun _ i _ => hlam i)
+    (fun _ i hi h => (tripA i (Finset.mem_range.1 hi) _ _ hQdn (by
+      have := alpha_form_le (A := q1 + b1) (bd := bdA1 τ β (u0 + β * xa) xa b i) hq1b1 (hbdA i (Finset.mem_range.1 hi))
+      rw [show q1 + (b1 + -(bdA1 τ β (u0 + β * xa) xa b i)) = (q1 + b1) + -(bdA1 τ β (u0 + β * xa) xa b i) by ring]
+      exact this.2)).1 h)
+    (fun _ i hi h => (tripA i (Finset.mem_range.1 hi) _ _ hQdn (by
+      have := alpha_form_le (A := q1 + b1) (bd := bdA1 τ β (u0 + β * xa) xa b i) hq1b1 (hbdA i (Finset.mem_range.1 hi))
+      rw [show q1 + (b1 + -(bdA1 τ β (u0 + β * xa) xa b i)) = (q1 + b1) + -(bdA1 τ β (u0 + β * xa) xa b i) by ring]
+      exact this.2)).2.1 h)
+    (fun _ i hi h1 h2 => (tripA i (Finset.mem_range.1 hi) _ _ hQdn (by
+      have := alpha_form_le (A := q1 + b1) (bd := bdA1 τ β (u0 + β * xa) xa b i) hq1b1 (hbdA i (Finset.mem_range.1 hi))
+      rw [show q1 + (b1 + -(bdA1 τ β (u0 + β * xa) xa b i)) = (q1 + b1) + -(bdA1 τ β (u0 + β * xa) xa b i) by ring]
+      exact this.2)).2.2 h1 h2)
+    (fun _ => (hw _ hstB).2) (fun _ => hNN _) (fun _ => hNp) (fun _ => hg) (fun _ => hb)
+    (fun hp => momSize_pos hQ0 hp le_rfl (by rwa [abs_neg]) hxa' hxb') (fun _ i _ => hlam i)
+    (fun _ i hi h => (tripA i (Finset.mem_range.1 hi) _ _ hQrn (by
+      have := alpha_form_le (A := q1 + b1) (bd := bdR1 τ (-β) (u0 + β * xb) xb b i) hq1b1 (hbdR i (Finset.mem_range.1 hi))
+      rw [show q1 + (b1 + -(bdR1 τ (-β) (u0 + β * xb) xb b i)) = (q1 + b1) + -(bdR1 τ (-β) (u0 + β * xb) xb b i) by ring]
+      exact this.2)).1 h)
+    (fun _ i hi h => (tripA i (Finset.mem_range.1 hi) _ _ hQrn (by
+      have := alpha_form_le (A := q1 + b1) (bd := bdR1 τ (-β) (u0 + β * xb) xb b i) hq1b1 (hbdR i (Finset.mem_range.1 hi))
+      rw [show q1 + (b1 + -(bdR1 τ (-β) (u0 + β * xb) xb b i)) = (q1 + b1) + -(bdR1 τ (-β) (u0 + β * xb) xb b i) by ring]
+      exact this.2)).2.1 h)
+    (fun _ i hi h1 h2 => (tripA i (Finset.mem_range.1 hi) _ _ hQrn (by
+      have := alpha_form_le (A := q1 + b1) (bd := bdR1 τ (-β) (u0 + β * xb) xb b i) hq1b1 (hbdR i (Finset.mem_range.1 hi))
+      rw [show q1 + (b1 + -(bdR1 τ (-β) (u0 + β * xb) xb b i)) = (q1 + b1) + -(bdR1 τ (-β) (u0 + β * xb) xb b i) by ring]
+      exact this.2)).2.2 h1 h2)
+    (fun _ => (hw _ hstA).1) (fun _ => hNN _) (fun _ => hNp) (fun _ => hg) (fun _ => hb)
+    (fun _ => momSize_eta hη0 hη1 hηinv hpm hA0 hxa' hxb') (fun _ i _ => hlam i)
+    (fun _ i hi h => (tripA i (Finset.mem_range.1 hi) _ _ hQdn (by
+      have := alpha_form_le (A := q1 + b1) (bd := bdA1 τ β (u0 + β * xa) xa b i) hq1b1 (hbdA i (Finset.mem_range.1 hi))
+      rw [show q1 + (b1 + -(bdA1 τ β (u0 + β * xa) xa b i)) = (q1 + b1) + -(bdA1 τ β (u0 + β * xa) xa b i) by ring]
+      exact this.2)).1 h)
+    (fun _ i hi h => (tripA i (Finset.mem_range.1 hi) _ _ hQdn (by
+      have := alpha_form_le (A := q1 + b1) (bd := bdA1 τ β (u0 + β * xa) xa b i) hq1b1 (hbdA i (Finset.mem_range.1 hi))
+      rw [show q1 + (b1 + -(bdA1 τ β (u0 + β * xa) xa b i)) = (q1 + b1) + -(bdA1 τ β (u0 + β * xa) xa b i) by ring]
+      exact this.2)).2.1 h)
+    (fun _ i hi h1 h2 => (tripA i (Finset.mem_range.1 hi) _ _ hQdn (by
+      have := alpha_form_le (A := q1 + b1) (bd := bdA1 τ β (u0 + β * xa) xa b i) hq1b1 (hbdA i (Finset.mem_range.1 hi))
+      rw [show q1 + (b1 + -(bdA1 τ β (u0 + β * xa) xa b i)) = (q1 + b1) + -(bdA1 τ β (u0 + β * xa) xa b i) by ring]
+      exact this.2)).2.2 h1 h2)
+
 end ThreeTen
 end DirichletDivisor
