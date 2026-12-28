@@ -24,8 +24,8 @@ Smooth Gevrey partition of the harmonic axis $h$ into low, middle and high piece
 | Piece | State | What is left |
 |---|---|---|
 | Reduction, partition, small columns, forest | done (~85-90%) | only the seams in section 7 |
-| High modes | **standalone certificate complete** (`HighBandBernoulliMachineBridge.highBand_splineBernS_and_spectral_large_column_total_bit_time_certificate`) | port the companion `Nat.minFac` theorem (section 5) |
-| Repeated-factorization TM2 | done under the single-call `minFac` premise (~95%) | same port |
+| High modes | **certificate complete, no hypotheses in-repo** (`HighBandUnconditional.highBand_certificate_of_external_factoring`) | cost-formula-vs-execution ties, section 5 |
+| Repeated-factorization TM2 | done; premise discharged from the pinned external theorem (~95%) | none |
 | Low modes | analytic and accuracy layers done; bit-cost closure open (~65-70%) | section 3 |
 | Middle modes | statements mostly done; evaluator not closed (~55% by effort, ~70% by statement count) | section 4 |
 | End-to-end theorem | not started (~10%) | section 7 |
@@ -72,10 +72,34 @@ Done when: `midEvaluatorFamily_of_paper` is applied to a concrete `G` with its c
 **Insurance, unverified:** an elementary route (finer subblock splitting of the low-band absorption, no Hiary) re-balances to exponent $11/36\approx0.3056$
 ($H=N^{1/18}$, $X_0=N^{11/36}$, $Y=N^{13/36}$). It misses 3/10, so keep it only if the evaluator stalls.
 
-## 5. High modes: remaining items
+## 5. High modes: status and gap list (audited)
 
-1. Port or import the companion `Nat.minFac` subexponential theorem (`IsaacRudich/SubexponentialDeterministicFactoring`, Lean 4.35) into this project's Lean 4.37 / Mathlib build, then remove the explicit machine/time parameter from the high-band API.
-2. Confirm a full build of the explicit shared-cache batch (`highBandEtaSpectralCachedPairApproxSum`). Do not add more word/bit-cost refinements to the high band.
+**Proved, standard axioms only** (`#print axioms`: propext, Classical.choice, Quot.sound; no `sorry`):
+`HighBandUnconditional.highBand_certificate_of_external_factoring` = the full certificate
+`highBand_splineBernS_and_spectral_large_column_total_bit_time_certificate` with `M` and `hTime` produced from the pinned
+Lake dependency (`HighBandMinFacFromFactoring`, `Factoring.subexponentialRate`; AI-generated, not human-audited, not copied in).
+So **no algorithmic hypothesis remains in this repo** for the high band; the old "port the minFac theorem" item is closed.
+What the certificate states, for $N\ge N_0$, $Y^{30}\le N^{11}$, $1\le A\le Y$, $H\ge N^{1/15}$: (i) exact small-column term
+$\pi^2\sum_{a<A}aB_2(\{N/a\})$; (ii) large-column harmonic sum = table-backed floor-grid pair sum + error $\le 2/N$;
+(iii) a TM2 witness for repeated factorization (decode + product correct, time $\le C m^{\eta/6}$ per integer); (iv) window factorization
+work $\le C N^{3/10+\eta/2}$; (v) work + cache bit-cost formula $\le C N^{3/10+\eta}$.
+
+**Gaps for an honest unconditional closure (none is analytic):**
+1. **Cost is a formula, not an execution (R5 analogue).** (iii) is a real TM2 statement; (iv)-(v) are ledgers. `highBandEtaSpectralDualCacheMultiQueryBitCost`
+   = word-ops $\times$ `Cword (W S)^2` with `Cword` a free parameter; nothing proves a program whose run has that cost and returns the pair sum.
+   The value side is fine (tables are fixed-point `GFx` arrays; `FromTables = floorGridValue` is proved).
+2. **Per-pair arithmetic is uncharged.** `highBandFactorizationWork` charges $(J+1)\cdot|\text{pairs}|$ as unit operations, and the cache cost charges only the
+   table query. Not charged: the floor index of $\xi=(T/a)(N-ab)$ (big-integer division), the factor $a/T$, rounding and accumulation of $Q\approx N^{3/10}$
+   terms, and the band-membership test. Each is polylog bits, so it is absorbed by the $\eta$ slack, but it is not in the theorem. Fix: one lemma
+   `work + polylog(N)*(J+1)*|pairs| <= C N^{3/10+eta}` plus a stated bit-cost for those operations.
+3. **Accumulated rounding.** The pair sum is an exact real sum of table values times $a/T$. A fixed-point accumulation needs per-term error $\le 1/(NQ)$,
+   i.e. $O(\log N)$ extra bits; not stated (cost impact is polylog; accuracy statement is missing).
+4. **`H` must be an executable value.** The theorem takes real $H\ge N^{1/15}$ and `T=H 2^{j+1}`; the final algorithm must fix a rational/dyadic $H$
+   (e.g. $\lceil N^{1/15}\rceil$) and the floor index must be computed on it. The mid-band uses `cubicCutoff N=\lfloor N^{1/15}\rfloor+1`; seam in section 7.
+5. **Enumeration glue.** The pair set `highBandBandInteriorPairSet` is a `Finset` defined by predicates; the TM2 factoring output feeds divisor generation
+   only through the cost proxy `highBandDivisorGenerationBitCostUpperBound`, not a machine that emits the pairs.
+6. **Seams are not here:** $A$ vs $X_0$, $Y$ vs the forest, $H$ vs mid-band cutoff, unit conversion (TM2 steps vs word ops) all live in section 7 / `FinalAssembly`.
+Do not add more word/bit-cost refinements; items 2, 3 and 5 are the only worthwhile Lean work and none changes the exponent.
 
 ## 6. Retired and settled
 
@@ -127,5 +151,5 @@ A grep confirms that `FrequencyLocalized.lean` is the only file importing the hi
 
 1. Middle-mode items 1–3 (the only real research risk; everything else is engineering).
 2. In parallel, low-mode items 1–4 (independent files).
-3. Port the `minFac` theorem (section 5).
+3. High-band gaps 2, 3, 5 (section 5), low priority.
 4. Assembly (section 7), starting items 1–2, which can begin now against the existing interfaces, then 3–6 once the evaluators land.
