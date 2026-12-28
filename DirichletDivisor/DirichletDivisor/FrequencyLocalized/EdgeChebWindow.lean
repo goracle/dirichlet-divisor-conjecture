@@ -197,6 +197,32 @@ theorem edgeE_window_l1 (σ a α w : ℝ) (n nq P : ℕ) (hn : 0 < n) (hnq : 0 <
     (fun z _ => (hfd z).differentiableWithinAt) (Set.subset_univ _) M hbd
   exact chebSampleV_l1 n hn f c M hM0 hc' happ _ δ' hv m
 
+/-- **Node error of the panel evaluator of `e_0`**, uniform for `s0 ≤ s ≤ smax`. -/
+theorem edgeE0Oracle_err (σ s Y s0 smax : ℝ) (P nq : ℕ) (hnq : 0 < nq) (hP : 0 < P) (hσ : 0 < σ)
+    (hY : 0 < Y) (hYP : Y / P ≤ 1) (hs0 : 0 < s0) (hlo : s0 ≤ s) (hhi : s ≤ smax) :
+    ‖edgeE0Oracle σ s Y P nq - edgeE σ s‖ ≤
+      2 * (Real.exp (-(Real.pi * Real.sqrt 2 * s0 * Y)) / (Real.pi * Real.sqrt 2 * s0)) +
+        2 * (12 * Real.exp (Real.pi * σ * (81 / 64) + 2 * Real.pi * smax * (9 / 8)) *
+          (1 / 2 : ℝ) ^ nq * Y) := by
+  have hspos : 0 < s := lt_of_lt_of_le hs0 hlo
+  rw [← edgeEcoef_zero, norm_sub_rev]
+  have := edgeE0_cheb_err σ s Y P nq hP hnq hσ hspos hY hYP
+  unfold edgeE0Oracle
+  refine this.trans ?_
+  have t1 : Real.exp (-(Real.pi * Real.sqrt 2 * s * Y)) / (Real.pi * Real.sqrt 2 * s) ≤
+      Real.exp (-(Real.pi * Real.sqrt 2 * s0 * Y)) / (Real.pi * Real.sqrt 2 * s0) := by
+    have hc0 : 0 < Real.pi * Real.sqrt 2 * s0 := by positivity
+    apply div_le_div₀ (Real.exp_pos _).le _ hc0 (by nlinarith [Real.pi_pos, Real.sqrt_nonneg 2])
+    · apply Real.exp_le_exp.2
+      have : 0 ≤ Real.pi * Real.sqrt 2 * Y := by positivity
+      nlinarith
+  have t2 : Real.exp (Real.pi * σ * (81 / 64) + 2 * Real.pi * s * (9 / 8)) ≤
+      Real.exp (Real.pi * σ * (81 / 64) + 2 * Real.pi * smax * (9 / 8)) := by
+    apply Real.exp_le_exp.2
+    nlinarith [Real.pi_pos]
+  have t3 : 0 ≤ (1 / 2 : ℝ) ^ nq * Y := by positivity
+  nlinarith [mul_le_mul_of_nonneg_right t2 t3]
+
 /-- Window polynomial of the dyadic edge singular part. -/
 noncomputable def edgeWinPoly (σ a α w : ℝ) (n nq P : ℕ) (Y : ℝ) : ℂ[X] :=
   ∑ k ∈ range n, C (chebSampleV n (fun j => edgeE0Oracle σ (edgeWinNode a α w n j) Y P nq) k) * chebP k
