@@ -227,5 +227,126 @@ theorem sum_chebCentralCoeffS_le (τ a β w : ℝ) (p L n : ℕ) (hn : 0 < n) (h
       sum_chebCentralCoeff_le τ (-a) w (-β) p L n hn hτ hτ4 hL (by rwa [abs_neg]) (by linarith) hw
         (by rw [abs_of_neg hβ] at hβw; nlinarith) x hx0 hxw
 
+/-- Level parameter: `2^L · 2τ ≥ 1`. -/
+noncomputable def chebL (τ : ℝ) : ℕ := ⌈Real.logb 2 (1 / (2 * τ))⌉₊
+
+theorem chebL_spec (τ : ℝ) (hτ : 0 < τ) : 1 ≤ 2 ^ chebL τ * (2 * τ) := by
+  unfold chebL
+  have hpos : 0 < 1 / (2 * τ) := by positivity
+  have h2 := Nat.le_ceil (Real.logb 2 (1 / (2 * τ)))
+  have h3 : 1 / (2 * τ) ≤ 2 ^ (⌈Real.logb 2 (1 / (2 * τ))⌉₊) := by
+    calc 1 / (2 * τ) = 2 ^ (Real.logb 2 (1 / (2 * τ))) := (Real.rpow_logb (by norm_num) (by norm_num) hpos).symm
+      _ ≤ 2 ^ ((⌈Real.logb 2 (1 / (2 * τ))⌉₊ : ℕ) : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) h2
+      _ = _ := by rw [Real.rpow_natCast]
+  rw [div_le_iff₀ (by positivity)] at h3
+  linarith
+
+/-- Window width on which the polynomial is built: `1/(20|β|)` (`1` for `β = 0`). -/
+noncomputable def chebW (β : ℝ) : ℝ := if β = 0 then 1 else 1 / (20 * |β|)
+
+theorem chebW_pos (β : ℝ) : 0 < chebW β := by
+  unfold chebW; split_ifs with h
+  · norm_num
+  · have : 0 < |β| := abs_pos.2 h
+    positivity
+
+theorem chebW_spec (β : ℝ) : |β| * chebW β ≤ 1 / 20 := by
+  unfold chebW; split_ifs with h
+  · simp [h]
+  · have : 0 < |β| := abs_pos.2 h
+    rw [mul_one_div]; rw [div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith
+
+theorem le_chebW (β w : ℝ) (hβ : β ≠ 0) (hw : 0 ≤ w) (h : |β| * w ≤ 1 / 20) : w ≤ chebW β := by
+  unfold chebW; rw [if_neg hβ]
+  have : 0 < |β| := abs_pos.2 hβ
+  rw [le_div_iff₀ (by positivity)]; nlinarith
+
+/-- Central coefficients, all slopes: Chebyshev window of width `chebW β` (constant for `β = 0`). -/
+noncomputable def chebCentralAll (τ u0 β δ : ℝ) (k : ℕ) : ℂ :=
+  if β = 0 then (if k = 0 then mordellOracleVals τ u0 1 0 (chebBits δ) (chebL τ) 1 0 else 0)
+  else chebCentralCoeffS τ u0 β (chebW β) (chebBits δ) (chebL τ) (chebN δ) k
+
+/-- **Central window, all slopes, accuracy `δ`**: uniform in the window width `w` with `|β| w ≤ 1/20`. -/
+theorem mordellMoment_chebCentralAll (τ u0 β w δ : ℝ) (hδ : 0 < δ) (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4)
+    (hu0 : |u0| ≤ 1 / 4) (hw : 0 ≤ w) (hβw : |β| * w ≤ 1 / 20) :
+    ∀ x : ℝ, 0 ≤ x → x ≤ w →
+      ‖mordellMomentC (2 * τ) ((u0 + β * x : ℝ) : ℂ) -
+          ∑ r ∈ range (chebN δ), chebCentralAll τ u0 β δ r * (x : ℂ) ^ r‖ ≤ δ := by
+  intro x hx0 hxw
+  by_cases hβ : β = 0
+  · have hn := chebN_pos δ
+    have h2 := two_n_half_pow_le δ hδ
+    have hnn : (1 : ℝ) ≤ chebN δ := by exact_mod_cast hn
+    have hp : (0 : ℝ) < (1 / 2 : ℝ) ^ chebBits δ := by positivity
+    have hU : 2 * (|u0| + 9 / 8 * (0 * 1)) < Real.sqrt 2 / 2 := by
+      have h2' : (1.414 : ℝ) < Real.sqrt 2 := by
+        rw [Real.lt_sqrt (by norm_num)]; norm_num
+      nlinarith
+    have hv := mordellOracleVals_node_err τ u0 1 0 (chebBits δ) (chebL τ) 1 hτ hτ4 le_rfl one_pos hU
+      (chebL_spec τ hτ) 0 one_pos
+    have hsum : ∑ r ∈ range (chebN δ), chebCentralAll τ u0 β δ r * (x : ℂ) ^ r =
+        mordellOracleVals τ u0 1 0 (chebBits δ) (chebL τ) 1 0 := by
+      rw [Finset.sum_eq_single 0]
+      · simp [chebCentralAll, hβ]
+      · intro r _ hr; simp [chebCentralAll, hβ, hr]
+      · intro h; exact absurd (Finset.mem_range.2 hn) h
+    rw [hsum]
+    have e : mordellSampleFn (2 * τ) u0 (0 * 1) ((chebNode 1 0 : ℝ) : ℂ) =
+        mordellMomentC (2 * τ) ((u0 + β * x : ℝ) : ℂ) := by
+      unfold mordellSampleFn; subst hβ; congr 1; push_cast; ring
+    rw [e] at hv
+    rw [norm_sub_rev]
+    refine hv.trans ?_
+    nlinarith
+  · have hw' : w ≤ chebW β := le_chebW β w hβ hw hβw
+    have := mordellMoment_central_cheb_delta τ u0 β (chebW β) δ (chebL τ) hδ hτ hτ4 (chebL_spec τ hτ) hu0
+      (chebW_pos β) (chebW_spec β) x hx0 (hxw.trans hw')
+    simpa [chebCentralAll, hβ] using this
+
+theorem sum_chebCentralAll_le (τ u0 β w δ : ℝ) (hδ : 0 < δ) (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4)
+    (hu0 : |u0| ≤ 1 / 4) (hw : 0 ≤ w) (hβw : |β| * w ≤ 1 / 20) (x : ℝ) (hx0 : 0 ≤ x) (hxw : x ≤ w) :
+    ∑ r ∈ range (chebN δ), ‖chebCentralAll τ u0 β δ r‖ * x ^ r ≤
+      max 1 (15 * 32 * (lam / 2) ^ chebN δ + 3 * (1 / 2 : ℝ) ^ chebBits δ * lam ^ chebN δ) := by
+  by_cases hβ : β = 0
+  · have hn := chebN_pos δ
+    rw [Finset.sum_eq_single 0]
+    · simp only [chebCentralAll, hβ, if_true, pow_zero, mul_one]
+      have hU : 2 * (|u0| + 9 / 8 * (0 * 1)) < Real.sqrt 2 / 2 := by
+        have h2' : (1.414 : ℝ) < Real.sqrt 2 := by
+          rw [Real.lt_sqrt (by norm_num)]; norm_num
+        nlinarith
+      have hv := mordellOracleVals_node_err τ u0 1 0 (chebBits δ) (chebL τ) 1 hτ hτ4 le_rfl one_pos hU
+        (chebL_spec τ hτ) 0 one_pos
+      have hu2 : 2 * |u0| < Real.sqrt 2 / 2 := by simpa using hU
+      have hm := norm_mordellMomentC_le_unif (2 * τ) |u0| (by linarith) hu2 (((chebNode 1 0 : ℝ) * 0 + u0 : ℝ) : ℂ)
+        (by rw [Complex.norm_real, Real.norm_eq_abs]; simp)
+      have hdr := decayRate_central_ge |u0| (by linarith)
+      have hM : 8 / (Real.pi * (Real.sqrt 2 / 2 - 2 * |u0|)) ≤ 32 := by
+        unfold mordellDecayRate at hdr
+        rw [div_le_iff₀ (by linarith)]; linarith
+      have e : mordellSampleFn (2 * τ) u0 (0 * 1) ((chebNode 1 0 : ℝ) : ℂ) =
+          mordellMomentC (2 * τ) (((chebNode 1 0 : ℝ) * 0 + u0 : ℝ) : ℂ) := by
+        unfold mordellSampleFn; congr 1; push_cast; ring
+      rw [e] at hv
+      have hp : (1 / 2 : ℝ) ^ chebBits δ ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+      have h1 : ‖mordellOracleVals τ u0 1 0 (chebBits δ) (chebL τ) 1 0‖ ≤ 33 := by
+        have := norm_le_norm_add_norm_sub' (mordellOracleVals τ u0 1 0 (chebBits δ) (chebL τ) 1 0)
+          (mordellMomentC (2 * τ) (((chebNode 1 0 : ℝ) * 0 + u0 : ℝ) : ℂ))
+        have h3 := norm_sub_norm_le (mordellOracleVals τ u0 1 0 (chebBits δ) (chebL τ) 1 0)
+          (mordellMomentC (2 * τ) (((chebNode 1 0 : ℝ) * 0 + u0 : ℝ) : ℂ))
+        linarith
+      refine le_trans h1 (le_trans ?_ (le_max_right _ _))
+      have hl6 := lam_ge_six
+      have hb : (1 : ℝ) ≤ (lam / 2) ^ chebN δ := one_le_pow₀ (by linarith)
+      have : 0 ≤ 3 * (1 / 2 : ℝ) ^ chebBits δ * lam ^ chebN δ := by positivity
+      linarith
+    · intro r _ hr; simp [chebCentralAll, hβ, hr]
+    · intro h; exact absurd (Finset.mem_range.2 hn) h
+  · have hw' : w ≤ chebW β := le_chebW β w hβ hw hβw
+    have := sum_chebCentralCoeffS_le τ u0 β (chebW β) (chebBits δ) (chebL τ) (chebN δ) (chebN_pos δ) hτ hτ4
+      (chebL_spec τ hτ) hu0 (chebW_pos β) (chebW_spec β) x hx0 (hxw.trans hw')
+    refine le_trans ?_ (le_max_right _ _)
+    simpa [chebCentralAll, hβ] using this
+
 end ThreeTen
 end DirichletDivisor
