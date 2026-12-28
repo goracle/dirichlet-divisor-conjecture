@@ -24,5 +24,7 @@ Source: D. Li, arXiv 2609.29949 (Theorem 1: randomized, `D(N)` exactly in `N^{9/
 ## Closed in this pass
 - `ProgramBridge.lean`: `program_round_eq_hoyingSum` removes the `LedgerClaims` / `L.Ahat = P.Ahat A` hypothesis: for the program run `P` with `A = 3` and `M = Mn 3 n`, if `P.f` returns the negated computed dual terms and `P.loc` returns `Jhat + Chat`, then `hoyingSum n = round (P.Ahat 3 n)`. The two tracks (cost program vs analytic ledger) were previously linked only by that hypothesis. Needed fix: the analytic chain required `tailM0 ≤ M ≤ tailM0 + 1`, which `M = ⌊Mpar A N⌋` can never meet (A=2 gives `M ≤ tailM0`; A>2 overshoots). The upper bound was only used as `M ≤ 2·tailM0`, so the hypothesis `hM2` was relaxed to `M ≤ 2 * tailM0 N` throughout `TailSpecialize … RealOutput`, and `Mn_three_bounds` shows `⌊Mpar 3 N⌋ ∈ [tailM0, 2 tailM0]`.
 
+- `BlockTable.lean`: paper eq. (11) exact part: `momT_congr` (moment table depends on `q_j` only mod `K^j`) and `block_poly_sum`. The abstract block polynomial lemma already exists as `ChebCoeff.chebyshev_poly_approx`; missing is its application to `W(a(B+Kt))e(V(t))` (holomorphy on the Bernstein ellipse, bound `exp(C(log N)^2)` from (8)).
+
 ## Suggested next (not started)
 Gap 1 piece by piece: (a) polynomial-block lemma `|W(a(B+Kt)) − P(t)| ≤ 2^{-p}` from `Bernstein`+`ChebCoeff`; (b) the table identity (11) as a finite-sum identity (purely algebraic); (c) a `BlockOracle` structure with error `ε` replacing exact `hbo`, feeding `Ehank`-style budget.
