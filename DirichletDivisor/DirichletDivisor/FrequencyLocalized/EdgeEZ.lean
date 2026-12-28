@@ -164,5 +164,40 @@ theorem norm_edgeEZ_le (σ : ℝ) (hσ : 0 < σ) (S : ℝ) (s : ℂ) (hs : ‖s�
           norm_edgeEZInt_le σ hσ S s hs y (le_of_lt hy))
     _ = _ := by rw [integral_const_mul, hg]
 
+/-- **Decaying-exponential bound** when `Re(sθ) ≥ κ > 0`: no `σ`-dependence. -/
+theorem norm_edgeEZ_le_re (σ : ℝ) (hσ : 0 < σ) (s : ℂ) (κ : ℝ) (hκ : 0 < κ) (hs : κ ≤ (s * mordellTheta).re) :
+    ‖edgeEZ σ s‖ ≤ 2 * (1 / (2 * Real.pi * κ)) := by
+  unfold edgeEZ
+  rw [norm_mul]
+  have hth : ‖2 * mordellTheta‖ = 2 := by rw [norm_mul, norm_mordellTheta_one]; simp
+  rw [hth]
+  refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
+  have hc : 0 < 2 * Real.pi * κ := by positivity
+  have hint : IntegrableOn (fun y : ℝ => Real.exp (-(2 * Real.pi * κ) * y)) (Ioi 0) :=
+    integrableOn_exp_mul_Ioi (by linarith) 0
+  calc ‖∫ y in Ioi (0 : ℝ), edgeEZInt σ s y‖ ≤ ∫ y in Ioi (0 : ℝ), Real.exp (-(2 * Real.pi * κ) * y) := by
+        refine norm_integral_le_of_norm_le hint ?_
+        refine (ae_restrict_iff' measurableSet_Ioi).2 (ae_of_all _ fun y hy => ?_)
+        have hy0 : 0 ≤ y := le_of_lt hy
+        unfold edgeEZInt
+        rw [Complex.norm_exp]
+        apply Real.exp_le_exp.2
+        have h1 : (-((Real.pi * σ : ℝ) : ℂ) * (y : ℂ) ^ 2).re = -(Real.pi * σ) * y ^ 2 := by
+          simp [pow_two]
+        have h2 : ((-(2 * (Real.pi : ℂ) * s * mordellTheta)) * (y : ℂ)).re = -(2 * Real.pi * (s * mordellTheta).re) * y := by
+          simp [mul_assoc]
+          ring
+        rw [Complex.add_re, h1, h2]
+        have hpσ : 0 ≤ Real.pi * σ * y ^ 2 := by positivity
+        have : 2 * Real.pi * κ * y ≤ 2 * Real.pi * (s * mordellTheta).re * y := by
+          have : 0 ≤ 2 * Real.pi * y := by positivity
+          nlinarith
+        nlinarith
+    _ = 1 / (2 * Real.pi * κ) := by
+        have := integral_exp_mul_Ioi (a := -(2 * Real.pi * κ)) (by linarith) 0
+        simp only [mul_zero, Real.exp_zero] at this
+        rw [this]
+        field_simp
+
 end ThreeTen
 end DirichletDivisor

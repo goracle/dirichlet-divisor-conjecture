@@ -253,5 +253,149 @@ theorem sum_edgeWinCoeff_le (σ a α w : ℝ) (n nq P : ℕ) (hn : 0 < n) (hnq :
         mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hx0 hxw r) (by positivity)
     _ = _ := by field_simp
 
+theorem edgeE_window_cheb_gen (σ a α w : ℝ) (n nq P : ℕ) (M : ℝ) (hM0 : 0 ≤ M)
+    (hMbd : ∀ t : ℂ, ‖t‖ ≤ 9 / 8 → ‖edgeEZ σ ((a : ℂ) + ((α * w : ℝ) : ℂ) * t)‖ ≤ M)
+    (hn : 0 < n) (hnq : 0 < nq) (hP : 0 < P)
+    (hσ : 0 < σ) (hw : 0 < w) (Y s0 smax : ℝ) (hY : 0 < Y) (hYP : Y / P ≤ 1) (hs0 : 0 < s0)
+    (hlo : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → s0 ≤ a + α * w * t)
+    (hhi : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → a + α * w * t ≤ smax)
+    (x : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) w) :
+    ‖edgeE σ (a + α * x) -
+        ∑ r ∈ range ((∑ k ∈ range n, C (chebSampleV n (fun j => edgeE0Oracle σ (edgeWinNode a α w n j) Y P nq) k) *
+            chebP k).natDegree + 1),
+          (∑ k ∈ range n, C (chebSampleV n (fun j => edgeE0Oracle σ (edgeWinNode a α w n j) Y P nq) k) *
+            chebP k).coeff r / (w : ℂ) ^ r * (x : ℂ) ^ r‖ ≤
+      12 * (M) *
+          (1 / 2 : ℝ) ^ n +
+        2 * n * (2 * (Real.exp (-(Real.pi * Real.sqrt 2 * s0 * Y)) / (Real.pi * Real.sqrt 2 * s0)) +
+          2 * (12 * Real.exp (Real.pi * σ * (81 / 64) + 2 * Real.pi * smax * (9 / 8)) *
+            (1 / 2 : ℝ) ^ nq * Y)) := by
+  set S : ℝ := |a| + 9 / 8 * (|α| * w) with hS
+  set f : ℂ → ℂ := fun t => edgeEZ σ ((a : ℂ) + ((α * w : ℝ) : ℂ) * t) with hf
+  have hfd : Differentiable ℂ f := fun z =>
+    ((differentiable_edgeEZ σ hσ).differentiableAt.comp z (by fun_prop))
+  have hbd : ∀ t ∈ filledE2, ‖f t‖ ≤ M := fun t ht => hMbd t (norm_filledE2_le ht)
+  set δ' : ℝ := 2 * (Real.exp (-(Real.pi * Real.sqrt 2 * s0 * Y)) / (Real.pi * Real.sqrt 2 * s0)) +
+          2 * (12 * Real.exp (Real.pi * σ * (81 / 64) + 2 * Real.pi * smax * (9 / 8)) *
+            (1 / 2 : ℝ) ^ nq * Y) with hδ'
+  have hv : ∀ j < n, ‖edgeE0Oracle σ (edgeWinNode a α w n j) Y P nq - f ((chebNode n j : ℝ) : ℂ)‖ ≤ δ' := by
+    intro j _
+    obtain ⟨h0, h1⟩ := chebNode_mem n j
+    set sj := edgeWinNode a α w n j with hsj
+    have hlo' : s0 ≤ sj := hlo _ h0 h1
+    have hhi' : sj ≤ smax := hhi _ h0 h1
+    have hspos : 0 < sj := lt_of_lt_of_le hs0 hlo'
+    have hfj : f ((chebNode n j : ℝ) : ℂ) = edgeEcoef σ sj 0 := by
+      rw [edgeEcoef_zero, ← edgeEZ_real]
+      simp only [hf, hsj, edgeWinNode]
+      congr 1
+      push_cast
+      ring
+    rw [hfj, norm_sub_rev]
+    have := edgeE0_cheb_err σ sj Y P nq hP hnq hσ hspos hY hYP
+    unfold edgeE0Oracle
+    refine this.trans ?_
+    have t1 : Real.exp (-(Real.pi * Real.sqrt 2 * sj * Y)) / (Real.pi * Real.sqrt 2 * sj) ≤
+        Real.exp (-(Real.pi * Real.sqrt 2 * s0 * Y)) / (Real.pi * Real.sqrt 2 * s0) := by
+      have hc0 : 0 < Real.pi * Real.sqrt 2 * s0 := by positivity
+      apply div_le_div₀ (Real.exp_pos _).le _ hc0 (by nlinarith [Real.pi_pos, Real.sqrt_nonneg 2])
+      · apply Real.exp_le_exp.2
+        have : 0 ≤ Real.pi * Real.sqrt 2 * Y := by positivity
+        nlinarith
+    have t2 : Real.exp (Real.pi * σ * (81 / 64) + 2 * Real.pi * sj * (9 / 8)) ≤
+        Real.exp (Real.pi * σ * (81 / 64) + 2 * Real.pi * smax * (9 / 8)) := by
+      apply Real.exp_le_exp.2
+      nlinarith [Real.pi_pos]
+    have t3 : 0 ≤ (1 / 2 : ℝ) ^ nq * Y := by positivity
+    rw [hδ']
+    nlinarith [mul_le_mul_of_nonneg_right t2 t3]
+  have h := cheb_oracle_pointwise_gen f hfd M hM0 hbd n hn _ δ' hv w hw x hx
+  have e1 : f ((x / w : ℝ) : ℂ) = edgeE σ (a + α * x) := by
+    rw [← edgeEZ_real]
+    simp only [hf]
+    congr 1
+    push_cast
+    field_simp
+  rw [e1] at h
+  exact h
+
+theorem edgeE_window_l1_gen (σ a α w : ℝ) (n nq P : ℕ) (M : ℝ) (hM0 : 0 ≤ M)
+    (hMbd : ∀ t : ℂ, ‖t‖ ≤ 9 / 8 → ‖edgeEZ σ ((a : ℂ) + ((α * w : ℝ) : ℂ) * t)‖ ≤ M)
+    (hn : 0 < n) (hnq : 0 < nq) (hP : 0 < P)
+    (hσ : 0 < σ) (hw : 0 < w) (Y s0 smax : ℝ) (hY : 0 < Y) (hYP : Y / P ≤ 1) (hs0 : 0 < s0)
+    (hlo : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → s0 ≤ a + α * w * t)
+    (hhi : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → a + α * w * t ≤ smax) (m : ℕ) :
+    l1 m (∑ k ∈ range n, C (chebSampleV n (fun j => edgeE0Oracle σ (edgeWinNode a α w n j) Y P nq) k) * chebP k) ≤
+      15 * (M) * (lam / 2) ^ n +
+        3 * (2 * (Real.exp (-(Real.pi * Real.sqrt 2 * s0 * Y)) / (Real.pi * Real.sqrt 2 * s0)) +
+          2 * (12 * Real.exp (Real.pi * σ * (81 / 64) + 2 * Real.pi * smax * (9 / 8)) *
+            (1 / 2 : ℝ) ^ nq * Y)) * lam ^ n := by
+  set S : ℝ := |a| + 9 / 8 * (|α| * w) with hS
+  set f : ℂ → ℂ := fun t => edgeEZ σ ((a : ℂ) + ((α * w : ℝ) : ℂ) * t) with hf
+  have hfd : Differentiable ℂ f := fun z =>
+    ((differentiable_edgeEZ σ hσ).differentiableAt.comp z (by fun_prop))
+  have hbd : ∀ t ∈ filledE2, ‖f t‖ ≤ M := fun t ht => hMbd t (norm_filledE2_le ht)
+  set δ' : ℝ := 2 * (Real.exp (-(Real.pi * Real.sqrt 2 * s0 * Y)) / (Real.pi * Real.sqrt 2 * s0)) +
+          2 * (12 * Real.exp (Real.pi * σ * (81 / 64) + 2 * Real.pi * smax * (9 / 8)) *
+            (1 / 2 : ℝ) ^ nq * Y) with hδ'
+  have hv : ∀ j < n, ‖edgeE0Oracle σ (edgeWinNode a α w n j) Y P nq - f ((chebNode n j : ℝ) : ℂ)‖ ≤ δ' := by
+    intro j _
+    obtain ⟨h0, h1⟩ := chebNode_mem n j
+    set sj := edgeWinNode a α w n j with hsj
+    have hlo' : s0 ≤ sj := hlo _ h0 h1
+    have hhi' : sj ≤ smax := hhi _ h0 h1
+    have hspos : 0 < sj := lt_of_lt_of_le hs0 hlo'
+    have hfj : f ((chebNode n j : ℝ) : ℂ) = edgeEcoef σ sj 0 := by
+      rw [edgeEcoef_zero, ← edgeEZ_real]
+      simp only [hf, hsj, edgeWinNode]
+      congr 1
+      push_cast
+      ring
+    rw [hfj, norm_sub_rev]
+    have := edgeE0_cheb_err σ sj Y P nq hP hnq hσ hspos hY hYP
+    unfold edgeE0Oracle
+    refine this.trans ?_
+    have t1 : Real.exp (-(Real.pi * Real.sqrt 2 * sj * Y)) / (Real.pi * Real.sqrt 2 * sj) ≤
+        Real.exp (-(Real.pi * Real.sqrt 2 * s0 * Y)) / (Real.pi * Real.sqrt 2 * s0) := by
+      have hc0 : 0 < Real.pi * Real.sqrt 2 * s0 := by positivity
+      apply div_le_div₀ (Real.exp_pos _).le _ hc0 (by nlinarith [Real.pi_pos, Real.sqrt_nonneg 2])
+      · apply Real.exp_le_exp.2
+        have : 0 ≤ Real.pi * Real.sqrt 2 * Y := by positivity
+        nlinarith
+    have t2 : Real.exp (Real.pi * σ * (81 / 64) + 2 * Real.pi * sj * (9 / 8)) ≤
+        Real.exp (Real.pi * σ * (81 / 64) + 2 * Real.pi * smax * (9 / 8)) := by
+      apply Real.exp_le_exp.2
+      nlinarith [Real.pi_pos]
+    have t3 : 0 ≤ (1 / 2 : ℝ) ^ nq * Y := by positivity
+    rw [hδ']
+    nlinarith [mul_le_mul_of_nonneg_right t2 t3]
+  obtain ⟨c, hc', happ⟩ := chebyshev_approx_E2 f Set.univ isOpen_univ
+    (fun z _ => (hfd z).differentiableWithinAt) (Set.subset_univ _) M hbd
+  exact chebSampleV_l1 n hn f c M hM0 hc' happ _ δ' hv m
+
+theorem sum_edgeWinCoeff_le_gen (σ a α w : ℝ) (n nq P : ℕ) (M : ℝ) (hM0 : 0 ≤ M)
+    (hMbd : ∀ t : ℂ, ‖t‖ ≤ 9 / 8 → ‖edgeEZ σ ((a : ℂ) + ((α * w : ℝ) : ℂ) * t)‖ ≤ M)
+    (hn : 0 < n) (hnq : 0 < nq) (hP : 0 < P)
+    (hσ : 0 < σ) (hw : 0 < w) (Y s0 smax : ℝ) (hY : 0 < Y) (hYP : Y / P ≤ 1) (hs0 : 0 < s0)
+    (hlo : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → s0 ≤ a + α * w * t)
+    (hhi : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → a + α * w * t ≤ smax) (x : ℝ) (hx0 : 0 ≤ x) (hxw : x ≤ w) :
+    ∑ r ∈ range n, ‖edgeWinCoeff σ a α w n nq P Y r‖ * x ^ r ≤
+      15 * (M) * (lam / 2) ^ n +
+        3 * (2 * (Real.exp (-(Real.pi * Real.sqrt 2 * s0 * Y)) / (Real.pi * Real.sqrt 2 * s0)) +
+          2 * (12 * Real.exp (Real.pi * σ * (81 / 64) + 2 * Real.pi * smax * (9 / 8)) *
+            (1 / 2 : ℝ) ^ nq * Y)) * lam ^ n := by
+  refine le_trans ?_ (edgeE_window_l1_gen σ a α w n nq P M hM0 hMbd hn hnq hP hσ hw Y s0 smax hY hYP hs0 hlo hhi n)
+  unfold l1
+  refine Finset.sum_le_sum fun r _ => ?_
+  unfold edgeWinCoeff edgeWinPoly
+  rw [norm_div, norm_pow, Complex.norm_real, Real.norm_of_nonneg hw.le]
+  have hp : 0 < w ^ r := pow_pos hw r
+  calc ‖(∑ k ∈ range n, C (chebSampleV n (fun j => edgeE0Oracle σ (edgeWinNode a α w n j) Y P nq) k) *
+        chebP k).coeff r‖ / w ^ r * x ^ r
+      ≤ ‖(∑ k ∈ range n, C (chebSampleV n (fun j => edgeE0Oracle σ (edgeWinNode a α w n j) Y P nq) k) *
+        chebP k).coeff r‖ / w ^ r * w ^ r :=
+        mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hx0 hxw r) (by positivity)
+    _ = _ := by field_simp
+
 end ThreeTen
 end DirichletDivisor
