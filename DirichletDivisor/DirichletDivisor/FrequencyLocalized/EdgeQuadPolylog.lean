@@ -51,9 +51,8 @@ theorem logb_prod_le (δ σ : ℝ) (k : ℝ) (hδ : 0 < δ) (hσ : 0 < σ) :
     linarith
   linarith
 
-theorem nstar_le_w (σ δ : ℝ) (hσ : 0 < σ) (hσ1 : σ ≤ 1) (hδ : 0 < δ) :
-    (edgeNstar σ δ : ℝ) ≤ lgu δ + lgu σ + 14 := by
-  refine (edgeNstar_le σ δ).trans ?_
+theorem edgeNstarBound_le_w (σ δ : ℝ) (hσ : 0 < σ) (hσ1 : σ ≤ 1) (hδ : 0 < δ) :
+    edgeNstarBound σ δ ≤ lgu δ + lgu σ + 14 := by
   unfold edgeNstarBound
   have hs := Real.sqrt_pos.2 hσ
   have hs1 : Real.sqrt σ ≤ 1 := by rw [Real.sqrt_le_one]; exact hσ1
@@ -78,6 +77,10 @@ theorem nstar_le_w (σ δ : ℝ) (hσ : 0 < σ) (hσ1 : σ ≤ 1) (hδ : 0 < δ)
     push_cast at hp hlog ⊢
     linarith
   linarith
+
+theorem nstar_le_w (σ δ : ℝ) (hσ : 0 < σ) (hσ1 : σ ≤ 1) (hδ : 0 < δ) :
+    (edgeNstar σ δ : ℝ) ≤ lgu δ + lgu σ + 14 :=
+  (edgeNstar_le σ δ).trans (edgeNstarBound_le_w σ δ hσ hσ1 hδ)
 
 theorem edgeKap0_lower (σ : ℝ) (hσ : 0 < σ) :
     3 * Real.sqrt σ / 64 * 4 ≤ edgeKap0 σ := by
