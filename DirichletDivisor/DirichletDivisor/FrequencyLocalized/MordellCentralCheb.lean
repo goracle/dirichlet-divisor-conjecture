@@ -196,5 +196,36 @@ theorem chebCentralPoly_l1 (τ a w α : ℝ) (p L n : ℕ) (hn : 0 < n) (hτ : 0
   have := pow_pos hlam n
   nlinarith
 
+/-- Weighted coefficient sum: `∑_{r<n} ‖c_r‖ x^r ≤ ℓ¹` for `0 ≤ x ≤ w`. -/
+theorem sum_chebCentralCoeff_le (τ a w α : ℝ) (p L n : ℕ) (hn : 0 < n) (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4)
+    (hL : 1 ≤ 2 ^ L * (2 * τ)) (ha : |a| ≤ 1 / 4) (hα : 0 ≤ α) (hw : 0 < w) (hαw : α * w ≤ 1 / 20)
+    (x : ℝ) (hx0 : 0 ≤ x) (hxw : x ≤ w) :
+    ∑ r ∈ range n, ‖chebCentralCoeff τ a w α p L n r‖ * x ^ r ≤
+      15 * 32 * (lam / 2) ^ n + 3 * (1 / 2 : ℝ) ^ p * lam ^ n := by
+  refine le_trans ?_ (chebCentralPoly_l1 τ a w α p L n hn hτ hτ4 hL ha hα hw hαw n)
+  unfold l1
+  refine Finset.sum_le_sum fun r _ => ?_
+  unfold chebCentralCoeff
+  rw [norm_div, norm_pow, Complex.norm_real, Real.norm_of_nonneg hw.le]
+  have hp : 0 < w ^ r := pow_pos hw r
+  calc ‖(chebCentralPoly τ a w α p L n).coeff r‖ / w ^ r * x ^ r
+      ≤ ‖(chebCentralPoly τ a w α p L n).coeff r‖ / w ^ r * w ^ r :=
+        mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hx0 hxw r) (by positivity)
+    _ = _ := by field_simp
+
+theorem sum_chebCentralCoeffS_le (τ a β w : ℝ) (p L n : ℕ) (hn : 0 < n) (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4)
+    (hL : 1 ≤ 2 ^ L * (2 * τ)) (ha : |a| ≤ 1 / 4) (hw : 0 < w) (hβw : |β| * w ≤ 1 / 20)
+    (x : ℝ) (hx0 : 0 ≤ x) (hxw : x ≤ w) :
+    ∑ r ∈ range n, ‖chebCentralCoeffS τ a β w p L n r‖ * x ^ r ≤
+      15 * 32 * (lam / 2) ^ n + 3 * (1 / 2 : ℝ) ^ p * lam ^ n := by
+  by_cases hβ : 0 ≤ β
+  · simpa [chebCentralCoeffS, hβ] using
+      sum_chebCentralCoeff_le τ a w β p L n hn hτ hτ4 hL ha hβ hw
+        (by rw [abs_of_nonneg hβ] at hβw; nlinarith) x hx0 hxw
+  · rw [not_le] at hβ
+    simpa [chebCentralCoeffS, not_le.2 hβ] using
+      sum_chebCentralCoeff_le τ (-a) w (-β) p L n hn hτ hτ4 hL (by rwa [abs_neg]) (by linarith) hw
+        (by rw [abs_of_neg hβ] at hβw; nlinarith) x hx0 hxw
+
 end ThreeTen
 end DirichletDivisor
