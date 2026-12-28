@@ -1,5 +1,6 @@
 import DirichletDivisor.FrequencyLocalized.SchedOpsPolylog
 import DirichletDivisor.FrequencyLocalized.SchedLeafOK
+import DirichletDivisor.FrequencyLocalized.TermBandsSize
 
 /-!
 # Polylog schedule op count (explicit polynomial in `w = lgu δ + lgu σ`)
@@ -106,12 +107,10 @@ bit-size hypotheses on `n0, K, xa, xb, L, 1/T, bmax`, all four accuracy paramete
 `1/δ, 1/η, 1/ε, 1/εA ≤ 2^polylog`, and the op count is bounded by an explicit polynomial. -/
 theorem schedule_polylog (s0 : RecipState) (n0 L W N Nd nr : ℕ) (q0 q1 q2 c K xa xb : ℝ) (j R m : ℕ)
     (T0 P : ℝ) (hT : 0 < T0) (hK : 0 ≤ K) (hxab : xa ≤ xb) (hL : 0 < schedLens s0 n0 L)
-    (Rn k p ℓ t bb T cnt : ℕ) (bmax : ℕ) (hn0 : 1 ≤ n0) (hn0R : n0 ≤ 2 ^ Rn) (hKk : K ≤ 2 ^ k)
+    (Rn k p ℓ t T cnt bB a : ℕ) (B : ℕ) (hB : 0 < B) (hrat : RatInv B s0) (hBb : B ≤ 2 ^ bB)
+    (hα : |s0.2.1| ≤ 2 ^ a) (hn0 : 1 ≤ n0) (hn0R : n0 ≤ 2 ^ Rn) (hKk : K ≤ 2 ^ k)
     (hxa : |xa| ≤ 2 ^ p) (hxb : |xb| ≤ 2 ^ p) (hLℓ : L ≤ 2 ^ ℓ) (hTt : 1 / T0 ≤ 2 ^ t)
     (hT4 : T0 ≤ 4)
-    (hbm : bmax ≤ 2 ^ bb)
-    (hbands : ∀ l < L, TermBands (lvTerm1 s0 n0 l) xa xb bmax ∧ TermBands (lvTerm2 s0 l) xa xb bmax)
-    (hτ : ∀ l < L, 0 < |(schedLevel (schedStates s0 l)).τ' (schedStates s0 l)|)
     (hleaf : SchedLeafOK T cnt s0 n0 L q0 q1 q2 c K xa xb (remParDelta s0 n0 L K xa xb j T0)
       (remParEta s0 n0 L K xa xb j T0) j R m)
     (hP : ((W * N : ℕ) : ℝ) ≤ P)
@@ -122,7 +121,7 @@ theorem schedule_polylog (s0 : RecipState) (n0 L W N Nd nr : ℕ) (q0 q1 q2 c K 
     1 / remParDelta s0 n0 L K xa xb j T0 ≤ 2 ^ (ℓ + k * (j + 1) + p + Rn + t + 5) ∧
     1 / remParEta s0 n0 L K xa xb j T0 ≤
       2 ^ (ℓ + (k * (j + 1) + (p + 1) + (2 * p + 5) + Rn +
-        ((bb + 4 + Rn) + (9100 + 4 * ((ℓ + k * (j + 1) + p + Rn + t + 5) + Rn) + (7700 + 5 * (ℓ + k * (j + 1) + p + Rn + t + 5))) + 1)) + t + 4) ∧
+        ((((bB * Rn + a + Rn + 3) + p + 4) + 4 + Rn) + (9100 + 4 * ((ℓ + k * (j + 1) + p + Rn + t + 5) + Rn) + (7700 + 5 * (ℓ + k * (j + 1) + p + Rn + t + 5))) + 1)) + t + 4) ∧
     1 / remParEps s0 n0 L q0 q1 q2 c K xa xb j R m T0 ≤ 2 ^ ((cnt + T) + ℓ + t + 4) ∧
     1 / remParEpsA s0 n0 L q0 q1 q2 c K xa xb j R m T0 ≤ 2 ^ ((cnt + T) + ℓ + t + 4) ∧
     (schedOps L W N Nd nr : ℝ) ≤
@@ -131,8 +130,10 @@ theorem schedule_polylog (s0 : RecipState) (n0 L W N Nd nr : ℕ) (q0 q1 q2 c K 
   have hd1 := remParDelta_le_quarter s0 n0 L K xa xb j T0 hT hT4
   have e := schedule_eps_bits s0 n0 L q0 q1 q2 c K xa xb j R m T0 hT T cnt ℓ t hLℓ hTt hleaf
   exact ⟨remParDelta_bits s0 n0 L K xa xb j T0 hT hK hxab hL Rn k p ℓ t hn0 hn0R hKk hxa hxb hLℓ hTt,
-    remParEta_bits s0 n0 L K xa xb j T0 hT hK hxab hL bmax hbands hτ Rn k p bb (ℓ + k * (j + 1) + p + Rn + t + 5) ℓ t hn0 hn0R hKk hxa hxb
-      hbm hLℓ hTt hd1 (remParDelta_bits s0 n0 L K xa xb j T0 hT hK hxab hL Rn k p ℓ t hn0 hn0R hKk hxa hxb hLℓ hTt),
+    remParEta_bits s0 n0 L K xa xb j T0 hT hK hxab hL (2 ^ ((bB * Rn + a + Rn + 3) + p + 4))
+      (termBands_sched B hB s0 hrat n0 L hL xa xb hxab Rn bB a p hn0R hBb hα hxa hxb)
+      (tau_pos_of_lens s0 n0 L hL) Rn k p ((bB * Rn + a + Rn + 3) + p + 4) (ℓ + k * (j + 1) + p + Rn + t + 5) ℓ t hn0 hn0R hKk hxa hxb
+      le_rfl hLℓ hTt hd1 (remParDelta_bits s0 n0 L K xa xb j T0 hT hK hxab hL Rn k p ℓ t hn0 hn0R hKk hxa hxb hLℓ hTt),
     e.1, e.2,
     schedOps_polylog_bits s0 n0 L W N Nd nr K xa xb j T0 P hT hK hxab hL Rn k p ℓ t hn0 hn0R hKk hxa hxb
       hLℓ hTt hd1 hP hD hR⟩
