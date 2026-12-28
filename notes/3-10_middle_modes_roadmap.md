@@ -386,3 +386,8 @@ Edge cells now use polylog Chebyshev coefficients (`EdgeSelCheb`, `EdgePoleCheb`
 Chain: `schedRemErr_param_sized` (needs `hco : CoefLe … A B`) ← `schedRemErr_coef_sized` ← `ktErr_coef_sized` (needs per-window `winSz3 ≤ S`, window count `M`) ← `winSz3_le_bound` (done: `winSz3 ≤ winSzBound τ δ Γ Bβ (rhoP Aα Bq w) bmax`, via `winSz3_P`, `winCoefSz_le_bound`, `mordellLeafR_beta_mono`).
 Still to supply, per level, from the RecipState sizes (`lvTerm_bounds`, `prefix_abs_le`, `tau_lower`) and the schedule parameters (q1, q2, η): `Aα`, `Bq` (lower bounds for `|q2+b2|`, `|η|`), `w`, `Γ`, `Bβ`, `bmax`; then S = `winSzBound`, M from `csW_NOf_le`, and A, B for `schedRemErr_param_sized`.
 Cost: `schedOps_closed_edge` (edge node cost explicit: `edgeNodeBoundE`, `poleSelBoundE`); edge singular-part quadrature cost not yet in the model.
+
+### WP5 numerics: lemmas still needed for Aα, Bq (next steps)
+
+Available: `|z'| ≤ 1/2`, `|τ'| ≤ 1/4`, `1 ≤ 2 n0 |τ'|` (`tau_lower`), `|pfxQ.1| ≤ √n0` (so Γ = √n0/2), `|u0| ≤ 2 n0 + 2`, `|β| ≤ |s0.2.1| n0` (`lvTerm_bounds`).
+Missing: (1) bound on the phase sums `b1 = pfxQ.2.2.1 + t.b1`, `b2 = pfxQ.2.2.2 + t.b2` (per-level terms `-(2 z' s.2.1)/(4τ')` and `-(s.2.1²)/(4τ')`; needs a bound on `|s_l.2.1|` along the schedule, same mechanism as the `β` bound); (2) from these, `Aα` (three expressions in `winSz3_P`: |(q1+b1)+2(q2+b2)xa|, |2(q2+b2)xb+(q1+b1)|, |(q1+b1)-2ηxa|); (3) `Bq` is a nondegeneracy hypothesis on the free schedule parameters (`1/|q2+b2| ≤ Bq`, `1/|η| ≤ Bq`), to be discharged by the choice of q2, η; (4) `bmax` via `TermBands`; (5) M via `csW_NOf_le`, then S = `winSzBound`, then A, B in `schedRemErr_param_sized`.
