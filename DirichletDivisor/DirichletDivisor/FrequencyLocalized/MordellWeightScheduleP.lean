@@ -106,5 +106,35 @@ theorem mordellRateInvFxErrorBound_le_of_ge (p P Q : ℕ) (v v0 : ℝ) (hv0 : 0 
   rw [e]
   nlinarith [hdiv, h2]
 
+/-- The norm envelope of the factorial/rate weights is at most `Jr` once `u + K ≥ Jr + 1`
+(each term `j!/(6v)^{j+1} ≤ 1/(6v) ≤ 1`). -/
+theorem mordellRapproxWeightFxRatNormSum_le (Jr : ℕ) (u : ℝ) (K : ℕ)
+    (hv : (Jr : ℝ) + 1 ≤ u + K) :
+    mordellRapproxWeightFxRatNormSum Jr u K ≤ Jr := by
+  unfold mordellRapproxWeightFxRatNormSum mordellRapproxWeightNormBound
+  have hv0 : 0 < u + K := by have : (0 : ℝ) ≤ Jr := Nat.cast_nonneg Jr; linarith
+  have hterm : ∀ j ∈ Finset.range Jr,
+      (j.factorial : ℝ) * (1 / (6 * (u + K))) ^ (j + 1) ≤ 1 := by
+    intro j hj
+    have hjJ : j < Jr := Finset.mem_range.1 hj
+    have hj' : (j : ℝ) + 1 ≤ u + K := by
+      have : (j : ℝ) + 1 ≤ Jr := by exact_mod_cast hjJ
+      linarith
+    have hfac : (j.factorial : ℝ) ≤ (u + K) ^ j := by
+      have h1 : (j.factorial : ℝ) ≤ (j : ℝ) ^ j := by exact_mod_cast Nat.factorial_le_pow j
+      exact h1.trans (pow_le_pow_left₀ (Nat.cast_nonneg j) (by linarith) j)
+    have hq : 1 / (6 * (u + K)) ≤ 1 / (u + K) := by
+      apply one_div_le_one_div_of_le hv0; linarith
+    have hq0 : 0 ≤ 1 / (6 * (u + K)) := by positivity
+    calc (j.factorial : ℝ) * (1 / (6 * (u + K))) ^ (j + 1)
+        ≤ (u + K) ^ j * (1 / (u + K)) ^ (j + 1) :=
+          mul_le_mul hfac (pow_le_pow_left₀ hq0 hq _) (by positivity) (by positivity)
+      _ = 1 / (u + K) := by
+          rw [pow_succ, one_div, inv_pow]; field_simp
+      _ ≤ 1 := by
+          rw [div_le_one hv0]; have : (0 : ℝ) ≤ Jr := Nat.cast_nonneg Jr; linarith
+  calc _ ≤ ∑ j ∈ Finset.range Jr, (1 : ℝ) := Finset.sum_le_sum hterm
+    _ = Jr := by simp
+
 end ThreeTen
 end DirichletDivisor
