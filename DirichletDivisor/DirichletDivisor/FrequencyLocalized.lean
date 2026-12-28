@@ -427,6 +427,7 @@ import DirichletDivisor.FrequencyLocalized.LedgerCoeff
 import DirichletDivisor.FrequencyLocalized.KWinCoeff
 import DirichletDivisor.FrequencyLocalized.MordellNmaxPolylog
 import DirichletDivisor.FrequencyLocalized.MordellAmpBits
+import DirichletDivisor.FrequencyLocalized.MordellCoefBits
 import DirichletDivisor.FrequencyLocalized.CubicEulerMaclaurin
 import DirichletDivisor.FrequencyLocalized.CubicDerivativeBound
 import DirichletDivisor.FrequencyLocalized.CubicEMRemainder
