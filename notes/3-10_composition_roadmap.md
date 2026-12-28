@@ -90,6 +90,8 @@ So $W$ is a dial: turn it up and the position side costs more, turn it down and 
 
 **Remaining exponent:** $9/28$ (table route), $3/140$ above target. The sharp open question is now: can the table of degree-$d$ keys be shrunk using the one-parameter ($m_0$) / two-parameter ($n,\rho_n$) families that actually occur, instead of the full $K^{d(d-1)/2}$ box?
 
+**Test of the shrinking question (degree-4 keys, $\nu=1..3$, resolution $K^{-\nu}$, balanced blocks, $N=10^{14}$).** Below the box size, distinct keys $\approx$ blocks (419/439, 2685/2769, 300/300). Oversubscribed, occurring keys fill the entire box: 64 of $2^6$ and 729 of $3^6$ with 81k and 54k blocks. So the one- and two-parameter families are equidistributed in the key box; there is no sparse sub-family, and the $K^{d(d-1)/2}$ size is sharp. The table route stays at $9/28$.
+
 ## 3. Order
 
 Final statement (1) → exact identity (WP1) → seams (WP3, WP4) in parallel with forest hookup (WP2) → budgets (WP5, WP6) → assemble (WP7) → hygiene (WP8).
