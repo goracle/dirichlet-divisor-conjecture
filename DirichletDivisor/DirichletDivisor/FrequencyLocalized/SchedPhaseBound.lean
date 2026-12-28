@@ -626,5 +626,36 @@ theorem schedRemErr_le_T_free (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa xb
   exact schedRemErr_le_T s0 n0 L q0 q1 q2 c K xa xb j R m Bq B1 B2 hK hxab T hT hL hL0 hn hη
     (le_max_right _ _) hq1 hq2' hB1 hB2 (rhoP_nonneg _ _ _)
 
+/-- **WP5 remainder bound under separation**: if every effective quadratic coefficient
+`q2 + b2` of the `2L` terms has `|q2 + b2| ≥ σmin > 0` (arranged by `exists_separated`), the
+remainder is `≤ T` at the explicit parameters. -/
+theorem schedRemErr_le_T_sep (s0 : RecipState) (n0 L : ℕ) (q0 q1 q2 c K xa xb : ℝ) (j R m : ℕ)
+    (σmin : ℝ) (hK : 0 ≤ K) (hxab : xa ≤ xb) (T : ℝ) (hT : 0 < T)
+    (hL : 0 < schedLens s0 n0 L) (hL0 : 0 < L) (hn : 0 < n0) (hσ : 0 < σmin)
+    (hη : remParEta s0 n0 L K xa xb j T ≠ 0)
+    (hs1 : ∀ l < L, σmin ≤ |q2 + (lvTerm1 s0 n0 l).b2|)
+    (hs2 : ∀ l < L, σmin ≤ |q2 + (lvTerm2 s0 l).b2|) :
+    ∃ A B : ℝ, 0 ≤ A ∧ 0 ≤ B ∧
+      schedRemErr s0 n0 L q0 q1 q2 c K xa xb (T / (4 * (A + 1))) (T / (4 * (B + 1)))
+        (remParDelta s0 n0 L K xa xb j T) (remParEta s0 n0 L K xa xb j T) j R m ≤ T := by
+  set η := remParEta s0 n0 L K xa xb j T with hηd
+  set B1 : ℝ := L * ((|s0.2.1| * n0) * n0 / 2) + (n0 + 1) * (|s0.2.1| * n0) with hB1d
+  set B2 : ℝ := L * ((|s0.2.1| * n0) ^ 2 * n0 / 2) with hB2d
+  set Bq : ℝ := max (1 / σmin) (1 / |η|) with hBq
+  have hB1 : ∀ l < L, l * ((|s0.2.1| * n0) * n0 / 2) + (n0 + 1) * (|s0.2.1| * n0) ≤ B1 := fun l hl => by
+    have : (l : ℝ) ≤ L := by exact_mod_cast hl.le
+    have h0 : 0 ≤ (|s0.2.1| * n0) * n0 / 2 := by positivity
+    rw [hB1d]; nlinarith
+  have hB2 : ∀ l < L, l * ((|s0.2.1| * n0) ^ 2 * n0 / 2) ≤ B2 := fun l hl => by
+    have : (l : ℝ) ≤ L := by exact_mod_cast hl.le
+    have h0 : 0 ≤ (|s0.2.1| * n0) ^ 2 * n0 / 2 := by positivity
+    rw [hB2d]; nlinarith
+  have key : ∀ x : ℝ, σmin ≤ |x| → x ≠ 0 ∧ 1 / |x| ≤ Bq := fun x hx =>
+    ⟨fun h0 => by rw [h0, abs_zero] at hx; linarith,
+     (one_div_le_one_div_of_le hσ hx).trans (le_max_left _ _)⟩
+  exact schedRemErr_le_T s0 n0 L q0 q1 q2 c K xa xb j R m Bq B1 B2 hK hxab T hT hL hL0 hn hη
+    (le_max_right _ _) (fun l hl => key _ (hs1 l hl)) (fun l hl => key _ (hs2 l hl)) hB1 hB2
+    (rhoP_nonneg _ _ _)
+
 end ThreeTen
 end DirichletDivisor
