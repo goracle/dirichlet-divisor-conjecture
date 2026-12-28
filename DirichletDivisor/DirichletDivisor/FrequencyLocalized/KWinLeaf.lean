@@ -60,8 +60,8 @@ theorem qamp_family (lamf : ℕ → ℂ) (a0f a1f a2f : ℕ → ℝ) (q0 q1 q2 c
 /-- The window error `kwinErrD` (negative leading coefficient) is monotone affine with
 polylog-bit coefficients, under the explicit window conditions. -/
 theorem kwinErrD_full (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η : ℝ) (j R m b : ℕ)
-    (p pw Nb cg cl bb : ℕ)
-    (cw : CoefWin (2 * τ) ((u0 + β * xa) - b) β (xb - xa) δ pw)
+    (wn : ℝ) (p pw Nb cg cl bb : ℕ)
+    (cw : CoefWin (2 * τ) ((u0 + β * xa) - b) β wn δ pw)
     (hN : mordellAllN (2 * τ) ((u0 + β * xa) - b) δ ≤ Nb) (hNp : Nb ≤ 2 ^ (3 * p + 3))
     (hg : ‖γ‖ ≤ 2 ^ cg) (hb : b ≤ 2 ^ bb)
     (hm : MomSize p (q1 + b1) (-(q2 + b2)) xa xb)
@@ -103,8 +103,8 @@ theorem kwinErrD_full (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb �
     hNN hb hA hX hQ
 
 theorem kwinErrDc_full (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η : ℝ) (j R m b : ℕ)
-    (p pw Nb cg cl bb : ℕ)
-    (cw : CoefWin (2 * τ) (u0 + β * xa - b) (β) (xb - xa) δ pw)
+    (wn : ℝ) (p pw Nb cg cl bb : ℕ)
+    (cw : CoefWin (2 * τ) (u0 + β * xa - b) (β) wn δ pw)
     (hN : mordellAllN (2 * τ) (u0 + β * xa - b) δ ≤ Nb) (hNp : Nb ≤ 2 ^ (3 * p + 3))
     (hg : ‖γ‖ ≤ 2 ^ cg) (hb : b ≤ 2 ^ bb)
     (hm : MomSize p (q1 + b1) (-(q2 + b2)) xa xb)
@@ -146,8 +146,8 @@ theorem kwinErrDc_full (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb 
     hNN hb hA hX hQ
 
 theorem kwinErrP_full (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η : ℝ) (j R m b : ℕ)
-    (p pw Nb cg cl bb : ℕ)
-    (cw : CoefWin (2 * τ) (u0 + β * xb - b) (-β) (xb - xa) δ pw)
+    (wn : ℝ) (p pw Nb cg cl bb : ℕ)
+    (cw : CoefWin (2 * τ) (u0 + β * xb - b) (-β) wn δ pw)
     (hN : mordellAllN (2 * τ) (u0 + β * xb - b) δ ≤ Nb) (hNp : Nb ≤ 2 ^ (3 * p + 3))
     (hg : ‖γ‖ ≤ 2 ^ cg) (hb : b ≤ 2 ^ bb)
     (hm : MomSize p (-(q1 + b1)) (q2 + b2) xa xb)
@@ -189,8 +189,8 @@ theorem kwinErrP_full (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb �
     hNN hb hA hX hQ
 
 theorem kwinErrPc_full (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η : ℝ) (j R m b : ℕ)
-    (p pw Nb cg cl bb : ℕ)
-    (cw : CoefWin (2 * τ) (u0 + β * xb - b) (-β) (xb - xa) δ pw)
+    (wn : ℝ) (p pw Nb cg cl bb : ℕ)
+    (cw : CoefWin (2 * τ) (u0 + β * xb - b) (-β) wn δ pw)
     (hN : mordellAllN (2 * τ) (u0 + β * xb - b) δ ≤ Nb) (hNp : Nb ≤ 2 ^ (3 * p + 3))
     (hg : ‖γ‖ ≤ 2 ^ cg) (hb : b ≤ 2 ^ bb)
     (hm : MomSize p (-(q1 + b1)) (q2 + b2) xa xb)
@@ -232,8 +232,8 @@ theorem kwinErrPc_full (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb 
     hNN hb hA hX hQ
 
 theorem kwinErrZc_full (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η B : ℝ) (j R m b : ℕ)
-    (p pw Nb cg cl bb : ℕ)
-    (cw : CoefWin (2 * τ) (u0 + β * xa - b) (β) (xb - xa) δ pw)
+    (wn : ℝ) (p pw Nb cg cl bb : ℕ)
+    (cw : CoefWin (2 * τ) (u0 + β * xa - b) (β) wn δ pw)
     (hN : mordellAllN (2 * τ) (u0 + β * xa - b) δ ≤ Nb) (hNp : Nb ≤ 2 ^ (3 * p + 3))
     (hg : ‖γ‖ ≤ 2 ^ cg) (hb : b ≤ 2 ^ bb)
     (hm : MomSize p (q1 + b1) (-(-η)) xa xb)
@@ -275,8 +275,8 @@ theorem kwinErrZc_full (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb 
     hNN hb hA hX hQ
 
 theorem kwinErrZ_full (τ : ℝ) (γ : ℂ) (b0 b1 b2 u0 β q0 q1 q2 c K xa xb δ η B : ℝ) (j R m b : ℕ)
-    (p pw Nb cg cl bb : ℕ)
-    (cw : CoefWin (2 * τ) (u0 + β * xa - b) (β) (xb - xa) δ pw)
+    (wn : ℝ) (p pw Nb cg cl bb : ℕ)
+    (cw : CoefWin (2 * τ) (u0 + β * xa - b) (β) wn δ pw)
     (hN : mordellAllN (2 * τ) (u0 + β * xa - b) δ ≤ Nb) (hNp : Nb ≤ 2 ^ (3 * p + 3))
     (hg : ‖γ‖ ≤ 2 ^ cg) (hb : b ≤ 2 ^ bb)
     (hm : MomSize p (q1 + b1) (-(-η)) xa xb)
