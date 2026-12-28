@@ -26,5 +26,7 @@ Source: D. Li, arXiv 2609.29949 (Theorem 1: randomized, `D(N)` exactly in `N^{9/
 
 - `BlockTable.lean`: paper eq. (11) exact part: `momT_congr` (moment table depends on `q_j` only mod `K^j`) and `block_poly_sum`. The abstract block polynomial lemma already exists as `ChebCoeff.chebyshev_poly_approx`; missing is its application to `W(a(B+Kt))e(V(t))` (holomorphy on the Bernstein ellipse, bound `exp(C(log N)^2)` from (8)).
 
+- `FsEntire.lean`: `FsC` for complex `ξ`: `norm_FsC_le` (`‖F_{s,δ}(ξ)‖ ≤ (3/2)^s e^{2π|Im ξ|}`, the paper's eq. (8) with the sharper constant) and `differentiable_FsC` (entire). These are the two analytic inputs for applying `chebyshev_poly_approx` to the block weight. Remaining for the block lemma: the complex weight `W(z) = c z^{-3/4}F(2L√z)` and the phase `e(V(t))` on the Bernstein ellipse (principal branch of `√` and `z^{-3/4}` on `Re z > 0`, bound `exp(C(log N)^2)`), then output a polynomial with the (10) coefficient-size bound.
+
 ## Suggested next (not started)
 Gap 1 piece by piece: (a) polynomial-block lemma `|W(a(B+Kt)) − P(t)| ≤ 2^{-p}` from `Bernstein`+`ChebCoeff`; (b) the table identity (11) as a finite-sum identity (purely algebraic); (c) a `BlockOracle` structure with error `ε` replacing exact `hbo`, feeding `Ehank`-style budget.
