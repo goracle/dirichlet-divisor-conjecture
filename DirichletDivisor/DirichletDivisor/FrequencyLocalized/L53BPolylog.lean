@@ -290,5 +290,37 @@ theorem l53Ops_poly (R t w z η0 : ℝ) (n l c S : ℕ) (fl : List FarLeaf) (nl 
     unfold nearCostEnvelope; gcongr
   exact Nat.mul_le_mul (by omega) hm
 
+/-- **Inverse of the table accuracy `η0`** (`TblBounds` form): `1/η0 ≤ 2^(C+2+W+(l+1)A+B)` when
+`1/|α'| ≤ 2^A`, `1/ξ ≤ 2^B`, `w+1 ≤ 2^W`, `7(log₂ n+1)+1 ≤ 2^C`, with `η = ξ/(4(w+1))`. -/
+theorem eta0_inv_le (a ξ wt : ℝ) (n l A B W C : ℕ) (ha : 0 < a) (hξ : 0 < ξ) (hwt : 0 ≤ wt)
+    (hA : 1 / a ≤ (2 : ℝ) ^ A) (hB : 1 / ξ ≤ (2 : ℝ) ^ B) (hW : wt + 1 ≤ (2 : ℝ) ^ W)
+    (hC : 7 * ((Nat.log 2 n : ℝ) + 1) + 1 ≤ (2 : ℝ) ^ C) :
+    1 / (min 1 (a ^ (l + 1) * (ξ / (4 * (wt + 1)))) / (7 * ((Nat.log 2 n : ℝ) + 1) + 1)) ≤
+      (2 : ℝ) ^ (C + 2 + W + (l + 1) * A + B) := by
+  have hD : 0 < 7 * ((Nat.log 2 n : ℝ) + 1) + 1 := by positivity
+  have hw1 : 0 < wt + 1 := by linarith
+  have hx : 0 < a ^ (l + 1) * (ξ / (4 * (wt + 1))) := by positivity
+  have hinv : 1 / (a ^ (l + 1) * (ξ / (4 * (wt + 1)))) ≤ (2 : ℝ) ^ (2 + W + (l + 1) * A + B) := by
+    have e : 1 / (a ^ (l + 1) * (ξ / (4 * (wt + 1)))) = (1 / a) ^ (l + 1) * (4 * (wt + 1)) * (1 / ξ) := by
+      rw [one_div_pow]; field_simp
+    rw [e]
+    have h1 : (1 / a) ^ (l + 1) ≤ ((2 : ℝ) ^ A) ^ (l + 1) := pow_le_pow_left₀ (by positivity) hA _
+    have h2 : 4 * (wt + 1) ≤ 2 ^ (2 + W) := by rw [pow_add]; nlinarith
+    calc (1 / a) ^ (l + 1) * (4 * (wt + 1)) * (1 / ξ)
+        ≤ ((2 : ℝ) ^ A) ^ (l + 1) * 2 ^ (2 + W) * 2 ^ B :=
+          mul_le_mul (mul_le_mul h1 h2 (by positivity) (by positivity)) hB (by positivity)
+            (by positivity)
+      _ = _ := by rw [← pow_mul, ← pow_add, ← pow_add]; ring_nf
+  have hm : 1 / min 1 (a ^ (l + 1) * (ξ / (4 * (wt + 1)))) ≤ (2 : ℝ) ^ (2 + W + (l + 1) * A + B) := by
+    rcases min_choice 1 (a ^ (l + 1) * (ξ / (4 * (wt + 1)))) with h | h
+    · rw [h]; simp only [div_one]
+      exact one_le_pow₀ (by norm_num)
+    · rw [h]; exact hinv
+  have hmpos : 0 < min 1 (a ^ (l + 1) * (ξ / (4 * (wt + 1)))) := lt_min one_pos hx
+  rw [one_div_div, div_eq_mul_one_div]
+  calc _ ≤ (2 : ℝ) ^ C * (2 : ℝ) ^ (2 + W + (l + 1) * A + B) :=
+        mul_le_mul hC hm (by positivity) (by positivity)
+    _ = _ := by rw [← pow_add]; ring_nf
+
 end ThreeTen
 end DirichletDivisor
