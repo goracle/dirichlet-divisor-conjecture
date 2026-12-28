@@ -1,4 +1,5 @@
 import DirichletDivisor.FrequencyLocalized.SaddleSeries
+import DirichletDivisor.FrequencyLocalized.CubicSaddleFullMoments
 
 /-!
 # WP9(i): binomial series of `(1+x)^a` for any real exponent, with explicit tail
@@ -77,6 +78,35 @@ theorem binomReal_tail (a x : ℝ) (hx : |x| < 1) (hAx : max |a| 1 * |x| < 1) (S
   have := tsum_of_norm_bounded hg hb
   rw [h2.tsum_eq] at this
   simpa [Real.norm_eq_abs] using this
+
+/-- Scale-free constants of the full Gaussian moments: `M_p(b) = κ_p b^{-(p+1)/2}`. -/
+noncomputable def momKappa : ℕ → ℝ
+  | 0 => Real.sqrt Real.pi / 2
+  | 1 => 1 / 2
+  | (p + 2) => ((p : ℝ) + 1) * momKappa p / 2
+
+theorem saddleFullMoment_eq (b : ℝ) (hb : 0 < b) (p : ℕ) :
+    saddleFullMoment b p = momKappa p * b ^ (-(((p : ℝ) + 1) / 2)) := by
+  induction p using Nat.strong_induction_on with
+  | _ p ih =>
+    match p, ih with
+    | 0, _ =>
+      simp only [saddleFullMoment, momKappa]
+      rw [Real.sqrt_div Real.pi_pos.le, show -((((0 : ℕ) : ℝ) + 1) / 2) = -(1 / 2 : ℝ) by norm_num,
+        Real.rpow_neg hb.le, ← Real.sqrt_eq_rpow, div_eq_mul_inv, div_eq_mul_inv]
+      ring
+    | 1, _ =>
+      simp only [saddleFullMoment, momKappa]
+      rw [show -((((1 : ℕ) : ℝ) + 1) / 2) = -(1 : ℝ) by norm_num, Real.rpow_neg hb.le, Real.rpow_one]
+      field_simp
+    | (k + 2), ih =>
+      simp only [saddleFullMoment, momKappa]
+      rw [ih k (by omega)]
+      have hexp : b ^ (-((((k + 2 : ℕ) : ℝ) + 1) / 2)) = b ^ (-(((k : ℝ) + 1) / 2)) / b := by
+        rw [show -((((k + 2 : ℕ) : ℝ) + 1) / 2) = -(((k : ℝ) + 1) / 2) - 1 by push_cast; ring,
+          Real.rpow_sub hb, Real.rpow_one]
+      rw [hexp]
+      field_simp
 
 end ThreeTen
 end DirichletDivisor
