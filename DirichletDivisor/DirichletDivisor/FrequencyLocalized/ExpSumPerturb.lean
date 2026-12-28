@@ -1,5 +1,6 @@
 import DirichletDivisor.FrequencyLocalized.QuadI2Cross
 import DirichletDivisor.FrequencyLocalized.ExpSumTableSpec
+import DirichletDivisor.FrequencyLocalized.SaddleSeries
 
 /-!
 # WP9(a): eliminating a bounded phase perturbation from an exponential sum (Hiary (4.41)–(4.42))
@@ -64,6 +65,31 @@ theorem expSum_perturb (M l n : ℕ) (P g : ℕ → ℝ) (G : ℝ)
         (M : ℝ) ^ l * (2 * (2 * Real.pi * G) ^ n / (n.factorial : ℝ)) := Finset.sum_le_sum hk
     _ = ((M : ℝ) + 1) * (M : ℝ) ^ l * (2 * (2 * Real.pi * G) ^ n / (n.factorial : ℝ)) := by
         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]; push_cast; ring
+
+/-- **(4.40) → (4.42)**: the saddle phase `f_k(y_k)` is replaced by its degree-`S` polynomial; the tail
+`g(k) = f_k(y_k) − Σ_{s≤S} d_s k^s` is eliminated by `expSum_perturb`. -/
+theorem expSum_saddle_truncate (M l n S : ℕ) (a b c a2 α α1 G : ℝ) (hS : 2 ≤ S) (hc : c ≠ 0)
+    (ha : a2 ≠ 0)
+    (ht : ∀ k ∈ Finset.range (M + 1), |24 * c * a2 * (α * k - α1)| < 1)
+    (hG : ∀ k ∈ Finset.range (M + 1),
+      (864 * c ^ 2 * |a2| ^ 3)⁻¹ * ((3 / 2) * |24 * c * a2 * (α * k - α1)| ^ (S + 1) /
+        (1 - |24 * c * a2 * (α * k - α1)|)) ≤ G)
+    (hn : 2 * (2 * Real.pi * G) ≤ (n : ℝ) + 1) :
+    ‖∑ k ∈ Finset.range (M + 1), (k : ℂ) ^ l * Complex.exp (2 * Real.pi * Complex.I *
+          ((a * k + b * k ^ 2 + saddleF c a2 (α * k - α1) (saddleY c a2 (α * k - α1)) : ℝ) : ℂ)) -
+      ∑ m ∈ Finset.range n, (2 * Real.pi * Complex.I) ^ m / (m.factorial : ℂ) *
+        ∑ k ∈ Finset.range (M + 1), (k : ℂ) ^ l *
+          ((saddleF c a2 (α * k - α1) (saddleY c a2 (α * k - α1)) -
+            (saddlePoly c a2 α α1 S).eval (k : ℝ) : ℝ) : ℂ) ^ m *
+          Complex.exp (2 * Real.pi * Complex.I *
+            ((a * k + b * k ^ 2 + (saddlePoly c a2 α α1 S).eval (k : ℝ) : ℝ) : ℂ))‖ ≤
+      ((M : ℝ) + 1) * (M : ℝ) ^ l * (2 * (2 * Real.pi * G) ^ n / (n.factorial : ℝ)) := by
+  have h := expSum_perturb M l n
+    (fun k => a * k + b * k ^ 2 + (saddlePoly c a2 α α1 S).eval (k : ℝ))
+    (fun k => saddleF c a2 (α * k - α1) (saddleY c a2 (α * k - α1)) -
+      (saddlePoly c a2 α α1 S).eval (k : ℝ)) G
+    (fun k hk => (saddleF_poly_approx c a2 α α1 k S hS hc ha (ht k hk)).trans (hG k hk)) hn
+  simpa [add_sub_cancel] using h
 
 end ThreeTen
 end DirichletDivisor
