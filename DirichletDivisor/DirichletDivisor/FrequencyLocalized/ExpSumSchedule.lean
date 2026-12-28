@@ -16,7 +16,7 @@ namespace ThreeTen
 
 theorem polyTable_precision_schedule (l N T S : ℕ) (hN : 1 ≤ N) (hNR : N ≤ 2 ^ T)
     (τ : ℝ) (hτ : 0 < τ) :
-    ∃ D q₀ : ℕ, ∀ q : ℕ, q₀ ≤ q → ∀ (a : ℕ → ℤ) (d : ℕ) (b : ℤ), 0 < b → ∀ (m₁ : ℤ)
+    ∃ D q₀ : ℕ, D = Nat.clog 2 ⌈4 * (N : ℝ) ^ (l + 1) / τ⌉₊ ∧ ∀ q : ℕ, q₀ ≤ q → ∀ (a : ℕ → ℤ) (d : ℕ) (b : ℤ), 0 < b → ∀ (m₁ : ℤ)
       (s : ℝ) (δ : ℕ → ℝ), (S : ℝ) * Real.pi * s ≤ 1 / 2 →
       (∀ i ∈ Finset.Icc 1 S, |δ i| * (N : ℝ) ^ i ≤ s / 2) →
       ‖polyQueryApprox D S δ
@@ -28,8 +28,9 @@ theorem polyTable_precision_schedule (l N T S : ℕ) (hN : 1 ≤ N) (hNR : N ≤
   have hN' : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
   have hNl1 : (0 : ℝ) ≤ 4 * (N : ℝ) ^ (l + 1) / τ := by positivity
   -- the Taylor order
-  obtain ⟨D, hD⟩ : ∃ D : ℕ, 4 * (N : ℝ) ^ (l + 1) / τ ≤ 2 ^ D := by
-    refine ⟨Nat.clog 2 ⌈4 * (N : ℝ) ^ (l + 1) / τ⌉₊, ?_⟩
+  obtain ⟨D, hDdef, hD⟩ : ∃ D : ℕ, D = Nat.clog 2 ⌈4 * (N : ℝ) ^ (l + 1) / τ⌉₊ ∧
+      4 * (N : ℝ) ^ (l + 1) / τ ≤ 2 ^ D := by
+    refine ⟨Nat.clog 2 ⌈4 * (N : ℝ) ^ (l + 1) / τ⌉₊, rfl, ?_⟩
     have h1 : ⌈4 * (N : ℝ) ^ (l + 1) / τ⌉₊ ≤ 2 ^ Nat.clog 2 ⌈4 * (N : ℝ) ^ (l + 1) / τ⌉₊ :=
       Nat.le_pow_clog (by norm_num) _
     have h2 : (⌈4 * (N : ℝ) ^ (l + 1) / τ⌉₊ : ℝ) ≤
@@ -48,7 +49,7 @@ theorem polyTable_precision_schedule (l N T S : ℕ) (hN : 1 ≤ N) (hNR : N ≤
   set C : ℝ := (N : ℝ) ^ (l + S * D) * cN with hC
   have hC0 : 0 ≤ C := by rw [hC]; positivity
   have hA0 : 0 ≤ 4 * C / τ := by positivity
-  refine ⟨D, 2 * Nat.clog 2 ⌈4 * C / τ⌉₊ + 11,
+  refine ⟨D, 2 * Nat.clog 2 ⌈4 * C / τ⌉₊ + 11, hDdef,
     fun q hq a d b hb m₁ s δ hs hδ => ?_⟩
   have hq11 : 11 ≤ q := by omega
   have ht0 : (0 : ℝ) < 2 ^ q := by positivity

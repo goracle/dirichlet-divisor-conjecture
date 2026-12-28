@@ -91,7 +91,7 @@ Taylor order `D` and precision threshold `q₀` such that for every `q ≥ q₀`
 within `τ` of `Σ_{k<N} k^l e(Σ_s β_s k^s)`. -/
 theorem polyTable_evaluator_accuracy (l N T S : ℕ) (hN : 1 ≤ N) (hS : 1 ≤ S)
     (hT : 8 * S * N ≤ 2 ^ T) (τ : ℝ) (hτ : 0 < τ) :
-    ∃ D q₀ : ℕ, ∀ q : ℕ, q₀ ≤ q → ∀ (β B : ℕ → ℝ), (∀ s ∈ Finset.Icc 1 S, |β s| ≤ B s) →
+    ∃ D q₀ : ℕ, D = Nat.clog 2 ⌈4 * (N : ℝ) ^ (l + 1) / τ⌉₊ ∧ ∀ q : ℕ, q₀ ≤ q → ∀ (β B : ℕ → ℝ), (∀ s ∈ Finset.Icc 1 S, |β s| ≤ B s) →
       ∃ m : ℕ → ℤ, (∀ s ∈ Finset.Icc 1 S, |m s| ≤ ((⌈B s / gridW N T S s + 1 / 2⌉₊ : ℕ) : ℤ)) ∧
         ‖polyQueryApprox D S (gridDelta N T S β m)
             (fun r => gfxEv (q + 2) (fxEvalMX (fftMachinePairs T (q + 2) (twiddleWord q q T))
@@ -99,8 +99,8 @@ theorem polyTable_evaluator_accuracy (l N T S : ℕ) (hN : 1 ≤ N) (hS : 1 ≤ 
                 (-(m 1 : ZMod (2 ^ T)))) -
           polyExpSum N l (phasePoly S β)‖ ≤ τ := by
   have hNR : N ≤ 2 ^ T := le_trans (by nlinarith) hT
-  obtain ⟨D, q₀, hsch⟩ := polyTable_precision_schedule l N T S hN hNR τ hτ
-  refine ⟨D, q₀, fun q hq β B hβ => ?_⟩
+  obtain ⟨D, q₀, hDd, hsch⟩ := polyTable_precision_schedule l N T S hN hNR τ hτ
+  refine ⟨D, q₀, hDd, fun q hq β B hβ => ?_⟩
   have hN' : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have hNpos : (0 : ℝ) < N := by linarith
   have hS' : (1 : ℝ) ≤ S := by exact_mod_cast hS
