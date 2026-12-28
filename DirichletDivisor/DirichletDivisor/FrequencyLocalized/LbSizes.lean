@@ -227,5 +227,18 @@ theorem lbEo_inv_le (N : ℕ) (δ s K g : ℝ) (f a q : ℕ) (hδ : 0 < δ) (hg 
   simp only [pow_add, mul_one]
   ring
 
+theorem lbRho0_inv_le (δ C : ℝ) (f x : ℕ) (hδ : 0 < δ) (hC : 0 ≤ C) (hδf : 1 / δ ≤ 2 ^ f)
+    (hCx : C ≤ 2 ^ x) : 1 / (δ / 60 / (C + 1)) ≤ 2 ^ (f + x + 7) := by
+  have e1 : 1 / (δ / 60 / (C + 1)) = 60 * (1 / δ) * (C + 1) := by field_simp
+  rw [e1]
+  have hx1 : (1 : ℝ) ≤ 2 ^ x := one_le_pow₀ (by norm_num)
+  have h0 : (0 : ℝ) ≤ 2 ^ f := by positivity
+  have h1 : 60 * (1 / δ) ≤ 64 * 2 ^ f := by linarith
+  have h2 : C + 1 ≤ 2 * 2 ^ x := by linarith
+  have e2 : (2 : ℝ) ^ (f + x + 7) = 64 * 2 ^ f * (2 * 2 ^ x) := by
+    simp only [pow_add]; norm_num; ring
+  rw [e2]
+  exact mul_le_mul h1 h2 (by positivity) (by positivity)
+
 end ThreeTen
 end DirichletDivisor

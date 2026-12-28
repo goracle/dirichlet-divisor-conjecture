@@ -421,6 +421,7 @@ import DirichletDivisor.FrequencyLocalized.AirySelSizes
 import DirichletDivisor.FrequencyLocalized.ExpSumTableSpec
 import DirichletDivisor.FrequencyLocalized.LbSizes
 import DirichletDivisor.FrequencyLocalized.RaySizes
+import DirichletDivisor.FrequencyLocalized.Lb55Ops
 import DirichletDivisor.FrequencyLocalized.CubicEulerMaclaurin
 import DirichletDivisor.FrequencyLocalized.CubicDerivativeBound
 import DirichletDivisor.FrequencyLocalized.CubicEMRemainder
