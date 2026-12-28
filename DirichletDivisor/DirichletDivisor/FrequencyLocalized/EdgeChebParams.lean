@@ -1,5 +1,6 @@
 import DirichletDivisor.FrequencyLocalized.EdgeChebCoeff
 import DirichletDivisor.FrequencyLocalized.MordellEdgeDyadicFixed
+import DirichletDivisor.FrequencyLocalized.MordellCentralCheb
 
 open MeasureTheory Set Finset Polynomial
 
@@ -139,6 +140,109 @@ theorem mordellMoment_edge_dyadic_cheb (τ u0 β w δ : ℝ) (p L n nq Pn : ℕ)
     Y n δ c (Real.exp 5) ((1 / 2 : ℝ) ^ p) (by positivity) (by positivity) hY.le (Nat.cast_nonneg n)
     (by rw [hr]; exact edgeConst_MP) (edgeConst_ME c hc) (edgeConst_Mq τ c hτ4 hc hc4) c1 c2 c3 c4
   linarith
+
+/-- Number of bits `k` with `(1/2)^k ≤ ε`. -/
+noncomputable def bitsFor (ε : ℝ) : ℕ := ⌈Real.logb 2 (1 / ε)⌉₊
+
+theorem half_pow_bitsFor_le (ε : ℝ) (hε : 0 < ε) : (1 / 2 : ℝ) ^ bitsFor ε ≤ ε := by
+  unfold bitsFor
+  have hpos : 0 < 1 / ε := by positivity
+  have h2 := Nat.le_ceil (Real.logb 2 (1 / ε))
+  have h3 : 1 / ε ≤ 2 ^ (⌈Real.logb 2 (1 / ε)⌉₊) := by
+    calc 1 / ε = 2 ^ (Real.logb 2 (1 / ε)) := (Real.rpow_logb (by norm_num) (by norm_num) hpos).symm
+      _ ≤ 2 ^ ((⌈Real.logb 2 (1 / ε)⌉₊ : ℕ) : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) h2
+      _ = _ := by rw [Real.rpow_natCast]
+  rw [one_div_pow, one_div]
+  have h4 : (0 : ℝ) < 2 ^ ⌈Real.logb 2 (1 / ε)⌉₊ := by positivity
+  rw [inv_le_comm₀ h4 hε]
+  rw [one_div] at h3
+  simpa only [one_div] using h3
+
+/-- Parameters of the dyadic edge window (`c = u0 + 1/2`). -/
+noncomputable def edgeCn (c δ : ℝ) : ℕ := bitsFor (δ / (48 * (30 + 2 / c))) + 1
+noncomputable def edgeCp (c δ : ℝ) : ℕ := bitsFor (δ / (8 * (edgeCn c δ : ℝ)))
+noncomputable def edgeCkap (c : ℝ) : ℝ := Real.pi * Real.sqrt 2 * (3 * c / 4)
+noncomputable def edgeCY (c δ : ℝ) : ℝ :=
+  max 1 (Real.log (32 * (edgeCn c δ : ℝ) / (edgeCkap c * δ)) / edgeCkap c)
+noncomputable def edgeCPn (c δ : ℝ) : ℕ := ⌈edgeCY c δ⌉₊
+noncomputable def edgeCnq (c δ : ℝ) : ℕ :=
+  bitsFor (δ / (384 * (edgeCn c δ : ℝ) * Real.exp 5 * edgeCY c δ)) + 1
+
+theorem edgeCn_pos (c δ : ℝ) : 0 < edgeCn c δ := by unfold edgeCn; omega
+theorem edgeCnq_pos (c δ : ℝ) : 0 < edgeCnq c δ := by unfold edgeCnq; omega
+theorem one_le_edgeCY (c δ : ℝ) : 1 ≤ edgeCY c δ := le_max_left _ _
+theorem edgeCPn_pos (c δ : ℝ) : 0 < edgeCPn c δ := by
+  unfold edgeCPn
+  exact Nat.ceil_pos.2 (lt_of_lt_of_le one_pos (one_le_edgeCY c δ))
+theorem edgeCY_div_le (c δ : ℝ) : edgeCY c δ / (edgeCPn c δ : ℝ) ≤ 1 := by
+  have hp : (0 : ℝ) < edgeCPn c δ := by exact_mod_cast edgeCPn_pos c δ
+  rw [div_le_one hp]
+  exact Nat.le_ceil _
+
+/-- **Dyadic edge window with concrete polylog parameters.** -/
+theorem mordellMoment_edge_dyadic_cheb_fixed (τ u0 β w δ : ℝ) (hδ : 0 < δ)
+    (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4) (hw : 0 < w) (hc : 0 < u0 + 1 / 2) (hc4 : u0 + 1 / 2 ≤ 1 / 4)
+    (hs : |β| * w ≤ 1 / 20) (hcell : |β| * w ≤ (u0 + 1 / 2) / 4) :
+    ∀ x : ℝ, 0 ≤ x → x ≤ w →
+      ‖mordellMomentC (2 * τ) ((u0 + β * x : ℝ) : ℂ) -
+        ∑ q ∈ range (edgeCn (u0 + 1 / 2) δ),
+          edgeChebCoeff τ u0 β w (edgeCp (u0 + 1 / 2) δ) (chebL τ) (edgeCn (u0 + 1 / 2) δ)
+            (edgeCnq (u0 + 1 / 2) δ) (edgeCPn (u0 + 1 / 2) δ) (edgeCY (u0 + 1 / 2) δ) q * (x : ℂ) ^ q‖ ≤ δ := by
+  set c : ℝ := u0 + 1 / 2 with hcdef
+  have hn := edgeCn_pos c δ
+  have hnr : (0 : ℝ) < edgeCn c δ := by exact_mod_cast hn
+  have hY1 := one_le_edgeCY c δ
+  have hYpos : 0 < edgeCY c δ := lt_of_lt_of_le one_pos hY1
+  have hK : 0 < 30 + 2 / c := by positivity
+  have hpi := Real.pi_gt_three
+  have hs2 : (1.414 : ℝ) < Real.sqrt 2 := by rw [Real.lt_sqrt (by norm_num)]; norm_num
+  have hκ : 0 < edgeCkap c := by unfold edgeCkap; positivity
+  refine mordellMoment_edge_dyadic_cheb τ u0 β w δ (edgeCp c δ) (chebL τ) (edgeCn c δ) (edgeCnq c δ)
+    (edgeCPn c δ) (edgeCY c δ) hn (edgeCnq_pos c δ) (edgeCPn_pos c δ) hτ hτ4 hw (chebL_spec τ hτ) hc hc4 hs hcell
+    hYpos (edgeCY_div_le c δ) ?_ ?_ ?_ ?_
+  · -- c1
+    have h1 := half_pow_bitsFor_le (δ / (48 * (30 + 2 / c))) (by positivity)
+    have h2 : (1 / 2 : ℝ) ^ edgeCn c δ ≤ (1 / 2 : ℝ) ^ bitsFor (δ / (48 * (30 + 2 / c))) :=
+      pow_le_pow_of_le_one (by norm_num) (by norm_num) (Nat.le_succ _)
+    have h3 := h2.trans h1
+    calc 12 * (30 + 2 / c) * (1 / 2 : ℝ) ^ edgeCn c δ ≤ 12 * (30 + 2 / c) * (δ / (48 * (30 + 2 / c))) :=
+          mul_le_mul_of_nonneg_left h3 (by positivity)
+      _ = δ / 4 := by field_simp; ring
+  · -- c2
+    have h1 := half_pow_bitsFor_le (δ / (8 * (edgeCn c δ : ℝ))) (by positivity)
+    calc 2 * (edgeCn c δ : ℝ) * (1 / 2 : ℝ) ^ edgeCp c δ ≤ 2 * (edgeCn c δ : ℝ) * (δ / (8 * (edgeCn c δ : ℝ))) :=
+          mul_le_mul_of_nonneg_left h1 (by positivity)
+      _ = δ / 4 := by field_simp; ring
+  · -- c3
+    have hY : Real.log (32 * (edgeCn c δ : ℝ) / (edgeCkap c * δ)) / edgeCkap c ≤ edgeCY c δ := le_max_right _ _
+    have hlog : Real.log (32 * (edgeCn c δ : ℝ) / (edgeCkap c * δ)) ≤ edgeCkap c * edgeCY c δ := by
+      rw [div_le_iff₀ hκ] at hY; linarith
+    have hexp : Real.exp (-(edgeCkap c * edgeCY c δ)) ≤ edgeCkap c * δ / (32 * (edgeCn c δ : ℝ)) := by
+      have harg : 0 < 32 * (edgeCn c δ : ℝ) / (edgeCkap c * δ) := by positivity
+      calc Real.exp (-(edgeCkap c * edgeCY c δ)) ≤ Real.exp (-Real.log (32 * (edgeCn c δ : ℝ) / (edgeCkap c * δ))) :=
+            Real.exp_le_exp.2 (by linarith)
+        _ = edgeCkap c * δ / (32 * (edgeCn c δ : ℝ)) := by
+            rw [Real.exp_neg, Real.exp_log harg]; field_simp
+    have e : Real.pi * Real.sqrt 2 * (3 * c / 4) = edgeCkap c := rfl
+    rw [e]
+    have e2 : -(edgeCkap c * edgeCY c δ) = -(Real.pi * Real.sqrt 2 * (3 * c / 4) * edgeCY c δ) := rfl
+    rw [e2] at hexp
+    calc 8 * (edgeCn c δ : ℝ) * (Real.exp (-(edgeCkap c * edgeCY c δ)) / edgeCkap c) ≤
+        8 * (edgeCn c δ : ℝ) * ((edgeCkap c * δ / (32 * (edgeCn c δ : ℝ))) / edgeCkap c) := by
+          rw [e2]
+          exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hexp hκ.le) (by positivity)
+      _ = δ / 4 := by field_simp; ring
+  · -- c4
+    have h1 := half_pow_bitsFor_le (δ / (384 * (edgeCn c δ : ℝ) * Real.exp 5 * edgeCY c δ)) (by positivity)
+    have h2 : (1 / 2 : ℝ) ^ edgeCnq c δ ≤ (1 / 2 : ℝ) ^ bitsFor (δ / (384 * (edgeCn c δ : ℝ) * Real.exp 5 * edgeCY c δ)) :=
+      pow_le_pow_of_le_one (by norm_num) (by norm_num) (Nat.le_succ _)
+    have h3 := h2.trans h1
+    have hE : 0 < Real.exp 5 := Real.exp_pos 5
+    calc 96 * (edgeCn c δ : ℝ) * (Real.exp 5 * (1 / 2 : ℝ) ^ edgeCnq c δ * edgeCY c δ)
+        ≤ 96 * (edgeCn c δ : ℝ) * (Real.exp 5 * (δ / (384 * (edgeCn c δ : ℝ) * Real.exp 5 * edgeCY c δ)) * edgeCY c δ) := by
+          apply mul_le_mul_of_nonneg_left _ (by positivity)
+          exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h3 hE.le) hYpos.le
+      _ = δ / 4 := by field_simp; ring
 
 end ThreeTen
 end DirichletDivisor
