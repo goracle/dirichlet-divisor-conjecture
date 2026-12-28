@@ -3,6 +3,8 @@ module
 public import DirichletDivisor.FrequencyLocalized.L53BPolylog
 public import DirichletDivisor.FrequencyLocalized.CubicLedgerPolylog
 public import DirichletDivisor.FrequencyLocalized.AiryLedgerPolylog
+public import DirichletDivisor.FrequencyLocalized.CubicEndpointWeightPoly
+public import DirichletDivisor.FrequencyLocalized.CubicPhase1Params
 
 @[expose] public section
 
@@ -111,6 +113,49 @@ theorem phase1Table_ops (R : ℕ) (a b h w z ξ wt : ℝ) (i c s0 : ℕ) (T : �
   unfold entryOps
   gcongr
   omega
+
+/-- **The endpoint weight is `2^(poly)`**: `wt + 1 ≤ 2^(2u²+14u+4)` when `M, j ≤ u`. -/
+theorem weight_succ_le (K j M u : ℕ) (hK : 1 ≤ K) (c : ℝ) (hc : |c| * (K : ℝ) ^ 2 ≤ 1)
+    (hu : 1 ≤ u) (hM : M ≤ u) (hj : j ≤ u) :
+    cubicEndpointsWeight K j M c + 1 ≤ (2 : ℝ) ^ (2 * u ^ 2 + 14 * u + 4) := by
+  have h := cubicEndpointsWeight_le_poly K j M hK c hc
+  have hMr : (M : ℝ) ≤ u := by exact_mod_cast hM
+  have hjr : (j : ℝ) ≤ u := by exact_mod_cast hj
+  have hu2 : (u : ℝ) ≤ 2 ^ u := by exact_mod_cast (Nat.lt_two_pow_self (n := u)).le
+  have hM2 : (M : ℝ) ≤ 2 ^ u := hMr.trans hu2
+  have hB : ((32 : ℝ) + 4 * M + j) ≤ 2 ^ (6 + u) := by
+    have hu1 : (1 : ℝ) ≤ u := by exact_mod_cast hu
+    rw [pow_add]; nlinarith
+  have hB1 : (1 : ℝ) ≤ (32 : ℝ) + 4 * M + j := by
+    have : (0 : ℝ) ≤ M := Nat.cast_nonneg M
+    have : (0 : ℝ) ≤ j := Nat.cast_nonneg j
+    linarith
+  have hP : ((32 : ℝ) + 4 * M + j) ^ (2 * M) ≤ (2 : ℝ) ^ ((6 + u) * (2 * u)) := by
+    calc ((32 : ℝ) + 4 * M + j) ^ (2 * M) ≤ ((2 : ℝ) ^ (6 + u)) ^ (2 * M) :=
+          pow_le_pow_left₀ (by positivity) hB _
+      _ ≤ ((2 : ℝ) ^ (6 + u)) ^ (2 * u) :=
+          pow_le_pow_right₀ (one_le_pow₀ (by norm_num)) (by omega)
+      _ = _ := by rw [← pow_mul]
+  have hMsq : (M : ℝ) ^ 2 ≤ 2 ^ (2 * u) := by
+    rw [pow_mul']; exact pow_le_pow_left₀ (Nat.cast_nonneg M) hM2 2
+  have hone : (1 : ℝ) ≤ 4 * (M : ℝ) ^ 2 * ((32 : ℝ) + 4 * M + j) ^ (2 * M) + 1 := by
+    have : 0 ≤ 4 * (M : ℝ) ^ 2 * ((32 : ℝ) + 4 * M + j) ^ (2 * M) := by positivity
+    linarith
+  have h4 : 4 * (M : ℝ) ^ 2 * ((32 : ℝ) + 4 * M + j) ^ (2 * M) ≤
+      2 ^ 2 * 2 ^ (2 * u) * 2 ^ ((6 + u) * (2 * u)) := by
+    have := mul_le_mul (mul_le_mul_of_nonneg_left hMsq (by norm_num : (0:ℝ) ≤ 4)) hP
+      (by positivity) (by positivity)
+    nlinarith
+  have h5 : (1 : ℝ) ≤ 2 ^ 2 * 2 ^ (2 * u) * 2 ^ ((6 + u) * (2 * u)) := by
+    rw [← pow_add, ← pow_add]; exact one_le_pow₀ (by norm_num)
+  calc cubicEndpointsWeight K j M c + 1 ≤ 1 + 4 * (M : ℝ) ^ 2 * ((32 : ℝ) + 4 * M + j) ^ (2 * M) + 1 := by
+        linarith
+    _ ≤ 2 ^ 2 * 2 ^ (2 * u) * 2 ^ ((6 + u) * (2 * u)) * 2 + 2 ^ 2 * 2 ^ (2 * u) * 2 ^ ((6 + u) * (2 * u)) * 2 := by
+        nlinarith
+    _ = _ := by
+        rw [← pow_add, ← pow_add]
+        rw [show 2 * u ^ 2 + 14 * u + 4 = (2 + 2 * u + (6 + u) * (2 * u)) + 2 by ring, pow_add (2 : ℝ) (2 + 2 * u + (6 + u) * (2 * u)) 2]
+        ring
 
 end ThreeTen
 end DirichletDivisor
