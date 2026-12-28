@@ -249,5 +249,22 @@ theorem schedOps_closed (L W N Nd nr : ℕ) (τ β xa xb σ u0 δ : ℝ)
     ((Nat.cast_le.2 hD).trans (mordellNmax_le σ δ hσ hδ))
     ((Nat.cast_le.2 hR).trans (centralNr_le σ u0 δ hσ hδ))
 
+/-- `winCount` is logarithmic in `1/edgeA(2τ)` times the linear piece count. -/
+theorem winCount_le (τ β xa xb : ℝ) (hx : xa ≤ xb) :
+    winCount τ β xa xb ≤
+      2 * (max 0 (Real.logb (5 / 4) (1 / (5 * min (edgeA (2 * τ)) (1 / 20)))) + 8) * (|β| * (xb - xa) + 2) := by
+  unfold winCount
+  have hc := Nat.ceil_lt_add_one (show 0 ≤ max 0 (Real.logb (5 / 4) (1 / (5 * min (edgeA (2 * τ)) (1 / 20))))
+    from le_max_left _ _)
+  have hm : ((⌈Real.logb (5 / 4) (1 / (5 * min (edgeA (2 * τ)) (1 / 20)))⌉₊ : ℕ) : ℝ) ≤
+      max 0 (Real.logb (5 / 4) (1 / (5 * min (edgeA (2 * τ)) (1 / 20)))) + 1 := by
+    calc _ ≤ ((⌈max 0 (Real.logb (5 / 4) (1 / (5 * min (edgeA (2 * τ)) (1 / 20))))⌉₊ : ℕ) : ℝ) := by
+          exact_mod_cast Nat.ceil_mono (le_max_right _ _)
+      _ ≤ _ := hc.le
+  have hp : 0 ≤ |β| * (xb - xa) + 2 := by
+    have := abs_nonneg β; nlinarith
+  push_cast
+  exact mul_le_mul_of_nonneg_right (by linarith) hp
+
 end ThreeTen
 end DirichletDivisor
