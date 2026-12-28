@@ -184,5 +184,43 @@ theorem angle_numerator_abs_le (q P : ℕ) (a b : ℤ) (hb : 0 < b) (hP : 10 ≤
         apply mul_le_mul (mul_le_mul_of_nonneg_right hπ hq) (by linarith) hrn (by positivity)
     _ = 2 ^ (P + q + 2) * (b : ℝ) := by ring
 
+/-- Bits of the angle numerator `piFx P · 2^{q+1} · r` (`|·| ≤ 2^{P+q+2} b`, with sign). -/
+def angleNumerBits (q P b : ℕ) : ℕ := P + q + 2 + Nat.clog 2 b + 1
+
+/-- **The single word width `W·S` of the table fill** (`W = 1`): the larger of the FFT word width
+and the unit-phase angle-numerator width (`P = q`). -/
+def fillWordBits (q l N T b : ℕ) : ℕ :=
+  max (fftWordBits T (q + 2) (2 * N ^ l)) (angleNumerBits q q b)
+
+theorem fftWordBits_le_fill (q l N T b : ℕ) : fftWordBits T (q + 2) (2 * N ^ l) ≤ fillWordBits q l N T b :=
+  le_max_left _ _
+
+theorem angleNumer_le_fill (q l N T b : ℕ) : angleNumerBits q q b ≤ fillWordBits q l N T b :=
+  le_max_right _ _
+
+/-- The angle numerator fits in `angleNumerBits` bits (`|·| ≤ 2^{angleNumerBits - 1}`). -/
+theorem angle_numerator_fits (q a b : ℕ) (hb : 0 < b) (hP : 10 ≤ q) (a' : ℤ) :
+    |((piFx q * (2 : ℤ) ^ (q + 1) * centeredResidue a' b : ℤ) : ℝ)| ≤
+      2 ^ (angleNumerBits q q b - 1) := by
+  have h := angle_numerator_abs_le q q a' b (by exact_mod_cast hb) hP
+  have hb' : (b : ℝ) ≤ 2 ^ Nat.clog 2 b := by exact_mod_cast Nat.le_pow_clog (by norm_num) b
+  have e : angleNumerBits q q b - 1 = q + q + 2 + Nat.clog 2 b := by unfold angleNumerBits; omega
+  rw [e]
+  calc _ ≤ 2 ^ (q + q + 2) * (b : ℝ) := by push_cast at h ⊢; exact h
+    _ ≤ 2 ^ (q + q + 2) * 2 ^ Nat.clog 2 b := mul_le_mul_of_nonneg_left hb' (by positivity)
+    _ = _ := by rw [← pow_add]
+
+/-- **Table-fill bit cost at the single proved width** `fillWordBits`. -/
+theorem tableFillBitCost_fill (M Nt q P l d rows Cword N T b : ℕ) (hM : 1 ≤ M) (hMN : M ^ 3 ≤ Nt)
+    (hrows : (rows : ℝ) ≤ sixGridRows (M : ℝ) (Nt : ℝ)) :
+    (tableFillWordOps M q P l d rows : ℝ) *
+        ((Cword : ℝ) * ((1 : ℝ) * (fillWordBits q l N T b : ℝ)) ^ 2) ≤
+      ((setupWordOps P q : ℝ) + 64 * (M : ℝ) * ((3 * q + 35 : ℕ) : ℝ) +
+        105 ^ 6 * (Nt : ℝ) ^ 3 * (M : ℝ) *
+          ((inputEntryOps q l d : ℝ) + 3 * (tableFFTLog M : ℝ) + 1)) *
+        ((Cword : ℝ) * ((1 : ℝ) * (fillWordBits q l N T b : ℝ)) ^ 2) := by
+  have h := tableFillBitCost_le M Nt q P l d rows Cword 1 (fillWordBits q l N T b) hM hMN hrows
+  simpa using h
+
 end ThreeTen
 end DirichletDivisor
