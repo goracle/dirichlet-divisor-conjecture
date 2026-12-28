@@ -288,5 +288,32 @@ theorem qampErr_leaf (lam : ℂ) (a0 a1 a2 q0 q1 q2 c K xa xb η : ℝ) (j R m p
     rw [pow_add]; exact mul_le_mul_of_nonneg_right hlam (by positivity)
   exact ⟨_, _, hb, hb, hC⟩
 
+theorem leaf_exp_le (P r N : ℕ) (hr : r < N) :
+    (2 * P + 2) * (r + 1) + P * r + 1 ≤ (3 * P + 2) * N + 1 := by
+  have : (r + 1) ≤ N := hr
+  nlinarith
+
+theorem xmomentShiftErr_family (η α β c K xa xb : ℝ) (j R m p N : ℕ) (h : MomSize p α β xa xb)
+    (hN : N ≤ 2 ^ (3 * p + 3)) :
+    ∀ k ∈ Finset.range N, ∃ E EA : ℝ, E ≤ 2 ^ ((3 * (3 * p + 3) + 2) * N + 1) ∧
+      EA ≤ 2 ^ ((3 * (3 * p + 3) + 2) * N + 1) ∧
+      CMono (fun e eA => xmomentShiftErr η α β c K xa xb e eA j k R m) E EA := by
+  intro k hk
+  have hk' := Finset.mem_range.1 hk
+  obtain ⟨E, EA, h1, h2, h3⟩ := xmomentShiftErr_leaf η α β c K xa xb j k R m p h (by omega)
+  have hm := pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 2) (leaf_exp_le (3 * p + 3) k N hk')
+  exact ⟨E, EA, h1.trans hm, h2.trans hm, h3⟩
+
+theorem xmomentReflErr_family (η α β c K xa xb : ℝ) (j R m p N : ℕ) (h : MomSize p α β xa xb)
+    (hN : N ≤ 2 ^ (3 * p + 3)) :
+    ∀ k ∈ Finset.range N, ∃ E EA : ℝ, E ≤ 2 ^ ((3 * (3 * p + 3) + 2) * N + 1) ∧
+      EA ≤ 2 ^ ((3 * (3 * p + 3) + 2) * N + 1) ∧
+      CMono (fun e eA => xmomentReflErr η α β c K xa xb e eA j k R m) E EA := by
+  intro k hk
+  have hk' := Finset.mem_range.1 hk
+  obtain ⟨E, EA, h1, h2, h3⟩ := xmomentReflErr_leaf η α β c K xa xb j k R m p h (by omega)
+  have hm := pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 2) (leaf_exp_le (3 * p + 3) k N hk')
+  exact ⟨E, EA, h1.trans hm, h2.trans hm, h3⟩
+
 end ThreeTen
 end DirichletDivisor
