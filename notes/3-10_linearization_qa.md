@@ -60,3 +60,16 @@ Why the w < p share is stable: w ~ sqrt(n)/D^{3/2} and D ~ P = N^{1/5}, so w/p ~
 which are N-free (the Farey measure in units of P). The 14-15% is a fixed Farey-geometry fraction, not a finite-N effect.
 By omega(p) (N=1e16): fraction of mass with w<p is 14.2 / 13.0 / 13.8 / 16.6% for omega = 1,2,3,4 (cells 278/1544/1921/432; mass 7.5/37.4/44.9/10.2%).
 No prime-factor class is rich in w<p cells. Script: `offs_wp_omega.c`.
+
+## Addendum: do unimodular images of a cut cell help? (2026-12-29)
+Lattice hull complexity of a region is GL2(Z)-invariant, so sampling group elements cannot lower it; measured how much the invariant compresses.
+Per cut cell (D-frontier, window N^{2/5}), band points vs convex-hull vertices of the band point set
+(`offs_dump_cells.c` dumps cells, `cell_hull_stats.py` computes):
+| N | cells | mean band pts | mean hull verts | pts/verts |
+|---|---|---|---|---|
+| 1e10 | 180 | 218 | 18.7 | 11.7 |
+| 1e12 | 524 | 605 | 35.9 | 16.9 |
+| 1e14 | 1488 | 1631 | 68.9 | 23.7 |
+Growth exponents (rough, polylog contaminated): pts ~ N^0.22, verts ~ N^0.14, so compression ~ N^0.08 vs the N^{2/15}=0.133 required.
+Min lattice width over small directions at N=1e12 is ~238 against ~515 points: no thin direction to exploit.
+Conclusion: the hull-walk (the group-invariant cost) falls about N^0.05 short per cell; no symmetry sampling can recover it.
