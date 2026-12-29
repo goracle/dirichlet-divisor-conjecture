@@ -82,3 +82,12 @@ N: cells / mean pts / mean hull vertices per curve / total hull vertices (both c
 Total hull vertices / N^{1/3}: 3.14, 3.80, 4.44, 5.09, 5.74, 6.37: linear in ln N (+0.65 per two decades), i.e. N^{1/3} ln N. totV/N^{0.3} grows 6.8 -> 29.6.
 Local exponent of total vertices per two decades: 0.3745, 0.367, 0.363, 0.359, 0.356 -> 1/3. Compression (pts / total vertices) local exponent 0.079 -> 0.068 -> 1/15.
 So hull-walking compresses by N^{1/15} asymptotically (N^{2/5} cut points over N^{1/3} work), not the N^{1/10} needed for 3/10. This supersedes the "inconclusive" 0.08-vs-0.10 remark above.
+
+## Addendum: ray-grouping idea (primitive dual direction) and the termwise cell-to-ray test (2026-12-29)
+Grouping dual pairs (h,m) = g(u,v), gcd(u,v)=1 makes the phase 2 g sqrt(N uv) linear in g, and the smooth multiple-sum along a ray is polylog
+(Poisson, Gevrey cutoff). But it compresses only the multiples: #rays with uv <= M is sum 2^{omega(n)} ~ (6/pi^2) M ln M vs sum d(n) ~ M ln M
+(numerically 19,214,187 vs 29,326,296 at M = 2e6, ratio 0.655), i.e. a constant factor, since typical rays have D ~ M and only g = 1 in range.
+The N^{4/15} claim therefore needs the unproved identity cell sum = one ray contribution.
+Test (`cell_ray_phase_test.py`, D-frontier cells, D = (a1+a2)(b1+b2)): deviation e of each cell's exact weighted sum from its smooth integral, correlated with cos/sin(2 pi * 2 g sqrt(N D)).
+N=1e12: weighted |corr| <= 0.054 (null +-0.044); N=1e14: <= 0.040 (null +-0.026). Plain count deviation is one-signed (98-99% negative) with weak corr 0.09-0.15, r^2 < 2%.
+No termwise cell-to-ray identity is visible (first-order test only: constant phase offsets covered by cos+sin, other D-parametrizations not tried).
