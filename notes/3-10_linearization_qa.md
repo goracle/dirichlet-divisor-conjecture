@@ -107,3 +107,9 @@ precomputation Q3^4 <= N^{3/10}. On the (A,n) slices, N = 1e12..1e18:
 total terms 2.2e4 .. 3.8e6; blocks if a polylog cubic evaluator had no Q3 constraint 1.0e4 .. 1.7e6; blocks with Q3 <= K 1.3e4 .. 2.7e6 (Q3 <= N^{3/40} not binding).
 Local exponents: terms 0.382, 0.372, 0.366; cubic-polylog 0.376, 0.368, 0.362; Hiary with Q3<=K 0.394, 0.385, 0.377.
 Compression vs direct summation only ~1.4x at 1e18 and the block exponent is not below the direct one: consistent with the notes' 5/14 for cubic FL pushed to the diagonal.
+
+## Addendum: dual (S,j) coordinates per cut cell (GPT's CRT reduction), measured 2026-12-29
+`cell_dual_sj_test.py`. Per D-frontier cut cell: dual strip |UV - N| <= N^{1/3}, U over the cell's primal x-extent; sigma = a1+a2, tau = b1+b2, D = sigma tau,
+lambda = CRT root (-1 mod 2 sigma, +1 mod 2 tau), S = sigma U + tau V, T = sigma U - tau V, j = (T - lambda S)/(2D). The congruence T = lambda S mod 2D held for all points (0 failures), so the algebra is right.
+N = 1e10 / 1e12 / 1e14: dual points per cell 57 / 107 / 202 (exponent 0.137 ~ 2/15); distinct j 48 / 95 / 187 (exponent 0.146); mean S per j 1.13 / 1.09 (max-per-j mean 6.5 / 8).
+So the strip is essentially one point per j: no compression available from a one-dimensional sum over j (would need ~N^{1/10} j-values with several S each). The N^{1/10} per-cell target is not reached by this structure.
