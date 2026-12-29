@@ -355,3 +355,10 @@ Goal: exact F = Σ_{x<X} ⌊(a x²+b x+c)/m⌋ in cost far below X (needed: ≲N
 - General direction (p,q): slices px+qy=c; each is an arithmetic progression with an isqrt endpoint; cost per cell qκℓ²/2 slices + polylog for the rectangle floor sum; no sag constraint, but slope drift δℓ adds q·δℓ slices. Same optimization as the Farey tree: total ≍N^{1/3}.
 - Diagonal (q=1): cost T²/(2√N) means T≤N^{0.275} within an N^{0.05} budget, T≤N^{0.4} within N^{0.3}. Beyond the diagonal the slope drift 2t/√N needs rational slopes with larger q.
 - Adaptive curvature: κ=2N/x³ varies; the optimum is the ∫κ^{1/3} hull count already in the Sladkey section.
+
+### h-side structure of the lens: frequency orientation is the Farey slope
+
+- Term (h,ℓ) of Σ_h Σ_a e(hN/a) after Poisson in a has stationary point a=√(hN/ℓ), where the hyperbola tangent slope is −ℓ/h. So the preferred cell direction for frequency (h,ℓ) is exactly slope ℓ/h = p/q (reduced). Frequency-dependent orientation = Farey node; no extra freedom.
+- All harmonics of one node: (h,ℓ)=g(q,p). Phase at the stationary point = 2√(hℓN) = 2g√(pqN), linear in g. Summing over g at fixed node gives the Voronoi term e(2√(Nr)), r=pq, with multiplicity #{(p,q):pq=r}. This is the position-space "hit" / dual gap-shell identity already recorded; aggregation over h at fixed slope adds nothing new.
+- Slope-resonance count (coprime p/q, q≤N^{1/6}, |p/q−1|≤2T/√N): matches (6/π²)Q²·2T/√N within 1% (N=10^12,10^15,10^18). Exponent log_N(nodes)≈0.24 at T=N^{0.4}, 0.29 at N^{0.45}, 0.33 at N^{0.5}, i.e. N^{1/3+τ−1/2}.
+- Obstruction: the node count is a lower bound on cells (each resonance needs an e(2√(Nr)) evaluation), but the arc between resonances also needs cells of width (κq)^{-1/2}; the h-side gives no cheaper partition than the ∫κ^{1/3} hull count. Aggregation over neighbouring h is a geometric/finite-difference sum in g that returns the same Voronoi terms.
