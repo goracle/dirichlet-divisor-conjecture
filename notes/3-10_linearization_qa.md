@@ -91,3 +91,12 @@ The N^{4/15} claim therefore needs the unproved identity cell sum = one ray cont
 Test (`cell_ray_phase_test.py`, D-frontier cells, D = (a1+a2)(b1+b2)): deviation e of each cell's exact weighted sum from its smooth integral, correlated with cos/sin(2 pi * 2 g sqrt(N D)).
 N=1e12: weighted |corr| <= 0.054 (null +-0.044); N=1e14: <= 0.040 (null +-0.026). Plain count deviation is one-signed (98-99% negative) with weak corr 0.09-0.15, r^2 < 2%.
 No termwise cell-to-ray identity is visible (first-order test only: constant phase offsets covered by cos+sin, other D-parametrizations not tried).
+
+## Addendum: spine-slice parametrization V = mA + nB0 and Taylor-block count (2026-12-29)
+GPT-derived coordinates: 4pD(m,n) = (2pm+Kn)^2 - n^2 (checked algebraically; discriminant 1), slices (A,n) with q n^2 <= D* = N^{1/3}.
+`spine_slice_blocks.py` enumerates them (p = ab <= P = N^{1/5}, B0 = first spine vector with q > P):
+N = 1e12..1e18: slices 3.8e3, 1.6e4, 6.4e4, 2.5e5 (N^{4/15} times slowly decaying logs); total terms 2.2e4 .. 3.8e6 = 2.2 .. 3.8 x N^{1/3} (log growth).
+Blocks per slice for degree-d Taylor pieces (residual < 1): local exponent 0.089 (d=2), 0.067 (d=3), 0.053 (d=4), 0.033 (d=7), matching 4/(15(d+1)) exactly.
+So the count model E_d = 4/15 + 4/(15(d+1)) is right as a block count, but each block needs a polylog degree-d evaluator; with degree <= 2 (only one available) E_2 = 0.3556 > 1/3.
+Under 9/28 = 0.3214 needs a polylog degree >= 4 block evaluator (E_4 = 0.3200, thin margin), degree 7 for exactly 3/10. No such evaluator exists (Li tables cost K^{d(d-1)/2}).
+Also still needs the cell-to-dual identity (negative ray-phase test above).
