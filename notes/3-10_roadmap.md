@@ -347,3 +347,11 @@ Goal: exact F = Σ_{x<X} ⌊(a x²+b x+c)/m⌋ in cost far below X (needed: ≲N
 - Fixed k, in j: a j² + (2aqk+b) j + const mod m. The leading coefficient a/m is the full-size original one (not small), so the j-direction has no small curvature to exploit; only the linear coefficient is an AP in k, and that AP is exactly the shift x→x+q, i.e. the original structure.
 - Each fixed-k window count is a length-q quadratic floor-sum difference. Cost recurrence T(L)=Q+2K·T(Q), L=QK, K~√Q: T=n^e requires 1.5e ≥ 0.5+e, so e≥1. The recursion has no nontrivial exponent below 1; it only trades cost between levels.
 - Conclusion: no collective count below the one-level L^{3/4} was found; the AP of linear coefficients cannot offset the full-size quadratic dependence in j.
+
+### Dual-parabola and hyperbolic coordinates on the actual lens
+
+- The hyperbola ab=N is its own dual (x=N/y), so "invert the local parabola" returns the hyperbola method; the square-root dual only appears after approximating by a parabola. No new representation.
+- Hyperbolic coordinates u=a+b, v=a−b: ab≤N ⇔ u²−v²≤4N, so one slice u=const costs one isqrt (exact). Verified at N=10^12: columns |a−√N|≤T (T=300,1000,3000) match brute force exactly, with rectangle part a+b≤2⌊√N⌋ in closed form and one isqrt slice per u>2⌊√N⌋. Slice count ≈ T²/(2√N)+O(1).
+- General direction (p,q): slices px+qy=c; each is an arithmetic progression with an isqrt endpoint; cost per cell qκℓ²/2 slices + polylog for the rectangle floor sum; no sag constraint, but slope drift δℓ adds q·δℓ slices. Same optimization as the Farey tree: total ≍N^{1/3}.
+- Diagonal (q=1): cost T²/(2√N) means T≤N^{0.275} within an N^{0.05} budget, T≤N^{0.4} within N^{0.3}. Beyond the diagonal the slope drift 2t/√N needs rational slopes with larger q.
+- Adaptive curvature: κ=2N/x³ varies; the optimum is the ∫κ^{1/3} hull count already in the Sladkey section.
