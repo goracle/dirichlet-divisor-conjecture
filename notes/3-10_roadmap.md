@@ -329,3 +329,14 @@ u=(a+b)/2, v=(a-b)/2, hyperbola u^2-v^2=N. A slice u=const is the line a+b=2u, w
 ### Position-space matching |q n^2 - 4Np| <= C sqrt N is the dual gap shell (2026-12-29)
 
 Hits (n, p/q), q <= Q = N^{1/6}, n ~ sqrt N, p/q in [1/4,1]. Multiply by q: with m = nq and r = pq, m^2 - 4N r = q(q n^2 - 4Np), so a hit is exactly a near-square resonance |m^2 - 4Nr| <= q C sqrt N, i.e. ||2 sqrt(N r)|| small, for r = pq <= Q^2 = N^{1/3}: the Voronoi dual gap shell n' = r ~ N^{1/3} (notes above), with multiplicity #{(p,q): pq = r, q <= Q} = the lens divisor weight. Counts: ~N^{1/3} candidate fractions (equivalently r <= N^{1/3}), expected hits ~ N^{1/6} (measured at N=1e12, q<=400, n<=4 sqrt N: ~4 per q, Poisson-like for squarefree q, ~2x for non-squarefree q from the m=sn alias). Locating hits = finding m <= N^{2/3} with m^2 mod 4N <= q C sqrt N (lattice points near the parabola r = m^2/(4N)). Blocks of fractions cannot be certified empty: f(r) = 2 sqrt(N r) varies by sqrt(N) w over an r-window w, the fractions are spaced N^{-1/3} >> N^{-1/2}. Determinant/hull arcs for this parabola: L = kappa^{-1/3} = N^{1/3}, arcs = N^{2/3}/N^{1/3} = N^{1/3}. No method below N^{1/3} known for locating the hits; Coppersmith-type lattice search needs x <= N^{2/3} > sqrt N, outside the proven range. Unverified: that every m(M)>P cut cell corresponds to exactly one such hit with that weight.
+
+### Quadratic floor sum by residue classes (parabola-cell probe)
+
+Goal: exact F = Σ_{x<X} ⌊(a x²+b x+c)/m⌋ in cost far below X (needed: ≲N^0.05 per parabola cell of length N^{1/4}).
+- Euclid swap fails: the inverse of a parabola contains a square root, so the swapped sum is not a floor of a polynomial.
+- Harmonic expansion fails: sawtooth error needs ~X^0.6 harmonics (X=2000, m≈10^6: error 15, 2.2, 0.94, 0.2 at H=1,10,100,300).
+- Residue classes x=x0+qk: quadratic coefficient a q²/m ≡ α mod 1. Over random a, m=10^9+7, min_{q≤Q}‖a q²/m‖ ≈ 0.4/Q (not the Heilbronn worst case Q^-1/2). Each child is ⌊(s k²+B'k+C')/m⌋ with s/m=α, plus an explicit integer-polynomial part.
+- Child = linear floor sum (Euclid, polylog) + "ghost" corrections where the α k² term pushes a point across an integer. Measured ghost fraction ≈ |α|K²/3 per class term (matches within 15%), so ghosts per cell ≈ 0.13K³ for L=QK.
+- Cost per cell with one ghost enumerated at unit cost: L/K + 0.13K³, optimum K~L^{1/4}, cost ~L^{3/4}. An earlier claim of L^{2/3} ignored the ghost count and is withdrawn.
+- Recursion on children does not exist in this form: a child has α≈1/Q and length K≈√Q, and ‖α q'²‖ only wraps for q'≳1/√α≈K, i.e. classes of length ≤1.
+- Open: the ghosts of all q children satisfy frac(θ_j k+φ_j) ∈ [1−αk²,1) with θ_j in arithmetic progression in x0. That is the original 2D lattice problem again. Batching them below unit cost each is the only remaining route.
