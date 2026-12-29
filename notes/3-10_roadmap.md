@@ -340,3 +340,10 @@ Goal: exact F = Σ_{x<X} ⌊(a x²+b x+c)/m⌋ in cost far below X (needed: ≲N
 - Cost per cell with one ghost enumerated at unit cost: L/K + 0.13K³, optimum K~L^{1/4}, cost ~L^{3/4}. An earlier claim of L^{2/3} ignored the ghost count and is withdrawn.
 - Recursion on children does not exist in this form: a child has α≈1/Q and length K≈√Q, and ‖α q'²‖ only wraps for q'≳1/√α≈K, i.e. classes of length ≤1.
 - Open: the ghosts of all q children satisfy frac(θ_j k+φ_j) ∈ [1−αk²,1) with θ_j in arithmetic progression in x0. That is the original 2D lattice problem again. Batching them below unit cost each is the only remaining route.
+
+### Collective ghost count is the original problem again (residue-class architecture closed)
+
+- Exact (checked, 4437 = 4437 over K=40 blocks, q=883): for block k the ghosts are the j<q with (P(j+qk) mod m) < |s|k² (s>0; top window if s<0). With x=j+qk the collective count is #{x<L : r_x < w(⌊x/q⌋)}, w(k)=|s|k²: residues of the *same* quadratic r_x=P(x) mod m below a threshold growing quadratically in the block index.
+- Fixed k, in j: a j² + (2aqk+b) j + const mod m. The leading coefficient a/m is the full-size original one (not small), so the j-direction has no small curvature to exploit; only the linear coefficient is an AP in k, and that AP is exactly the shift x→x+q, i.e. the original structure.
+- Each fixed-k window count is a length-q quadratic floor-sum difference. Cost recurrence T(L)=Q+2K·T(Q), L=QK, K~√Q: T=n^e requires 1.5e ≥ 0.5+e, so e≥1. The recursion has no nontrivial exponent below 1; it only trades cost between levels.
+- Conclusion: no collective count below the one-level L^{3/4} was found; the AP of linear coefficients cannot offset the full-size quadratic dependence in j.
