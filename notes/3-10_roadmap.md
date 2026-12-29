@@ -382,3 +382,12 @@ Goal: exact F = Σ_{x<X} ⌊(a x²+b x+c)/m⌋ in cost far below X (needed: ≲N
 - Table route per block: H polylog queries, total HT/M (=N^{0.5} only for M=N^{0.1}, general N^{0.6−μ}, M=N^μ). The table never provides all H ray values faster than H lookups; the useful quantity Σ_h w_h F(h v_j) = Σ_n Ψ(ψ_j(n)) (Ψ=Σ_h w_h e(h·)) does not factor through block power sums, so the sawtooth weights cannot be summed before the block sums.
 - Reuse across neighbouring j: v_j changes smoothly, but the 4-dim ray directions are distinct points of a 1-parameter curve; no shared projected transform found, only the union-of-nodes identity above (cost N^{0.4}).
 - So the cost is min(T, HT/M) with M limited by the table box: that is the E-optimization (E*=56/5, 9/28), not N^{0.5}; the N^{0.5} figure is the M=N^{0.1} special case.
+
+Conditions on the batching conclusion (from review): (1) table and global NUFFT are different algorithms: table HT/M plus box construction; global NUFFT ≈ T+H, crossover M≈H, but M is capped by the table box. (2) The global identity needs block-independent harmonic weights w_h; block-dependent cutoffs/coefficients must be included before claiming one NUFFT. (3) The NUFFT is approximate; its accuracy requirement must stay below the evaluator's error budget summed over all lens points. (4) The 9/28 conclusion is a statement inside the reconstructed §4.4 operator model, not an independent verification of Hiary's table construction and bounds.
+
+### Audit of the E-optimization (E*=56/5, scratchpad aud.py)
+
+Model: cost exponent (in M, N=M^E) = max(box, queries); box = L + Σ_{i≥2} max(0, iL+min(0,E/2+2−2i)); queries = 4−L (the M^4 triples (n~M², j<M, k-block)); feasible iff ≤E/2−2.
+- Insensitive to the size assumptions: shifting every |Δ^i φ| exponent by c∈[−1,1] moves w only within 0.318–0.3235 (E*=11.0–11.33). Max degree 5, 7 or 13 gives identical E*.
+- Binding term is the query count M^{4−L}: query exponent 3.5 → E*=10.20, w=0.3040; 4.5 → w=0.336. Each −0.5 in the query exponent ≈ −0.017 in w; w=0.3 needs about M^{3.4} queries instead of M^4.
+- Unmodelled/untested: single block length L for the whole table (a multi-level or per-degree choice could lower the box); sizes measured at one (s,j) point; interpolation order/log factors; M^4 triple count assumes no sharing between (n,j,k). So 9/28 is forced by this model, and by the M^4 query count, not by the cap estimates; the query count is the lever.
