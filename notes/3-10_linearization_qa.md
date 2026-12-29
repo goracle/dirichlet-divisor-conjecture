@@ -70,6 +70,6 @@ Per cut cell (D-frontier, window N^{2/5}), band points vs convex-hull vertices o
 | 1e10 | 180 | 218 | 18.7 | 11.7 |
 | 1e12 | 524 | 605 | 35.9 | 16.9 |
 | 1e14 | 1488 | 1631 | 68.9 | 23.7 |
-Growth exponents (rough, polylog contaminated): pts ~ N^0.22, verts ~ N^0.14, so compression ~ N^0.08 vs the N^{2/15}=0.133 required.
+Growth exponents (rough, polylog contaminated): pts ~ N^0.22, verts ~ N^0.14, so compression ~ N^0.08. Required: N^{1/10} for the 3/10 budget (N^{2/5} cut points in N^{3/10} time; equivalently N^{2/15} points per cell in N^{1/30}), N^{2/15} only for the 4/15 budget. The gap (0.08 vs 0.10) is within polylog/finite-N error: inconclusive.
 Min lattice width over small directions at N=1e12 is ~238 against ~515 points: no thin direction to exploit.
-Conclusion: the hull-walk (the group-invariant cost) falls about N^0.05 short per cell; no symmetry sampling can recover it.
+Conclusion (corrected): hull-walk compresses about N^0.08 against N^0.10 needed for 3/10; close, but not distinguishable at N<=1e14. Group sampling cannot beat the invariant either way.
