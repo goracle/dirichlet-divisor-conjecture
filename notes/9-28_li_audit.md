@@ -36,3 +36,7 @@ Source: D. Li, arXiv 2609.29949 (Theorem 1: randomized, `D(N)` exactly in `N^{9/
 
 ## Suggested next (not started)
 Gap 1 piece by piece: (a) polynomial-block lemma `|W(a(B+Kt)) − P(t)| ≤ 2^{-p}` from `Bernstein`+`ChebCoeff`; (b) the table identity (11) as a finite-sum identity (purely algebraic); (c) a `BlockOracle` structure with error `ε` replacing exact `hbo`, feeding `Ehank`-style budget.
+
+## BlockHankel (gap 1)
+`BlockHankel.lean`: `FsC_ofReal`, `Wc_ofReal`, `hankel_pair_eq` (dual term K1·Im(e^{iθ}F_{3/2}) + K2·Re(e^{iθ}F_{1/2}) = Im of two `Wc` weights, γ = 5/4 and 7/4, times e(2s√m)), `hankBlockVal`, `hankel_block_approx` (block within 2Kε), `hankel_blocks_total` (aggregate Eb = Σ 2K_jε_j).
+Remaining in gap 1: d(m) = Σ_{ab=m} grouping into (a, B-block) pairs and wiring Eb into `program_round_eq_hoyingSum_approx`.
