@@ -1,0 +1,49 @@
+# Q&A: why not linearize the lens (segments + curvature correction), or use phase-corrected Euler-Maclaurin on a parabola?
+
+Status: research Q&A, priced from the notes' own cost model plus a brute-force check (below). Not a theorem. Companion to
+`3-10_lens_barrier_picture.md` and the OPEN-BARRIER item in `3-10_roadmap.md`.
+
+## Q1. Approximate the lens by straight segments, count points under each, correct for curvature on the next segment
+
+Diagonal e-fold: x in [sqrt N, 2 sqrt N], y = N/x, curvature y'' ~ 2/sqrt N.
+- A segment of length L deviates from its chord by L^2/(4 sqrt N). The sliver between chord and curve has area ~ L^3/(6 sqrt N).
+- Chord count is a floor sum, polylog per segment. Segments: sqrt N / L.
+- Sliver points (the "curvature correction") must be found one by one. Checked by brute force: sliver points ~ 0.062 L^2 per
+  e-fold (N=1e10 and 1e12, L from N^{1/6}/2 to 8 N^{1/6}; e.g. N=1e12, L=799: 39491 = 0.0619 L^2).
+- Total cost sqrt N / L + L^2/16, optimum L ~ N^{1/6}, cost N^{1/3} per e-fold. This IS the Sladkey/convex-hull method
+  (Balog-Barany vertex count, `3-10_lens_barrier_picture.md` section 1). Already ruled out as a route to 3/10.
+- Generalize: use degree-d polynomial pieces and assume exact point-counting under a degree-d polynomial costs polylog.
+  Deviation L^{d+1} N^{-d/2}, one point per piece when L = N^{d/(2(d+2))}, pieces N^{1/(d+2)}: d=1: 1/3, d=2: 1/4, d=3: 1/5.
+  d=2 would give N^{1/4+o(1)}, i.e. the full Dirichlet conjecture. So exact counting under a general parabola cannot be known
+  polylog (it is the circle/divisor problem in miniature). For 3/10 one would need "degree 4/3": pieces L = N^{1/5}, with a sliver
+  of N^{1/10} points per piece to be compressed, i.e. the same N^{1/10} compression the roadmap already names.
+- Genuinely new content: the closed form 1/(d+2) and the "d=2 would prove DDC" sanity check. Everything else is the hull count.
+
+## Q2. Phase-corrected Euler-Maclaurin / linearize under a parabola
+
+Euler-Maclaurin: sum floor(f) = integral(f) - sum psi(f). psi has Fourier coefficients 1/h, so one needs H harmonics, and
+truncation leaves ~ sqrt N / H boundary points (lattice points within 1/H of the curve), so H >= N^{1/2-theta} for error N^theta.
+For each harmonic h the phase hN/x is a quadratic on a piece of length L with h L^3/N <= 1, and a quadratic exponential sum is
+polylog (theta / Gauss reciprocity, `Cubic*`/theta machinery). Degree-d phase pieces: L = (N^{d/2}/h)^{1/(d+1)}, pieces
+N^{1/(2(d+1))} h^{1/(d+1)}, total N^{1/(2(d+1))} H^{(d+2)/(d+1)} against error sqrt N / H. Balanced exponent (d+3)/(2(2d+3)):
+
+| phase degree d | exponent | H |
+|---|---|---|
+| 1 (linear, geometric sums) | 2/5 = 0.400 | N^{1/10} |
+| 2 (parabola, Gauss sums) | 5/14 = 0.357 | N^{1/7} |
+| 3 (cubic, Hiary) | 1/3 = 0.333 | N^{1/6} |
+| 4 | 7/22 = 0.318 | N^{2/11} |
+| 5 | 4/13 = 0.308 | N^{5/26} |
+| 6 | 3/10 exactly | N^{1/5} |
+
+This reproduces the `w_nu` table of the roadmap (nu = d+1) and the 5/14 of the barrier note. So the parabola version of the idea is
+priced: 5/14, worse than the plain linear segments (1/3). The cost is not the quadratic sums themselves but that the sawtooth needs
+~N^{1/7} harmonics and each harmonic needs its own N^{1/6} h^{1/3} pieces. "Linearizing" a quadratic phase (completing the square,
+Taylor-expanding e(h alpha x^2) around a linear phase) gives nothing: it keeps h alpha L^2 = O(1), i.e. the d=1 row (0.4).
+Reciprocity (B-process) maps the quadratic phase to another quadratic with 1/alpha, which is the iteration already studied
+(`4.13`-`4.16` threads); it does not reduce the harmonic count.
+
+## Summary
+- Q1 = Sladkey hull method: 1/3, tight for lines. New: polylog exact degree-2 counting would give 1/4 (impossible to expect).
+- Q2 = harmonic EM: parabola 5/14. Needs polylog degree-6 phase sums for 3/10 (target lemma T6 in the roadmap).
+- Nothing here beats the table-based 9/28 (Li).
