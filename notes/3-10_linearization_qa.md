@@ -113,3 +113,10 @@ Compression vs direct summation only ~1.4x at 1e18 and the block exponent is not
 lambda = CRT root (-1 mod 2 sigma, +1 mod 2 tau), S = sigma U + tau V, T = sigma U - tau V, j = (T - lambda S)/(2D). The congruence T = lambda S mod 2D held for all points (0 failures), so the algebra is right.
 N = 1e10 / 1e12 / 1e14: dual points per cell 57 / 107 / 202 (exponent 0.137 ~ 2/15); distinct j 48 / 95 / 187 (exponent 0.146); mean S per j 1.13 / 1.09 (max-per-j mean 6.5 / 8).
 So the strip is essentially one point per j: no compression available from a one-dimensional sum over j (would need ~N^{1/10} j-values with several S each). The N^{1/10} per-cell target is not reached by this structure.
+
+## Addendum: Kloosterman-structure diagnostic on cut-cell residuals (GPT proposal), measured 2026-12-29
+`cell_kloosterman_diag.py` (needs ray.py's exact-vs-smooth cell sums). Cells grouped by (sigma = a+c, k = floor(tau/sigma)), sorted by r = tau mod sigma, residual E(r) = exact cell contribution minus smooth integral
+(weighted sum of N-xy, and plain count), group mean removed, then max over (u,v) != 0 of |sum_r E(r) e(-(u r + v rbar)/sigma)| / ||E||_2, against a shuffled-E null.
+Groups with >= 8 cells: 3 (N=1e12), 17 (1e14), 87 (1e16, 994 cells; mean size 11.4, max 26: the alpha-range restriction keeps groups small).
+Observed / null: 1.006, 0.943 (1e12); 0.994, 0.999 (1e14); 1.004, 0.997 (1e16) (weighted, count).
+So E has no sparse/low-frequency expansion in the Kloosterman characters (observed = shuffled null to ~0.5%): nothing for Weil-type cancellation to act on. Caveats: small groups (power limited), residual means not removed by a refined smooth term.
