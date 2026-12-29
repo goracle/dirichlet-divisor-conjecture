@@ -373,3 +373,12 @@ Goal: exact F = Σ_{x<X} ⌊(a x²+b x+c)/m⌋ in cost far below X (needed: ≲N
 - Exact coefficient map: block j (a=a0+jM+t), harmonic h: c_s=(-1)^s hN/a^{s+1} for the t^s term. All of (c_3..c_6) are functions of the two parameters (h,j): log c_s=log(hN)-(s+1)log a, so the image is a 2-parameter family inside the 4-dim grid, not a filled box.
 - Measured (N=1e10..1e16): pairs (h,j)=N^{0.500}; box exponent (prod_s min(M^s,A_s)) 0.90 in this simplified count (the roadmap's N^{1.2} also includes the Λ·M^3 prefactor). Occupancy ≈ N^{-0.4} to N^{-0.7} of the box.
 - Asymptotics: restricted table = N^{0.5} entries, each a length-M degree-6 sum. Queries alone (N^{0.5}) already exceed N^{0.3}; building entries directly costs N^{0.5}·M=N^{0.6}. A sparse image does not give a cheaper FFT: tabulating along a curve/surface is the original problem. Fewer blocks (larger M) lowers the pair count but raises the needed degree and table box (the E-optimization already priced, 9/28).
+
+### Batching the h-ray through the §4.4 operator
+
+- Operator: table value F(β)=Σ_{n<M} e(β_3n³+…+β_S n^S) = (S−2)-dim DFT of the M-point set {φ(n)=(n³..n^S)}, tabulated on a grid of ∏min(M^s,A_s) cells (FFT cost ≈ box). A query is a local Taylor/interpolation at a grid point: polylog, independent of M.
+- Fixed block j: β=h·v_j, so F(h v_j)=Σ_n z_n^h with z_n=e(ψ_j(n)), ψ_j=Σ v_s n^s: the h-ray values are the first H power sums of M unit numbers.
+- Exact batching without any table: type-1 NUFFT, nodes ψ_j(n) mod 1, frequencies h≤H: Õ(M+H) per block. Over all B=T/M blocks: B(M+H)=T+HT/M. The union of block node sets is the lens point set {N/a mod 1}, so the all-block h-batched sum costs Õ(T+H)=N^{0.4} = direct lens cost.
+- Table route per block: H polylog queries, total HT/M (=N^{0.5} only for M=N^{0.1}, general N^{0.6−μ}, M=N^μ). The table never provides all H ray values faster than H lookups; the useful quantity Σ_h w_h F(h v_j) = Σ_n Ψ(ψ_j(n)) (Ψ=Σ_h w_h e(h·)) does not factor through block power sums, so the sawtooth weights cannot be summed before the block sums.
+- Reuse across neighbouring j: v_j changes smoothly, but the 4-dim ray directions are distinct points of a 1-parameter curve; no shared projected transform found, only the union-of-nodes identity above (cost N^{0.4}).
+- So the cost is min(T, HT/M) with M limited by the table box: that is the E-optimization (E*=56/5, 9/28), not N^{0.5}; the N^{0.5} figure is the M=N^{0.1} special case.
