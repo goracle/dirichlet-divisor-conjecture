@@ -100,3 +100,10 @@ Blocks per slice for degree-d Taylor pieces (residual < 1): local exponent 0.089
 So the count model E_d = 4/15 + 4/(15(d+1)) is right as a block count, but each block needs a polylog degree-d evaluator; with degree <= 2 (only one available) E_2 = 0.3556 > 1/3.
 Under 9/28 = 0.3214 needs a polylog degree >= 4 block evaluator (E_4 = 0.3200, thin margin), degree 7 for exactly 3/10. No such evaluator exists (Li tables cost K^{d(d-1)/2}).
 Also still needs the cell-to-dual identity (negative ray-phase test above).
+
+## Addendum: cubic Hiary on the spine slices (2026-12-29)
+`spine_slice_hiary_cubic.py`. Cubic evaluator constraints taken from `3-10_cubic_balance.md` (not re-derived from Hiary Thm 2.2): quartic remainder <= 1, cubic range Q3 <= K (terms per block),
+precomputation Q3^4 <= N^{3/10}. On the (A,n) slices, N = 1e12..1e18:
+total terms 2.2e4 .. 3.8e6; blocks if a polylog cubic evaluator had no Q3 constraint 1.0e4 .. 1.7e6; blocks with Q3 <= K 1.3e4 .. 2.7e6 (Q3 <= N^{3/40} not binding).
+Local exponents: terms 0.382, 0.372, 0.366; cubic-polylog 0.376, 0.368, 0.362; Hiary with Q3<=K 0.394, 0.385, 0.377.
+Compression vs direct summation only ~1.4x at 1e18 and the block exponent is not below the direct one: consistent with the notes' 5/14 for cubic FL pushed to the diagonal.
