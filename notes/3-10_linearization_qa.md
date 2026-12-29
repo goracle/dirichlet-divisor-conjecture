@@ -47,3 +47,11 @@ Reciprocity (B-process) maps the quadratic phase to another quadratic with 1/alp
 - Q1 = Sladkey hull method: 1/3, tight for lines. New: polylog exact degree-2 counting would give 1/4 (impossible to expect).
 - Q2 = harmonic EM: parabola 5/14. Needs polylog degree-6 phase sums for 3/10 (target lemma T6 in the roadmap).
 - Nothing here beats the table-based 9/28 (Li).
+
+## Addendum: do the cut cells with w >= p aggregate? (measured 2026-12-29)
+Script `old_notes/correction_region_scripts/offs_wp_split.c` (offs.c plus a w/p bucket tally; D-frontier cut cells, window H=N^{2/5}).
+Share of band mass (points in cut cells) by w/p, N = 1e10 / 1e12 / 1e14:
+w/p < 1: 14.6% / 15.1% / 14.0%; [1,2): 14.3 / 14.4 / 15.0; [2,4): 22.7 / 19.8 / 19.4; [4,16): 33.8 / 36.3 / 34.9; >= 16: 14.6 / 14.5 / 16.7.
+So w >= p cells carry ~86% of the mass (about 72% of the cells), and the w < p share does not decay with N. The arithmetic membership
+count C_p is multiplicative only; even for w >= p this removes the congruence work, not the geometric per-cell band sum, and a
+constant 14% remainder leaves the N^{2/15} deficit untouched. No exponent gain.
