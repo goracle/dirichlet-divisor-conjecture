@@ -391,3 +391,12 @@ Model: cost exponent (in M, N=M^E) = max(box, queries); box = L + Σ_{i≥2} max
 - Insensitive to the size assumptions: shifting every |Δ^i φ| exponent by c∈[−1,1] moves w only within 0.318–0.3235 (E*=11.0–11.33). Max degree 5, 7 or 13 gives identical E*.
 - Binding term is the query count M^{4−L}: query exponent 3.5 → E*=10.20, w=0.3040; 4.5 → w=0.336. Each −0.5 in the query exponent ≈ −0.017 in w; w=0.3 needs about M^{3.4} queries instead of M^4.
 - Unmodelled/untested: single block length L for the whole table (a multi-level or per-degree choice could lower the box); sizes measured at one (s,j) point; interpolation order/log factors; M^4 triple count assumes no sharing between (n,j,k). So 9/28 is forced by this model, and by the M^4 query count, not by the cap estimates; the query count is the lever.
+
+### Sharing across j,k: the query phase is the dual product phase; 2D (h,m) blocking priced
+
+- Exact form of the binomial-family query: phase q_j G_n(k) = 2√(N h_j)(√(n+k)−√n) with m=n+k, i.e. e(2√(N h m))·e(−2√(N h n)): a function of the product h·m (dual hyperbola box), times a prefactor depending on (h,n). The M^4 queries are the (h, m-block) pairs with h,m~M², i.e. the distinct values of r=hm~M^4 (the dual shell x=4/E). Hence the query count M^4 is the dual shell size and the model reproduces the hyperbola-split ladder.
+- (n,j) pairs (M^3) map to only ≲3M² distinct integers h_j≈n(1+j/M)²; sharing in j is therefore sharing in h of an integer-indexed family, nothing algebraic beyond that.
+- Within fixed h, windows [n,n+M) are differences of the cumulative sum G(h;m): the number of distinct breakpoints is the same M²/L per h.
+- Joint blocking of h and m (2D block L1×L2): Newton coefficients Δ_x^pΔ_y^qφ have size M^{E/2+2−2(p+q)} (same as 1D with i=p+q), cells_{pq}=L1^pL2^q·min(1,size), queries M^{4−ℓ1−ℓ2}. Box adds all mixed monomials. Optimizing (ℓ1,ℓ2) (scratchpad b2.py): the optimum sits at ℓ1=0, ℓ2≈0.4, i.e. the existing 1D blocking; 2D E*=11.25 (grid resolution) vs 1D 11.205; w=0.3222 vs 0.3215. No gain: the extra mixed-monomial box costs as much as the saved queries.
+- Level sets of h·m are exact phase-constant (first-order term vanishes along u=−v), but summing along them gives the divisor-restricted weight d_R(r), which is not smooth, so no table applies.
+- Not checked: whether the prefactor e(−2√(N h n)) allows h-blocking (it can only add cost); per-degree block lengths remain open.
