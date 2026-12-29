@@ -73,3 +73,12 @@ Per cut cell (D-frontier, window N^{2/5}), band points vs convex-hull vertices o
 Growth exponents (rough, polylog contaminated): pts ~ N^0.22, verts ~ N^0.14, so compression ~ N^0.08. Required: N^{1/10} for the 3/10 budget (N^{2/5} cut points in N^{3/10} time; equivalently N^{2/15} points per cell in N^{1/30}), N^{2/15} only for the 4/15 budget. The gap (0.08 vs 0.10) is within polylog/finite-N error: inconclusive.
 Min lattice width over small directions at N=1e12 is ~238 against ~515 points: no thin direction to exploit.
 Conclusion (corrected): hull-walk compresses about N^0.08 against N^0.10 needed for 3/10; close, but not distinguishable at N<=1e14. Group sampling cannot beat the invariant either way.
+
+## Addendum: one-sided hull per cut cell to N=1e20 (2026-12-29)
+`cell_hull_fast.c` (lower hull of lattice points just above the n1 and n0 curves inside each cell; points = band points).
+N: cells / mean pts / mean hull vertices per curve / total hull vertices (both curves):
+1e10: 180 / 218 / 18.8 / 6.8e3; 1e12: 524 / 606 / 36.2 / 3.8e4; 1e14: 1488 / 1631 / 69.3 / 2.06e5; 1e16: 4175 / 4279 / 131.3 / 1.10e6;
+1e18: 11601 / 11090 / 247.2 / 5.74e6; 1e20: 31935 / 28465 / 463.1 / 2.96e7.
+Total hull vertices / N^{1/3}: 3.14, 3.80, 4.44, 5.09, 5.74, 6.37: linear in ln N (+0.65 per two decades), i.e. N^{1/3} ln N. totV/N^{0.3} grows 6.8 -> 29.6.
+Local exponent of total vertices per two decades: 0.3745, 0.367, 0.363, 0.359, 0.356 -> 1/3. Compression (pts / total vertices) local exponent 0.079 -> 0.068 -> 1/15.
+So hull-walking compresses by N^{1/15} asymptotically (N^{2/5} cut points over N^{1/3} work), not the N^{1/10} needed for 3/10. This supersedes the "inconclusive" 0.08-vs-0.10 remark above.
