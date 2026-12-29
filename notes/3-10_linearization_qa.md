@@ -55,3 +55,8 @@ w/p < 1: 14.6% / 15.1% / 14.0%; [1,2): 14.3 / 14.4 / 15.0; [2,4): 22.7 / 19.8 / 
 So w >= p cells carry ~86% of the mass (about 72% of the cells), and the w < p share does not decay with N. The arithmetic membership
 count C_p is multiplicative only; even for w >= p this removes the congruence work, not the geometric per-cell band sum, and a
 constant 14% remainder leaves the N^{2/15} deficit untouched. No exponent gain.
+
+Why the w < p share is stable: w ~ sqrt(n)/D^{3/2} and D ~ P = N^{1/5}, so w/p ~ (P/D)^{3/2} (P/p) depends only on the ratios D/P and p/P,
+which are N-free (the Farey measure in units of P). The 14-15% is a fixed Farey-geometry fraction, not a finite-N effect.
+By omega(p) (N=1e16): fraction of mass with w<p is 14.2 / 13.0 / 13.8 / 16.6% for omega = 1,2,3,4 (cells 278/1544/1921/432; mass 7.5/37.4/44.9/10.2%).
+No prime-factor class is rich in w<p cells. Script: `offs_wp_omega.c`.
