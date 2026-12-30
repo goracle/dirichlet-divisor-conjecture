@@ -132,3 +132,8 @@ Reading: hull walk pays ~L per block for the sliver; dual sum sees sqrt(L) size 
 `block_quadratic_residual.py`: S=sum e(N/m) over a block of length L vs S_quad (phase replaced by its degree-2 Taylor poly at block centre; that sum is polylog-evaluable).
 L<=1000: error ~0. L=3000: rms err 1.4 vs |S|~25 (6%). L=1e4: err ~ |S| (cubic term matters). L>=2e4: err 1.1-1.4x|S|.
 Threshold L* ~ N^{1/3} (cubic phase N L^3/(8m^4) ~ 1 cycle at m~sqrt N). |S| ~ sqrt(L) to ~L^{0.6}: the quadratic model captures the block until L~N^{1/3}, then the cubic part is the whole answer.
+
+## Addendum: oscillatory hull recovery test (GPT proposal), N=1e12, 1e5 columns near x=1e6
+`hull_oscillatory_resolution.py`: true hull V=651. Column ambiguous at harmonic cutoff H if dist(f,Z)<1/H. Violators = ambiguous columns whose point lies below the hull of resolved columns.
+H=4..65536: ambiguous 50235/12645/3250/874/233/67/24/13; ambiguous hull vertices 650/649/648/354/95/25/7/5; violators 24831/6196/1531/402/95/24/6/4.
+Unresolved set collapses onto hull vertices (violators ~ ambiguous hull vertices) but only once H>~1e3, costing >= H harmonics >= V; at H=1024 still 95 of 651 corners unresolved. No compression: hull corners ARE the near-integer columns, so resolving them costs their own count.
