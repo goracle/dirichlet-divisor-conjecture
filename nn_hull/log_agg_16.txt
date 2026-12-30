@@ -1,0 +1,10 @@
+sizes [64, 1024, 1024, 1024, 1024, 256]
+adapter: Intel(R) Iris(R) Xe Graphics (RPL-P)
+ep 0 step 100/292 train_ce 7.576 bits  lr 1.00e-3  15s
+ep 0 step 200/292 train_ce 7.267 bits  lr 1.75e-3  32s
+ep 1 step 100/292 train_ce 6.884 bits  lr 1.16e-3  63s
+ep 1 step 200/292 train_ce 6.805 bits  lr 8.08e-4  78s
+ep 2 step 100/292 train_ce 6.744 bits  lr 2.28e-4  108s
+ep 2 step 200/292 train_ce 6.689 bits  lr 5.39e-5  124s
+agg16 H=1024 L=3 epochs=3: e20 test CE 6.696 bits/corner, exact next-edge acc 0.0781  (143s)
+agg16 H=1024 L=3 epochs=3: e21 test CE 6.688 bits/corner, exact next-edge acc 0.0802  (148s)

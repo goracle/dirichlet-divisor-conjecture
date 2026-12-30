@@ -30,5 +30,16 @@ Exact (a,b) code j corners ahead, tested at e20 / e21: j=1 83% / 79%, j=2 52% / 
 Joint exactness of whole blocks (all offsets right at once, e21): 2 corners 43%, 3 corners 20%, 4 corners 8%, checkpoints {1,2,3,4,6,8} 0.85%. Errors are positively correlated (joint above the independent product), but exact blocks beyond 2 to 3 corners essentially never happen.
 Reading: the compact state carries information about only the next 1 to 2 corners; beyond that the arithmetic of N must be consulted again. This is the evidence against exact block jumps from a learned compact state.
 
+## Block aggregate: sawtooth sum S(v0,g) = sum_{j<g} psi(N/(v0+j)) (N < 9.2e18, v0 in [0.5,1] sqrt N)
+Target binned into 256 equal-count bins (blind guess = 8 bits). Information gained, in bits, on held-out blocks and on larger unseen N (5e18..9e18):
+| g | local Taylor data of N/v only | + continued-fraction structure of the slope (quotients, convergent denominators relative to g, offset of alpha in each convergent lattice) |
+|---|---|---|
+| 4 | 6.0 | 6.0 |
+| 16 | 1.3 | 3.3 |
+| 64 | 0.49 | 1.66 |
+| 256 | 0.27 | 1.35 |
+| 1024 | 0.20 | 1.0 |
+Reading: the block sum is not learnable from raw slope and offset, but adding the Euclidean (continued-fraction) structure of the slope multiplies the information by 3 to 5 at every block length, and the decay with g becomes slow. This is the structure the analytic reciprocity recursion uses. Still far from the accuracy needed (the count needs absolute error well below 1; a 1-bit gain at g=1024 leaves error of order the standard deviation of S, about 10). Not yet tried: Ostrowski digits of alpha, the quadratic term beta j^2 through the recursion, Fourier-side targets e(hS), regression instead of bins, longer training.
+
 ## Verdict
 Predictability: yes, strongly, from compact state plus exact local arithmetic. Compressibility: constant rate, residual 0.5 bits/corner without lookahead, 0.15 with, so information grows like the corner count. Fast evaluation by composing transition operators: not shown; the (a,b) sequence is not periodic or grammar-like at the measured depth. Nothing here supports an exponent below 1/3, and the 9/28 route stays the dual-sum/table machinery.
