@@ -1,0 +1,24 @@
+sizes [64, 1024, 1024, 1024, 1024, 1024, 512]
+adapter: Intel(R) Iris(R) Xe Graphics (RPL-P)
+ep 0 step 100/535 train_ce 4.778 bits  lr 1.00e-3  22s
+ep 0 step 200/535 train_ce 4.098 bits  lr 1.96e-3  44s
+ep 0 step 300/535 train_ce 3.818 bits  lr 1.90e-3  65s
+ep 0 step 400/535 train_ce 3.621 bits  lr 1.83e-3  86s
+ep 0 step 500/535 train_ce 3.475 bits  lr 1.74e-3  107s
+ep 1 step 100/535 train_ce 3.323 bits  lr 1.60e-3  138s
+ep 1 step 200/535 train_ce 3.279 bits  lr 1.47e-3  160s
+ep 1 step 300/535 train_ce 3.250 bits  lr 1.34e-3  181s
+ep 1 step 400/535 train_ce 3.163 bits  lr 1.20e-3  204s
+ep 1 step 500/535 train_ce 3.169 bits  lr 1.05e-3  225s
+ep 2 step 100/535 train_ce 3.079 bits  lr 8.54e-4  254s
+ep 2 step 200/535 train_ce 3.107 bits  lr 7.11e-4  275s
+ep 2 step 300/535 train_ce 3.045 bits  lr 5.74e-4  297s
+ep 2 step 400/535 train_ce 2.968 bits  lr 4.46e-4  318s
+ep 2 step 500/535 train_ce 2.934 bits  lr 3.30e-4  339s
+ep 3 step 100/535 train_ce 2.904 bits  lr 1.97e-4  367s
+ep 3 step 200/535 train_ce 2.873 bits  lr 1.19e-4  389s
+ep 3 step 300/535 train_ce 2.934 bits  lr 5.89e-5  410s
+ep 3 step 400/535 train_ce 2.829 bits  lr 1.96e-5  432s
+ep 3 step 500/535 train_ce 2.871 bits  lr 1.32e-6  454s
+m1s4 H=1024 L=4 epochs=4: e20 test CE 2.960 bits/corner, exact next-edge acc 0.3256  (468s)
+m1s4 H=1024 L=4 epochs=4: e21 test CE 2.991 bits/corner, exact next-edge acc 0.3218  (475s)

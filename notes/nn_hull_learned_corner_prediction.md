@@ -25,5 +25,10 @@ Miss rate grows from e20 to e21 in every row with the gap features (14.7 -> 18.7
 - To reach 9/28 one needs a block predictor resolving about N^{1/3 - 9/28} = N^{1/84} corners per unit of verified work. At N = 1e21 that is 1.8 (1.45 at 1e14), comparable to the ln N factor and to constants: exponents 1/3 and 9/28 cannot be told apart empirically on N <= 1e21.
 - If misses were independent, a block of m corners is exact with probability p^m; with p = 0.95 (best model) m = 8 gives 0.66. No multi-corner block predictor was trained here.
 
+## Block prediction from compact state (state = last 12 codes + gap + scale; one network per offset j, trained on N <= 1e19, 4 epochs)
+Exact (a,b) code j corners ahead, tested at e20 / e21: j=1 83% / 79%, j=2 52% / 51%, j=3 38% / 38%, j=4 33% / 32%, j=6 26% / 26%, j=8 22% / 22% (marginal baseline 13%). Cross-entropy rises from 0.76 bits (j=1) to 3.95 bits (j=8), i.e. toward the unconditional 5.5 bits.
+Joint exactness of whole blocks (all offsets right at once, e21): 2 corners 43%, 3 corners 20%, 4 corners 8%, checkpoints {1,2,3,4,6,8} 0.85%. Errors are positively correlated (joint above the independent product), but exact blocks beyond 2 to 3 corners essentially never happen.
+Reading: the compact state carries information about only the next 1 to 2 corners; beyond that the arithmetic of N must be consulted again. This is the evidence against exact block jumps from a learned compact state.
+
 ## Verdict
 Predictability: yes, strongly, from compact state plus exact local arithmetic. Compressibility: constant rate, residual 0.5 bits/corner without lookahead, 0.15 with, so information grows like the corner count. Fast evaluation by composing transition operators: not shown; the (a,b) sequence is not periodic or grammar-like at the measured depth. Nothing here supports an exponent below 1/3, and the 9/28 route stays the dual-sum/table machinery.
