@@ -25,3 +25,7 @@ codegen-units = 1
 [[bin]]
 name = "gpubench"
 path = "src/bin/gpubench.rs"
+
+[[bin]]
+name = "gputrain"
+path = "src/bin/gputrain.rs"
