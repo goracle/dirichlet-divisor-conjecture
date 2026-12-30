@@ -143,3 +143,6 @@ Unresolved set collapses onto hull vertices (violators ~ ambiguous hull vertices
 
 ## Addendum: fit of a next-edge predictor (N=1e12; train x in [1e6,3e6), test x in [4e6,6e6))
 `hull_edge_predictor_fit.py`: symbol = (a,b,g) with next primitive edge = a*e_i + b*e_{i-1}, multiplicity g (523 distinct symbols in a 1e6-column arc; ~77% have integer a,b). Held-out hit rate (top-1/5/20): order-0 9.6/25/52%; order-1 (659 contexts) 20/55/77%; order-2 (2460 contexts) 19/44/51% (sparse). In-sample H(next|prev)=3.1 bits vs H0=6.8 is mostly estimator bias. So the previous edge doubles top-1 accuracy but the sequence is far from predictable from edge history alone; exact prediction needs the geometric state (position vs curve) = the arithmetic itself.
+
+## Addendum: ML fit of next hull-edge length from cheap local state (N=1e12; train x in [1e6,4e6), test x in [4e6,7e6))
+`hull_edge_nn_fit.py`: target log(next dx). Features: previous two edges, gap d of current corner to the curve, sagitta scales sqrt(2d/kappa), sqrt(2(1-d)/kappa), slope. rms log error: predict-train-mean 1.08; prev dx 0.67; GBM prev edges 0.61; +gap 0.58; +all 0.67. Exact-dx hit <=0.2%; within 10%: 15-16% at best. MLP 64x64 diverged on test (feature range shift; not informative). No cheap local state predicts the next corner beyond a ~1.8x factor; exact prediction needs the arithmetic.
