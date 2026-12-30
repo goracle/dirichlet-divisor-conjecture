@@ -1,0 +1,1 @@
+fraw1024_4 features 70 target second moments [0.563 0.55  0.575 0.497 0.587 0.535 0.497 0.51  0.095]

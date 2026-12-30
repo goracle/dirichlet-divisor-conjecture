@@ -1,7 +1,7 @@
 # Fourier-side block targets: T_h = g^{-1/2} sum_{j<g} e(h N/(v0+j)), h=1..H (Re,Im), plus S = g^{-1/2} sum psi(N/(v0+j)).
 # Features: local Taylor data + continued-fraction structure of the slope + quadratic-term scales beta*q_k^2.
 import numpy as np, sys, json
-g=int(sys.argv[1]); B=int(sys.argv[2]); H=4; K=2*H+1
+g=int(sys.argv[1]); B=int(sys.argv[2]); H=4; K=2*H+1; SEED=int(sys.argv[3]) if len(sys.argv)>3 else 0; RAW=len(sys.argv)>3
 def make(n,Nlo,Nhi,seed):
     r=np.random.default_rng(seed)
     N=(10**r.uniform(np.log10(Nlo),np.log10(Nhi),n)).astype(np.int64)
@@ -22,11 +22,13 @@ def make(n,Nlo,Nhi,seed):
     F=np.stack(F,1).astype(np.float32)
     Y=np.concatenate([T.real,T.imag,(S)[:,None]],1)/np.sqrt(g)
     return F,Y.astype(np.float32)
-Ftr,Ytr=make(B,1e16,4e18,1); Fe20,Ye20=make(200000,5e18,9e18,2); Fe21,Ye21=make(200000,1e16,4e18,3)
+NT=int(sys.argv[4]) if len(sys.argv)>4 else 200000
+Ftr,Ytr=make(B,1e16,4e18,1+10*SEED); Fe20,Ye20=make(NT,5e18,9e18,2+10*SEED); Fe21,Ye21=make(NT,1e16,4e18,3+10*SEED)
 mu=Ftr.mean(0); sd=Ftr.std(0)+1e-6; FP=128; V=64
+if RAW: mu=np.zeros(Ftr.shape[1],np.float32); sd=np.ones(Ftr.shape[1],np.float32)
 def padx(F): o=np.zeros((len(F),FP),np.float32); o[:,:F.shape[1]]=(F-mu)/sd; return o
 def padt(Y): o=np.zeros((len(Y),V),np.float32); o[:,:K]=Y; return o
-tag=f"four{g}"
+tag=f"four{g}" if not RAW else f"fraw{g}_{SEED}"
 for name,F,Y in (("train",Ftr,Ytr),("e20",Fe20,Ye20),("e21",Fe21,Ye21)):
     n=len(F)//4096*4096; padx(F[:n]).tofile(f"data/{tag}_{name}_x.bin"); padt(Y[:n]).tofile(f"data/{tag}_{name}_t.bin"); np.zeros(n,np.uint32).tofile(f"data/{tag}_{name}_y.bin")
 json.dump({"mode":98,"Fp":FP,"V":V,"sets":{}},open(f"data/{tag}_meta.json","w"))

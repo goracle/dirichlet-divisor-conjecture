@@ -50,6 +50,8 @@ Targets T_h = g^{-1/2} sum_{j<g} e(h N/(v0+j)), h=1..4 (Re, Im) and the sawtooth
 | 256 | 0.8M | 0.892 | 0.896 |
 | 1024 | 0.6M | 0.404 | 0.404 |
 Unlike the binned sawtooth sum (previous section) the exponential sums are learned well, and identically on larger N. R^2 0.99 still means about 10% relative error per block, and g = 1024 is data- and capacity-limited (fewest training blocks, hardest function).
+g = 1024 with 3.0M training blocks, lr 5e-4, 1024x(3+1) MLP, 6 epochs: R^2 0.908 (unseen N) / 0.915 (unseen blocks). The earlier 0.40 was data and optimisation limited (a 5-hidden-layer lr 2e-3 run diverged to R^2 0). Heavy-tailed targets: |T_h|/sqrt(g) reaches sqrt(g) when the local phase is nearly constant, and these blocks dominate the MSE.
+Cost reality: one network evaluation is ~1e7 flops, a direct block sum at g=1024 about 5e3 flops, so at these N the network is ~2000x slower than summing the block; it only wins asymptotically if accuracy holds up to g >~ 1e7 (N^{1/6} = 1e7 at N = 1e42).
 Block length needed: the column range is ~ sqrt N, so a block length g gives sqrt(N)/g blocks. g = N^{1/6} reproduces the N^{1/3} baseline (g ~ 1e3 at N = 1e18, exactly the hardest case above); 9/28 needs g = N^{5/28} (about 1.6e3 at N = 1e18), i.e. the same g scale, so what matters is exactness at g ~ 1e3 to 1e4, not growth in g that these N can resolve.
 
 ## Verdict
