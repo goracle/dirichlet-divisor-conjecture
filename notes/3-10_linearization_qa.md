@@ -140,3 +140,6 @@ Unresolved set collapses onto hull vertices (violators ~ ambiguous hull vertices
 
 ## Addendum: is the hull walk's edge sequence a plain Gauss-Kuzmin chain? (N=1e12, 1e6 columns near x=1e6)
 `hull_edge_chain_stats.py`: 4765 corners. Edge multiplicity g: P(1)=.571,P(2)=.166,P(3)=.078,P(>=4)=.185 vs Gauss-Kuzmin .415,.170,.093,.322 (not GK: g=1 over-represented, tail thinner). det of consecutive primitive edges: 1 for 3491/4763 (73%), 2:588, 3:303, 4:128, ... (curvature breaks the pure Klein-sail det=1). lag-1 corr of log g = -0.19, lag-2 = -0.03: real short-range anticorrelation. Structure exists; whether it is exploitable is untested.
+
+## Addendum: fit of a next-edge predictor (N=1e12; train x in [1e6,3e6), test x in [4e6,6e6))
+`hull_edge_predictor_fit.py`: symbol = (a,b,g) with next primitive edge = a*e_i + b*e_{i-1}, multiplicity g (523 distinct symbols in a 1e6-column arc; ~77% have integer a,b). Held-out hit rate (top-1/5/20): order-0 9.6/25/52%; order-1 (659 contexts) 20/55/77%; order-2 (2460 contexts) 19/44/51% (sparse). In-sample H(next|prev)=3.1 bits vs H0=6.8 is mostly estimator bias. So the previous edge doubles top-1 accuracy but the sequence is far from predictable from edge history alone; exact prediction needs the geometric state (position vs curve) = the arithmetic itself.
