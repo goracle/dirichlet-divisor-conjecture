@@ -1,0 +1,1 @@
+mode 0 feats 36 train_ce 1.54 bits; test (bits/corner, top1 acc): {'e20': (1.601, np.float64(0.5365)), 'e21': (1.602, np.float64(0.5366))}; 2261s

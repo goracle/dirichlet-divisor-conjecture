@@ -13,7 +13,15 @@ path = "src/bin/hullgen.rs"
 [dependencies]
 rayon = "1.10"
 
+wgpu = "24"
+pollster = "0.4"
+bytemuck = "1"
+
 [profile.release]
 opt-level = 3
 lto = true
 codegen-units = 1
+
+[[bin]]
+name = "gpubench"
+path = "src/bin/gpubench.rs"
