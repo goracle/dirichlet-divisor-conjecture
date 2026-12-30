@@ -110,6 +110,7 @@ const CE: &str = r#"
 struct P { rows: u32, v: u32, train: u32, pad: u32 };
 @group(0) @binding(4) var<uniform> p: P;
 var<workgroup> red: array<f32, 128>;
+var<workgroup> redu: array<u32, 128>;
 @compute @workgroup_size(128)
 fn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_id) l: vec3<u32>) {
   let row = wg.x; let base = row * p.v; let t = l.x;
@@ -130,7 +131,12 @@ fn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_id) l: v
       dz[base + j] = pj / f32(p.rows);
     }
   }
-  if (t == 0u) { let ll = logits[base + lab]; rowout[2u*row] = lse - ll; rowout[2u*row+1u] = select(0.0, 1.0, ll >= m); }
+  var am = 0xffffffffu;
+  for (var j = t; j < p.v; j += 128u) { if (logits[base + j] >= m) { am = min(am, j); } }
+  redu[t] = am; workgroupBarrier();
+  for (var s = 64u; s > 0u; s >>= 1u) { if (t < s) { redu[t] = min(redu[t], redu[t+s]); } workgroupBarrier(); }
+  if (t == 0u) { rowout[3u*row+2u] = bitcast<f32>(redu[0]); }
+  if (t == 0u) { let ll = logits[base + lab]; rowout[3u*row] = lse - ll; rowout[3u*row+1u] = select(0.0, 1.0, ll >= m); }
 }
 "#;
 
@@ -222,7 +228,7 @@ fn build(g: &Gpu, sizes: &[usize], bsz: usize, winit: &[Vec<f32>]) -> Net {
         cs: g.pipeline(COLSUM), ce: g.pipeline(CE), ad: g.pipeline(ADAM) };
     let nl = sizes.len() - 1;
     let (b, v) = (bsz, *sizes.last().unwrap());
-    let x = g.buf(b * sizes[0]); let labels = g.buf(b); let rowout = g.buf(2 * b);
+    let x = g.buf(b * sizes[0]); let labels = g.buf(b); let rowout = g.buf(3 * b);
     let mut keep: Vec<wgpu::Buffer> = vec![];
     let mut w = vec![]; let mut bias = vec![]; let mut dw = vec![]; let mut db = vec![];
     let (mut mw, mut vw, mut mb, mut vb) = (vec![], vec![], vec![], vec![]);
@@ -327,29 +333,30 @@ fn step(g: &Gpu, net: &Net, lr: f32, wd: f32, t: u32) {
     let mut ops: Vec<&Op> = net.fwd.iter().collect(); ops.push(&net.ce_train); ops.extend(net.bwd.iter()); ops.extend(net.adam.iter());
     g.run(&ops);
 }
-fn eval_batch(g: &Gpu, net: &Net, x: &[f32], y: &[u32]) -> (f64, f64) {
+fn eval_batch(g: &Gpu, net: &Net, x: &[f32], y: &[u32], preds: &mut Vec<u32>) -> (f64, f64) {
     set_batch(g, net, x, y);
     let mut ops: Vec<&Op> = net.fwd.iter().collect(); ops.push(&net.ce_eval); g.run(&ops);
-    let r = g.read(&net.rowout, 2 * net.bsz);
-    (r.iter().step_by(2).map(|&v| v as f64).sum(), r.iter().skip(1).step_by(2).map(|&v| v as f64).sum())
+    let r = g.read(&net.rowout, 3 * net.bsz);
+    preds.extend(r.iter().skip(2).step_by(3).map(|&v| v.to_bits()));
+    (r.iter().step_by(3).map(|&v| v as f64).sum(), r.iter().skip(1).step_by(3).map(|&v| v as f64).sum())
 }
-fn eval_set(g: &Gpu, net: &Net, xs: &[f32], ys: &[u32], fp: usize) -> (f64, f64) {
+fn eval_set(g: &Gpu, net: &Net, xs: &[f32], ys: &[u32], fp: usize, preds: &mut Vec<u32>) -> (f64, f64) {
     let b = net.bsz; let n = ys.len() / b * b; let (mut l, mut c) = (0.0, 0.0);
-    for i in (0..n).step_by(b) { let (a, d) = eval_batch(g, net, &xs[i * fp..(i + b) * fp], &ys[i..i + b]); l += a; c += d; }
+    for i in (0..n).step_by(b) { let (a, d) = eval_batch(g, net, &xs[i * fp..(i + b) * fp], &ys[i..i + b], preds); l += a; c += d; }
     (l / n as f64 / std::f64::consts::LN_2, c / n as f64)
 }
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args[1] == "gradcheck" { return gradcheck(); }
-    let mode: u32 = args[1].parse().unwrap(); let h: usize = args[2].parse().unwrap(); let nh: usize = args[3].parse().unwrap(); let epochs: usize = args[4].parse().unwrap();
+    let mode: u32 = args[1].parse().unwrap(); let tag = args.get(7).cloned().unwrap_or(format!("m{mode}")); let h: usize = args[2].parse().unwrap(); let nh: usize = args[3].parse().unwrap(); let epochs: usize = args[4].parse().unwrap();
     let bsz: usize = args.get(5).map(|s| s.parse().unwrap()).unwrap_or(4096); let lr0: f32 = args.get(6).map(|s| s.parse().unwrap()).unwrap_or(2e-3);
-    let meta: serde_free::Meta = serde_free::load(&format!("data/m{mode}_meta.json"));
+    let meta: serde_free::Meta = serde_free::load(&format!("data/{tag}_meta.json"));
     let fp = meta.fp; let v = meta.v;
     let mut sizes = vec![fp]; sizes.extend(std::iter::repeat(h).take(nh + 1)); sizes.push(v);
     eprintln!("sizes {:?}", sizes);
     let g = Gpu::new(); let net = build(&g, &sizes, bsz, &init_w(&sizes, 12345));
-    let xs = read_f32(&format!("data/m{mode}_train_x.bin")); let ys = read_u32(&format!("data/m{mode}_train_y.bin"));
+    let xs = read_f32(&format!("data/{tag}_train_x.bin")); let ys = read_u32(&format!("data/{tag}_train_y.bin"));
     let ntr = ys.len(); let spe = ntr / bsz; let total = (epochs * spe) as f32;
     let mut order: Vec<usize> = (0..spe).collect(); let mut rng = Rng(777);
     let (mut bx, mut by) = (vec![0f32; bsz * fp], vec![0u32; bsz]); let mut t = 0u32; let t0 = std::time::Instant::now();
@@ -362,15 +369,16 @@ fn main() {
             set_batch(&g, &net, &bx, &by); t += 1;
             let prog = t as f32 / total; let lr = if t < 200 { lr0 * t as f32 / 200.0 } else { lr0 * 0.5 * (1.0 + (std::f32::consts::PI * prog).cos()) };
             step(&g, &net, lr, 1e-4, t);
-            if si % 100 == 99 { let r = g.read(&net.rowout, 2 * bsz); lsum = r.iter().step_by(2).map(|&x| x as f64).sum::<f64>() / bsz as f64 / std::f64::consts::LN_2;
+            if si % 100 == 99 { let r = g.read(&net.rowout, 3 * bsz); lsum = r.iter().step_by(3).map(|&x| x as f64).sum::<f64>() / bsz as f64 / std::f64::consts::LN_2;
                 eprintln!("ep {ep} step {}/{} train_ce {:.3} bits  lr {:.2e}  {:.0}s", si + 1, spe, lsum, lr, t0.elapsed().as_secs_f32()); }
         }
         let _ = lsum;
     }
     for name in ["e20", "e21"] {
-        let tx = read_f32(&format!("data/m{mode}_{name}_x.bin")); let ty = read_u32(&format!("data/m{mode}_{name}_y.bin"));
-        let (ce, acc) = eval_set(&g, &net, &tx, &ty, fp);
-        println!("mode {mode} H={h} L={nh} epochs={epochs}: {name} test CE {ce:.3} bits/corner, exact next-edge acc {acc:.4}  ({}s)", t0.elapsed().as_secs());
+        let tx = read_f32(&format!("data/{tag}_{name}_x.bin")); let ty = read_u32(&format!("data/{tag}_{name}_y.bin"));
+        let mut preds = vec![]; let (ce, acc) = eval_set(&g, &net, &tx, &ty, fp, &mut preds);
+        std::fs::write(format!("data/pred_{tag}_{name}.bin"), bytemuck::cast_slice::<u32, u8>(&preds)).unwrap();
+        println!("{tag} H={h} L={nh} epochs={epochs}: {name} test CE {ce:.3} bits/corner, exact next-edge acc {acc:.4}  ({}s)", t0.elapsed().as_secs());
     }
 }
 
@@ -411,7 +419,7 @@ fn gradcheck() {
     let g = Gpu::new(); let net = build(&g, &sizes, b, &w0);
     set_batch(&g, &net, &x, &y);
     let mut ops: Vec<&Op> = net.fwd.iter().collect(); ops.push(&net.ce_train); ops.extend(net.bwd.iter()); g.run(&ops);
-    let ro = g.read(&net.rowout, 2 * b); let gl: f64 = ro.iter().step_by(2).map(|&v| v as f64).sum();
+    let ro = g.read(&net.rowout, 3 * b); let gl: f64 = ro.iter().step_by(3).map(|&v| v as f64).sum();
     println!("loss gpu {gl:.5} cpu {loss:.5}");
     for l in 0..nl {
         let gw = g.read(&net.dw[l], sizes[l] * sizes[l + 1]); let gb = g.read(&net.db[l], sizes[l + 1]);
