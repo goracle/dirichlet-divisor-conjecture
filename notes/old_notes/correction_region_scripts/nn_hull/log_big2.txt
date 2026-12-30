@@ -1,0 +1,20 @@
+variant look= 0 train (933494, 38) hidden 1024 layers 6
+GBM baseline
+  val(N=1e18 held-out x)       rms log err 0.467 (const-baseline 0.464)  R2 -0.009  within10% 0.211  within1% 0.0220
+  val(N=1e16 held-out x)       rms log err 0.470 (const-baseline 0.466)  R2 -0.017  within10% 0.192  within1% 0.0198
+  EXTRAPOLATE N=1e14           rms log err 0.458 (const-baseline 0.608)  R2 0.431  within10% 0.178  within1% 0.0183
+  EXTRAPOLATE N=1e12           rms log err 0.492 (const-baseline 0.609)  R2 0.348  within10% 0.190  within1% 0.0201
+MLP params 6338561
+ep0 train mse 24.3908 val16 rms 0.438 time 169s
+ep1 train mse 0.1607 val16 rms 0.398 time 333s
+ep2 train mse 0.1349 val16 rms 0.360 time 499s
+ep3 train mse 0.1132 val16 rms 0.339 time 666s
+ep4 train mse 0.0934 val16 rms 0.325 time 850s
+ep5 train mse 0.0757 val16 rms 0.318 time 1030s
+ep6 train mse 0.0623 val16 rms 0.315 time 1224s
+ep7 train mse 0.0554 val16 rms 0.315 time 1407s
+MLP final
+  val(N=1e18 held-out x)       rms log err 0.315 (const-baseline 0.464)  R2 0.541  within10% 0.327  within1% 0.0359
+  val(N=1e16 held-out x)       rms log err 0.336 (const-baseline 0.466)  R2 0.480  within10% 0.293  within1% 0.0301
+  EXTRAPOLATE N=1e14           rms log err 0.430 (const-baseline 0.608)  R2 0.500  within10% 0.199  within1% 0.0200
+  EXTRAPOLATE N=1e12           rms log err 0.546 (const-baseline 0.609)  R2 0.195  within10% 0.161  within1% 0.0158

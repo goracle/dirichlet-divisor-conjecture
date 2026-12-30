@@ -146,3 +146,11 @@ Unresolved set collapses onto hull vertices (violators ~ ambiguous hull vertices
 
 ## Addendum: ML fit of next hull-edge length from cheap local state (N=1e12; train x in [1e6,4e6), test x in [4e6,7e6))
 `hull_edge_nn_fit.py`: target log(next dx). Features: previous two edges, gap d of current corner to the curve, sagitta scales sqrt(2d/kappa), sqrt(2(1-d)/kappa), slope. rms log error: predict-train-mean 1.08; prev dx 0.67; GBM prev edges 0.61; +gap 0.58; +all 0.67. Exact-dx hit <=0.2%; within 10%: 15-16% at best. MLP 64x64 diverged on test (feature range shift; not informative). No cheap local state predicts the next corner beyond a ~1.8x factor; exact prediction needs the arithmetic.
+
+## Addendum: large neural fit of next hull-edge length (scripts in correction_region_scripts/nn_hull)
+Data: lower hull of (x, floor(N/x)+1), x in [sqrtN/4, sqrtN], N=1e12..1e18 (corners 9.5k/44k/207k/960k; ~N^{1/3}). Target log(dx_next)-(1/6)ln N. Features: previous 16 edges, gap, curvature, slope, sagitta scales.
+Train N=1e16+1e18 (80% of x, 933k edges), 6.3M-param residual MLP (1024x6), 8 epochs, CPU:
+- held-out x block, N=1e18: rms log err 0.315 vs const 0.464 (R2 0.54; within10% 33%; within1% 3.6%); N=1e16: 0.336 vs 0.466 (R2 0.48).
+- extrapolation: N=1e14 0.430 (GBM 0.453, const 0.608); N=1e12 0.546 (GBM 0.469) -> signal does not transfer downward in N.
+- GBM baseline on held-out blocks R2 0.02-0.03. Small-data runs (200k edges, 2.4M params) showed no signal; 64-column residue lookahead overfit and was worse.
+Reading: real learnable structure in edge sequence given enough data, but typical miss ~37% in edge length, exact edges not predicted, and transfer across N is poor. No compression claim.
