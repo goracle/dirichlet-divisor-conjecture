@@ -1,0 +1,1 @@
+f3raw4096_3 features 120 target second moments [0.596 0.464 0.574 0.469 0.494 0.473 0.457 0.505 0.079]

@@ -1,0 +1,8 @@
+sizes [128, 1024, 1024, 1024, 1024, 64]
+adapter: Intel(R) Iris(R) Xe Graphics (RPL-P)
+ep 0 step 100/732 train_ce 8.696 bits  lr 2.50e-4  15s
+ep 0 step 200/732 train_ce 7.253 bits  lr 4.97e-4  30s
+ep 0 step 300/732 train_ce 8.960 bits  lr 4.94e-4  45s
+ep 0 step 400/732 train_ce 1.593 bits  lr 4.90e-4  61s
+ep 0 step 500/732 train_ce 9.189 bits  lr 4.84e-4  83s
+ep 0 step 600/732 train_ce 4.243 bits  lr 4.77e-4  100s

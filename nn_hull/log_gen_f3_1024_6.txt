@@ -1,0 +1,1 @@
+f3raw1024_6 features 120 target second moments [0.564 0.502 0.501 0.495 0.574 0.503 0.515 0.511 0.091]

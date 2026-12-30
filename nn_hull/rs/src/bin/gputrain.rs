@@ -400,6 +400,10 @@ fn main() {
         }
         let _ = lsum;
     }
+    if let Some(tt) = &trt { let nb = 100.min(spe); let n = nb * bsz; let mut pr = vec![];
+        let (l, _) = eval_set(&g, &net, &xs[..n * fp], &ys[..n], Some(&tt[..n * v]), fp, &mut pr);
+        let mut var = 0.0; for r_ in 0..n { for j in 0..reg_k as usize { var += (tt[r_ * v + j] as f64).powi(2); } } var /= (n * reg_k as usize) as f64;
+        let mse = l * std::f64::consts::LN_2 / reg_k as f64; println!("{tag} TRAIN-set (first {n} rows): MSE {mse:.5} vs {var:.5} -> R2 {:.4}", 1.0 - mse / var); }
     for name in ["e20", "e21"] {
         let tx = read_f32(&format!("data/{tag}_{name}_x.bin")); let ty = read_u32(&format!("data/{tag}_{name}_y.bin"));
         let tt: Option<Vec<f32>> = if reg_k > 0 { Some(read_f32(&format!("data/{tag}_{name}_t.bin"))) } else { None };
