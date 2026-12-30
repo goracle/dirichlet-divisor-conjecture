@@ -137,3 +137,6 @@ Threshold L* ~ N^{1/3} (cubic phase N L^3/(8m^4) ~ 1 cycle at m~sqrt N). |S| ~ s
 `hull_oscillatory_resolution.py`: true hull V=651. Column ambiguous at harmonic cutoff H if dist(f,Z)<1/H. Violators = ambiguous columns whose point lies below the hull of resolved columns.
 H=4..65536: ambiguous 50235/12645/3250/874/233/67/24/13; ambiguous hull vertices 650/649/648/354/95/25/7/5; violators 24831/6196/1531/402/95/24/6/4.
 Unresolved set collapses onto hull vertices (violators ~ ambiguous hull vertices) but only once H>~1e3, costing >= H harmonics >= V; at H=1024 still 95 of 651 corners unresolved. No compression: hull corners ARE the near-integer columns, so resolving them costs their own count.
+
+## Addendum: is the hull walk's edge sequence a plain Gauss-Kuzmin chain? (N=1e12, 1e6 columns near x=1e6)
+`hull_edge_chain_stats.py`: 4765 corners. Edge multiplicity g: P(1)=.571,P(2)=.166,P(3)=.078,P(>=4)=.185 vs Gauss-Kuzmin .415,.170,.093,.322 (not GK: g=1 over-represented, tail thinner). det of consecutive primitive edges: 1 for 3491/4763 (73%), 2:588, 3:303, 4:128, ... (curvature breaks the pure Klein-sail det=1). lag-1 corr of log g = -0.19, lag-2 = -0.03: real short-range anticorrelation. Structure exists; whether it is exploitable is untested.
