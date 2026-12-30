@@ -127,3 +127,8 @@ Test (N=1e12, m near sqrt N, `block_sawtooth_sums.py`): rms of S(L)=sum_{m in bl
 - L>=1000: rms ~ 0.48*sqrt(L) (extra correlation from the curve's smooth phase), still sqrt(L) scaling to L=1e5.
 - max |S| saturates ~ 440-460 for L>=1000: rare coherent stretches (near-rational slope = the long hull pieces); typical blocks are square-root-cancelling.
 Reading: hull walk pays ~L per block for the sliver; dual sum sees sqrt(L) size sums, i.e. it uses the cancellation. The gap 1/3 vs 9/28 is how much of this sqrt(L) cancellation can be evaluated (not merely bounded) with cubic-phase pieces. Not a proof, no 1/84 accounting verified.
+
+## Addendum: how much is left after removing the quadratic phase (block of N/m, N=1e12, m~1e6)
+`block_quadratic_residual.py`: S=sum e(N/m) over a block of length L vs S_quad (phase replaced by its degree-2 Taylor poly at block centre; that sum is polylog-evaluable).
+L<=1000: error ~0. L=3000: rms err 1.4 vs |S|~25 (6%). L=1e4: err ~ |S| (cubic term matters). L>=2e4: err 1.1-1.4x|S|.
+Threshold L* ~ N^{1/3} (cubic phase N L^3/(8m^4) ~ 1 cycle at m~sqrt N). |S| ~ sqrt(L) to ~L^{0.6}: the quadratic model captures the block until L~N^{1/3}, then the cubic part is the whole answer.
