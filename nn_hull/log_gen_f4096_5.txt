@@ -1,0 +1,1 @@
+fraw4096_5 features 70 target second moments [0.524 0.55  0.502 0.513 0.569 0.53  0.54  0.539 0.085]

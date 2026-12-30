@@ -1,0 +1,46 @@
+sizes [128, 1024, 1024, 1024, 1024, 64]
+adapter: Intel(R) Iris(R) Xe Graphics (RPL-P)
+ep 0 step 100/732 train_ce 8.607 bits  lr 2.50e-4  13s
+ep 0 step 200/732 train_ce 7.462 bits  lr 4.97e-4  28s
+ep 0 step 300/732 train_ce 9.353 bits  lr 4.94e-4  43s
+ep 0 step 400/732 train_ce 1.520 bits  lr 4.90e-4  58s
+ep 0 step 500/732 train_ce 9.181 bits  lr 4.84e-4  74s
+ep 0 step 600/732 train_ce 4.562 bits  lr 4.77e-4  89s
+ep 0 step 700/732 train_ce 3.812 bits  lr 4.69e-4  104s
+ep 1 step 100/732 train_ce 2.106 bits  lr 4.57e-4  124s
+ep 1 step 200/732 train_ce 4.970 bits  lr 4.46e-4  139s
+ep 1 step 300/732 train_ce 1.810 bits  lr 4.35e-4  154s
+ep 1 step 400/732 train_ce 0.985 bits  lr 4.22e-4  169s
+ep 1 step 500/732 train_ce 9.176 bits  lr 4.09e-4  184s
+ep 1 step 600/732 train_ce 5.059 bits  lr 3.95e-4  199s
+ep 1 step 700/732 train_ce 6.443 bits  lr 3.80e-4  214s
+ep 2 step 100/732 train_ce 1.463 bits  lr 3.59e-4  234s
+ep 2 step 200/732 train_ce 4.761 bits  lr 3.43e-4  249s
+ep 2 step 300/732 train_ce 9.558 bits  lr 3.26e-4  264s
+ep 2 step 400/732 train_ce 9.874 bits  lr 3.09e-4  279s
+ep 2 step 500/732 train_ce 0.537 bits  lr 2.91e-4  294s
+ep 2 step 600/732 train_ce 4.788 bits  lr 2.74e-4  309s
+ep 2 step 700/732 train_ce 3.139 bits  lr 2.56e-4  324s
+ep 3 step 100/732 train_ce 3.072 bits  lr 2.32e-4  344s
+ep 3 step 200/732 train_ce 1.907 bits  lr 2.14e-4  359s
+ep 3 step 300/732 train_ce 3.470 bits  lr 1.97e-4  374s
+ep 3 step 400/732 train_ce 3.229 bits  lr 1.79e-4  389s
+ep 3 step 500/732 train_ce 3.783 bits  lr 1.62e-4  403s
+ep 3 step 600/732 train_ce 2.673 bits  lr 1.46e-4  418s
+ep 3 step 700/732 train_ce 1.665 bits  lr 1.30e-4  433s
+ep 4 step 100/732 train_ce 1.697 bits  lr 1.10e-4  453s
+ep 4 step 200/732 train_ce 1.558 bits  lr 9.54e-5  468s
+ep 4 step 300/732 train_ce 1.519 bits  lr 8.18e-5  483s
+ep 4 step 400/732 train_ce 0.784 bits  lr 6.90e-5  498s
+ep 4 step 500/732 train_ce 4.879 bits  lr 5.71e-5  513s
+ep 4 step 600/732 train_ce 1.662 bits  lr 4.62e-5  527s
+ep 4 step 700/732 train_ce 1.246 bits  lr 3.64e-5  542s
+ep 5 step 100/732 train_ce 1.743 bits  lr 2.51e-5  562s
+ep 5 step 200/732 train_ce 2.673 bits  lr 1.79e-5  577s
+ep 5 step 300/732 train_ce 1.644 bits  lr 1.18e-5  592s
+ep 5 step 400/732 train_ce 1.677 bits  lr 7.02e-6  607s
+ep 5 step 500/732 train_ce 2.488 bits  lr 3.43e-6  622s
+ep 5 step 600/732 train_ce 1.243 bits  lr 1.11e-6  637s
+ep 5 step 700/732 train_ce 2.079 bits  lr 6.55e-8  652s
+fourX4096 e20: regression MSE 0.16297 vs target second moment 0.42213 -> R2 0.6139
+fourX4096 e21: regression MSE 0.20331 vs target second moment 0.48406 -> R2 0.5800
