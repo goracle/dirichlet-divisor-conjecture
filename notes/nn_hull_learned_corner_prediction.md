@@ -1,0 +1,29 @@
+# Learned prediction of hull-walk corners (nn_hull/)
+
+Question: can a network trained on spatial hull-walk data support an exponent below the walk's N^{1/3} ln N, in particular 9/28?
+
+## Setup
+- Data: lower hull of lattice points (x, floor(N/x)+1), x in [0.7 sqrt N, sqrt N], random N from 1e13 to 1e21, up to 400k corners per N (`nn_hull/rs`, Rust `hullgen`, byte-identical to the C version).
+- Coding: edge e_{k+1} = a p_k + b g_k in the lattice basis (p_k = primitive part of e_k, g_k with det(p_k,g_k)=1, 0<=g_k.x<p_k.x). (a,b) are small integers; the 512 most common pairs are classes. The marginal law of (a,b) is the same at every N (5.55 bits).
+- Trained on N <= 1e19 (2.2M corners), tested on N ~ 5e20 (e20) and 3e21 (e21), never seen in training.
+- Model: 5x1024 GELU MLP, softmax over 512 classes, AdamW, 6 epochs. Trained by the hand-written wgpu trainer `nn_hull/rs/src/bin/gputrain.rs` (gradients match an f64 CPU reference to 4e-7).
+
+## Results (test, extrapolated N)
+| features | CE bits/corner (e20 / e21) | exact next edge (e20 / e21) |
+|---|---|---|
+| none (marginal) | 5.55 | 13% |
+| order-2 n-gram on codes | 3.65 | - |
+| last 12 (a,b,gcd) codes | 1.58 / 1.57 | 54.3% / 54.3% |
+| + exact gap of the corner to the curve, curvature-normalised scale | 0.52 / 0.68 | 85.3% / 81.3% |
+| + feasibility heights of 48 candidate next corners (exact integer arithmetic) | 0.15 / 0.19 | 96.1% / 94.9% |
+
+Miss rate grows from e20 to e21 in every row with the gap features (14.7 -> 18.7%, 3.9 -> 5.1%): the model does not transfer perfectly to larger N.
+
+## Cost accounting
+- A per-corner predictor, however accurate, still produces and verifies every corner: cost >= (number of corners) = N^{1/3} ln N. Exponent stays 1/3 for any accuracy p < 1 or p = 1.
+- The most accurate model needs 48 exact candidate evaluations per corner as input, more than the O(log) Stern-Brocot step that finds the next corner directly. It is not competitive as an algorithm.
+- To reach 9/28 one needs a block predictor resolving about N^{1/3 - 9/28} = N^{1/84} corners per unit of verified work. At N = 1e21 that is 1.8 (1.45 at 1e14), comparable to the ln N factor and to constants: exponents 1/3 and 9/28 cannot be told apart empirically on N <= 1e21.
+- If misses were independent, a block of m corners is exact with probability p^m; with p = 0.95 (best model) m = 8 gives 0.66. No multi-corner block predictor was trained here.
+
+## Verdict
+Predictability: yes, strongly, from compact state plus exact local arithmetic. Compressibility: constant rate, residual 0.5 bits/corner without lookahead, 0.15 with, so information grows like the corner count. Fast evaluation by composing transition operators: not shown; the (a,b) sequence is not periodic or grammar-like at the measured depth. Nothing here supports an exponent below 1/3, and the 9/28 route stays the dual-sum/table machinery.

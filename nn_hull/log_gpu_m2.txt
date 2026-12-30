@@ -1,0 +1,34 @@
+sizes [128, 1024, 1024, 1024, 1024, 1024, 512]
+adapter: Intel(R) Iris(R) Xe Graphics (RPL-P)
+ep 0 step 100/536 train_ce 1.556 bits  lr 1.00e-3  21s
+ep 0 step 200/536 train_ce 1.330 bits  lr 1.98e-3  44s
+ep 0 step 300/536 train_ce 0.747 bits  lr 1.96e-3  64s
+ep 0 step 400/536 train_ce 0.635 bits  lr 1.92e-3  85s
+ep 0 step 500/536 train_ce 0.582 bits  lr 1.88e-3  106s
+ep 1 step 100/536 train_ce 0.563 bits  lr 1.81e-3  134s
+ep 1 step 200/536 train_ce 0.500 bits  lr 1.75e-3  154s
+ep 1 step 300/536 train_ce 0.463 bits  lr 1.68e-3  175s
+ep 1 step 400/536 train_ce 0.497 bits  lr 1.61e-3  196s
+ep 1 step 500/536 train_ce 0.486 bits  lr 1.53e-3  216s
+ep 2 step 100/536 train_ce 0.388 bits  lr 1.41e-3  244s
+ep 2 step 200/536 train_ce 0.366 bits  lr 1.32e-3  266s
+ep 2 step 300/536 train_ce 0.375 bits  lr 1.23e-3  287s
+ep 2 step 400/536 train_ce 0.338 bits  lr 1.13e-3  308s
+ep 2 step 500/536 train_ce 0.322 bits  lr 1.04e-3  328s
+ep 3 step 100/536 train_ce 0.285 bits  lr 9.02e-4  357s
+ep 3 step 200/536 train_ce 0.262 bits  lr 8.06e-4  377s
+ep 3 step 300/536 train_ce 0.258 bits  lr 7.11e-4  398s
+ep 3 step 400/536 train_ce 0.256 bits  lr 6.19e-4  419s
+ep 3 step 500/536 train_ce 0.227 bits  lr 5.31e-4  440s
+ep 4 step 100/536 train_ce 0.219 bits  lr 4.18e-4  469s
+ep 4 step 200/536 train_ce 0.186 bits  lr 3.41e-4  490s
+ep 4 step 300/536 train_ce 0.174 bits  lr 2.71e-4  512s
+ep 4 step 400/536 train_ce 0.179 bits  lr 2.08e-4  533s
+ep 4 step 500/536 train_ce 0.144 bits  lr 1.52e-4  554s
+ep 5 step 100/536 train_ce 0.138 bits  lr 8.93e-5  583s
+ep 5 step 200/536 train_ce 0.125 bits  lr 5.34e-5  605s
+ep 5 step 300/536 train_ce 0.119 bits  lr 2.65e-5  626s
+ep 5 step 400/536 train_ce 0.120 bits  lr 8.81e-6  649s
+ep 5 step 500/536 train_ce 0.122 bits  lr 6.18e-7  670s
+mode 2 H=1024 L=4 epochs=6: e20 test CE 0.148 bits/corner, exact next-edge acc 0.9611  (684s)
+mode 2 H=1024 L=4 epochs=6: e21 test CE 0.186 bits/corner, exact next-edge acc 0.9487  (700s)
