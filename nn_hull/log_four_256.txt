@@ -1,0 +1,8 @@
+sizes [128, 1024, 1024, 1024, 1024, 64]
+adapter: Intel(R) Iris(R) Xe Graphics (RPL-P)
+ep 0 step 100/195 train_ce 4.225 bits  lr 1.00e-3  15s
+ep 1 step 100/195 train_ce 2.880 bits  lr 1.37e-3  45s
+ep 2 step 100/195 train_ce 1.057 bits  lr 6.08e-4  75s
+ep 3 step 100/195 train_ce 0.495 bits  lr 7.23e-5  107s
+four256 e20: regression MSE 0.05035 vs target second moment 0.46804 -> R2 0.8924
+four256 e21: regression MSE 0.04871 vs target second moment 0.47030 -> R2 0.8964

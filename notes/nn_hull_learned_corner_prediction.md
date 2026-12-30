@@ -41,5 +41,16 @@ Target binned into 256 equal-count bins (blind guess = 8 bits). Information gain
 | 1024 | 0.20 | 1.0 |
 Reading: the block sum is not learnable from raw slope and offset, but adding the Euclidean (continued-fraction) structure of the slope multiplies the information by 3 to 5 at every block length, and the decay with g becomes slow. This is the structure the analytic reciprocity recursion uses. Still far from the accuracy needed (the count needs absolute error well below 1; a 1-bit gain at g=1024 leaves error of order the standard deviation of S, about 10). Not yet tried: Ostrowski digits of alpha, the quadratic term beta j^2 through the recursion, Fourier-side targets e(hS), regression instead of bins, longer training.
 
+## Fourier-side block sums (the quantity the analytic method evaluates)
+Targets T_h = g^{-1/2} sum_{j<g} e(h N/(v0+j)), h=1..4 (Re, Im) and the sawtooth sum, regressed jointly (MSE). Features: local Taylor data + continued-fraction structure of the slope (quotients, q_k/g, delta_k g, q_k alpha mod 1) + log(beta q_k^2) at each convergent scale (is the quadratic term negligible at that scale). 1024-wide x 4 hidden, 4 epochs, trained on N in [1e16, 4e18], tested on unseen blocks and on unseen larger N in [5e18, 9e18]:
+| g | train blocks | R^2 unseen N (5e18..9e18) | R^2 unseen blocks |
+|---|---|---|---|
+| 16 | 1.2M | 0.992 | 0.992 |
+| 64 | 1.2M | 0.963 | 0.965 |
+| 256 | 0.8M | 0.892 | 0.896 |
+| 1024 | 0.6M | 0.404 | 0.404 |
+Unlike the binned sawtooth sum (previous section) the exponential sums are learned well, and identically on larger N. R^2 0.99 still means about 10% relative error per block, and g = 1024 is data- and capacity-limited (fewest training blocks, hardest function).
+Block length needed: the column range is ~ sqrt N, so a block length g gives sqrt(N)/g blocks. g = N^{1/6} reproduces the N^{1/3} baseline (g ~ 1e3 at N = 1e18, exactly the hardest case above); 9/28 needs g = N^{5/28} (about 1.6e3 at N = 1e18), i.e. the same g scale, so what matters is exactness at g ~ 1e3 to 1e4, not growth in g that these N can resolve.
+
 ## Verdict
 Predictability: yes, strongly, from compact state plus exact local arithmetic. Compressibility: constant rate, residual 0.5 bits/corner without lookahead, 0.15 with, so information grows like the corner count. Fast evaluation by composing transition operators: not shown; the (a,b) sequence is not periodic or grammar-like at the measured depth. Nothing here supports an exponent below 1/3, and the 9/28 route stays the dual-sum/table machinery.
