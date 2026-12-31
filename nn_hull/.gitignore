@@ -2,3 +2,4 @@ data/
 hullgen
 __pycache__/
 rs/target/
+rs/target_stream/
