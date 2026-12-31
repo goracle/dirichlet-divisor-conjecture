@@ -237,6 +237,7 @@ struct Net {
     fwd: Vec<Op>, ce_eval: Op, ce_train: Op, mse_eval: Op, mse_train: Op, tgt: wgpu::Buffer, reg_k: u32, bwd: Vec<Op>, adam: Vec<Op>,
     adam_u: [wgpu::Buffer; 2],
     dw: Vec<wgpu::Buffer>, db: Vec<wgpu::Buffer>,
+    mom: Vec<wgpu::Buffer>, // [mw.., vw.., mb.., vb..] Adam moments, for checkpointing
     #[allow(dead_code)] keep: Vec<wgpu::Buffer>,
 }
 
@@ -322,9 +323,29 @@ fn build(g: &Gpu, sizes: &[usize], bsz: usize, winit: &[Vec<f32>], reg_k: u32) -
         adam.push(g.op(&pp.ad, &[w[l].as_entire_binding(), dw[l].as_entire_binding(), mw[l].as_entire_binding(), vw[l].as_entire_binding(), adam_u[0].as_entire_binding()], (((i * o + 255) / 256) as u32, 1, 1)));
         adam.push(g.op(&pp.ad, &[bias[l].as_entire_binding(), db[l].as_entire_binding(), mb[l].as_entire_binding(), vb[l].as_entire_binding(), adam_u[1].as_entire_binding()], (((o + 255) / 256) as u32, 1, 1)));
     }
+    let mom: Vec<wgpu::Buffer> = mw.iter().chain(vw.iter()).chain(mb.iter()).chain(vb.iter()).cloned().collect();
     for v_ in [z, a, dz, da, at, wt, mw, vw, mb, vb] { keep.extend(v_); }
     keep.push(xt);
-    Net { sizes: sizes.to_vec(), bsz, x, labels, rowout, w, b: bias, fwd, ce_eval, ce_train, mse_eval, mse_train, tgt, reg_k, bwd, adam, adam_u, dw, db, keep }
+    Net { sizes: sizes.to_vec(), bsz, x, labels, rowout, w, b: bias, fwd, ce_eval, ce_train, mse_eval, mse_train, tgt, reg_k, bwd, adam, adam_u, dw, db, mom, keep }
+}
+
+fn all_state(net: &Net) -> Vec<(&wgpu::Buffer, usize)> {
+    let nl = net.sizes.len() - 1; let mut v = vec![];
+    for l in 0..nl { v.push((&net.w[l], net.sizes[l] * net.sizes[l + 1])); }
+    for l in 0..nl { v.push((&net.b[l], net.sizes[l + 1])); }
+    for k in 0..4 { for l in 0..nl { v.push((&net.mom[k * nl + l], if k < 2 { net.sizes[l] * net.sizes[l + 1] } else { net.sizes[l + 1] })); } }
+    v
+}
+fn save_ckpt(g: &Gpu, net: &Net, path: &str, ep: u32, t: u32) {
+    let tmp = format!("{path}.tmp"); let mut f = std::fs::File::create(&tmp).unwrap();
+    use std::io::Write; f.write_all(&ep.to_le_bytes()).unwrap(); f.write_all(&t.to_le_bytes()).unwrap();
+    for (b, n) in all_state(net) { f.write_all(bytemuck::cast_slice(&g.read(b, n))).unwrap(); }
+    f.sync_all().unwrap(); std::fs::rename(tmp, path).unwrap();
+}
+fn load_ckpt(g: &Gpu, net: &Net, path: &str) -> (u32, u32) {
+    let mut f = std::fs::File::open(path).unwrap(); let mut h = [0u8; 8]; f.read_exact(&mut h).unwrap();
+    for (b, n) in all_state(net) { let mut v = vec![0f32; n]; f.read_exact(bytemuck::cast_slice_mut::<f32, u8>(&mut v)).unwrap(); g.q.write_buffer(b, 0, bytemuck::cast_slice(&v)); }
+    (u32::from_le_bytes(h[..4].try_into().unwrap()), u32::from_le_bytes(h[4..].try_into().unwrap()))
 }
 
 fn adam_params(lr: f32, wd: f32, n: u32, t: u32) -> [u8; 32] {
@@ -345,7 +366,7 @@ fn init_w(sizes: &[usize], seed: u64) -> Vec<Vec<f32>> {
         (0..sizes[l] * sizes[l + 1]).map(|_| (r.n() * sc) as f32).collect() }).collect()
 }
 
-fn read_f32(path: &str) -> Vec<f32> { let mut b = vec![]; std::fs::File::open(path).unwrap().read_to_end(&mut b).unwrap(); bytemuck::cast_slice::<u8, f32>(&b).to_vec() }
+fn read_f32(path: &str) -> Vec<f32> { let mut f = std::fs::File::open(path).unwrap(); let n = f.metadata().unwrap().len() as usize / 4; let mut v = vec![0f32; n]; f.read_exact(bytemuck::cast_slice_mut::<f32, u8>(&mut v)).unwrap(); v }
 fn read_u32(path: &str) -> Vec<u32> { let mut b = vec![]; std::fs::File::open(path).unwrap().read_to_end(&mut b).unwrap(); bytemuck::cast_slice::<u8, u32>(&b).to_vec() }
 
 fn set_tgt(g: &Gpu, net: &Net, t: &[f32]) { g.q.write_buffer(&net.tgt, 0, bytemuck::cast_slice(t)); }
@@ -381,27 +402,34 @@ fn main() {
     let mut sizes = vec![fp]; sizes.extend(std::iter::repeat(h).take(nh + 1)); sizes.push(v);
     eprintln!("sizes {:?}", sizes);
     let g = Gpu::new(); let net = build(&g, &sizes, bsz, &init_w(&sizes, 12345), reg_k);
-    let xs = read_f32(&format!("data/{tag}_train_x.bin")); let ys = read_u32(&format!("data/{tag}_train_y.bin"));
-    let trt: Option<Vec<f32>> = if reg_k > 0 { Some(read_f32(&format!("data/{tag}_train_t.bin"))) } else { None };
-    let ntr = ys.len(); let spe = ntr / bsz; let total = (epochs * spe) as f32;
+    // training data is streamed from disk (pread per batch); only the held-out sets are loaded whole
+    use std::os::unix::fs::FileExt;
+    let fx = std::fs::File::open(format!("data/{tag}_train_x.bin")).unwrap();
+    let ft = if reg_k > 0 { Some(std::fs::File::open(format!("data/{tag}_train_t.bin")).unwrap()) } else { None };
+    let ntr = std::fs::metadata(format!("data/{tag}_train_y.bin")).unwrap().len() as usize / 4; let spe = ntr / bsz; let total = (epochs * spe) as f32;
+    let (mut btt, ys) = (vec![0f32; bsz * v], vec![0u32; ntr.min(bsz * 100)]);
     let mut order: Vec<usize> = (0..spe).collect(); let mut rng = Rng(777);
     let (mut bx, mut by) = (vec![0f32; bsz * fp], vec![0u32; bsz]); let mut t = 0u32; let t0 = std::time::Instant::now();
+    let ckp = format!("data/ckpt_{tag}.bin"); let mut ep0 = 0usize;
+    if std::env::var("RESUME").is_ok() && std::path::Path::new(&ckp).exists() { let (e, tt) = load_ckpt(&g, &net, &ckp); ep0 = e as usize; t = tt; eprintln!("resumed from checkpoint: epoch {ep0}, step {t}"); }
     for ep in 0..epochs {
         for i in (1..order.len()).rev() { let j = (rng.u() * (i + 1) as f64) as usize; order.swap(i, j); }
+        if ep < ep0 { continue; }
         let mut lsum = 0.0;
         for (si, &blk) in order.iter().enumerate() {
             // batch = blk-th contiguous block of the pre-shuffled training set
-            bx.copy_from_slice(&xs[blk * bsz * fp..(blk + 1) * bsz * fp]); by.copy_from_slice(&ys[blk * bsz..(blk + 1) * bsz]);
-            set_batch(&g, &net, &bx, &by); if let Some(tt) = &trt { set_tgt(&g, &net, &tt[blk * bsz * v..(blk + 1) * bsz * v]); } t += 1;
+            fx.read_exact_at(bytemuck::cast_slice_mut::<f32, u8>(&mut bx), (blk * bsz * fp * 4) as u64).unwrap(); by.fill(0);
+            set_batch(&g, &net, &bx, &by); if let Some(f) = &ft { f.read_exact_at(bytemuck::cast_slice_mut::<f32, u8>(&mut btt), (blk * bsz * v * 4) as u64).unwrap(); set_tgt(&g, &net, &btt); } t += 1;
             let prog = t as f32 / total; let lr = if t < 200 { lr0 * t as f32 / 200.0 } else { lr0 * 0.5 * (1.0 + (std::f32::consts::PI * prog).cos()) };
             step(&g, &net, lr, 1e-4, t);
             if si % 100 == 99 { let r = g.read(&net.rowout, 3 * bsz); lsum = r.iter().step_by(3).map(|&x| x as f64).sum::<f64>() / bsz as f64 / std::f64::consts::LN_2;
                 eprintln!("ep {ep} step {}/{} train_ce {:.3} bits  lr {:.2e}  {:.0}s", si + 1, spe, lsum, lr, t0.elapsed().as_secs_f32()); }
         }
-        let _ = lsum;
+        let _ = lsum; save_ckpt(&g, &net, &ckp, (ep + 1) as u32, t);
     }
-    if let Some(tt) = &trt { let nb = 100.min(spe); let n = nb * bsz; let mut pr = vec![];
-        let (l, _) = eval_set(&g, &net, &xs[..n * fp], &ys[..n], Some(&tt[..n * v]), fp, &mut pr);
+    if let Some(f) = &ft { let nb = 100.min(spe); let n = nb * bsz; let mut pr = vec![];
+        let mut xs = vec![0f32; n * fp]; fx.read_exact_at(bytemuck::cast_slice_mut::<f32, u8>(&mut xs), 0).unwrap(); let mut tt = vec![0f32; n * v]; f.read_exact_at(bytemuck::cast_slice_mut::<f32, u8>(&mut tt), 0).unwrap();
+        let (l, _) = eval_set(&g, &net, &xs, &ys[..n], Some(&tt[..n * v]), fp, &mut pr);
         let mut var = 0.0; for r_ in 0..n { for j in 0..reg_k as usize { var += (tt[r_ * v + j] as f64).powi(2); } } var /= (n * reg_k as usize) as f64;
         let mse = l * std::f64::consts::LN_2 / reg_k as f64; println!("{tag} TRAIN-set (first {n} rows): MSE {mse:.5} vs {var:.5} -> R2 {:.4}", 1.0 - mse / var); }
     for name in ["e20", "e21"] {
