@@ -153,7 +153,7 @@ fn main(@builtin(global_invocation_id) g: vec3<u32>) {
   var s = 0.0;
   for (var j = 0u; j < p.k; j++) {
     let d = pred[row*p.v + j] - tgt[row*p.v + j]; s += d*d;
-    if (p.train == 1u) { dz[row*p.v + j] = 2.0*d/(f32(p.rows)*f32(p.k)); }
+    if (p.train == 1u) { dz[row*p.v + j] = 2.0*clamp(d, -3.0, 3.0)/(f32(p.rows)*f32(p.k)); }
   }
   rowout[3u*row] = s; rowout[3u*row+1u] = 0.0; rowout[3u*row+2u] = 0.0;
 }
