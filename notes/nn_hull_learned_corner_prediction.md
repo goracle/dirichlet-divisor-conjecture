@@ -60,3 +60,9 @@ Block length needed: the column range is ~ sqrt N, so a block length g gives sqr
 
 ## Verdict
 Predictability: yes, strongly, from compact state plus exact local arithmetic. Compressibility: constant rate, residual 0.5 bits/corner without lookahead, 0.15 with, so information grows like the corner count. Fast evaluation by composing transition operators: not shown; the (a,b) sequence is not periodic or grammar-like at the measured depth. Nothing here supports an exponent below 1/3, and the 9/28 route stays the dual-sum/table machinery.
+
+## Exactness requirement and exact-evaluator findings (current state)
+- Block targets are exactly a quadratic exponential sum (cubic phase error ~1e-11 cycles at g=16384); nn_hull/exact/proto.py evaluates one by Poisson + Fresnel, 41 terms, ~3e-6 abs error vs brute force, cost independent of g.
+- Cost models (nn_hull/rs/src/bin/exactcost.rs, measured on 20 cores): one-level scheme log_N cost 0.43 (N=1e14) -> 0.355 (1e26), falling toward 1/3; adding a Poisson-dual stage does not lower it (0.369 at 1e26). Exact smooth-block evaluation stays at the 1/3 barrier.
+- Weyl/van der Corput differencing bound (weyl.rs, g=4096): true |S|^2/g ~0 near v0~N^0.5, ~0.7 at N^0.4; bound/g is 27-4000x larger. The proven-style bound is far looser than the truth.
+- Tolerance: with independent per-block errors of rms e (in units of the T targets, rms ~0.7), the error on the full sum is e*N^(1/4). To pin Delta(N) to O(1) needs e <~ 0.5 N^(-1/4) (1.6e-5 at N=1e18), i.e. R^2 ~ 1 - 5e-10. Current best R^2 0.94 (g=4096) gives e ~0.2, error ~6e3 at N=1e18.
