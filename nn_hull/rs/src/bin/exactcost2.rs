@@ -1,5 +1,5 @@
 // Total cost of exact block evaluation over columns [A, sqrt N] with measured-style per-block cost:
-// cost(block) = 100 + 16*(p2 g^2 + qwin*g/2) term-units, qwin = max(3e-3, 8 sqrt(2 p2), 1.5 p2 g), p2 = N/v^3;
+// cost(block) = 100 + 360*max(1,2 qwin) term-units (cubic2.py: 360-node window per near Poisson term; #near terms ~ 2 qwin),
 // plus direct evaluation of columns [1,A) at 0.4 term-units/column. Validity: degree d truncation error N g^(d+1)/v^(d+2) <= 0.1.
 use rayon::prelude::*;
 fn total(n: f64, a: f64, d: i32) -> f64 {
@@ -9,13 +9,13 @@ fn total(n: f64, a: f64, d: i32) -> f64 {
         let g = gv.min(v / 2.0).max(1.0);
         let p2 = n / (v * v * v);
         let qw = 3e-3f64.max(8.0 * (2.0 * p2).sqrt()).max(1.5 * p2 * g);
-        c += 100.0 + 16.0 * (p2 * g * g + qw * g / 2.0);
+        c += 100.0 + 360.0 * (2.0 * qw).max(1.0); // block: far terms + window quadrature per near Poisson term (number of near terms ~ 2 qwin)
         v += g;
     }
     c
 }
 fn main() {
-    let ns: Vec<f64> = (12..=36).step_by(4).map(|k| 10f64.powi(k)).collect();
+    let ns: Vec<f64> = [16i32, 24, 32].into_iter().map(|k| 10f64.powi(k)).collect();
     for d in [2, 3, 4] {
         let mut prev: Option<(f64, f64)> = None;
         println!("degree d={d}");
