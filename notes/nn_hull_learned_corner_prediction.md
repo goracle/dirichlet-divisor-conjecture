@@ -2,6 +2,12 @@
 
 Question: can a network trained on spatial hull-walk data support an exponent below the walk's N^{1/3} ln N, in particular 9/28?
 
+## Summary (current state)
+1. Network: learns block sums at fixed g but not to exactness. Unseen-N R^2 0.975 (g=1024), 0.94 (g=4096, 10M blocks), 0.39/0.24 (g=16384, 4M blocks); train-test gap grows with g. Exact Delta(N) would need R^2 ~ 1-5e-10, so the network is a structure detector, not an evaluator.
+2. Exact evaluation: each block is a quadratic/cubic Weyl sum; Poisson + Fresnel (quadratic) and cubic2.py (cubic, 360-node window) give 1e-5 of sqrt(g) vs brute force at O(1) cost per block. Cost models for degree 2, 3, 4 all approach N^(1/3): the number of near-stationary Poisson terms summed over blocks is ~N/A^2, which with direct cost A gives N^(1/3) for every degree. Higher degree only shortens the block count.
+3. Typical-case structure: block-error sums grow like sqrt(B); total smoothing-layer error is 0.4 sqrt(delta) sqrt(columns), independent of g; coherent blocks (|S| > 3 sqrt(g)) occur only for v > N^(2/5), are flagged by the stationary-point rule (recall 0.87-1.00, precision 0.89-0.98), and a flag-plus-exact scheme costs ~N^(1/5) block flags. Below N^0.40 a hill-climbing adversary finds no coherent block; small-v dyadic sums are exactly Rayleigh.
+4. Gap to 9/28: the truth is ~N^(1/4) everywhere; the one-step van der Corput bound is looser than the data by 1e3 to 6e5 (relative to sqrt(V)). 9/28 is a certified worst-case bound, so it cannot be earned by fit quality (predicting Delta = 0 already passes at N^(1/4) scale). The lever is better certified bounds on the skipped small-v region, not learned prediction.
+
 ## Setup
 - Data: lower hull of lattice points (x, floor(N/x)+1), x in [0.7 sqrt N, sqrt N], random N from 1e13 to 1e21, up to 400k corners per N (`nn_hull/rs`, Rust `hullgen`, byte-identical to the C version).
 - Coding: edge e_{k+1} = a p_k + b g_k in the lattice basis (p_k = primitive part of e_k, g_k with det(p_k,g_k)=1, 0<=g_k.x<p_k.x). (a,b) are small integers; the 512 most common pairs are classes. The marginal law of (a,b) is the same at every N (5.55 bits).
