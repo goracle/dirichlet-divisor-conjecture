@@ -71,9 +71,19 @@ fn truth(n: i64, v0: i64, g: i64) -> [f64; 9] {
 }
 fn main() {
     let a: Vec<String> = std::env::args().collect();
+    if a[1] == "bench" { let g: i64 = a[2].parse().unwrap(); let cnt: u64 = a[3].parse().unwrap(); let mext: i64 = a[4].parse().unwrap(); let hs: usize = a[5].parse().unwrap();
+        let rows: Vec<(i64,i64)> = (0..cnt).map(|i| draw(9, i, 1e16, 4e18)).collect();
+        let t0 = std::time::Instant::now(); let mut acc = 0.0; for &(n, v0) in &rows { acc += main_terms(n, v0, g, mext, hs)[0]; } let tm = t0.elapsed().as_secs_f64();
+        let t1 = std::time::Instant::now(); for &(n, v0) in rows.iter().take(200) { acc += truth(n, v0, g)[0]; } let tt = t1.elapsed().as_secs_f64();
+        let mut nm = 0.0; for &(n, v0) in &rows { let v2 = (v0 as u128)*(v0 as u128); let c1 = ((n as u128) % v2) as f64 / v2 as f64; let c2 = n as f64/(v0 as f64).powi(3); nm += (g as f64*c2*2.0) + 2.0*mext as f64 + 2.0 + c1*0.0; }
+        println!("main term (h<= {hs}, M={mext}): {:.1} us/block single thread; mean Poisson terms per h ~{:.0}; direct sum g={g}: {:.1} us/block ({:.0}x); acc {acc:.1}", tm/cnt as f64*1e6, nm/cnt as f64, tt/200.0*1e6, (tt/200.0)/(tm/cnt as f64)); return; }
     let g: i64 = a[2].parse().unwrap(); let cnt: u64 = a[3].parse().unwrap(); let seed: u64 = a[4].parse().unwrap(); let mext: i64 = a[5].parse().unwrap(); let hs: usize = a[6].parse().unwrap();
     let (lo, hi) = (1e16, 4e18);
     let res: Vec<([f64;9],[f64;9])> = (0..cnt).into_par_iter().map(|i| { let (n, v0) = draw(seed, i, lo, hi); (truth(n, v0, g), main_terms(n, v0, g, mext, hs)) }).collect();
+    if a.len() > 7 { let mut bk = vec![(0.0f64,0.0f64,0u32); 12];
+        for (i, (t, m)) in res.iter().enumerate() { let (n, v0) = draw(seed, i as u64, lo, hi); let ph3 = 2.0*PI*n as f64*(g as f64).powi(3)/(v0 as f64).powi(4); let c2g2 = n as f64/(v0 as f64).powi(3)*(g as f64).powi(2); let b = if a.len() > 8 { ((c2g2.log10()+6.0).floor().max(0.0).min(11.0)) as usize } else { ((ph3.log10()+6.0).floor().max(0.0).min(11.0)) as usize };
+            for k in 0..8 { bk[b].0 += (t[k]-m[k]).powi(2); bk[b].1 += t[k]*t[k]; } bk[b].2 += 1; }
+        for (b, x) in bk.iter().enumerate() { if x.2 > 0 { println!("cubic phase 2pi N g^3/v0^4 ~1e{}: rows {} 1-R2(T) = {:.2e}", b as i32 - 6, x.2, x.0/x.1); } } return; }
     let names = ["T1re","T2re","T3re","T4re","T1im","T2im","T3im","T4im","S"];
     for k in 0..9 { let (mut e, mut m2) = (0.0, 0.0); for (t, m) in &res { e += (t[k]-m[k]).powi(2); m2 += t[k]*t[k]; } println!("{} : 1-R2 of main term = {:.3e}  (resid rms/sqrt(g) {:.3e}, target rms/sqrt(g) {:.3e})", names[k], e/m2, (e/cnt as f64).sqrt()/(g as f64).sqrt(), (m2/cnt as f64).sqrt()/(g as f64).sqrt()); }
 }
