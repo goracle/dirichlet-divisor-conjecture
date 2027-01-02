@@ -1,0 +1,59 @@
+sizes [128, 1024, 1024, 1024, 1024, 64]
+adapter: Intel(R) Iris(R) Xe Graphics (RPL-P)
+ep 0 step 100/3904 train_ce 0.965 bits  lr 1.50e-4  12s
+ep 0 step 200/3904 train_ce 8.080 bits  lr 3.00e-4  25s
+ep 0 step 300/3904 train_ce 11.391 bits  lr 3.00e-4  40s
+ep 0 step 400/3904 train_ce 3.325 bits  lr 3.00e-4  55s
+ep 0 step 500/3904 train_ce 2.886 bits  lr 3.00e-4  70s
+ep 0 step 600/3904 train_ce 15.738 bits  lr 3.00e-4  85s
+ep 0 step 700/3904 train_ce 13.482 bits  lr 3.00e-4  102s
+ep 0 step 800/3904 train_ce 6.227 bits  lr 3.00e-4  120s
+ep 0 step 900/3904 train_ce 20.532 bits  lr 3.00e-4  139s
+ep 0 step 1000/3904 train_ce 3.592 bits  lr 3.00e-4  162s
+ep 0 step 1100/3904 train_ce 19.946 bits  lr 3.00e-4  183s
+ep 0 step 1200/3904 train_ce 8.185 bits  lr 3.00e-4  201s
+ep 0 step 1300/3904 train_ce 6.229 bits  lr 3.00e-4  217s
+ep 0 step 1400/3904 train_ce 0.320 bits  lr 3.00e-4  233s
+ep 0 step 1500/3904 train_ce 3.923 bits  lr 3.00e-4  247s
+ep 0 step 1600/3904 train_ce 8.486 bits  lr 3.00e-4  262s
+ep 0 step 1700/3904 train_ce 4.097 bits  lr 2.99e-4  276s
+ep 0 step 1800/3904 train_ce 5.593 bits  lr 2.99e-4  291s
+ep 0 step 1900/3904 train_ce 3.038 bits  lr 2.99e-4  306s
+ep 0 step 2000/3904 train_ce 2.462 bits  lr 2.99e-4  320s
+ep 0 step 2100/3904 train_ce 2.363 bits  lr 2.99e-4  335s
+ep 0 step 2200/3904 train_ce 5.029 bits  lr 2.99e-4  350s
+ep 0 step 2300/3904 train_ce 12.125 bits  lr 2.99e-4  364s
+ep 0 step 2400/3904 train_ce 13.435 bits  lr 2.99e-4  379s
+ep 0 step 2500/3904 train_ce 7.246 bits  lr 2.99e-4  393s
+ep 0 step 2600/3904 train_ce 3.159 bits  lr 2.99e-4  408s
+ep 0 step 2700/3904 train_ce 2.107 bits  lr 2.99e-4  422s
+ep 0 step 2800/3904 train_ce 3.176 bits  lr 2.99e-4  437s
+ep 0 step 2900/3904 train_ce 1.578 bits  lr 2.98e-4  452s
+ep 0 step 3000/3904 train_ce 1.538 bits  lr 2.98e-4  466s
+ep 0 step 3100/3904 train_ce 1.396 bits  lr 2.98e-4  484s
+ep 0 step 3200/3904 train_ce 1.449 bits  lr 2.98e-4  499s
+ep 0 step 3300/3904 train_ce 4.037 bits  lr 2.98e-4  513s
+ep 0 step 3400/3904 train_ce 3.290 bits  lr 2.98e-4  528s
+ep 0 step 3500/3904 train_ce 1.609 bits  lr 2.98e-4  543s
+ep 0 step 3600/3904 train_ce 12.763 bits  lr 2.98e-4  558s
+ep 0 step 3700/3904 train_ce 2.874 bits  lr 2.97e-4  572s
+ep 0 step 3800/3904 train_ce 8.543 bits  lr 2.97e-4  587s
+ep 0 step 3900/3904 train_ce 2.098 bits  lr 2.97e-4  602s
+VAL four3X16384 ntr=15990784 H=1024 L=3 ep=1 train_R2=0.1093 e20_R2=0.1590 e21_R2=0.1034
+ep 1 step 100/3904 train_ce 2.737 bits  lr 2.97e-4  692s
+sizes [128, 1024, 1024, 1024, 1024, 64]
+adapter: Intel(R) Iris(R) Xe Graphics (RPL-P)
+resumed from checkpoint: epoch 1, step 3904
+ep 1 step 100/3904 train_ce 2.737 bits  lr 2.97e-4  18s
+ep 1 step 200/3904 train_ce 14.420 bits  lr 2.97e-4  33s
+ep 1 step 300/3904 train_ce 12.899 bits  lr 2.97e-4  48s
+ep 1 step 400/3904 train_ce 2.718 bits  lr 2.96e-4  63s
+ep 1 step 500/3904 train_ce 10.418 bits  lr 2.96e-4  78s
+ep 1 step 600/3904 train_ce 5.489 bits  lr 2.96e-4  93s
+ep 1 step 700/3904 train_ce 1.873 bits  lr 2.96e-4  108s
+sizes [128, 1024, 1024, 1024, 1024, 64]
+adapter: Intel(R) Iris(R) Xe Graphics (RPL-P)
+resumed from checkpoint: epoch 1, step 4404
+ep 1 step 600/3904 train_ce 5.489 bits  lr 2.96e-4  14s
+ep 1 step 700/3904 train_ce 1.873 bits  lr 2.96e-4  29s
+ep 1 step 800/3904 train_ce 3.750 bits  lr 2.96e-4  44s

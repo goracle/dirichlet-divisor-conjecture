@@ -415,13 +415,15 @@ fn main() {
     for ep in 0..epochs {
         for i in (1..order.len()).rev() { let j = (rng.u() * (i + 1) as f64) as usize; order.swap(i, j); }
         if ep < ep0 { continue; }
-        let mut lsum = 0.0;
+        let mut lsum = 0.0; let done = if ep == ep0 { (t as usize).saturating_sub(ep * spe) } else { 0 };
         for (si, &blk) in order.iter().enumerate() {
+            if si < done { continue; }
             // batch = blk-th contiguous block of the pre-shuffled training set
             fx.read_exact_at(bytemuck::cast_slice_mut::<f32, u8>(&mut bx), (blk * bsz * fp * 4) as u64).unwrap(); by.fill(0);
             set_batch(&g, &net, &bx, &by); if let Some(f) = &ft { f.read_exact_at(bytemuck::cast_slice_mut::<f32, u8>(&mut btt), (blk * bsz * v * 4) as u64).unwrap(); set_tgt(&g, &net, &btt); } t += 1;
             let prog = t as f32 / total; let lr = if t < 200 { lr0 * t as f32 / 200.0 } else { lr0 * 0.5 * (1.0 + (std::f32::consts::PI * prog).cos()) };
             step(&g, &net, lr, 1e-4, t);
+            if (si + 1) % 500 == 0 && si + 1 < spe { save_ckpt(&g, &net, &ckp, ep as u32, t); }
             if si % 100 == 99 { let r = g.read(&net.rowout, 3 * bsz); lsum = r.iter().step_by(3).map(|&x| x as f64).sum::<f64>() / bsz as f64 / std::f64::consts::LN_2;
                 eprintln!("ep {ep} step {}/{} train_ce {:.3} bits  lr {:.2e}  {:.0}s", si + 1, spe, lsum, lr, t0.elapsed().as_secs_f32()); }
         }
