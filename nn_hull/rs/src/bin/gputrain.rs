@@ -406,11 +406,11 @@ fn main() {
     use std::os::unix::fs::FileExt;
     let fx = std::fs::File::open(format!("data/{tag}_train_x.bin")).unwrap();
     let ft = if reg_k > 0 { Some(std::fs::File::open(format!("data/{tag}_train_t.bin")).unwrap()) } else { None };
-    let ntr = std::fs::metadata(format!("data/{tag}_train_y.bin")).unwrap().len() as usize / 4; let spe = ntr / bsz; let total = (epochs * spe) as f32;
+    let ntr = std::fs::metadata(format!("data/{tag}_train_y.bin")).unwrap().len() as usize / 4; let ntr = std::env::var("NTR").ok().map(|v| v.parse::<usize>().unwrap().min(ntr)).unwrap_or(ntr); let spe = ntr / bsz; let total = (epochs * spe) as f32;
     let (mut btt, ys) = (vec![0f32; bsz * v], vec![0u32; ntr.min(bsz * 100)]);
     let mut order: Vec<usize> = (0..spe).collect(); let mut rng = Rng(777);
     let (mut bx, mut by) = (vec![0f32; bsz * fp], vec![0u32; bsz]); let mut t = 0u32; let t0 = std::time::Instant::now();
-    let ckp = format!("data/ckpt_{tag}.bin"); let mut ep0 = 0usize;
+    let ckp = format!("data/ckpt_{tag}{}.bin", std::env::var("RUNID").unwrap_or_default()); let mut ep0 = 0usize;
     if std::env::var("RESUME").is_ok() && std::path::Path::new(&ckp).exists() { let (e, tt) = load_ckpt(&g, &net, &ckp); ep0 = e as usize; t = tt; eprintln!("resumed from checkpoint: epoch {ep0}, step {t}"); }
     for ep in 0..epochs {
         for i in (1..order.len()).rev() { let j = (rng.u() * (i + 1) as f64) as usize; order.swap(i, j); }
@@ -426,6 +426,18 @@ fn main() {
                 eprintln!("ep {ep} step {}/{} train_ce {:.3} bits  lr {:.2e}  {:.0}s", si + 1, spe, lsum, lr, t0.elapsed().as_secs_f32()); }
         }
         let _ = lsum; save_ckpt(&g, &net, &ckp, (ep + 1) as u32, t);
+        if reg_k > 0 && std::env::var("VALEVERY").is_ok() {
+            let r2 = |g: &Gpu, net: &Net, xs: &[f32], tt: &[f32]| -> f64 { let n = xs.len() / fp / bsz * bsz; let mut pr = vec![]; let yy = vec![0u32; n];
+                let (l, _) = eval_set(g, net, &xs[..n * fp], &yy, Some(&tt[..n * v]), fp, &mut pr);
+                let mut var = 0.0; for r_ in 0..n { for j in 0..reg_k as usize { var += (tt[r_ * v + j] as f64).powi(2); } } var /= (n * reg_k as usize) as f64;
+                1.0 - l * std::f64::consts::LN_2 / reg_k as f64 / var };
+            let nvt = (ntr.min(bsz * 25)).max(bsz); let mut xs = vec![0f32; nvt * fp]; fx.read_exact_at(bytemuck::cast_slice_mut::<f32, u8>(&mut xs), 0).unwrap();
+            let mut tt = vec![0f32; nvt * v]; ft.as_ref().unwrap().read_exact_at(bytemuck::cast_slice_mut::<f32, u8>(&mut tt), 0).unwrap();
+            let rtr = r2(&g, &net, &xs, &tt);
+            let mut parts = vec![];
+            for name in ["e20", "e21"] { let vx = read_f32(&format!("data/{tag}_{name}_x.bin")); let vt = read_f32(&format!("data/{tag}_{name}_t.bin")); parts.push(r2(&g, &net, &vx, &vt)); }
+            println!("VAL {tag} ntr={ntr} H={h} L={nh} ep={} train_R2={rtr:.4} e20_R2={:.4} e21_R2={:.4}", ep + 1, parts[0], parts[1]);
+        }
     }
     if let Some(f) = &ft { let nb = 100.min(spe); let n = nb * bsz; let mut pr = vec![];
         let mut xs = vec![0f32; n * fp]; fx.read_exact_at(bytemuck::cast_slice_mut::<f32, u8>(&mut xs), 0).unwrap(); let mut tt = vec![0f32; n * v]; f.read_exact_at(bytemuck::cast_slice_mut::<f32, u8>(&mut tt), 0).unwrap();

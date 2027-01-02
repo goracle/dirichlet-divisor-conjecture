@@ -1,0 +1,125 @@
+sizes [128, 512, 512, 512, 512, 64]
+adapter: Intel(R) Iris(R) Xe Graphics (RPL-P)
+ep 0 step 100/768 train_ce 3.373 bits  lr 1.50e-4  4s
+ep 0 step 200/768 train_ce 8.269 bits  lr 3.00e-4  8s
+ep 0 step 300/768 train_ce 4.096 bits  lr 2.99e-4  11s
+ep 0 step 400/768 train_ce 6.998 bits  lr 2.99e-4  15s
+ep 0 step 500/768 train_ce 2.002 bits  lr 2.99e-4  19s
+ep 0 step 600/768 train_ce 20.132 bits  lr 2.98e-4  23s
+ep 0 step 700/768 train_ce 9.374 bits  lr 2.97e-4  27s
+VAL four3X16384 ntr=3145728 H=512 L=3 ep=1 train_R2=0.0084 e20_R2=0.0079 e21_R2=0.0060
+ep 1 step 100/768 train_ce 2.460 bits  lr 2.96e-4  46s
+ep 1 step 200/768 train_ce 0.932 bits  lr 2.95e-4  50s
+ep 1 step 300/768 train_ce 1.535 bits  lr 2.94e-4  55s
+ep 1 step 400/768 train_ce 1.623 bits  lr 2.92e-4  59s
+ep 1 step 500/768 train_ce 2.859 bits  lr 2.91e-4  63s
+ep 1 step 600/768 train_ce 13.395 bits  lr 2.90e-4  68s
+ep 1 step 700/768 train_ce 21.398 bits  lr 2.88e-4  72s
+VAL four3X16384 ntr=3145728 H=512 L=3 ep=2 train_R2=0.0314 e20_R2=0.0360 e21_R2=0.0246
+ep 2 step 100/768 train_ce 4.150 bits  lr 2.85e-4  92s
+ep 2 step 200/768 train_ce 6.578 bits  lr 2.84e-4  96s
+ep 2 step 300/768 train_ce 7.103 bits  lr 2.82e-4  101s
+ep 2 step 400/768 train_ce 6.668 bits  lr 2.80e-4  105s
+ep 2 step 500/768 train_ce 3.430 bits  lr 2.77e-4  109s
+ep 2 step 600/768 train_ce 4.312 bits  lr 2.75e-4  113s
+ep 2 step 700/768 train_ce 3.809 bits  lr 2.73e-4  118s
+VAL four3X16384 ntr=3145728 H=512 L=3 ep=3 train_R2=0.0560 e20_R2=0.0698 e21_R2=0.0517
+ep 3 step 100/768 train_ce 1.363 bits  lr 2.69e-4  137s
+ep 3 step 200/768 train_ce 1.019 bits  lr 2.66e-4  141s
+ep 3 step 300/768 train_ce 3.733 bits  lr 2.64e-4  145s
+ep 3 step 400/768 train_ce 2.705 bits  lr 2.61e-4  150s
+ep 3 step 500/768 train_ce 1.574 bits  lr 2.58e-4  154s
+ep 3 step 600/768 train_ce 1.641 bits  lr 2.55e-4  158s
+ep 3 step 700/768 train_ce 9.728 bits  lr 2.52e-4  162s
+VAL four3X16384 ntr=3145728 H=512 L=3 ep=4 train_R2=0.0866 e20_R2=0.1058 e21_R2=0.0742
+ep 4 step 100/768 train_ce 4.154 bits  lr 2.47e-4  181s
+ep 4 step 200/768 train_ce 1.564 bits  lr 2.44e-4  185s
+ep 4 step 300/768 train_ce 6.507 bits  lr 2.41e-4  190s
+ep 4 step 400/768 train_ce 1.585 bits  lr 2.38e-4  194s
+ep 4 step 500/768 train_ce 8.045 bits  lr 2.34e-4  198s
+ep 4 step 600/768 train_ce 1.246 bits  lr 2.31e-4  203s
+ep 4 step 700/768 train_ce 1.155 bits  lr 2.27e-4  207s
+VAL four3X16384 ntr=3145728 H=512 L=3 ep=5 train_R2=0.1194 e20_R2=0.1217 e21_R2=0.0881
+ep 5 step 100/768 train_ce 9.512 bits  lr 2.21e-4  225s
+ep 5 step 200/768 train_ce 0.952 bits  lr 2.18e-4  230s
+ep 5 step 300/768 train_ce 9.076 bits  lr 2.14e-4  234s
+ep 5 step 400/768 train_ce 1.183 bits  lr 2.10e-4  238s
+ep 5 step 500/768 train_ce 7.574 bits  lr 2.07e-4  243s
+ep 5 step 600/768 train_ce 5.912 bits  lr 2.03e-4  247s
+ep 5 step 700/768 train_ce 1.423 bits  lr 1.99e-4  252s
+VAL four3X16384 ntr=3145728 H=512 L=3 ep=6 train_R2=0.1680 e20_R2=0.1620 e21_R2=0.1036
+ep 6 step 100/768 train_ce 26.277 bits  lr 1.92e-4  270s
+ep 6 step 200/768 train_ce 4.391 bits  lr 1.89e-4  275s
+ep 6 step 300/768 train_ce 2.388 bits  lr 1.85e-4  279s
+ep 6 step 400/768 train_ce 11.822 bits  lr 1.81e-4  283s
+ep 6 step 500/768 train_ce 8.698 bits  lr 1.77e-4  288s
+ep 6 step 600/768 train_ce 3.308 bits  lr 1.72e-4  292s
+ep 6 step 700/768 train_ce 4.030 bits  lr 1.68e-4  296s
+VAL four3X16384 ntr=3145728 H=512 L=3 ep=7 train_R2=0.2028 e20_R2=0.2059 e21_R2=0.1361
+ep 7 step 100/768 train_ce 7.294 bits  lr 1.62e-4  315s
+ep 7 step 200/768 train_ce 5.423 bits  lr 1.58e-4  319s
+ep 7 step 300/768 train_ce 7.994 bits  lr 1.53e-4  323s
+ep 7 step 400/768 train_ce 3.730 bits  lr 1.49e-4  328s
+ep 7 step 500/768 train_ce 24.950 bits  lr 1.45e-4  332s
+ep 7 step 600/768 train_ce 7.593 bits  lr 1.41e-4  336s
+ep 7 step 700/768 train_ce 5.278 bits  lr 1.37e-4  340s
+VAL four3X16384 ntr=3145728 H=512 L=3 ep=8 train_R2=0.2485 e20_R2=0.2468 e21_R2=0.1626
+ep 8 step 100/768 train_ce 2.023 bits  lr 1.30e-4  359s
+ep 8 step 200/768 train_ce 3.708 bits  lr 1.26e-4  363s
+ep 8 step 300/768 train_ce 5.346 bits  lr 1.22e-4  368s
+ep 8 step 400/768 train_ce 7.503 bits  lr 1.18e-4  372s
+ep 8 step 500/768 train_ce 14.264 bits  lr 1.14e-4  376s
+ep 8 step 600/768 train_ce 6.589 bits  lr 1.10e-4  381s
+ep 8 step 700/768 train_ce 3.360 bits  lr 1.06e-4  385s
+VAL four3X16384 ntr=3145728 H=512 L=3 ep=9 train_R2=0.2791 e20_R2=0.2501 e21_R2=0.1573
+ep 9 step 100/768 train_ce 7.283 bits  lr 9.98e-5  404s
+ep 9 step 200/768 train_ce 6.819 bits  lr 9.59e-5  408s
+ep 9 step 300/768 train_ce 7.332 bits  lr 9.21e-5  412s
+ep 9 step 400/768 train_ce 3.478 bits  lr 8.84e-5  417s
+ep 9 step 500/768 train_ce 6.142 bits  lr 8.47e-5  421s
+ep 9 step 600/768 train_ce 6.248 bits  lr 8.10e-5  425s
+ep 9 step 700/768 train_ce 6.433 bits  lr 7.74e-5  430s
+VAL four3X16384 ntr=3145728 H=512 L=3 ep=10 train_R2=0.3086 e20_R2=0.2622 e21_R2=0.1717
+ep 10 step 100/768 train_ce 5.754 bits  lr 7.15e-5  448s
+ep 10 step 200/768 train_ce 5.483 bits  lr 6.80e-5  452s
+ep 10 step 300/768 train_ce 0.798 bits  lr 6.46e-5  457s
+ep 10 step 400/768 train_ce 12.953 bits  lr 6.13e-5  461s
+ep 10 step 500/768 train_ce 4.860 bits  lr 5.80e-5  466s
+ep 10 step 600/768 train_ce 4.091 bits  lr 5.48e-5  470s
+ep 10 step 700/768 train_ce 7.119 bits  lr 5.17e-5  474s
+VAL four3X16384 ntr=3145728 H=512 L=3 ep=11 train_R2=0.3374 e20_R2=0.2777 e21_R2=0.1887
+ep 11 step 100/768 train_ce 6.125 bits  lr 4.66e-5  493s
+ep 11 step 200/768 train_ce 3.245 bits  lr 4.37e-5  497s
+ep 11 step 300/768 train_ce 2.337 bits  lr 4.09e-5  501s
+ep 11 step 400/768 train_ce 3.156 bits  lr 3.81e-5  506s
+ep 11 step 500/768 train_ce 4.941 bits  lr 3.54e-5  510s
+ep 11 step 600/768 train_ce 9.401 bits  lr 3.28e-5  514s
+ep 11 step 700/768 train_ce 4.129 bits  lr 3.03e-5  518s
+VAL four3X16384 ntr=3145728 H=512 L=3 ep=12 train_R2=0.3543 e20_R2=0.2909 e21_R2=0.1931
+ep 12 step 100/768 train_ce 6.897 bits  lr 2.63e-5  537s
+ep 12 step 200/768 train_ce 1.469 bits  lr 2.40e-5  541s
+ep 12 step 300/768 train_ce 6.753 bits  lr 2.18e-5  545s
+ep 12 step 400/768 train_ce 4.994 bits  lr 1.98e-5  550s
+ep 12 step 500/768 train_ce 3.228 bits  lr 1.78e-5  554s
+ep 12 step 600/768 train_ce 6.573 bits  lr 1.59e-5  558s
+ep 12 step 700/768 train_ce 9.965 bits  lr 1.41e-5  563s
+VAL four3X16384 ntr=3145728 H=512 L=3 ep=13 train_R2=0.3598 e20_R2=0.2944 e21_R2=0.1957
+ep 13 step 100/768 train_ce 2.082 bits  lr 1.14e-5  581s
+ep 13 step 200/768 train_ce 5.606 bits  lr 9.85e-6  585s
+ep 13 step 300/768 train_ce 4.688 bits  lr 8.44e-6  590s
+ep 13 step 400/768 train_ce 0.532 bits  lr 7.14e-6  594s
+ep 13 step 500/768 train_ce 2.865 bits  lr 5.95e-6  598s
+ep 13 step 600/768 train_ce 6.433 bits  lr 4.86e-6  603s
+ep 13 step 700/768 train_ce 3.720 bits  lr 3.88e-6  607s
+VAL four3X16384 ntr=3145728 H=512 L=3 ep=14 train_R2=0.3600 e20_R2=0.2953 e21_R2=0.1940
+ep 14 step 100/768 train_ce 9.167 bits  lr 2.48e-6  625s
+ep 14 step 200/768 train_ce 1.647 bits  lr 1.80e-6  630s
+ep 14 step 300/768 train_ce 3.050 bits  lr 1.22e-6  634s
+ep 14 step 400/768 train_ce 3.213 bits  lr 7.55e-7  638s
+ep 14 step 500/768 train_ce 6.815 bits  lr 4.00e-7  643s
+ep 14 step 600/768 train_ce 6.124 bits  lr 1.57e-7  647s
+ep 14 step 700/768 train_ce 7.091 bits  lr 2.58e-8  651s
+VAL four3X16384 ntr=3145728 H=512 L=3 ep=15 train_R2=0.3613 e20_R2=0.2956 e21_R2=0.1948
+four3X16384 TRAIN-set (first 409600 rows): MSE 0.40828 vs 0.57189 -> R2 0.2861
+four3X16384 e20: regression MSE 0.37579 vs target second moment 0.53352 -> R2 0.2956
+four3X16384 e21: regression MSE 0.45079 vs target second moment 0.55985 -> R2 0.1948
