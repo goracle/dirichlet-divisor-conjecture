@@ -77,6 +77,16 @@ fn main() {
         let t1 = std::time::Instant::now(); for &(n, v0) in rows.iter().take(200) { acc += truth(n, v0, g)[0]; } let tt = t1.elapsed().as_secs_f64();
         let mut nm = 0.0; for &(n, v0) in &rows { let v2 = (v0 as u128)*(v0 as u128); let c1 = ((n as u128) % v2) as f64 / v2 as f64; let c2 = n as f64/(v0 as f64).powi(3); nm += (g as f64*c2*2.0) + 2.0*mext as f64 + 2.0 + c1*0.0; }
         println!("main term (h<= {hs}, M={mext}): {:.1} us/block single thread; mean Poisson terms per h ~{:.0}; direct sum g={g}: {:.1} us/block ({:.0}x); acc {acc:.1}", tm/cnt as f64*1e6, nm/cnt as f64, tt/200.0*1e6, (tt/200.0)/(tm/cnt as f64)); return; }
+    if a[1] == "diag" { let g: i64 = a[2].parse().unwrap(); let cnt: u64 = a[3].parse().unwrap(); let mext: i64 = a[4].parse().unwrap();
+        // buckets by log10(c2 g^2): [numerics: quadbrute vs poisson], [cubic: truth vs quadbrute], [total]
+        let r: Vec<(f64,[f64;3],f64)> = (0..cnt).into_par_iter().map(|i| { let (n, v0) = draw(11, i, 1e16, 4e18);
+            let v2 = (v0 as u128)*(v0 as u128); let c1 = ((n as u128) % v2) as f64 / v2 as f64; let c2 = n as f64/(v0 as f64).powi(3); let a0 = (n % v0) as f64 / v0 as f64;
+            let (mut qr, mut qi) = (0.0, 0.0); for j in 0..g { let jf = j as f64; let (si, co) = (2.0*PI*(a0 - c1*jf + c2*jf*jf).rem_euclid(1.0)).sin_cos(); qr += co; qi += si; }
+            let p = quadsum(a0, c1, c2, g as f64, mext); let t = truth(n, v0, g);
+            (c2*(g as f64).powi(2), [ (qr-p.0).powi(2)+(qi-p.1).powi(2), (t[0]-qr).powi(2)+(t[4]-qi).powi(2), (t[0]-p.0).powi(2)+(t[4]-p.1).powi(2) ], t[0]*t[0]+t[4]*t[4]) }).collect();
+        let mut bk = vec![([0.0f64;3],0.0f64,0u32); 12];
+        for (c, e, m2) in r.iter().map(|x| (x.0, x.1, x.2)) { let b = ((c.log10()+6.0).floor().max(0.0).min(11.0)) as usize; for k in 0..3 { bk[b].0[k] += e[k]; } bk[b].1 += m2; bk[b].2 += 1; }
+        for (b, x) in bk.iter().enumerate() { if x.2 > 0 { println!("c2g2~1e{}: rows {} | poisson-vs-quadbrute {:.2e} | truth-vs-quadbrute(cubic+) {:.2e} | truth-vs-poisson {:.2e}", b as i32 - 6, x.2, x.0[0]/x.1, x.0[1]/x.1, x.0[2]/x.1); } } return; }
     let g: i64 = a[2].parse().unwrap(); let cnt: u64 = a[3].parse().unwrap(); let seed: u64 = a[4].parse().unwrap(); let mext: i64 = a[5].parse().unwrap(); let hs: usize = a[6].parse().unwrap();
     let (lo, hi) = (1e16, 4e18);
     let res: Vec<([f64;9],[f64;9])> = (0..cnt).into_par_iter().map(|i| { let (n, v0) = draw(seed, i, lo, hi); (truth(n, v0, g), main_terms(n, v0, g, mext, hs)) }).collect();
